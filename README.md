@@ -35,6 +35,12 @@ ARCHITECTURE.md for the plan.
 - RELEASING.md: making a release.
 - SECURITY.md: reporting a vulnerability, and how the repository is checked.
 
-Saxon is a trademark of Saxonica Limited. "SAXON" and "Saxonica" appear in this code only
-where Saxon reports its own name and vendor (the XSLT system properties), so stylesheets that
-test them behave as they do with Saxon.
+## Project Status and Affiliation
+
+Saxon-HE.NET is an independent, community-developed port of the open-source Saxon-HE project to the .NET ecosystem.
+
+This project is not developed, maintained, sponsored, or endorsed by Saxonica Limited. Saxon and Saxon-HE are names associated with the original Saxon project.
+
+This project builds upon the original Saxon-HE source code and retains the applicable licensing obligations under the Mozilla Public License 2.0 (MPL-2.0).
+
+For the official Java implementation, visit "Saxonica/Saxon-HE" (https://github.com/Saxonica/Saxon-HE).
