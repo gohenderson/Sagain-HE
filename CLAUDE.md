@@ -1,0 +1,23 @@
+# CLAUDE.md: working on Saxon-HE.NET
+
+A transparent, idiomatic C# port of Saxon-HE 13.1. Read README.md, ARCHITECTURE.md (the rules
+of the port), BUILDING.md, TESTING.md and SECURITY.md before changing things.
+
+## How we work
+
+- `main` is protected: every change goes through a pull request on a new branch; the owner
+  squash-merges. Never approve deployments or releases; the owner runs releases.
+- Commit messages: a short summary line in sentence case starting with the area ("Port: …",
+  "CI: …", "Docs: …", "Java: …"), then a body explaining why.
+- CI must be green before saying something's done: Java reference, .NET build and tests, CodeQL.
+- Add tests with every ported part, checked against the Java original where possible.
+- Update ARCHITECTURE.md (and its "Differences") when the port departs from the Java.
+
+## Rules of the port
+
+- `java/` is Saxonica's source, read-only. Change it only with `tools/extract-source.sh`.
+- Every C# file starts with `// Ported from <java path> (Saxon-HE 13.1).` and the MPL notice.
+- Idiomatic .NET (properties, nullable references, `IEnumerable`, .NET naming), keeping Saxon's
+  behaviour exactly, including XPath's code-point strings and error codes.
+- `net.sf.saxon.transpile` annotations are hints about Saxonica's .NET behaviour, not code to port.
+- Keep to the .NET base library; any new NuGet dependency needs a reason in the PR.

@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.zip binary
+*.jar binary
+*.gif binary
+*.png binary
+# Saxonica's Java source, exactly as published.
+java/src/** -text
+java/notices/** -text
