@@ -19,9 +19,21 @@ port keeps Saxon's defaults and makes the risky features opt-in:
 - No reflexive calls into .NET (Saxon-HE has no Java extension functions either).
 - Limits on recursion, regular expression backtracking and output size, as Saxon has.
 
+## What CodeQL found in the Java original
+
+A CodeQL scan of Saxon-HE 13.1's Java (the reference in `java/`, which isn't scanned in CI
+because it's Saxonica's code and can't be changed here) flagged, among others: stylesheets
+from user input (inherent in an XSLT processor; the API decides who supplies them), XML
+external entities resolved in `resource/ActiveSAXSource` and `option/jdom2/JDOM2Transform`,
+a path built from a query parameter in `functions/URIQueryParameters`, log injection in
+`lib/SystemLogger`, and many loops comparing an `int` counter with a `long` bound
+(`str/Twine*`, `value/Base64BinaryValue`, `regex/*`). The port handles each where it ports
+that code: no external entities by default, resolver-controlled paths, sanitised log
+messages, and matching integer widths.
+
 ## How the repository is checked
 
-- **CodeQL** on every pull request and weekly (workflows, Java, C#), security-extended queries.
+- **CodeQL** on every pull request and weekly (workflows and C#), security-extended queries.
 - **Dependabot**: security updates for NuGet, Maven and GitHub Actions; version updates for
   NuGet and Actions.
 - **Secret scanning** with push protection.

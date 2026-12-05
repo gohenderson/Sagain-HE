@@ -49,11 +49,11 @@ jobs:
           fi
 
       - name: Compile Saxon-HE (Maven)
-        run: mvn -B -ntp -f java/pom.xml package
+        run: mvn -B -ntp -s .github/maven-settings.xml -f java/pom.xml package
 
       - name: Smoke test
         run: |
-          mvn -B -ntp -q -f java/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt
+          mvn -B -ntp -q -s .github/maven-settings.xml -f java/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt
           cp="java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)"
           java -cp "$cp" net.sf.saxon.Version
           out="$(java -cp "$cp" net.sf.saxon.Query '-qs:string-join(for $i in 1 to 3 return string($i * 2), ",")' '!omit-xml-declaration=yes')"
