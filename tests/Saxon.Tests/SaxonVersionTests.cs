@@ -18,21 +18,11 @@ public class SaxonVersionTests
     [Fact]
     public void ItMatchesTheJavaSource()
     {
-        var java = File.ReadAllText(Path.Combine(RepoRoot(), "java/src/main/java/net/sf/saxon/Version.java"));
+        var java = File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "java/src/main/java/net/sf/saxon/Version.java"));
         Assert.Contains("MAJOR_VERSION = 13;", java);
         Assert.Contains("MINOR_VERSION = 1;", java);
         Assert.Contains("BUILD = 0x9d0b60c;", java);
         Assert.Contains("MAJOR_RELEASE_DATE = \"2026-05-28\";", java);
         Assert.Contains("MINOR_RELEASE_DATE = \"2026-10-15\";", java);
-    }
-
-    private static string RepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Saxon.slnx")))
-        {
-            dir = dir.Parent;
-        }
-        return dir?.FullName ?? throw new InvalidOperationException("Can't find the repository root.");
     }
 }
