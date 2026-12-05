@@ -553,7 +553,9 @@ public sealed class BuiltInAtomicType : IAtomicType
             case StandardNames.XsDayTimeDuration:
                 return null; // treated as primitive
             case StandardNames.XsDateTimeStamp:
-                throw new NotSupportedException("xs:dateTimeStamp values aren't ported yet");
+                return ((CalendarValue)primValue).TimezoneInMinutes == CalendarValue.NoTimezone
+                    ? new ValidationFailure("xs:dateTimeStamp value must have a timezone")
+                    : null;
             case StandardNames.XsNormalizedString:
             case StandardNames.XsToken:
             case StandardNames.XsLanguage:

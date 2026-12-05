@@ -19,8 +19,6 @@ namespace Saxon.Lib;
 /// <para>Java's getters and setters are properties here: <see cref="StringToDoubleConverter"/>,
 /// <see cref="UriChecker"/> (Java <c>setURIChecker</c>, which has no getter) and
 /// <see cref="AllowYearZero"/> (Java <c>isAllowYearZero</c>).</para>
-/// <para>Conversions to and from the types whose values aren't ported yet (durations, dates,
-/// times, the g* types, xs:QName and xs:NOTATION) throw <see cref="NotSupportedException"/>.</para>
 /// </remarks>
 public class ConversionRules
 {
@@ -75,7 +73,6 @@ public class ConversionRules
     /// the casting rules.
     /// </summary>
     /// <returns>The converter, or null if the conversion isn't allowed.</returns>
-    /// <exception cref="NotSupportedException">The conversion involves a type not ported yet.</exception>
     public Converter? GetConverter(IAtomicType source, IAtomicType target)
     {
         if (source is null)
@@ -193,38 +190,74 @@ public class ConversionRules
             {
                 StandardNames.XsDayTimeDuration or StandardNames.XsYearMonthDuration =>
                     new Converter.UpCastingConverter(BuiltInAtomicType.Duration),
-                StandardNames.XsUntypedAtomic or StandardNames.XsString => throw NotPorted(target),
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => StringConverter.StringToDuration.Instance,
                 _ => null,
             },
             StandardNames.XsYearMonthDuration => st switch
             {
-                StandardNames.XsUntypedAtomic or StandardNames.XsString
-                    or StandardNames.XsDuration or StandardNames.XsDayTimeDuration => throw NotPorted(target),
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => StringConverter.StringToYearMonthDuration.Instance,
+                StandardNames.XsDuration or StandardNames.XsDayTimeDuration => Converter.DurationToYearMonthDuration.Instance,
                 _ => null,
             },
             StandardNames.XsDayTimeDuration => st switch
             {
-                StandardNames.XsUntypedAtomic or StandardNames.XsString
-                    or StandardNames.XsDuration or StandardNames.XsYearMonthDuration => throw NotPorted(target),
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => StringConverter.StringToDayTimeDuration.Instance,
+                StandardNames.XsDuration or StandardNames.XsYearMonthDuration => Converter.DurationToDayTimeDuration.Instance,
                 _ => null,
             },
             StandardNames.XsDateTime => st switch
             {
-                StandardNames.XsUntypedAtomic or StandardNames.XsString or StandardNames.XsDate => throw NotPorted(target),
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => new StringConverter.StringToDateTime(this),
+                StandardNames.XsDate => Converter.DateToDateTime.Instance,
                 _ => null,
             },
-            StandardNames.XsTime or StandardNames.XsDate => st switch
+            StandardNames.XsTime => st switch
             {
-                StandardNames.XsUntypedAtomic or StandardNames.XsString or StandardNames.XsDateTime => throw NotPorted(target),
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => StringConverter.StringToTime.Instance,
+                StandardNames.XsDateTime => Converter.DateTimeToTime.Instance,
                 _ => null,
             },
-            StandardNames.XsGYearMonth or StandardNames.XsGYear or StandardNames.XsGMonthDay
-                or StandardNames.XsGDay or StandardNames.XsGMonth => st switch
-                {
-                    StandardNames.XsUntypedAtomic or StandardNames.XsString
-                        or StandardNames.XsDate or StandardNames.XsDateTime => throw NotPorted(target),
-                    _ => null,
-                },
+            StandardNames.XsDate => st switch
+            {
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => new StringConverter.StringToDate(this),
+                StandardNames.XsDateTime => Converter.DateTimeToDate.Instance,
+                _ => null,
+            },
+            StandardNames.XsGYearMonth => st switch
+            {
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => new StringConverter.StringToGYearMonth(this),
+                StandardNames.XsDate => DateViaDateTime(BuiltInAtomicType.GYearMonth),
+                StandardNames.XsDateTime => Converter.DateTimeToGYearMonth.Instance,
+                _ => null,
+            },
+            StandardNames.XsGYear => st switch
+            {
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => new StringConverter.StringToGYear(this),
+                StandardNames.XsDate => DateViaDateTime(BuiltInAtomicType.GYear),
+                StandardNames.XsDateTime => Converter.DateTimeToGYear.Instance,
+                _ => null,
+            },
+            StandardNames.XsGMonthDay => st switch
+            {
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => StringConverter.StringToGMonthDay.Instance,
+                StandardNames.XsDate => DateViaDateTime(BuiltInAtomicType.GMonthDay),
+                StandardNames.XsDateTime => Converter.DateTimeToGMonthDay.Instance,
+                _ => null,
+            },
+            StandardNames.XsGDay => st switch
+            {
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => StringConverter.StringToGDay.Instance,
+                StandardNames.XsDate => DateViaDateTime(BuiltInAtomicType.GDay),
+                StandardNames.XsDateTime => Converter.DateTimeToGDay.Instance,
+                _ => null,
+            },
+            StandardNames.XsGMonth => st switch
+            {
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => StringConverter.StringToGMonth.Instance,
+                StandardNames.XsDate => DateViaDateTime(BuiltInAtomicType.GMonth),
+                StandardNames.XsDateTime => Converter.DateTimeToGMonth.Instance,
+                _ => null,
+            },
             StandardNames.XsBoolean => st switch
             {
                 StandardNames.XsUntypedAtomic or StandardNames.XsString => StringConverter.StringToBoolean.Instance,
@@ -251,12 +284,14 @@ public class ConversionRules
             },
             StandardNames.XsQName => st switch
             {
-                StandardNames.XsUntypedAtomic or StandardNames.XsString or StandardNames.XsNotation => throw NotPorted(target),
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => new StringConverter.StringToQName(this),
+                StandardNames.XsNotation => Converter.NotationToQName.Instance,
                 _ => null,
             },
             StandardNames.XsNotation => st switch
             {
-                StandardNames.XsUntypedAtomic or StandardNames.XsString or StandardNames.XsQName => throw NotPorted(target),
+                StandardNames.XsUntypedAtomic or StandardNames.XsString => new StringConverter.StringToNotation(this),
+                StandardNames.XsQName => Converter.QNameToNotation.Instance,
                 _ => null,
             },
             StandardNames.XsAnyAtomicType => Converter.IdentityConverter.Instance,
@@ -280,11 +315,12 @@ public class ConversionRules
         return false;
     }
 
-    private static NotSupportedException NotPorted(ISchemaType target) =>
-        new("Conversion to " + target.DisplayName + " isn't ported yet");
+    // xs:date to a g* type, through xs:dateTime.
+    private Converter.TwoPhaseConverter DateViaDateTime(BuiltInAtomicType target) =>
+        Converter.TwoPhaseConverter.MakeTwoPhaseConverter(BuiltInAtomicType.Date, BuiltInAtomicType.DateTime, target, this);
 
     /// <summary>A converter from xs:string to a built-in atomic type.</summary>
-    /// <exception cref="NotSupportedException">The type isn't ported yet, or has no conversion from a string.</exception>
+    /// <exception cref="NotSupportedException">The type has no conversion from a string.</exception>
     public StringConverter GetConverterFromString(BuiltInAtomicType target)
     {
         if (target is null)
@@ -318,18 +354,25 @@ public class ConversionRules
                 or StandardNames.XsUnsignedLong or StandardNames.XsUnsignedInt
                 or StandardNames.XsUnsignedShort or StandardNames.XsUnsignedByte =>
                 new StringConverter.StringToIntegerSubtype(target),
-            StandardNames.XsDuration or StandardNames.XsGMonth or StandardNames.XsGMonthDay
-                or StandardNames.XsGDay or StandardNames.XsTime or StandardNames.XsQName
-                or StandardNames.XsNotation or StandardNames.XsDayTimeDuration
-                or StandardNames.XsYearMonthDuration or StandardNames.XsGYear
-                or StandardNames.XsGYearMonth or StandardNames.XsDate or StandardNames.XsDateTime
-                or StandardNames.XsDateTimeStamp => throw NotPorted(target),
+            StandardNames.XsDuration => StringConverter.StringToDuration.Instance,
+            StandardNames.XsGMonth => StringConverter.StringToGMonth.Instance,
+            StandardNames.XsGMonthDay => StringConverter.StringToGMonthDay.Instance,
+            StandardNames.XsGDay => StringConverter.StringToGDay.Instance,
+            StandardNames.XsTime => StringConverter.StringToTime.Instance,
+            StandardNames.XsQName => new StringConverter.StringToQName(this),
+            StandardNames.XsNotation => new StringConverter.StringToNotation(this),
+            StandardNames.XsDayTimeDuration => StringConverter.StringToDayTimeDuration.Instance,
+            StandardNames.XsYearMonthDuration => StringConverter.StringToYearMonthDuration.Instance,
+            StandardNames.XsGYear => new StringConverter.StringToGYear(this),
+            StandardNames.XsGYearMonth => new StringConverter.StringToGYearMonth(this),
+            StandardNames.XsDate => new StringConverter.StringToDate(this),
+            StandardNames.XsDateTime => new StringConverter.StringToDateTime(this),
+            StandardNames.XsDateTimeStamp => new StringConverter.StringToDateTimeStamp(this),
             _ => throw new NotSupportedException("No conversion from a string to " + target.DisplayName),
         };
     }
 
     /// <summary>A converter from xs:string to an atomic type, which can also check strings against the type.</summary>
-    /// <exception cref="NotSupportedException">The type isn't ported yet.</exception>
     public StringConverter MakeStringConverter(IAtomicType targetType)
     {
         if (targetType is null)
@@ -371,8 +414,10 @@ public class ConversionRules
             }
             return targetType.Fingerprint switch
             {
-                StandardNames.XsDayTimeDuration or StandardNames.XsYearMonthDuration
-                    or StandardNames.XsDateTimeStamp => throw NotPorted(targetType),
+                StandardNames.XsDayTimeDuration => StringConverter.StringToDayTimeDuration.Instance,
+                StandardNames.XsYearMonthDuration => StringConverter.StringToYearMonthDuration.Instance,
+                StandardNames.XsDateTimeStamp => new StringConverter.StringToNonStringDerivedType(
+                    new StringConverter.StringToDateTime(this), new Converter.DownCastingConverter(targetType, this)),
                 _ => throw new InvalidOperationException("Unknown built in type " + targetType),
             };
         }

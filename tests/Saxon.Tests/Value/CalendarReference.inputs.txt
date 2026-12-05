@@ -1,0 +1,149 @@
+# Inputs for tools/reference/CalendarReference.java and CalendarReferenceTests.cs, one per line:
+#   v <type> <lexical>        a duration, date or time value, made by the type's string converter
+#   q <prefix> <uri> <local>  a QName (- for an empty prefix or no namespace)
+#   s <string>                parsed as a QName and NOTATION (with prefixes x, y, xml and a default
+#                             namespace bound), as any date or time, and under XSD 1.0's rules
+v duration P1Y2M3DT4H5M6.7S
+v duration -P1Y
+v duration PT0S
+v duration P0D
+v duration PT1.5S
+v duration P10000Y
+v duration -PT36H
+v duration P1M
+v duration P30D
+v duration P31D
+v duration P365D
+v duration P1Y
+v duration PT1H
+v duration PT99999999999999999999.999999999S
+v duration P178956971Y
+v duration P2147483647M
+v duration P-1D
+v duration P
+v duration PT
+v duration P1Y2MT
+v duration   P1D  
+v duration +P1D
+v duration P1.5D
+v duration PT1.S
+v duration PT1H2H
+v duration P1DT
+v duration -P0Y0M0DT0H0M0.000S
+v dayTimeDuration P1DT2H
+v dayTimeDuration -PT0.000000001S
+v dayTimeDuration P1Y
+v dayTimeDuration PT86400S
+v dayTimeDuration PT1M30.5S
+v dayTimeDuration P3D
+v dayTimeDuration -P3DT12H
+v dayTimeDuration PT0S
+v yearMonthDuration P1Y2M
+v yearMonthDuration -P13M
+v yearMonthDuration P0M
+v yearMonthDuration P1D
+v yearMonthDuration P2147483647M
+v yearMonthDuration P178956970Y8M
+v dateTime 2026-12-05T18:30:00
+v dateTime 2026-12-05T18:30:00Z
+v dateTime 2026-12-05T18:30:00.123456789+05:30
+v dateTime 2026-12-05T24:00:00
+v dateTime 2026-12-31T24:00:00-14:00
+v dateTime -0044-03-15T12:00:00
+v dateTime 0000-01-01T00:00:00Z
+v dateTime 1970-01-01T00:00:00Z
+v dateTime 1969-12-31T23:59:59.999Z
+v dateTime 2000-02-29T00:00:00+14:00
+v dateTime 2000-02-29T00:30:00+14:00
+v dateTime 12345-01-01T00:00:00Z
+v dateTime 9999-12-31T23:59:59.9999999Z
+v dateTime 1600-02-29T12:00:00-12:00
+v dateTime 2001-02-29T00:00:00
+v dateTime 2026-12-05T18:30
+v dateTime 2026-12-05 18:30:00
+v dateTime 2026-13-01T00:00:00
+v dateTime 2026-12-05T18:30:00+15:00
+v dateTime 2026-12-05T18:30:00+05:3
+v dateTime 2026-12-05T18:30:60
+v dateTime 2026-12-05T18:30:00.Z
+v dateTime 2026-12-05T18:30:00+05:
+v dateTime 02026-12-05T18:30:00
+v dateTime 026-12-05T18:30:00
+v dateTime 2026-12-05T18:30:00ZZ
+v dateTimeStamp 2026-12-05T18:30:00Z
+v dateTimeStamp 2026-12-05T18:30:00
+v date 2026-12-05
+v date 2026-12-05Z
+v date 2026-12-05+13:00
+v date 2026-12-05-12:00
+v date -0001-12-31
+v date 0000-02-29
+v date 2024-02-29-14:00
+v date 1582-10-10
+v date 2026-01-01
+v date 2027-01-01
+v date 2020-12-31
+v date 2021-01-03
+v date 99999-06-30
+v date 2023-02-29
+v date 2026-12-05T00:00:00
+v date 2026-12-05+14:01
+v date 2026-12-5
+v time 18:30:00
+v time 00:00:00Z
+v time 24:00:00
+v time 23:59:59.999+14:00
+v time 12:00:00-14:00
+v time 12:00:00.5+05:30
+v time 00:30:00+01:00
+v time 25:00:00
+v time 12:60:00
+v time 12:00
+v time 12:00:00+5:00
+v gYear 2026
+v gYear -0044Z
+v gYear 0000
+v gYear 2026+14:00
+v gYear 12345-05:00
+v gYear 26
+v gYear 2026-12
+v gYearMonth 2026-12
+v gYearMonth 2026-12Z
+v gYearMonth -0001-01-14:00
+v gYearMonth 2026-13
+v gMonth --12
+v gMonth --02Z
+v gMonth --13
+v gMonth --12--
+v gMonthDay --02-29
+v gMonthDay --12-25+01:00
+v gMonthDay --02-30
+v gMonthDay --04-31
+v gDay ---31
+v gDay ---01Z
+v gDay ---15-14:00
+v gDay ---32
+q - - local
+q x http://x.example/ foo
+q y http://x.example/ foo
+q - http://x.example/ foo
+q x - foo
+q - - 1bad
+q saxon http://saxon.sf.net/collation-key NaN
+q a http://a.example/ b
+s x:foo
+s foo
+s y:foo
+s z:foo
+s   xml:lang  
+s :foo
+s x:
+s 2026-12-05
+s 18:30:00
+s --12
+s 0000-01-01
+s 0000-01-01T00:00:00
+s 0000
+s -0001
+s 2026-12-05T18:30:00Z
+s bad

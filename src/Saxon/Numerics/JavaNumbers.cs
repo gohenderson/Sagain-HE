@@ -525,6 +525,18 @@ public static class JavaNumbers
     }
 
     /// <summary>
+    /// Java's <c>Math.abs(int)</c>: like <see cref="Math.Abs(int)"/>, but <see cref="int.MinValue"/>
+    /// gives itself instead of throwing.
+    /// </summary>
+    public static int Abs(int value) => value == int.MinValue ? value : Math.Abs(value);
+
+    /// <summary>
+    /// Java's <c>Math.abs(long)</c>: like <see cref="Math.Abs(long)"/>, but
+    /// <see cref="long.MinValue"/> gives itself instead of throwing.
+    /// </summary>
+    public static long Abs(long value) => value == long.MinValue ? value : Math.Abs(value);
+
+    /// <summary>
     /// Java's <c>Math.ceil</c>: like <see cref="Math.Ceiling(double)"/>, but a value between -1
     /// and zero gives negative zero on every target (.NET Framework gives positive zero).
     /// </summary>

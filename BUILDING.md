@@ -33,6 +33,8 @@ java -cp java/target/saxon-he-reference-13.1.jar tools/reference/StrReference.ja
     tests/Saxon.Tests/Str/StrReference.inputs.txt > tests/Saxon.Tests/Str/StrReference.expected.txt
 java -cp java/target/saxon-he-reference-13.1.jar tools/reference/ValueReference.java \
     tests/Saxon.Tests/Value/ValueReference.inputs.txt > tests/Saxon.Tests/Value/ValueReference.expected.txt
+java -cp java/target/saxon-he-reference-13.1.jar tools/reference/CalendarReference.java \
+    tests/Saxon.Tests/Value/CalendarReference.inputs.txt > tests/Saxon.Tests/Value/CalendarReference.expected.txt
 ```
 
 ## A new Saxon-HE release

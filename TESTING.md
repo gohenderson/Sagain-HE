@@ -41,8 +41,15 @@ so the expected answers are always the Java's own.
   (about 90,000 answers: casting strings to every ported type, number parsing and printing,
   arithmetic, rounding, comparison, hash codes, `UType` and the converter table, plus upper and
   lower case mapping of every code point). `ValueReferenceTests` checks the port against it;
-  `ValueTests` covers the .NET API and the conversions that are not yet ported, and
-  `LargeTextBufferTests` covers `LargeTextBuffer` across its segment boundaries.
+  `ValueTests` covers the .NET API, and `LargeTextBufferTests` covers `LargeTextBuffer` across
+  its segment boundaries.
+- Dates, times, durations, QNames and NOTATIONs: `tools/reference/CalendarReference.java`, with
+  `tests/Saxon.Tests/Value/CalendarReference.inputs.txt` (values of every date, time and
+  duration type, with and without timezones, at leap years, month ends and the edges of each
+  range, plus QName and NOTATION strings) and `CalendarReference.expected.txt` (about 14,000
+  answers: components, timezone adjustment, match keys, map keys, casting to every type,
+  duration arithmetic, comparing and subtracting pairs, adding durations, and parsing under
+  XSD 1.0 rules). `CalendarReferenceTests` checks the port against it.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
