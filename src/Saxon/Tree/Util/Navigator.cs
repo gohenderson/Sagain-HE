@@ -6,11 +6,15 @@
 
 using System.Globalization;
 using System.Text;
+using Saxon.Event;
+using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Pattern;
 using Saxon.Pattern.NodeTest;
+using Saxon.Str;
 using Saxon.Tree.Iter;
+using Saxon.Tree.Tiny;
 using Saxon.Tree.Wrapper;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -25,25 +29,213 @@ namespace Saxon.Tree.Util;
 /// <remarks>
 /// <para>Ported so far: what nodes and axes need. Not ported yet, with what they wait for:</para>
 /// <list type="bullet">
-/// <item><c>getBaseURI</c>, which resolves <c>xml:base</c> with Java's URI rules
-/// (<c>functions.ResolveURI</c>);</item>
 /// <item><c>getNumberSingle</c>, <c>getNumberAny</c> and <c>getNumberMulti</c>, for
 /// <c>xsl:number</c> (patterns and the dynamic context), and <c>getNumberSimple</c>'s and
 /// <c>getPath</c>'s use of the controller's remembered numbers (here they take no
 /// context);</item>
-/// <item><c>copy</c> (the push pipeline, <c>event</c>);</item>
-/// <item><c>getNumberedNodeMatcher</c> and the tiny tree's shortcuts in
-/// <c>isAncestorOrSelf</c> and <c>iteratePrecedingOrAncestorAxis</c> (the tiny tree);</item>
+/// <item><c>copy</c> to an <c>Outputter</c> (the copy to an <see cref="IReceiver"/> is
+/// ported), and <c>isAncestorOrSelf</c>'s case for virtual copies (<c>tree.wrapper</c>);</item>
 /// <item><c>ChildrenAsIterable</c>, which <see cref="NodeInfoDefaults.Children(INodeInfo)"/>
 /// replaces.</item>
 /// </list>
 /// <para>
 /// The filtering iterators close the iterator they filter when they're disposed; the Java's
-/// don't.
+/// don't. <see cref="GetBaseUri(INodeInfo)"/> resolves a relative <c>xml:base</c> with
+/// <see cref="JavaUri"/>, which follows <c>java.net.URI</c>.
 /// </para>
 /// </remarks>
 public static class Navigator
 {
+    /// <summary>
+    /// The base URI of a node (an element or processing instruction): from its
+    /// <c>xml:base</c> attribute, resolved against its parent's base URI, or else from the
+    /// external entity it's in, or else its parent's.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    public static string? GetBaseUri(INodeInfo node) =>
+        GetBaseUri(node, n =>
+        {
+            var parent = (INodeInfo?)n.Parent;
+            return parent is null || parent.SystemId != n.SystemId;
+        });
+
+    /// <summary>
+    /// The base URI of a node, with a test for whether a node is the outermost element of an
+    /// external entity (whose base URI is then the entity's URI).
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <param name="isTopElementWithinEntity">The test for the outermost element of an entity.</param>
+    public static string? GetBaseUri(INodeInfo node, Predicate<INodeInfo> isTopElementWithinEntity)
+    {
+        if (node is null)
+        {
+            throw new ArgumentNullException(nameof(node));
+        }
+        if (isTopElementWithinEntity is null)
+        {
+            throw new ArgumentNullException(nameof(isTopElementWithinEntity));
+        }
+        var xmlBase = node is TinyElementImpl tiny
+            ? tiny.GetAttributeValue(StandardNames.XmlBase)
+            : node.GetAttributeValue(NamespaceUri.Xml, "base");
+        if (xmlBase is not null)
+        {
+            JavaUri baseUri;
+            try
+            {
+                baseUri = new JavaUri(xmlBase);
+                if (baseUri.IsAbsolute)
+                {
+                    return xmlBase;
+                }
+                var parentNode = (INodeInfo?)node.Parent;
+                if (parentNode is null)
+                {
+                    // We have a parentless element with a relative xml:base attribute.
+                    // See for example test XQTS fn-base-uri-10 and base-uri-27
+                    var base2 = new JavaUri(node.SystemId!);
+                    var resolved = xmlBase.Length == 0 ? base2 : base2.Resolve(baseUri);
+                    return resolved.ToString();
+                }
+                var startSysId = node.SystemId;
+                if (startSysId is null)
+                {
+                    return null;
+                }
+                // (The Java also works out here whether the node is the top of its entity, and
+                // doesn't use the answer.)
+                var baseOfParent = new JavaUri((isTopElementWithinEntity(node) ? startSysId : parentNode.BaseUri)!);
+                baseUri = xmlBase.Length == 0 ? baseOfParent : baseOfParent.Resolve(baseUri);
+            }
+            catch (FormatException)
+            {
+                // xml:base is an invalid URI. Just return it as is: the operation that needs the
+                // base URI will probably fail as a result.
+                return xmlBase;
+            }
+            return baseUri.ToString();
+        }
+        var startSystemId = node.SystemId;
+        var parent = (INodeInfo?)node.Parent;
+        if (parent is null)
+        {
+            return startSystemId;
+        }
+        if (startSystemId is not null)
+        {
+            var parentSystemId = parent.SystemId;
+            if (startSystemId != parentSystemId)
+            {
+                // We're at an entity/transclusion boundary; "this" is the base URI
+                return startSystemId;
+            }
+        }
+        return parent.BaseUri;
+    }
+
+    /// <summary>
+    /// Copies a node to a receiver, as tree events: the generic copy for tree models that
+    /// have no faster one (Java <c>copy(NodeInfo, Receiver, int, Location)</c>).
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <param name="receiver">The receiver.</param>
+    /// <param name="copyOptions">What to copy, as <see cref="CopyOptions"/> flags.</param>
+    /// <param name="location">The location to give the copied nodes.</param>
+    /// <exception cref="ArgumentException">The node is an attribute.</exception>
+    public static void Copy(INodeInfo node, IReceiver receiver, int copyOptions, Api.ILocation location)
+    {
+        if (node is null)
+        {
+            throw new ArgumentNullException(nameof(node));
+        }
+        if (receiver is null)
+        {
+            throw new ArgumentNullException(nameof(receiver));
+        }
+        switch (node.NodeKind)
+        {
+            case SaxonType.Document:
+                {
+                    receiver.StartDocument(CopyOptions.GetStartDocumentProperties(copyOptions));
+                    using var children = node.IterateChildAxis(null);
+                    for (INodeInfo? child; (child = (INodeInfo?)children.Next()) is not null;)
+                    {
+                        child.Copy(receiver, copyOptions, location);
+                    }
+                    receiver.EndDocument();
+                    break;
+                }
+            case SaxonType.Element:
+                {
+                    var annotation = (copyOptions & CopyOptions.TypeAnnotations) != 0 ? node.SchemaType! : Untyped.Instance;
+                    var elementName = NameOfNode.MakeName(node);
+                    NamespaceMap nsMap;
+                    if (CopyOptions.Includes(copyOptions, CopyOptions.AllNamespaces))
+                    {
+                        nsMap = node.AllNamespaces!;
+                    }
+                    else
+                    {
+                        // Bug #5861 - we need to ensure the namespaces used in element and
+                        // attribute names are declared
+                        if (elementName.Prefix.Length == 0 && elementName.HasUri(NamespaceUri.Null))
+                        {
+                            nsMap = NamespaceMap.Empty; // Bug 6866
+                        }
+                        else
+                        {
+                            nsMap = NamespaceMap.Of(elementName.Prefix, elementName.NamespaceUri);
+                        }
+                        foreach (var att in node.Attributes())
+                        {
+                            var attName = att.NodeName;
+                            if (attName.Prefix.Length != 0)
+                            {
+                                nsMap = nsMap.Put(attName.Prefix, attName.NamespaceUri);
+                            }
+                        }
+                    }
+                    receiver.StartElement(elementName, annotation, node.Attributes(), nsMap, location,
+                        ReceiverOption.BequeathInheritedNamespacesOnly | ReceiverOption.NamespaceOk);
+
+                    // output the children
+                    using (var children = node.IterateChildAxis(null))
+                    {
+                        for (INodeInfo? child; (child = (INodeInfo?)children.Next()) is not null;)
+                        {
+                            child.Copy(receiver, copyOptions, location);
+                        }
+                    }
+
+                    // finally the end tag
+                    receiver.EndElement();
+                    return;
+                }
+            case SaxonType.Attribute:
+                throw new ArgumentException("Cannot copy attribute to Receiver", nameof(node));
+            case SaxonType.Text:
+                {
+                    var value = node.UnicodeStringValue;
+                    if (value.Length != 0)
+                    {
+                        // zero-length text nodes can arise from external model wrappers
+                        receiver.Characters(value, location, ReceiverOption.None);
+                    }
+                    return;
+                }
+            case SaxonType.Comment:
+                receiver.Comment(node.UnicodeStringValue, location, ReceiverOption.None);
+                return;
+            case SaxonType.ProcessingInstruction:
+                receiver.ProcessingInstruction(node.LocalPart, node.UnicodeStringValue, location, ReceiverOption.None);
+                return;
+            case SaxonType.Namespace:
+                throw new ArgumentException("Cannot copy namespace to Receiver", nameof(node));
+            default:
+                break;
+        }
+    }
+
     /// <summary>The value of an attribute of an element, or null (the element's own <see cref="INodeInfo.GetAttributeValue"/>).</summary>
     /// <param name="element">The element.</param>
     /// <param name="uri">The attribute's namespace.</param>
@@ -482,6 +674,26 @@ public static class Navigator
         {
             return a.Equals(d);
         }
+        // Fast path for the TinyTree implementation
+        if (a is TinyNodeImpl tinyA)
+        {
+            if (d is TinyNodeImpl tinyD)
+            {
+                return tinyA.IsAncestorOrSelf(tinyD);
+            }
+            else if (d is TinyTextualElement.TinyTextualElementText)
+            {
+                return a.Equals(d) || IsAncestorOrSelf(a, d.Parent!);
+            }
+            else if (d.NodeKind == SaxonType.Namespace)
+            {
+                // fall through
+            }
+            else
+            {
+                return false;
+            }
+        }
         var p = d;
         while (p is not null)
         {
@@ -492,6 +704,29 @@ public static class Navigator
             p = p.Parent;
         }
         return false;
+    }
+
+    /// <summary>
+    /// A function that tests the nodes of an array-held tree (the tiny tree) by number, for a
+    /// predicate; the function is false for the tree's internal parent-pointer entries.
+    /// </summary>
+    /// <param name="predicate">The predicate, or null for none.</param>
+    /// <param name="tree">The tree.</param>
+    public static Predicate<int> GetNumberedNodeMatcher(INodePredicate? predicate, INodeVectorTree tree)
+    {
+        if (tree is null)
+        {
+            throw new ArgumentNullException(nameof(tree));
+        }
+        if (predicate is null || ReferenceEquals(predicate, AnyGNode.Instance))
+        {
+            return nodeNr => tree.NodeKindArray[nodeNr] != SaxonType.ParentPointer;
+        }
+        if (predicate is INodeVectorMatchMaker maker)
+        {
+            return maker.GetMatcher(tree);
+        }
+        return nodeNr => tree.NodeKindArray[nodeNr] != SaxonType.ParentPointer && predicate.Test(tree.GetNode(nodeNr));
     }
 
     /// <summary>The kinds of node a predicate can match: a node test's UType, or every XML node kind.</summary>
@@ -869,6 +1104,11 @@ public static class Navigator
     /// <param name="predicate">The condition, or null for none.</param>
     public static ISequenceIterator IteratePrecedingOrAncestorAxis(IGNode origin, INodePredicate? predicate)
     {
+        if (origin is TinyNodeImpl n && origin is not TinyAttributeImpl)
+        {
+            // Fast path for tinytree
+            return new Tiny.PrecedingIterator(n.Tree, n, predicate, true);
+        }
         var iter = new PrecedingIterator(origin, true);
         if (predicate is not null && !ReferenceEquals(predicate, AnyGNode.Instance))
         {

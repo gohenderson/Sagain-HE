@@ -83,8 +83,24 @@ so the expected answers are always the Java's own.
   only parents, children, attributes and namespaces, so the axes, ordering and paths come from
   the code being ported; the Java program also builds Saxon's tiny tree of each document and
   fails if it answers differently. Calls that hit a bug in the Java (SAXON-BUGS.md) are
-  skipped on both sides. `NodeReferenceTests` checks the port against it; `NodeTests` covers
-  the bug fixes and the .NET API.
+  skipped on both sides. `NodeReferenceTests` checks the port against it, and runs the same
+  document checks again on the port's own tiny tree (what the Java checks of its tiny tree);
+  `NodeTests` covers the bug fixes and the .NET API.
+- The tiny tree (`tree.tiny`, with `TinyBuilder` and the XmlReader loader):
+  `tools/reference/TinyTreeReference.java`, with
+  `tests/Saxon.Tests/Tree/TinyTreeReference.inputs.txt` (thirteen documents: whitespace text,
+  textual elements, more than ten siblings for the parent pointers, CDATA, character and
+  internal entities, DTD attribute defaults, `xml:id` and `xml:base`, namespace redeclarations,
+  comments and processing instructions outside the document element, normalized attribute
+  values) and `TinyTreeReference.expected.txt` (about 37,000 answers: the tree's arrays and
+  text buffers; for every node its kind, names, class, string and typed values, base URI,
+  generated ID, ID flags, namespaces, every axis through the node's own iterators with seven
+  kinds of test, atomized children, document order and equality; `selectID`; copies of the
+  document and of each element into new trees, as arrays; and `java.net.URI`'s resolve, which
+  the port has as `JavaUri`). The Java parses with SAX and the port with `XmlReader`, so the
+  documents avoid what an `XmlReader` can't report (ARCHITECTURE.md). `TinyTreeReferenceTests`
+  checks the port against it; `TinyTreeTests` covers the loader's settings, security, errors,
+  line numbers, the condensed builder and the builder monitor.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).

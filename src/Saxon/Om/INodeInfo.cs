@@ -28,8 +28,8 @@ namespace Saxon.Om;
 /// <see cref="ItemDefaults"/>), which implementations call.
 /// </para>
 /// <para>
-/// Not ported yet: <c>copy</c> and <c>deliver</c> (they need the push pipeline, <c>event</c>),
-/// and <c>asActiveSource</c> (<c>lib</c>). <c>setSystemId</c> is the setter of
+/// Not ported yet: <c>deliver</c> (it needs <c>Sender</c>) and <c>asActiveSource</c>
+/// (<c>lib</c>). <c>setSystemId</c> is the setter of
 /// <see cref="SystemId"/>.
 /// </para>
 /// </remarks>
@@ -136,4 +136,14 @@ public interface INodeInfo : IGNode, ILocation
 
     /// <summary>Whether this is a streamed node (default: false; streaming needs Saxon-EE).</summary>
     bool IsStreamed { get; }
+
+    /// <summary>
+    /// Copies this node and its subtree to a receiver, as tree events (default:
+    /// <see cref="NodeInfoDefaults.Copy"/>).
+    /// </summary>
+    /// <param name="receiver">The receiver.</param>
+    /// <param name="copyOptions">What to copy, as <see cref="CopyOptions"/> flags.</param>
+    /// <param name="location">The location to give the copied nodes.</param>
+    /// <exception cref="ArgumentException">This node is an attribute or namespace node, which can't be copied on its own.</exception>
+    void Copy(Event.IReceiver receiver, int copyOptions, ILocation location);
 }
