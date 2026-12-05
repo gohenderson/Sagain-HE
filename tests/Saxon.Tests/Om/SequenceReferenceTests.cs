@@ -159,7 +159,7 @@ public class SequenceReferenceTests
         var inputs = new List<List<IItem>>();
         foreach (var l in lines)
         {
-            if (l.StartsWith('#') || l.Length == 0)
+            if (l.StartsWith("#", StringComparison.Ordinal) || l.Length == 0)
             {
                 continue;
             }
