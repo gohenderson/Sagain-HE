@@ -43,12 +43,14 @@ public class ValueReference {
     private static final StringBuilder out = new StringBuilder();
     private static final ConversionRules RULES = ConversionRules.DEFAULT;
 
-    // The ported built-in atomic types, by local name.
+    // The built-in atomic types, by local name.
     static final String[] TYPES = {
         "anyAtomicType", "string", "untypedAtomic", "normalizedString", "token", "language", "NMTOKEN", "Name",
         "NCName", "ID", "IDREF", "ENTITY", "boolean", "decimal", "integer", "long", "int", "short", "byte",
         "nonNegativeInteger", "positiveInteger", "nonPositiveInteger", "negativeInteger", "unsignedLong",
-        "unsignedInt", "unsignedShort", "unsignedByte", "double", "float", "anyURI", "hexBinary", "base64Binary"};
+        "unsignedInt", "unsignedShort", "unsignedByte", "double", "float", "anyURI", "hexBinary", "base64Binary",
+        "duration", "dayTimeDuration", "yearMonthDuration", "dateTime", "dateTimeStamp", "date", "time", "gYear",
+        "gYearMonth", "gMonth", "gMonthDay", "gDay", "QName", "NOTATION"};
 
     // Targets for converting numeric values.
     static final String[] NUMERIC_TARGETS = {

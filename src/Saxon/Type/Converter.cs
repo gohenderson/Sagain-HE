@@ -25,12 +25,6 @@ namespace Saxon.Type;
 /// <c>AtomicValue</c>; .NET Framework has no covariant return types, so here an unfailing converter
 /// implements <see cref="UnfailingConverter.ConvertValue"/>, which returns the value, and
 /// <see cref="Convert(AtomicValue)"/> calls it.</para>
-/// <para>Not yet ported, because the date, time, duration, QName and NOTATION values aren't: the
-/// converters between those types (<c>DurationToDayTimeDuration</c>,
-/// <c>DurationToYearMonthDuration</c>, <c>DateToDateTime</c>, <c>DateTimeToDate</c>,
-/// <c>DateTimeToGMonth</c>, <c>DateTimeToGYearMonth</c>, <c>DateTimeToGYear</c>,
-/// <c>DateTimeToGMonthDay</c>, <c>DateTimeToGDay</c>, <c>DateTimeToTime</c>, <c>NotationToQName</c>
-/// and <c>QNameToNotation</c>).</para>
 /// </remarks>
 #pragma warning disable CA1034 // Nested types keep Java's structure: Converter.NumericToFloat and so on.
 public abstract class Converter
@@ -659,5 +653,151 @@ public abstract class Converter
         /// <summary>True.</summary>
         public override bool IsPromoter => true;
     }
+
+    /// <summary>Converts xs:duration to xs:dayTimeDuration, keeping only the days and time.</summary>
+    public class DurationToDayTimeDuration : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly DurationToDayTimeDuration Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            new DayTimeDurationValue(((DurationValue)(input ?? throw new ArgumentNullException(nameof(input)))).TotalSeconds);
+    }
+
+    /// <summary>Converts xs:duration to xs:yearMonthDuration, keeping only the years and months.</summary>
+    public class DurationToYearMonthDuration : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly DurationToYearMonthDuration Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            YearMonthDurationValue.FromMonths(((DurationValue)(input ?? throw new ArgumentNullException(nameof(input)))).TotalMonths);
+    }
+
+    /// <summary>Converts xs:dateTime to xs:date, keeping the timezone.</summary>
+    public class DateTimeToDate : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly DateTimeToDate Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            DateFrom((DateTimeValue)(input ?? throw new ArgumentNullException(nameof(input))));
+    }
+
+    /// <summary>Converts xs:dateTime to xs:gDay.</summary>
+    public class DateTimeToGDay : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly DateTimeToGDay Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            GDayFrom((DateTimeValue)(input ?? throw new ArgumentNullException(nameof(input))));
+    }
+
+    /// <summary>Converts xs:dateTime to xs:gMonth.</summary>
+    public class DateTimeToGMonth : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly DateTimeToGMonth Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            GMonthFrom((DateTimeValue)(input ?? throw new ArgumentNullException(nameof(input))));
+    }
+
+    /// <summary>Converts xs:dateTime to xs:gMonthDay.</summary>
+    public class DateTimeToGMonthDay : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly DateTimeToGMonthDay Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            GMonthDayFrom((DateTimeValue)(input ?? throw new ArgumentNullException(nameof(input))));
+    }
+
+    /// <summary>Converts xs:dateTime to xs:gYear.</summary>
+    public class DateTimeToGYear : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly DateTimeToGYear Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            GYearFrom((DateTimeValue)(input ?? throw new ArgumentNullException(nameof(input))));
+    }
+
+    /// <summary>Converts xs:dateTime to xs:gYearMonth.</summary>
+    public class DateTimeToGYearMonth : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly DateTimeToGYearMonth Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            GYearMonthFrom((DateTimeValue)(input ?? throw new ArgumentNullException(nameof(input))));
+    }
+
+    /// <summary>Converts xs:dateTime to xs:time, keeping the timezone.</summary>
+    public class DateTimeToTime : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly DateTimeToTime Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            TimeFrom((DateTimeValue)(input ?? throw new ArgumentNullException(nameof(input))));
+    }
+
+    /// <summary>Converts xs:date to xs:dateTime: midnight at the start of the day.</summary>
+    public class DateToDateTime : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly DateToDateTime Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            ((DateValue)(input ?? throw new ArgumentNullException(nameof(input)))).ToDateTime();
+    }
+
+    /// <summary>Converts xs:NOTATION to xs:QName.</summary>
+    public class NotationToQName : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly NotationToQName Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            new QNameValue(((NotationValue)(input ?? throw new ArgumentNullException(nameof(input)))).StructuredQName, BuiltInAtomicType.QName);
+    }
+
+    /// <summary>Converts xs:QName to xs:NOTATION.</summary>
+    public class QNameToNotation : UnfailingConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly QNameToNotation Instance = new();
+
+        /// <inheritdoc/>
+        public override AtomicValue ConvertValue(AtomicValue input) =>
+            new NotationValue(((QNameValue)(input ?? throw new ArgumentNullException(nameof(input)))).StructuredQName, BuiltInAtomicType.Notation);
+    }
+
+    private static DateValue DateFrom(DateTimeValue dt) => new(dt.Year, dt.Month, dt.Day, dt.TimezoneInMinutes);
+
+    private static GDayValue GDayFrom(DateTimeValue dt) => new(dt.Day, dt.TimezoneInMinutes);
+
+    private static GMonthValue GMonthFrom(DateTimeValue dt) => new(dt.Month, dt.TimezoneInMinutes);
+
+    private static GMonthDayValue GMonthDayFrom(DateTimeValue dt) => new(dt.Month, dt.Day, dt.TimezoneInMinutes);
+
+    private static GYearValue GYearFrom(DateTimeValue dt) => new(dt.Year, dt.TimezoneInMinutes);
+
+    private static GYearMonthValue GYearMonthFrom(DateTimeValue dt) => new(dt.Year, dt.Month, dt.TimezoneInMinutes);
+
+    private static TimeValue TimeFrom(DateTimeValue dt) => new(dt.Hour, dt.Minute, dt.Second, dt.TimezoneInMinutes, BuiltInAtomicType.Time);
 }
 #pragma warning restore CA1034

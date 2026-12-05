@@ -266,9 +266,13 @@ public sealed class BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
         return new BigDecimal(DivideAndRound(numerator, denominator, mode), scale);
     }
 
-    /// <summary>The remainder of truncating division, <c>this - this.DivideToIntegralValue(divisor) × divisor</c>.</summary>
+    /// <summary>
+    /// The exact quotient (Java <c>divide(BigDecimal)</c>), with the scale nearest to
+    /// <c>this.Scale - divisor.Scale</c> that holds it.
+    /// </summary>
     /// <exception cref="DivideByZeroException">The divisor is zero.</exception>
-    public BigDecimal Remainder(BigDecimal divisor)
+    /// <exception cref="ArithmeticException">The quotient has no exact decimal form (such as 1/3).</exception>
+    public BigDecimal Divide(BigDecimal divisor)
     {
         if (divisor is null)
         {
@@ -278,9 +282,107 @@ public sealed class BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
         {
             throw new DivideByZeroException("Division by zero");
         }
-        var (a, b, scale) = Align(this, divisor);
-        return new BigDecimal(BigInteger.Remainder(a, b), scale);
+        var preferredScale = (long)Scale - divisor.Scale;
+        if (UnscaledValue.IsZero)
+        {
+            return new BigDecimal(BigInteger.Zero, SaturateScale(preferredScale));
+        }
+        var gcd = BigInteger.GreatestCommonDivisor(UnscaledValue, divisor.UnscaledValue);
+        var numerator = UnscaledValue / gcd;
+        var denominator = divisor.UnscaledValue / gcd;
+        if (denominator.Sign < 0)
+        {
+            numerator = -numerator;
+            denominator = -denominator;
+        }
+        // The quotient is exact only if the denominator is 2^twos × 5^fives.
+        var rest = denominator;
+        var twos = 0;
+        var fives = 0;
+        while (rest.IsEven)
+        {
+            rest /= 2;
+            twos++;
+        }
+        while ((rest % 5).IsZero)
+        {
+            rest /= 5;
+            fives++;
+        }
+        if (!rest.IsOne)
+        {
+            throw new ArithmeticException("Non-terminating decimal expansion; no exact representable decimal result.");
+        }
+        var k = Math.Max(twos, fives);
+        var unscaled = numerator * (BigInteger.Pow(Ten, k) / denominator);
+        var scale = preferredScale + k;
+        while (scale > preferredScale)
+        {
+            var q = BigInteger.DivRem(unscaled, Ten, out var r);
+            if (!r.IsZero)
+            {
+                break;
+            }
+            unscaled = q;
+            scale--;
+        }
+        return new BigDecimal(unscaled, checked((int)scale));
     }
+
+    /// <summary>
+    /// The integer part of the quotient, truncated toward zero (Java
+    /// <c>divideToIntegralValue</c>), with Java's choice of scale.
+    /// </summary>
+    /// <exception cref="DivideByZeroException">The divisor is zero.</exception>
+    public BigDecimal DivideToIntegralValue(BigDecimal divisor)
+    {
+        if (divisor is null)
+        {
+            throw new ArgumentNullException(nameof(divisor));
+        }
+        if (divisor.UnscaledValue.IsZero)
+        {
+            throw new DivideByZeroException("Division by zero");
+        }
+        var preferredScale = SaturateScale((long)Scale - divisor.Scale);
+        var (a, b, _) = Align(this, divisor);
+        var n = BigInteger.Divide(a, b);
+        if (n.IsZero)
+        {
+            return new BigDecimal(BigInteger.Zero, preferredScale);
+        }
+        var scale = 0;
+        while (scale > preferredScale)
+        {
+            var q = BigInteger.DivRem(n, Ten, out var r);
+            if (!r.IsZero)
+            {
+                break;
+            }
+            n = q;
+            scale--;
+        }
+        var result = new BigDecimal(n, scale);
+        return scale < preferredScale ? result.SetScale(preferredScale, RoundingMode.Unnecessary) : result;
+    }
+
+    /// <summary>
+    /// The integer part of the quotient and the remainder (Java <c>divideAndRemainder</c>):
+    /// <c>DivideToIntegralValue(divisor)</c> and <c>this - quotient × divisor</c>.
+    /// </summary>
+    /// <exception cref="DivideByZeroException">The divisor is zero.</exception>
+    public (BigDecimal Quotient, BigDecimal Remainder) DivideAndRemainder(BigDecimal divisor)
+    {
+        var quotient = DivideToIntegralValue(divisor);
+        return (quotient, Subtract(quotient.Multiply(divisor)));
+    }
+
+    /// <summary>The remainder of truncating division, <c>this - this.DivideToIntegralValue(divisor) × divisor</c>.</summary>
+    /// <exception cref="DivideByZeroException">The divisor is zero.</exception>
+    public BigDecimal Remainder(BigDecimal divisor) => DivideAndRemainder(divisor).Remainder;
+
+    private static int SaturateScale(long scale) =>
+        scale > int.MaxValue ? int.MaxValue : scale < int.MinValue ? int.MinValue : (int)scale;
 
     /// <summary>The value with a new scale, rounded as <paramref name="mode"/> says if digits are lost.</summary>
     /// <exception cref="ArithmeticException">The mode is <see cref="RoundingMode.Unnecessary"/> and digits would be lost.</exception>
@@ -296,6 +398,9 @@ public sealed class BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
         }
         return new BigDecimal(DivideAndRound(UnscaledValue, BigInteger.Pow(Ten, Scale - newScale), mode), newScale);
     }
+
+    /// <summary>The value times 10^n, by changing only the scale (Java <c>scaleByPowerOfTen</c>).</summary>
+    public BigDecimal ScaleByPowerOfTen(int n) => new(UnscaledValue, checked(Scale - n));
 
     /// <summary>
     /// The same value with no trailing zeros in the unscaled value (so 1.500 becomes 1.5, and
@@ -330,6 +435,30 @@ public sealed class BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
             return UnscaledValue * BigInteger.Pow(Ten, -Scale);
         }
         return BigInteger.Divide(UnscaledValue, BigInteger.Pow(Ten, Scale));
+    }
+
+    /// <summary>The value as a long, if it is a whole number that fits (Java <c>longValueExact</c>).</summary>
+    /// <exception cref="ArithmeticException">The value has a fraction or doesn't fit.</exception>
+    public long ToLongExact()
+    {
+        var n = ToBigInteger();
+        if (CompareTo(new BigDecimal(n)) != 0 || n < long.MinValue || n > long.MaxValue)
+        {
+            throw new ArithmeticException("Rounding necessary or overflow");
+        }
+        return (long)n;
+    }
+
+    /// <summary>The value as an int, if it is a whole number that fits (Java <c>intValueExact</c>).</summary>
+    /// <exception cref="ArithmeticException">The value has a fraction or doesn't fit.</exception>
+    public int ToIntExact()
+    {
+        var n = ToLongExact();
+        if (n < int.MinValue || n > int.MaxValue)
+        {
+            throw new ArithmeticException("Overflow");
+        }
+        return (int)n;
     }
 
     /// <summary>The nearest double (Java <c>doubleValue()</c>).</summary>

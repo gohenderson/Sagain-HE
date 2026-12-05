@@ -19,13 +19,8 @@ namespace Saxon.Type;
 /// without converting it.
 /// </summary>
 /// <remarks>
-/// Not yet ported, because the values they make aren't: the converters to durations, dates,
-/// times, the g* types, xs:QName, xs:NOTATION and union types (<c>StringToDuration</c>,
-/// <c>StringToDayTimeDuration</c>, <c>StringToYearMonthDuration</c>, <c>StringToDateTime</c>,
-/// <c>StringToDateTimeStamp</c>, <c>StringToDate</c>, <c>StringToGMonth</c>,
-/// <c>StringToGYearMonth</c>, <c>StringToGYear</c>, <c>StringToGMonthDay</c>, <c>StringToGDay</c>,
-/// <c>StringToTime</c>, <c>StringToQName</c>, <c>StringToNotation</c> and
-/// <c>StringToUnionConverter</c>).
+/// Not yet ported: <c>StringToUnionConverter</c>, which needs union types (<c>UnionType</c>,
+/// from the schema support).
 /// </remarks>
 #pragma warning disable CA1034 // Nested types keep Java's structure: StringConverter.StringToDecimal and so on.
 public abstract class StringConverter : Converter
@@ -594,6 +589,264 @@ public abstract class StringConverter : Converter
             ConversionRules!.IsValidUri((input ?? throw new ArgumentNullException(nameof(input))).ToString())
                 ? null
                 : new ValidationFailure("Invalid URI: " + input);
+    }
+
+    /// <summary>Converts to xs:duration.</summary>
+    public class StringToDuration : StringConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly StringToDuration Instance = new();
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input) => DurationValue.MakeDuration(input);
+    }
+
+    /// <summary>Converts to xs:dayTimeDuration.</summary>
+    public class StringToDayTimeDuration : StringConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly StringToDayTimeDuration Instance = new();
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input) => DayTimeDurationValue.MakeDayTimeDurationValue(input);
+    }
+
+    /// <summary>Converts to xs:yearMonthDuration.</summary>
+    public class StringToYearMonthDuration : StringConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly StringToYearMonthDuration Instance = new();
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input) => YearMonthDurationValue.MakeYearMonthDurationValue(input);
+    }
+
+    /// <summary>Converts to xs:gMonth.</summary>
+    public class StringToGMonth : StringConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly StringToGMonth Instance = new();
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input) => GMonthValue.MakeGMonthValue(input);
+    }
+
+    /// <summary>Converts to xs:gMonthDay.</summary>
+    public class StringToGMonthDay : StringConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly StringToGMonthDay Instance = new();
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input) => GMonthDayValue.MakeGMonthDayValue(input);
+    }
+
+    /// <summary>Converts to xs:gDay.</summary>
+    public class StringToGDay : StringConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly StringToGDay Instance = new();
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input) => GDayValue.MakeGDayValue(input);
+    }
+
+    /// <summary>Converts to xs:time.</summary>
+    public class StringToTime : StringConverter
+    {
+        /// <summary>The instance.</summary>
+        public static readonly StringToTime Instance = new();
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input) => TimeValue.MakeTimeValue(input);
+    }
+
+    /// <summary>Converts to xs:dateTime, by the given conversion rules (which say whether year zero is allowed).</summary>
+    public class StringToDateTime : StringConverter
+    {
+        /// <summary>A converter using the given rules.</summary>
+        public StringToDateTime(ConversionRules rules)
+            : base(rules ?? throw new ArgumentNullException(nameof(rules)))
+        {
+        }
+
+        private ConversionRules Rules => ConversionRules!;
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input) => DateTimeValue.MakeDateTimeValue(input, Rules);
+    }
+
+    /// <summary>Converts to xs:date, by the given conversion rules (which say whether year zero is allowed).</summary>
+    public class StringToDate : StringConverter
+    {
+        /// <summary>A converter using the given rules.</summary>
+        public StringToDate(ConversionRules rules)
+            : base(rules ?? throw new ArgumentNullException(nameof(rules)))
+        {
+        }
+
+        private ConversionRules Rules => ConversionRules!;
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input) => DateValue.TryParseDate((input ?? throw new ArgumentNullException(nameof(input))).ToString(), Rules.AllowYearZero);
+    }
+
+    /// <summary>Converts to xs:gYearMonth, by the given conversion rules (which say whether year zero is allowed).</summary>
+    public class StringToGYearMonth : StringConverter
+    {
+        /// <summary>A converter using the given rules.</summary>
+        public StringToGYearMonth(ConversionRules rules)
+            : base(rules ?? throw new ArgumentNullException(nameof(rules)))
+        {
+        }
+
+        private ConversionRules Rules => ConversionRules!;
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input) => GYearMonthValue.MakeGYearMonthValue(input, Rules);
+    }
+
+    /// <summary>Converts to xs:gYear, by the given conversion rules (which say whether year zero is allowed).</summary>
+    public class StringToGYear : StringConverter
+    {
+        /// <summary>A converter using the given rules.</summary>
+        public StringToGYear(ConversionRules rules)
+            : base(rules ?? throw new ArgumentNullException(nameof(rules)))
+        {
+        }
+
+        private ConversionRules Rules => ConversionRules!;
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input) => GYearValue.MakeGYearValue(input, Rules);
+    }
+
+    /// <summary>Converts to xs:dateTimeStamp: an xs:dateTime that must have a timezone.</summary>
+    public class StringToDateTimeStamp : StringConverter
+    {
+        /// <summary>A converter using the given rules.</summary>
+        public StringToDateTimeStamp(ConversionRules rules)
+            : base(rules ?? throw new ArgumentNullException(nameof(rules)))
+        {
+        }
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input)
+        {
+            var val = DateTimeValue.MakeDateTimeValue(input, ConversionRules!);
+            if (val is DateTimeValue dtv)
+            {
+                if (!dtv.HasTimezone)
+                {
+                    return new ValidationFailure("Supplied DateTimeStamp value " + input + " has no time zone");
+                }
+                val = dtv.WithMetadata(BuiltInAtomicType.DateTimeStamp);
+            }
+            return val;
+        }
+    }
+
+    /// <summary>
+    /// Converts to xs:QName, resolving the prefix with a namespace resolver (which
+    /// <see cref="SetNamespaceResolver"/> supplies).
+    /// </summary>
+    public class StringToQName : StringConverter
+    {
+        private INamespaceResolver? _nsResolver;
+
+        /// <summary>A converter using the given rules, with no namespace resolver yet.</summary>
+        public StringToQName(ConversionRules rules)
+            : base(rules)
+        {
+        }
+
+        /// <summary>A copy of this converter that resolves prefixes with the given resolver.</summary>
+        public override Converter SetNamespaceResolver(INamespaceResolver resolver) =>
+            new StringToQName(ConversionRules!) { _nsResolver = resolver };
+
+        /// <inheritdoc/>
+        public override INamespaceResolver? NamespaceResolver => _nsResolver;
+
+        /// <inheritdoc/>
+        /// <exception cref="NotSupportedException">There is no namespace resolver.</exception>
+        public override IConversionResult ConvertString(UnicodeString input)
+        {
+            if (_nsResolver is null)
+            {
+                throw new NotSupportedException("Cannot validate a QName without a namespace resolver");
+            }
+            try
+            {
+                var parts = NameChecker.GetQNameParts(Whitespace.Trim((input ?? throw new ArgumentNullException(nameof(input))).ToString()));
+                var uri = _nsResolver.GetUriForPrefix(parts[0], true);
+                if (uri is null)
+                {
+                    return new ValidationFailure("Namespace prefix " + Err.Wrap(parts[0]) + " has not been declared", "FONS0004");
+                }
+                return new QNameValue(parts[0], uri, parts[1], BuiltInAtomicType.QName, false);
+            }
+            catch (QNameException)
+            {
+                return new ValidationFailure("Invalid lexical QName " + Err.Wrap(input));
+            }
+            catch (XPathException err)
+            {
+                return new ValidationFailure(err.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Converts to xs:NOTATION, resolving the prefix with a namespace resolver (which
+    /// <see cref="SetNamespaceResolver"/> supplies).
+    /// </summary>
+    public class StringToNotation : StringConverter
+    {
+        private INamespaceResolver? _nsResolver;
+
+        /// <summary>A converter using the given rules, with no namespace resolver yet.</summary>
+        public StringToNotation(ConversionRules rules)
+            : base(rules)
+        {
+        }
+
+        /// <summary>A copy of this converter that resolves prefixes with the given resolver.</summary>
+        public override Converter SetNamespaceResolver(INamespaceResolver resolver) =>
+            new StringToNotation(ConversionRules!) { _nsResolver = resolver };
+
+        /// <inheritdoc/>
+        public override INamespaceResolver? NamespaceResolver => _nsResolver;
+
+        /// <inheritdoc/>
+        /// <exception cref="NotSupportedException">There is no namespace resolver.</exception>
+        public override IConversionResult ConvertString(UnicodeString input)
+        {
+            if (_nsResolver is null)
+            {
+                throw new NotSupportedException("Cannot validate a NOTATION without a namespace resolver");
+            }
+            try
+            {
+                var parts = NameChecker.GetQNameParts(Whitespace.Trim((input ?? throw new ArgumentNullException(nameof(input))).ToString()));
+                var uri = _nsResolver.GetUriForPrefix(parts[0], true);
+                if (uri is null)
+                {
+                    return new ValidationFailure("Namespace prefix " + Err.Wrap(parts[0]) + " has not been declared");
+                }
+                // As in the Java, there is no check that the notation is declared: only the
+                // enumeration facet of a type derived from xs:NOTATION needs that, and the schema
+                // compiler handles it.
+                return new NotationValue(parts[0], uri, parts[1], false);
+            }
+            catch (QNameException)
+            {
+                return new ValidationFailure("Invalid lexical QName " + Err.Wrap(input));
+            }
+            catch (XPathException err)
+            {
+                return new ValidationFailure(err.Message);
+            }
+        }
     }
 }
 #pragma warning restore CA1034

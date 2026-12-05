@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Om;
 using Saxon.Value;
 
 namespace Saxon.Expr.Sort;
@@ -23,9 +24,8 @@ public static class AtomicSortComparer
 
     private sealed class MatchKeyForNaN : IAtomicMatchKey
     {
-        // Java returns the QName saxon:NaN in the namespace http://saxon.sf.net/collation-key, a
-        // value equal to itself and nothing else; QNameValue isn't ported yet.
+        // A value equal to itself and nothing else: the QName saxon:NaN in a namespace of its own.
         public AtomicValue AsAtomic() =>
-            throw new NotSupportedException("The atomic value of the NaN match key needs xs:QName, which isn't ported yet");
+            new QNameValue("saxon", NamespaceUri.Of("http://saxon.sf.net/collation-key"), "NaN");
     }
 }

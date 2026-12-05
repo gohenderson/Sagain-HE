@@ -132,8 +132,8 @@ Bottom-up, so each step can be tested on its own against the Java:
 
 1. Foundations: `Version` (done), `str` (Unicode strings: done, except the consumers that need
    iterators), `value` and `type` (atomic values and the type system: strings, booleans,
-   numbers, URIs, binary values and the conversions between them done; dates, times,
-   durations, QNames and NOTATIONs to come), `om` (the node and sequence model), `tree` (the
+   numbers, URIs, binary values, dates, times, durations, QNames, NOTATIONs and the conversions
+   between them done, except casting to union types), `om` (the node and sequence model), `tree` (the
    tiny tree).
 2. XPath: `expr`, `functions`, `sxpath`, `pattern`; the XPath API in `s9api`.
 3. Serialization: `serialize`, `event`.
@@ -220,14 +220,17 @@ them against the Java): two `StringView`s that have both been converted, two `Bm
 Ported so far: the strings and their subtypes (`StringValue`, `AnyUriValue`), `BooleanValue`,
 the numbers (`NumericValue`, `DecimalValue`, `IntegerValue`, `Int64Value`, `BigIntegerValue`,
 `BigDecimalValue`, `DoubleValue`, `FloatValue`, `FloatingPointConverter`), the binary values,
-`EmptySequence` and `Whitespace`; the type interfaces, `UType`, `BuiltInAtomicType`,
+the durations (`DurationValue`, `DayTimeDurationValue`, `YearMonthDurationValue`), the dates
+and times (`CalendarValue`, `GDateValue`, `DateTimeValue`, `DateValue`, `TimeValue` and the
+five g* types), `QualifiedNameValue`, `QNameValue`, `NotationValue`, `EmptySequence` and
+`Whitespace`; the type interfaces, `UType`, `BuiltInAtomicType`,
 `AnySimpleType`, `BuiltInType`, `SaxonType` (Java `Type`), the converters and
 `ConversionRules`; and, partly, the contracts they need from other packages: `om`
 (`IItem`, `ISequence`, `IGroundedValue`, `IAtomicSequence`, `StructuredQName`,
 `NamespaceUri`, `StandardNames`, `NameChecker`), `trans` (`XPathException`, `Err`), `lib`
 (`NamespaceConstant`, `ConversionRules`, `IStringCollator`), `expr.sort` (match keys,
-`CodepointCollator`), `ma.map` (`Int32MapKey`, `BigDecimalMapKey`), `functions`
-(`RoundingRule`), `expr` (`Calculator.DecimalDivide`), `serialize.charcode`
+`CodepointCollator`, `SimpleTypeComparison`), `om` (`SequenceTool.IndeterminateOrdering`), `ma.map` (`Int32MapKey`, `BigDecimalMapKey`), `functions`
+(`RoundingRule`, `AccessorComponent`), `expr` (`Calculator.DecimalDivide`), `serialize.charcode`
 (`XmlCharacterData`) and `z` (`IntRangeToIntMap`). Each class's doc comment lists what's
 not ported yet and why.
 
@@ -265,20 +268,45 @@ Shape (idiomatic .NET, same behaviour):
 - `UType` is a class with value equality: the Java compares UTypes with `==` in a few places,
   which is identity there. `UType.Decompose()` returns a `SortedSet` (Java's `HashSet` order
   changes from run to run).
-- `AtomicValue` keeps reference equality (the Java's `equals` throws), and its default
-  `IsIdentical` throws `NotSupportedException` until `SimpleTypeComparison` is ported.
+- `AtomicValue` keeps reference equality (the Java's `equals` throws). Its default
+  `IsIdentical` uses `SimpleTypeComparison` as the Java does; `SimpleTypeComparison` has only
+  the comparison of single atomic values (its sequence methods need `om`'s iterators).
 - `Whitespace.Trim(string)` and `AnyUriValue.Decode` don't accept null (the Java returns
   null for null).
-- Conversions to and from types whose values aren't ported yet (dates, times, durations,
-  the g* types, xs:QName, xs:NOTATION) throw `NotSupportedException` instead of converting.
-  Validating against xs:dateTimeStamp does too.
+- Java's covariant overrides of `CalendarValue.add` and `adjustTimezone` (a `DateValue` plus
+  a duration is a `DateValue`) are a non-virtual `Add`/`AdjustTimezone` on `CalendarValue` that
+  calls a protected abstract `AddCore`/`AdjustTimezoneCore`, and `DateTimeValue`, `DateValue`
+  and `TimeValue` hide `Add`/`AdjustTimezone` with `new` methods of their own return type.
+- `CalendarValue.Subtract`, which in the Java takes an `XPathContext` only to read the
+  implicit timezone, takes the timezone in minutes instead: `CalendarValue.MissingTimezone`
+  when it isn't known (the Java's null context). `CalendarValue.NoTimezone` is Java's
+  `NO_TIMEZONE`.
+- The Java interop with `java.time`, `java.util.GregorianCalendar`, `XMLGregorianCalendar`,
+  `TemporalAccessor` and JAXP's `QName` is dropped. In its place: `DateTimeValue.Now`,
+  `FromDateTimeOffset`/`ToDateTimeOffset`, `FromSystemDateTime`/`ToSystemDateTime` and
+  `FromEpochMilliseconds`/`FromEpochSeconds`; `DateValue.FromSystemDate`/`ToSystemDate`;
+  `DayTimeDurationValue.FromTimeSpan`/`ToTimeSpan`.
+- `DateValue.GetWeekNumber` is computed by hand (ISO 8601 weeks), because .NET Framework has
+  no `ISOWeek`.
+- `java.util.StringTokenizer`, used to parse durations, is the internal `JavaStringTokenizer`
+  (new in the port).
+- `DurationValue`'s components are properties: `Years`, `Months`, `Days`, `Hours`, `Minutes`
+  and `Seconds` are the signed components, `TotalMonths` and `TotalSeconds` the Java's
+  `getTotalMonths` and `getTotalSeconds`, and `Signum` its `signum()`.
+- `AccessorFn.Component` is the enum `Saxon.Functions.AccessorComponent`.
+- Java exceptions become their .NET counterparts: `ClassCastException` →
+  `InvalidCastException`, `IllegalArgumentException` → `ArgumentException`,
+  `NumberFormatException` → `FormatException`.
+- Casting to union types (`StringToUnionConverter`) isn't ported yet; it needs schema
+  support from later packages.
 - xs:language is checked by hand against the pattern the Java gives its regular expression
   engine (`regex` isn't ported yet), and `castableAsDecimal` likewise.
 - `IntegerValue.StringToInteger` parses long strings of digits with .NET's `BigInteger.Parse`,
   which takes only ASCII digits; Java's `BigInteger(String)` would also take other Unicode
   digits, but Saxon never passes it any (its own check rejects them first).
-- The match key for NaN (`AtomicSortComparer.CollationKeyNaN`) can't give its atomic value
-  until `QNameValue` is ported; its equality and hash code work.
+- `QNameValue`'s hash code depends on `NamespaceUri`'s, which is the object's identity hash
+  (as in the Java) and so changes from run to run. The reference checks don't compare QName
+  hash codes.
 
 Java behaviour kept, because results depend on it (`ValueReferenceTests` checks it against
 the Java):

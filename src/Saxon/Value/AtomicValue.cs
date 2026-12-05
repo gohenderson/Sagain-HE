@@ -6,6 +6,7 @@
 
 using System.Collections;
 using Saxon.Expr.Sort;
+using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
@@ -23,9 +24,9 @@ namespace Saxon.Value;
 /// them, to catch code that compares atomic values without saying how; .NET's design rules
 /// don't allow <see cref="object.Equals(object)"/> to throw, so here the base class keeps
 /// reference equality, and the subclasses override both as the Java's do.</para>
-/// <para>Not yet ported: <c>iterate()</c>, <c>getComponent</c>, <c>checkPermittedContents</c>,
+/// <para>Not yet ported: <c>iterate()</c>, <c>checkPermittedContents</c>,
 /// <c>checkValidInJavascript</c>, <c>getCardinality</c> and <c>getLabel</c>, which need
-/// <c>tree.iter</c>, <c>functions</c>, <c>expr</c> and <c>ma</c>.</para>
+/// <c>tree.iter</c>, <c>expr</c> and <c>ma</c>.</para>
 /// </remarks>
 public abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, IIdentityComparable
 {
@@ -68,17 +69,13 @@ public abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, I
 
     /// <summary>A key for this value as a map key.</summary>
     public virtual IAtomicMatchKey? AsMapKey(int specVersion) =>
-        GetXPathMatchKey(CodepointCollator.Instance, NoTimezone, specVersion);
-
-    // Java CalendarValue.NO_TIMEZONE: "no timezone" as an implicit timezone (CalendarValue isn't ported yet).
-    private const int NoTimezone = int.MinValue;
+        GetXPathMatchKey(CodepointCollator.Instance, CalendarValue.NoTimezone, specVersion);
 
     /// <summary>
     /// Whether two values are identical: of the same primitive type and equal, which (for a
     /// date, say) is stronger than XPath's <c>eq</c>.
     /// </summary>
-    public virtual bool IsIdentical(AtomicValue v) =>
-        throw new NotSupportedException("Identity comparison of " + ItemType + " values isn't ported yet");
+    public virtual bool IsIdentical(AtomicValue v) => SimpleTypeComparison.Instance.Equal(this, v);
 
     /// <summary>Whether the other is an atomic value identical to this one.</summary>
     public bool IsIdentical(IIdentityComparable other) => other is AtomicValue av && IsIdentical(av);
@@ -167,4 +164,13 @@ public abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, I
 
     /// <summary>The value itself.</summary>
     public virtual IGroundedValue Reduce() => this;
+
+    /// <summary>
+    /// A component of the value, such as the year of a date (for the accessor functions), or null
+    /// if this value lacks it (such as the timezone of a date without one).
+    /// </summary>
+    /// <exception cref="NotSupportedException">The type has no such components.</exception>
+    /// <exception cref="XPathException">The component can't be computed.</exception>
+    public virtual AtomicValue? GetComponent(AccessorComponent component) =>
+        throw new NotSupportedException("Data type does not support component extraction");
 }

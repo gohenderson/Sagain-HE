@@ -29,6 +29,8 @@ public class ValueReferenceTests
         "NCName", "ID", "IDREF", "ENTITY", "boolean", "decimal", "integer", "long", "int", "short", "byte",
         "nonNegativeInteger", "positiveInteger", "nonPositiveInteger", "negativeInteger", "unsignedLong",
         "unsignedInt", "unsignedShort", "unsignedByte", "double", "float", "anyURI", "hexBinary", "base64Binary",
+        "duration", "dayTimeDuration", "yearMonthDuration", "dateTime", "dateTimeStamp", "date", "time", "gYear",
+        "gYearMonth", "gMonth", "gMonthDay", "gDay", "QName", "NOTATION",
     ];
 
     private static readonly string[] NumericTargets =
