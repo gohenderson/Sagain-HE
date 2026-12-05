@@ -20,4 +20,7 @@ of the port), BUILDING.md, TESTING.md and SECURITY.md before changing things.
 - Idiomatic .NET (properties, nullable references, `IEnumerable`, .NET naming), keeping Saxon's
   behaviour exactly, including XPath's code-point strings and error codes.
 - `net.sf.saxon.transpile` annotations are hints about Saxonica's .NET behaviour, not code to port.
-- Keep to the .NET base library; any new NuGet dependency needs a reason in the PR.
+- Keep to the .NET base library. A well-known, maintained NuGet package is fine for a big job
+  .NET Framework 4.8 can't do (especially where Saxon itself uses a library); a few small
+  functions are written instead. Each new package needs a reason in the PR (ARCHITECTURE.md,
+  "Targets").

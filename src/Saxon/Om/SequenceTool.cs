@@ -8,8 +8,9 @@ namespace Saxon.Om;
 
 /// <summary>Utility methods for sequences.</summary>
 /// <remarks>
-/// Not yet ported: everything but <see cref="IndeterminateOrdering"/>; the methods need
-/// <c>tree.iter</c>, <c>expr</c> and <c>event</c>.
+/// Not yet ported: everything but <see cref="IndeterminateOrdering"/> and
+/// <see cref="AttributeMapFromList"/>; the other methods need <c>tree.iter</c>, <c>expr</c> and
+/// <c>event</c>.
 /// </remarks>
 public static class SequenceTool
 {
@@ -18,4 +19,30 @@ public static class SequenceTool
     /// durations under XML Schema's rules. (Java <c>INDETERMINATE_ORDERING</c>.)
     /// </summary>
     public const int IndeterminateOrdering = int.MinValue;
+
+    /// <summary>
+    /// An attribute map holding a list of attributes, of the kind that suits its size: empty,
+    /// a single attribute, small (up to <see cref="SmallAttributeMap.Limit"/>) or large.
+    /// </summary>
+    public static IAttributeMap AttributeMapFromList(IList<AttributeInfo> list)
+    {
+        if (list is null)
+        {
+            throw new ArgumentNullException(nameof(list));
+        }
+        var n = list.Count;
+        if (n == 0)
+        {
+            return EmptyAttributeMap.Instance;
+        }
+        if (n == 1)
+        {
+            return SingletonAttributeMap.Of(list[0]);
+        }
+        if (n <= SmallAttributeMap.Limit)
+        {
+            return new SmallAttributeMap(list);
+        }
+        return new LargeAttributeMap(list);
+    }
 }

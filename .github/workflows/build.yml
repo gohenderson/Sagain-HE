@@ -65,7 +65,7 @@ jobs:
       - name: Reference answers match the Java
         run: |
           jar=java/target/saxon-he-reference-13.1.jar
-          for name in Str/StrReference Value/ValueReference Value/CalendarReference; do
+          for name in Str/StrReference Value/ValueReference Value/CalendarReference Om/OmReference; do
             program=tools/reference/$(basename "$name").java
             dir=tests/Saxon.Tests/$(dirname "$name")
             base=$(basename "$name")
