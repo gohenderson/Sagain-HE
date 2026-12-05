@@ -90,7 +90,7 @@ public class ValueReferenceTests
                     Casts(p, Parse(arg));
                     break;
                 case 'n':
-                    var space = arg.IndexOf(' ', StringComparison.Ordinal);
+                    var space = arg.IndexOf(" ", StringComparison.Ordinal);
                     var t = TypeNamed(arg.Substring(0, space));
                     var v = (NumericValue)t.GetStringConverter(Rules).ConvertString(StringView.Of(arg.Substring(space + 1))).AsAtomic();
                     numbers.Add(v);
