@@ -36,6 +36,9 @@ a test (CLAUDE.md).
 | 17 | `expr/BigRangeIterator.getResidue` | Calls itself until the stack overflows | [#9] | No |
 | 18 | `tree/iter/ArrayIterator.Of.getResidue` | Counts the start of a slice twice; throws after the end | [#9] | No |
 | 19 | `tree/iter/ListIterator.Of.current` | Throws before the first item; keeps the last after the end | [#9] | No |
+| 20 | `type/gnode/NamedXNodeType.explainMismatch` (and `DocumentNodeType`) | Throws `ClassCastException` for an item that isn't a node | [#10] | No |
+| 21 | `tree/util/Navigator.getPath` | The path of a default namespace node misses a `)` | [#10] | No |
+| 22 | `pattern/PortableNamedXNodeType.getBasicAlphaCode` | Gives "NA" (attribute) for processing-instruction and namespace tests | [#10] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -43,6 +46,13 @@ only makes ranges with a step of 1 or -1, and asks for residues and subsequences
 avoid them (queries such as `reverse(reverse(1 to 5))` and `subsequence(reverse(1 to 5), 2)`
 give the right answers on the Java). They matter to code that uses these classes directly,
 and to later parts of the port that may.
+
+Bug 20, found while porting nodes and axes ([#10]), does reach users: an XQuery that passes
+a string where a named element is required, such as
+`declare function local:f($x as element(a)) {$x}; local:f("s")`, stops with a Java
+`ClassCastException` instead of the type error XPTY0004 (with `element()` it gives XPTY0004).
+Bugs 21 and 22 give wrong text rather than wrong results: `Navigator.getPath` is used in
+messages and traces, and the alpha code is Saxon's short written code for a type.
 
 The `value` and `type` ports ([#5], [#6]) found no bugs: their differences from the Java are all
 deliberate (ARCHITECTURE.md). Comments in the Java that name a Saxon bug number (for example
@@ -295,6 +305,55 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `SequenceTests.ListIteratorCurrentIsNullBeforeTheFirstItemAndAfterTheEnd`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.type`
+
+### 20. `NamedXNodeType.explainMismatch` throws for an item that isn't a node
+
+- **Java:** `type/gnode/NamedXNodeType.java`, `explainMismatch(Item, TypeHierarchy)`, line 522;
+  the same in `type/gnode/DocumentNodeType.java`, `explainMismatch(Item, TypeHierarchy)`,
+  line 186.
+- **What goes wrong:** after asking the superclass, which only checks the node kind of a node,
+  each casts the item to `NodeInfo` without checking it is one, so an atomic value, map,
+  array or function throws `ClassCastException`. `explainMismatch` is called to write the
+  message of a type error, so the error itself is lost:
+  `declare function local:f($x as element(a)) {$x}; local:f("s")` (and the same with
+  `document-node(element(a))`) crashes Saxon's `Query` with a stack trace at
+  `NamedXNodeType.java:522` (or `DocumentNodeType.java:186`), while `element()` gives
+  "XPTY0004 … The supplied value is an atomic value".
+- **Confirmed:** by running those queries with `net.sf.saxon.Query` on the Java reference build,
+  and by calling the methods on a string value.
+- **Port:** gives "The supplied value is …" with the item's genre, as `element()` does.
+- **Test:** `NodeTests.ANamedNodeTestExplainsWhyAStringDoesNotMatch` and
+  `NodeTests.ADocumentNodeTestExplainsWhyAStringDoesNotMatch`.
+- **Reported to Saxonica:** no.
+
+## `net.sf.saxon.tree.util`
+
+### 21. `Navigator.getPath` writes a broken path for a default namespace node
+
+- **Java:** `tree/util/Navigator.java`, `getPath(NodeInfo, XPathContext)`, line 295.
+- **What goes wrong:** the test for the namespace node with no prefix is written
+  `"*[not(local-name()]"`, missing the closing parenthesis of `not(`, so the path of
+  `<a xmlns="urn:d"/>`'s default namespace node is `/a/namespace::*[not(local-name()]`, which
+  isn't XPath.
+- **Confirmed:** by the reference program (`NodeReference.java`) on the Java reference build.
+- **Port:** `/a/namespace::*[not(local-name())]`.
+- **Test:** `NodeTests.ThePathOfADefaultNamespaceNodeIsAValidXPath`.
+- **Reported to Saxonica:** no.
+
+## `net.sf.saxon.pattern`
+
+### 22. `PortableNamedXNodeType.getBasicAlphaCode` calls every non-element test an attribute test
+
+- **Java:** `pattern/PortableNamedXNodeType.java`, `getBasicAlphaCode()`, lines 132-134.
+- **What goes wrong:** returns `nodeKind == Type.ELEMENT ? "NE" : "NA"`, so a test for
+  processing instructions or namespace nodes by name gets the attribute code "NA".
+  `NamedXNodeType`, which it stands for, gives "NP" and "NN".
+- **Confirmed:** by calling the method on the Java reference build.
+- **Port:** "NE", "NA", "NP" and "NN" by node kind, as `NamedXNodeType`.
+- **Test:** `NodeTests.APortableNodeTestHasTheAlphaCodeOfItsNodeKind`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -319,3 +378,4 @@ owner of this repository.
 [#6]: https://github.com/gohenderson/Saxon-HE.NET/pull/6
 [#7]: https://github.com/gohenderson/Saxon-HE.NET/pull/7
 [#9]: https://github.com/gohenderson/Saxon-HE.NET/pull/9
+[#10]: https://github.com/gohenderson/Saxon-HE.NET/pull/10

@@ -1,0 +1,104 @@
+// Ported from net/sf/saxon/type/Untyped.java (in part) (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Lib;
+using Saxon.Om;
+
+namespace Saxon.Type;
+
+/// <summary>
+/// The type xs:untyped: the type annotation of every element in a document that hasn't been schema-validated. (Java <c>Untyped</c>.)
+/// </summary>
+/// <remarks>
+/// Only its <see cref="ISchemaType"/> side is ported so far. The <c>ComplexType</c> side
+/// (content model, attribute uses, simple content) comes with schema support; its variety is
+/// mixed content, which is all the node tests need to know.
+/// </remarks>
+public sealed class Untyped : ISchemaType
+{
+    private Untyped()
+    {
+    }
+
+    /// <summary>The only instance. (Java <c>INSTANCE</c> and <c>getInstance()</c>.)</summary>
+    public static Untyped Instance { get; } = new();
+
+    /// <summary>The type's name, <c>xs:untyped</c>. (Java <c>NAME</c>; here <c>QName</c>, as in <see cref="AnyType"/>, because <see cref="ISchemaType.Name"/> is the local name.)</summary>
+    public static StructuredQName QName { get; } = new("xs", NamespaceUri.Schema, "untyped");
+
+    /// <summary>"untyped".</summary>
+    public string Name => "untyped";
+
+    /// <inheritdoc/>
+    public NamespaceUri TargetNamespace => NamespaceUri.Schema;
+
+    /// <inheritdoc/>
+    public string EQName => "Q{" + NamespaceConstant.Schema + "}untyped";
+
+    /// <inheritdoc/>
+    public SchemaValidationStatus ValidationStatus => SchemaValidationStatus.Validated;
+
+    /// <inheritdoc/>
+    public int RedefinitionLevel => 0;
+
+    /// <summary>xs:anyType.</summary>
+    public ISchemaType? BaseType => AnyType.Instance;
+
+    /// <summary>0.</summary>
+    public int DerivationMethod => 0;
+
+    /// <summary>False: no derivation is allowed.</summary>
+    /// <param name="derivation">The kind of derivation.</param>
+    public bool AllowsDerivation(int derivation) => false;
+
+    /// <summary>0.</summary>
+    public int FinalProhibitions => 0;
+
+    /// <summary>True.</summary>
+    public bool IsComplexType => true;
+
+    /// <summary>False.</summary>
+    public bool IsAnonymousType => false;
+
+    /// <summary>False.</summary>
+    public bool IsSimpleType => false;
+
+    /// <summary>False.</summary>
+    public bool IsAtomicType => false;
+
+    /// <summary>False.</summary>
+    public bool IsIdType => false;
+
+    /// <summary>False.</summary>
+    public bool IsIdRefType => false;
+
+    /// <summary>0.</summary>
+    public int Block => 0;
+
+    /// <inheritdoc/>
+    public int Fingerprint => StandardNames.XsUntyped;
+
+    /// <inheritdoc/>
+    public StructuredQName StructuredQName => QName;
+
+    /// <summary>"xs:untyped".</summary>
+    public string Description => "xs:untyped";
+
+    /// <summary>"xs:untyped".</summary>
+    public string DisplayName => "xs:untyped";
+
+    /// <summary>Null.</summary>
+    public string? SystemId => null;
+
+    /// <inheritdoc/>
+    public bool IsSameType(ISchemaType other) => ReferenceEquals(other, Instance);
+
+    /// <inheritdoc/>
+    public void CheckTypeDerivationIsOk(ISchemaType baseType, int block)
+    {
+        // As in the Java: nothing to check.
+    }
+}
