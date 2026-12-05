@@ -264,6 +264,9 @@ public class StructuredQName : IIdentityComparable, IEquatable<StructuredQName>
     /// <summary>The name as an EQName, <c>Q{uri}local</c> (<c>Q{}local</c> in no namespace).</summary>
     public string EQName => NamespaceUri == NamespaceUri.Null ? "Q{}" + _local : "Q{" + NamespaceUri + "}" + _local;
 
+    /// <summary>The binding of this name's prefix to its namespace URI.</summary>
+    public NamespaceBinding NamespaceBinding => new(Prefix, NamespaceUri);
+
     /// <summary>The display name, <c>prefix:local</c>.</summary>
     public override string ToString() => DisplayName;
 

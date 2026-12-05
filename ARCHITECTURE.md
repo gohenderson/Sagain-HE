@@ -64,6 +64,12 @@ SDK (`global.json`).
   other targets get nothing extra. Building net48 on Linux or macOS uses Microsoft's
   .NET Framework reference assemblies, which the SDK downloads by itself; they're build-time
   only and not shipped.
+- **Other packages only for a big job.** A well-known, maintained, widely used NuGet package
+  may be added where the work is large and .NET Framework 4.8 has nothing suitable, especially
+  where Saxon itself uses a library for it (as it does for catalogs, with xmlresolver). Where
+  only a few small functions are needed, the port writes them instead (as with `BigDecimal`,
+  below). Each new package is named, with its reason, in the pull request that adds it and
+  here.
 - **Support:** .NET 6, 7, 8 and 9 are past Microsoft's end of support (8 and 9 ended on
   10 November 2026), but are targeted on purpose; `CheckEolTargetFramework` is off so the SDK
   doesn't warn.
@@ -121,7 +127,7 @@ shortest round-trip formatting picks different digits from Java's in some cases.
 
 SaxonCS uses the Singulink.Numerics.BigDecimal package instead; it drops trailing zeros
 (which Java's scale keeps) and on .NET Framework brings four more packages, so the port uses
-none (see "Targets": `System.Memory` is the only package).
+none: only a few of its functions are needed (see "Targets").
 
 `ValueReferenceTests` checks all of this against the Java on random doubles, floats and
 decimal strings as well as chosen hard cases (TESTING.md).
@@ -133,7 +139,8 @@ Bottom-up, so each step can be tested on its own against the Java:
 1. Foundations: `Version` (done), `str` (Unicode strings: done, except the consumers that need
    iterators), `value` and `type` (atomic values and the type system: strings, booleans,
    numbers, URIs, binary values, dates, times, durations, QNames, NOTATIONs and the conversions
-   between them done, except casting to union types), `om` (the node and sequence model), `tree` (the
+   between them done, except casting to union types), `om` (the node and sequence model: names,
+   namespaces and attributes done; sequences and iterators, then nodes and axes, to come), `tree` (the
    tiny tree).
 2. XPath: `expr`, `functions`, `sxpath`, `pattern`; the XPath API in `s9api`.
 3. Serialization: `serialize`, `event`.
@@ -317,3 +324,74 @@ the Java):
   the low 64 bits.
 - `Int64Value.Round` takes the absolute value of `long.MinValue` as `long.MinValue`, as Java's
   `Math.abs` does.
+
+### `net.sf.saxon.om`: names, namespaces and attributes
+
+Ported: `NodeName` (`INodeName`) and its implementations `FingerprintedQName`,
+`NoNamespaceName` and `CodedName`; `NamePool`, `AtomicCounter` and `PrefixPool`;
+`NamespaceBinding`, `NamespaceBindingSet` (`INamespaceBindingSet`), `NamespaceMap`,
+`NamespaceDeltaMap` and `QNameParser`; `AttributeInfo`, `AttributeMap` (`IAttributeMap`) and
+its implementations `EmptyAttributeMap`, `SingletonAttributeMap`, `SmallAttributeMap` and
+`LargeAttributeMap`, with `SequenceTool.attributeMapFromList`. With them, the parts of other
+packages they need: `s9api.Location` (`Saxon.Api.ILocation`), `expr.parser.Loc` and
+`event.ReceiverOption`.
+
+Shape (idiomatic .NET, same behaviour):
+
+- Getters are properties (`getPrefix()` → `Prefix`, `getFingerprint()` → `Fingerprint`,
+  `hasFingerprint()` → `HasFingerprint`, `getNamespaceBinding()` → `NamespaceBinding`), and
+  `NodeName.getURI()`, a default method, is written out in each implementation as `Uri`.
+- `NamespaceMap`: `size()` → `Count`, `emptyMap()` → `Empty`, `iteratePrefixes()` →
+  `IEnumerable<string> Prefixes()` (as `INamespaceResolver` has it), `getPrefixArray()` and
+  `getURIsAsArray()` → `ReadOnlySpan` properties `PrefixArray` and `UriArray`.
+  `NamespaceDeltaMap.Put` and `Remove` hide the base class's methods to return the narrower
+  type (no covariant returns on .NET Framework); the base methods already return a delta map
+  for a delta map, as in the Java.
+- `AttributeMap`'s default methods are in the static class `AttributeMapDefaults`, which
+  implementations call for what they don't do better; a base class wouldn't do, because the
+  tiny tree's element node is an attribute map too. `size()` → `Count` and `itemAt(index)` →
+  the indexer (`IReadOnlyList<AttributeInfo>`), throwing `ArgumentOutOfRangeException`;
+  `asList()` returns a `List<AttributeInfo>`; `apply` takes a `Func`.
+- Nested classes became top-level ones: `NamePool.NamePoolLimitException` →
+  `NamePoolLimitException`, `AttributeInfo.Deleted` → `DeletedAttributeInfo`.
+- `QNameParser.withUnescaper` takes a `Func<string, string>` instead of an
+  `XQueryParser.Unescaper` (`query` isn't ported yet).
+- `NamePool` serializes allocation with `lock` (Java `synchronized`), and maps names to
+  fingerprints with a `ConcurrentDictionary`.
+- `LargeAttributeMap` keeps a list and a dictionary from name to position instead of Java's
+  `LinkedHashMap`, which .NET Framework hasn't got; lookups, order and replacement in place
+  behave the same.
+- `AtomicCounter.GetAndIncrement` returns the value before the increment, as the Java does
+  (Saxonica's transpiler hint for .NET returns the value after it); `get()` is `Value`.
+- `Location`'s JAXP and SAX parents (`SourceLocator`, `Locator`) don't exist on .NET, so
+  `ILocation` declares their members itself; `Loc`'s constructor from a `SourceLocator`
+  takes an `ILocation`.
+- `ReceiverOption` is a static class of `int` constants (PascalCase), as in the Java, so the
+  flags combine the same way.
+- Arguments the Java requires to be non-null throw `ArgumentNullException` when null.
+
+Java bugs not kept (each has a test in `OmTests`, and each was checked against the Java
+reference build):
+
+- `NamespaceMap(List<NamespaceBinding>)` calls `remove("xml")` to drop a binding of the
+  XML namespace and then throws the result away, so the map keeps it (one too many in
+  `size()`, and "xml" twice among the prefixes). The same happens to
+  `NamespaceMap.fromNamespaceResolver` for any resolver that lists "xml". The port leaves
+  the binding out, as the Java's documentation says.
+- The same constructor keeps every binding of a prefix that is bound more than once, so the
+  binary search finds any one of them; the documentation says the last one wins, and in the
+  port it does.
+- `SmallAttributeMap.asList()` hands out the map's own list, so changing it changes the map;
+  the port returns a copy, as `AttributeMap.asList()`'s contract says.
+
+Java behaviour kept, because results depend on it (`OmReferenceTests` checks it against the
+Java):
+
+- `NoNamespaceName.getFingerprint()` with no name code is `-1 & FP_MASK`, so 1048575, not -1.
+- Node names compare by fingerprint when both have one, even if the fingerprints come from
+  different name pools.
+- `FingerprintedQName.identityHashCode()` is always 0.
+- `NamespaceMap.putAll` and `applyDifferences` return a plain `NamespaceMap` even for delta
+  maps; `put` of an undeclaration for a prefix a map hasn't got stores it, even in a plain
+  `NamespaceMap`.
+- `PrefixPool` counts a prefix it refuses (past 2,046) before refusing it.

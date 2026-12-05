@@ -50,6 +50,15 @@ so the expected answers are always the Java's own.
   answers: components, timezone adjustment, match keys, map keys, casting to every type,
   duration arithmetic, comparing and subtracting pairs, adding durations, and parsing under
   XSD 1.0 rules). `CalendarReferenceTests` checks the port against it.
+- Names, namespaces and attributes (`net.sf.saxon.om`): `tools/reference/OmReference.java`, with
+  `tests/Saxon.Tests/Om/OmReference.inputs.txt` (lexical QNames, EQNames and Clark names, valid
+  and not) and `OmReference.expected.txt` (about 15,000 answers: `QNameParser` under several
+  settings, the name pool, every kind of `NodeName` compared with every other, the prefix pool,
+  and thousands of operations on namespace maps and attribute maps). The operations are chosen
+  by a small pseudo-random generator (a 64-bit linear congruential generator with a fixed seed)
+  written the same way in the Java and the C#, so both make the same choices.
+  `OmReferenceTests` checks the port against it; `OmTests` covers the .NET API and the
+  deliberate differences.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).

@@ -1,0 +1,59 @@
+# Strings for tools/reference/OmReference.java and OmReferenceTests.cs: each is parsed as a QName
+# (lexical and EQName, with several parser settings), read as a Clark name and an EQName, and
+# allocated in a name pool. One per line; "\t" is a tab and "\s" a space. Lines starting with #
+# are comments.
+a
+local
+p:a
+x:a
+y:local
+x:
+:a
+x::a
+a:b:c
+undeclared:a
+xml:lang
+xml:id
+xmlns:a
+1a
+-a
+a-b.c_d
+\sx:a\s
+\tlocal\s\s
+été
+x:été
+😀
+a😀
+x y
+Q{http://x.example/}a
+Q{http://x.example/}x:a
+Q{http://x.example/}p:a
+Q{}a
+Q{}p:a
+Q{http://x.example/}
+Q{http://x.example/
+Q{a{b}c
+Q{\s\shttp://x.example/\s\s\sz\s}a
+Q{http://www.w3.org/2000/xmlns/}a
+Q{http://x.example/?a&amp;b}a
+Q{http://x.example/}1a
+Q{http://x.example/}a:
+Q{http://x.example/}:a
+Q{x}
+Qa
+Q{}
+{http://x.example/}a
+{http://x.example/}
+{}a
+{http://x.example/
+{http://www.w3.org/2001/XMLSchema}string
+{http://www.w3.org/2001/XMLSchema}notAType
+{http://www.w3.org/1999/XSL/Transform}template
+{http://www.w3.org/XML/1998/namespace}lang
+{http://saxon.sf.net/}line-number
+{http://www.w3.org/2001/XMLSchema-instance}type
+{http://www.w3.org/2005/xpath-functions}concat
+Q{http://www.w3.org/2001/XMLSchema}string
+id
+string
+lang
