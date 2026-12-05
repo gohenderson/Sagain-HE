@@ -24,6 +24,8 @@ import net.sf.saxon.ma.map.BigDecimalMapKey;
 import net.sf.saxon.ma.map.Int32MapKey;
 import net.sf.saxon.om.NameChecker;
 import net.sf.saxon.str.StringView;
+import net.sf.saxon.str.ToLower;
+import net.sf.saxon.str.ToUpper;
 import net.sf.saxon.str.UnicodeString;
 import net.sf.saxon.type.*;
 import net.sf.saxon.value.*;
@@ -85,6 +87,7 @@ public class ValueReference {
         }
         pairs(numbers);
         types();
+        caseMapping();
         System.out.print(out);
     }
 
@@ -235,6 +238,26 @@ public class ValueReference {
             }
             line("subtypes " + t, sb::toString);
         }
+    }
+
+    // Every code point that ToUpper or ToLower changes, and a string of all of them.
+    static void caseMapping() {
+        StringBuilder all = new StringBuilder();
+        for (int cp = 0; cp <= 0x10FFFF; cp++) {
+            if (cp >= 0xD800 && cp <= 0xDFFF) {
+                continue;
+            }
+            UnicodeString s = StringView.of(new String(Character.toChars(cp)));
+            String upper = ToUpper.toUpper(s).toString();
+            String lower = ToLower.toLower(s).toString();
+            if (!upper.equals(s.toString()) || !lower.equals(s.toString())) {
+                line("case " + Integer.toHexString(cp), () -> quote(upper) + " " + quote(lower));
+                all.appendCodePoint(cp);
+            }
+        }
+        UnicodeString a = StringView.of(all.toString());
+        line("case all upper", () -> quote(ToUpper.toUpper(a).toString()));
+        line("case all lower", () -> quote(ToLower.toLower(a).toString()));
     }
 
     // Formatting, the same in the C# test.

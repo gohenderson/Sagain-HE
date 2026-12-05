@@ -111,6 +111,7 @@ public class ValueReferenceTests
         }
         Pairs(numbers);
         TypesTable();
+        CaseMapping();
     }
 
     private static BuiltInAtomicType TypeNamed(string name) => (BuiltInAtomicType)BuiltInType.GetSchemaTypeByLocalName(name)!;
@@ -270,6 +271,31 @@ public class ValueReferenceTests
             }
             Line("subtypes " + t, sb.ToString);
         }
+    }
+
+    // Every code point that ToUpper or ToLower changes, and a string of all of them.
+    private void CaseMapping()
+    {
+        var all = new StringBuilder();
+        for (var cp = 0; cp <= 0x10FFFF; cp++)
+        {
+            if (cp is >= 0xD800 and <= 0xDFFF)
+            {
+                continue;
+            }
+            var text = char.ConvertFromUtf32(cp);
+            var s = StringView.Of(text);
+            var upper = ToUpper.Transform(s).ToString();
+            var lower = ToLower.Transform(s).ToString();
+            if (upper != text || lower != text)
+            {
+                Line("case " + cp.ToString("x", CultureInfo.InvariantCulture), () => Quote(upper) + " " + Quote(lower));
+                all.Append(text);
+            }
+        }
+        var a = StringView.Of(all.ToString());
+        Line("case all upper", () => Quote(ToUpper.Transform(a).ToString()));
+        Line("case all lower", () => Quote(ToLower.Transform(a).ToString()));
     }
 
     // Formatting, the same as the Java's.
