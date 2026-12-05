@@ -135,10 +135,10 @@ public sealed class DoubleValue : NumericValue
     public override NumericValue Negate() => new DoubleValue(-_value);
 
     /// <inheritdoc/>
-    public override NumericValue Floor() => new DoubleValue(Math.Floor(_value));
+    public override NumericValue Floor() => new DoubleValue(JavaNumbers.Floor(_value));
 
     /// <inheritdoc/>
-    public override NumericValue Ceiling() => new DoubleValue(Math.Ceiling(_value));
+    public override NumericValue Ceiling() => new DoubleValue(JavaNumbers.Ceiling(_value));
 
     /// <inheritdoc/>
     public override NumericValue Round(int scale)

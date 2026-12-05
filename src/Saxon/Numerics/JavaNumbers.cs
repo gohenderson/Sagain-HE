@@ -524,6 +524,28 @@ public static class JavaNumbers
         return (int)d;
     }
 
+    /// <summary>
+    /// Java's <c>Math.ceil</c>: like <see cref="Math.Ceiling(double)"/>, but a value between -1
+    /// and zero gives negative zero on every target (.NET Framework gives positive zero).
+    /// </summary>
+    public static double Ceiling(double d)
+    {
+        var result = Math.Ceiling(d);
+        return result == 0 && (d < 0 || IsNegativeZero(d)) ? -0.0 : result;
+    }
+
+    /// <summary>
+    /// Java's <c>Math.floor</c>: like <see cref="Math.Floor(double)"/>, but keeps the sign of a
+    /// zero on every target.
+    /// </summary>
+    public static double Floor(double d)
+    {
+        var result = Math.Floor(d);
+        return result == 0 ? (IsNegativeZero(d) ? -0.0 : 0.0) : result;
+    }
+
+    private static bool IsNegativeZero(double d) => d == 0 && BitConverter.DoubleToInt64Bits(d) < 0;
+
     /// <summary>Java's <c>Math.round(double)</c>: <c>floor(d + 0.5)</c>, computed exactly, as a long.</summary>
     public static long Round(double d)
     {

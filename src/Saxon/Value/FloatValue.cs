@@ -131,10 +131,10 @@ public sealed class FloatValue : NumericValue
     public override NumericValue Negate() => new FloatValue(-_value);
 
     /// <inheritdoc/>
-    public override NumericValue Floor() => new FloatValue((float)Math.Floor(_value));
+    public override NumericValue Floor() => new FloatValue((float)JavaNumbers.Floor(_value));
 
     /// <inheritdoc/>
-    public override NumericValue Ceiling() => new FloatValue((float)Math.Ceiling(_value));
+    public override NumericValue Ceiling() => new FloatValue((float)JavaNumbers.Ceiling(_value));
 
     /// <inheritdoc/>
     public override NumericValue Round(int scale)

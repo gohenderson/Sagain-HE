@@ -115,7 +115,9 @@ shortest round-trip formatting picks different digits from Java's in some cases.
 - **`JavaNumbers`**: Java's `Double.parseDouble`/`Float.parseFloat` (correctly rounded, through
   `BigInteger`), `Double.toString`/`Float.toString` (the shortest digits that round-trip, as
   JDK 19 and later), the saturating casts from double to long and int, `Math.round`,
-  `Double.compare`, `Double.hashCode` and `BigInteger.hashCode`/`longValue`/`doubleValue`.
+  `Double.compare`, `Double.hashCode` and `BigInteger.hashCode`/`longValue`/`doubleValue`,
+  and `Math.ceil`/`Math.floor` (.NET Framework's `Math.Ceiling` gives positive zero where Java
+  gives negative zero).
 
 SaxonCS uses the Singulink.Numerics.BigDecimal package instead; it drops trailing zeros
 (which Java's scale keeps) and on .NET Framework brings four more packages, so the port uses
