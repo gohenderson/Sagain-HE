@@ -47,7 +47,7 @@ public class GenericTreeInfo : ITreeInfo
     /// <see cref="InvalidOperationException"/>.
     /// </summary>
     /// <exception cref="ArgumentException">The node has a parent.</exception>
-    public INodeInfo RootNode
+    public virtual INodeInfo RootNode
     {
         get => _root ?? throw new InvalidOperationException("The tree's root node hasn't been set");
         set

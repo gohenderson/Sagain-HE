@@ -14,8 +14,8 @@ namespace Saxon.Om;
 /// </summary>
 /// <remarks>
 /// Not ported yet: <see cref="MakeName"/>'s special cases for mutable nodes (it copies their
-/// name, which may change) and virtual nodes (it reads the underlying node), and
-/// <see cref="HasUri"/>'s shortcut for tiny-tree nodes; they come with those tree models.
+/// name, which may change) and virtual nodes (it reads the underlying node); they come with
+/// those tree models.
 /// </remarks>
 public sealed class NameOfNode : INodeName, IEquatable<INodeName>
 {
@@ -50,7 +50,10 @@ public sealed class NameOfNode : INodeName, IEquatable<INodeName>
     public StructuredQName StructuredQName => new(Prefix, NamespaceUri, LocalPart);
 
     /// <inheritdoc/>
-    public bool HasUri(NamespaceUri ns) => _node.NamespaceUri.Equals(ns);
+    public bool HasUri(NamespaceUri ns) =>
+        _node is Tree.Tiny.TinyNodeImpl tiny
+            ? tiny.HasUri(ns) // fast path (avoids object allocation)
+            : _node.NamespaceUri.Equals(ns);
 
     /// <inheritdoc/>
     public NamespaceBinding NamespaceBinding => new(Prefix, NamespaceUri);

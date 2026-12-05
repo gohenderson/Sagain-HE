@@ -47,6 +47,11 @@ public sealed class AnySimpleType : ISimpleType
     /// <inheritdoc/>
     public bool IsIdRefType => false;
 
+    /// <summary>The node's string value, as xs:untypedAtomic.</summary>
+    /// <param name="node">The node.</param>
+    public IAtomicSequence Atomize(INodeInfo node) =>
+        StringValue.MakeUntypedAtomic((node ?? throw new ArgumentNullException(nameof(node))).UnicodeStringValue);
+
     /// <inheritdoc/>
     public int RedefinitionLevel => 0;
 

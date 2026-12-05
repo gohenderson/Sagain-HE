@@ -6,6 +6,7 @@
 
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Value;
 
 namespace Saxon.Type;
 
@@ -74,6 +75,11 @@ public sealed class AnyType : ISchemaType
 
     /// <summary>False.</summary>
     public bool IsIdRefType => false;
+
+    /// <summary>The node's string value, as xs:untypedAtomic.</summary>
+    /// <param name="node">The node.</param>
+    public IAtomicSequence Atomize(INodeInfo node) =>
+        StringValue.MakeUntypedAtomic((node ?? throw new ArgumentNullException(nameof(node))).UnicodeStringValue);
 
     /// <summary>0.</summary>
     public int Block => 0;

@@ -9,6 +9,7 @@ using Saxon.Pattern;
 using Saxon.Pattern.NodeTest;
 using Saxon.Pattern.QName;
 using Saxon.Trans;
+using Saxon.Tree.Tiny;
 
 namespace Saxon.Type.GNode;
 
@@ -20,7 +21,6 @@ namespace Saxon.Type.GNode;
 /// <remarks>
 /// <para>Not ported yet, with what they wait for:</para>
 /// <list type="bullet">
-/// <item>its <c>NodeVectorMatchMaker</c> side (<c>getMatcher</c>), with the tiny tree;</item>
 /// <item>in <see cref="NormalizeItemType"/>, turning a union of names into a choice of tests
 /// (<c>ChoiceItemType</c>): a test with a <see cref="UnionQNameTest"/> stays as it is;</item>
 /// <item>in <see cref="AtomizedItemType"/>, list types and complex types with simple content
@@ -36,7 +36,7 @@ namespace Saxon.Type.GNode;
 /// a <c>ClassCastException</c> (SAXON-BUGS.md).
 /// </para>
 /// </remarks>
-public class NamedXNodeType : XNodeType, INamedXNodePredicate
+public class NamedXNodeType : XNodeType, INamedXNodePredicate, INodeVectorMatchMaker
 {
     private readonly int _kind;
     private readonly IQNameTest _nameTest;
@@ -195,6 +195,26 @@ public class NamedXNodeType : XNodeType, INamedXNodePredicate
         return _nameTest.Matches(node.QName)
                && MatchesAnnotation(node.SchemaType)
                && (_nillable || !IsNilled(node));
+    }
+
+    /// <summary>
+    /// Tests a node of a tiny tree by its number. For a test on one name with no condition on
+    /// the type, only the node kind and fingerprint are looked at.
+    /// </summary>
+    /// <param name="tree">The tree.</param>
+    public Predicate<int> GetMatcher(INodeVectorTree tree)
+    {
+        if (tree is null)
+        {
+            throw new ArgumentNullException(nameof(tree));
+        }
+        if (_nameTest is SpecificQNameTest q && ReferenceEquals(_schemaType, AnyType.Instance) && _nillable)
+        {
+            var requiredFingerprint = q.Fingerprint;
+            return nodeNr => (tree.GetNodeKind(nodeNr) & 0x0f) == _kind
+                             && tree.GetFingerprint(nodeNr) == requiredFingerprint;
+        }
+        return nodeNr => (tree.GetNodeKind(nodeNr) & 0x0f) == _kind && Matches(tree.GetNode(nodeNr));
     }
 
     // Java Nilled_1.isNilled: only an element can be nilled.

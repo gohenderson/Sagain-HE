@@ -8,6 +8,7 @@ using Saxon.Event;
 using Saxon.Expr.Parser;
 using Saxon.Pattern.NodeTest;
 using Saxon.Trans;
+using Saxon.Tree.Util;
 using Saxon.Type;
 
 namespace Saxon.Om;
@@ -73,6 +74,14 @@ public static class NodeInfoDefaults
         }
         return atts;
     }
+
+    /// <summary>Copies a node to a receiver with the generic <see cref="Navigator.Copy"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <param name="receiver">The receiver.</param>
+    /// <param name="copyOptions">What to copy, as <see cref="CopyOptions"/> flags.</param>
+    /// <param name="location">The location to give the copied nodes.</param>
+    public static void Copy(INodeInfo node, IReceiver receiver, int copyOptions, Api.ILocation location) =>
+        Navigator.Copy(node, receiver, copyOptions, location);
 
     /// <summary>
     /// A short description for messages: <c>&lt;name/&gt;</c>, <c>@name</c>,

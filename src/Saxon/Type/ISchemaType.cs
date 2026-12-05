@@ -78,4 +78,11 @@ public interface ISchemaType : ISchemaComponent
 
     /// <summary>Whether this is xs:IDREF or xs:IDREFS or derived from them.</summary>
     bool IsIdRefType { get; }
+
+    /// <summary>
+    /// The typed value of a node annotated with this type (Java <c>atomize</c>).
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <exception cref="Trans.XPathException">The node can't be atomized (for example, its type has element-only content).</exception>
+    IAtomicSequence Atomize(INodeInfo node);
 }

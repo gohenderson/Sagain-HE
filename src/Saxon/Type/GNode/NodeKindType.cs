@@ -5,8 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Om;
+using Saxon.Pattern.NodeTest;
 using Saxon.Pattern.QName;
 using Saxon.Trans;
+using Saxon.Tree.Tiny;
 
 namespace Saxon.Type.GNode;
 
@@ -15,10 +17,9 @@ namespace Saxon.Type.GNode;
 /// <c>document-node()</c> and so on. (Java <c>NodeKindType</c>.)
 /// </summary>
 /// <remarks>
-/// Its <c>NodeVectorMatchMaker</c> side (<c>getMatcher</c>) comes with the tiny tree.
 /// Instances made by <see cref="Of"/> equal the shared ones of the same kind.
 /// </remarks>
-public class NodeKindType : XNodeType, IEquatable<NodeKindType>
+public class NodeKindType : XNodeType, IEquatable<NodeKindType>, INodeVectorMatchMaker
 {
     /// <summary><c>document-node()</c>.</summary>
     public static readonly NodeKindType Document = new(SaxonType.Document);
@@ -48,6 +49,17 @@ public class NodeKindType : XNodeType, IEquatable<NodeKindType>
     {
         _kind = nodeKind;
         _uType = UType.FromTypeCode(nodeKind);
+    }
+
+    /// <summary>Tests a node of a tiny tree by its number: whether it's of this kind.</summary>
+    /// <param name="tree">The tree.</param>
+    public Predicate<int> GetMatcher(INodeVectorTree tree)
+    {
+        if (tree is null)
+        {
+            throw new ArgumentNullException(nameof(tree));
+        }
+        return nodeNr => (tree.GetNodeKind(nodeNr) & 0x0f) == _kind;
     }
 
     /// <summary><see cref="Om.Genre.XNode"/>.</summary>

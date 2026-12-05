@@ -1,0 +1,13 @@
+<a/>
+<doc>  <p> </p>  <q>text</q><r a="1">t</r><s xmlns:x="urn:x">t</s><t><!--c-->u</t></doc>
+<r><c n="0"/><c n="1"/><c n="2"/><c n="3"/><c n="4"/><c n="5"/><c n="6"/><c n="7"/><c n="8"/><c n="9"/><c n="10"/><c n="11"/><c n="12"/><c n="13"/>mid<d>0</d> <d>1</d> <d>2</d> <d>3</d> <d>4</d> <d>5</d> <d>6</d> <d>7</d> <d>8</d> <d>9</d> <d>10</d> <d>11</d> <e><f/></e></r>
+<!DOCTYPE r [<!ENTITY e "ent-<b>x</b>-val"><!ATTLIST r def CDATA "dv" other CDATA #IMPLIED>]><r other="o">a<![CDATA[<b>&amp;]]>&amp;&e;&#x1F600;z&#233;</r>
+<r xml:base="http://other.com/x/y.xml"><a xml:id="i1"><b xml:base="sub/">t</b><?p d?></a><c xml:id=" i2 "/><d xml:base="../up/"><e/></d></r>
+<p:r xmlns:p="urn:p" xmlns="urn:d"><a p:x="1" y="2"/><b xmlns="">t</b><p:c xmlns:p="urn:p">same</p:c><p:d xmlns:p="urn:q">diff</p:d><e xmlns:z="urn:z"><z:f z:g="h">i</z:f></e></p:r>
+<?pi   lead?> <!--c1--> <r><?x?><!-- --><?y  a b ?></r> <!--after--> <?z?>
+<a>1<b>2<c>3<d>4</d>5</c>6</b>7</a>
+<r>                                        </r>
+<r><a/>                                        <a/>&#10;&#9; <a/>&#13;<a/>x <a/></r>
+<r>a&amp;b<!---->c<x/>d&lt;e</r>
+<r a="x&#10;y	z" b="  sp  " c="&lt;&amp;&#x20AC;"/>
+<doc><a>one</a><a>two</a><b><a>three</a><c/></b><a/><x:a xmlns:x="urn:x">four</x:a></doc>
