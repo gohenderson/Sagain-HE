@@ -78,7 +78,7 @@ public class OmReferenceTests
         var inputs = new List<string>();
         foreach (var line in lines)
         {
-            if (line.StartsWith('#') || line.Length == 0)
+            if (line.StartsWith("#", StringComparison.Ordinal) || line.Length == 0)
             {
                 continue;
             }
