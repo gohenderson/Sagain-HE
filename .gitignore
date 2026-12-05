@@ -1,0 +1,15 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+artifacts/
+
+# Java reference build
+java/target/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
