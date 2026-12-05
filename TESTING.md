@@ -7,7 +7,7 @@
     compiles Saxon-HE 13.1 with Maven, and runs a smoke test (an XQuery through the Java).
   - *.NET build and tests*: builds with warnings as errors, checks code style
     (`dotnet format --verify-no-changes`), runs the xUnit tests, and packs the library.
-- **CodeQL** (`codeql.yml`): code scanning of the workflows, the Java and the C#.
+- **CodeQL** (`codeql.yml`): code scanning of the workflows and the C# (not the Java original: SECURITY.md).
 
 ## The tests
 

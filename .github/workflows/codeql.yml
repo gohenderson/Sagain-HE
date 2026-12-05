@@ -1,7 +1,9 @@
 name: CodeQL
 
-# GitHub's free code scanner: the workflows, the Java reference and the C# port, with the
-# security-extended queries. Findings show under Security → Code scanning, and the weekly
+# GitHub's free code scanner: the workflows and the C# port, with the security-extended
+# queries. The Java reference (java/) isn't scanned: it's Saxonica's code, kept exactly as
+# published, so its findings can't be fixed here; SECURITY.md lists what the first scan found
+# there, for the port to handle. Findings show under Security → Code scanning, and the weekly
 # Security report lists any that are open. Runs on every pull request (so the required
 # "CodeQL" check always reports) and weekly.
 
@@ -27,8 +29,6 @@ jobs:
         include:
           - language: actions
             build-mode: none
-          - language: java-kotlin
-            build-mode: manual
           - language: csharp
             build-mode: manual
     steps:
@@ -36,15 +36,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-
-      - name: Set up Java
-        if: matrix.language == 'java-kotlin'
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: maven
-          cache-dependency-path: java/pom.xml
 
       - name: Set up .NET
         if: matrix.language == 'csharp'
@@ -58,10 +49,6 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
           queries: security-extended
-
-      - name: Build (Java)
-        if: matrix.language == 'java-kotlin'
-        run: mvn -B -ntp -f java/pom.xml -DskipTests compile
 
       - name: Build (C#)
         if: matrix.language == 'csharp'
