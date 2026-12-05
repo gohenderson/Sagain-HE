@@ -157,7 +157,10 @@ public static class Err
     }
 
     /// <summary>A sequence for an error message: "()", one item, or the first three and the count.</summary>
-    /// <remarks>Only grounded values are ported yet; any other sequence shows as "(*lazily evaluated*)".</remarks>
+    /// <remarks>
+    /// Closures (<c>value.SingletonClosure</c>, <c>MemoClosure</c>) aren't ported yet; any
+    /// sequence that isn't grounded shows as "(*lazily evaluated*)".
+    /// </remarks>
     public static string DepictSequence(ISequence? seq)
     {
         if (seq is null)
@@ -176,7 +179,7 @@ public static class Err
                 {
                     return Depict(seq.Head());
                 }
-                return DepictSequenceStart(Items(val), 3, val.Length);
+                return DepictSequenceStart(val.Iterate(), 3, val.Length);
             }
             return "(*lazily evaluated*)";
         }
@@ -188,16 +191,8 @@ public static class Err
         }
     }
 
-    private static IEnumerable<IItem> Items(IGroundedValue val)
-    {
-        for (var i = 0; i < val.Length; i++)
-        {
-            yield return val.ItemAt(i)!;
-        }
-    }
-
     /// <summary>The first <paramref name="max"/> items of a sequence, and how many there are, for an error message.</summary>
-    public static string DepictSequenceStart(IEnumerable<IItem> seq, int max, int actual)
+    public static string DepictSequenceStart(ISequenceIterator seq, int max, int actual)
     {
         if (seq is null)
         {
@@ -206,7 +201,8 @@ public static class Err
         var sb = new StringBuilder(64);
         var count = 0;
         sb.Append(" (");
-        foreach (var next in seq)
+        IItem? next;
+        while ((next = seq.Next()) is not null)
         {
             if (count++ > 0)
             {

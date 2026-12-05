@@ -11,6 +11,7 @@ using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
 using Saxon.Trans;
+using Saxon.Tree.Iter;
 using Saxon.Type;
 
 namespace Saxon.Value;
@@ -24,9 +25,8 @@ namespace Saxon.Value;
 /// them, to catch code that compares atomic values without saying how; .NET's design rules
 /// don't allow <see cref="object.Equals(object)"/> to throw, so here the base class keeps
 /// reference equality, and the subclasses override both as the Java's do.</para>
-/// <para>Not yet ported: <c>iterate()</c>, <c>checkPermittedContents</c>,
-/// <c>checkValidInJavascript</c>, <c>getCardinality</c> and <c>getLabel</c>, which need
-/// <c>tree.iter</c>, <c>expr</c> and <c>ma</c>.</para>
+/// <para>Not yet ported: <c>checkPermittedContents</c>, <c>checkValidInJavascript</c>,
+/// <c>getCardinality</c> and <c>getLabel</c>, which need <c>expr</c> and <c>ma</c>.</para>
 /// </remarks>
 public abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, IIdentityComparable
 {
@@ -161,6 +161,22 @@ public abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, I
 
     /// <summary>Atomic.</summary>
     public Genre Genre => Genre.Atomic;
+
+    /// <summary>An iterator over the value itself.</summary>
+    public SingleAtomicIterator Iterate() => (SingleAtomicIterator)SingleAtomicIterator.MakeIterator(this);
+
+    ISequenceIterator ISequence.Iterate() => Iterate();
+
+    IAtomicIterator IAtomicSequence.Iterate() => Iterate();
+
+    /// <summary>The value itself.</summary>
+    public IGroundedValue Materialize() => this;
+
+    /// <summary>The value itself.</summary>
+    public ISequence MakeRepeatable() => this;
+
+    /// <summary>The value followed by the others, as a new sequence.</summary>
+    public IGroundedValue Concatenate(params IGroundedValue[] others) => GroundedValueDefaults.Concatenate(this, others);
 
     /// <summary>The value itself.</summary>
     public virtual IGroundedValue Reduce() => this;

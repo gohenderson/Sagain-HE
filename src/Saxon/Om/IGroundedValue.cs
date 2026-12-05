@@ -14,9 +14,9 @@ namespace Saxon.Om;
 /// </summary>
 /// <remarks>
 /// .NET Framework has no default interface methods, so the Java's default methods are
-/// implemented by each class. Not yet ported: <c>iterate()</c>, <c>asIterable()</c>,
-/// <c>containsNode()</c> and <c>concatenate()</c>, which need <c>om</c>, <c>expr</c> and
-/// <c>ma</c>.
+/// implemented by each class, with the help of <see cref="GroundedValueDefaults"/>. Java
+/// <c>asIterable()</c> is the extension method <see cref="SequenceTool.Items(IGroundedValue)"/>.
+/// Not yet ported: <c>containsNode()</c>, which needs nodes.
 /// </remarks>
 public interface IGroundedValue : ISequence
 {
@@ -49,4 +49,10 @@ public interface IGroundedValue : ISequence
 
     /// <summary>A short description of the value, for diagnostics.</summary>
     string ToShortString();
+
+    /// <summary>
+    /// This sequence followed by the others, in order, as a new sequence; none of them
+    /// changes.
+    /// </summary>
+    IGroundedValue Concatenate(params IGroundedValue[] others);
 }

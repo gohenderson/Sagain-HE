@@ -26,6 +26,23 @@ a test (CLAUDE.md).
 | 7 | `om/NamespaceMap(List)` | Keeps the `xml` binding it means to drop | [#7] | No |
 | 8 | `om/NamespaceMap(List)` | Keeps every binding of a prefix bound twice | [#7] | No |
 | 9 | `om/SmallAttributeMap.asList` | Hands out the map's own mutable list | [#7] | No |
+| 10 | `om/ZeroOrMore.subsequence` | Throws when the length goes past the end or is negative | [#9] | No |
+| 11 | `value/SequenceExtent.Of.subsequence` | Throws for a negative length | [#9] | No |
+| 12 | `om/AtomicArray.subsequence` | Throws for a start past the end, a negative length, or "the rest" | [#9] | No |
+| 13 | `value/IntegerRange` | Gets steps other than 1 wrong in three places | [#9] | No |
+| 14 | `expr/AscendingRangeIterator.getResidue` (and `Descending…`) | Includes the integer last read | [#9] | No |
+| 15 | `expr/AscendingRangeIterator.getLength` (and `Descending…`) | Ignores the step | [#9] | No |
+| 16 | `expr/DescendingRangeIterator.getReverseIterator` | Is empty | [#9] | No |
+| 17 | `expr/BigRangeIterator.getResidue` | Calls itself until the stack overflows | [#9] | No |
+| 18 | `tree/iter/ArrayIterator.Of.getResidue` | Counts the start of a slice twice; throws after the end | [#9] | No |
+| 19 | `tree/iter/ListIterator.Of.current` | Throws before the first item; keeps the last after the end | [#9] | No |
+
+Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
+that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
+only makes ranges with a step of 1 or -1, and asks for residues and subsequences in ways that
+avoid them (queries such as `reverse(reverse(1 to 5))` and `subsequence(reverse(1 to 5), 2)`
+give the right answers on the Java). They matter to code that uses these classes directly,
+and to later parts of the port that may.
 
 The `value` and `type` ports ([#5], [#6]) found no bugs: their differences from the Java are all
 deliberate (ARCHITECTURE.md). Comments in the Java that name a Saxon bug number (for example
@@ -144,6 +161,140 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `OmTests.ChangingASmallMapsListDoesntChangeTheMap`.
 - **Reported to Saxonica:** no.
 
+### 10. `ZeroOrMore.subsequence` throws for lengths past the end
+
+- **Java:** `om/ZeroOrMore.java`, `subsequence(int, int)`, lines 188-196.
+- **What goes wrong:** calls `value.subList(start, start + length)` without limiting the end to
+  the list's size, so any length that goes past the end throws: `(1, 2, 3, 4, 5)` with
+  `subsequence(1, 10)` throws `IndexOutOfBoundsException`, and `subsequence(1,
+  Integer.MAX_VALUE)` (the usual way to ask for "the rest") overflows and throws
+  `IllegalArgumentException`. A negative length throws too. `GroundedValue.subsequence`'s
+  contract is the items up to the end, and the empty sequence for a negative length.
+- **Confirmed:** on the Java reference build, while porting sequences and iterators.
+- **Port:** follows the contract, as `SequenceExtent.Of.subsequence` does.
+- **Test:** `SequenceTests.ZeroOrMoreSubsequenceFollowsTheContract`.
+- **Reported to Saxonica:** no.
+
+### 12. `AtomicArray.subsequence` throws outside the array
+
+- **Java:** `om/AtomicArray.java`, `subsequence(int, int)`, lines 113-121.
+- **What goes wrong:** `start + length` is computed in `int`, so `Integer.MAX_VALUE` ("the
+  rest") overflows and `subList` throws `IllegalArgumentException`; a start past the end makes
+  the length negative and throws; so does a negative length.
+- **Confirmed:** on the Java reference build, while porting sequences and iterators.
+- **Port:** follows `GroundedValue.subsequence`'s contract (an empty array for nothing).
+- **Test:** `SequenceTests.AtomicArraySubsequenceFollowsTheContract`.
+- **Reported to Saxonica:** no.
+
+## `net.sf.saxon.value`
+
+### 11. `SequenceExtent.Of.subsequence` throws for a negative length
+
+- **Java:** `value/SequenceExtent.java`, `SequenceExtent.Of.subsequence(int, int)`, lines
+  278-288.
+- **What goes wrong:** for a negative length, `limit` is `start + length`, below `start`, and
+  `items.subList(start, limit)` throws `IllegalArgumentException`. The contract is the empty
+  sequence.
+- **Confirmed:** on the Java reference build, while porting sequences and iterators.
+- **Port:** the empty sequence.
+- **Test:** `SequenceTests.SequenceExtentSubsequenceOfANegativeLengthIsEmpty`.
+- **Reported to Saxonica:** no.
+
+### 13. `IntegerRange` gets steps other than 1 wrong
+
+- **Java:** `value/IntegerRange.java`: the constructor, line 55; `subsequence(int, int)`, lines
+  142-156; `iterator()` and `IntegerRangeIterator`, lines 234-290.
+- **What goes wrong:** three things, each fine for a step of 1:
+  - the constructor means to move the end back to the last integer of the range (its field's
+    comment says so), but `start + step * (end - start)/step` is `start + (step * (end -
+    start))/step`, which is just `end`: `new IntegerRange(1, 2, 10)` keeps 10 as its end and
+    shows as `(1 by 2 to 10)`;
+  - the Java `Iterable` (`iterator()`) counts up by 1 whatever the step, so `(1 by 2 to 10)`
+    gives 1 to 10, and a descending range gives nothing;
+  - `subsequence` adds the start position and the length to the first integer without the
+    step: `(1 by 2 to 9)` with `subsequence(1, 2)` is `2 4` instead of `3 5`, and for a
+    descending range it's always empty.
+- **Confirmed:** on the Java reference build, while porting sequences and iterators.
+- **Port:** moves the end back, enumerates by the step, and takes subsequences by the step.
+- **Tests:** `SequenceTests.IntegerRangeWithAStepOtherThanOneWorks` and
+  `ADescendingIntegerRangeEnumeratesAndSubsequences`.
+- **Reported to Saxonica:** no.
+
+## `net.sf.saxon.expr`
+
+### 14. The range iterators' residue includes the integer last read
+
+- **Java:** `expr/AscendingRangeIterator.java`, `getResidue()`, lines 162-164;
+  `expr/DescendingRangeIterator.java`, `getResidue()`, lines 82-84.
+- **What goes wrong:** `new IntegerRange(currentValue, step, limit)`, where `currentValue` is
+  the integer `next()` last returned (or, before the first, one step before the start). A
+  residue is the items not yet read (`FocusTrackingIterator.getLength()` adds its length to the
+  position): over `1 to 5` after reading two items it's `2 3 4 5`, not `3 4 5`, and before
+  reading it's `0 1 2 3 4 5`.
+- **Confirmed:** on the Java reference build, while porting sequences and iterators.
+- **Port:** starts the residue one step on (and gives the empty sequence at the end).
+- **Test:** `SequenceTests.RangeIteratorResiduesAreTheIntegersNotYetRead`.
+- **Reported to Saxonica:** no.
+
+### 15. The range iterators' length ignores the step
+
+- **Java:** `expr/AscendingRangeIterator.java`, `getLength()`, lines 140-142;
+  `expr/DescendingRangeIterator.java`, `getLength()`, lines 142-144.
+- **What goes wrong:** `(limit - start) + 1`, without dividing by the step: `1 to 10 by 2`
+  (1, 3, 5, 7, 9) has length 9.
+- **Confirmed:** on the Java reference build, while porting sequences and iterators.
+- **Port:** `(limit - start) / step + 1`.
+- **Test:** `SequenceTests.RangeIteratorResiduesAreTheIntegersNotYetRead`.
+- **Reported to Saxonica:** no.
+
+### 16. `DescendingRangeIterator.getReverseIterator` is empty
+
+- **Java:** `expr/DescendingRangeIterator.java`, `getReverseIterator()`, lines 147-149.
+- **What goes wrong:** `new AscendingRangeIterator(start, step, limit)` starts at the largest
+  integer and counts up to the smallest, so it gives nothing: reversing `5, 4, 3, 2, 1` gives an
+  empty sequence. (`AscendingRangeIterator.getReverseIterator` swaps the ends, as this should.)
+- **Confirmed:** on the Java reference build, by the reference answers.
+- **Port:** `new AscendingRangeIterator(limit, step, start)`.
+- **Test:** `SequenceTests.ADescendingRangeReversesToAnAscendingOne`.
+- **Reported to Saxonica:** no.
+
+### 17. `BigRangeIterator.getResidue` overflows the stack
+
+- **Java:** `expr/BigRangeIterator.java`, `getResidue()`, lines 65-67.
+- **What goes wrong:** returns `SequenceExtent.makeResidue(this)`, and `makeResidue` asks a
+  grounded iterator (this one says it is) for its `getResidue()`, which calls `makeResidue`
+  again, until `StackOverflowError`.
+- **Confirmed:** on the Java reference build, while porting sequences and iterators.
+- **Port:** reads the rest from a copy of the iterator, so this one doesn't move.
+- **Test:** `SequenceTests.BigRangeIteratorResidueIsTheIntegersNotYetRead`.
+- **Reported to Saxonica:** no.
+
+## `net.sf.saxon.tree.iter`
+
+### 18. `ArrayIterator.Of.getResidue` counts the start of a slice twice
+
+- **Java:** `tree/iter/ArrayIterator.java`, `ArrayIterator.Of.getResidue()`, lines 243-252.
+- **What goes wrong:** takes `subList(start + index, end)`, but `index` already counts from the
+  start of the array, not of the slice: for the slice from 2 to 5 of six items, the residue
+  before reading is the sixth item only instead of the third, fourth and fifth. After the end,
+  `index` is `end + 1` and `subList` throws.
+- **Confirmed:** on the Java reference build, while porting sequences and iterators.
+- **Port:** `subList(index, end)`, and the empty sequence after the end.
+- **Test:** `SequenceTests.ArrayIteratorResidueOfASliceIsTheItemsNotYetRead`.
+- **Reported to Saxonica:** no.
+
+### 19. `ListIterator.Of.current` throws before the first item
+
+- **Java:** `tree/iter/ListIterator.java`, `ListIterator.Of.current()`, lines 82-84.
+- **What goes wrong:** returns `list.get(index - 1)`, which throws
+  `IndexOutOfBoundsException` before the first call of `next()`, and keeps returning the last
+  item after `next()` has returned null. `FocusIterator.current()` says null in both cases
+  (and `ArrayIterator.Of.current()` does that).
+- **Confirmed:** on the Java reference build, while porting sequences and iterators.
+- **Port:** null before the first item and after the end.
+- **Test:** `SequenceTests.ListIteratorCurrentIsNullBeforeTheFirstItemAndAfterTheEnd`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -167,3 +318,4 @@ owner of this repository.
 [#5]: https://github.com/gohenderson/Saxon-HE.NET/pull/5
 [#6]: https://github.com/gohenderson/Saxon-HE.NET/pull/6
 [#7]: https://github.com/gohenderson/Saxon-HE.NET/pull/7
+[#9]: https://github.com/gohenderson/Saxon-HE.NET/pull/9

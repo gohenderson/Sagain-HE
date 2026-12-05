@@ -14,7 +14,8 @@ GraalVM process.
 Status: **just started**. The repository, the reference build and CI are set up. Ported so
 far: `SaxonVersion`, Saxon's Unicode strings (`Saxon.Str`), and the atomic values (strings,
 booleans, numbers, dates, times, durations, QNames and the rest) with their casts
-(`Saxon.Value`, `Saxon.Type`), checked against the Java. See
+(`Saxon.Value`, `Saxon.Type`), and from the node and sequence model (`Saxon.Om`) names,
+namespaces, attributes, sequences and iterators, all checked against the Java. See
 ARCHITECTURE.md for the plan.
 
 ## In this repository

@@ -13,8 +13,8 @@ namespace Saxon.Om;
 /// <remarks>
 /// .NET Framework has no default interface methods, so the Java's defaults (<c>head()</c> is
 /// the item itself, its length is 1, and so on) are implemented by each class. Not yet
-/// ported: <c>iterate()</c>, <c>isStreamed()</c> and <c>getLabel()</c>, which need <c>om</c>
-/// and <c>ma</c>.
+/// ported: <c>isStreamed()</c> (streaming isn't in Saxon-HE) and <c>getLabel()</c>, which needs
+/// maps (<c>ma</c>).
 /// </remarks>
 public interface IItem : IGroundedValue
 {
