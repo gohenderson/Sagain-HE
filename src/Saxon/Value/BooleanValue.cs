@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Diagnostics.CodeAnalysis;
 using Saxon.Expr.Sort;
 using Saxon.Lib;
 using Saxon.Str;
@@ -13,6 +14,7 @@ using Saxon.Type;
 namespace Saxon.Value;
 
 /// <summary>An xs:boolean value.</summary>
+[SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java; operators would suggest an ordering that NaN and mixed types don't have.")]
 public sealed class BooleanValue : AtomicValue, IXPathComparable, IAtomicMatchKey
 {
     private readonly bool _value;

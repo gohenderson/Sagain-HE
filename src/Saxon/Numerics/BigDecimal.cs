@@ -339,17 +339,7 @@ public sealed class BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     /// The integer part as a long, keeping only the low 64 bits if it's too big, as Java's
     /// <c>longValue()</c> does.
     /// </summary>
-    public long ToLong()
-    {
-        var bytes = ToBigInteger().ToByteArray();
-        var buffer = new byte[8];
-        var fill = (byte)(bytes[bytes.Length - 1] >= 0x80 ? 0xFF : 0);
-        for (var i = 0; i < 8; i++)
-        {
-            buffer[i] = i < bytes.Length ? bytes[i] : fill;
-        }
-        return BitConverter.ToInt64(buffer, 0);
-    }
+    public long ToLong() => JavaNumbers.LowBits(ToBigInteger());
 
     /// <summary>Compares the values, ignoring the scale: 1.0 and 1.00 compare as equal.</summary>
     public int CompareTo(BigDecimal? other)

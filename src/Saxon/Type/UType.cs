@@ -281,7 +281,7 @@ public sealed class UType : IEquatable<UType>
     public ISet<PrimitiveUType> Decompose()
     {
         var result = new SortedSet<PrimitiveUType>();
-        foreach (PrimitiveUType p in Enum.GetValues(typeof(PrimitiveUType)))
+        foreach (var p in (PrimitiveUType[])Enum.GetValues(typeof(PrimitiveUType)))
         {
             if ((_bits & (1 << p.GetBit())) != 0)
             {

@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Saxon.Om;
 using Saxon.Trans;
@@ -188,5 +189,6 @@ public class ValidationFailure : IConversionResult
     }
 
     /// <summary>A description of where the failure happened, for messages ("" until paths are ported).</summary>
+    [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "It will describe this failure's location once paths are ported.")]
     public string ValidationLocationText => new StringBuilder(256).ToString();
 }

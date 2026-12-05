@@ -266,13 +266,13 @@ public static class Whitespace
         return input.Substring(start, end);
     }
 
-    /// <summary>A string with leading and trailing whitespace removed (null gives null).</summary>
-    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(input))]
-    public static string? Trim(string? input)
+    /// <summary>A string with leading and trailing whitespace removed.</summary>
+    /// <remarks>Java's version returns null for null; this one doesn't accept null.</remarks>
+    public static string Trim(string input)
     {
         if (input is null)
         {
-            return null;
+            throw new ArgumentNullException(nameof(input));
         }
         var firstNonWhite = -1;
         var lastNonWhite = -1;

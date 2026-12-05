@@ -203,8 +203,12 @@ public sealed class BuiltInAtomicType : IAtomicType
         return fp == StandardNames.XsString || fp == StandardNames.XsAnyUri || fp == StandardNames.XsUntypedAtomic;
     }
 
-    /// <inheritdoc/>
-    public string Name => StandardNames.GetLocalName(Fingerprint);
+    /// <summary>The local name of the type.</summary>
+    /// <remarks>
+    /// An explicit implementation of <see cref="ISchemaType.Name"/>, because the static field
+    /// <see cref="Name"/> (xs:Name) has the same name.
+    /// </remarks>
+    string ISchemaType.Name => StandardNames.GetLocalName(Fingerprint);
 
     /// <inheritdoc/>
     public UType UType { get; }
@@ -537,7 +541,7 @@ public sealed class BuiltInAtomicType : IAtomicType
             case StandardNames.XsUnsignedByte:
                 if (primValue is BigDecimalValue bdv && bdv.IsWholeNumber)
                 {
-                    primValue = IntegerValue.MakeIntegerValue(bdv.DecimalValue.ToBigInteger());
+                    primValue = IntegerValue.MakeIntegerValue(bdv.ToBigDecimal().ToBigInteger());
                 }
                 if (primValue is IntegerValue iv)
                 {

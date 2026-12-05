@@ -166,5 +166,5 @@ public abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, I
     public Genre Genre => Genre.Atomic;
 
     /// <summary>The value itself.</summary>
-    public IGroundedValue Reduce() => this;
+    public virtual IGroundedValue Reduce() => this;
 }

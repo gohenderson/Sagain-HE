@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Diagnostics.CodeAnalysis;
 using Saxon.Expr.Sort;
 using Saxon.Lib;
 using Saxon.Str;
@@ -208,6 +209,7 @@ public class StringValue : AtomicValue
     }
 
     /// <summary>A string compared under a collation.</summary>
+    [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
     public class StringXPathComparable : IXPathComparable
     {
         private readonly IStringCollator _collator;

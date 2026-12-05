@@ -68,6 +68,9 @@ dotnet_diagnostic.CA1846.severity = none
 dotnet_diagnostic.CA1865.severity = none
 dotnet_diagnostic.CA1866.severity = none
 dotnet_diagnostic.CA1867.severity = none
+dotnet_diagnostic.CA2249.severity = none
+# ... nor for generic overloads that only .NET 5 and later have (Enum.GetValues<TEnum>).
+dotnet_diagnostic.CA2263.severity = none
 
 # Tests: public test classes (CA1515) and array arguments (CA1861) are xUnit's way.
 [tests/**.cs]

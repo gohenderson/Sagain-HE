@@ -45,14 +45,14 @@ public sealed class AnyUriValue : StringValue
 
     /// <summary>
     /// A URI with its %-escapes decoded as UTF-8 (except between square brackets, as in an
-    /// IPv6 address); null gives null.
+    /// IPv6 address).
     /// </summary>
-    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(s))]
-    public static string? Decode(string? s)
+    /// <remarks>Java's version returns null for null; this one doesn't accept null.</remarks>
+    public static string Decode(string s)
     {
         if (s is null)
         {
-            return null;
+            throw new ArgumentNullException(nameof(s));
         }
         var n = s.Length;
         if (n == 0 || s.IndexOf('%') < 0)

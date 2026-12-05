@@ -61,7 +61,7 @@ public static class JavaNumbers
         return negative ? -f : f;
     }
 
-    /// <summary>A decimal value <c>mantissa × 10^exp10</c> (mantissa not negative) as the nearest double.</summary>
+    /// <summary>A decimal value <c>mantissa × 10^exp10</c> as the nearest double, ties to even.</summary>
     public static double DecimalToDouble(BigInteger mantissa, int exp10)
     {
         if (mantissa.Sign < 0)
@@ -545,4 +545,44 @@ public static class JavaNumbers
         var bits = double.IsNaN(d) ? 0x7ff8000000000000L : BitConverter.DoubleToInt64Bits(d);
         return (int)(bits ^ (long)((ulong)bits >> 32));
     }
+    /// <summary>
+    /// Java's <c>Double.compare</c>: a total order in which -0.0 comes before 0.0 and NaN comes after
+    /// everything else, equal only to itself. (.NET's <c>CompareTo</c> puts NaN first instead.)
+    /// </summary>
+    public static int Compare(double a, double b)
+    {
+        if (a < b)
+        {
+            return -1;
+        }
+        if (a > b)
+        {
+            return 1;
+        }
+        var aBits = double.IsNaN(a) ? 0x7ff8000000000000L : BitConverter.DoubleToInt64Bits(a);
+        var bBits = double.IsNaN(b) ? 0x7ff8000000000000L : BitConverter.DoubleToInt64Bits(b);
+        return aBits == bBits ? 0 : (aBits < bBits ? -1 : 1);
+    }
+
+    /// <summary>
+    /// Java's <c>BigInteger.longValue()</c>: the low 64 bits, so a value too big for a long wraps
+    /// rather than failing as .NET's conversion does.
+    /// </summary>
+    public static long LowBits(BigInteger value)
+    {
+        var bytes = value.ToByteArray();
+        var buffer = new byte[8];
+        var fill = (byte)(bytes[bytes.Length - 1] >= 0x80 ? 0xFF : 0);
+        for (var i = 0; i < 8; i++)
+        {
+            buffer[i] = i < bytes.Length ? bytes[i] : fill;
+        }
+        return BitConverter.ToInt64(buffer, 0);
+    }
+
+    /// <summary>
+    /// Java's <c>BigInteger.doubleValue()</c>: the nearest double, ties to even. (.NET Framework's
+    /// conversion truncates.)
+    /// </summary>
+    public static double ToDouble(BigInteger value) => DecimalToDouble(value, 0);
 }
