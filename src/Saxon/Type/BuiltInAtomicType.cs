@@ -217,7 +217,7 @@ public sealed class BuiltInAtomicType : IAtomicType
     public NamespaceUri TargetNamespace => NamespaceUri.Schema;
 
     /// <inheritdoc/>
-    public string EQName => "Q{" + NamespaceUri.Schema + "}" + Name;
+    public string EQName => "Q{" + NamespaceUri.Schema + "}" + ((ISchemaType)this).Name;
 
     /// <inheritdoc/>
     public bool IsAbstract => Fingerprint is StandardNames.XsNotation or StandardNames.XsAnyAtomicType

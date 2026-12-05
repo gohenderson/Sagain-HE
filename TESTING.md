@@ -71,6 +71,21 @@ so the expected answers are always the Java's own.
   a bug in the Java (SAXON-BUGS.md) are skipped on both sides. `SequenceReferenceTests`
   checks the port against it; `SequenceTests` covers the .NET API and the bug fixes.
 
+- Nodes and axes (`om`, `tree.util.Navigator`, the node tests in `type.gnode` and
+  `pattern`): `tools/reference/NodeReference.java`, with
+  `tests/Saxon.Tests/Om/NodeReference.inputs.txt` (eight small XML documents with
+  namespaces, attributes, comments, processing instructions and mixed content) and
+  `NodeReference.expected.txt` (about 19,000 answers: `AxisInfo`'s tables, the QName tests
+  and node tests asked for their properties and matched against names and nodes, and for
+  every node of every document its names, string value, every axis, document order against
+  every other node, path, number and generated key). Both sides read the documents into a
+  small tree model of their own (`SimpleNode` in the Java, `TestNode` in the C#) that has
+  only parents, children, attributes and namespaces, so the axes, ordering and paths come from
+  the code being ported; the Java program also builds Saxon's tiny tree of each document and
+  fails if it answers differently. Calls that hit a bug in the Java (SAXON-BUGS.md) are
+  skipped on both sides. `NodeReferenceTests` checks the port against it; `NodeTests` covers
+  the bug fixes and the .NET API.
+
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
 

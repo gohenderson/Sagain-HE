@@ -1,0 +1,8 @@
+<a/>
+<a x="1" y="2">text</a>
+<?pi data?><!--before--><a><b>one</b><b>two</b><c/>tail<!--c--><?target value?></a><!--after-->
+<a xmlns="urn:u1" xmlns:p="urn:u2"><p:b p:x="1" x="2"><a/><b xmlns=""><a/></b></p:b><b/></a>
+<doc xml:lang="en"><sec id="s1" xml:lang="fr"><p>A <b>bold</b> word</p><p/></sec><sec id="s2"><p>x</p><!--n--><p>y<b/>z</p></sec></doc>
+<a xmlns:q="urn:u1"><q:a q:x="v"><b xmlns:q="urn:u3"><q:c/></b></q:a><a/><b/><a>t</a></a>
+<r><a><a><a><a/></a></a></a><b><a/><b><a/></b></b><?target?><?other x?><!----></r>
+<x a="1" b="2" c="3" xmlns="urn:u2"><y xmlns:z="urn:u1" z:a="4"/>text<y/>more<y z="5"/></x>

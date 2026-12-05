@@ -1,0 +1,107 @@
+// Ported from net/sf/saxon/type/AnyType.java (in part) (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Lib;
+using Saxon.Om;
+
+namespace Saxon.Type;
+
+/// <summary>
+/// The type xs:anyType: the complex type every type derives from, and the type annotation that matches anything. (Java <c>AnyType</c>.)
+/// </summary>
+/// <remarks>
+/// Only its <see cref="ISchemaType"/> side is ported so far. The <c>ComplexType</c> side
+/// (content model, attribute uses, simple content) comes with schema support; its variety is
+/// mixed content, which is all the node tests need to know.
+/// </remarks>
+public sealed class AnyType : ISchemaType
+{
+    private AnyType()
+    {
+    }
+
+    /// <summary>The only instance. (Java <c>INSTANCE</c> and <c>getInstance()</c>.)</summary>
+    public static AnyType Instance { get; } = new();
+
+    /// <summary>The type's name, <c>xs:anyType</c>. (Java <c>QNAME</c>.)</summary>
+    public static StructuredQName QName { get; } = new("xs", NamespaceUri.Schema, "anyType");
+
+    /// <summary>"anyType".</summary>
+    public string Name => "anyType";
+
+    /// <inheritdoc/>
+    public NamespaceUri TargetNamespace => NamespaceUri.Schema;
+
+    /// <inheritdoc/>
+    public string EQName => "Q{" + NamespaceConstant.Schema + "}anyType";
+
+    /// <inheritdoc/>
+    public SchemaValidationStatus ValidationStatus => SchemaValidationStatus.Validated;
+
+    /// <inheritdoc/>
+    public int RedefinitionLevel => 0;
+
+    /// <summary>Null: xs:anyType has no base type.</summary>
+    public ISchemaType? BaseType => null;
+
+    /// <summary>0.</summary>
+    public int DerivationMethod => 0;
+
+    /// <summary>True: any derivation is allowed.</summary>
+    /// <param name="derivation">The kind of derivation.</param>
+    public bool AllowsDerivation(int derivation) => true;
+
+    /// <summary>0.</summary>
+    public int FinalProhibitions => 0;
+
+    /// <summary>True.</summary>
+    public bool IsComplexType => true;
+
+    /// <summary>False.</summary>
+    public bool IsAnonymousType => false;
+
+    /// <summary>False.</summary>
+    public bool IsSimpleType => false;
+
+    /// <summary>False.</summary>
+    public bool IsAtomicType => false;
+
+    /// <summary>False.</summary>
+    public bool IsIdType => false;
+
+    /// <summary>False.</summary>
+    public bool IsIdRefType => false;
+
+    /// <summary>0.</summary>
+    public int Block => 0;
+
+    /// <inheritdoc/>
+    public int Fingerprint => StandardNames.XsAnyType;
+
+    /// <inheritdoc/>
+    public StructuredQName StructuredQName => QName;
+
+    /// <summary>"xs:anyType".</summary>
+    public string Description => "xs:anyType";
+
+    /// <summary>"xs:anyType".</summary>
+    public string DisplayName => "xs:anyType";
+
+    /// <summary>Null.</summary>
+    public string? SystemId => null;
+
+    /// <inheritdoc/>
+    public bool IsSameType(ISchemaType other) => other is AnyType;
+
+    /// <inheritdoc/>
+    public void CheckTypeDerivationIsOk(ISchemaType baseType, int block)
+    {
+        if (baseType is not AnyType)
+        {
+            throw new SchemaException("Cannot derive xs:anyType from another type");
+        }
+    }
+}

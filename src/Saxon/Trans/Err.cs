@@ -142,8 +142,32 @@ public static class Err
     }
 
     /// <summary>An item for an error message (null gives "(*null*)").</summary>
-    /// <remarks>Nodes aren't ported yet: every item is shown by its <see cref="IGroundedValue.ToShortString"/>.</remarks>
-    public static string Depict(IItem? item) => item is null ? "(*null*)" : item.ToShortString();
+    /// <remarks>
+    /// A node is shown by its kind: <c>doc(...)</c>, <c>&lt;name&gt;</c>, <c>@name="value"</c>,
+    /// <c>text{...}</c> and so on; any other item by its <see cref="IGroundedValue.ToShortString"/>.
+    /// </remarks>
+    public static string Depict(IItem? item)
+    {
+        if (item is null)
+        {
+            return "(*null*)";
+        }
+        if (item is INodeInfo node)
+        {
+            return node.NodeKind switch
+            {
+                Saxon.Type.SaxonType.Document => "doc(" + AbbreviateUri(node.SystemId) + ")",
+                Saxon.Type.SaxonType.Element => "<" + node.DisplayName + ">",
+                Saxon.Type.SaxonType.Attribute => "@" + node.DisplayName + "=\"" + node.UnicodeStringValue + "\"",
+                Saxon.Type.SaxonType.Text => "text{" + Truncate30(node.UnicodeStringValue) + "}",
+                Saxon.Type.SaxonType.Comment => "<!--...-->",
+                Saxon.Type.SaxonType.ProcessingInstruction => "<?" + node.LocalPart + "...?>",
+                Saxon.Type.SaxonType.Namespace => "xmlns:" + node.LocalPart + "=" + AbbreviateUri(node.StringValue),
+                _ => "",
+            };
+        }
+        return item.ToShortString();
+    }
 
     /// <summary>A code point for an error message: <c>'c'(#x63)</c>, or just the hex code.</summary>
     public static string DepictCodepoint(int cp)

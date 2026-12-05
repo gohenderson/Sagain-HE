@@ -14,9 +14,8 @@ namespace Saxon.Type;
 /// <summary>The type xs:anySimpleType, the base of all simple types. There's one instance.</summary>
 /// <remarks>
 /// A Java enum with one value; here a sealed class with <see cref="Instance"/>. Not yet
-/// ported: <c>atomize(NodeInfo)</c> and <c>analyzeContentExpression</c>; and its base type,
-/// xs:anyType (a complex type, which comes with the node model), so
-/// <see cref="BaseType"/> is null for now.
+/// ported: <c>atomize(NodeInfo)</c> and <c>analyzeContentExpression</c>. Its
+/// <see cref="BaseType"/> is xs:anyType (<see cref="AnyType"/>).
 /// </remarks>
 public sealed class AnySimpleType : ISimpleType
 {
@@ -58,7 +57,7 @@ public sealed class AnySimpleType : ISimpleType
     public SchemaValidationStatus ValidationStatus => SchemaValidationStatus.Validated;
 
     /// <inheritdoc/>
-    public ISchemaType? BaseType => null;
+    public ISchemaType? BaseType => AnyType.Instance;
 
     /// <inheritdoc/>
     public bool IsComplexType => false;
