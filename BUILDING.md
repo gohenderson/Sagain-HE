@@ -22,6 +22,13 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" net.sf.sax
 ```
 
 Running the Java and the C# on the same input is how a ported part is checked (TESTING.md).
+After changing a reference program in `tools/reference/` or its inputs, regenerate its answers
+with the Java and commit them:
+
+```sh
+java -cp java/target/saxon-he-reference-13.1.jar tools/reference/StrReference.java \
+    tests/Saxon.Tests/Str/StrReference.inputs.txt > tests/Saxon.Tests/Str/StrReference.expected.txt
+```
 
 ## A new Saxon-HE release
 

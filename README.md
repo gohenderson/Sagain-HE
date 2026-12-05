@@ -11,8 +11,9 @@ GraalVM process.
   `System.Xml` and `System.Text` where they fit; not Java written in C#.
 - **Open:** MPL 2.0, like Saxon-HE (see LICENSE). Not affiliated with or endorsed by Saxonica.
 
-Status: **just started**. The repository, the reference build and CI are set up; the port
-itself begins with `SaxonVersion`. See ARCHITECTURE.md for the plan.
+Status: **just started**. The repository, the reference build and CI are set up. Ported so
+far: `SaxonVersion`, and Saxon's Unicode strings (`Saxon.Str`), checked against the Java. See
+ARCHITECTURE.md for the plan.
 
 ## In this repository
 
@@ -22,7 +23,7 @@ itself begins with `SaxonVersion`. See ARCHITECTURE.md for the plan.
 | `tests/Saxon.Tests/` | Its tests (xUnit). |
 | `java/` | Saxon-HE 13.1's Java source, extracted from Saxonica's zip (`java/SOURCE.txt`), built by CI as the reference. |
 | `10/`, `11/`, `12/`, `13/` | Saxonica's release zips, as in [Saxonica/Saxon-HE](https://github.com/Saxonica/Saxon-HE) (this repository is its fork; see UPSTREAM.md). |
-| `tools/` | Scripts, such as `extract-source.sh`. |
+| `tools/` | Scripts, such as `extract-source.sh`, and `reference/`: Java programs that record the Java's answers for the tests. |
 
 ## Docs
 

@@ -1,0 +1,15 @@
+# Inputs for tools/reference/StrReference.java and StrReferenceTests.cs: one string per line,
+# with \u{hex} for any code point. The first input (the next line) is the empty string.
+
+a
+hello world
+caf\u{E9}
+\u{FF}\u{80}x
+\u{3A9}mega
+\u{FFFF}x\u{D7FF}
+a\u{1F600}b
+\u{10000}\u{10FFFF}
+\u{E000}\u{10000}\u{FFFF}
+\u{20}\u{9}\u{A}\u{D}\u{20}
+a\u{E9}\u{3A9}\u{1F600}
+abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc\u{E9}
