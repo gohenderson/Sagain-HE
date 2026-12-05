@@ -221,6 +221,14 @@ public class UnicodeStringTests
     }
 
     [Fact]
+    public void ExpandWithoutWideningCopiesFromStartToEnd()
+    {
+        // Java: copies end * oldWidth bytes from start, so here it reads past the array and
+        // throws ArrayIndexOutOfBoundsException.
+        Assert.Equal(new byte[] { 0x42, 0x43 }, UnicodeBuilder.Expand([0x41, 0x42, 0x43], 1, 3, 1, 1, 0));
+    }
+
+    [Fact]
     public void Twine8FromCharsChecksAndCopiesFromTheStart()
     {
         // Java: Twine8(char[], start, len) writes chars[start..len) to bytes[start..len), so a
