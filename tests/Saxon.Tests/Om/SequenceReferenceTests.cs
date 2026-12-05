@@ -135,7 +135,7 @@ public class SequenceReferenceTests
             's' => new StringValue(v),
             'u' => StringValue.MakeUntypedAtomic(StringView.Of(v)),
             'b' => BooleanValue.Get(bool.Parse(v)),
-            'd' => new DoubleValue(v == "INF" ? double.PositiveInfinity : double.Parse(v, CultureInfo.InvariantCulture)),
+            'd' => new DoubleValue(v == "INF" ? double.PositiveInfinity : JavaNumbers.ParseDouble(v)),
             _ => throw new ArgumentException(t),
         };
     }
