@@ -23,7 +23,10 @@ public sealed class Latin1 : Twine8
     /// <summary>A string of <paramref name="baseString"/>, whose characters must all be 255 or less.</summary>
     public static Latin1 Of(string baseString)
     {
-        ArgumentNullException.ThrowIfNull(baseString);
+        if (baseString is null)
+        {
+            throw new ArgumentNullException(nameof(baseString));
+        }
         System.Diagnostics.Debug.Assert(!baseString.Any(c => c > 255), "Latin1 holds only characters up to 255");
         return new Latin1(baseString);
     }

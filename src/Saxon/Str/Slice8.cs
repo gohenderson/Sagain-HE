@@ -30,7 +30,7 @@ public sealed class Slice8(byte[] bytes, int start, int end) : UnicodeString
     public ReadOnlySpan<byte> UnderlyingBytes => _bytes;
 
     /// <summary>A copy of the slice's bytes (Java: <c>asByteArray()</c>).</summary>
-    public byte[] ToByteArray() => _bytes[start..end];
+    public byte[] ToByteArray() => _bytes.AsSpan(start, end - start).ToArray();
 
     /// <summary>The position of the slice's first byte in the array (Java: <c>getStart()</c>).</summary>
     public int Start => start;
@@ -79,7 +79,10 @@ public sealed class Slice8(byte[] bytes, int start, int end) : UnicodeString
     /// <inheritdoc/>
     public override long IndexWhere(Predicate<int> predicate, long from)
     {
-        ArgumentNullException.ThrowIfNull(predicate);
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
         for (var i = RequireNonNegativeInt(from) + start; i < end; i++)
         {
             if (predicate(_bytes[i]))
@@ -143,5 +146,5 @@ public sealed class Slice8(byte[] bytes, int start, int end) : UnicodeString
     }
 
     /// <inheritdoc/>
-    public override string ToString() => Encoding.Latin1.GetString(_bytes, start, end - start);
+    public override string ToString() => StringTool.Latin1.GetString(_bytes, start, end - start);
 }

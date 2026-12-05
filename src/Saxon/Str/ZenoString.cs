@@ -41,7 +41,10 @@ public class ZenoString : UnicodeString
     /// <summary>A <see cref="ZenoString"/> holding <paramref name="content"/>.</summary>
     public static ZenoString Of(UnicodeString content)
     {
-        ArgumentNullException.ThrowIfNull(content);
+        if (content is null)
+        {
+            throw new ArgumentNullException(nameof(content));
+        }
         if (content is ZenoString z)
         {
             return z;
@@ -187,16 +190,19 @@ public class ZenoString : UnicodeString
         var z = Of(_segments[first].Substring(start - _offsets[first]));
         for (var i = first + 1; i < last; i++)
         {
-            z = z.Concat(_segments[i]);
+            z = z.ConcatZeno(_segments[i]);
         }
-        return z.Concat(_segments[last].Prefix(end - _offsets[last]));
+        return z.ConcatZeno(_segments[last].Prefix(end - _offsets[last]));
     }
 
     /// <inheritdoc/>
     public override bool HasSubstring(UnicodeString other, long offset)
     {
         // Overrides the inherited method because CodePointAt is relatively slow here.
-        ArgumentNullException.ThrowIfNull(other);
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other));
+        }
         if (offset < 0 || offset > Length)
         {
             throw new ArgumentOutOfRangeException(nameof(offset));
@@ -224,10 +230,20 @@ public class ZenoString : UnicodeString
     public ZenoString Insert(int index, UnicodeString replacement) =>
         Of(Substring(0, index).Concat(replacement).Concat(Substring(index)));
 
-    /// <inheritdoc/>
-    public override ZenoString Concat(UnicodeString other)
+    /// <summary>This string followed by <paramref name="other"/>: always a <see cref="ZenoString"/>.</summary>
+    public override UnicodeString Concat(UnicodeString other) => ConcatZeno(other);
+
+    /// <summary>
+    /// This string followed by <paramref name="other"/>, typed as a <see cref="ZenoString"/>
+    /// (Java: <c>concat</c>, which returns <c>ZenoString</c>; .NET Framework can't override
+    /// with a narrower return type: ARCHITECTURE.md, Differences).
+    /// </summary>
+    public ZenoString ConcatZeno(UnicodeString other)
     {
-        ArgumentNullException.ThrowIfNull(other);
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other));
+        }
         // The critical decision: whether to merge the new string with the last segment.
         if (IsEmpty)
         {
@@ -296,7 +312,10 @@ public class ZenoString : UnicodeString
     /// <summary>Writes each segment in turn to <paramref name="writer"/>.</summary>
     public void WriteSegments(IUnicodeWriter writer)
     {
-        ArgumentNullException.ThrowIfNull(writer);
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
         foreach (var str in _segments)
         {
             writer.Write(str);
@@ -309,8 +328,14 @@ public class ZenoString : UnicodeString
     /// </summary>
     public static UnicodeString ConcatSegments(UnicodeString left, UnicodeString right)
     {
-        ArgumentNullException.ThrowIfNull(left);
-        ArgumentNullException.ThrowIfNull(right);
+        if (left is null)
+        {
+            throw new ArgumentNullException(nameof(left));
+        }
+        if (right is null)
+        {
+            throw new ArgumentNullException(nameof(right));
+        }
         if (left.Width <= 8 && right.Width <= 8)
         {
             var newByteArray = new byte[left.Length32 + right.Length32];

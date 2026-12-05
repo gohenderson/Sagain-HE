@@ -17,7 +17,10 @@ public class StringView : UnicodeString
 
     private StringView(string baseString)
     {
-        ArgumentNullException.ThrowIfNull(baseString);
+        if (baseString is null)
+        {
+            throw new ArgumentNullException(nameof(baseString));
+        }
         _baseString = baseString;
     }
 
@@ -79,7 +82,10 @@ public class StringView : UnicodeString
     /// </summary>
     public override UnicodeString Concat(UnicodeString other)
     {
-        ArgumentNullException.ThrowIfNull(other);
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other));
+        }
         if (other is StringView otherView)
         {
             var sv = new StringView(_baseString + otherView._baseString);

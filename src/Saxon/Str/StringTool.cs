@@ -13,11 +13,21 @@ namespace Saxon.Str;
 public static class StringTool
 {
     /// <summary>
+    /// ISO-8859-1 (code page 28591), for <see cref="Twine8"/>'s one byte per code point. New in
+    /// the port, standing in for Java's <c>StandardCharsets.ISO_8859_1</c>; .NET 5 and later also
+    /// have <c>Encoding.Latin1</c>, but .NET Framework doesn't.
+    /// </summary>
+    internal static Encoding Latin1 { get; } = Encoding.GetEncoding(28591);
+
+    /// <summary>
     /// The length of a string as XPath counts it, in code points: a surrogate pair counts once.
     /// </summary>
     public static int GetStringLength(string s)
     {
-        ArgumentNullException.ThrowIfNull(s);
+        if (s is null)
+        {
+            throw new ArgumentNullException(nameof(s));
+        }
         var n = 0;
         foreach (var c in s)
         {
@@ -32,7 +42,10 @@ public static class StringTool
     /// <summary>The bits needed for the highest code point in a string: 8, 16 or 24.</summary>
     public static int GetWidth(string s)
     {
-        ArgumentNullException.ThrowIfNull(s);
+        if (s is null)
+        {
+            throw new ArgumentNullException(nameof(s));
+        }
         var isLatin = true;
         foreach (var c in s)
         {
@@ -51,7 +64,10 @@ public static class StringTool
     /// <summary>The code points of a string, as an array.</summary>
     public static int[] Expand(UnicodeString s)
     {
-        ArgumentNullException.ThrowIfNull(s);
+        if (s is null)
+        {
+            throw new ArgumentNullException(nameof(s));
+        }
         var array = new int[s.Length32];
         s.Copy32Bit(array, 0);
         return array;
@@ -60,7 +76,10 @@ public static class StringTool
     /// <summary>Whether a string holds surrogates (characters outside the BMP, as surrogate pairs).</summary>
     public static bool ContainsSurrogates(string str)
     {
-        ArgumentNullException.ThrowIfNull(str);
+        if (str is null)
+        {
+            throw new ArgumentNullException(nameof(str));
+        }
         foreach (var c in str)
         {
             if (Utf16CharacterSet.IsSurrogate(c))
@@ -74,7 +93,10 @@ public static class StringTool
     /// <summary>A string of the first <paramref name="used"/> code points in <paramref name="codes"/>.</summary>
     public static UnicodeString FromCodePoints(int[] codes, int used)
     {
-        ArgumentNullException.ThrowIfNull(codes);
+        if (codes is null)
+        {
+            throw new ArgumentNullException(nameof(codes));
+        }
         var tb = TwineBuilder.Make(codes.Length);
         for (var i = 0; i < used; i++)
         {
@@ -91,7 +113,10 @@ public static class StringTool
     /// <exception cref="NotSupportedException">A string outside the BMP is too long (over 2^31 / 3 code points).</exception>
     public static UnicodeString FromCharSequence(string chars)
     {
-        ArgumentNullException.ThrowIfNull(chars);
+        if (chars is null)
+        {
+            throw new ArgumentNullException(nameof(chars));
+        }
         var len = chars.Length;
         if (len == 0)
         {
@@ -138,7 +163,10 @@ public static class StringTool
     /// </summary>
     public static UnicodeString FromLatin1(string str)
     {
-        ArgumentNullException.ThrowIfNull(str);
+        if (str is null)
+        {
+            throw new ArgumentNullException(nameof(str));
+        }
         var bytes = new byte[str.Length];
         for (var i = 0; i < str.Length; i++)
         {
@@ -151,7 +179,10 @@ public static class StringTool
     /// <exception cref="InvalidOperationException">(While enumerating) a high surrogate isn't followed by a low one.</exception>
     public static IEnumerable<int> CodePoints(string value)
     {
-        ArgumentNullException.ThrowIfNull(value);
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
         return Iterate(value);
 
         static IEnumerable<int> Iterate(string value)
@@ -180,7 +211,10 @@ public static class StringTool
     /// <summary>A string with each character outside printable ASCII shown as a \uXXXX escape, for diagnostics.</summary>
     public static string DiagnosticDisplay(string s)
     {
-        ArgumentNullException.ThrowIfNull(s);
+        if (s is null)
+        {
+            throw new ArgumentNullException(nameof(s));
+        }
         var fsb = new StringBuilder(s.Length);
         foreach (var c in s)
         {
@@ -199,7 +233,10 @@ public static class StringTool
     /// <summary>Inserts a code point (as a surrogate pair if it's outside the BMP) at the start of a builder.</summary>
     public static void PrependWideChar(StringBuilder builder, int ch)
     {
-        ArgumentNullException.ThrowIfNull(builder);
+        if (builder is null)
+        {
+            throw new ArgumentNullException(nameof(builder));
+        }
         if (ch > 0xffff)
         {
             builder.Insert(0, [Utf16CharacterSet.HighSurrogate(ch), Utf16CharacterSet.LowSurrogate(ch)]);
@@ -213,14 +250,20 @@ public static class StringTool
     /// <summary>Inserts a character <paramref name="count"/> times at the start of a builder.</summary>
     public static void PrependRepeated(StringBuilder builder, char ch, int count)
     {
-        ArgumentNullException.ThrowIfNull(builder);
+        if (builder is null)
+        {
+            throw new ArgumentNullException(nameof(builder));
+        }
         builder.Insert(0, new string(ch, count));
     }
 
     /// <summary>Appends a character <paramref name="count"/> times to a builder.</summary>
     public static void AppendRepeated(StringBuilder builder, char ch, int count)
     {
-        ArgumentNullException.ThrowIfNull(builder);
+        if (builder is null)
+        {
+            throw new ArgumentNullException(nameof(builder));
+        }
         builder.Append(ch, count);
     }
 
@@ -228,14 +271,20 @@ public static class StringTool
     /// <exception cref="ArgumentOutOfRangeException">The string is empty.</exception>
     public static int LastCodePoint(UnicodeString str)
     {
-        ArgumentNullException.ThrowIfNull(str);
+        if (str is null)
+        {
+            throw new ArgumentNullException(nameof(str));
+        }
         return str.CodePointAt(str.Length - 1);
     }
 
     /// <summary>The position of the last occurrence of a code point in a string, or -1 if there's none.</summary>
     public static long LastIndexOf(UnicodeString str, int codePoint)
     {
-        ArgumentNullException.ThrowIfNull(str);
+        if (str is null)
+        {
+            throw new ArgumentNullException(nameof(str));
+        }
         for (var i = str.Length - 1; i >= 0; i--)
         {
             if (str.CodePointAt(i) == codePoint)
@@ -254,7 +303,10 @@ public static class StringTool
     /// </summary>
     public static UnicodeString Compress(char[] input, int offset, int len, bool compressWS)
     {
-        ArgumentNullException.ThrowIfNull(input);
+        if (input is null)
+        {
+            throw new ArgumentNullException(nameof(input));
+        }
         if (len == 0)
         {
             return EmptyUnicodeString.Instance;
@@ -301,7 +353,7 @@ public static class StringTool
         }
         if (surrogates == 0)
         {
-            return new Twine16(input[offset..end]);
+            return new Twine16(input.AsSpan(offset, len).ToArray());
         }
         var triples = new byte[3 * (len - (surrogates / 2))];
         for (int i = offset, j = 0; i < end;)
@@ -331,8 +383,14 @@ public static class StringTool
     /// <summary>Copies one-byte code points into an array of characters.</summary>
     public static void Copy8To16(byte[] source, int sourcePos, char[] dest, int destPos, int count)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(dest);
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+        if (dest is null)
+        {
+            throw new ArgumentNullException(nameof(dest));
+        }
         var last = sourcePos + count;
         for (int i = sourcePos, j = destPos; i < last;)
         {
@@ -346,8 +404,14 @@ public static class StringTool
     /// </summary>
     public static void Copy8To24(byte[] source, int sourcePos, byte[] dest, int destPos, int count)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(dest);
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+        if (dest is null)
+        {
+            throw new ArgumentNullException(nameof(dest));
+        }
         var last = sourcePos + count;
         for (int i = sourcePos, j = destPos * 3; i < last;)
         {
@@ -363,8 +427,14 @@ public static class StringTool
     /// </summary>
     public static void Copy16To24(char[] source, int sourcePos, byte[] dest, int destPos, int count)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(dest);
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+        if (dest is null)
+        {
+            throw new ArgumentNullException(nameof(dest));
+        }
         var last = sourcePos + count;
         for (int i = sourcePos, j = destPos * 3; i < last;)
         {
@@ -378,7 +448,10 @@ public static class StringTool
     /// <summary>A 64-bit hash code of the code points, unrelated to <see cref="UnicodeString.GetHashCode"/>.</summary>
     public static long LongHashCode(UnicodeString str)
     {
-        ArgumentNullException.ThrowIfNull(str);
+        if (str is null)
+        {
+            throw new ArgumentNullException(nameof(str));
+        }
         long h = 0;
         foreach (var cp in str.CodePoints())
         {

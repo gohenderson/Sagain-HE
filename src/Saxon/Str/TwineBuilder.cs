@@ -28,7 +28,10 @@ public abstract class TwineBuilder
     /// <summary>Appends a .NET string, which may hold surrogate pairs; returns the builder to use from now on.</summary>
     public TwineBuilder Append(string chars)
     {
-        ArgumentNullException.ThrowIfNull(chars);
+        if (chars is null)
+        {
+            throw new ArgumentNullException(nameof(chars));
+        }
         var tb = this;
         for (var i = 0; i < chars.Length; i++)
         {
@@ -43,7 +46,10 @@ public abstract class TwineBuilder
     /// <summary>Appends a string's code points; returns the builder to use from now on.</summary>
     public virtual TwineBuilder Append(UnicodeString chars)
     {
-        ArgumentNullException.ThrowIfNull(chars);
+        if (chars is null)
+        {
+            throw new ArgumentNullException(nameof(chars));
+        }
         var tb = this;
         foreach (var cp in chars.CodePoints())
         {
@@ -171,6 +177,6 @@ public abstract class TwineBuilder
 
         public override int Length => _used / 3;
 
-        public override UnicodeString ToUnicodeString() => new Twine24(_buffer[.._used]);
+        public override UnicodeString ToUnicodeString() => new Twine24(_buffer.AsSpan(0, _used).ToArray());
     }
 }
