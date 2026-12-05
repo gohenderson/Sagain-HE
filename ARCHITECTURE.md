@@ -22,6 +22,10 @@ transpiled by tools that aren't published; this port is written in the open inst
   `Version`, renamed so it doesn't clash with `System.Version`).
 - Deliberate differences from the Java are listed in this file under "Differences", with the
   reason, so a reader never has to guess whether a difference is a bug.
+- Bugs found in Saxon's Java while porting are listed in [SAXON-BUGS.md](SAXON-BUGS.md): the
+  Java method, what goes wrong, how it was confirmed, what the port does instead, the test
+  that covers it, and whether it has been reported to Saxonica. Each is also in the "Java
+  bugs not kept" list for its package below.
 
 ## Idiomatic C#
 
@@ -202,7 +206,7 @@ Not yet ported (they need packages that come later):
 - `ZenoString`'s unused private `consolidate`/`consolidate1` and its `System.err` diagnostics.
 
 Java bugs not kept (each has a test in `UnicodeStringTests`, and each was checked against the
-Java reference build):
+Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 - `StringView.concat` of two converted views stores the joined code points in the *original*
   view, so it then has the wrong length and code points. The port stores them in the new view.
@@ -371,7 +375,7 @@ Shape (idiomatic .NET, same behaviour):
 - Arguments the Java requires to be non-null throw `ArgumentNullException` when null.
 
 Java bugs not kept (each has a test in `OmTests`, and each was checked against the Java
-reference build):
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 - `NamespaceMap(List<NamespaceBinding>)` calls `remove("xml")` to drop a binding of the
   XML namespace and then throws the result away, so the map keeps it (one too many in
