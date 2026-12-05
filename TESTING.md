@@ -4,17 +4,38 @@
 
 - **Build** (`.github/workflows/build.yml`):
   - *Java reference*: checks `java/` is exactly Saxonica's zip (`tools/extract-source.sh`),
-    compiles Saxon-HE 13.1 with Maven, and runs a smoke test (an XQuery through the Java).
+    compiles Saxon-HE 13.1 with Maven, runs a smoke test (an XQuery through the Java), and
+    checks the committed reference answers are still what the Java says (below).
   - *.NET build and tests*: builds with warnings as errors, checks code style
     (`dotnet format --verify-no-changes`), runs the xUnit tests, and packs the library.
 - **CodeQL** (`codeql.yml`): code scanning of the workflows and the C# (not the Java original: SECURITY.md).
 
 ## The tests
 
-`tests/Saxon.Tests` (xUnit v3), one test class per ported type, by namespace. A ported part's
-tests check it against the Java original: values the Java source states (for example
-`SaxonVersionTests.ItMatchesTheJavaSource` reads `Version.java`), and, as the port grows,
-answers from the Java reference build for the same input.
+`tests/Saxon.Tests` (xUnit v3), by namespace. A ported part's tests check it against the
+Java original: values the Java source states (for example
+`SaxonVersionTests.ItMatchesTheJavaSource` reads `Version.java`), and answers from the Java
+reference build for the same input.
+
+### Reference answers from the Java
+
+For a part that can be run on its own, a small Java program in `tools/reference/` runs Saxon's
+Java classes on a list of inputs and writes what they answer, one `operation<TAB>result` line
+each, to a file next to the tests. A C# test runs the same operations on the port and expects
+the same lines. CI's Java job runs the program again and fails if the committed file differs,
+so the expected answers are always the Java's own.
+
+- `net.sf.saxon.str`: `tools/reference/StrReference.java`, with
+  `tests/Saxon.Tests/Str/StrReference.inputs.txt` (strings of every width: empty, ASCII,
+  Latin-1, BMP, outside the BMP, whitespace) and `StrReference.expected.txt` (about 30,000
+  answers: every implementation of `UnicodeString` on lengths, code points, positions,
+  searches, substrings, hash codes, comparisons and concatenation, plus `StringTool`,
+  whitespace compression, `ZenoString`'s segments and strings past 65,536 code points).
+  `StrReferenceTests` checks the port against it; `UnicodeStringTests` covers the .NET API and
+  the deliberate differences (ARCHITECTURE.md).
+
+To add inputs or operations, change the Java program and the C# test together, then
+regenerate the answers (BUILDING.md).
 
 ## Conformance (to come)
 
