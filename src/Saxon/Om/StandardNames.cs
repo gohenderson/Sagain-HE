@@ -737,6 +737,9 @@ public static class StandardNames
         new StructuredQName("err", NamespaceUri.Err, "map"),
     ];
 
+    /// <summary>The name <c>xml:id</c>, with its fingerprint. (Java <c>XML_ID_NAME</c>.)</summary>
+    public static INodeName XmlIdName { get; } = new FingerprintedQName("xml", NamespaceUri.Xml, "id", XmlId);
+
     /// <summary>The name used for an invalid name in xs: (Java <c>SQ_XS_INVALID_NAME</c>).</summary>
     public static StructuredQName SqXsInvalidName { get; } = new("xs", NamespaceUri.Schema, "invalid-name");
 
