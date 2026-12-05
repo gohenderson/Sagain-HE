@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/functions/Reverse.java (reverseIterator and ReverseListIterator) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/functions/Reverse.java (reverseIterator, getReverseIterator and ReverseListIterator) (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -12,7 +12,7 @@ namespace Saxon.Functions;
 
 /// <summary>The XPath function <c>reverse()</c>.</summary>
 /// <remarks>
-/// Only <see cref="ReverseIterator"/> is ported so far; the function itself needs <c>expr</c>.
+/// Only <see cref="ReverseIterator"/> and <see cref="GetReverseIterator"/> are ported so far; the function itself needs <c>expr</c>.
 /// </remarks>
 public static class Reverse
 {
@@ -20,6 +20,17 @@ public static class Reverse
     public static ISequenceIterator ReverseIterator<T>(IReadOnlyList<T> list)
         where T : class, IItem =>
         new ReverseListIterator<T>(list);
+
+    /// <summary>
+    /// An iterator over the remaining items of <paramref name="forwards"/>, last first: the
+    /// iterator's own reverse if it's an <see cref="IReversibleIterator"/>, otherwise its items
+    /// read into memory first.
+    /// </summary>
+    /// <param name="forwards">The iterator.</param>
+    public static ISequenceIterator GetReverseIterator(ISequenceIterator forwards) =>
+        forwards is IReversibleIterator r
+            ? r.GetReverseIterator()
+            : Value.SequenceExtent.From(forwards).ReverseIterate();
 }
 
 /// <summary>An iterator over the items of a list, last first. (Java <c>Reverse.ReverseListIterator</c>.)</summary>

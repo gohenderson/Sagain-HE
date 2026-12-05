@@ -7,6 +7,7 @@
 using System.Text;
 using Saxon.Om;
 using Saxon.Trans;
+using Saxon.Value;
 
 namespace Saxon.Type;
 
@@ -220,6 +221,22 @@ public sealed class UType : IEquatable<UType>
         }
         return new UType(_bits & ~other._bits);
     }
+
+    /// <summary>
+    /// The UType of an item: its node kind for an XML node, its type for an atomic value,
+    /// <see cref="Extension"/> for an external object, otherwise <see cref="Void"/>. (Function
+    /// items and JNodes, which would give <see cref="Function"/> and <see cref="JNode"/>,
+    /// aren't ported yet.)
+    /// </summary>
+    /// <param name="item">The item.</param>
+    public static UType GetUType(IItem item) => item switch
+    {
+        null => throw new ArgumentNullException(nameof(item)),
+        INodeInfo node => FromTypeCode(node.NodeKind),
+        AtomicValue value => value.UType,
+        _ when item.Genre == Genre.External => Extension,
+        _ => Void,
+    };
 
     /// <summary>
     /// The UType of a type code: a node kind (<see cref="SaxonType.Element"/> and so on), or

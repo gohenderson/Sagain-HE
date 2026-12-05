@@ -147,8 +147,8 @@ Bottom-up, so each step can be tested on its own against the Java:
    iterators), `value` and `type` (atomic values and the type system: strings, booleans,
    numbers, URIs, binary values, dates, times, durations, QNames, NOTATIONs and the conversions
    between them done, except casting to union types), `om` (the node and sequence model: names,
-   namespaces, attributes, sequences and iterators done; nodes and axes to come), `tree` (the
-   tiny tree).
+   namespaces, attributes, sequences, iterators, nodes and axes done), `tree` (the tiny
+   tree: next).
 2. XPath: `expr`, `functions`, `sxpath`, `pattern`; the XPath API in `s9api`.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
@@ -473,8 +473,8 @@ Shape (idiomatic .NET, same behaviour):
   `ArgumentOutOfRangeException`. `ZenoChainIterator` is an `IEnumerator<T>` that also has the
   Java's `HasNext` and `Next()`.
 - `MemoSequence` and `LazySequence` lock a private object where the Java is `synchronized`.
-- Effective boolean values test `Genre.XNode` where the Java tests for a `NodeInfo` (nodes
-  aren't ported yet, and every `NodeInfo` is an XNode).
+- Effective boolean values test `Genre.XNode` where the Java tests for a `NodeInfo` (every
+  `NodeInfo` is an XNode).
 - `ZenoSequenceIterator.SupportsHasNext` is true, as in the Java (Saxonica's .NET build says
   false).
 - CA1716 (`Next` and `Step` are VB keywords) and CA1711 (`LookaheadIteratorImpl`'s suffix)
@@ -522,3 +522,79 @@ checks it against the Java):
 - `ExpressionTool.effectiveBooleanValue` of a single item makes an external object an error,
   while that of a sequence (read from an iterator) allows a single external object.
 
+### `net.sf.saxon.om`: nodes and axes
+
+Ported: `GNode` (`IGNode`, the generalized node that XPath 4.0's JNodes share), `NodeInfo`
+(`INodeInfo`), `TreeInfo` (`ITreeInfo`) and `GenericTreeInfo`, `AxisInfo`, `NameOfNode`,
+`AbsolutePath` (with its `PathElement`), `CopyOptions` and `Durability`. With them, the parts
+of other packages they need: the node tests, which Saxon 13 keeps in `type.gnode`
+(`GNodeType`, `XNodeType`, `AnyGNodeType`, `AnyXNodeType`, `NodeKindType`, `NamedXNodeType`,
+`DocumentNodeType`) and `pattern` (`NodePredicate`, `NodeTest`, `NamedXNodePredicate`,
+`AnyGNode`, `PortableNamedXNodeType`, `UnionQNameTest`, and `pattern.qname`'s `QNameTest`,
+`AnyQNameTest`, `NoQNameTest`, `LocalQNameTest`, `NamespaceQNameTest`, `SpecificQNameTest`
+and `PortableQNameTest`); `tree.util.Navigator` (the axis iterators every tree model can
+build from parent and children, document order, paths and simple numbering) and
+`DocumentNumberAllocator`; `tree.NamespaceNode`; `tree.wrapper.SiblingCountingNode`;
+`tree.iter.IncrementalIterator`; `type`'s `AnyType`, `Untyped` (their schema-type side),
+`Affinity` and the schema-type part of `TypeHierarchy` (`Subsumption`); and the node cases
+of `trans.Err.depict`. `Configuration` is started as a partial class with only what nodes
+need (the name pool, document numbers, `isStreamedNode`).
+
+Shape (idiomatic .NET, same behaviour):
+
+- Default interface methods (none on .NET Framework) are in static classes that
+  implementations call: `GNodeDefaults` (`GNode`'s axes and `generateId`),
+  `NodeInfoDefaults` (`NodeInfo`'s) and `ItemDefaults` (`Item`'s). A tree model calls them
+  for what it doesn't do better, as the Java's tree models inherit them.
+- Getters are properties (`getNodeKind()` → `NodeKind`, `getDisplayName()` → `DisplayName`,
+  `getTreeInfo()` → `TreeInfo`), and `setSystemId` is `SystemId`'s setter. `AxisInfo`'s
+  constants are PascalCase, and its tables are read-only lists.
+- `children()`, which returns a Java `Iterable`, returns an `IEnumerable<INodeInfo>`.
+- A node predicate and a name test are interfaces (`INodePredicate`, `IQNameTest`), with the
+  singletons as `Instance` properties.
+- Two objects for the same node are `Equals`, with a matching `GetHashCode`, as the Java's
+  `equals` and `hashCode`; `isSameNodeInfo`, which just calls `equals`, isn't ported.
+- `Navigator`'s filtering iterators close the iterator they filter when they're disposed
+  (the Java's don't).
+- `UnionQNameTest` keeps its tests in the order given as well as in a set, so its
+  `ToString` and export are the same on every run (the Java's `HashSet` order depends on hash
+  codes).
+- `AnySimpleType.BaseType` is now `AnyType`, as in the Java (it was null until `AnyType` was
+  ported).
+- Axis 17, `PRECEDING_OR_ANCESTOR`, is Saxon's internal axis for patterns: as in the Java,
+  it has a name but isn't in the tables of principal node kinds and isn't found by
+  `GetAxisNumber`.
+
+Not yet ported (they need packages that come later): `NodeInfo.copy`, `deliver` and
+`Navigator.copy` (the push pipeline, `event`); `asActiveSource` (`lib`); the space-stripping
+rule of `TreeInfo` (`om.SpaceStrippingRule`); `Navigator.getBaseURI` (Java's URI rules,
+`functions.ResolveURI`), the `xsl:number` numbering and the controller's remembered numbers;
+the tiny tree's shortcuts; the cached sequence types of the node tests (`SequenceType`), their
+coercion plans (`type.coercion`), choice item types and matchers; schema-aware parts of
+`NamedXNodeType` (list types, simple content, anonymous types: Saxon-HE has no schema
+processor, so only built-in types reach them).
+
+Port bug fixed: `BuiltInAtomicType.EQName` used the static `Name` (the type xs:Name) instead
+of the type's own name, so every built-in type said `Q{…XMLSchema}Name`.
+
+Java bugs not kept (each has a test in `NodeTests`, and each was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `NamedXNodeType.explainMismatch` and `DocumentNodeType.explainMismatch` cast the item to a
+  node, so explaining why a string isn't an `element(a)` throws `ClassCastException`, and a
+  query that passes one stops with that instead of the error XPTY0004. The port says "The
+  supplied value is an atomic value", as `element()` does.
+- `Navigator.getPath` writes `namespace::*[not(local-name()]` for a default namespace node,
+  missing a parenthesis; the port writes `namespace::*[not(local-name())]`.
+- `PortableNamedXNodeType.getBasicAlphaCode` gives "NA" (attribute) for every node kind but
+  elements; the port gives "NP" and "NN" for processing instructions and namespaces, as
+  `NamedXNodeType` does.
+
+Java behaviour kept, because results depend on it (`NodeReferenceTests` checks it against the
+Java, on a simple tree model of its own that leaves every axis to the defaults, and the Java
+program checks Saxon's tiny tree gives the same answers):
+
+- `NoQNameTest` has no `toString` of its own (the Java prints an identity hash); the port's
+  prints its class name, and the reference checks skip it.
+- `UType.toString` lists primitive types in an order that changes from run to run in the Java
+  (a `HashSet`); the reference checks sort them.

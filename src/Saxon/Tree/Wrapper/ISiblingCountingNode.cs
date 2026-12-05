@@ -1,0 +1,23 @@
+// Ported from net/sf/saxon/tree/wrapper/SiblingCountingNode.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Om;
+
+namespace Saxon.Tree.Wrapper;
+
+/// <summary>
+/// A node that knows its position among its siblings, which lets
+/// <see cref="Util.Navigator.CompareOrder"/> put nodes in document order. (Java
+/// <c>SiblingCountingNode</c>.)
+/// </summary>
+public interface ISiblingCountingNode : IGNode
+{
+    /// <summary>
+    /// The node's position among its siblings: any numbers that increase in document order
+    /// will do, as long as attributes are numbered separately from children.
+    /// </summary>
+    int SiblingPosition { get; }
+}
