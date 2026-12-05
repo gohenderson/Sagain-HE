@@ -19,7 +19,7 @@ public class StrReferenceTests
     {
         var dir = Path.Combine(TestFiles.RepoRoot(), "tests/Saxon.Tests/Str");
         var inputs = File.ReadAllLines(Path.Combine(dir, "StrReference.inputs.txt"), Encoding.UTF8)
-            .Where(line => !line.StartsWith('#'))
+            .Where(line => !line.StartsWith("#", StringComparison.Ordinal))
             .Select(Parse)
             .ToList();
         var expected = File.ReadAllLines(Path.Combine(dir, "StrReference.expected.txt"), Encoding.UTF8);
@@ -96,7 +96,7 @@ public class StrReferenceTests
         var z = ZenoString.Empty;
         foreach (var cp in cps)
         {
-            z = z.Concat(new UnicodeChar(cp));
+            z = z.ConcatZeno(new UnicodeChar(cp));
         }
         m["ZenoString"] = z;
         m["UnicodeBuilder"] = new UnicodeBuilder().Append(s).ToUnicodeString();
@@ -155,12 +155,12 @@ public class StrReferenceTests
         List<int[]> subs = [[], ['z', 'z']];
         if (len >= 1)
         {
-            subs.Add(cps[0..1]);
-            subs.Add(cps[(len - 1)..len]);
+            subs.Add(cps.Take(1).ToArray());
+            subs.Add(cps.Skip(len - 1).ToArray());
         }
         if (len >= 3)
         {
-            subs.Add(cps[1..3]);
+            subs.Add(cps.Skip(1).Take(2).ToArray());
         }
         foreach (var sub in subs)
         {
@@ -258,7 +258,7 @@ public class StrReferenceTests
         var z = ZenoString.Empty;
         for (var k = 0; k < 300; k++)
         {
-            z = z.Concat(new UnicodeChar('a' + (k % 26)));
+            z = z.ConcatZeno(new UnicodeChar('a' + (k % 26)));
             if (k % 37 == 0)
             {
                 var zz = z;
@@ -269,7 +269,7 @@ public class StrReferenceTests
         var text = "In a hole in the ground there lived a hobbit. Not a nasty, dirty, wet hole".Split(' ');
         for (var k = 0; k < 40; k++)
         {
-            words = words.Concat(StringView.Tidy(text[k % text.Length] + " "));
+            words = words.ConcatZeno(StringView.Tidy(text[k % text.Length] + " "));
         }
         var w = words;
         Run("ZenoString words segments", () => JavaList(w.DebugSegmentLengths()));
@@ -281,7 +281,7 @@ public class StrReferenceTests
         Run("ZenoString words economize", () => ClassName(w.Economize()));
         Run("ZenoString words insert(3)", () => Show(w.Insert(3, StringView.Tidy("\u03A9\U0001F600")).Substring(0, 10)));
         Run("ZenoString words replace(0)", () => Show(w.Replace(0, StringView.Tidy("Out")).Substring(0, 10)));
-        var twoZenos = ZenoString.Of(StringView.Tidy("abc")).Concat(ZenoString.Of(StringView.Tidy("\u00E9\u03A9")));
+        var twoZenos = ZenoString.Of(StringView.Tidy("abc")).ConcatZeno(ZenoString.Of(StringView.Tidy("\u00E9\u03A9")));
         Run("ZenoString of Zenos segments", () => JavaList(twoZenos.DebugSegmentLengths()));
         Run("ZenoString of Zenos", () => Show(twoZenos));
 
@@ -372,7 +372,7 @@ public class StrReferenceTests
             if (string.CompareOrdinal(line, k, "\\u{", 0, 3) == 0)
             {
                 var close = line.IndexOf('}', k);
-                cps.Add(int.Parse(line.AsSpan(k + 3, close - k - 3), NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+                cps.Add(int.Parse(line.Substring(k + 3, close - k - 3), NumberStyles.HexNumber, CultureInfo.InvariantCulture));
                 k = close + 1;
             }
             else

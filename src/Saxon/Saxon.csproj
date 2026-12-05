@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The port: Saxon-HE 13.1 in C#. Each file says which Java file it comes from (ARCHITECTURE.md). -->
   <PropertyGroup>
+    <TargetFrameworks>$(SaxonLibraryTargets)</TargetFrameworks>
     <RootNamespace>Saxon</RootNamespace>
     <AssemblyName>Saxon</AssemblyName>
     <PackageId>SaxonHE.Net</PackageId>
@@ -14,5 +15,10 @@
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <InternalsVisibleTo Include="Saxon.Tests" />
+  </ItemGroup>
+  <!-- .NET Framework 4.8 only: Span<T> and ReadOnlySpan<T>, which .NET 6 and later have built in
+       (ARCHITECTURE.md, "Targets"). -->
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <PackageReference Include="System.Memory" />
   </ItemGroup>
 </Project>

@@ -34,7 +34,10 @@ public sealed class CompressedWhitespace(long compressedValue) : WhitespaceStrin
     /// </summary>
     public static UnicodeString CompressWS(char[] input, int start, int len)
     {
-        ArgumentNullException.ThrowIfNull(input);
+        if (input is null)
+        {
+            throw new ArgumentNullException(nameof(input));
+        }
         var runLength = 1;
         var outLength = 0;
         var end = start + len;
@@ -168,7 +171,10 @@ public sealed class CompressedWhitespace(long compressedValue) : WhitespaceStrin
     /// <inheritdoc/>
     public override void Write(IUnicodeWriter writer)
     {
-        ArgumentNullException.ThrowIfNull(writer);
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
         foreach (var (c, len) in Runs(CompressedValue))
         {
             writer.WriteRepeatedAscii((byte)c, len);
@@ -178,8 +184,14 @@ public sealed class CompressedWhitespace(long compressedValue) : WhitespaceStrin
     /// <inheritdoc/>
     public override void WriteEscape(IReadOnlyList<bool> specialChars, IUnicodeWriter writer)
     {
-        ArgumentNullException.ThrowIfNull(specialChars);
-        ArgumentNullException.ThrowIfNull(writer);
+        if (specialChars is null)
+        {
+            throw new ArgumentNullException(nameof(specialChars));
+        }
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
         foreach (var (c, len) in Runs(CompressedValue))
         {
             if (specialChars[c])

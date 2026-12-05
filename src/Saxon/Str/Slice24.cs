@@ -51,7 +51,10 @@ public sealed class Slice24(byte[] bytes, int start, int end) : UnicodeString
     /// <inheritdoc/>
     public override long IndexWhere(Predicate<int> predicate, long from)
     {
-        ArgumentNullException.ThrowIfNull(predicate);
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
         for (var i = (start + RequireInt(from)) * 3; i < end * 3; i += 3)
         {
             if (predicate(CodePointAtByte(i)))

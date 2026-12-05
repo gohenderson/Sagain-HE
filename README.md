@@ -19,7 +19,7 @@ ARCHITECTURE.md for the plan.
 
 | Path | What |
 |---|---|
-| `src/Saxon/` | The port (C#, .NET 10), package `SaxonHE.Net`. |
+| `src/Saxon/` | The port (C#), package `SaxonHE.Net`, for .NET Framework 4.8 and .NET 6 to 11. |
 | `tests/Saxon.Tests/` | Its tests (xUnit). |
 | `java/` | Saxon-HE 13.1's Java source, extracted from Saxonica's zip (`java/SOURCE.txt`), built by CI as the reference. |
 | `10/`, `11/`, `12/`, `13/` | Saxonica's release zips, as in [Saxonica/Saxon-HE](https://github.com/Saxonica/Saxon-HE) (this repository is its fork; see UPSTREAM.md). |

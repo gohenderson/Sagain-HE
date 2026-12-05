@@ -23,13 +23,16 @@ public class Twine8 : UnicodeString
     /// </summary>
     public Twine8(byte[] bytes)
     {
-        ArgumentNullException.ThrowIfNull(bytes);
+        if (bytes is null)
+        {
+            throw new ArgumentNullException(nameof(bytes));
+        }
         _bytes = bytes;
     }
 
     /// <summary>A string of the bytes from <paramref name="start"/> up to <paramref name="end"/> (copied).</summary>
     public Twine8(byte[] bytes, int start, int end)
-        : this(bytes[start..end])
+        : this(bytes.AsSpan(start, end - start).ToArray())
     {
     }
 
@@ -55,8 +58,11 @@ public class Twine8 : UnicodeString
     /// <summary>A string of <paramref name="str"/>, whose characters must all be 255 or less.</summary>
     public Twine8(string str)
     {
-        ArgumentNullException.ThrowIfNull(str);
-        _bytes = Encoding.Latin1.GetBytes(str);
+        if (str is null)
+        {
+            throw new ArgumentNullException(nameof(str));
+        }
+        _bytes = StringTool.Latin1.GetBytes(str);
     }
 
     /// <summary>The code points, one byte each (Java: <c>getByteArray()</c>).</summary>
@@ -151,7 +157,10 @@ public class Twine8 : UnicodeString
     /// </summary>
     public override long IndexOf(UnicodeString other, long from)
     {
-        ArgumentNullException.ThrowIfNull(other);
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other));
+        }
         if (from < 0)
         {
             from = 0;
@@ -242,12 +251,15 @@ public class Twine8 : UnicodeString
     }
 
     /// <inheritdoc/>
-    public override string ToString() => Encoding.Latin1.GetString(_bytes);
+    public override string ToString() => StringTool.Latin1.GetString(_bytes);
 
     /// <inheritdoc/>
     public override long IndexWhere(Predicate<int> predicate, long from)
     {
-        ArgumentNullException.ThrowIfNull(predicate);
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
         for (var i = RequireNonNegativeInt(from); i < _bytes.Length; i++)
         {
             if (predicate(_bytes[i]))

@@ -20,14 +20,20 @@ public class BmpString : UnicodeString
     /// <summary>A string over <paramref name="baseString"/>, which must hold no surrogates.</summary>
     protected internal BmpString(string baseString)
     {
-        ArgumentNullException.ThrowIfNull(baseString);
+        if (baseString is null)
+        {
+            throw new ArgumentNullException(nameof(baseString));
+        }
         _baseString = baseString;
     }
 
     /// <summary>A string over <paramref name="baseString"/>, which must hold no surrogates.</summary>
     public static UnicodeString Of(string baseString)
     {
-        ArgumentNullException.ThrowIfNull(baseString);
+        if (baseString is null)
+        {
+            throw new ArgumentNullException(nameof(baseString));
+        }
         System.Diagnostics.Debug.Assert(!baseString.Any(c => Utf16CharacterSet.IsSurrogate(c)), "BmpString holds no surrogates");
         return new BmpString(baseString);
     }
@@ -46,7 +52,7 @@ public class BmpString : UnicodeString
 
     /// <inheritdoc/>
     public override long IndexOf(int codePoint) =>
-        codePoint > 65535 ? -1 : _baseString.IndexOf((char)codePoint, StringComparison.Ordinal);
+        codePoint > 65535 ? -1 : _baseString.IndexOf((char)codePoint);
 
     /// <inheritdoc/>
     public override long IndexOf(int codePoint, long from)
@@ -64,7 +70,10 @@ public class BmpString : UnicodeString
     /// <inheritdoc/>
     public override long IndexWhere(Predicate<int> predicate, long from)
     {
-        ArgumentNullException.ThrowIfNull(predicate);
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
         for (var i = RequireNonNegativeInt(from); i < _baseString.Length; i++)
         {
             if (predicate(_baseString[i]))
@@ -92,13 +101,16 @@ public class BmpString : UnicodeString
         var start32 = RequireInt(start);
         var end32 = RequireInt(end);
         CheckSubstringBounds(start, end);
-        return new BmpString(_baseString[start32..end32]);
+        return new BmpString(_baseString.Substring(start32, end32 - start32));
     }
 
     /// <summary>This string followed by <paramref name="other"/>; two BMP strings make a BMP string.</summary>
     public override UnicodeString Concat(UnicodeString other)
     {
-        ArgumentNullException.ThrowIfNull(other);
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other));
+        }
         return other is BmpString b
             ? new BmpString(_baseString + b._baseString)
             : new UnicodeBuilder().Append(this).Append(other).ToUnicodeString();

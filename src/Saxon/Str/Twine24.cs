@@ -120,7 +120,10 @@ public class Twine24 : UnicodeString
     /// </summary>
     public override long IndexOf(UnicodeString other, long from)
     {
-        ArgumentNullException.ThrowIfNull(other);
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other));
+        }
         var from32 = RequireInt(from);
         if (from32 < 0)
         {
@@ -233,7 +236,10 @@ public class Twine24 : UnicodeString
     /// <inheritdoc/>
     public override long IndexWhere(Predicate<int> predicate, long from)
     {
-        ArgumentNullException.ThrowIfNull(predicate);
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
         for (var i = RequireNonNegativeInt(from); i < Length32; i++)
         {
             if (predicate(CodePointAtByte(i * 3)))

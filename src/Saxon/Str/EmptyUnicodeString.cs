@@ -67,7 +67,10 @@ public sealed class EmptyUnicodeString : UnicodeString
     /// <summary>Zero if <paramref name="other"/> is empty and <paramref name="from"/> is zero; otherwise -1.</summary>
     public override long IndexOf(UnicodeString other, long from)
     {
-        ArgumentNullException.ThrowIfNull(other);
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other));
+        }
         return other.IsEmpty && from == 0 ? 0 : -1;
     }
 
