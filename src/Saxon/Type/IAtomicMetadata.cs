@@ -1,0 +1,15 @@
+// Ported from net/sf/saxon/type/AtomicMetadata.java (Saxon-HE 13.1).
+// Copyright (c) 2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+namespace Saxon.Type;
+
+/// <summary>What an atomic value carries besides its value: its type.</summary>
+/// <remarks>Not yet ported: <c>getLabel()</c>, a map of extra properties (<c>ma</c>).</remarks>
+public interface IAtomicMetadata
+{
+    /// <summary>The atomic type.</summary>
+    IAtomicType Type { get; }
+}

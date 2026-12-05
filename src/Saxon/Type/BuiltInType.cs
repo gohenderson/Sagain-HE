@@ -1,0 +1,77 @@
+// Ported from net/sf/saxon/type/BuiltInType.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Om;
+
+namespace Saxon.Type;
+
+/// <summary>A register of the built-in schema types, by fingerprint and by local name.</summary>
+/// <remarks>
+/// Not yet ported: xs:anyType, xs:untyped and xs:error (complex types, which come with the
+/// node model) and the built-in list types.
+/// </remarks>
+public static class BuiltInType
+{
+    private static readonly Dictionary<int, ISchemaType> Lookup = new(100);
+    private static readonly Dictionary<string, ISchemaType> LookupByLocalName = new(100);
+    private static readonly object LockObject = new();
+
+    // The Java registers xs:anySimpleType and friends in a static initializer. Here they're
+    // registered as soon as the lookups are first used, and the built-in atomic types
+    // register themselves when BuiltInAtomicType is initialized.
+    private static bool _initialized;
+
+    private static void EnsureInitialized()
+    {
+        if (_initialized)
+        {
+            return;
+        }
+        lock (LockObject)
+        {
+            if (!_initialized)
+            {
+                _initialized = true;
+                Register(StandardNames.XsAnySimpleType, AnySimpleType.Instance);
+                BuiltInAtomicType.EnsureRegistered();
+            }
+        }
+    }
+
+    /// <summary>The built-in type with a fingerprint, or null if there's none.</summary>
+    public static ISchemaType? GetSchemaType(int fingerprint)
+    {
+        EnsureInitialized();
+        lock (LockObject)
+        {
+            return Lookup.TryGetValue(fingerprint, out var st) ? st : null;
+        }
+    }
+
+    /// <summary>The built-in type with a local name, or null if there's none.</summary>
+    public static ISchemaType? GetSchemaTypeByLocalName(string name)
+    {
+        EnsureInitialized();
+        lock (LockObject)
+        {
+            return LookupByLocalName.TryGetValue(name, out var st) ? st : null;
+        }
+    }
+
+    /// <summary>Registers a built-in type.</summary>
+    public static void Register(int fingerprint, ISchemaType type)
+    {
+        if (type is null)
+        {
+            throw new ArgumentNullException(nameof(type));
+        }
+        lock (LockObject)
+        {
+            Lookup[fingerprint] = type;
+            LookupByLocalName[type.Name!] = type;
+        }
+    }
+}
