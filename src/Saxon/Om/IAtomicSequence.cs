@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Str;
+using Saxon.Tree.Iter;
 using Saxon.Value;
 
 namespace Saxon.Om;
@@ -13,11 +14,13 @@ namespace Saxon.Om;
 /// A sequence of atomic values, which can be enumerated as <see cref="AtomicValue"/>s. (Java
 /// <c>AtomicSequence</c>.)
 /// </summary>
-/// <remarks>Not yet ported: <c>iterate()</c>, which returns an atomic iterator (<c>tree.iter</c>).</remarks>
 public interface IAtomicSequence : IGroundedValue, IEnumerable<AtomicValue>
 {
     /// <summary>The first value, or null if the sequence is empty.</summary>
     new AtomicValue? Head();
+
+    /// <summary>An iterator over the values.</summary>
+    new IAtomicIterator Iterate();
 
     /// <summary>The value at a position counted from 0, or null if there is none.</summary>
     new AtomicValue? ItemAt(int n);

@@ -11,12 +11,33 @@ namespace Saxon.Om;
 /// evaluated. (Java <c>Sequence</c>.)
 /// </summary>
 /// <remarks>
-/// Not yet ported: <c>iterate()</c>, <c>materialize()</c> and <c>makeRepeatable()</c>, which
-/// come with Saxon's sequence iterators (<c>om</c>).
+/// Some sequences (<see cref="LazySequence"/>, say) can be read only once; others evaluate
+/// themselves again each time <see cref="Iterate"/> is called. A sequence of one item isn't
+/// necessarily an <see cref="IItem"/>: call <see cref="Head"/> for the first item. .NET
+/// Framework has no default interface methods, so the Java's defaults for
+/// <see cref="Materialize"/> and <see cref="MakeRepeatable"/> are implemented by each class.
 /// </remarks>
 public interface ISequence
 {
     /// <summary>The first item of the sequence, or null if it's empty.</summary>
     /// <exception cref="Trans.XPathException">Evaluating the sequence failed.</exception>
     IItem? Head();
+
+    /// <summary>An iterator over the items of the sequence.</summary>
+    /// <exception cref="Trans.XPathException">Evaluating the sequence failed.</exception>
+    ISequenceIterator Iterate();
+
+    /// <summary>
+    /// The same items as a <see cref="IGroundedValue"/>, held in memory, which can be read
+    /// without any further dynamic errors.
+    /// </summary>
+    /// <exception cref="Trans.XPathException">Evaluating the sequence failed.</exception>
+    IGroundedValue Materialize();
+
+    /// <summary>
+    /// An equivalent sequence that can be read more than once. This is not the same as
+    /// materializing it: errors that haven't happened yet still wait until the items are read.
+    /// </summary>
+    /// <exception cref="Trans.XPathException">Evaluating the sequence failed.</exception>
+    ISequence MakeRepeatable();
 }

@@ -4,13 +4,26 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Text;
+using Saxon.Expr;
+using Saxon.Str;
+using Saxon.Trans;
+using Saxon.Tree.Iter;
+using Saxon.Value;
+
 namespace Saxon.Om;
 
 /// <summary>Utility methods for sequences.</summary>
 /// <remarks>
-/// Not yet ported: everything but <see cref="IndeterminateOrdering"/> and
-/// <see cref="AttributeMapFromList"/>; the other methods need <c>tree.iter</c>, <c>expr</c> and
-/// <c>event</c>.
+/// <para>New in the port: the extension methods <see cref="AsEnumerable(ISequenceIterator)"/>
+/// and <see cref="Items(IGroundedValue)"/> (Java <c>GroundedValue.asIterable()</c>), which let
+/// .NET code read a sequence with <c>foreach</c> and LINQ.</para>
+/// <para>Not yet ported: <c>convertToJava</c> (Java objects), <c>getItemType</c>,
+/// <c>getSequenceType</c>, <c>getUType</c> and <c>getCardinality</c> (which need the type of a
+/// node and <c>expr.StaticProperty</c>), <c>process</c> (<c>event.Outputter</c>), and
+/// <c>joinSequences</c> with <c>MultiSequenceIterator</c>
+/// (<c>expr.instruct.AbstractBlockIterator</c>). <c>makeSequenceArray</c> and
+/// <c>fromItems</c> aren't needed: C# makes arrays of interfaces itself.</para>
 /// </remarks>
 public static class SequenceTool
 {
@@ -44,5 +57,291 @@ public static class SequenceTool
             return new SmallAttributeMap(list);
         }
         return new LargeAttributeMap(list);
+    }
+
+    /// <summary>
+    /// A grounded value of the items an iterator delivers: the iterator's own if it's grounded,
+    /// otherwise read to the end.
+    /// </summary>
+    /// <exception cref="XPathException">Reading the iterator failed.</exception>
+    public static IGroundedValue ToGroundedValue(ISequenceIterator iterator)
+    {
+        if (iterator is IGroundedIterator gi && gi.IsActuallyGrounded)
+        {
+            return gi.Materialize();
+        }
+        return SequenceExtent.From(iterator).Reduce();
+    }
+
+    /// <summary>
+    /// A sequence of the items an iterator delivers, read as needed and kept in case they're
+    /// needed again (a <see cref="MemoSequence"/>), unless the iterator is grounded already.
+    /// </summary>
+    /// <exception cref="XPathException">Reading the iterator failed.</exception>
+    public static ISequence ToMemoSequence(ISequenceIterator iterator)
+    {
+        if (iterator is EmptyIterator)
+        {
+            return EmptySequence.Instance;
+        }
+        if (iterator is IGroundedIterator gi && gi.IsActuallyGrounded)
+        {
+            return ToGroundedValue(iterator);
+        }
+        return new MemoSequence(iterator);
+    }
+
+    /// <summary>
+    /// A sequence of the items an iterator delivers, without reading and keeping them (a
+    /// <see cref="LazySequence"/>), unless the iterator is grounded already (and isn't over a
+    /// range of integers, which would be expanded).
+    /// </summary>
+    /// <exception cref="XPathException">Reading the iterator failed.</exception>
+    public static ISequence ToLazySequence(ISequenceIterator iterator)
+    {
+        if (iterator is IGroundedIterator gi && gi.IsActuallyGrounded
+            && iterator is not AscendingRangeIterator
+            && iterator is not DescendingRangeIterator)
+        {
+            return ToGroundedValue(iterator);
+        }
+        return new LazySequence(iterator);
+    }
+
+    /// <summary>Whether an iterator can say how many items it has (<see cref="ILastPositionFinder"/>).</summary>
+    public static bool SupportsGetLength(ISequenceIterator iterator) =>
+        iterator is ILastPositionFinder lpf && lpf.SupportsGetLength;
+
+    /// <summary>
+    /// The number of items an iterator has, wherever it is; asking doesn't move it. Call it only
+    /// when <see cref="SupportsGetLength"/> is true.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The iterator can't say.</exception>
+    public static int GetLength(ISequenceIterator iterator) =>
+        iterator is ILastPositionFinder lpf
+            ? lpf.GetLength()
+            : throw new NotSupportedException("getLength() not available in " + iterator?.GetType());
+
+    /// <summary>Gives each of the items an iterator has left to an action, in turn.</summary>
+    /// <exception cref="XPathException">Reading the iterator or the action failed.</exception>
+    public static void Supply(ISequenceIterator iter, Action<IItem> consumer)
+    {
+        if (iter is null)
+        {
+            throw new ArgumentNullException(nameof(iter));
+        }
+        if (consumer is null)
+        {
+            throw new ArgumentNullException(nameof(consumer));
+        }
+        for (IItem? item; (item = iter.Next()) is not null;)
+        {
+            consumer(item);
+        }
+    }
+
+    /// <summary>Whether a sequence can be read only once.</summary>
+    /// <remarks>The Java also counts closures (<c>value.Closure</c>), which aren't ported yet.</remarks>
+    public static bool IsUnrepeatable(ISequence seq) => seq is LazySequence;
+
+    /// <summary>The number of items in a sequence, counting them if need be.</summary>
+    /// <exception cref="XPathException">Evaluating the sequence failed.</exception>
+    public static int GetLength(ISequence sequence)
+    {
+        if (sequence is IGroundedValue gv)
+        {
+            return gv.Length;
+        }
+        var iter = (sequence ?? throw new ArgumentNullException(nameof(sequence))).Iterate();
+        // Java Count.count(iter).
+        if (SupportsGetLength(iter))
+        {
+            return GetLength(iter);
+        }
+        var n = 0;
+        while (iter.Next() is not null)
+        {
+            n++;
+        }
+        return n;
+    }
+
+    /// <summary>
+    /// Whether an iterator has exactly <paramref name="length"/> items, reading no further than
+    /// it must.
+    /// </summary>
+    /// <exception cref="XPathException">Reading the iterator failed.</exception>
+    public static bool HasLength(ISequenceIterator iter, int length)
+    {
+        if (SupportsGetLength(iter))
+        {
+            return ((ILastPositionFinder)iter).GetLength() == length;
+        }
+        var n = 0;
+        while (iter.Next() is not null)
+        {
+            if (n++ == length)
+            {
+                iter.Dispose();
+                return false;
+            }
+        }
+        return length == 0;
+    }
+
+    /// <summary>
+    /// Whether two iterators have the same number of items, reading the longer no further than
+    /// the length of the shorter. It uses up both.
+    /// </summary>
+    /// <exception cref="XPathException">Reading an iterator failed.</exception>
+    public static bool SameLength(ISequenceIterator a, ISequenceIterator b)
+    {
+        if (a is null)
+        {
+            throw new ArgumentNullException(nameof(a));
+        }
+        if (b is null)
+        {
+            throw new ArgumentNullException(nameof(b));
+        }
+        if (SupportsGetLength(a) && SupportsGetLength(b))
+        {
+            return ((ILastPositionFinder)a).GetLength() == ((ILastPositionFinder)b).GetLength();
+        }
+        while (true)
+        {
+            var itA = a.Next();
+            var itB = b.Next();
+            if (itA is null || itB is null)
+            {
+                if (itA is not null)
+                {
+                    a.Dispose();
+                }
+                if (itB is not null)
+                {
+                    b.Dispose();
+                }
+                return itA is null && itB is null;
+            }
+        }
+    }
+
+    /// <summary>The item at a position counted from 0, or null if there is none.</summary>
+    /// <exception cref="XPathException">Evaluating the sequence failed.</exception>
+    public static IItem? ItemAt(ISequence sequence, int index)
+    {
+        if (sequence is IItem item && index == 0)
+        {
+            return item;
+        }
+        return (sequence ?? throw new ArgumentNullException(nameof(sequence))).Materialize().ItemAt(index);
+    }
+
+    /// <summary>The single item of a sequence, or null if it's empty.</summary>
+    /// <exception cref="XPathException">The sequence has more than one item, or evaluating it failed.</exception>
+    public static IItem? AsItem(ISequence sequence)
+    {
+        if (sequence is IItem item)
+        {
+            return item;
+        }
+        var iter = (sequence ?? throw new ArgumentNullException(nameof(sequence))).Iterate();
+        var first = iter.Next();
+        if (first is null)
+        {
+            return null;
+        }
+        if (iter.Next() is not null)
+        {
+            throw new XPathException("Sequence contains more than one item");
+        }
+        return first;
+    }
+
+    /// <summary>An iterator that keeps track of the focus: the iterator itself if it does already.</summary>
+    public static IFocusIterator FocusTracker(ISequenceIterator basis) =>
+        basis as IFocusIterator ?? new FocusTrackingIterator(basis);
+
+    /// <summary>The string value of a sequence: its items' string values, separated by spaces.</summary>
+    /// <exception cref="XPathException">An item has no string value (a function item, say), or evaluating the sequence failed.</exception>
+    public static UnicodeString GetStringValue(ISequence sequence)
+    {
+        var ub = new UnicodeBuilder();
+        Supply((sequence ?? throw new ArgumentNullException(nameof(sequence))).Iterate(), item =>
+        {
+            if (!ub.IsEmpty)
+            {
+                ub.Append(' ');
+            }
+            ub.Append(item.UnicodeStringValue);
+        });
+        return ub.ToUnicodeString();
+    }
+
+    /// <summary>The string value of a sequence as a .NET string: its items' string values, separated by spaces.</summary>
+    /// <exception cref="XPathException">An item has no string value (a function item, say), or evaluating the sequence failed.</exception>
+    public static string Stringify(ISequence sequence)
+    {
+        var sb = new StringBuilder(64);
+        Supply((sequence ?? throw new ArgumentNullException(nameof(sequence))).Iterate(), item =>
+        {
+            if (sb.Length != 0)
+            {
+                sb.Append(' ');
+            }
+            sb.Append(item.StringValue);
+        });
+        return sb.ToString();
+    }
+
+    /// <summary>The item, or the empty sequence for null.</summary>
+    public static IGroundedValue ItemOrEmpty(IItem? item) => item is null ? EmptySequence.Instance : item;
+
+    /// <summary>
+    /// The items an iterator has left, as a lazy .NET enumerable for <c>foreach</c> and LINQ.
+    /// It can be enumerated once; stopping early closes the iterator. (New in the port, like
+    /// Java's <c>tree.jiter.WrappingJavaIterator</c>.)
+    /// </summary>
+    /// <exception cref="XPathException">Reading the iterator failed (when enumerated).</exception>
+    public static IEnumerable<IItem> AsEnumerable(this ISequenceIterator iterator)
+    {
+        if (iterator is null)
+        {
+            throw new ArgumentNullException(nameof(iterator));
+        }
+        return Enumerate(iterator);
+
+        static IEnumerable<IItem> Enumerate(ISequenceIterator iterator)
+        {
+            using (iterator)
+            {
+                for (IItem? item; (item = iterator.Next()) is not null;)
+                {
+                    yield return item;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// The items of a grounded value, as a .NET enumerable, which can be enumerated any number
+    /// of times. (Java <c>GroundedValue.asIterable()</c> and <c>GroundedValueAsIterable</c>.)
+    /// </summary>
+    public static IEnumerable<IItem> Items(this IGroundedValue value)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+        return Enumerate(value);
+
+        static IEnumerable<IItem> Enumerate(IGroundedValue value)
+        {
+            foreach (var item in value.Iterate().AsEnumerable())
+            {
+                yield return item;
+            }
+        }
     }
 }
