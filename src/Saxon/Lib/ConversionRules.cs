@@ -220,11 +220,11 @@ public class ConversionRules
             },
             StandardNames.XsGYearMonth or StandardNames.XsGYear or StandardNames.XsGMonthDay
                 or StandardNames.XsGDay or StandardNames.XsGMonth => st switch
-            {
-                StandardNames.XsUntypedAtomic or StandardNames.XsString
-                    or StandardNames.XsDate or StandardNames.XsDateTime => throw NotPorted(target),
-                _ => null,
-            },
+                {
+                    StandardNames.XsUntypedAtomic or StandardNames.XsString
+                        or StandardNames.XsDate or StandardNames.XsDateTime => throw NotPorted(target),
+                    _ => null,
+                },
             StandardNames.XsBoolean => st switch
             {
                 StandardNames.XsUntypedAtomic or StandardNames.XsString => StringConverter.StringToBoolean.Instance,

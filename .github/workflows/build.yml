@@ -65,12 +65,17 @@ jobs:
       - name: Reference answers match the Java
         run: |
           jar=java/target/saxon-he-reference-13.1.jar
-          java -cp "$jar" tools/reference/StrReference.java tests/Saxon.Tests/Str/StrReference.inputs.txt > /tmp/str.txt
-          if ! diff -u tests/Saxon.Tests/Str/StrReference.expected.txt /tmp/str.txt > /tmp/str.diff; then
-            head -n 40 /tmp/str.diff
-            echo "::error title=Reference answers::StrReference.expected.txt isn't what the Java says. Regenerate it (BUILDING.md)."
-            exit 1
-          fi
+          for name in Str/StrReference Value/ValueReference; do
+            program=tools/reference/$(basename "$name").java
+            dir=tests/Saxon.Tests/$(dirname "$name")
+            base=$(basename "$name")
+            java -cp "$jar" "$program" "$dir/$base.inputs.txt" > "/tmp/$base.txt"
+            if ! diff -u "$dir/$base.expected.txt" "/tmp/$base.txt" > "/tmp/$base.diff"; then
+              head -n 40 "/tmp/$base.diff"
+              echo "::error title=Reference answers::$base.expected.txt isn't what the Java says. Regenerate it (BUILDING.md)."
+              exit 1
+            fi
+          done
 
   dotnet:
     name: .NET build and tests

@@ -75,22 +75,22 @@ public class Base64BinaryValue : BinaryValue
         switch (value.Length % 3)
         {
             case 1:
-            {
-                var val = value[whole] << 4;
-                tb = tb.Append(Alphabet[(val >> 6) & 0x3f]);
-                tb = tb.Append(Alphabet[val & 0x3f]);
-                tb = tb.Append('=').Append('=');
-                break;
-            }
+                {
+                    var val = value[whole] << 4;
+                    tb = tb.Append(Alphabet[(val >> 6) & 0x3f]);
+                    tb = tb.Append(Alphabet[val & 0x3f]);
+                    tb = tb.Append('=').Append('=');
+                    break;
+                }
             case 2:
-            {
-                var val = (value[whole] << 10) + (value[whole + 1] << 2);
-                tb = tb.Append(Alphabet[(val >> 12) & 0x3f]);
-                tb = tb.Append(Alphabet[(val >> 6) & 0x3f]);
-                tb = tb.Append(Alphabet[val & 0x3f]);
-                tb = tb.Append("=");
-                break;
-            }
+                {
+                    var val = (value[whole] << 10) + (value[whole + 1] << 2);
+                    tb = tb.Append(Alphabet[(val >> 12) & 0x3f]);
+                    tb = tb.Append(Alphabet[(val >> 6) & 0x3f]);
+                    tb = tb.Append(Alphabet[val & 0x3f]);
+                    tb = tb.Append("=");
+                    break;
+                }
             default:
                 break;
         }

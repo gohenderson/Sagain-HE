@@ -585,4 +585,30 @@ public static class JavaNumbers
     /// conversion truncates.)
     /// </summary>
     public static double ToDouble(BigInteger value) => DecimalToDouble(value, 0);
+    /// <summary>
+    /// Java's <c>BigInteger.hashCode()</c>, from the 32-bit words of the magnitude, most
+    /// significant first, so hash codes (and the order of hashed collections) match the Java.
+    /// </summary>
+    public static int BigIntegerHashCode(BigInteger value)
+    {
+        var magnitude = BigInteger.Abs(value).ToByteArray(); // little-endian, maybe with a zero sign byte
+        var length = magnitude.Length;
+        while (length > 0 && magnitude[length - 1] == 0)
+        {
+            length--;
+        }
+        var words = (length + 3) / 4;
+        var hash = 0;
+        for (var w = words - 1; w >= 0; w--)
+        {
+            uint word = 0;
+            for (var b = 3; b >= 0; b--)
+            {
+                var index = (w * 4) + b;
+                word = (word << 8) | (index < length ? magnitude[index] : 0u);
+            }
+            hash = unchecked((31 * hash) + (int)word);
+        }
+        return unchecked(hash * value.Sign);
+    }
 }

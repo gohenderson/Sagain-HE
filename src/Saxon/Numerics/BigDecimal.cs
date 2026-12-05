@@ -360,7 +360,7 @@ public sealed class BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     public override bool Equals(object? obj) => Equals(obj as BigDecimal);
 
     /// <summary>A hash code from the value and the scale.</summary>
-    public override int GetHashCode() => (31 * UnscaledValue.GetHashCode()) + Scale;
+    public override int GetHashCode() => unchecked((31 * JavaNumbers.BigIntegerHashCode(UnscaledValue)) + Scale);
 
     /// <summary>
     /// The value as Java's <c>toString()</c> writes it: plain if the scale isn't negative and
