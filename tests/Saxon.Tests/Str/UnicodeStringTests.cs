@@ -78,7 +78,7 @@ public class UnicodeStringTests
             ["", "a", "ab", "b", "\uffff", "\U00010000"],
             new[] { "\U00010000", "b", "", "\uffff", "ab", "a" }
                 .Select(s => new Twine24([.. StringTool.CodePoints(s)]))
-                .Order()
+                .OrderBy(s => s)
                 .Select(s => s.ToString()));
     }
 
@@ -147,7 +147,7 @@ public class UnicodeStringTests
     [Fact]
     public void ZenoStringWritesItsSegments()
     {
-        var z = ZenoString.Of(StringView.Tidy("abc")).Concat(StringView.Tidy("\u03A9\U0001F600"));
+        var z = ZenoString.Of(StringView.Tidy("abc")).ConcatZeno(StringView.Tidy("\u03A9\U0001F600"));
         var builder = new UnicodeBuilder();
         z.WriteSegments(builder);
         Assert.Equal("abc\u03A9\U0001F600", builder.ToString());

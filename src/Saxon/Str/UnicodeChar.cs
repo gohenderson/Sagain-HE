@@ -49,7 +49,10 @@ public sealed class UnicodeChar(int codePoint) : UnicodeString
     /// <inheritdoc/>
     public override long IndexWhere(Predicate<int> predicate, long from)
     {
-        ArgumentNullException.ThrowIfNull(predicate);
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
         return from == 0 && predicate(CodePoint) ? 0 : -1;
     }
 

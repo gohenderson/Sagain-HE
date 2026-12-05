@@ -74,7 +74,10 @@ public sealed class Slice16(char[] chars, int start, int end) : UnicodeString
     /// <inheritdoc/>
     public override long IndexWhere(Predicate<int> predicate, long from)
     {
-        ArgumentNullException.ThrowIfNull(predicate);
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
         for (var i = RequireNonNegativeInt(from) + start; i < end; i++)
         {
             if (predicate(_chars[i]))

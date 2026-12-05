@@ -81,7 +81,10 @@ public abstract class UnicodeString : IEquatable<UnicodeString>, IComparable<Uni
     /// </summary>
     public virtual long IndexOf(UnicodeString other, long from)
     {
-        ArgumentNullException.ThrowIfNull(other);
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other));
+        }
         if (from < 0 || from >= Length)
         {
             return -1;
@@ -117,7 +120,10 @@ public abstract class UnicodeString : IEquatable<UnicodeString>, IComparable<Uni
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative or past the end.</exception>
     public virtual bool HasSubstring(UnicodeString other, long offset)
     {
-        ArgumentNullException.ThrowIfNull(other);
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other));
+        }
         if (offset < 0 || offset > Length)
         {
             throw new ArgumentOutOfRangeException(nameof(offset));

@@ -32,7 +32,10 @@ public class SegmentedString : UnicodeString
     /// <summary>A string of the given code points.</summary>
     public SegmentedString(IEnumerable<int> codePoints)
     {
-        ArgumentNullException.ThrowIfNull(codePoints);
+        if (codePoints is null)
+        {
+            throw new ArgumentNullException(nameof(codePoints));
+        }
         var segmentList = new List<UnicodeString>();
         var currentSegment = new UnicodeBuilder();
         foreach (var cp in codePoints)
@@ -63,7 +66,10 @@ public class SegmentedString : UnicodeString
     /// <summary>A <see cref="SegmentedString"/> holding <paramref name="content"/>.</summary>
     public static SegmentedString Of(UnicodeString content)
     {
-        ArgumentNullException.ThrowIfNull(content);
+        if (content is null)
+        {
+            throw new ArgumentNullException(nameof(content));
+        }
         if (content is SegmentedString s)
         {
             return s;
@@ -90,7 +96,7 @@ public class SegmentedString : UnicodeString
     /// here it's zero: ARCHITECTURE.md, Differences.)
     /// </summary>
     public override long Length =>
-        _segments.Length == 0 ? 0 : (((long)_segments.Length - 1) * SegmentLength) + _segments[^1].Length;
+        _segments.Length == 0 ? 0 : (((long)_segments.Length - 1) * SegmentLength) + _segments[_segments.Length - 1].Length;
 
     /// <inheritdoc/>
     public override bool IsEmpty => _segments.Length == 0;
@@ -174,18 +180,21 @@ public class SegmentedString : UnicodeString
             return _segments[firstSegment].Substring(start & InnerMask, end & InnerMask);
         }
         var zeno = ZenoString.Empty;
-        zeno = zeno.Concat(_segments[firstSegment].Substring(start & InnerMask, SegmentLength));
+        zeno = zeno.ConcatZeno(_segments[firstSegment].Substring(start & InnerMask, SegmentLength));
         for (var i = firstSegment + 1; i < lastSegment; i++)
         {
-            zeno = zeno.Concat(_segments[i]);
+            zeno = zeno.ConcatZeno(_segments[i]);
         }
-        return zeno.Concat(_segments[lastSegment].Substring(0, end & InnerMask));
+        return zeno.ConcatZeno(_segments[lastSegment].Substring(0, end & InnerMask));
     }
 
     /// <inheritdoc/>
     public override UnicodeString Concat(UnicodeString other)
     {
-        ArgumentNullException.ThrowIfNull(other);
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other));
+        }
         if (IsEmpty)
         {
             return other;
@@ -194,9 +203,9 @@ public class SegmentedString : UnicodeString
         {
             return this;
         }
-        var segmentList = new List<UnicodeString>(_segments[..^1]);
+        var segmentList = new List<UnicodeString>(_segments.Take(_segments.Length - 1));
         var currentSegment = new UnicodeBuilder();
-        currentSegment.Append(_segments[^1]);
+        currentSegment.Append(_segments[_segments.Length - 1]);
         if (currentSegment.Length == SegmentLength)
         {
             segmentList.Add(currentSegment.ToUnicodeString().Economize());
@@ -257,7 +266,10 @@ public class SegmentedString : UnicodeString
     /// <summary>Writes each segment in turn to <paramref name="writer"/>.</summary>
     public void WriteSegments(IUnicodeWriter writer)
     {
-        ArgumentNullException.ThrowIfNull(writer);
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
         foreach (var str in _segments)
         {
             writer.Write(str);

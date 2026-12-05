@@ -10,6 +10,11 @@ namespace Saxon.Str;
 /// Somewhere to write strings, as <see cref="UnicodeString"/>s or .NET strings (Java:
 /// <c>UnicodeWriter</c>, renamed with the .NET <c>I</c> prefix for interfaces).
 /// </summary>
+/// <remarks>
+/// The Java interface's default methods (<c>writeRepeatedAscii</c>, <c>close</c>,
+/// <c>flush</c>) are plain members here, because .NET Framework can't run default interface
+/// methods: implementations write them out (ARCHITECTURE.md, Differences).
+/// </remarks>
 public interface IUnicodeWriter
 {
     /// <summary>Writes a string.</summary>
@@ -31,32 +36,19 @@ public interface IUnicodeWriter
     /// <exception cref="IOException">Writing fails.</exception>
     void WriteAscii(int codePoint);
 
-    /// <summary>
-    /// Writes an ASCII character <paramref name="count"/> times. By default, fills an array
-    /// and calls <see cref="WriteAscii(ReadOnlySpan{byte})"/>.
-    /// </summary>
+    /// <summary>Writes an ASCII character <paramref name="count"/> times.</summary>
     /// <exception cref="IOException">Writing fails.</exception>
-    void WriteRepeatedAscii(byte asciiChar, int count)
-    {
-        System.Diagnostics.Debug.Assert(asciiChar < 128, "Not an ASCII character");
-        var array = new byte[count];
-        Array.Fill(array, asciiChar);
-        WriteAscii(array);
-    }
+    void WriteRepeatedAscii(byte asciiChar, int count);
 
     /// <summary>Writes a .NET string.</summary>
     /// <exception cref="IOException">Writing fails.</exception>
     void Write(string chars);
 
-    /// <summary>Finishes writing. By default, does nothing.</summary>
+    /// <summary>Finishes writing.</summary>
     /// <exception cref="IOException">Writing fails.</exception>
-    void Close()
-    {
-    }
+    void Close();
 
-    /// <summary>Flushes any buffers. By default, does nothing.</summary>
+    /// <summary>Flushes any buffers.</summary>
     /// <exception cref="IOException">Writing fails.</exception>
-    void Flush()
-    {
-    }
+    void Flush();
 }

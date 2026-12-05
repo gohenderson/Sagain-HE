@@ -82,10 +82,16 @@ jobs:
         with:
           persist-credentials: false
 
+      # The SDK global.json names (it builds every target), plus the .NET 8, 9 and 10 runtimes
+      # the tests also run on (ARCHITECTURE.md, "Targets").
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
 
       - name: Restore
         run: dotnet restore Saxon.slnx
@@ -96,8 +102,10 @@ jobs:
       - name: Code style
         run: dotnet format Saxon.slnx --verify-no-changes --no-restore
 
+      # On net8.0, net9.0, net10.0 and net11.0 (net48 is the next job's; net6.0 and net7.0 are
+      # built but xUnit v3 can't run there).
       - name: Tests
-        run: dotnet test Saxon.slnx --no-build -c Release --logger trx --results-directory TestResults
+        run: dotnet test --solution Saxon.slnx --no-build -c Release --report-xunit-trx --results-directory TestResults
 
       - name: Package (not published)
         run: dotnet pack src/Saxon/Saxon.csproj --no-build -c Release -o artifacts
@@ -111,5 +119,34 @@ jobs:
           path: |
             TestResults/
             artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  dotnet-framework:
+    name: .NET Framework 4.8 tests
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # Windows has .NET Framework 4.8 itself; the test project adds net48 there.
+      - name: Tests (net48)
+        run: dotnet test --project tests/Saxon.Tests/Saxon.Tests.csproj -c Release -f net48 --report-xunit-trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dotnet-framework
+          path: TestResults/
           if-no-files-found: ignore
           retention-days: 14

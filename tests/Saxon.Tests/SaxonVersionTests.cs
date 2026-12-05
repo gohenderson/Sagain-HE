@@ -10,8 +10,8 @@ public class SaxonVersionTests
         Assert.Equal("HE 13.1", SaxonVersion.ProductVariantAndVersion("HE"));
         Assert.Equal(new[] { 13, 1, 0x9d0b60c }, SaxonVersion.StructuredVersionNumber);
         Assert.Equal("SaxonCS-HE 13.1 from Saxonica", SaxonVersion.ProductTitle);
-        Assert.Equal(new DateOnly(2026, 10, 15), SaxonVersion.ReleaseDate);
-        Assert.Equal(new DateOnly(2026, 5, 28), SaxonVersion.MajorReleaseDate);
+        Assert.Equal(new DateTime(2026, 10, 15), SaxonVersion.ReleaseDate);
+        Assert.Equal(new DateTime(2026, 5, 28), SaxonVersion.MajorReleaseDate);
     }
 
     /// <summary>The values come from the Java source in java/, which the port follows.</summary>

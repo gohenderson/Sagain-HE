@@ -6,8 +6,10 @@
   - *Java reference*: checks `java/` is exactly Saxonica's zip (`tools/extract-source.sh`),
     compiles Saxon-HE 13.1 with Maven, runs a smoke test (an XQuery through the Java), and
     checks the committed reference answers are still what the Java says (below).
-  - *.NET build and tests*: builds with warnings as errors, checks code style
-    (`dotnet format --verify-no-changes`), runs the xUnit tests, and packs the library.
+  - *.NET build and tests*: builds every target with warnings as errors, checks code style
+    (`dotnet format --verify-no-changes`), runs the xUnit tests on net8.0, net9.0, net10.0
+    and net11.0, and packs the library.
+  - *.NET Framework 4.8 tests*: the tests on .NET Framework 4.8, on Windows.
 - **CodeQL** (`codeql.yml`): code scanning of the workflows and the C# (not the Java original: SECURITY.md).
 
 ## The tests

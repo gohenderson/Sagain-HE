@@ -47,11 +47,11 @@ public static class SaxonVersion
     /// <summary>The version's parts: major, minor and build.</summary>
     public static IReadOnlyList<int> StructuredVersionNumber { get; } = [MajorVersion, MinorVersion, Build];
 
-    /// <summary>The release date of this maintenance release.</summary>
-    public static DateOnly ReleaseDate { get; } = new(2026, 10, 15);
+    /// <summary>The release date of this maintenance release (a date, at midnight; <c>DateTime</c>, not <c>DateOnly</c>, which .NET Framework lacks).</summary>
+    public static DateTime ReleaseDate { get; } = new(2026, 10, 15);
 
-    /// <summary>The release date of the major release (13.0).</summary>
-    public static DateOnly MajorReleaseDate { get; } = new(2026, 5, 28);
+    /// <summary>The release date of the major release (13.0), as for <see cref="ReleaseDate"/>.</summary>
+    public static DateTime MajorReleaseDate { get; } = new(2026, 5, 28);
 
     /// <summary>How the product names itself when run with <c>-t</c>: "SaxonCS-HE 13.1 from Saxonica".</summary>
     public static string ProductTitle { get; } =

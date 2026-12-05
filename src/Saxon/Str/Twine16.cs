@@ -27,7 +27,10 @@ public class Twine16 : UnicodeString
     /// </summary>
     public Twine16(char[] chars, int start, int len)
     {
-        ArgumentNullException.ThrowIfNull(chars);
+        if (chars is null)
+        {
+            throw new ArgumentNullException(nameof(chars));
+        }
         _chars = chars.AsSpan(start, len).ToArray();
     }
 
@@ -102,7 +105,10 @@ public class Twine16 : UnicodeString
     /// </summary>
     public override long IndexOf(UnicodeString other, long from)
     {
-        ArgumentNullException.ThrowIfNull(other);
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other));
+        }
         var from32 = RequireInt(from);
         if (from32 < 0)
         {
@@ -211,7 +217,10 @@ public class Twine16 : UnicodeString
     /// <inheritdoc/>
     public override long IndexWhere(Predicate<int> predicate, long from)
     {
-        ArgumentNullException.ThrowIfNull(predicate);
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
         for (var i = RequireNonNegativeInt(from); i < _chars.Length; i++)
         {
             if (predicate(_chars[i]))

@@ -41,6 +41,36 @@ transpiled by tools that aren't published; this port is written in the open inst
 - `net.sf.saxon.transpile` (Saxonica's annotations for their own transpiler) is read as a hint
   (`@CSharpReplaceBody` shows what Saxonica does on .NET) and not ported.
 
+## Targets
+
+The library targets **.NET Framework 4.8 and .NET 6, 7, 8, 9, 10 and 11** (`net48`,
+`net6.0` … `net11.0`; `SaxonLibraryTargets` in `Directory.Build.props`), built with the .NET 11
+SDK (`global.json`).
+
+- **One source for every target, written as if .NET Framework 4.8 were the only one.** No
+  `#if` and no per-platform implementations: where a newer API has no .NET Framework
+  equivalent, the port uses the older one everywhere (for
+  example `if (x is null) throw new ArgumentNullException(nameof(x))` rather than
+  `ArgumentNullException.ThrowIfNull`, `Encoding.GetEncoding(28591)` rather than
+  `Encoding.Latin1`, `Substring` rather than ranges). The analyzers that suggest the newer
+  APIs (CA1510-CA1513, CA1845, CA1846, CA1865-CA1867) are off in `.editorconfig` for that
+  reason.
+- **Language features that need runtime support aren't used**: no default interface methods,
+  no covariant return types, no `Index`/`Range` on arrays, no `DateOnly`. Features the
+  compiler handles alone (nullable references, primary constructors, collection expressions,
+  pattern matching) are used everywhere.
+- **One package, on .NET Framework only: `System.Memory`** (Microsoft's), for `Span<T>` and
+  `ReadOnlySpan<T>`, which .NET 6 and later have built in. NuGet installs it for net48 users;
+  other targets get nothing extra. Building net48 on Linux or macOS uses Microsoft's
+  .NET Framework reference assemblies, which the SDK downloads by itself; they're build-time
+  only and not shipped.
+- **Support:** .NET 6, 7, 8 and 9 are past Microsoft's end of support (8 and 9 ended on
+  10 November 2026), but are targeted on purpose; `CheckEolTargetFramework` is off so the SDK
+  doesn't warn.
+- **Tests** run on net48 (Windows, its own CI job), net8.0, net9.0, net10.0 and net11.0
+  (`SaxonTestTargets`). xUnit v3 needs .NET 8 or .NET Framework 4.7.2 and later, so the net6.0
+  and net7.0 builds are compiled but not tested; their source is the same as the others'.
+
 ## Strings: code points, not UTF-16
 
 Decided in the first port PR (`net.sf.saxon.str`).
@@ -81,6 +111,11 @@ Bottom-up, so each step can be tested on its own against the Java:
 
 ## Differences
 
+### `net.sf.saxon.Version`
+
+- `SaxonVersion.ReleaseDate` and `MajorReleaseDate` are `DateTime`s (midnight), not
+  `DateOnly`, which .NET Framework lacks.
+
 ### `net.sf.saxon.str`
 
 Shape (idiomatic .NET, same behaviour):
@@ -103,8 +138,13 @@ Shape (idiomatic .NET, same behaviour):
   same output.
 - `StringView.Tidy()` caches with `Interlocked` instead of `synchronized` (two threads may both
   convert; one equal result is kept).
-- `StringTool` gains two helpers (`AppendCodePoint`, `JavaHashCode`) for Java library calls
-  .NET hasn't got.
+- `StringTool` gains helpers (`AppendCodePoint`, `JavaHashCode`, `Latin1`) for Java library
+  calls .NET hasn't got (or .NET Framework hasn't).
+- `IUnicodeWriter` has no default methods (.NET Framework can't run them): implementations
+  write `WriteRepeatedAscii`, `Close` and `Flush` themselves.
+- `ZenoString.Concat` returns `UnicodeString` (always a `ZenoString`), because .NET Framework
+  can't override with a narrower return type; `ConcatZeno` is the typed version (the Java's
+  `concat`).
 
 Not yet ported (they need packages that come later):
 

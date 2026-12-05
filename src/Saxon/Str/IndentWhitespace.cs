@@ -70,7 +70,10 @@ public sealed class IndentWhitespace : WhitespaceString
     /// <inheritdoc/>
     public override void Write(IUnicodeWriter writer)
     {
-        ArgumentNullException.ThrowIfNull(writer);
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
         if (Newlines > 0)
         {
             writer.WriteRepeatedAscii(0x0A, Newlines);
@@ -84,8 +87,14 @@ public sealed class IndentWhitespace : WhitespaceString
     /// <inheritdoc/>
     public override void WriteEscape(IReadOnlyList<bool> specialChars, IUnicodeWriter writer)
     {
-        ArgumentNullException.ThrowIfNull(specialChars);
-        ArgumentNullException.ThrowIfNull(writer);
+        if (specialChars is null)
+        {
+            throw new ArgumentNullException(nameof(specialChars));
+        }
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
         if (specialChars[0x0A])
         {
             for (var i = 0; i < Newlines; i++)

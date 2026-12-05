@@ -49,7 +49,10 @@ public sealed class UnicodeBuilder : IUnicodeWriter
     /// <summary>Appends code points.</summary>
     public UnicodeBuilder Append(IEnumerable<int> codePoints)
     {
-        ArgumentNullException.ThrowIfNull(codePoints);
+        if (codePoints is null)
+        {
+            throw new ArgumentNullException(nameof(codePoints));
+        }
         foreach (var cp in codePoints)
         {
             Append(cp);
@@ -63,7 +66,10 @@ public sealed class UnicodeBuilder : IUnicodeWriter
     /// <summary>Appends a string (of at most 2^31 - 1 code points).</summary>
     public UnicodeBuilder Append(UnicodeString str)
     {
-        ArgumentNullException.ThrowIfNull(str);
+        if (str is null)
+        {
+            throw new ArgumentNullException(nameof(str));
+        }
         var len = str.Length32;
         if (len == 0)
         {
@@ -127,7 +133,10 @@ public sealed class UnicodeBuilder : IUnicodeWriter
     /// </summary>
     public static byte[] Expand1To2(byte[] input, int start, int used, int allocate)
     {
-        ArgumentNullException.ThrowIfNull(input);
+        if (input is null)
+        {
+            throw new ArgumentNullException(nameof(input));
+        }
         var result = new byte[allocate * 2];
         for (int i = start, j = 0; i < used;)
         {
@@ -140,7 +149,10 @@ public sealed class UnicodeBuilder : IUnicodeWriter
     /// <summary>Widens bytes (Latin-1 code points) to characters.</summary>
     public static char[] ExpandBytesToChars(byte[] input, int start, int end)
     {
-        ArgumentNullException.ThrowIfNull(input);
+        if (input is null)
+        {
+            throw new ArgumentNullException(nameof(input));
+        }
         var result = new char[end - start];
         for (int i = start, j = 0; i < end;)
         {
@@ -157,7 +169,10 @@ public sealed class UnicodeBuilder : IUnicodeWriter
     /// </summary>
     public static byte[] Expand1To3(byte[] input, int start, int used, int allocate)
     {
-        ArgumentNullException.ThrowIfNull(input);
+        if (input is null)
+        {
+            throw new ArgumentNullException(nameof(input));
+        }
         var result = new byte[allocate * 3];
         for (int i = start, j = 0; i < used;)
         {
@@ -174,7 +189,10 @@ public sealed class UnicodeBuilder : IUnicodeWriter
     /// </summary>
     public static byte[] Expand2To3(byte[] input, int start, int used, int allocate)
     {
-        ArgumentNullException.ThrowIfNull(input);
+        if (input is null)
+        {
+            throw new ArgumentNullException(nameof(input));
+        }
         var result = new byte[allocate * 3];
         for (int i = start, j = 0; i < used;)
         {
@@ -193,7 +211,10 @@ public sealed class UnicodeBuilder : IUnicodeWriter
     /// <exception cref="ArgumentException">The widths aren't 1 to 2, 1 to 3 or 2 to 3.</exception>
     public static byte[] Expand(byte[] input, int start, int end, int oldWidth, int newWidth, int allocate)
     {
-        ArgumentNullException.ThrowIfNull(input);
+        if (input is null)
+        {
+            throw new ArgumentNullException(nameof(input));
+        }
         if (allocate <= (end - start) / oldWidth)
         {
             allocate = (end - start) / oldWidth;
@@ -233,4 +254,19 @@ public sealed class UnicodeBuilder : IUnicodeWriter
 
     /// <inheritdoc/>
     public void Write(string chars) => Append(chars);
+
+    /// <inheritdoc/>
+    public void WriteRepeatedAscii(byte asciiChar, int count) => Append(new Twine8(Enumerable.Repeat(asciiChar, count).ToArray()));
+
+    /// <summary>Does nothing: there's nothing to finish.</summary>
+    public void Close()
+    {
+        // nothing to finish
+    }
+
+    /// <summary>Does nothing: there's nothing to flush.</summary>
+    public void Flush()
+    {
+        // nothing to flush
+    }
 }
