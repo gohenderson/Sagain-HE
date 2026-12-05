@@ -6,7 +6,9 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Saxon.Expr.Sort;
 using Saxon.Serialize.CharCode;
+using Saxon.Value;
 
 namespace Saxon.Str;
 
@@ -24,10 +26,9 @@ namespace Saxon.Str;
 /// of the UTF-16 form, as in SaxonJ.</para>
 /// <para>Differences from the Java: Java <c>codePoints()</c> returns an <c>IntIterator</c> and
 /// <c>iterate()</c> a <c>PositiveIntIterator</c>; here <see cref="CodePoints"/> returns an
-/// <see cref="IEnumerable{T}"/> and there's no <c>iterate()</c>. <c>AtomicMatchKey</c> and
-/// <c>asAtomic()</c> come with <c>net.sf.saxon.value</c>. See ARCHITECTURE.md.</para>
+/// <see cref="IEnumerable{T}"/> and there's no <c>iterate()</c>. See ARCHITECTURE.md.</para>
 /// </remarks>
-public abstract class UnicodeString : IEquatable<UnicodeString>, IComparable<UnicodeString>
+public abstract class UnicodeString : IAtomicMatchKey, IEquatable<UnicodeString>, IComparable<UnicodeString>
 {
     /// <summary>
     /// Makes sure the string can count its code points. Usually returns this string; it may
@@ -310,6 +311,25 @@ public abstract class UnicodeString : IEquatable<UnicodeString>, IComparable<Uni
             result[j++] = (byte)c;
         }
         return result;
+    }
+
+    /// <summary>
+    /// The string's codepoint collation key as an atomic value: three bytes for each code
+    /// point, as xs:base64Binary (the string is its own match key under the codepoint collation).
+    /// </summary>
+    public AtomicValue AsAtomic()
+    {
+        var prep = Tidy();
+        var len = RequireInt(prep.Length);
+        var result = new byte[len * 3];
+        var j = 0;
+        foreach (var c in prep.CodePoints())
+        {
+            result[j++] = (byte)(c >> 16);
+            result[j++] = (byte)(c >> 8);
+            result[j++] = (byte)c;
+        }
+        return new Base64BinaryValue(result);
     }
 
     /// <summary>A position or length as an <see cref="int"/>, where longer strings aren't supported yet.</summary>

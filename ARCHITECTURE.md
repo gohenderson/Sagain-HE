@@ -53,8 +53,8 @@ SDK (`global.json`).
   example `if (x is null) throw new ArgumentNullException(nameof(x))` rather than
   `ArgumentNullException.ThrowIfNull`, `Encoding.GetEncoding(28591)` rather than
   `Encoding.Latin1`, `Substring` rather than ranges). The analyzers that suggest the newer
-  APIs (CA1510-CA1513, CA1845, CA1846, CA1865-CA1867) are off in `.editorconfig` for that
-  reason.
+  APIs (CA1510-CA1513, CA1845, CA1846, CA1865-CA1867, CA2249, CA2263) are off in
+  `.editorconfig` for that reason.
 - **Language features that need runtime support aren't used**: no default interface methods,
   no covariant return types, no `Index`/`Range` on arrays, no `DateOnly`. Features the
   compiler handles alone (nullable references, primary constructors, collection expressions,
@@ -97,12 +97,44 @@ SaxonCS does on .NET, instead of using `string` with surrogate-aware helpers:
   `IEnumerable<int> CodePoints()`, `IEquatable`/`IComparable` with `==`, `<` and friends,
   `ArgumentOutOfRangeException` for bad positions.
 
+## Numbers: Java's decimals and doubles
+
+Decided in the second port PR (`value` and `type`).
+
+XPath's numbers have to come out the same as Saxon's on Java: `xs:decimal` arithmetic and
+rounding, the digits of `xs:double` and `xs:float` when cast to strings, and which strings
+parse to which doubles. .NET doesn't give that on every target: `System.Decimal` holds only
+28-29 digits, .NET Framework's `double.Parse` isn't always correctly rounded, and .NET's
+shortest round-trip formatting picks different digits from Java's in some cases. So
+`Saxon.Numerics` (new in the port, with no Java original) has:
+
+- **`BigDecimal`**: an arbitrary-precision decimal with Java's semantics (an unscaled
+  `BigInteger` and a scale; `Equals` sees the scale and `CompareTo` doesn't; Java's
+  `toString`, `toPlainString`, `stripTrailingZeros`, `setScale`, division with a scale and a
+  `RoundingMode`; and Java's hash code). Only what Saxon uses is there.
+- **`JavaNumbers`**: Java's `Double.parseDouble`/`Float.parseFloat` (correctly rounded, through
+  `BigInteger`), `Double.toString`/`Float.toString` (the shortest digits that round-trip, as
+  JDK 19 and later), the saturating casts from double to long and int, `Math.round`,
+  `Double.compare`, `Double.hashCode` and `BigInteger.hashCode`/`longValue`/`doubleValue`,
+  and `Math.ceil`/`Math.floor` (.NET Framework's `Math.Ceiling` gives positive zero where Java
+  gives negative zero).
+
+SaxonCS uses the Singulink.Numerics.BigDecimal package instead; it drops trailing zeros
+(which Java's scale keeps) and on .NET Framework brings four more packages, so the port uses
+none (see "Targets": `System.Memory` is the only package).
+
+`ValueReferenceTests` checks all of this against the Java on random doubles, floats and
+decimal strings as well as chosen hard cases (TESTING.md).
+
 ## Order of the port
 
 Bottom-up, so each step can be tested on its own against the Java:
 
-1. Foundations: `Version` (done), `str` (Unicode strings: the strings themselves are done; case
-   mapping, writers and `LargeTextBuffer` to come), `value` and `type` (atomic values and the type system), `om` (the node and sequence model), `tree` (the tiny tree).
+1. Foundations: `Version` (done), `str` (Unicode strings: done, except the consumers that need
+   iterators), `value` and `type` (atomic values and the type system: strings, booleans,
+   numbers, URIs, binary values and the conversions between them done; dates, times,
+   durations, QNames and NOTATIONs to come), `om` (the node and sequence model), `tree` (the
+   tiny tree).
 2. XPath: `expr`, `functions`, `sxpath`, `pattern`; the XPath API in `s9api`.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
@@ -146,14 +178,20 @@ Shape (idiomatic .NET, same behaviour):
   can't override with a narrower return type; `ConcatZeno` is the typed version (the Java's
   `concat`).
 
+- `ToUpper.toUpper` and `ToLower.toLower` are `ToUpper.Transform` and `ToLower.Transform`
+  (a member can't have its class's name); their multi-character mappings are in a
+  `Dictionary<int, string>` rather than Saxon's `IntHashMap`.
+- `UnicodeWriterToWriter` writes to a `TextWriter` (Java: `java.io.Writer`).
+- `LargeTextBuffer.close()`, which does nothing, isn't ported; `length()` is `Length`.
+- `UnicodeString` implements `IAtomicMatchKey` (Java: `AtomicMatchKey`); its `AsAtomic()` is
+  the codepoint collation key, as in the Java.
+
 Not yet ported (they need packages that come later):
 
-- `AtomicMatchKey` and `asAtomic()` (`value`); `UnicodeBuilder` as a `java.io.Writer` and
-  `UniStringConsumer`, and its `toStringItem` (`value`, `trans`); `CodepointIterator`,
-  `UniStringConsumer`, `AbstractUniStringConsumer`, `TwineConsumer`, `LargeTextBuffer`,
-  `UnicodeWriterToWriter`, `ToUpper`, `ToLower`.
+- `UnicodeBuilder` as a `java.io.Writer` and `UniStringConsumer`, and its `toStringItem`
+  (`trans`); `CodepointIterator` (atomic iterators, `tree.iter`), `UniStringConsumer`,
+  `AbstractUniStringConsumer` and `TwineConsumer` (the push pipeline, `event`).
 - Only `UTF16CharacterSet`'s static helpers; the `CharacterSet` part comes with `serialize`.
-  `StringTool` has its own copy of `Whitespace.isWhite` until `value` is ported.
 - `ZenoString`'s unused private `consolidate`/`consolidate1` and its `System.err` diagnostics.
 
 Java bugs not kept (each has a test in `UnicodeStringTests`, and each was checked against the
@@ -176,3 +214,78 @@ them against the Java): two `StringView`s that have both been converted, two `Bm
 `Latin1`s compare by UTF-16 code unit (so U+FFFF sorts after U+10000 between two converted
 `StringView`s), each implementation's own handling of a negative or too-large `from`, and
 `BmpString.IndexOf(-1)` finding U+FFFF.
+
+### `net.sf.saxon.value` and `net.sf.saxon.type`
+
+Ported so far: the strings and their subtypes (`StringValue`, `AnyUriValue`), `BooleanValue`,
+the numbers (`NumericValue`, `DecimalValue`, `IntegerValue`, `Int64Value`, `BigIntegerValue`,
+`BigDecimalValue`, `DoubleValue`, `FloatValue`, `FloatingPointConverter`), the binary values,
+`EmptySequence` and `Whitespace`; the type interfaces, `UType`, `BuiltInAtomicType`,
+`AnySimpleType`, `BuiltInType`, `SaxonType` (Java `Type`), the converters and
+`ConversionRules`; and, partly, the contracts they need from other packages: `om`
+(`IItem`, `ISequence`, `IGroundedValue`, `IAtomicSequence`, `StructuredQName`,
+`NamespaceUri`, `StandardNames`, `NameChecker`), `trans` (`XPathException`, `Err`), `lib`
+(`NamespaceConstant`, `ConversionRules`, `IStringCollator`), `expr.sort` (match keys,
+`CodepointCollator`), `ma.map` (`Int32MapKey`, `BigDecimalMapKey`), `functions`
+(`RoundingRule`), `expr` (`Calculator.DecimalDivide`), `serialize.charcode`
+(`XmlCharacterData`) and `z` (`IntRangeToIntMap`). Each class's doc comment lists what's
+not ported yet and why.
+
+Shape (idiomatic .NET, same behaviour):
+
+- Interfaces take the .NET `I` prefix: `Item` → `IItem`, `AtomicType` → `IAtomicType`,
+  `ConversionResult` → `IConversionResult`, `AtomicMatchKey` → `IAtomicMatchKey`,
+  `XPathComparable` → `IXPathComparable`, `StringCollator` → `IStringCollator`, and so on.
+- `UncheckedXPathException` isn't ported. Java wraps an `XPathException` in it to get through
+  methods that can't declare checked exceptions; .NET has no checked exceptions, so the port
+  throws the `XPathException` itself, and code that caught the wrapper catches that.
+- Java's default interface methods are written out in each implementing class, and
+  narrowed return types are explicit interface implementations (for example
+  `BuiltInAtomicType.PrimitiveItemType` for `IItemType` and `IPlainType`), because .NET
+  Framework has neither default interface methods nor covariant returns. For the same
+  reason Java's `UnfailingConverter.convert`, which narrows the return type to `AtomicValue`,
+  is `ConvertValue` here, and `Convert` calls it.
+- Renames: `Type` → `SaxonType` (it would clash with `System.Type` and the `Saxon.Type`
+  namespace), `AnyURIValue` → `AnyUriValue`, `PromoterToAnyURI` → `PromoterToAnyUri`,
+  `StringToAnyURI` → `StringToAnyUri`, `StringToNMTOKEN` → `StringToNmtoken`,
+  `Round.RoundingRule` → `Saxon.Functions.RoundingRule`, `Whitespace.TRIM` → `TrimOnly`
+  (C# can't have a constant and methods both called `Trim`), `collapse`/`normalize` →
+  `CollapseTokens`/`NormalizeTokens`, `Whitespace.Tokenizer` → `Tokens()` (an
+  `IEnumerable<StringValue>`), and constants in PascalCase (`XS_QNAME` → `XsQName`,
+  `XS_notation` → `XsNotationElement`).
+- The numbers' `getDoubleValue()`, `getFloatValue()`, `getDecimalValue()`,
+  `getExactDecimalValue()` and `longValue()` are the methods `ToDouble()`, `ToFloat()`,
+  `ToBigDecimal()`, `ToExactBigDecimal()` and `ToLong()`: properties named `DoubleValue` and
+  so on would clash with the classes of those names. `signum()` and `isWholeNumber()` are
+  properties. Java's `java.math.BigDecimal` is `Saxon.Numerics.BigDecimal` ("Numbers" above).
+- `BuiltInAtomicType`'s `getName()` is an explicit implementation of `ISchemaType.Name`,
+  because the field `BuiltInAtomicType.Name` (xs:Name) has that name.
+- `ToUpper`/`ToLower`, `FloatingPointConverter`, `Calculator` and `AtomicSortComparer` are
+  static classes while only their static members are ported.
+- `UType` is a class with value equality: the Java compares UTypes with `==` in a few places,
+  which is identity there. `UType.Decompose()` returns a `SortedSet` (Java's `HashSet` order
+  changes from run to run).
+- `AtomicValue` keeps reference equality (the Java's `equals` throws), and its default
+  `IsIdentical` throws `NotSupportedException` until `SimpleTypeComparison` is ported.
+- `Whitespace.Trim(string)` and `AnyUriValue.Decode` don't accept null (the Java returns
+  null for null).
+- Conversions to and from types whose values aren't ported yet (dates, times, durations,
+  the g* types, xs:QName, xs:NOTATION) throw `NotSupportedException` instead of converting.
+  Validating against xs:dateTimeStamp does too.
+- xs:language is checked by hand against the pattern the Java gives its regular expression
+  engine (`regex` isn't ported yet), and `castableAsDecimal` likewise.
+- `IntegerValue.StringToInteger` parses long strings of digits with .NET's `BigInteger.Parse`,
+  which takes only ASCII digits; Java's `BigInteger(String)` would also take other Unicode
+  digits, but Saxon never passes it any (its own check rejects them first).
+- The match key for NaN (`AtomicSortComparer.CollationKeyNaN`) can't give its atomic value
+  until `QNameValue` is ported; its equality and hash code work.
+
+Java behaviour kept, because results depend on it (`ValueReferenceTests` checks it against
+the Java):
+
+- `StringToFloat` converts a string to a double and then to a float, so a value can be
+  rounded twice.
+- `BigDecimalValue.ToLong()` goes by way of a double, and `BigIntegerValue.ToLong()` keeps
+  the low 64 bits.
+- `Int64Value.Round` takes the absolute value of `long.MinValue` as `long.MinValue`, as Java's
+  `Math.abs` does.

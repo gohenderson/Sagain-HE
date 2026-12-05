@@ -321,7 +321,7 @@ public static class StringTool
         {
             while (k < end)
             {
-                if (!IsWhite(input[k]))
+                if (!Value.Whitespace.IsWhite(input[k]))
                 {
                     allWhite = false;
                     break;
@@ -375,10 +375,6 @@ public static class StringTool
         }
         return new Twine24(triples);
     }
-
-    // Java: net.sf.saxon.value.Whitespace.isWhite (space, tab, newline, carriage return), until
-    // net.sf.saxon.value is ported.
-    private static bool IsWhite(int c) => c is ' ' or '\t' or '\n' or '\r';
 
     /// <summary>Copies one-byte code points into an array of characters.</summary>
     public static void Copy8To16(byte[] source, int sourcePos, char[] dest, int destPos, int count)

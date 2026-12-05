@@ -35,6 +35,14 @@ so the expected answers are always the Java's own.
   whitespace compression, `ZenoString`'s segments and strings past 65,536 code points).
   `StrReferenceTests` checks the port against it; `UnicodeStringTests` covers the .NET API and
   the deliberate differences (ARCHITECTURE.md).
+- `net.sf.saxon.value` and `net.sf.saxon.type`: `tools/reference/ValueReference.java`, with
+  `tests/Saxon.Tests/Value/ValueReference.inputs.txt` (lexical forms, chosen doubles, floats and
+  decimals, and thousands of random ones from a fixed seed) and `ValueReference.expected.txt`
+  (about 90,000 answers: casting strings to every ported type, number parsing and printing,
+  arithmetic, rounding, comparison, hash codes, `UType` and the converter table, plus upper and
+  lower case mapping of every code point). `ValueReferenceTests` checks the port against it;
+  `ValueTests` covers the .NET API and the conversions that are not yet ported, and
+  `LargeTextBufferTests` covers `LargeTextBuffer` across its segment boundaries.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
