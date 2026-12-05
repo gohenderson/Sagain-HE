@@ -1,0 +1,35 @@
+# Building
+
+## The port (C#)
+
+Needs the .NET 10 SDK (`global.json`).
+
+```sh
+dotnet build Saxon.slnx            # warnings are errors
+dotnet test Saxon.slnx
+dotnet format Saxon.slnx --verify-no-changes   # code style (.editorconfig)
+dotnet pack src/Saxon/Saxon.csproj -c Release -o artifacts
+```
+
+## The Java reference
+
+Needs Java 17 or later (CI uses 21) and Maven.
+
+```sh
+mvn -f java/pom.xml package
+mvn -q -f java/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" net.sf.saxon.Query -qs:'1+1'
+```
+
+Running the Java and the C# on the same input is how a ported part is checked (TESTING.md).
+
+## A new Saxon-HE release
+
+When Saxonica publishes a new Saxon-HE (the weekly Security report says so):
+
+1. On GitHub, **Sync fork** to bring the new zips into `13/` (or a new major version's folder).
+2. `tools/extract-source.sh 13.2` (say) on a new branch: it replaces `java/` with the new
+   source and records the zips' SHA-256 in `java/SOURCE.txt`.
+3. Commit, open a pull request, and port what changed (`git diff` on `java/src` shows it).
+
+Never edit `java/src` by hand: CI checks it's exactly the zip's content.

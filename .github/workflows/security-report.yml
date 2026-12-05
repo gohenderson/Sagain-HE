@@ -1,0 +1,63 @@
+name: Security report
+
+# Weekly: known vulnerabilities and newer versions of the port's NuGet packages, open CodeQL
+# alerts, and whether Saxonica has published a newer Saxon-HE source zip than the one java/
+# was extracted from. If anything is found, it opens (or updates) one issue assigned to the
+# repo owner, and GitHub emails them. When everything is clear again, the issue is closed.
+
+on:
+  schedule:
+    - cron: "43 13 * * 1"   # Mondays 13:43 UTC (after CodeQL)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  security-events: read
+
+jobs:
+  report:
+    name: Dependency & security report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: NuGet packages
+        run: |
+          dotnet restore Saxon.slnx
+          dotnet list Saxon.slnx package --vulnerable --include-transitive > vulnerable.txt 2>&1 || true
+          dotnet list Saxon.slnx package --outdated > outdated.txt 2>&1 || true
+
+      - name: Build the report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: python3 .github/scripts/security-report.py > report.md
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          title="Security report: action needed"
+          existing="$(gh issue list -R "$REPO" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
+          if [ -s report.md ]; then
+            if [ -n "$existing" ]; then
+              gh issue edit "$existing" -R "$REPO" --body-file report.md
+            else
+              gh label create security-report -R "$REPO" --color B60205 --description "Weekly security report" 2>/dev/null || true
+              gh issue create -R "$REPO" --title "$title" --body-file report.md --assignee "$OWNER" --label security-report
+            fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" -R "$REPO" --comment "Everything is clear again ($(date -u +%F))."
+          fi

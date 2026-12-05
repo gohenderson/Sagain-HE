@@ -1,0 +1,74 @@
+name: Release
+
+# Run by hand (Actions → Release → Run workflow) with a version, e.g. 13.1.0-alpha.1. It runs
+# the whole Build first; then, in the protected "release" environment (which asks for your
+# approval), packs the library, tags the commit vVERSION, and makes a GitHub release with the
+# .nupkg and .snupkg attached. If a NUGET_API_KEY secret is set on the environment, it also
+# pushes the package to nuget.org.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (SemVer), e.g. 13.1.0-alpha.1"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  release:
+    name: Pack and release
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Check the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::Not a SemVer version: $VERSION"; exit 1; }
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Pack
+        env:
+          VERSION: ${{ inputs.version }}
+        run: dotnet pack src/Saxon/Saxon.csproj -c Release -o artifacts "-p:Version=$VERSION"
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          pre=""
+          [[ "$VERSION" == *-* ]] && pre="--prerelease"
+          gh release create "v$VERSION" artifacts/*.nupkg artifacts/*.snupkg -R "$GITHUB_REPOSITORY" --target "$SHA" \
+            --title "Saxon-HE.NET $VERSION" --generate-notes $pre
+
+      - name: Push to nuget.org (when a key is set)
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then echo "No NUGET_API_KEY: not pushed to nuget.org."; exit 0; fi
+          dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

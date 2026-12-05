@@ -1,0 +1,32 @@
+# Dependabot opens a pull request when a package or GitHub Action has a newer version or a
+# security fix. Each PR runs the Build and CodeQL workflows before you merge it.
+version: 2
+updates:
+  # The port's NuGet packages (Directory.Packages.props).
+  - package-ecosystem: nuget
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      tests:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk"]
+
+  # The Java reference's libraries and Maven plugins (java/pom.xml). These are pinned to what
+  # SaxonJ-HE 13.1 was built with, so only security fixes are offered, not new versions.
+  - package-ecosystem: maven
+    directory: "/java"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 0
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      # init and analyze must move together: one PR for both.
+      codeql:
+        patterns: ["github/codeql-action*"]
