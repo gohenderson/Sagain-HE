@@ -78,10 +78,10 @@ public class ValueTests
     }
 
     [Fact]
-    public void ConversionsToUnportedTypesSaySo()
+    public void ConversionsBetweenDateTypesExist()
     {
-        Assert.Throws<NotSupportedException>(() => BuiltInAtomicType.Date.GetStringConverter(ConversionRules.Default));
-        Assert.Throws<NotSupportedException>(() =>
+        Assert.IsType<StringConverter.StringToDate>(BuiltInAtomicType.Date.GetStringConverter(ConversionRules.Default));
+        Assert.Same(Converter.DateToDateTime.Instance,
             ConversionRules.Default.GetConverter(BuiltInAtomicType.Date, BuiltInAtomicType.DateTime));
         Assert.Null(ConversionRules.Default.GetConverter(BuiltInAtomicType.Double, BuiltInAtomicType.DateTime));
     }
@@ -96,10 +96,12 @@ public class ValueTests
     }
 
     [Fact]
-    public void TheNaNMapKeyNeedsQNamesForItsValue()
+    public void TheNaNMapKeyIsAQNameEqualOnlyToItself()
     {
         Assert.Same(AtomicSortComparer.CollationKeyNaN, DoubleValue.NaN.AsMapKey(40));
-        Assert.Throws<NotSupportedException>(() => AtomicSortComparer.CollationKeyNaN.AsAtomic());
+        var key = AtomicSortComparer.CollationKeyNaN.AsAtomic();
+        Assert.Equal("saxon:NaN", key.StringValue);
+        Assert.True(key.Equals(AtomicSortComparer.CollationKeyNaN.AsAtomic()));
     }
 
     [Fact]
