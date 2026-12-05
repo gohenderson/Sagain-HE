@@ -12,6 +12,10 @@ of the port), BUILDING.md, TESTING.md and SECURITY.md before changing things.
 - CI must be green before saying something's done: Java reference, .NET build and tests, CodeQL.
 - Add tests with every ported part, checked against the Java original where possible.
 - Update ARCHITECTURE.md (and its "Differences") when the port departs from the Java.
+- Every bug found in Saxon's Java goes into SAXON-BUGS.md in the same pull request that finds
+  it (Java method, what goes wrong, how it was confirmed, the port's behaviour, the test, and
+  "Reported to Saxonica: no"), and into the package's "Java bugs not kept" list in
+  ARCHITECTURE.md. Don't fix a Java bug silently.
 
 ## Rules of the port
 
