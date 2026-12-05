@@ -8,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 using Saxon.Expr.Sort;
 using Saxon.Lib;
 using Saxon.Str;
+using Saxon.Tree.Iter;
 using Saxon.Type;
 
 namespace Saxon.Value;
@@ -18,8 +19,8 @@ namespace Saxon.Value;
 /// positions count code points.
 /// </summary>
 /// <remarks>
-/// Not yet ported: <c>iterateCharacters()</c> and <c>CharacterIterator</c> (atomic iterators,
-/// <c>tree.iter</c>) and <c>Builder</c> (<c>UniStringConsumer</c>).
+/// Not yet ported: <c>CharacterIterator</c>, which nothing uses (<see cref="IterateCharacters"/>
+/// does its job), and <c>Builder</c> (<c>UniStringConsumer</c>).
 /// </remarks>
 public class StringValue : AtomicValue
 {
@@ -119,6 +120,9 @@ public class StringValue : AtomicValue
 
     /// <summary>Whether the string is empty.</summary>
     public bool IsEmpty => Content.IsEmpty;
+
+    /// <summary>An iterator over the string's code points, as xs:integer values.</summary>
+    public IAtomicIterator IterateCharacters() => new CodepointIterator(Content.CodePoints());
 
     /// <summary>The same value, stored as compactly as possible.</summary>
     public StringValue Economize()

@@ -59,6 +59,17 @@ so the expected answers are always the Java's own.
   written the same way in the Java and the C#, so both make the same choices.
   `OmReferenceTests` checks the port against it; `OmTests` covers the .NET API and the
   deliberate differences.
+- Sequences and iterators (`om`, `tree.iter`, the range iterators, `SequenceExtent`,
+  `IntegerRange` and `ma.zeno`): `tools/reference/SequenceReference.java`, with
+  `tests/Saxon.Tests/Om/SequenceReference.inputs.txt` (sequences of integers, strings, untyped
+  values, booleans and doubles, from empty to seven items) and `SequenceReference.expected.txt`
+  (about 9,400 answers: every kind of grounded sequence asked for its items, string value,
+  effective boolean value, subsequences and concatenations; each kind of iterator stepped
+  through, with its length, look-ahead, residue, focus and reverse at every step; memo and
+  lazy sequences, including errors; focus tracking; integer ranges and the range iterators;
+  and 600 random operations on a `ZenoChain`, with the sizes of its segments). Calls that hit
+  a bug in the Java (SAXON-BUGS.md) are skipped on both sides. `SequenceReferenceTests`
+  checks the port against it; `SequenceTests` covers the .NET API and the bug fixes.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).

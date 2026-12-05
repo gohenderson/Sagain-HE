@@ -31,8 +31,11 @@ transpiled by tools that aren't published; this port is written in the open inst
 
 - Getters and setters become properties; `getX()` → `X`. Static constants → `const` or
   `static readonly`.
-- Java `Iterator`/`SequenceIterator` patterns become `IEnumerable<T>`/`IEnumerator<T>` where
-  the semantics allow (lazy evaluation is kept).
+- Java `Iterator`s become `IEnumerable<T>`/`IEnumerator<T>` where the semantics allow (lazy
+  evaluation is kept). Saxon's own `SequenceIterator` stays Saxon's (`ISequenceIterator`,
+  `Next()` returning null at the end), because the rest of Saxon asks an iterator what else it
+  can do by testing for other interfaces; `AsEnumerable()` and `Items()` turn sequences into
+  `IEnumerable`s for .NET code (see "`net.sf.saxon.om`: sequences and iterators").
 - Checked exceptions become .NET exceptions; `XPathException` and friends keep their error
   codes (`err:XPTY0004`) as properties.
 - Nullable reference types are on: `null` is used only where the Java allows it, and says so.
@@ -144,7 +147,7 @@ Bottom-up, so each step can be tested on its own against the Java:
    iterators), `value` and `type` (atomic values and the type system: strings, booleans,
    numbers, URIs, binary values, dates, times, durations, QNames, NOTATIONs and the conversions
    between them done, except casting to union types), `om` (the node and sequence model: names,
-   namespaces and attributes done; sequences and iterators, then nodes and axes, to come), `tree` (the
+   namespaces, attributes, sequences and iterators done; nodes and axes to come), `tree` (the
    tiny tree).
 2. XPath: `expr`, `functions`, `sxpath`, `pattern`; the XPath API in `s9api`.
 3. Serialization: `serialize`, `event`.
@@ -200,8 +203,7 @@ Shape (idiomatic .NET, same behaviour):
 Not yet ported (they need packages that come later):
 
 - `UnicodeBuilder` as a `java.io.Writer` and `UniStringConsumer`, and its `toStringItem`
-  (`trans`); `CodepointIterator` (atomic iterators, `tree.iter`), `UniStringConsumer`,
-  `AbstractUniStringConsumer` and `TwineConsumer` (the push pipeline, `event`).
+  (`trans`); `UniStringConsumer`, `AbstractUniStringConsumer` and `TwineConsumer` (the push pipeline, `event`).
 - Only `UTF16CharacterSet`'s static helpers; the `CharacterSet` part comes with `serialize`.
 - `ZenoString`'s unused private `consolidate`/`consolidate1` and its `System.err` diagnostics.
 
@@ -399,3 +401,124 @@ Java):
   maps; `put` of an undeclaration for a prefix a map hasn't got stores it, even in a plain
   `NamespaceMap`.
 - `PrefixPool` counts a prefix it refuses (past 2,046) before refusing it.
+
+### `net.sf.saxon.om`: sequences and iterators
+
+Ported: `Sequence` (`ISequence`), `GroundedValue` (`IGroundedValue`), `Item` (`IItem`),
+`SequenceIterator` (`ISequenceIterator`), `FocusIterator` (`IFocusIterator`),
+`FocusTrackingIterator`, `AtomizedValueIterator` (`IAtomizedValueIterator`),
+`IteratorWrapper`, `LazySequence`, `MemoSequence`, `ZeroOrOne`, `One`, `ZeroOrMore`,
+`OneOrMore`, `AtomicArray` and the iterator parts of `SequenceTool`. With them:
+`tree.iter`'s `LookaheadIterator`, `GroundedIterator`, `ReversibleIterator` and
+`AtomicIterator` (as interfaces with an `I`), `EmptyIterator`, `EmptyAtomicIterator`,
+`SingletonIterator`, `SingleAtomicIterator`, `ListIterator`, `ArrayIterator`,
+`ConcatenatingIterator`, `PrependIterator`, `TwoItemIterator`, `LookaheadIteratorImpl`,
+`ManualIterator`, `RangeIterator`, `AtomizingIterator` and `UntypedAtomizingIterator`;
+`expr`'s `LastPositionFinder` (`ILastPositionFinder`), `AscendingRangeIterator`,
+`DescendingRangeIterator` and `BigRangeIterator`, and `ExpressionTool`'s effective boolean
+value; `value`'s `SequenceExtent` and `IntegerRange`, and the iterator parts of
+`EmptySequence`, `AtomicValue` and `StringValue`; `ma.zeno`'s `ZenoChain`,
+`ZenoChainIterator` and `ZenoSequence`; `str.CodepointIterator`; and `functions.Reverse`'s
+`reverseIterator` with `ReverseListIterator`.
+
+Shape (idiomatic .NET, same behaviour):
+
+- **The iterator protocol is Saxon's.** `ISequenceIterator.Next()` returns each item, then
+  null, as the Java's `next()` does, rather than .NET's `MoveNext()` and `Current`. Saxon's
+  evaluator decides how to work by asking an iterator what else it is: whether it knows its
+  length (`ILastPositionFinder`), can look ahead (`ILookaheadIterator`), holds its sequence in
+  memory (`IGroundedIterator`) or can run backwards (`IReversibleIterator`). An
+  `IEnumerator<T>` can't say any of that, so mapping to it would lose the optimizations that
+  depend on it. Saxonica's .NET build keeps `next()` too.
+- **.NET code reads sequences with `foreach` and LINQ** through two extension methods (new in
+  the port, in `SequenceTool`): `iterator.AsEnumerable()`, lazy, once, closing the iterator
+  if the loop stops early; and `groundedValue.Items()` (Java `asIterable()`), as often as
+  wanted.
+- **`close()` is `Dispose()`**, so `using` closes an iterator. Closing matters only when
+  reading stops before the end. Classes that aren't sealed call `GC.SuppressFinalize` in
+  `Dispose`, as the analyzers ask.
+- **No `UncheckedXPathException`.** The Java's `next()` can't throw a checked exception, so it
+  wraps `XPathException` in an unchecked one; .NET has no checked exceptions, so iterators
+  throw the `XPathException` itself, with its error code, and code that unwraps it in the Java
+  just lets it through.
+- Java getters that only report state are properties (`SupportsGetLength`, `SupportsHasNext`,
+  `HasNext`, `IsActuallyGrounded`, `Current`, `Position`); those that may read or compute a
+  sequence stay methods (`GetLength()`, `GetResidue()`, `Materialize()`,
+  `GetReverseIterator()`). `ManualIterator.setPosition` is the `Position` setter.
+- Default interface methods (none on .NET Framework) are written out in each class:
+  `Sequence.materialize()` and `makeRepeatable()`, `GroundedValue.concatenate()` (with the
+  shared code in `GroundedValueDefaults`) and `GroundedIterator.materialize()` (as
+  `SequenceExtent.From(this).Reduce()` where a class has nothing better).
+- Covariant returns (none on .NET Framework) are `new` members plus explicit interface
+  implementations, as for `IAtomicSequence`: `IAtomicIterator.Next()` returns an
+  `AtomicValue`, `AtomicValue.Iterate()` a `SingleAtomicIterator`, and the range iterators'
+  `Next()` an `IntegerValue`.
+- Nested and generic classes: `ListIterator.Of<T>`, `ListIterator.OfAtomic`,
+  `ArrayIterator.Of<T>` and `SequenceExtent.Of<T>` are `ListIterator<T>`,
+  `AtomicListIterator<T>`, `ArrayIterator<T>` and `SequenceExtent<T>` (the abstract
+  `ArrayIterator` and `SequenceExtent` stay, because other code tests for them; the abstract
+  `ListIterator` adds nothing, so it's gone). `MemoSequence.ProgressiveIterator` and
+  `ZenoSequence.ZenoSequenceIterator` are top-level `ProgressiveIterator` and
+  `ZenoSequenceIterator`. Static members of generic Java classes are in non-generic static
+  classes of the same name: `ZeroOrOne.Empty<T>()`, `ZeroOrMore.FromSequenceIterator<T>()`,
+  `OneOrMore.MakeOneOrMore()`, and `One.OfBoolean`, `OfString`, `OfInteger` and `OfDouble`
+  (Java `One.bool`, `string`, `integer` and `dbl`, which name types in C#).
+- Lists are `IReadOnlyList<T>`, held without copying as in the Java. Java's `List.subList()`
+  views (used for residues and subsequences without copying) are `ReadOnlyListSlice<T>`
+  (internal, new in the port), since .NET has no list views.
+- `ItemConsumer` and `Action` (Java functional interfaces that may throw `XPathException`)
+  are `Action<IItem>` and `Action`; `ManualIterator`'s `Supplier<Integer>` is `Func<int>`;
+  `IteratorWrapper` and `CodepointIterator` take .NET enumerators.
+- `ZenoChain`'s `size()` and `get(n)` are `Count` and an indexer; its index errors are
+  `ArgumentOutOfRangeException`. `ZenoChainIterator` is an `IEnumerator<T>` that also has the
+  Java's `HasNext` and `Next()`.
+- `MemoSequence` and `LazySequence` lock a private object where the Java is `synchronized`.
+- Effective boolean values test `Genre.XNode` where the Java tests for a `NodeInfo` (nodes
+  aren't ported yet, and every `NodeInfo` is an XNode).
+- `ZenoSequenceIterator.SupportsHasNext` is true, as in the Java (Saxonica's .NET build says
+  false).
+- CA1716 (`Next` and `Step` are VB keywords) and CA1711 (`LookaheadIteratorImpl`'s suffix)
+  are suppressed for these names, to keep the Java's.
+
+Not yet ported (they need packages that come later): `GroundedValue.containsNode` and
+`FocusTrackingIterator.getSiblingPosition` (nodes); `Item.isStreamed` (streaming isn't in
+Saxon-HE) and `getLabel` (`ma`); `MemoSequence.setLearningEvaluator` (`expr`);
+`AtomizingIterator.setRoleDiagnostic` (`expr.parser.RoleDiagnostic`); `ArrayIterator.OfNodes`,
+`HomogeneityCheckerIterator`, `AdjacentTextNodeMergingIterator`, `NodeWrappingAxisIterator`
+and the other node iterators; `TextLinesIterator`, `UnparsedTextIterator` and
+`SequenceIteratorOverJavaIterator`; closures (`value.Closure`, `MemoClosure`,
+`SingletonClosure`), so `SequenceTool.isUnrepeatable` knows only `LazySequence`; the rest of
+`SequenceTool` and `ExpressionTool` (see their doc comments).
+
+Java bugs not kept (each has a test in `SequenceTests`, and each was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `ZeroOrMore.subsequence` throws when the length goes past the end (even
+  `Integer.MAX_VALUE`, for "the rest") or is negative.
+- `SequenceExtent.Of.subsequence` throws for a negative length.
+- `AtomicArray.subsequence` throws for a start past the end, a negative length, or a length
+  that overflows when added to the start.
+- `IntegerRange` with a step other than 1: the constructor doesn't move the end back to the
+  last integer, its `Iterable` ignores the step (and gives nothing going down), and
+  `subsequence` ignores the step.
+- `AscendingRangeIterator` and `DescendingRangeIterator`: `getResidue` includes the integer
+  last read, and `getLength` ignores the step. `DescendingRangeIterator.getReverseIterator`
+  is empty.
+- `BigRangeIterator.getResidue` calls itself until the stack overflows.
+- `ArrayIterator.Of.getResidue` counts the start of a slice twice, and throws after the end.
+- `ListIterator.Of.current` throws before the first item and keeps the last item after the
+  end; the port gives null for both, as `FocusIterator` says.
+
+Java behaviour kept, because results or other code may depend on it (`SequenceReferenceTests`
+checks it against the Java):
+
+- `SingletonIterator.position()` is 2 after the end, `ListIterator`'s stays at the number of
+  items, and `ArrayIterator`'s is one more than that (`FocusIterator` prefers -1 but allows it).
+- `ManualIterator.next()` always returns null; `hasNext()` compares the position with the
+  length.
+- `ZeroOrMore.toString()` of an empty sequence is ")".
+- `GroundedIterator.materialize()`'s default, used by `TwoItemIterator` and
+  `BigRangeIterator`, gives only the items not yet read.
+- `ExpressionTool.effectiveBooleanValue` of a single item makes an external object an error,
+  while that of a sequence (read from an iterator) allows a single external object.
+

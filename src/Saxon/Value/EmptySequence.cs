@@ -4,16 +4,18 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Ma.Zeno;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Tree.Iter;
 
 namespace Saxon.Value;
 
 /// <summary>The empty sequence. There's one instance.</summary>
 /// <remarks>
-/// A Java enum with one value; here a sealed class with <see cref="Instance"/>. Not yet
-/// ported: <c>iterate()</c>, <c>asIterable()</c>, <c>containsNode</c> and
-/// <c>concatenate</c>, which need <c>om</c>, <c>tree</c> and <c>ma</c>.
+/// A Java enum with one value; here a sealed class with <see cref="Instance"/>. Java
+/// <c>asIterable()</c> is <see cref="SequenceTool.Items(IGroundedValue)"/>. Not yet ported:
+/// <c>containsNode</c>, which needs nodes.
 /// </remarks>
 public sealed class EmptySequence : IGroundedValue
 {
@@ -53,4 +55,39 @@ public sealed class EmptySequence : IGroundedValue
 
     /// <summary>"()".</summary>
     public string ToShortString() => "()";
+
+    /// <summary>An iterator over no items (<see cref="EmptyIterator"/>).</summary>
+    public ISequenceIterator Iterate() => EmptyIterator.Instance;
+
+    /// <summary>The empty sequence.</summary>
+    public IGroundedValue Materialize() => this;
+
+    /// <summary>The empty sequence.</summary>
+    public ISequence MakeRepeatable() => this;
+
+    /// <summary>
+    /// The others concatenated: the empty sequence if there are none, the other itself if
+    /// there's one.
+    /// </summary>
+    public IGroundedValue Concatenate(params IGroundedValue[] others)
+    {
+        if (others is null)
+        {
+            throw new ArgumentNullException(nameof(others));
+        }
+        if (others.Length == 0)
+        {
+            return this;
+        }
+        if (others.Length == 1)
+        {
+            return others[0];
+        }
+        var chain = new ZenoChain<IItem>();
+        foreach (var val in others)
+        {
+            chain = chain.AddAll(val.Items());
+        }
+        return new ZenoSequence(chain);
+    }
 }

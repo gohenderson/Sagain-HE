@@ -1,0 +1,27 @@
+# Sequences for tools/reference/SequenceReference.java and SequenceReferenceTests.cs. One per
+# line, items separated by spaces: i:integer, s:string, u:untypedAtomic, b:boolean, d:double.
+# "()" is the empty sequence; in strings "\s" is a space and "\e" makes the string empty. Lines
+# starting with # are comments.
+()
+i:0
+i:1
+i:-7
+s:\e
+s:abc
+s:a\sb
+u:\e
+u:x
+b:true
+b:false
+d:0
+d:-0
+d:NaN
+d:1.5
+d:INF
+i:1 i:2
+b:true b:false
+s:x s:y s:z
+i:1 s:two b:true d:4.5 u:five
+i:10 i:20 i:30 i:40 i:50 i:60 i:70
+s:😀 s:é s:a
+d:NaN i:0 s:\e

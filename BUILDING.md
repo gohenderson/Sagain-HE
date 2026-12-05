@@ -37,6 +37,8 @@ java -cp java/target/saxon-he-reference-13.1.jar tools/reference/CalendarReferen
     tests/Saxon.Tests/Value/CalendarReference.inputs.txt > tests/Saxon.Tests/Value/CalendarReference.expected.txt
 java -cp java/target/saxon-he-reference-13.1.jar tools/reference/OmReference.java \
     tests/Saxon.Tests/Om/OmReference.inputs.txt > tests/Saxon.Tests/Om/OmReference.expected.txt
+java -cp java/target/saxon-he-reference-13.1.jar tools/reference/SequenceReference.java \
+    tests/Saxon.Tests/Om/SequenceReference.inputs.txt > tests/Saxon.Tests/Om/SequenceReference.expected.txt
 ```
 
 ## A new Saxon-HE release
