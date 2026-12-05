@@ -12,8 +12,12 @@ Saxon itself (it happens with SaxonJ-HE too), please also tell Saxonica
 XSLT and XQuery read documents and run code that may come from someone else. As it grows, the
 port keeps Saxon's defaults and makes the risky features opt-in:
 
-- No external entities or DTD fetching unless enabled; `XmlReaderSettings` with
-  `DtdProcessing.Prohibit`/`Ignore` and no `XmlResolver` by default.
+- No external entities or DTD fetching unless enabled: `XmlReaderSettings` with no
+  `XmlResolver` by default. `Configuration.BuildDocumentTree` reads the internal DTD subset
+  (`DtdProcessing.Parse`, for entities and attribute defaults, as Saxon does) but fetches
+  nothing outside the document, so external entities and external DTDs aren't read
+  (`TinyTreeTests` checks this). Entity expansion is capped at ten million
+  characters, against "billion laughs" documents.
 - `doc()`, `unparsed-text()`, `collection()`, `xsl:result-document` and `fn:transform` go
   through resolvers the application controls; no network access by default.
 - No reflexive calls into .NET (Saxon-HE has no Java extension functions either).

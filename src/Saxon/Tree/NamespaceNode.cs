@@ -22,8 +22,7 @@ namespace Saxon.Tree;
 /// </summary>
 /// <remarks>
 /// As in the Java, a namespace node for the default namespace says it has a fingerprint but
-/// gives -1 for it (it has no name). <c>copy()</c> isn't ported yet (it needs the push
-/// pipeline); the Java's always throws.
+/// gives -1 for it (it has no name). <see cref="Copy"/> always throws, as the Java's does.
 /// </remarks>
 public class NamespaceNode : INodeInfo
 {
@@ -254,6 +253,14 @@ public class NamespaceNode : INodeInfo
 
     /// <summary>Whether the element is streamed.</summary>
     public bool IsStreamed => _element.IsStreamed;
+
+    /// <summary>Throws: a namespace node can't be copied to a receiver on its own.</summary>
+    /// <param name="receiver">The receiver.</param>
+    /// <param name="copyOptions">What to copy.</param>
+    /// <param name="location">The location.</param>
+    /// <exception cref="ArgumentException">Always.</exception>
+    public void Copy(Event.IReceiver receiver, int copyOptions, ILocation location) =>
+        throw new ArgumentException("copy() applied to namespace node");
 
     /// <inheritdoc/>
     public bool IsId => false;

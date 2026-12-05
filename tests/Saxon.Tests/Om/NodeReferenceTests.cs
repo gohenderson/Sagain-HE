@@ -30,6 +30,9 @@ public class NodeReferenceTests
     private readonly Configuration _config = new();
     private readonly List<string> _out = [];
 
+    // True while answering for the tiny tree: questions only the test tree can answer are left out.
+    private bool _tiny;
+
     [Fact]
     public void ThePortAnswersAsTheJavaDoes()
     {
@@ -53,6 +56,45 @@ public class NodeReferenceTests
         for (var i = 0; i < Math.Max(expected.Length, _out.Count); i++)
         {
             var e = i < expected.Length ? expected[i] : "(nothing)";
+            var a = i < _out.Count ? _out[i] : "(nothing)";
+            if (e != a)
+            {
+                count++;
+                if (mismatches.Count < 40)
+                {
+                    mismatches.Add($"line {i + 1}\n  Java: {e}\n  port: {a}");
+                }
+            }
+        }
+        Assert.True(count == 0, $"{count} differences from the Java:\n" + string.Join("\n", mismatches));
+    }
+
+    [Fact]
+    public void TheTinyTreeAnswersAsTheJavaDoes()
+    {
+        // The Java checks its own tiny tree gives the same answers as the test tree, so the
+        // expected file, without the questions only the test tree answers, is also what the
+        // port's tiny tree must say.
+        var dir = Path.Combine(TestFiles.RepoRoot(), "tests/Saxon.Tests/Om");
+        var expected = File.ReadAllLines(Path.Combine(dir, "NodeReference.expected.txt"), Encoding.UTF8)
+            .Where(l => l.StartsWith("doc ", StringComparison.Ordinal) && !l.Contains("[test tree] ", StringComparison.Ordinal))
+            .ToList();
+        _tiny = true;
+        var docs = File.ReadAllLines(Path.Combine(dir, "NodeReference.inputs.txt"), Encoding.UTF8);
+        for (var i = 0; i < docs.Length; i++)
+        {
+            if (docs[i].Length > 0)
+            {
+                var root = _config.BuildDocumentTree(new StringReader(docs[i]), null).RootNode;
+                Document("doc " + (i + 1), root);
+            }
+        }
+
+        var mismatches = new List<string>();
+        var count = 0;
+        for (var i = 0; i < Math.Max(expected.Count, _out.Count); i++)
+        {
+            var e = i < expected.Count ? expected[i] : "(nothing)";
             var a = i < _out.Count ? _out[i] : "(nothing)";
             if (e != a)
             {
@@ -463,13 +505,16 @@ public class NodeReferenceTests
                        + " " + J(nn.Equals(new FingerprintedQName(n.Prefix, n.NamespaceUri, n.LocalPart)))
                        + " " + nn.NamespaceBinding;
             });
-            Line(p + "[test tree] generateId", () =>
+            if (!_tiny)
             {
-                var sb = new StringBuilder();
-                n.GenerateId(sb);
-                return sb.ToString();
-            });
-            if (n is ISiblingCountingNode s)
+                Line(p + "[test tree] generateId", () =>
+                {
+                    var sb = new StringBuilder();
+                    n.GenerateId(sb);
+                    return sb.ToString();
+                });
+            }
+            if (!_tiny && n is ISiblingCountingNode s)
             {
                 Line(p + "[test tree] sequentialKey", () =>
                 {

@@ -4,7 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Xml;
+using Saxon.Event;
+using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Tree.Tiny;
 using Saxon.Tree.Util;
 
 namespace Saxon;
@@ -14,10 +18,12 @@ namespace Saxon;
 /// together. (Java <c>Configuration</c>.)
 /// </summary>
 /// <remarks>
-/// Only the parts the node model needs are ported so far: the name pool, the allocator of
-/// document numbers, and <see cref="IsStreamedNode"/>. The rest of the Java class (options,
-/// resolvers, the schema and the factories for parsers, serializers and compilers) comes with
-/// the packages that use it.
+/// Only the parts the node model and the tiny tree need are ported so far: the name pool, the
+/// allocator of document numbers, <see cref="IsStreamedNode"/>, the few tree-building options,
+/// and <see cref="BuildDocumentTree(XmlReader, string)"/>, which builds a tiny tree from an
+/// <see cref="XmlReader"/> (Java's version takes a JAXP <c>Source</c> and a choice of tree
+/// model). The rest of the Java class (options, resolvers, the schema and the factories for
+/// parsers, serializers and compilers) comes with the packages that use it.
 /// </remarks>
 public class Configuration
 {
@@ -33,4 +39,86 @@ public class Configuration
     /// </summary>
     /// <param name="node">The node.</param>
     public virtual bool IsStreamedNode(INodeInfo node) => false;
+
+    /// <summary>
+    /// Whether trees built from source documents keep line and column numbers (Java
+    /// <c>isLineNumbering()</c>, Feature.LINE_NUMBERING); false by default.
+    /// </summary>
+    public bool LineNumbering { get; set; }
+
+    /// <summary>The sizes of recent tiny trees, used to size new ones (Java <c>getTreeStatistics()</c>).</summary>
+    public TreeStatistics TreeStatistics { get; } = new();
+
+    /// <summary>
+    /// Whether attributes that got their values from defaults in a DTD or schema are marked
+    /// as such in trees (Feature.MARK_DEFAULTED_ATTRIBUTES); false by default.
+    /// </summary>
+    public bool MarkDefaultedAttributes { get; set; }
+
+    /// <summary>
+    /// Whether attribute defaults from a DTD or schema are expanded when parsing (Java
+    /// <c>isExpandAttributeDefaults()</c>); true by default.
+    /// </summary>
+    public bool ExpandAttributeDefaults { get; set; } = true;
+
+    /// <summary>The rules for converting between atomic types (Java <c>getConversionRules()</c>).</summary>
+    public ConversionRules ConversionRules { get; } = ConversionRules.Default;
+
+    /// <summary>Makes a pipeline configuration for this configuration.</summary>
+    public PipelineConfiguration MakePipelineConfiguration() => new(this);
+
+    /// <summary>
+    /// Builds a tiny tree from a whole document read by <paramref name="reader"/>, and returns
+    /// the tree (Java <c>buildDocumentTree(Source)</c> with the default tiny tree model).
+    /// </summary>
+    /// <param name="reader">The reader, positioned at the start of the document.</param>
+    /// <param name="systemId">The document's URI, or null.</param>
+    /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
+    public ITreeInfo BuildDocumentTree(XmlReader reader, string? systemId)
+    {
+        var pipe = MakePipelineConfiguration();
+        var builder = new TinyBuilder(pipe)
+        {
+            Statistics = TreeStatistics.SourceDocumentStatistics,
+            LineNumbering = LineNumbering,
+            SystemId = systemId,
+        };
+        XmlReaderSender.Send(reader, builder, systemId);
+        var newDoc = builder.CurrentRoot!;
+        if (newDoc.NodeKind != Type.SaxonType.Document)
+        {
+            throw new Trans.XPathException("Source object represents a node other than a document node");
+        }
+
+        builder.Reset();
+        return newDoc.TreeInfo;
+    }
+
+    /// <summary>
+    /// Parses a document from text and builds a tiny tree. The DTD is read for entities and
+    /// attribute defaults, but nothing outside the document is fetched (no external entities
+    /// or external DTD).
+    /// </summary>
+    /// <param name="input">The document's text.</param>
+    /// <param name="systemId">The document's URI, or null.</param>
+    /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
+    public ITreeInfo BuildDocumentTree(TextReader input, string? systemId)
+    {
+        using var reader = XmlReader.Create(input, XmlReaderSender.MakeReaderSettings(), systemId);
+        return BuildDocumentTree(reader, systemId);
+    }
+
+    /// <summary>
+    /// Parses a document from bytes, detecting the encoding as XML does, and builds a tiny tree.
+    /// The DTD is read for entities and attribute defaults, but nothing outside the document is
+    /// fetched.
+    /// </summary>
+    /// <param name="input">The document's bytes.</param>
+    /// <param name="systemId">The document's URI, or null.</param>
+    /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
+    public ITreeInfo BuildDocumentTree(Stream input, string? systemId)
+    {
+        using var reader = XmlReader.Create(input, XmlReaderSender.MakeReaderSettings(), systemId);
+        return BuildDocumentTree(reader, systemId);
+    }
 }

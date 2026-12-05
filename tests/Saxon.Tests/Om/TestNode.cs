@@ -255,6 +255,8 @@ internal sealed class TestNode : INodeInfo, ISiblingCountingNode
 
     public bool IsStreamed => false;
 
+    public void Copy(Saxon.Event.IReceiver receiver, int copyOptions, ILocation location) => NodeInfoDefaults.Copy(this, receiver, copyOptions, location);
+
     public Genre Genre => Genre.XNode;
 
     public int SiblingPosition => _siblingPosition;

@@ -42,6 +42,8 @@ java -cp java/target/saxon-he-reference-13.1.jar tools/reference/SequenceReferen
 # NodeReference builds Saxon's tiny tree too, which needs Saxon's dependencies (/tmp/cp.txt above)
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/NodeReference.java \
     tests/Saxon.Tests/Om/NodeReference.inputs.txt > tests/Saxon.Tests/Om/NodeReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/TinyTreeReference.java \
+    tests/Saxon.Tests/Tree/TinyTreeReference.inputs.txt > tests/Saxon.Tests/Tree/TinyTreeReference.expected.txt
 ```
 
 ## A new Saxon-HE release

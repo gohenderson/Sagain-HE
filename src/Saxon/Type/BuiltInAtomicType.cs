@@ -383,6 +383,41 @@ public sealed class BuiltInAtomicType : IAtomicType
     /// <inheritdoc/>
     public bool IsIdRefType => Fingerprint == StandardNames.XsIdref;
 
+    /// <summary>
+    /// The typed value of a node annotated with this type: its string value converted to
+    /// this type, with the namespaces in scope on the node (or its parent) for QNames.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <exception cref="ValidationException">The string value isn't valid for the type.</exception>
+    public IAtomicSequence Atomize(INodeInfo node)
+    {
+        if (node is null)
+        {
+            throw new ArgumentNullException(nameof(node));
+        }
+        // Fast path for common cases
+        var stringValue = node.UnicodeStringValue;
+        if (stringValue.IsEmpty && node.IsNilled)
+        {
+            return AtomicArray.EmptyAtomicArray;
+        }
+        if (Fingerprint == StandardNames.XsString)
+        {
+            return new StringValue(stringValue.Tidy());
+        }
+        else if (Fingerprint == StandardNames.XsUntypedAtomic)
+        {
+            return StringValue.MakeUntypedAtomic(stringValue);
+        }
+        var converter = GetStringConverter(node.Configuration.ConversionRules);
+        if (IsNamespaceSensitive)
+        {
+            var container = node.NodeKind == SaxonType.Element ? node : (INodeInfo)node.Parent!;
+            converter = (StringConverter)converter.SetNamespaceResolver(container.AllNamespaces!);
+        }
+        return converter.ConvertString(stringValue).AsAtomic();
+    }
+
     /// <inheritdoc/>
     public bool IsListType => false;
 

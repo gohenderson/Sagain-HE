@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Om;
+using Saxon.Tree.Tiny;
 
 namespace Saxon.Pattern.NodeTest;
 
@@ -14,10 +15,9 @@ namespace Saxon.Pattern.NodeTest;
 /// </summary>
 /// <remarks>
 /// The Java's single instance is <c>AnyGNode.TEST</c>; here it's <see cref="Instance"/>,
-/// because a member can't be called <c>Test</c> as well as the method. Its
-/// <c>NodeVectorMatchMaker</c> side comes with the tiny tree.
+/// because a member can't be called <c>Test</c> as well as the method.
 /// </remarks>
-public sealed class AnyGNode : INodePredicate
+public sealed class AnyGNode : INodePredicate, INodeVectorMatchMaker
 {
     private AnyGNode()
     {
@@ -29,4 +29,8 @@ public sealed class AnyGNode : INodePredicate
     /// <summary>True, for any node.</summary>
     /// <param name="node">The node.</param>
     public bool Test(IGNode node) => true;
+
+    /// <summary>A function that's true for every node number.</summary>
+    /// <param name="tree">The tree (not used).</param>
+    public Predicate<int> GetMatcher(INodeVectorTree tree) => _ => true;
 }

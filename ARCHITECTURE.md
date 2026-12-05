@@ -148,7 +148,7 @@ Bottom-up, so each step can be tested on its own against the Java:
    numbers, URIs, binary values, dates, times, durations, QNames, NOTATIONs and the conversions
    between them done, except casting to union types), `om` (the node and sequence model: names,
    namespaces, attributes, sequences, iterators, nodes and axes done), `tree` (the tiny
-   tree: next).
+   tree, built from an `XmlReader`: done; the linked tree and the wrappers come later).
 2. XPath: `expr`, `functions`, `sxpath`, `pattern`; the XPath API in `s9api`.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
@@ -565,11 +565,10 @@ Shape (idiomatic .NET, same behaviour):
   it has a name but isn't in the tables of principal node kinds and isn't found by
   `GetAxisNumber`.
 
-Not yet ported (they need packages that come later): `NodeInfo.copy`, `deliver` and
-`Navigator.copy` (the push pipeline, `event`); `asActiveSource` (`lib`); the space-stripping
-rule of `TreeInfo` (`om.SpaceStrippingRule`); `Navigator.getBaseURI` (Java's URI rules,
-`functions.ResolveURI`), the `xsl:number` numbering and the controller's remembered numbers;
-the tiny tree's shortcuts; the cached sequence types of the node tests (`SequenceType`), their
+Not yet ported (they need packages that come later): `NodeInfo.deliver` and the copy to an
+`Outputter` (the rest of the push pipeline, `event`); `asActiveSource` (`lib`); the
+space-stripping rule of `TreeInfo` (`om.SpaceStrippingRule`); the `xsl:number` numbering and
+the controller's remembered numbers; the cached sequence types of the node tests (`SequenceType`), their
 coercion plans (`type.coercion`), choice item types and matchers; schema-aware parts of
 `NamedXNodeType` (list types, simple content, anonymous types: Saxon-HE has no schema
 processor, so only built-in types reach them).
@@ -598,3 +597,74 @@ program checks Saxon's tiny tree gives the same answers):
   prints its class name, and the reference checks skip it.
 - `UType.toString` lists primitive types in an order that changes from run to run in the Java
   (a `HashSet`); the reference checks sort them.
+
+### `net.sf.saxon.tree.tiny`: the tiny tree, and what builds it
+
+Ported: all of `tree.tiny` (`TinyTree`, `NodeVectorTree` as `INodeVectorTree`, the node classes
+`TinyNodeImpl`, `TinyParentNodeImpl`, `TinyDocumentImpl`, `TinyElementImpl`,
+`TinyTextualElement`, `TinyTextImpl`, `WhitespaceTextImpl`, `TinyAttributeImpl`,
+`TinyCommentImpl` and `TinyProcInstImpl`, the axis iterators, `TinyBuilder`,
+`TinyBuilderCondensed`, `TinyBuilderMonitor`, `Statistics` and `TreeStatistics`). With it, just
+enough of `event` to build a tree: `Receiver` (`IReceiver`, with `ReceiverDefaults`),
+`SequenceReceiver`, `ProxyReceiver`, `Builder`, `BuilderMonitor`,
+`CopyNamespaceSensitiveException` and part of `PipelineConfiguration`; `NodeInfo.copy` and
+`Navigator.copy` (to a receiver), `Navigator.getBaseURI` and the tiny tree's shortcuts in
+`Navigator` and `NameOfNode`; `NodeVectorMatchMaker` (`INodeVectorMatchMaker`, which the node
+tests now implement) and `NodePredicateLambda`; `SchemaType.atomize`; `tree.linked.SystemIdMap`;
+`s9api.HostLanguage`; and, in `Configuration`, the tree-building options
+(`LineNumbering`, `TreeStatistics`, `MarkDefaultedAttributes`, `ExpandAttributeDefaults`),
+`ConversionRules` and `BuildDocumentTree`.
+
+New in the port:
+
+- `Event.XmlReaderSender` reads a document from a `System.Xml.XmlReader` and sends it to a
+  receiver. It does the job of Java's `Sender` and `ReceivingContentHandler` for a SAX
+  parser, and sends the same events: adjacent text merged into one whole text node,
+  whitespace-only text compressed (except as the only content of an element), no whitespace
+  outside the document element, namespace declarations as the element's in-scope namespaces
+  rather than attributes, leading whitespace taken off processing-instruction data, nothing
+  from inside the DTD, attribute defaults dropped or marked as the configuration says, and
+  parse errors as SXXP0003.
+- `Configuration.BuildDocumentTree` takes an `XmlReader`, a `TextReader` or a `Stream` and a
+  system ID, in place of the Java's JAXP `Source` and choice of tree model; it always builds a
+  tiny tree. The `TextReader` and `Stream` forms read the DTD (for entities and attribute
+  defaults) but fetch nothing from outside the document ([SECURITY.md](SECURITY.md)).
+- `Functions.JavaUri` parses and resolves URIs as `java.net.URI` does, so that
+  `Navigator.GetBaseUri` resolves `xml:base` exactly as Saxon on Java does (.NET's `Uri`
+  normalizes differently).
+
+Shape (idiomatic .NET, same behaviour):
+
+- The arrays the Java's getters hand out are read-only spans (`NodeKindArray`, `AlphaArray` and
+  so on); `IntHashSet` and `IntHashMap` are `HashSet<int>` and `Dictionary`. The Java's
+  package-private fields are internal fields with the Java names (CA1708 is suppressed for the
+  two classes where one differs from a property only by case).
+- The `*Impl` class names are kept so the port traces to the Java (CA1711 suppressed).
+- `Builder`'s tree-model constants have a `Model` suffix (`TinyTreeModel`), so they don't hide
+  the `TinyTree` class in builders.
+- `TinyTree.GetUnparsedEntity` gives "" for a missing public identifier, as `ITreeInfo` says.
+- `TinyTree.DiagnosticDump` writes to a `TextWriter`; `showSize`, which writes to Saxon's
+  logger, isn't ported. `Builder`'s timing isn't ported.
+
+What an `XmlReader` can't tell, and so a tree built from one doesn't have (the Java gets these
+from SAX): the attribute types a DTD declares, so DTD-declared ID and IDREF attributes aren't
+marked and `id()` only finds `xml:id` (Saxon's `RETAIN_DTD_ATTRIBUTE_TYPES` has nothing to
+keep); unparsed entities; and entity boundaries, unless the reader reports entity references
+(an `XmlTextReader` with `EntityHandling.ExpandCharEntities` does; `XmlReader.Create`'s
+readers don't). The last only matters for the base URI of an element at the top of an entity
+that has a relative `xml:base`. Line and column numbers are where the reader puts a node: for
+an element its name, rather than the end of its start tag as with SAX.
+
+Not ported yet: the `LocationCopier` step in `TinyBuilder.open` (it comes with the copying
+code of `event`); `TinyBuilderCondensed`'s table of text values (the Java code that used it is
+commented out); schema-typed trees beyond what `TinyTree` does with built-in types (Saxon-HE
+has no schema processor; `xs:IDREFS` waits for list types); `TinyElementImpl`'s
+`hasUniformNamespaces` (always false) and unused `isSkipValidator`.
+
+Checked against the Java: `TinyTreeReferenceTests` builds the trees of
+`TinyTreeReference.inputs.txt` and compares their arrays, every node's answers (names, values,
+typed values, base URIs, IDs, namespaces, all axes through the tiny tree's own iterators,
+document order) and copies into new trees with what Saxon's Java tiny tree says, as well as
+`JavaUri` with `java.net.URI`. `NodeReferenceTests` also runs the node-model checks on the
+port's tiny tree. No Java bugs found.
+
