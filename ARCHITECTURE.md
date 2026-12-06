@@ -157,7 +157,8 @@ Bottom-up, so each step can be tested on its own against the Java:
    `castable as`), static function calls with the `fn:`, `math:`, `saxon:` and constructor
    functions that need nothing still to come, and the optimizer's rewrites; the rest comes in
    this order, one pull request each:
-   1. A driver for the W3C QT3 test suite.
+   1. A driver for the W3C QT3 test suite (a first one runs the XPath 3.1 tests: TESTING.md,
+      "Conformance").
    2. Higher-order functions, maps and arrays.
    3. Sorting, collations, sets and patterns.
    4. The `Saxon.Api` XPath API.

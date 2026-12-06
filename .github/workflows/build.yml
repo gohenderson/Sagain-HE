@@ -142,6 +142,51 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  qt3:
+    name: QT3 conformance (XPath 3.1)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The W3C's QT3 test suite, at a fixed commit so that the numbers change only when the
+      # port does (TESTING.md, "Conformance").
+      - name: Checkout QT3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: w3c/qt3tests
+          ref: 201a6e466940cdfc727f4babfedcde5332b9f578
+          path: qt3tests
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build the driver
+        run: dotnet build tests/Saxon.Qt3/Saxon.Qt3.csproj -c Release
+        env:
+          SaxonLibraryTargets: net10.0
+
+      # Reports the counts in the job summary; failing tests don't fail the job yet (most are
+      # parts still to be ported).
+      - name: Run QT3
+        run: dotnet tests/Saxon.Qt3/bin/Release/net10.0/Saxon.Qt3.dll qt3tests --failures --summary "$GITHUB_STEP_SUMMARY" | tee qt3-results.txt
+
+      - name: Upload the results
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: qt3
+          path: qt3-results.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
   dotnet-framework:
     name: .NET Framework 4.8 tests
     runs-on: windows-2025

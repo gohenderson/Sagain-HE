@@ -123,10 +123,38 @@ so the expected answers are always the Java's own.
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
 
-## Conformance (to come)
+## Conformance
 
 Once XPath runs, the W3C test suites decide what "done" means:
 [QT3](https://github.com/w3c/qt3tests) for XPath and XQuery, and the
 [XSLT 3.0 test suite](https://github.com/w3c/xslt30-test). Saxonica's test drivers are in
-`saxon-resources-13.zip` (`drivers/java`), an asset of the `saxon-he-13.1-archive` release; the port gets a C# driver, and CI
-records the pass rate against the Java reference's on the same catalogue.
+`saxon-resources-13.zip` (`drivers/java`), an asset of the `saxon-he-13.1-archive` release.
+They run Saxon through s9api, which isn't ported yet, so the port has its own driver.
+
+### QT3 (XPath 3.1)
+
+`tests/Saxon.Qt3` is a console program that runs QT3's XPath 3.1 test cases through the port's
+XPath API (`Saxon.Sxpath`) and counts, for each test set:
+
+- *passed* and *failed*: a different error code from the one expected still passes, as in
+  Saxonica's driver;
+- *N/A*: the test case's dependencies leave it out of Saxon-HE's XPath 3.1 (XQuery only,
+  XPath 4.0, schema awareness and other features HE hasn't got, XML 1.1, and for now the
+  dependencies the driver doesn't check, such as languages and calendars);
+- *not run*: the driver can't set up its environment (schemas, decimal formats, collations,
+  resources, collections, documents for `fn:doc`) or check its assertion (`assert-xml` and the
+  serialization ones, `assert-deep-eq` on nodes) yet. It lists why, most common first.
+
+It also says how many failures come from parts the port hasn't got yet (they throw
+`NotSupportedException`). CI's *QT3 conformance* job runs the whole catalogue at a fixed QT3
+commit and puts the table in the job summary; failures don't fail the job yet. To run it
+yourself (BUILDING.md):
+
+```sh
+git clone --depth 1 https://github.com/w3c/qt3tests /tmp/qt3tests
+dotnet run --project tests/Saxon.Qt3 -c Release -- /tmp/qt3tests fn-abs 'op-numeric-*' --failures
+```
+
+Name test sets (a trailing `*` matches a prefix), or none for all of them. Still to come:
+comparing the pass rate with the Java reference's on the same catalogue, and the XSLT 3.0
+test suite.

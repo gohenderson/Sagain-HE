@@ -3,6 +3,7 @@
     <Project Path="src/Saxon/Saxon.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Saxon.Qt3/Saxon.Qt3.csproj" />
     <Project Path="tests/Saxon.Tests/Saxon.Tests.csproj" />
   </Folder>
 </Solution>
