@@ -155,8 +155,14 @@ Bottom-up, so each step can be tested on its own against the Java:
    done (the tokenizer, the parser for XPath 3.1 without function calls, the expression tree,
    static checking and evaluation, and `sxpath`), and so are sequence types (`instance of`,
    `treat as`, `castable as`) and the optimizer's rewrites that don't need functions;
-   functions, higher-order functions, maps and arrays, sorting and collations, patterns and
-   the `Saxon.Api` XPath API come next, in that order.
+   the rest comes in this order, one pull request each:
+   1. Functions (`functions`). Check then that `SubsequenceIterator`'s handling of a minimum
+      below 1 (clamped for skipping, kept for `GetLength`, as in the Java) gives what
+      `fn:subsequence` and the positional filters that use it should.
+   2. A driver for the W3C QT3 test suite.
+   3. Higher-order functions, maps and arrays.
+   4. Sorting, collations, sets and patterns.
+   5. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
