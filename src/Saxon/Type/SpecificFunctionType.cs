@@ -42,8 +42,9 @@ public class SpecificFunctionType : AnyFunctionType
         {
             throw new ArgumentException("No result type supplied", nameof(types));
         }
-        _argTypes = types[..^1];
-        _resultType = types[^1];
+        _argTypes = new SequenceType[types.Length - 1];
+        Array.Copy(types, _argTypes, types.Length - 1);
+        _resultType = types[types.Length - 1];
     }
 
     /// <summary>The number of arguments.</summary>
