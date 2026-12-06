@@ -1,0 +1,583 @@
+// New in the port: a driver for the W3C QT3 test suite (https://github.com/w3c/qt3tests), for
+// XPath 3.1 through the port's XPath API (Saxon.Sxpath). Saxonica's own drivers
+// (saxon-resources-13.zip, drivers/java) run Saxon's s9api, which isn't ported yet, so this is
+// written for the port rather than ported; it follows the catalogue's rules
+// (catalog-schema.html) for what applies to Saxon-HE and how results are checked.
+//
+// A first slice: it loads the catalogue, sets up environments with source documents, namespaces
+// and parameters, and checks the assertions that don't need serialization or schemas. Tests
+// whose environment it can't set up yet are counted as "not run", with the reason.
+
+using System.Globalization;
+using System.Xml.Linq;
+using Saxon.Om;
+using Saxon.Sxpath;
+using Saxon.Trans;
+using Saxon.Value;
+
+namespace Saxon.Qt3;
+
+/// <summary>What a test case gave.</summary>
+internal enum Outcome
+{
+    Pass,
+    Fail,
+
+    /// <summary>The test case is for another language, version or optional feature.</summary>
+    NotApplicable,
+
+    /// <summary>The driver can't set up the test case's environment or check its result yet.</summary>
+    NotRun,
+}
+
+/// <summary>One test case's outcome, with why when it didn't pass.</summary>
+internal sealed record TestResult(string Name, Outcome Outcome, string Reason);
+
+/// <summary>A test set's outcomes.</summary>
+internal sealed record TestSetResult(string Name, IReadOnlyList<TestResult> Results)
+{
+    public int Count(Outcome outcome) => Results.Count(r => r.Outcome == outcome);
+}
+
+/// <summary>Runs QT3 test sets through the port's XPath API.</summary>
+internal sealed class Qt3Driver
+{
+    private static readonly XNamespace Fots = "http://www.w3.org/2010/09/qt-fots-catalog";
+
+    // Optional features Saxon-HE doesn't have (catalog-schema.html, "feature").
+    private static readonly HashSet<string> UnsupportedFeatures = new(StringComparer.Ordinal)
+    {
+        "schemaImport", "schemaValidation", "schemaAware", "staticTyping", "typedData",
+        "xpath-1.0-compatibility", "namespace-axis", "fn-transform-XSLT", "fn-transform-XSLT30",
+        "fn-load-xquery-module", "infoset-dtd", "advanced-uca-fallback", "non_empty_sequence_collection",
+        "non_unicode_codepoint_collation", "remote_http", "olson-timezone", "fn-format-integer-CLDR",
+        "simple-uca-fallback", "moduleImport", "serialization", "collection-stability",
+        "directory-as-collection-uri",
+    };
+
+    private readonly string _suite;
+    private readonly XElement _catalog;
+    private readonly Dictionary<string, XElement> _globalEnvironments = [];
+    private readonly Configuration _config = new();
+
+    public Qt3Driver(string suite)
+    {
+        _suite = Path.GetFullPath(suite);
+        _catalog = XDocument.Load(Path.Combine(_suite, "catalog.xml"), LoadOptions.SetBaseUri).Root!;
+        foreach (var env in _catalog.Elements(Fots + "environment"))
+        {
+            _globalEnvironments[(string)env.Attribute("name")!] = env;
+        }
+    }
+
+    /// <summary>Runs the named test sets (a trailing * matches a prefix), or all with none named.</summary>
+    public IReadOnlyList<TestSetResult> Run(IReadOnlyCollection<string> names)
+    {
+        var results = new List<TestSetResult>();
+        foreach (var setRef in _catalog.Elements(Fots + "test-set"))
+        {
+            var name = (string)setRef.Attribute("name")!;
+            if (names.Count == 0 || names.Any(n => Matches(n, name)))
+            {
+                results.Add(RunTestSet(name, Path.Combine(_suite, (string)setRef.Attribute("file")!)));
+            }
+        }
+        return results;
+    }
+
+    private static bool Matches(string pattern, string name) =>
+        pattern.EndsWith('*') ? name.StartsWith(pattern[..^1], StringComparison.Ordinal) : pattern == name;
+
+    private TestSetResult RunTestSet(string name, string file)
+    {
+        var set = XDocument.Load(file).Root!;
+        var dir = Path.GetDirectoryName(file)!;
+        var localEnvironments = set.Elements(Fots + "environment")
+            .Where(e => e.Attribute("name") is not null)
+            .ToDictionary(e => (string)e.Attribute("name")!, e => (Env: e, Dir: dir));
+        var setDependencies = set.Elements(Fots + "dependency").ToList();
+        var results = new List<TestResult>();
+        foreach (var tc in set.Elements(Fots + "test-case"))
+        {
+            var tcName = (string)tc.Attribute("name")!;
+            var why = NotApplicable(setDependencies.Concat(tc.Elements(Fots + "dependency")));
+            if (why is not null)
+            {
+                results.Add(new TestResult(tcName, Outcome.NotApplicable, why));
+                continue;
+            }
+            results.Add(RunTestCase(tc, tcName, dir, localEnvironments));
+        }
+        return new TestSetResult(name, results);
+    }
+
+    // Whether the dependencies leave the test case out of Saxon-HE's XPath 3.1, and why.
+    private static string? NotApplicable(IEnumerable<XElement> dependencies)
+    {
+        foreach (var d in dependencies)
+        {
+            var type = (string)d.Attribute("type")!;
+            var value = ((string?)d.Attribute("value") ?? "").Trim();
+            var satisfied = (string?)d.Attribute("satisfied") != "false";
+            switch (type)
+            {
+                case "spec":
+                    if (!value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(IsXPath31))
+                    {
+                        return "spec " + value;
+                    }
+                    break;
+                case "feature":
+                    if (UnsupportedFeatures.Contains(value) == satisfied)
+                    {
+                        return (satisfied ? "feature " : "without feature ") + value;
+                    }
+                    break;
+                case "xml-version":
+                    if (value.Contains("1.1", StringComparison.Ordinal) == satisfied)
+                    {
+                        return "xml-version " + value;
+                    }
+                    break;
+                case "xsd-version":
+                    // Saxon's default is XSD 1.1.
+                    if (value.Contains("1.1", StringComparison.Ordinal) != satisfied)
+                    {
+                        return "xsd-version " + value;
+                    }
+                    break;
+                default:
+                    // Languages, calendars, Unicode versions and the like: not checked yet.
+                    return type + " " + value;
+            }
+        }
+        return null;
+    }
+
+    // XP31, XP31+, XP30+, XP20+ and XP10+ take in XPath 3.1; XP30 and XP40+ don't.
+    private static bool IsXPath31(string spec) => spec switch
+    {
+        "XP31" or "XP31+" or "XP30+" or "XP20+" or "XP10+" => true,
+        _ => false,
+    };
+
+    private TestResult RunTestCase(XElement tc, string name, string dir,
+        Dictionary<string, (XElement Env, string Dir)> localEnvironments)
+    {
+        var test = tc.Element(Fots + "test")!;
+        var testFile = (string?)test.Attribute("file");
+        var xpath = testFile is null ? test.Value : File.ReadAllText(Path.Combine(dir, testFile));
+        var result = tc.Element(Fots + "result")!.Elements().First();
+
+        (XElement Env, string Dir) env;
+        var envElement = tc.Element(Fots + "environment");
+        var envRef = (string?)envElement?.Attribute("ref");
+        if (envElement is not null && envRef is null)
+        {
+            env = (envElement, dir);
+        }
+        else if (envRef is not null && localEnvironments.TryGetValue(envRef, out var local))
+        {
+            env = local;
+        }
+        else if (envRef is not null && _globalEnvironments.TryGetValue(envRef, out var global))
+        {
+            env = (global, _suite);
+        }
+        else if (envRef is null)
+        {
+            env = (new XElement(Fots + "environment"), dir);
+        }
+        else
+        {
+            return new TestResult(name, Outcome.NotRun, "unknown environment " + envRef);
+        }
+
+        TestEnvironment environment;
+        try
+        {
+            environment = TestEnvironment.Make(_config, env.Env, env.Dir, Path.Combine(dir, "x"));
+        }
+        catch (DriverException e)
+        {
+            return new TestResult(name, Outcome.NotRun, e.Message);
+        }
+
+        var actual = Evaluate(environment, xpath);
+        try
+        {
+            var (ok, why) = Check(result, actual, environment);
+            return new TestResult(name, ok ? Outcome.Pass : Outcome.Fail, why);
+        }
+        catch (DriverException e)
+        {
+            return new TestResult(name, Outcome.NotRun, e.Message);
+        }
+    }
+
+    // Compiles and runs the test, giving its items or the error code (or the exception, when
+    // the port fails with something that isn't an XPath error).
+    private static Actual Evaluate(TestEnvironment env, string xpath)
+    {
+        try
+        {
+            var evaluator = env.MakeEvaluator();
+            var expression = evaluator.CreateExpression(xpath);
+            var context = expression.CreateDynamicContext(env.ContextItem);
+            env.BindVariables(context);
+            return new Actual(expression.Evaluate(context), null, null);
+        }
+        catch (XPathException e)
+        {
+            return new Actual([], e.ErrorCodeQName?.LocalPart ?? "(no code)", e.Message);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            return new Actual([], null, e.GetType().Name + ": " + e.Message);
+        }
+    }
+
+    private static (bool Ok, string Why) Check(XElement assertion, Actual actual, TestEnvironment env)
+    {
+        var kind = assertion.Name.LocalName;
+        if (kind == "error")
+        {
+            var code = (string)assertion.Attribute("code")!;
+            if (actual.ErrorCode is null)
+            {
+                return (false, "expected error " + code + ", got " + actual.Describe());
+            }
+            // As Saxonica's driver, a different error code still passes.
+            return (true, actual.ErrorCode == code || code == "*" ? "" : "error " + actual.ErrorCode + ", expected " + code);
+        }
+        switch (kind)
+        {
+            case "all-of":
+                foreach (var a in assertion.Elements())
+                {
+                    var (ok, why) = Check(a, actual, env);
+                    if (!ok)
+                    {
+                        return (false, why);
+                    }
+                }
+                return (true, "");
+            case "any-of":
+            {
+                var reasons = new List<string>();
+                foreach (var a in assertion.Elements())
+                {
+                    var (ok, why) = Check(a, actual, env);
+                    if (ok)
+                    {
+                        return (true, "");
+                    }
+                    reasons.Add(why);
+                }
+                return (false, string.Join("; ", reasons));
+            }
+            case "not":
+            {
+                var (ok, _) = Check(assertion.Elements().First(), actual, env);
+                return (!ok, ok ? "the negated assertion held" : "");
+            }
+            default:
+                break;
+        }
+        if (actual.Message is not null)
+        {
+            return (false, "expected " + kind + ", got " + actual.Describe());
+        }
+        var items = actual.Items;
+        var text = assertion.Value;
+        switch (kind)
+        {
+            case "assert-empty":
+                return Expect(items.Count == 0, kind, actual);
+            case "assert-true":
+            case "assert-false":
+                return Expect(items.Count == 1 && items[0] is BooleanValue b && b.BoolValue == (kind == "assert-true"),
+                    kind, actual);
+            case "assert-count":
+                return Expect(items.Count == int.Parse(text.Trim(), CultureInfo.InvariantCulture), kind + " " + text, actual);
+            case "assert-string-value":
+            {
+                var got = string.Join(" ", items.Select(i => i.StringValue));
+                var expected = text;
+                if ((string?)assertion.Attribute("normalize-space") is "true" or "1")
+                {
+                    got = NormalizeSpace(got);
+                    expected = NormalizeSpace(expected);
+                }
+                return Expect(got == expected, "assert-string-value \"" + text + "\"", actual);
+            }
+            case "assert-type":
+                return Expect(Holds(env, "$result instance of " + text, items), "assert-type " + text, actual);
+            case "assert":
+                return Expect(Holds(env, text, items), "assert " + text, actual);
+            case "assert-eq":
+                return Expect(items.Count == 1 && Holds(env,
+                    "let $e := (" + text + ") return ($result eq $e or ($result ne $result and $e ne $e))", items),
+                    "assert-eq " + text, actual);
+            case "assert-deep-eq":
+            case "assert-permutation":
+            {
+                var expected = Evaluate(env, text);
+                if (expected.Message is not null)
+                {
+                    throw new DriverException(kind + " whose expected value fails: " + expected.Message);
+                }
+                return Expect(kind == "assert-deep-eq"
+                        ? SameAtomics(env, items, expected.Items)
+                        : SamePermutation(env, items, expected.Items),
+                    kind + " " + text, actual);
+            }
+            default:
+                // assert-xml, serialization-matches and assert-serialization-error need the
+                // serializer, which isn't ported yet.
+                throw new DriverException("assertion " + kind);
+        }
+    }
+
+    private static (bool, string) Expect(bool ok, string what, Actual actual) =>
+        (ok, ok ? "" : "expected " + what + ", got " + actual.Describe());
+
+    private static string NormalizeSpace(string s) =>
+        string.Join(" ", s.Split([' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries));
+
+    // Whether an XPath expression with $result bound to the items is true; an error is false.
+    private static bool Holds(TestEnvironment env, string xpath, IList<IItem> items) =>
+        HoldsFor(env, xpath, ("result", items));
+
+    private static bool HoldsFor(TestEnvironment env, string xpath, params (string Name, IList<IItem> Value)[] variables)
+    {
+        try
+        {
+            var evaluator = env.MakeEvaluator();
+            var declared = variables.Select(v => (Var: evaluator.StaticContext.DeclareVariable(NamespaceUri.Null, v.Name), v.Value)).ToList();
+            var expression = evaluator.CreateExpression(xpath);
+            var context = expression.CreateDynamicContext(null);
+            env.BindVariables(context);
+            foreach (var (v, value) in declared)
+            {
+                context.SetVariable(v, new SequenceExtent<IItem>(value.ToList()));
+            }
+            return expression.EffectiveBooleanValue(context);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            return false;
+        }
+    }
+
+    // Two atomic items are the same if eq says so, or both are NaN (QT3's deep-equal of atomics).
+    private static bool SameAtomic(TestEnvironment env, IItem a, IItem b) =>
+        a is AtomicValue && b is AtomicValue &&
+        HoldsFor(env, "$a eq $b or ($a ne $a and $b ne $b)", ("a", [a]), ("b", [b]));
+
+    private static bool SameAtomics(TestEnvironment env, IList<IItem> actual, IList<IItem> expected)
+    {
+        if (actual.Any(i => i is not AtomicValue) || expected.Any(i => i is not AtomicValue))
+        {
+            // Nodes, maps and functions need fn:deep-equal, which isn't ported yet.
+            throw new DriverException("assert-deep-eq on non-atomic items");
+        }
+        return actual.Count == expected.Count && actual.Zip(expected).All(p => SameAtomic(env, p.First, p.Second));
+    }
+
+    private static bool SamePermutation(TestEnvironment env, IList<IItem> actual, IList<IItem> expected)
+    {
+        if (actual.Any(i => i is not AtomicValue) || expected.Any(i => i is not AtomicValue))
+        {
+            throw new DriverException("assert-permutation on non-atomic items");
+        }
+        if (actual.Count != expected.Count)
+        {
+            return false;
+        }
+        var left = expected.ToList();
+        foreach (var item in actual)
+        {
+            var i = left.FindIndex(e => SameAtomic(env, item, e));
+            if (i < 0)
+            {
+                return false;
+            }
+            left.RemoveAt(i);
+        }
+        return true;
+    }
+
+    private sealed record Actual(IList<IItem> Items, string? ErrorCode, string? Message)
+    {
+        public string Describe()
+        {
+            if (ErrorCode is not null)
+            {
+                return "error " + ErrorCode + " (" + Message + ")";
+            }
+            if (Message is not null)
+            {
+                return Message;
+            }
+            var shown = string.Join(", ", Items.Take(5).Select(i => i is AtomicValue a
+                ? a.StringValue + " as " + a.ItemType
+                : i.GetType().Name + " " + i.StringValue));
+            return "(" + shown + (Items.Count > 5 ? ", …" : "") + ")";
+        }
+    }
+}
+
+/// <summary>The driver can't run a test case yet; the message says what it lacks.</summary>
+internal sealed class DriverException(string message) : Exception(message);
+
+/// <summary>A test case's environment: context item, namespaces, variables and base URI.</summary>
+internal sealed class TestEnvironment
+{
+    private static readonly NamespaceUri Map = NamespaceUri.Of("http://www.w3.org/2005/xpath-functions/map");
+    private static readonly NamespaceUri Array = NamespaceUri.Of("http://www.w3.org/2005/xpath-functions/array");
+
+    private readonly Configuration _config;
+    private readonly List<(string Prefix, NamespaceUri Uri)> _namespaces = [];
+    private readonly List<(string Name, IList<IItem> Value)> _variables = [];
+    private readonly List<(XPathVariable Var, IList<IItem> Value)> _bound = [];
+    private string _baseUri = "";
+
+    private TestEnvironment(Configuration config) => _config = config;
+
+    public IItem? ContextItem { get; private set; }
+
+    /// <summary>Sets up an environment element, whose files are relative to dir.</summary>
+    public static TestEnvironment Make(Configuration config, XElement env, string dir, string testFile)
+    {
+        var e = new TestEnvironment(config) { _baseUri = new Uri(testFile).AbsoluteUri };
+        foreach (var child in env.Elements())
+        {
+            switch (child.Name.LocalName)
+            {
+                case "description":
+                case "created":
+                case "modified":
+                    break;
+                case "namespace":
+                    e._namespaces.Add(((string)child.Attribute("prefix")!, NamespaceUri.Of((string)child.Attribute("uri")!)));
+                    break;
+                case "static-base-uri":
+                    var uri = (string?)child.Attribute("uri");
+                    if (uri is null or "#UNDEFINED")
+                    {
+                        throw new DriverException("environment with an undefined static base URI");
+                    }
+                    e._baseUri = uri;
+                    break;
+                case "source":
+                    e.AddSource(child, dir);
+                    break;
+                case "param":
+                    e.AddParam(child);
+                    break;
+                default:
+                    throw new DriverException("environment with " + child.Name.LocalName);
+            }
+        }
+        return e;
+    }
+
+    private void AddSource(XElement source, string dir)
+    {
+        if ((string?)source.Attribute("validation") is "strict" or "lax")
+        {
+            throw new DriverException("environment with a validated source");
+        }
+        var role = (string?)source.Attribute("role");
+        var file = (string?)source.Attribute("file");
+        if (file is null)
+        {
+            throw new DriverException("environment with a source that isn't a file");
+        }
+        if (role is null)
+        {
+            // A document for fn:doc(), which isn't ported yet.
+            throw new DriverException("environment with a source for fn:doc");
+        }
+        var path = Path.Combine(dir, file);
+        IItem doc;
+        try
+        {
+            using var stream = File.OpenRead(path);
+            doc = _config.BuildDocumentTree(stream, new Uri(path).AbsoluteUri).RootNode;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            throw new DriverException("environment whose source the tree builder can't read (" + ex.GetType().Name + ")");
+        }
+        if (role == ".")
+        {
+            ContextItem = doc;
+        }
+        else if (role.StartsWith('$'))
+        {
+            _variables.Add((role[1..], [doc]));
+        }
+        else
+        {
+            throw new DriverException("environment with a source of role " + role);
+        }
+    }
+
+    private void AddParam(XElement param)
+    {
+        var name = (string)param.Attribute("name")!;
+        var select = (string?)param.Attribute("select");
+        if (name.Contains(':', StringComparison.Ordinal) || select is null)
+        {
+            throw new DriverException("environment with a param the driver can't set");
+        }
+        try
+        {
+            var evaluator = MakeEvaluator();
+            var expression = evaluator.CreateExpression(select);
+            var context = expression.CreateDynamicContext(null);
+            BindVariables(context);
+            _variables.Add((name, expression.Evaluate(context)));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            throw new DriverException("environment whose param fails (" + ex.GetType().Name + ")");
+        }
+    }
+
+    /// <summary>An evaluator with this environment's namespaces, base URI and variables declared.</summary>
+    public XPathEvaluator MakeEvaluator()
+    {
+        var evaluator = new XPathEvaluator(_config);
+        var ic = evaluator.StaticContext;
+        ic.WarningHandler = (message, code, location) => { };
+        ic.DeclareNamespace("fn", NamespaceUri.Fn);
+        ic.DeclareNamespace("math", NamespaceUri.Math);
+        ic.DeclareNamespace("map", Map);
+        ic.DeclareNamespace("array", Array);
+        ic.DeclareNamespace("err", NamespaceUri.Err);
+        ic.DeclareNamespace("xsi", NamespaceUri.SchemaInstance);
+        foreach (var (prefix, uri) in _namespaces)
+        {
+            ic.DeclareNamespace(prefix, uri);
+        }
+        ic.BaseUri = _baseUri;
+        _bound.Clear();
+        foreach (var (name, value) in _variables)
+        {
+            _bound.Add((ic.DeclareVariable(NamespaceUri.Null, name), value));
+        }
+        return evaluator;
+    }
+
+    /// <summary>Gives the variables declared by the last <see cref="MakeEvaluator"/> their values.</summary>
+    public void BindVariables(XPathDynamicContext context)
+    {
+        foreach (var (v, value) in _bound)
+        {
+            context.SetVariable(v, new SequenceExtent<IItem>(value.ToList()));
+        }
+    }
+}
