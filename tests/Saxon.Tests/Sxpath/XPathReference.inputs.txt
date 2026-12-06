@@ -245,6 +245,97 @@ $u cast as xs:integer
 ('1e-46' cast as xs:float)
 ('-INF' cast as xs:double)
 (12 cast as xs:untypedAtomic)
+# instance of, treat as, castable as
+1 instance of xs:integer
+1 instance of xs:decimal
+1 instance of xs:string
+1 instance of xs:integer?
+1 instance of xs:integer*
+1 instance of xs:integer+
+() instance of xs:integer
+() instance of xs:integer?
+() instance of xs:integer*
+() instance of empty-sequence()
+1 instance of empty-sequence()
+(1, 2) instance of xs:integer
+(1, 2) instance of xs:integer+
+(1, 'a') instance of xs:integer*
+(1, 'a') instance of xs:anyAtomicType*
+(1, 'a') instance of item()*
+$i instance of xs:integer
+$i instance of xs:double
+$d instance of xs:double
+$s instance of xs:string
+$u instance of xs:untypedAtomic
+$u instance of xs:string
+$e instance of xs:integer?
+$e instance of xs:integer
+(1 to $i) instance of xs:integer+
+(1 to $i) instance of xs:integer
+(1 to $i)[. > 5] instance of xs:integer*
+(1 to $i)[. > 100] instance of xs:integer+
+for $x in (1, 2.5, 3e0) return $x instance of xs:decimal
+1 instance of xs:numeric
+1.5e0 instance of xs:numeric
+'a' instance of xs:numeric
+1 instance of xs:error
+() instance of xs:error?
+1 instance of xs:anyAtomicType
+1 instance of xs:untypedAtomic
+$u instance of xs:anyAtomicType
+1 instance of node()
+1 instance of element()
+1 instance of (xs:integer)
+1 instance of (xs:integer)?
+1 instance of xs:nope
+1 instance of xs:untyped
+1 instance of xs:anyType
+1 instance of xs:anySimpleType
+1 instance of xs:NMTOKENS
+1 instance of
+1 instance of xs:integer instance of xs:boolean
+1 treat as xs:integer
+1 treat as xs:decimal
+1 treat as xs:string
+$i treat as xs:integer
+$s treat as xs:integer
+() treat as xs:integer
+() treat as xs:integer?
+(1, 2) treat as xs:integer
+(1, 2) treat as xs:integer+
+(1 to $i) treat as xs:integer
+(1 to $i)[. > 100] treat as xs:integer+
+($i treat as xs:integer) + 1
+($u treat as xs:untypedAtomic) cast as xs:integer
+'12' castable as xs:integer
+'1.5' castable as xs:integer
+'abc' castable as xs:integer
+() castable as xs:integer
+() castable as xs:integer?
+(1, 2) castable as xs:integer
+$s castable as xs:integer
+$u castable as xs:integer
+$u castable as xs:date
+$i castable as xs:boolean
+$i castable as xs:date
+$d castable as xs:integer
+'2024-02-29' castable as xs:date
+'2023-02-29' castable as xs:date
+'P1Y' castable as xs:duration
+'x:y' castable as xs:QName
+'y' castable as xs:QName
+'1e3' castable as xs:double
+'INF' castable as xs:float
+'-0' castable as xs:decimal
+'300' castable as xs:byte
+'-1' castable as xs:nonNegativeInteger
+$e castable as xs:integer
+$e castable as xs:integer?
+for $x in ('1', 'a', '2') return $x castable as xs:integer
+1 castable as xs:anyAtomicType
+1 castable as xs:NOTATION
+1 castable as xs:nope
+'1' castable as xs:integer castable as xs:boolean
 # Syntax and static errors
 1 +
 (1, 2
@@ -405,3 +496,52 @@ some $a in //a satisfies $a/@id = 3
 $n
 $n/doc/a[1]
 $n//c
+$n instance of document-node()
+$n instance of document-node(element(doc))
+$n instance of document-node(element(x))
+$n instance of node()
+$n instance of element()
+/doc instance of element(doc)
+/doc instance of element(x)
+/doc instance of element(*)
+/doc instance of element(doc, xs:untyped)
+/doc instance of element(doc, xs:anyType)
+/doc instance of element(doc, xs:untyped?)
+/doc instance of element(*, xs:untyped)
+/doc instance of element(doc, xs:string)
+/doc instance of element(doc, xs:nope)
+/doc instance of element(doc, xs:untyped
+/doc/a/@id instance of attribute(id)+
+/doc/a/@id instance of attribute(id, xs:untypedAtomic)+
+/doc/a/@id instance of attribute(*, xs:untypedAtomic)+
+/doc/a/@id instance of attribute(id, xs:anyType)+
+/doc/a/@id instance of attribute(id, xs:untypedAtomic?)+
+/doc/a/@id instance of attribute(id)
+/doc/a instance of element(a)+
+/doc/a instance of element(a)*
+/doc/node() instance of element()*
+/doc/node() instance of node()*
+/doc/comment() instance of comment()
+/doc/processing-instruction() instance of processing-instruction(pi)
+/doc/processing-instruction() instance of processing-instruction('pi')
+/doc/processing-instruction() instance of processing-instruction(x)
+/doc/text() instance of text()
+/doc/a[1]/text() instance of text()?
+/doc instance of item()
+/doc instance of xs:anyAtomicType
+/doc/a[1] treat as element(a)
+/doc/a treat as element(a)
+/doc/a treat as element(b)+
+/doc/a treat as element(a)+
+/doc treat as document-node()
+/doc/a[1] castable as xs:string
+/doc/a[@id = 1] castable as xs:integer
+/doc/a[@id = 1]/@id castable as xs:integer
+/doc/a castable as xs:string
+/doc/a/@id castable as xs:integer
+/doc/c castable as xs:string?
+/doc/c castable as xs:string
+/doc/a[@id = 2] castable as xs:integer
+/doc/a[@id = 2]/@id castable as xs:integer
+/doc/a[. instance of element(a, xs:untyped)]
+/doc/*[@id castable as xs:integer]

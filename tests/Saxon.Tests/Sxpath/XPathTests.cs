@@ -59,11 +59,11 @@ public class XPathTests
 
     [Theory]
     [InlineData("true()")]
-    [InlineData("1 instance of xs:integer")]
+    [InlineData("1 instance of map(*)")]
     [InlineData("'a' || 'b'")]
     [InlineData("map { 1 : 2 }")]
     [InlineData("[1, 2]")]
-    [InlineData("1 castable as xs:integer")]
+    [InlineData("1 castable as xs:numeric")]
     public void WhatIsNotPortedYetSaysSo(string xpath) =>
         Assert.Throws<NotSupportedException>(() => Compile(xpath));
 
@@ -191,5 +191,51 @@ public class XPathTests
         var empty = Compile("()");
         Assert.Null(empty.EvaluateSingle(empty.CreateDynamicContext()));
         Assert.False(empty.EffectiveBooleanValue(empty.CreateDynamicContext()));
+    }
+
+    [Theory]
+    [InlineData("1 instance of xs:integer", "true")]
+    [InlineData("$i instance of xs:string", "false")]
+    [InlineData("(1 to $i) instance of xs:integer*", "true")]
+    [InlineData("(1, 2) instance of xs:integer?", "false")]
+    [InlineData("('1', '2') castable as xs:integer", "false")]
+    [InlineData("() castable as xs:integer", "false")]
+    public void TypeTestsThatCanBeAnsweredStaticallyAre(string xpath, string expected)
+    {
+        var ev = new XPathEvaluator(_config);
+        ev.StaticContext.DeclareVariable(NamespaceUri.Null, "i").RequiredType =
+            SequenceType.MakeOne(Saxon.Type.BuiltInAtomicType.Integer);
+        var lit = Assert.IsAssignableFrom<Literal>(ev.CreateExpression(xpath).InternalExpression);
+        Assert.Equal(expected, lit.GroundedValue.StringValue);
+    }
+
+    [Fact]
+    public void TypeTestsLeftUntilRunTimeAreNotLiterals()
+    {
+        var xpe = Compile("//a instance of element(a)+");
+        Assert.IsType<InstanceOfExpression>(xpe.InternalExpression);
+        Assert.EndsWith(" instance of element(Q{}a)+)", xpe.InternalExpression.ToString(), StringComparison.Ordinal);
+        Assert.IsType<CastableExpression>(Compile("//a castable as xs:integer").InternalExpression);
+    }
+
+    [Fact]
+    public void TreatAsFailsWithXpdy0050()
+    {
+        var doc = Doc("<r><a/><a/></r>");
+        var e = Assert.Throws<XPathException>(() => Run("/r/a treat as element(a)", doc));
+        Assert.Equal("XPDY0050", e.ErrorCodeQName?.LocalPart);
+        e = Assert.Throws<XPathException>(() => Run("/r treat as document-node()", doc));
+        Assert.Equal("XPDY0050", e.ErrorCodeQName?.LocalPart);
+        Assert.Equal(2, Run("/r/a treat as element(a)+", doc).Count);
+    }
+
+    [Fact]
+    public void AnAttributeTestWithAComplexTypeWarns()
+    {
+        var ev = new XPathEvaluator(_config);
+        var warnings = new List<string?>();
+        ev.StaticContext.WarningHandler = (message, code, location) => warnings.Add(code);
+        ev.CreateExpression("@a instance of attribute(a, xs:anyType)");
+        Assert.Equal(["SXWN9041"], warnings);
     }
 }

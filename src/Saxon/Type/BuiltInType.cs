@@ -19,7 +19,8 @@ public static class BuiltInType
     private static readonly Dictionary<string, ISchemaType> LookupByLocalName = new(100);
     private static readonly object LockObject = new();
 
-    // The Java registers xs:anySimpleType and friends in a static initializer. Here they're
+    // The Java registers xs:anySimpleType, xs:anyType, xs:untyped and xs:error in a static
+    // initializer (xs:error isn't registered here: the port's ErrorType isn't a schema type yet). Here they're
     // registered as soon as the lookups are first used, and the built-in atomic types
     // register themselves when BuiltInAtomicType is initialized.
     private static bool _initialized;
@@ -36,6 +37,8 @@ public static class BuiltInType
             {
                 _initialized = true;
                 Register(StandardNames.XsAnySimpleType, AnySimpleType.Instance);
+                Register(StandardNames.XsAnyType, AnyType.Instance);
+                Register(StandardNames.XsUntyped, Untyped.Instance);
                 BuiltInAtomicType.EnsureRegistered();
             }
         }
