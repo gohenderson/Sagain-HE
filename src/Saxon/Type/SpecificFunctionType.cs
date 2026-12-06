@@ -16,8 +16,8 @@ namespace Saxon.Type;
 /// <summary>A function type with a signature: <c>function(A, B) as R</c>.</summary>
 /// <remarks>
 /// Not ported: annotation assertions (XPath has none) and <c>makeFunctionSequenceCoercer</c>
-/// (<see cref="IFunctionItemType"/>). Maps and arrays match the type as functions of one
-/// argument; that comes with them.
+/// (<see cref="IFunctionItemType"/>). A map matches the type as a function of one argument;
+/// arrays come with arrays.
 /// </remarks>
 public class SpecificFunctionType : AnyFunctionType
 {
@@ -276,6 +276,28 @@ public class SpecificFunctionType : AnyFunctionType
         {
             return false;
         }
+        if (item is Ma.Map.MapItem map)
+        {
+            // Bug 2938: Essentially a map is an instance of function(X) as Y
+            // if (a) X is a subtype of xs:anyAtomicType, and (b) all the values in the map are instances of Y
+            // Bug 4692: Adds the condition that the empty sequence must be an instance of Y.
+            if (Arity == 1 &&
+                _argTypes[0].Cardinality == StaticProperty.ExactlyOne &&
+                _argTypes[0].PrimaryType.IsPlainType &&
+                Cardinality.AllowsZero(_resultType.Cardinality))
+            {
+                foreach (var pair in map.KeyValuePairs())
+                {
+                    if (!_resultType.Matches(pair.Value))
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            return false;
+        }
+        // (Arrays come with arrays.)
         var affinity = Subsumption.ComputeRelationship(f.FunctionItemType, this);
         return affinity is Affinity.SameType or Affinity.SubsumedBy;
     }

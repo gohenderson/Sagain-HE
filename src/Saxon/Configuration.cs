@@ -217,12 +217,12 @@ public class Configuration
 
     /// <summary>
     /// The built-in function libraries outside the <c>fn:</c> namespace: in the port so far,
-    /// the <c>math:</c> functions.
+    /// the <c>saxon:</c>, <c>math:</c> and <c>map:</c> functions.
     /// </summary>
     /// <param name="version">The XPath version times ten.</param>
     /// <remarks>
-    /// The Java also has the <c>map:</c> and <c>array:</c> functions and EXSLT's <c>exsl:</c>
-    /// functions; they come with the packages they need (maps and arrays, and the rest of XSLT).
+    /// The Java also has the <c>array:</c> functions and EXSLT's <c>exsl:</c> functions; they
+    /// come with the packages they need (arrays, and the rest of XSLT).
     /// </remarks>
     public Functions.FunctionLibraryList GetBuiltInExtensionLibraryList(int version)
     {
@@ -237,6 +237,7 @@ public class Configuration
                 result = new Functions.FunctionLibraryList();
                 result.AddFunctionLibrary(Functions.Registry.VendorFunctionSetHE.Instance);
                 result.AddFunctionLibrary(Functions.MathFunctionSet.GetInstance(version));
+                result.AddFunctionLibrary(Ma.Map.MapFunctionSet.GetInstance(version));
                 _builtInExtensionLibraryList[version] = result;
             }
             return result;

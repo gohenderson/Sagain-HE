@@ -58,11 +58,11 @@ public class XPathTests
     }
 
     [Theory]
-    [InlineData("1 instance of map(*)")]
+    [InlineData("1 instance of array(*)")]
     [InlineData("sort((3, 1, 2))")]
     [InlineData("map { 1 : 2 }?1")]
     [InlineData("(1, 2)?*")]
-    [InlineData("map { 1 : 2 }")]
+    [InlineData("Q{http://www.w3.org/2005/xpath-functions/map}find(map { }, 1)")]
     [InlineData("[1, 2]")]
     [InlineData("1 castable as xs:numeric")]
     public void WhatIsNotPortedYetSaysSo(string xpath) =>
