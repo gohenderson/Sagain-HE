@@ -542,6 +542,16 @@ public static class ExpressionTool
         return found;
     }
 
+    /// <summary>Whether an expression refers to a variable or calls a function.</summary>
+    /// <param name="exp">The expression to search.</param>
+    /// <remarks>
+    /// The Java also looks for user function calls, templates, <c>function-lookup</c> and
+    /// <c>apply</c>; none of those is ported yet, so the port looks for variable references and
+    /// bindings.
+    /// </remarks>
+    public static bool RefersToVariableOrFunction(Expression exp) =>
+        Contains(exp, false, e => e is VariableReference || e is IBinding);
+
     /// <summary>Points the references to one variable binding at another.</summary>
     /// <param name="exp">The expression to search.</param>
     /// <param name="oldBinding">The binding the references point to now.</param>

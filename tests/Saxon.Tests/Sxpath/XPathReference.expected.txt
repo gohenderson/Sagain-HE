@@ -601,3 +601,30 @@ plan	/doc/a intersect /doc/b	()
 plan	. intersect /doc/a	. among (((/)/child::element(Q{}doc))/child::element(Q{}a))
 plan	/doc/a intersect .	. among (((/)/child::element(Q{}doc))/child::element(Q{}a))
 /doc/a[. intersect /doc/a[2]]	[/doc/a[2]]	=
+plan	(1, 2, 3)[. gt 1]	(2, 3)
+plan	(1, 'a', 2)[. instance of xs:integer]	(1, 2)
+plan	(1, 2, 3)[$i]	(1, 2, 3)[$i]
+plan	(/doc/*[. instance of element(a)]) treat as element(a)*	(((/)/child::element(Q{}doc))/child::element())[(. instance of element(Q{}a))]
+plan	(/doc/*[. instance of element(b)]) treat as element(a)*	((((/)/child::element(Q{}doc))/child::element())[(. instance of element(Q{}b))]) treat as element(Q{}a)
+plan	(1 to 5)[. gt 2]	(1 to 5)[. gt 2]
+plan	(4, 5, 6)[1]	4
+plan	(4, 5, 6)[0]	()
+plan	(4, 5, 6)[2.5]	()
+plan	(4, 5, 6)['a']	(4, 5, 6)
+plan	(4, 5, 6)['']	()
+plan	//a[2]	docOrder(((/)/descendant-or-self::node())/(child::element(Q{}a)[2]))
+plan	//a[$i treat as xs:integer]	let $Q{http://saxon.sf.net/generated-variable}v0 := (exactly-one($i)) treat as xs:integer return (docOrder(((/)/descendant-or-self::node())/(child::element(Q{}a)[$Q{http://saxon.sf.net/generated-variable}v0])))
+(4, 5, 6)[2]	[xs:integer(5)]	=
+(4, 5, 6)[2.0]	[xs:integer(5)]	=
+(4, 5, 6)[2.5]	[]	=
+(4, 5, 6)[4]	[]	=
+(4, 5, 6)[-1]	[]	=
+(4, 5, 6)['x']	[xs:integer(4) xs:integer(5) xs:integer(6)]	=
+(4, 5, 6)[($i treat as xs:integer) - 5]	[xs:integer(5)]	=
+(4, 5, 6)[($d treat as xs:double) - 0.5]	[xs:integer(5)]	=
+(4, 5, 6)[$e treat as xs:integer?]	[]	=
+//a[2]/@id	[/doc/a[2]/@id]	=
+(//a)[2]/@id	[/doc/a[2]/@id]	=
+(//a)[3]/@id	[/doc/b[1]/a[1]/@id]	=
+(//a)[9]	[]	=
+//a[1]/@id	[/doc/a[1]/@id /doc/b[1]/a[1]/@id]	=

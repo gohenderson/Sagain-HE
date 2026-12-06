@@ -10,6 +10,7 @@ using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
+using Saxon.Type.GNode;
 using Saxon.Value;
 
 namespace Saxon.Expr;
@@ -19,14 +20,15 @@ namespace Saxon.Expr;
 /// evaluated with each item as the context, is true or equals the item's position.
 /// </summary>
 /// <remarks>
-/// <para>In part. <see cref="Optimize"/> keeps the rewrites that don't need the optimizer:
-/// removing a predicate that is always true or false, and recomputing what is known about the
-/// predicate. The optimizer's rewrites (indexes, <c>[last()]</c>, subscripts and
-/// <c>subsequence()</c> for positional predicates, splitting <c>and</c> predicates, reordering
-/// predicates, early evaluation) come with the optimizer and the functions they call.
-/// <c>[last()]</c> (<c>IsLastExpression</c>) and <c>[. instance of T]</c>'s item type
-/// (<c>InstanceOfExpression</c>) come with those expressions. <c>toPattern</c>, export and
-/// streaming aren't ported.</para>
+/// <para>In part. <see cref="Optimize"/> removes a predicate that is always true or false,
+/// rewrites a constant or focus-independent numeric predicate as a subscript
+/// (<see cref="SubscriptExpression"/>, <see cref="FirstItemExpression"/>), asks the optimizer
+/// about indexes and reordering (no-ops in Saxon-HE), and evaluates a filter on a constant
+/// sequence early. The rewrites that need functions come with them: wrapping a non-numeric
+/// predicate in <c>boolean()</c>, <c>[last()]</c>, <c>[local-name() = 'x']</c>, splitting
+/// <c>[a and b]</c>, and <c>subsequence()</c>, <c>slice()</c> or <c>remove()</c> for
+/// <c>[position() op N]</c> and 4.0's <c>[M to N]</c>. <c>toPattern</c>, export and streaming
+/// aren't ported.</para>
 /// <para>The Java's <see cref="Cost"/> takes the larger of the cost and
 /// <see cref="Expression.MaxCost"/>; the port takes the smaller (SAXON-BUGS.md, 23).</para>
 /// </remarks>
@@ -80,7 +82,18 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
     public override string ExpressionName => "filter";
 
     /// <inheritdoc/>
-    public override IItemType ItemType => Base.ItemType;
+    public override IItemType ItemType
+    {
+        get
+        {
+            // a filter such as SELECT[. instance of x] has the type of x
+            if (Filter is InstanceOfExpression io && io.BaseExpression is ContextItemExpression)
+            {
+                return io.RequiredItemType;
+            }
+            return Base.ItemType;
+        }
+    }
 
     /// <inheritdoc/>
     public override UType GetStaticUType(UType contextItemType) => Base.GetStaticUType(contextItemType);
@@ -220,7 +233,153 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
 
         _filterIsPositional = IsPositionalFilter(Filter, th);
         _filterIsSingletonBoolean = ComputeFilterIsSingletonBoolean();
+
+        // determine whether the filter is indexable (Saxon-EE only)
+        var opt = visitor.ObtainOptimizer();
+        if (!_filterIsPositional && !visitor.IsOptimizeForStreaming && !_indexingDisabled)
+        {
+            var isIndexable = opt.IsIndexableFilter(Filter);
+            if (isIndexable != 0)
+            {
+                var contextIsDoc = contextInfo is not null && !ReferenceEquals(contextInfo.ItemType, ErrorType.Instance) &&
+                    th.IsSubType(contextInfo.ItemType, NodeKindType.Document);
+                var f = opt.TryIndexedFilter(this, visitor, isIndexable > 0, contextIsDoc);
+                if (!ReferenceEquals(f, this))
+                {
+                    return f.TypeCheck(visitor, contextInfo!).Optimize(visitor, contextInfo!);
+                }
+            }
+        }
+
+        var subsequence = TryToRewritePositionalFilter(visitor);
+        if (subsequence is not null)
+        {
+            if (config.TraceOptimizerDecisions)
+            {
+                Optimizer.Trace(config, "Rewrote Filter Expression as:", subsequence);
+            }
+            ExpressionTool.CopyLocationInfo(this, subsequence);
+            return subsequence.Simplify()
+                .TypeCheck(visitor, contextInfo!)
+                .Optimize(visitor, contextInfo!);
+        }
+
+        // If there are two non-positional filters, consider changing their order based on the
+        // estimated cost of evaluation, so we evaluate the cheapest predicates first
+        if (!_filterIsPositional && !DoneReorderingPredicates && ParentExpression is not FilterExpression)
+        {
+            var f2 = opt.ReorderPredicates(this, visitor, contextInfo!);
+            if (!ReferenceEquals(f2, this))
+            {
+                f2.DoneReorderingPredicates = true;
+                return f2;
+            }
+        }
+
+        var sequence = TryEarlyEvaluation(visitor);
+        if (sequence is not null)
+        {
+            return Literal.MakeLiteral(sequence.Materialize(), this);
+        }
         return this;
+    }
+
+    // Rewrites a filter whose predicate is a constant, or a number that doesn't depend on the
+    // focus, as a subscript (or as the base, or an empty sequence). The Java's other rewrites,
+    // into subsequence(), slice() or remove() for [position() op N] and 4.0's [M to N], need the
+    // functions, and come with them.
+    private Expression? TryToRewritePositionalFilter(ExpressionVisitor visitor)
+    {
+        var config = visitor.Configuration;
+        var isXPath40 = visitor.StaticContext.XPathVersion >= 40;
+        if (Filter is Literal lit)
+        {
+            var val = lit.GroundedValue;
+            if (val is NumericValue num)
+            {
+                Expression result;
+                var lvalue = num.AsSubscript();
+                if (lvalue != -1)
+                {
+                    result = lvalue == 1
+                        ? FirstItemExpression.MakeFirstItemExpression(Base)
+                        : new SubscriptExpression(Base, Filter);
+                }
+                else
+                {
+                    result = Literal.MakeEmptySequence();
+                }
+                if (config.TraceOptimizerDecisions)
+                {
+                    Optimizer.Trace(config, "Rewriting numeric filter expression with constant subscript", result);
+                }
+                return result;
+            }
+            if (isXPath40 && (val is IntegerRange || IsNumericSequence(val)))
+            {
+                // 4.0's $input[2 to 5] and $input[(1, 3)]: subsequence() and MultiSubscriptExpression
+                // aren't ported yet, so the filter is left as it is
+                return null;
+            }
+            var b = ExpressionTool.EffectiveBooleanValue(val.Iterate()) ? Base : Literal.MakeEmptySequence();
+            if (config.TraceOptimizerDecisions)
+            {
+                Optimizer.Trace(config, "Rewriting boolean filter expression with constant subscript", b);
+            }
+            return b;
+        }
+        if (NumericType.IsNumericType(Filter.ItemType) &&
+            !Value.Cardinality.AllowsMany(Filter.Cardinality) &&
+            (Filter.Dependencies & StaticProperty.DependsOnFocus) == 0)
+        {
+            var result = new SubscriptExpression(Base, Filter);
+            if (config.TraceOptimizerDecisions)
+            {
+                Optimizer.Trace(config, "Rewriting numeric filter expression with focus-independent subscript", result);
+            }
+            return result;
+        }
+        return null;
+    }
+
+    // SequenceType.NUMERIC_SEQUENCE.matches(val) in the Java: every item is a number.
+    private static bool IsNumericSequence(IGroundedValue val)
+    {
+        using var iter = val.Iterate();
+        for (var item = iter.Next(); item is not null; item = iter.Next())
+        {
+            if (item is not NumericValue)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Evaluates the filter now if the base is a constant and the predicate depends only on the
+    // focus. (This can't be done if, for example, the predicate uses local variables, even ones
+    // declared within the predicate.)
+    private IGroundedValue? TryEarlyEvaluation(ExpressionVisitor visitor)
+    {
+        try
+        {
+            if (Base is Literal lit && lit.GroundedValue is not IntegerRange &&
+                !ExpressionTool.RefersToVariableOrFunction(Filter) &&
+                (Filter.Dependencies & ~StaticProperty.DependsOnFocus) == 0)
+            {
+                var context = visitor.StaticContext.MakeEarlyEvaluationContext();
+                return SequenceTool.ToGroundedValue(Iterate(context));
+            }
+        }
+#pragma warning disable CA1031 // as in the Java: any failure means "don't evaluate early"
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            // can happen for a variety of reasons, for example the filter references a global
+            // parameter or uses a function that can't be evaluated early
+            return null;
+        }
+        return null;
     }
 
     /// <inheritdoc/>

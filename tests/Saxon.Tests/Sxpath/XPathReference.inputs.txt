@@ -628,3 +628,30 @@ plan	/doc/a intersect /doc/b
 plan	. intersect /doc/a
 plan	/doc/a intersect .
 /doc/a[. intersect /doc/a[2]]
+plan	(1, 2, 3)[. gt 1]
+plan	(1, 'a', 2)[. instance of xs:integer]
+plan	(1, 2, 3)[$i]
+plan	(/doc/*[. instance of element(a)]) treat as element(a)*
+plan	(/doc/*[. instance of element(b)]) treat as element(a)*
+plan	(1 to 5)[. gt 2]
+plan	(4, 5, 6)[1]
+plan	(4, 5, 6)[0]
+plan	(4, 5, 6)[2.5]
+plan	(4, 5, 6)['a']
+plan	(4, 5, 6)['']
+plan	//a[2]
+plan	//a[$i treat as xs:integer]
+(4, 5, 6)[2]
+(4, 5, 6)[2.0]
+(4, 5, 6)[2.5]
+(4, 5, 6)[4]
+(4, 5, 6)[-1]
+(4, 5, 6)['x']
+(4, 5, 6)[($i treat as xs:integer) - 5]
+(4, 5, 6)[($d treat as xs:double) - 0.5]
+(4, 5, 6)[$e treat as xs:integer?]
+//a[2]/@id
+(//a)[2]/@id
+(//a)[3]/@id
+(//a)[9]
+//a[1]/@id
