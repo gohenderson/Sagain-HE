@@ -151,9 +151,10 @@ Bottom-up, so each step can be tested on its own against the Java:
    tree, built from an `XmlReader`: done; the linked tree and the wrappers come later).
 2. XPath: `expr`, `functions`, `sxpath`, `pattern`; the XPath API in `s9api`. The core is
    done (the tokenizer, the parser for XPath 3.1 without function calls, the expression tree,
-   static checking and evaluation, and `sxpath`); types such as `instance of`, the optimizer's
-   rewrites, functions, higher-order functions, maps and arrays, sorting and collations,
-   patterns and the `Saxon.Api` XPath API come next, in that order.
+   static checking and evaluation, and `sxpath`), and so are sequence types (`instance of`,
+   `treat as`, `castable as`) and the optimizer's rewrites that don't need functions;
+   functions, higher-order functions, maps and arrays, sorting and collations, patterns and
+   the `Saxon.Api` XPath API come next, in that order.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
@@ -606,7 +607,8 @@ Ported: the tokenizer (`Tokenizer`, `Token`), the XPath parser (`XPathParser`) f
 except the constructs listed below, the expression classes it builds (literals, variables,
 the context item and root, axis steps and paths, filters, `for`, `let`, `some` and `every`,
 `if`, ranges, arithmetic, `and` and `or`, value, general and node comparisons, unions,
-intersections and differences, casts, and the checkers and converters that type checking
+intersections and differences, casts, `instance of`, `treat as` and `castable as` with the
+sequence types they take, and the checkers and converters that type checking
 adds: atomizers, cardinality, item and homogeneity checkers, untyped and atomic converters,
 document sorters), `Expression`, `Operand` and the elaborators that turn a tree into
 evaluators (`expr.elab`), the static and dynamic contexts (`StaticContext` as
@@ -618,6 +620,14 @@ the closures of `value`, and `sxpath`'s `XPathEvaluator`, `XPathExpression`,
 `Configuration` gains the licensing check, the default collation and `isCompatible`;
 `Controller` is started with what evaluation needs.
 
+The optimizer: `Optimizer` (Saxon-HE's, whose index, key, switch and common-subexpression
+hooks do nothing), `LoopLifter`, and the rewrites of `let` (inlining and removing variables),
+`for` (`where` promotion, `for $x in E return $x`, single-item `for` to `let`), paths
+(predicate promotion, sorting), unions, intersections and differences on one axis
+(`CombinedNodeTest`, `SingletonIntersectExpression`), filters (subscripts with
+`SubscriptExpression` and `FirstItemExpression`, early evaluation, the item type of
+`[. instance of T]`), and `X = (M to N)` (`IntegerRangeTest`).
+
 Shape (idiomatic .NET, same behaviour):
 
 - The parser and expressions keep the Java's method names as .NET names (`typeCheck` →
@@ -628,8 +638,17 @@ Shape (idiomatic .NET, same behaviour):
 - A step on a reverse axis is wrapped in a `DocumentSorter` (which the Java uses for other
   steps), instead of the Java's call to `fn:reverse`, until functions are ported; the results
   are the same.
-- `XPathEvaluator` doesn't do loop lifting (an optimizer rewrite that comes with the
-  optimizer).
+- `XPathEvaluator` runs the optimizer and loop lifting as the Java does, by the
+  configuration's optimizer options. `Configuration.TraceOptimizerDecisions` and
+  `Configuration.Logger` stand in for the Java's `Feature.TRACE_OPTIMIZER_DECISIONS` and logger.
+- The root expression's item type has no JNodes (they aren't ported), so a path from `/` with
+  a node context needs no `treat as node()` check where the Java adds one.
+- The parser finds `xs:numeric` (`NumericType`) and `xs:error` (`ErrorType`) by name;
+  `BuiltInType` doesn't register `xs:error`. `xs:anyType` and `xs:untyped` are registered, so
+  `element(N, xs:untyped)` and `attribute(N, xs:anyType)` work as in the Java.
+- Map, array and function item types, and `%` annotations, throw `NotSupportedException`
+  until those are ported; so do casts to `xs:numeric`, `xs:NMTOKENS`, `xs:IDREFS` and
+  `xs:ENTITIES`.
 - Without an error reporter yet, `AbstractStaticContext`'s warnings go to a `WarningHandler`
   delegate, which writes to `Console.Error` by default.
 - `NumericType`, until choice types and unions are fully ported, is a choice of the
@@ -637,16 +656,28 @@ Shape (idiomatic .NET, same behaviour):
 
 Not yet ported (they come in the next pull requests): function calls, including constructor
 functions such as `xs:date('2024-01-01')`, and named function references and inline
-functions; `instance of`, `treat as` and `castable as`; `||`; maps, arrays, lookups and
-arrows; `element(N, T)` tests with a type; casts to union and list types; the optimizer's
-rewrites beyond those in `ForEach`, `FilterExpression` and `SlashExpression`; sorting,
-collations other than the codepoint collation, and patterns. The parser throws
-`NotSupportedException` for the constructs.
+functions; `||`; maps, arrays, lookups and arrows; casts to union and list types; the
+optimizer's rewrites that call functions (`boolean()` around a predicate, `exists()` and
+`empty()` for quantifiers, `[last()]`, `position()` filters as `subsequence()`, `min`/`max`
+for general comparisons, `fn:not` in `except` filters); sorting, collations other than the
+codepoint collation, and patterns. The parser throws `NotSupportedException` for the
+constructs.
 
 Checked against the Java: `XPathReferenceTests` evaluates each expression of
 `XPathReference.inputs.txt` (with variables and documents) and compares its result, or its
 error code and message, with what Saxon's Java XPath API gives (`tools/reference/XPathReference.java`),
-both by iterating and by evaluating.
+both by iterating and by evaluating. A `plan` line compares the optimized expression tree
+(its `ToString()`) with the Java's instead, so the optimizer's rewrites are checked too.
+
+Java behaviour kept, though it looks odd:
+
+- `InstanceOfExpression`'s operand role is always "inspect": the Java picks "absorb" for a
+  document-node test, but the base constructor reads the role before the field is set.
+- `CastableExpression` never folds a literal at compile time (`'12' castable as xs:integer`
+  stays an expression), because the Java's `preEvaluate` reads a converter that is never set.
+
+Port bug fixed: `VariableReference.RefineVariableType` passed the old constant value instead
+of the new one, so `let $x := 1 return $x + 1` wasn't folded as the Java folds it.
 
 Java bugs not kept (each has a test in `XPathTests`, and each was checked against the Java
 reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):

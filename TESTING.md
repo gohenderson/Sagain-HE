@@ -103,15 +103,19 @@ so the expected answers are always the Java's own.
   checks the port against it; `TinyTreeTests` covers the loader's settings, security, errors,
   line numbers, the condensed builder and the builder monitor.
 - The core of XPath (`expr`, `expr.parser`, `sxpath`): `tools/reference/XPathReference.java`,
-  with `tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt` (about 400 XPath expressions:
+  with `tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt` (about 650 XPath expressions:
   literals and numbers, arithmetic, comparisons of every kind, casts, ranges, `for`, `let`,
   `some`, `every` and `if`, paths, axes, filters, unions, intersections and differences over a
-  small document, variables of several types, and syntax, static and dynamic errors; a line
-  `doc<TAB>xml` sets the document that is the context item, and `nodoc` takes it away) and
+  small document, `instance of`, `treat as` and `castable as` with every kind of sequence
+  type, variables of several types, and syntax, static and dynamic errors; a line
+  `doc<TAB>xml` sets the document that is the context item, and `nodoc` takes it away; a line
+  `plan<TAB>expression` gives the expression tree after type checking and optimization, as
+  its `toString()` shows it, so that the optimizer's rewrites are compared too) and
   `XPathReference.expected.txt` (for each expression, what Saxon's Java XPath API gives by
   iterating and by evaluating: each item's type and value, or a node's path, or the error code
   and message). `XPathReferenceTests` checks the port against it; `XPathTests` covers the
-  bug fixes, the license check, warnings, error locations and the API.
+  bug fixes, the license check, warnings, error locations, the API, and which classes the
+  optimizer chooses.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
@@ -121,5 +125,5 @@ regenerate the answers (BUILDING.md).
 Once XPath runs, the W3C test suites decide what "done" means:
 [QT3](https://github.com/w3c/qt3tests) for XPath and XQuery, and the
 [XSLT 3.0 test suite](https://github.com/w3c/xslt30-test). Saxonica's test drivers are in
-`saxon-resources-13.zip` (`drivers/java`), an asset of the `saxon-he-13.1` release; the port gets a C# driver, and CI
+`saxon-resources-13.zip` (`drivers/java`), an asset of the `saxon-he-13.1-archive` release; the port gets a C# driver, and CI
 records the pass rate against the Java reference's on the same catalogue.

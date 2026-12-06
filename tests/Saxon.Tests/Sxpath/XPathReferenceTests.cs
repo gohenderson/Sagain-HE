@@ -67,41 +67,55 @@ public class XPathReferenceTests
                 doc = null;
                 continue;
             }
+            var plan = line.StartsWith("plan\t", StringComparison.Ordinal);
+            var expression = plan ? line.Substring(5) : line;
             var ev = new XPathEvaluator(config);
             var ic = ev.StaticContext;
+            if (plan && doc is not null)
+            {
+                ic.SetRequiredContextItemType(Saxon.Type.GNode.AnyXNodeType.Instance);
+            }
             var vi = ic.DeclareVariable(NamespaceUri.Null, "i");
             var vd = ic.DeclareVariable(NamespaceUri.Null, "d");
             var vs = ic.DeclareVariable(NamespaceUri.Null, "s");
             var vu = ic.DeclareVariable(NamespaceUri.Null, "u");
             var ve = ic.DeclareVariable(NamespaceUri.Null, "e");
             var vn = ic.DeclareVariable(NamespaceUri.Null, "n");
-            string first;
-            string second;
+            string first = "";
+            string second = "";
+            string? planText = null;
             try
             {
-                var xpe = ev.CreateExpression(line);
-                var ctx = new XPathDynamicContext[2];
-                for (var k = 0; k < 2; k++)
+                var xpe = ev.CreateExpression(expression);
+                if (plan)
                 {
-                    ctx[k] = xpe.CreateDynamicContext(doc);
-                    ctx[k].SetVariable(vi, Int64Value.MakeIntegerValue(7));
-                    ctx[k].SetVariable(vd, new DoubleValue(2.5));
-                    ctx[k].SetVariable(vs, new StringValue("abc"));
-                    ctx[k].SetVariable(vu, new StringValue("12", BuiltInAtomicType.UntypedAtomic));
-                    ctx[k].SetVariable(ve, EmptySequence.Instance);
-                    ctx[k].SetVariable(vn, doc is null ? EmptySequence.Instance : doc);
+                    planText = "plan\t" + expression + "\t" + xpe.InternalExpression;
                 }
-                first = Result(() =>
+                else
                 {
-                    var list = new List<IItem>();
-                    var iter = xpe.Iterate(ctx[0]);
-                    for (var it = iter.Next(); it is not null; it = iter.Next())
+                    var ctx = new XPathDynamicContext[2];
+                    for (var k = 0; k < 2; k++)
                     {
-                        list.Add(it);
+                        ctx[k] = xpe.CreateDynamicContext(doc);
+                        ctx[k].SetVariable(vi, Int64Value.MakeIntegerValue(7));
+                        ctx[k].SetVariable(vd, new DoubleValue(2.5));
+                        ctx[k].SetVariable(vs, new StringValue("abc"));
+                        ctx[k].SetVariable(vu, new StringValue("12", BuiltInAtomicType.UntypedAtomic));
+                        ctx[k].SetVariable(ve, EmptySequence.Instance);
+                        ctx[k].SetVariable(vn, doc is null ? EmptySequence.Instance : doc);
                     }
-                    return list;
-                });
-                second = Result(() => xpe.Evaluate(ctx[1]));
+                    first = Result(() =>
+                    {
+                        var list = new List<IItem>();
+                        var iter = xpe.Iterate(ctx[0]);
+                        for (var it = iter.Next(); it is not null; it = iter.Next())
+                        {
+                            list.Add(it);
+                        }
+                        return list;
+                    });
+                    second = Result(() => xpe.Evaluate(ctx[1]));
+                }
             }
             catch (XPathException e)
             {
@@ -113,7 +127,7 @@ public class XPathReferenceTests
                 first = "!other " + e.GetType().Name;
                 second = first;
             }
-            yield return Esc(line) + "\t" + Esc(first) + "\t" + (second == first ? "=" : Esc(second));
+            yield return planText ?? Esc(expression) + "\t" + Esc(first) + "\t" + (second == first ? "=" : Esc(second));
         }
     }
 

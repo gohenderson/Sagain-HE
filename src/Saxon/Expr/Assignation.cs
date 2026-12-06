@@ -18,7 +18,7 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>
 /// Not yet ported: XQuery Update checks (<c>checkForUpdatingSubexpressions</c>),
-/// <c>suppressValidation</c>, and <c>replaceVariable</c> (variable inlining, for the optimizer).
+/// and <c>suppressValidation</c>.
 /// </remarks>
 public abstract class Assignation : Expression, ILocalBinding
 {
@@ -193,7 +193,7 @@ public abstract class Assignation : Expression, ILocalBinding
         }
     }
 
-    /// <summary>Tells the _references to this variable within the action what is known about its value.</summary>
+    /// <summary>Tells the references to this variable within the action what is known about its value.</summary>
     /// <param name="type">The value's item type.</param>
     /// <param name="cardinality">Its cardinality.</param>
     /// <param name="constantValue">Its value, if constant.</param>
@@ -235,14 +235,14 @@ public abstract class Assignation : Expression, ILocalBinding
 
     /// <summary>
     /// Roughly how many times the variable is referenced: <see cref="FilterExpression.Filtered"/>
-    /// if indexed, 10 if unknown or in a loop, otherwise the number of _references.
+    /// if indexed, 10 if unknown or in a loop, otherwise the number of references.
     /// </summary>
     public int NominalReferenceCount =>
         _indexedVariable ? FilterExpression.Filtered
         : _references is null || _hasLoopingReference ? 10
         : _references.Count;
 
-    /// <summary>Removes _references no longer within this expression; returns whether any reference is in a loop.</summary>
+    /// <summary>Removes references no longer within this expression; returns whether any reference is in a loop.</summary>
     protected bool RemoveDeadReferences()
     {
         var inLoop = false;
@@ -275,7 +275,7 @@ public abstract class Assignation : Expression, ILocalBinding
     protected void VerifyReferences() => RebuildReferenceList(false);
 
     /// <summary>
-    /// Rebuilds the list of _references by searching the action (giving up, and leaving the list
+    /// Rebuilds the list of references by searching the action (giving up, and leaving the list
     /// unknown, after 500 expressions unless forced).
     /// </summary>
     /// <param name="force">Whether to search however big the action is.</param>
@@ -324,4 +324,20 @@ public abstract class Assignation : Expression, ILocalBinding
 
     /// <summary>Marks the variable as used in a filter that would benefit from an index.</summary>
     public void SetIndexedVariable() => _indexedVariable = true;
+
+    /// <summary>
+    /// Replaces every reference to the variable in the action with a copy of an expression
+    /// (variable inlining, for the optimizer).
+    /// </summary>
+    /// <param name="seq">The expression to put in place of the references.</param>
+    /// <returns>Whether any reference was replaced.</returns>
+    public bool ReplaceVariable(Expression seq)
+    {
+        var done = ExpressionTool.InlineVariableReferences(Action, this, seq);
+        if (done && IsIndexedVariable && seq is VariableReference vr && vr.Binding is Assignation newBinding)
+        {
+            newBinding.SetIndexedVariable();
+        }
+        return done;
+    }
 }

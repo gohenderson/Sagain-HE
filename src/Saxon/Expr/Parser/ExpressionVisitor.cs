@@ -13,14 +13,15 @@ namespace Saxon.Expr.Parser;
 /// guarding against too deep a recursion.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the optimizer, the early evaluation context (<c>makeDynamicContext</c>), the
-/// target edition and the schema for type checking, which come with the optimizer.
+/// Not yet ported: the early evaluation context (<c>makeDynamicContext</c>), the
+/// target edition and the schema for type checking.
 /// </remarks>
 public class ExpressionVisitor
 {
     private const int MaxDepth = 500;
     private IStaticContext? _staticContext;
     private int _depth;
+    private Optimizer? _optimizer;
 
     /// <summary>A visitor for a configuration.</summary>
     /// <param name="config">The configuration.</param>
@@ -61,6 +62,10 @@ public class ExpressionVisitor
             StaticContext.IssueWarning(message, errorCode, locator);
         }
     }
+
+    /// <summary>The optimizer, with the static context's optimizer options.</summary>
+    public Optimizer ObtainOptimizer() =>
+        _optimizer ??= Configuration.ObtainOptimizer(StaticContext.OptimizerOptions);
 
     /// <summary>Whether optimizing for streaming.</summary>
     public bool IsOptimizeForStreaming { get; set; }

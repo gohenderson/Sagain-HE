@@ -27,12 +27,12 @@ namespace Saxon.Expr.Parser;
 /// <para>Ported so far: the core of XPath 2.0, 3.0 and 3.1, that is literals, variables, the
 /// context item, parentheses, sequences, <c>for</c>, <c>let</c>, <c>some</c>, <c>every</c>,
 /// <c>if</c>, the arithmetic, comparison, logical, range, node-set and simple map operators,
-/// <c>cast as</c> to built-in atomic types, path expressions, axis steps with name and kind
-/// tests, and predicates.</para>
+/// <c>cast as</c> and <c>castable as</c> to built-in atomic types, <c>instance of</c> and
+/// <c>treat as</c>, path expressions, axis steps with name and kind tests, and predicates.</para>
 /// <para>Constructs whose expressions aren't ported yet throw <see cref="NotSupportedException"/>:
-/// function calls, named function references and inline functions, <c>instance of</c>,
-/// <c>treat as</c>, <c>castable as</c>, casts to list and union types, <c>||</c>, maps, arrays,
-/// lookups, arrows, dynamic function calls, and <c>element(N, T)</c> tests with a type. The
+/// function calls, named function references and inline functions, casts to list and union
+/// types, <c>||</c>, maps, arrays, lookups, arrows, dynamic function calls, and function, map
+/// and array types. The
 /// XQuery and XSLT pattern subclasses, the accelerator and the code injector aren't ported.</para>
 /// <para>XPath 4.0 syntax needs Saxon-PE, so in Saxon-HE asking for it throws a
 /// <see cref="LicenseException"/>, as the Java does; the 4.0 branches of the parser aren't
@@ -547,7 +547,14 @@ public class XPathParser
             {
                 case OperatorSymbol.InstanceOf:
                 case OperatorSymbol.TreatAs:
-                    throw new NotSupportedException("'" + op.ToDisplayString() + "' isn't ported yet");
+                    {
+                        NextToken();
+                        NextToken();
+                        var seq = ParseSequenceType();
+                        lhs = MakeSequenceTypeExpression(lhs, op, seq);
+                        SetLocation(lhs, offset);
+                        break;
+                    }
                 case OperatorSymbol.CastAs:
                 case OperatorSymbol.CastableAs:
                     {
@@ -721,14 +728,22 @@ public class XPathParser
         }
     }
 
-    private CastExpression MakeSingleTypeExpression(Expression lhs, OperatorSymbol op, ICastingTarget type, bool allowEmpty)
+    private static Expression MakeSequenceTypeExpression(Expression lhs, OperatorSymbol op, SequenceType type) =>
+        op switch
+        {
+            OperatorSymbol.InstanceOf => new InstanceOfExpression(lhs, type),
+            OperatorSymbol.TreatAs => TreatExpression.Make(lhs, type),
+            _ => throw new ArgumentException(op.ToString(), nameof(op)),
+        };
+
+    private CastingExpression MakeSingleTypeExpression(Expression lhs, OperatorSymbol op, ICastingTarget type, bool allowEmpty)
     {
         if (type is IAtomicType atomic)
         {
             switch (op)
             {
                 case OperatorSymbol.CastableAs:
-                    throw new NotSupportedException("'castable as' isn't ported yet");
+                    return new CastableExpression(lhs, atomic, allowEmpty) { IsOperandIsStringLiteral = lhs is StringLiteral };
                 case OperatorSymbol.CastAs:
                     return new CastExpression(lhs, atomic, allowEmpty) { IsOperandIsStringLiteral = lhs is StringLiteral };
                 default:
@@ -995,6 +1010,10 @@ public class XPathParser
         var local = sq.LocalPart;
         if (uri.Equals(NamespaceUri.Schema))
         {
+            if (local is "numeric" or "NMTOKENS" or "IDREFS" or "ENTITIES")
+            {
+                throw new NotSupportedException("Casting to list and union types isn't ported yet");
+            }
             var target = SaxonType.GetBuiltInSimpleType(uri, local);
             if (target is null)
             {
@@ -1014,6 +1033,223 @@ public class XPathParser
         // Saxon-HE has no imported schema, so no other type names are known. (The Java also
         // recognizes .NET external object types here; extension types aren't ported.)
         Grumble("Unknown simple type " + qname, LanguageVersion >= 30 ? "XQST0052" : "XPST0051");
+        return BuiltInAtomicType.AnyAtomic;
+    }
+
+    /// <summary>
+    /// Parses a SequenceType: an item type and an occurrence indicator, or
+    /// <c>empty-sequence()</c>.
+    /// </summary>
+    /// <returns>The sequence type.</returns>
+    /// <exception cref="XPathException">A syntax or static error.</exception>
+    public SequenceType ParseSequenceType()
+    {
+        if (IsKeyword("empty-sequence"))
+        {
+            NextToken();
+            ReadToken(Token.LParen);
+            ReadToken(Token.RParen);
+            return SequenceType.EmptySequence;
+        }
+        var primaryType = ParseItemType();
+        var occurrenceFlag = ParseOccurrenceIndicator();
+        return SequenceType.MakeSequenceType(primaryType, occurrenceFlag);
+    }
+
+    /// <summary>Parses an optional occurrence indicator (<c>*</c>, <c>+</c> or <c>?</c>).</summary>
+    /// <returns>The cardinality it stands for (exactly one if there is none).</returns>
+    public int ParseOccurrenceIndicator()
+    {
+        int occurrenceFlag;
+        var tok = T.CurrentToken;
+        if (tok == Token.Star)
+        {
+            occurrenceFlag = StaticProperty.AllowsZeroOrMore;
+            NextToken();
+        }
+        else if (tok == Token.Plus)
+        {
+            occurrenceFlag = StaticProperty.AllowsOneOrMore;
+            NextToken();
+        }
+        else if (tok == Token.QMark)
+        {
+            occurrenceFlag = StaticProperty.AllowsZeroOrOne;
+            NextToken();
+        }
+        else
+        {
+            occurrenceFlag = StaticProperty.ExactlyOne;
+        }
+        return occurrenceFlag;
+    }
+
+    /// <summary>Parses an ItemType.</summary>
+    /// <returns>The item type.</returns>
+    /// <exception cref="XPathException">A syntax or static error.</exception>
+    /// <exception cref="NotSupportedException">A function, map or array type, or an annotation.</exception>
+    /// <remarks>
+    /// XPath 4.0's types (<c>gnode()</c>, <c>jnode()</c>, <c>fn()</c>, records, enumerations,
+    /// choices and type aliases) need Saxon-PE, so they aren't ported.
+    /// </remarks>
+    public IItemType ParseItemType()
+    {
+        if (T.CurrentToken == Token.LParen)
+        {
+            return ParseParenthesizedItemType();
+        }
+        if (T.CurrentToken is NameToken)
+        {
+            var typeName = T.CurrentName();
+            if (T.PeekAhead() == Token.LParen)
+            {
+                return ParseKeywordItemType();
+            }
+            var primaryType = GetPlainType(typeName);
+            NextToken();
+            return primaryType;
+        }
+        if (T.CurrentToken == Token.Percent)
+        {
+            throw new NotSupportedException("Function types aren't ported yet");
+        }
+        Grumble("Expected type name in ItemType, found " + T.CurrentToken);
+        return BuiltInAtomicType.AnyAtomic;
+    }
+
+    private IItemType ParseKeywordItemType()
+    {
+        var kindName = ExpectName();
+        switch (kindName)
+        {
+            case "item":
+                NextToken();
+                ReadToken(Token.LParen);
+                ReadToken(Token.RParen);
+                return AnyItemType.Instance;
+            case "gnode":
+                CheckLanguageVersion40("gnode() item type");
+                throw new InvalidOperationException();
+            case "node":
+            case "element":
+            case "attribute":
+            case "text":
+            case "comment":
+            case "processing-instruction":
+            case "document-node":
+            case "namespace-node":
+            case "schema-element":
+            case "schema-attribute":
+                return ParseKindTest(true);
+            case "jnode":
+                CheckLanguageVersion40("jnode() item type");
+                throw new InvalidOperationException();
+            case "map":
+                throw new NotSupportedException("Map types aren't ported yet");
+            case "array":
+                throw new NotSupportedException("Array types aren't ported yet");
+            case "fn":
+                CheckLanguageVersion40();
+                throw new InvalidOperationException();
+            case "function":
+                CheckLanguageVersion30();
+                throw new NotSupportedException("Function types aren't ported yet");
+            case "record":
+                CheckLanguageVersion40("a record type");
+                throw new InvalidOperationException();
+            case "enum":
+                CheckLanguageVersion40("an enumeration type");
+                throw new InvalidOperationException();
+            default:
+                Grumble("Unknown item kind " + kindName);
+                throw new InvalidOperationException();
+        }
+    }
+
+    private IItemType ParseParenthesizedItemType()
+    {
+        if (LanguageVersion < 30)
+        {
+            Grumble("Parenthesized item types require 3.0 to be enabled");
+        }
+        NextToken();
+        var type = ParseItemType();
+        // A choice of item types, "(A | B)", is XPath 4.0, which needs Saxon-PE.
+        ReadToken(Token.RParen);
+        return type;
+    }
+
+    /// <summary>The item type a name stands for in a SequenceType: an atomic or other plain type.</summary>
+    /// <param name="qname">The lexical name.</param>
+    /// <exception cref="XPathException">The name isn't a known plain type (XPST0051).</exception>
+    private IItemType GetPlainType(string qname)
+    {
+        StructuredQName sq;
+        try
+        {
+            sq = QNames.Parse(qname, _env.DefaultElementNamespace);
+        }
+        catch (XPathException e)
+        {
+            Grumble(e.Message, e.ErrorCodeQName);
+            throw;
+        }
+        return GetPlainType(sq);
+    }
+
+    /// <summary>The item type a name stands for in a SequenceType: an atomic or other plain type.</summary>
+    /// <param name="sq">The name.</param>
+    /// <exception cref="XPathException">The name isn't a known plain type (XPST0051).</exception>
+    /// <remarks>
+    /// Saxon-HE has no imported schema, so only the built-in types in the XML Schema namespace
+    /// are known. (The Java also knows Java and .NET external object types, and XPath 4.0's
+    /// record types and type aliases; they aren't ported.)
+    /// </remarks>
+    public IItemType GetPlainType(StructuredQName sq)
+    {
+        if (sq is null)
+        {
+            throw new ArgumentNullException(nameof(sq));
+        }
+        var uri = sq.NamespaceUri;
+        if (uri.IsEmpty)
+        {
+            uri = _env.DefaultElementNamespace;
+        }
+        var local = sq.LocalPart;
+        var qname = sq.DisplayName;
+        if (uri.Equals(NamespaceUri.Schema))
+        {
+            // The Java finds xs:numeric and xs:error registered as built-in types. The port's
+            // NumericType (a choice of the three numeric types) and ErrorType aren't schema types
+            // yet, so they're found by name.
+            if (local == "numeric")
+            {
+                return NumericType.Instance;
+            }
+            var t = local == "error" ? ErrorType.Instance : SaxonType.GetBuiltInItemType(uri, local);
+            if (t is null)
+            {
+                Grumble("Unknown atomic type " + qname, "XPST0051");
+                throw new InvalidOperationException();
+            }
+            if (t is ErrorType)
+            {
+                return t;
+            }
+            if (t is BuiltInAtomicType bat)
+            {
+                CheckAllowedType(bat);
+                return t;
+            }
+            if (t.IsPlainType)
+            {
+                return t;
+            }
+            Grumble("The type " + qname + " is not atomic", "XPST0051");
+            throw new InvalidOperationException();
+        }
+        Grumble("Unknown simple type " + qname, "XPST0051");
         return BuiltInAtomicType.AnyAtomic;
     }
 
@@ -1880,7 +2116,45 @@ public class XPathParser
                     }
                     if (T.CurrentToken == Token.Comma)
                     {
-                        throw new NotSupportedException("element() and attribute() tests with a type aren't ported yet");
+                        NextToken();
+                        NamedXNodeType result;
+                        if (T.CurrentToken is NameToken typeNameToken)
+                        {
+                            var contentType = MakeStructuredQName(typeNameToken.Value, _env.DefaultElementNamespace);
+                            // Saxon-HE has no imported schema: only the built-in types are known
+                            // (the Java's MinimalSchema).
+                            var schemaType = contentType.HasUri(NamespaceUri.Schema)
+                                ? BuiltInType.GetSchemaTypeByLocalName(contentType.LocalPart)
+                                : null;
+                            if (schemaType is null)
+                            {
+                                Grumble("Unknown type name " + contentType.EQName, "XPST0008");
+                                throw new InvalidOperationException();
+                            }
+                            if (nodeKind == SaxonType.Attribute && schemaType.IsComplexType)
+                            {
+                                Warning("An attribute cannot have a complex type", "SXWN9041");
+                            }
+                            NextToken();
+                            var nillable = false;
+                            if (T.CurrentToken == Token.QMark)
+                            {
+                                nillable = true;
+                                if (nodeKind == SaxonType.Attribute)
+                                {
+                                    Grumble("attribute() tests must not be nillable");
+                                }
+                                NextToken();
+                            }
+                            result = new NamedXNodeType(nodeKind, qNameTest2, schemaType, nillable, _env.Configuration);
+                        }
+                        else
+                        {
+                            Grumble("Unexpected " + T.CurrentToken + " after ',' in SequenceType");
+                            throw new InvalidOperationException();
+                        }
+                        ReadToken(Token.RParen);
+                        return result;
                     }
                     Grumble("Expected ')' or ',' in SequenceType");
                     throw new InvalidOperationException();

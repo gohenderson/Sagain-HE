@@ -4,7 +4,10 @@
 // line each: the result through the elaborated evaluator (XPathExpression.iterate), then the
 // result through Expression.iterate (XPathExpression.evaluate), or "=" if that's the same.
 // A line "doc<TAB>xml" in the inputs sets the context item to that document's root for the
-// expressions that follow; "nodoc" clears it.
+// expressions that follow; "nodoc" clears it. A line "plan<TAB>expression" prints
+// "plan<TAB>expression<TAB>compiled expression" instead: the expression tree after type
+// checking and optimization, as its toString() shows it, so that the optimizer's rewrites are
+// checked too.
 // tests/Saxon.Tests/Sxpath/XPathReferenceTests.cs runs the same expressions on the C# port and
 // checks it answers the same. CI's Java job runs this and fails if the committed
 // XPathReference.expected.txt differs from what the Java says.
@@ -26,6 +29,7 @@ import net.sf.saxon.trans.UncheckedXPathException;
 import net.sf.saxon.trans.XPathException;
 import net.sf.saxon.tree.util.Navigator;
 import net.sf.saxon.type.BuiltInAtomicType;
+import net.sf.saxon.type.gnode.AnyXNodeType;
 import net.sf.saxon.value.*;
 
 import javax.xml.transform.stream.StreamSource;
@@ -94,8 +98,18 @@ public class XPathReference {
                 doc = null;
                 continue;
             }
+            boolean plan = line.startsWith("plan\t");
+            if (plan) {
+                line = line.substring(5);
+            }
             XPathEvaluator ev = new XPathEvaluator(config);
             IndependentContext ic = ev.getStaticContext();
+            if (plan && doc != null) {
+                // The context item is a node: otherwise Saxon's Java checks at run time that a
+                // leading "/" gives a node, which the port, without XPath 4.0's JNodes, doesn't
+                // need to (ARCHITECTURE.md).
+                ic.setRequiredContextItemType(AnyXNodeType.getInstance());
+            }
             XPathVariable vi = ic.declareVariable(NamespaceUri.NULL, "i");
             XPathVariable vd = ic.declareVariable(NamespaceUri.NULL, "d");
             XPathVariable vs = ic.declareVariable(NamespaceUri.NULL, "s");
@@ -106,6 +120,10 @@ public class XPathReference {
             String second;
             try {
                 XPathExpression xpe = ev.createExpression(line);
+                if (plan) {
+                    out.append("plan\t").append(line).append('\t').append(xpe.getInternalExpression()).append('\n');
+                    continue;
+                }
                 NodeInfo d = doc;
                 Run setup = () -> null;
                 XPathDynamicContext[] ctx = new XPathDynamicContext[2];

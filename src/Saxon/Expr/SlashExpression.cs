@@ -23,11 +23,10 @@ namespace Saxon.Expr;
 /// (<c>GNodeSequenceConverter</c>) isn't ported: in 4.0 mode the left operand is type-checked
 /// against <c>gnode()*</c> as in the Java, without the conversion. The warning for an array
 /// constructor after <c>/</c> comes with arrays (PR 5).</para>
-/// <para><see cref="Optimize"/> keeps the rewrites that change how a path is evaluated without
-/// needing the optimizer (<see cref="SimpleStepExpression"/> and the "context-free" step); the
-/// optimizer's rewrites (moving a final predicate outside the path, keys, and
-/// <c>tryToMakeSorted</c>) come with the optimizer. The XSLT-only rewrites (<c>key()</c>,
-/// <c>copy-of</c> when streaming), <c>toPattern</c>, export and streaming aren't ported.</para>
+/// <para>The XSLT-only rewrites in <see cref="Optimize"/> (<c>key()</c>, <c>copy-of</c> when
+/// streaming), <c>toPattern</c>, export and streaming aren't ported. Functions aren't ported yet,
+/// so the check that keeps a path starting with <c>doc()</c> from having its last predicate moved
+/// outside it isn't either.</para>
 /// </remarks>
 public class SlashExpression : BinaryExpression, IContextSwitchingExpression
 {
@@ -237,6 +236,7 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
             throw new ArgumentNullException(nameof(contextInfo));
         }
         var th = visitor.Configuration.TypeHierarchy;
+        var opt = visitor.ObtainOptimizer();
         Lhs.Optimize(visitor, contextInfo);
         if (Literal.IsEmptySequence(Start))
         {
@@ -253,11 +253,48 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
             // the root of a document node is the node itself
             return Step;
         }
+        // Try to simplify descendant-or-self::node()/child::node
         Expression? e2 = SimplifyDescendantPath(visitor.StaticContext);
         if (e2 is not null)
         {
             return e2.Optimize(visitor, contextInfo);
         }
+
+        // Rewrite a/b[filter] as (a/b)[filter] to improve the chance of indexing
+        if (!_indexingDisabled)
+        {
+            // (The Java avoids the rewrite if the path starts with doc() or document(), for
+            // streaming reasons; functions aren't ported yet, so no path can.)
+            var lastStep = LastStep;
+            if (lastStep is FilterExpression lastFilter && !lastFilter.IsPositional(th))
+            {
+                var leading = LeadingSteps;
+                var p2 = ExpressionTool.MakePathExpression(leading, lastFilter.SelectExpression);
+                Expression f2 = new FilterExpression(p2, lastFilter.Filter);
+                ExpressionTool.CopyLocationInfo(this, f2);
+                return f2.Optimize(visitor, contextInfo);
+            }
+
+            if (!visitor.IsOptimizeForStreaming)
+            {
+                var k = opt.ConvertPathExpressionToKey(this, visitor);
+                if (k is not null)
+                {
+                    return k.TypeCheck(visitor, contextInfo).Optimize(visitor, contextInfo);
+                }
+            }
+        }
+
+        // Replace //x/y by descendant::y[parent::x] to eliminate the need for sorting
+        // into document order, and to make the expression streamable
+        e2 = TryToMakeSorted(visitor, contextInfo);
+        if (e2 is not null)
+        {
+            return e2;
+        }
+
+        // Replace $x/child::abcd by a SimpleStepExpression, to avoid the need for creating
+        // a new dynamic context at run-time.
         if (Step is AxisExpression)
         {
             if (!Value.Cardinality.AllowsMany(Start.Cardinality))
@@ -270,6 +307,62 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
             _contextFree = true;
         }
         return this;
+    }
+
+    /// <summary>
+    /// Rewrites <c>descendant::X/child::Y</c> as <c>descendant::Y[parent::X]</c> (or, if the
+    /// context item may not be a document node, <c>child::*/descendant::Y[parent::X]</c>), which
+    /// needs no sort into document order.
+    /// </summary>
+    /// <param name="visitor">The expression visitor.</param>
+    /// <param name="contextItemType">What is known about the context item.</param>
+    /// <returns>The rewritten expression, or null if the path isn't of that form.</returns>
+    public Expression? TryToMakeSorted(ExpressionVisitor visitor, ContextItemStaticInfo contextItemType)
+    {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+        if (contextItemType is null)
+        {
+            throw new ArgumentNullException(nameof(contextItemType));
+        }
+        var th = visitor.Configuration.TypeHierarchy;
+        var opt = visitor.ObtainOptimizer();
+        var s1 = ExpressionTool.UnfilteredExpression(Start, false);
+        if (!(s1 is AxisExpression a1 && a1.Axis == AxisInfo.Descendant))
+        {
+            return null;
+        }
+        var s2 = ExpressionTool.UnfilteredExpression(Step, false);
+        if (!(s2 is AxisExpression a2 && a2.Axis == AxisInfo.Child))
+        {
+            return null;
+        }
+
+        // We're in business; construct the new expression
+        var x = Start.Copy(new RebindingMap());
+        var ax = (AxisExpression)ExpressionTool.UnfilteredExpression(x, false);
+        ax.Axis = AxisInfo.Parent;
+
+        var y = Step.Copy(new RebindingMap());
+        var ay = (AxisExpression)ExpressionTool.UnfilteredExpression(y, false);
+        ay.Axis = AxisInfo.Descendant;
+
+        Expression k = new FilterExpression(y, x);
+        // If we're not starting at the root, ensure we go down at least one level
+        if (!th.IsSubType(contextItemType.ItemType, NodeKindType.Document))
+        {
+            k = new SlashExpression(new AxisExpression(AxisInfo.Child, NodeKindType.Element), k);
+            ExpressionTool.CopyLocationInfo(this, k);
+            opt.Trace("Rewrote descendant::X/child::Y as child::*/descendant::Y[parent::X]", k);
+        }
+        else
+        {
+            ExpressionTool.CopyLocationInfo(this, k);
+            opt.Trace("Rewrote descendant::X/child::Y as descendant::Y[parent::X]", k);
+        }
+        return k;
     }
 
     /// <summary>
