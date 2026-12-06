@@ -82,9 +82,8 @@ public class Configuration
     /// <param name="name">The feature's name, for the message.</param>
     /// <param name="localLicenseId">An embedded licence, or -1.</param>
     /// <exception cref="Trans.LicenseException">Always, in Saxon-HE.</exception>
-#pragma warning disable CA1822 // Saxon-PE and EE configurations override this in the Java.
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method, as in the Java, where Saxon-PE and EE configurations allow more.")]
     public void CheckLicensedFeature(int feature, string name, int localLicenseId)
-#pragma warning restore CA1822
     {
         _ = localLicenseId;
         var require = feature == LicenseFeature.ProfessionalEdition ? "PE" : "EE";
@@ -139,6 +138,17 @@ public class Configuration
 
     /// <summary>The allocator of document numbers, so each tree gets a different one.</summary>
     public DocumentNumberAllocator DocumentNumberAllocator { get; } = new();
+
+    /// <summary>The default collation's URI: the Unicode code point collation unless changed.</summary>
+    public string DefaultCollationName { get; set; } = NamespaceConstant.CodepointCollationUri;
+
+    /// <summary>
+    /// Whether nodes built with another configuration can be used with this one: they must
+    /// share the name pool and the document number allocator.
+    /// </summary>
+    /// <param name="other">The other configuration.</param>
+    public bool IsCompatible(Configuration other) =>
+        other is not null && NamePool == other.NamePool && DocumentNumberAllocator == other.DocumentNumberAllocator;
 
     /// <summary>
     /// Whether a node is a streamed node. Always false: streaming needs Saxon-EE, as the Java

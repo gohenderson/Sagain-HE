@@ -178,6 +178,28 @@ public static class ExpressionTool
     }
 
     /// <summary>
+    /// Parses an expression and simplifies it. (The Java asks the configuration for a parser,
+    /// which in Saxon-HE is always an <see cref="XPathParser"/>; a code injector isn't ported.)
+    /// </summary>
+    /// <param name="expression">The text containing the expression.</param>
+    /// <param name="env">The static context.</param>
+    /// <param name="start">The offset where the expression starts.</param>
+    /// <param name="finished">When the expression ends, such as <see cref="Tokenizer.EndOfInput"/>.</param>
+    /// <returns>The simplified expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public static Expression Make(string expression, IStaticContext env, int start, Func<Tokenizer, bool> finished)
+    {
+        if (env is null)
+        {
+            throw new ArgumentNullException(nameof(env));
+        }
+        var parser = new XPathParser(env);
+        var exp = parser.Parse(expression, start, finished, env);
+        SetDeepRetainedStaticContext(exp, env.MakeRetainedStaticContext());
+        return exp.Simplify();
+    }
+
+    /// <summary>
     /// Sets the retained static context on an expression and its descendants that have none
     /// (a descendant that has one passes its own on to its descendants).
     /// </summary>

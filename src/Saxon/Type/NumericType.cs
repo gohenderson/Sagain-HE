@@ -20,8 +20,18 @@ namespace Saxon.Type;
 public static class NumericType
 {
     /// <summary>The stand-in for <c>xs:numeric</c>.</summary>
-    public static ChoiceItemType Instance { get; } =
-        ChoiceItemType.Of(BuiltInAtomicType.Double, BuiltInAtomicType.Float, BuiltInAtomicType.Decimal);
+    public static ChoiceItemType Instance { get; } = new NumericChoice();
+
+    // Shows itself as the Java's xs:numeric does in messages.
+    private sealed class NumericChoice : ChoiceItemType
+    {
+        public NumericChoice()
+            : base([BuiltInAtomicType.Double, BuiltInAtomicType.Float, BuiltInAtomicType.Decimal])
+        {
+        }
+
+        public override string ToString() => "xs:numeric";
+    }
 
     /// <summary>
     /// Whether a type is numeric: a built-in numeric type, or the union of them (Java

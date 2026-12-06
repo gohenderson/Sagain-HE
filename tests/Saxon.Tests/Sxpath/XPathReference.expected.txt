@@ -1,0 +1,384 @@
+1	[xs:integer(1)]	=
+1.5	[xs:decimal(1.5)]	=
+1.5e0	[xs:double(1.5)]	=
+.5	[xs:decimal(0.5)]	=
+1e3	[xs:double(1000)]	=
+'abc'	[xs:string(abc)]	=
+"a""b"	[xs:string(a"b)]	=
+'it''s'	[xs:string(it's)]	=
+()	[]	=
+(1, 2, 3)	[xs:integer(1) xs:integer(2) xs:integer(3)]	=
+((1, 2), (), (3))	[xs:integer(1) xs:integer(2) xs:integer(3)]	=
+99999999999999999999	[xs:integer(99999999999999999999)]	=
+1.000	[xs:decimal(1)]	=
+0.0e0	[xs:double(0)]	=
+$i	[xs:integer(7)]	=
+$d	[xs:double(2.5)]	=
+$s	[xs:string(abc)]	=
+$u	[xs:untypedAtomic(12)]	=
+$e	[]	=
+$i, $s	[xs:integer(7) xs:string(abc)]	=
+$nope	!XPST0008 Undeclared variable in XPath expression: $nope	=
+1 + 2	[xs:integer(3)]	=
+1 - 2	[xs:integer(-1)]	=
+2 * 3	[xs:integer(6)]	=
+7 div 2	[xs:decimal(3.5)]	=
+7 idiv 2	[xs:integer(3)]	=
+7 mod 2	[xs:integer(1)]	=
+-7 mod 2	[xs:integer(-1)]	=
+7 mod -2	[xs:integer(1)]	=
+-7 idiv 2	[xs:integer(-3)]	=
+1 div 0	!FOAR0001 Integer division by zero	=
+1 idiv 0	!FOAR0001 Integer division by zero	=
+1 mod 0	!FOAR0001 Integer modulo zero	=
+1.0 div 0	!FOAR0001 Decimal divide by zero	=
+1e0 div 0	[xs:double(INF)]	=
+-1e0 div 0	[xs:double(-INF)]	=
+0e0 div 0	[xs:double(NaN)]	=
+1.5 + 1	[xs:decimal(2.5)]	=
+1.5 + 1e0	[xs:double(2.5)]	=
+1 + 1e0	[xs:double(2)]	=
+$u + 1	[xs:double(13)]	=
+$u * $u	[xs:double(144)]	=
+$i * $d	[xs:double(17.5)]	=
+$s + 1	!XPTY0004 Unsuitable types for + operation (xs:string, xs:integer)	=
+() + 1	[]	=
+1 + ()	[]	=
+(1, 2) + 1	!XPTY0004 The first operand of '+' must contain zero or one item(s)	=
+-$i	[xs:integer(-7)]	=
++$i	[xs:integer(7)]	=
+- - 3	[xs:integer(3)]	=
+-(1.5)	[xs:decimal(-1.5)]	=
+-'a'	!XPTY0004 The required item type of the operand of '-' is xs:numeric	=
+9223372036854775807 + 1	[xs:integer(9223372036854775808)]	=
+-9223372036854775808 - 1	[xs:integer(-9223372036854775809)]	=
+3037000500 * 3037000500	[xs:integer(9223372037000250000)]	=
+10 div 4	[xs:decimal(2.5)]	=
+10 idiv 4.5	[xs:integer(2)]	=
+10.5 mod 3	[xs:decimal(1.5)]	=
+2e0 * 3	[xs:double(6)]	=
+(1.5 cast as xs:float) + 1	[xs:float(2.5)]	=
+(1.5 cast as xs:float) + 1e0	[xs:double(2.5)]	=
+(1 cast as xs:float) div 3	[xs:float(0.33333334)]	=
+1 div 3	[xs:decimal(0.333333333333333333)]	=
+2 div 3.0	[xs:decimal(0.666666666666666667)]	=
+1e300 * 1e300	[xs:double(INF)]	=
+1 eq 1	[xs:boolean(true)]	=
+1 eq 1.0	[xs:boolean(true)]	=
+1 eq 1e0	[xs:boolean(true)]	=
+1 lt 2	[xs:boolean(true)]	=
+'a' lt 'b'	[xs:boolean(true)]	=
+'a' eq 'A'	[xs:boolean(false)]	=
+$u eq '12'	[xs:boolean(true)]	=
+$u eq 12	!XPTY0004 Values are not comparable (xs:untypedAtomic, xs:integer)	=
+1 eq 'a'	!XPTY0004 In {1 eq "a"}: cannot compare xs:integer to xs:string	=
+() eq 1	[]	=
+(1, 2) eq 1	!XPTY0004 The first operand of 'eq' must contain zero or one item(s)	=
+1e0 div 0 eq 1e0 div 0	[xs:boolean(true)]	=
+0e0 div 0 eq 0e0 div 0	[xs:boolean(false)]	=
+0e0 div 0 ne 0e0 div 0	[xs:boolean(true)]	=
+('2020-01-01' cast as xs:date) lt ('2020-01-02' cast as xs:date)	[xs:boolean(true)]	=
+('2020-01-01' cast as xs:date) eq ('2020-01-01T00:00:00' cast as xs:dateTime)	!XPTY0004 In {xs:date("2020-01-01") eq xs:dateTime("2020-01-01T00:00:00")}: cannot compare xs:date to xs:dateTime	=
+('P1Y' cast as xs:duration) eq ('P12M' cast as xs:duration)	[xs:boolean(true)]	=
+('P1Y' cast as xs:duration) lt ('P12M' cast as xs:duration)	!XPTY0004 Values are not comparable (xs:duration, xs:duration)	=
+('P1Y' cast as xs:yearMonthDuration) lt ('P13M' cast as xs:yearMonthDuration)	[xs:boolean(true)]	=
+('true' cast as xs:boolean) eq ('1' cast as xs:boolean)	[xs:boolean(true)]	=
+('xs:a' cast as xs:QName) eq ('xs:a' cast as xs:QName)	[xs:boolean(true)]	=
+('0A' cast as xs:hexBinary) eq ('0a' cast as xs:hexBinary)	[xs:boolean(true)]	=
+1 = 1	[xs:boolean(true)]	=
+(1, 2) = 2	[xs:boolean(true)]	=
+(1, 2) = (3, 4)	[xs:boolean(false)]	=
+(1, 2) != (1, 2)	[xs:boolean(true)]	=
+() = ()	[xs:boolean(false)]	=
+() != 1	[xs:boolean(false)]	=
+$u = 12	[xs:boolean(true)]	=
+$u = '12'	[xs:boolean(true)]	=
+$u = 12.0	[xs:boolean(true)]	=
+$u = $u	[xs:boolean(true)]	=
+(1, 'a') = 'a'	!XPTY0004 Cannot compare xs:integer to xs:string	=
+1 = 'a'	!XPTY0004 In {1 = "a"}: cannot compare xs:integer to xs:string	=
+(1, 2, 3) < 2	[xs:boolean(true)]	=
+(1, 2, 3) > (3, 4)	[xs:boolean(false)]	=
+('a' cast as xs:untypedAtomic) = ('a' cast as xs:untypedAtomic)	[xs:boolean(true)]	=
+('1e0' cast as xs:untypedAtomic) = 1	[xs:boolean(true)]	=
+('x' cast as xs:untypedAtomic) = 1	!FORG0001 Cannot convert string "x" to double	=
+1 < 2 < 3	!XPST0003 Left operand of < needs parentheses. Or perhaps an XQuery element constructor appears where it is not allowed	=
+1 and 0	[xs:boolean(false)]	=
+1 or 0	[xs:boolean(true)]	=
+'' or ()	[xs:boolean(false)]	=
+(1, 2) and 1	!FORG0006 Effective boolean value is not defined for a sequence of two or more items starting with a numeric value (1)	=
+'a' and 'b'	[xs:boolean(true)]	=
+() and (1 div 0)	[xs:boolean(false)]	=
+1 or (1 div 0)	[xs:boolean(true)]	=
+(1 div 0) or 1	[xs:boolean(true)]	=
+0 and (1 div 0)	[xs:boolean(false)]	=
+('' cast as xs:untypedAtomic) or 0	[xs:boolean(false)]	=
+1e0 div 0 and 1	[xs:boolean(true)]	=
+0e0 div 0 or 0	[xs:boolean(false)]	=
+if (1) then 'y' else 'n'	[xs:string(y)]	=
+if (()) then 'y' else 'n'	[xs:string(n)]	=
+if ((1, 2)) then 'y' else 'n'	!FORG0006 Effective boolean value is not defined for a sequence of two or more items starting with a numeric value (1)	=
+some $x in (1, 2, 3) satisfies $x > 2	[xs:boolean(true)]	=
+every $x in (1, 2, 3) satisfies $x > 2	[xs:boolean(false)]	=
+every $x in () satisfies $x	[xs:boolean(true)]	=
+some $x in (1, 2), $y in (2, 3) satisfies $x = $y	[xs:boolean(true)]	=
+some $x in (1, 'a') satisfies $x = 1	[xs:boolean(true)]	=
+for $x in (1, 2, 3) return $x * 2	[xs:integer(2) xs:integer(4) xs:integer(6)]	=
+for $x in (1, 2), $y in (10, 20) return $x + $y	[xs:integer(11) xs:integer(21) xs:integer(12) xs:integer(22)]	=
+for $x in () return 1	[]	=
+let $x := 3 return $x * $x	[xs:integer(9)]	=
+let $x := (1, 2), $y := $x return ($y, $x)	[xs:integer(1) xs:integer(2) xs:integer(1) xs:integer(2)]	=
+let $x := 1 return let $x := 2 return $x	[xs:integer(2)]	=
+for $x in 1 to 3 return for $y in 1 to $x return $y	[xs:integer(1) xs:integer(1) xs:integer(2) xs:integer(1) xs:integer(2) xs:integer(3)]	=
+let $i := 99 return $i	[xs:integer(99)]	=
+1 to 5	[xs:integer(1) xs:integer(2) xs:integer(3) xs:integer(4) xs:integer(5)]	=
+5 to 1	[]	=
+3 to 3	[xs:integer(3)]	=
+() to 3	[]	=
+1 to ()	[]	=
+1.5 to 3	!XPTY0004 Failed to convert the first operand of 'to': Cannot convert 1.5 to xs:integer	=
+'1' to 3	!XPTY0004 The required item type of the first operand of 'to' is xs:integer. The supplied value is of type xs:string	=
+$u to 14	[xs:integer(12) xs:integer(13) xs:integer(14)]	=
+-2 to 2	[xs:integer(-2) xs:integer(-1) xs:integer(0) xs:integer(1) xs:integer(2)]	=
+9223372036854775806 to 9223372036854775807	[xs:integer(9223372036854775806) xs:integer(9223372036854775807)]	=
+reverse	!XPDY0002 The context item is absent	=
+count	!XPDY0002 The context item is absent	=
+(1 to 3)[2]	[xs:integer(2)]	=
+(1 to 10)[. mod 3 = 0]	[xs:integer(3) xs:integer(6) xs:integer(9)]	=
+(1, 2, 3) ! (. * 2)	[xs:integer(2) xs:integer(4) xs:integer(6)]	=
+(1 to 3) ! (. + 10)	[xs:integer(11) xs:integer(12) xs:integer(13)]	=
+(1 to 3) ! (. - $i)	[xs:integer(-6) xs:integer(-5) xs:integer(-4)]	=
+'a' ! (., .)	[xs:string(a) xs:string(a)]	=
+() ! 1	[]	=
+(1, 2) ! ()	[]	=
+('2020-01-31' cast as xs:date) + ('P1M' cast as xs:yearMonthDuration)	[xs:date(2020-02-29)]	=
+('2020-03-01' cast as xs:date) - ('2020-02-01' cast as xs:date)	[xs:dayTimeDuration(P29D)]	=
+('2020-03-01T10:00:00Z' cast as xs:dateTime) - ('PT90M' cast as xs:dayTimeDuration)	[xs:dateTime(2020-03-01T08:30:00Z)]	=
+('10:00:00' cast as xs:time) + ('PT3H' cast as xs:dayTimeDuration)	[xs:time(13:00:00)]	=
+('P1Y' cast as xs:yearMonthDuration) * 2.5	[xs:yearMonthDuration(P2Y6M)]	=
+('PT1H' cast as xs:dayTimeDuration) div ('PT20M' cast as xs:dayTimeDuration)	[xs:decimal(3)]	=
+('P2Y' cast as xs:yearMonthDuration) div 0	!FOAR0001 Duration cannot be divided by zero	=
+('PT1H' cast as xs:dayTimeDuration) + ('P1M' cast as xs:yearMonthDuration)	!XPTY0004 Cannot add two durations of different type	=
+('2020-01-01' cast as xs:date) + 1	!XPTY0004 Arithmetic operator is not defined for arguments of types (xs:date, xs:integer)	=
+('P1Y' cast as xs:duration) + ('P1Y' cast as xs:duration)	!XPTY0004 Only subtypes of xs:duration can be added	=
+(1 to 5) ! (. + $i)	[xs:integer(8) xs:integer(9) xs:integer(10) xs:integer(11) xs:integer(12)]	=
+(1 to 5) ! (. - 1)	[xs:integer(0) xs:integer(1) xs:integer(2) xs:integer(3) xs:integer(4)]	=
+(1 to $i) ! (. + 1)	[xs:integer(2) xs:integer(3) xs:integer(4) xs:integer(5) xs:integer(6) xs:integer(7) xs:integer(8)]	=
+(1 to 3) ! (. + 1.5)	[xs:decimal(2.5) xs:decimal(3.5) xs:decimal(4.5)]	=
+(1 to 3) ! (. * 2)	[xs:integer(2) xs:integer(4) xs:integer(6)]	=
+($i to 9) ! (. + $i)	[xs:integer(14) xs:integer(15) xs:integer(16)]	=
+for $x in (1 to 3) return ($x, $x)	[xs:integer(1) xs:integer(1) xs:integer(2) xs:integer(2) xs:integer(3) xs:integer(3)]	=
+let $x := (1 to 3) return $x[2]	[xs:integer(2)]	=
+(1, 2, 3)[$i - 5]	[xs:integer(2)]	=
+(1, 2, 3)[. > 1][1]	[xs:integer(2)]	=
+(5, 6, 7)[position]	!XPTY0020 Axis step child::element(Q{}position) cannot be used here: the context item is not a node	=
+($i, $d)[2]	[xs:double(2.5)]	=
+'12' cast as xs:integer	[xs:integer(12)]	=
+'12.5' cast as xs:decimal	[xs:decimal(12.5)]	=
+'1e2' cast as xs:double	[xs:double(100)]	=
+'abc' cast as xs:integer	!FORG0001 Cannot convert string "abc" to an integer	=
+'' cast as xs:integer	!FORG0001 Cannot convert zero-length string to an integer	=
+() cast as xs:integer	!XPTY0004 An empty sequence is not allowed as the value in 'cast as' expression	=
+() cast as xs:integer?	[]	=
+(1, 2) cast as xs:integer	!XPTY0004 The value in 'cast as' expression must contain exactly one item(s)	=
+12 cast as xs:string	[xs:string(12)]	=
+12.50 cast as xs:string	[xs:string(12.5)]	=
+1e6 cast as xs:string	[xs:string(1.0E6)]	=
+1e-7 cast as xs:string	[xs:string(1.0E-7)]	=
+0.000001e0 cast as xs:string	[xs:string(0.000001)]	=
+1.5e0 cast as xs:integer	[xs:integer(1)]	=
+-0.0e0 cast as xs:string	[xs:string(-0)]	=
+('INF' cast as xs:double) cast as xs:integer	!FOCA0002 Cannot convert double INF to an integer	=
+('NaN' cast as xs:double) cast as xs:decimal	!FOCA0002 Cannot convert double "NaN" to decimal	=
+3.7 cast as xs:integer	[xs:integer(3)]	=
+-3.7 cast as xs:integer	[xs:integer(-3)]	=
+'true' cast as xs:boolean	[xs:boolean(true)]	=
+'0' cast as xs:boolean	[xs:boolean(false)]	=
+'yes' cast as xs:boolean	!FORG0001 The string "yes" cannot be cast to a boolean	=
+1 cast as xs:boolean	[xs:boolean(true)]	=
+0e0 cast as xs:boolean	[xs:boolean(false)]	=
+'2020-02-30' cast as xs:date	!FORG0001 Invalid date "2020-02-30" (Non-existent date)	=
+'2020-02-29' cast as xs:date	[xs:date(2020-02-29)]	=
+'2020-02-29T12:00:00Z' cast as xs:dateTime	[xs:dateTimeStamp(2020-02-29T12:00:00Z)]	=
+'2020-02-29T24:00:00' cast as xs:dateTime	[xs:dateTime(2020-03-01T00:00:00)]	=
+('2020-02-29T12:30:00+05:00' cast as xs:dateTime) cast as xs:date	[xs:date(2020-02-29+05:00)]	=
+('2020-02-29T12:30:00+05:00' cast as xs:dateTime) cast as xs:time	[xs:time(12:30:00+05:00)]	=
+'P1Y2M3DT4H' cast as xs:duration	[xs:duration(P1Y2M3DT4H)]	=
+'P1Y2M3DT4H' cast as xs:yearMonthDuration	!FORG0001 Invalid duration value 'P1Y2M3DT4H' (Day component is not allowed in yearMonthDuration)	=
+('P1Y2M3DT4H' cast as xs:duration) cast as xs:dayTimeDuration	[xs:dayTimeDuration(P3DT4H)]	=
+'0A' cast as xs:hexBinary	[xs:hexBinary(0A)]	=
+'AAEC' cast as xs:base64Binary	[xs:base64Binary(AAEC)]	=
+('000102' cast as xs:hexBinary) cast as xs:base64Binary	[xs:base64Binary(AAEC)]	=
+'http://a b' cast as xs:anyURI	[xs:anyURI(http://a b)]	=
+'xs:integer' cast as xs:QName	[xs:QName(xs:integer)]	=
+' 12 ' cast as xs:integer	[xs:integer(12)]	=
+'12' cast as xs:byte	[xs:byte(12)]	=
+'300' cast as xs:byte	!FORG0001 Integer value is out of range for type xs:byte	=
+'-1' cast as xs:nonNegativeInteger	!FORG0001 Integer value is out of range for type xs:nonNegativeInteger	=
+'a b' cast as xs:NCName	!FORG0001 The value 'a b' is not a valid xs:NCName	=
+'abc' cast as xs:token	[xs:token(abc)]	=
+' a  b ' cast as xs:normalizedString	[xs:normalizedString( a  b )]	=
+'2020' cast as xs:gYear	[xs:gYear(2020)]	=
+'--12-25' cast as xs:gMonthDay	[xs:gMonthDay(--12-25)]	=
+1 cast as xs:anyAtomicType	!XPST0080 No value is castable to xs:anyAtomicType	=
+1 cast as xs:NOTATION	!XPST0080 No value is castable to xs:NOTATION	=
+1 cast as xs:nope	!XQST0052 Unknown simple type xs:nope	=
+1 cast as xs:untyped	!XQST0052 Unknown simple type xs:untyped	=
+$u cast as xs:integer	[xs:integer(12)]	=
+('5' cast as xs:integer) + 1	[xs:integer(6)]	=
+('1.50' cast as xs:decimal)	[xs:decimal(1.5)]	=
+('1e-46' cast as xs:float)	[xs:float(0)]	=
+('-INF' cast as xs:double)	[xs:double(-INF)]	=
+(12 cast as xs:untypedAtomic)	[xs:untypedAtomic(12)]	=
+1 +	!XPST0003 Unexpected token <eof> before ...	=
+(1, 2	!XPST0003 After 2 expected ), found <eof>	=
+1 2	!XPST0003 Unexpected token 2: no further input expected	=
+for $x in 1 return	!XPST0003 Unexpected token <eof> before ...	=
+if (1) then 2	!XPST0003 expected 'else', found <eof>	=
+$	!XPST0003 After $, expected a name, found <eof>	=
+1 eq 2 eq 3	!XPST0003 Left operand of `eq` needs parentheses	=
+1 to 2 to 3	!XPST0003 Left operand of `to` needs parentheses	=
+'abc	!XPST0003 Unmatched quote in expression	=
+let $x = 1 return $x	!XPST0003 After `x` expected :=, found =	=
+some $x in 1 return $x	!XPST0003 expected 'satisfies', found `return`	=
+1 instance	!XPST0003 Unexpected token `instance`: no further input expected	=
+child::	!XPST0003 Unrecognized node test	=
+foo::a	!XPST0003 Unknown axis name: foo	=
+@	!XPST0003 Unrecognized node test	=
+.. ..	!XPST0003 Unexpected token ..: no further input expected	=
+1 cast as	!XPST0003 After `as`, expected a name, found <eof>	=
+- 	!XPST0003 Unexpected token <eof> before ...	=
+.	!XPDY0002 The context item is absent	=
+/	!XPDY0002 Finding root of tree: the context item is absent	=
+a	!XPDY0002 The context item is absent	=
+//a	!XPDY0002 Finding root of tree: the context item is absent	=
+.. 	!XPDY0002 The context item is absent	=
+@a	!XPDY0002 The context item is absent	=
+.	[/]	=
+/	[/]	=
+/doc	[/doc]	=
+/doc/a	[/doc/a[1] /doc/a[2] /doc/a[3]]	=
+/doc/*	[/doc/a[1] /doc/a[2] /doc/b[1] /doc/a[3]]	=
+/doc/node()	[/doc/a[1] /doc/a[2] /doc/b[1] /doc/comment()[1] /doc/processing-instruction()[1] /doc/a[3] /doc/text()[1]]	=
+/doc/text()	[/doc/text()[1]]	=
+/doc/comment()	[/doc/comment()[1]]	=
+/doc/processing-instruction()	[/doc/processing-instruction()[1]]	=
+/doc/processing-instruction('pi')	[/doc/processing-instruction()[1]]	=
+/doc/processing-instruction(pi)	[/doc/processing-instruction()[1]]	=
+/doc/processing-instruction('nope')	[]	=
+//a	[/doc/a[1] /doc/a[2] /doc/b[1]/a[1] /doc/a[3]]	=
+//a/@id	[/doc/a[1]/@id /doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+//@id	[/doc/a[1]/@id /doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+//a[@id = '2']	[/doc/a[2]]	=
+//a[2]	[/doc/a[2]]	=
+(//a)[2]	[/doc/a[2]]	=
+(//a)[1]	[/doc/a[1]]	=
+//a[1]	[/doc/a[1] /doc/b[1]/a[1]]	=
+//a[@id][2]	[/doc/a[2]]	=
+//a[. = 'two']	[/doc/a[2]]	=
+//*	[/doc /doc/a[1] /doc/a[2] /doc/a[2]/b[1] /doc/b[1] /doc/b[1]/a[1] /doc/b[1]/c[1] /doc/a[3]]	=
+//node()	[/doc /doc/a[1] /doc/a[1]/text()[1] /doc/a[2] /doc/a[2]/text()[1] /doc/a[2]/b[1] /doc/b[1] /doc/b[1]/a[1] /doc/b[1]/a[1]/text()[1] /doc/b[1]/c[1] /doc/comment()[1] /doc/processing-instruction()[1] /doc/a[3] /doc/text()[1]]	=
+//text()	[/doc/a[1]/text()[1] /doc/a[2]/text()[1] /doc/b[1]/a[1]/text()[1] /doc/text()[1]]	=
+count	[]	=
+/doc/a/b	[/doc/a[2]/b[1]]	=
+/doc/a/..	[/doc]	=
+/doc/b/a/../c	[/doc/b[1]/c[1]]	=
+//a/ancestor::*	[/doc /doc/b[1]]	=
+//c/preceding::*	[/doc/a[1] /doc/a[2] /doc/a[2]/b[1] /doc/b[1]/a[1]]	=
+//c/preceding-sibling::*	[/doc/b[1]/a[1]]	=
+//a[@id='1']/following::*	[/doc/a[2] /doc/a[2]/b[1] /doc/b[1] /doc/b[1]/a[1] /doc/b[1]/c[1] /doc/a[3]]	=
+//a[@id='1']/following-sibling::*	[/doc/a[2] /doc/b[1] /doc/a[3]]	=
+/doc/b/descendant::*	[/doc/b[1]/a[1] /doc/b[1]/c[1]]	=
+/doc/b/descendant-or-self::*	[/doc/b[1] /doc/b[1]/a[1] /doc/b[1]/c[1]]	=
+//a/self::a	[/doc/a[1] /doc/a[2] /doc/b[1]/a[1] /doc/a[3]]	=
+//a/self::b	[]	=
+//c/ancestor-or-self::node()	[/ /doc /doc/b[1] /doc/b[1]/c[1]]	=
+/doc/attribute::*	[]	=
+//a/attribute::id	[/doc/a[1]/@id /doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+//a/@*	[/doc/a[1]/@id /doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+/doc/a[1]/child::text()	[/doc/a[1]/text()[1]]	=
+/descendant::a[2]	[/doc/a[2]]	=
+//a/parent::*	[/doc /doc/b[1]]	=
+/doc/b/a/parent::b	[/doc/b[1]]	=
+//a/namespace::*	[/doc/a[1]/namespace::xml /doc/a[2]/namespace::xml /doc/b[1]/a[1]/namespace::xml /doc/a[3]/namespace::xml]	=
+//a/namespace-node()	[/doc/a[1]/namespace::xml /doc/a[2]/namespace::xml /doc/b[1]/a[1]/namespace::xml /doc/a[3]/namespace::xml]	=
+/doc/a/string-length	[]	=
+/doc/element()	[/doc/a[1] /doc/a[2] /doc/b[1] /doc/a[3]]	=
+/doc/element(a)	[/doc/a[1] /doc/a[2] /doc/a[3]]	=
+/doc/element(b)	[/doc/b[1]]	=
+/doc/element(*)	[/doc/a[1] /doc/a[2] /doc/b[1] /doc/a[3]]	=
+//attribute(id)	[/doc/a[1]/@id /doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+//attribute()	[/doc/a[1]/@id /doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+/document-node()	[]	=
+/document-node(element(doc))	[]	=
+/document-node(element(x))	[]	=
+self::document-node()	[/]	=
+/doc/node()[2]	[/doc/a[2]]	=
+/doc/(a, b)	[/doc/a[1] /doc/a[2] /doc/b[1] /doc/a[3]]	=
+/doc/(1, 2)	[xs:integer(1) xs:integer(2)]	=
+/doc/(a, 1)	!XPTY0018 Cannot mix nodes and atomic values in the result of a path expression	=
+/doc/a/1	[xs:integer(1) xs:integer(1) xs:integer(1)]	=
+(1, 2)/a	!XPTY0019 The required item type of the first operand of '/' is node()	=
+/doc/a/@id/..	[/doc/a[1] /doc/a[2]]	=
+/doc/a[@id = (1, 3)]	[/doc/a[1]]	=
+/doc/a[@id = 2]	[/doc/a[2]]	=
+/doc/a[@id eq '2']	[/doc/a[2]]	=
+/doc/a[@id eq 2]	!XPTY0004 Values are not comparable (xs:untypedAtomic, xs:integer)	=
+//a[@id > 1]	[/doc/a[2] /doc/b[1]/a[1]]	=
+//a[b]	[/doc/a[2]]	=
+//a[not]	[]	=
+//a[c]	[]	=
+//a[.//b]	[/doc/a[2]]	=
+/doc/*[3]	[/doc/b[1]]	=
+/doc/*[position]	[]	=
+//a[1.5]	[]	=
+//a[0]	[]	=
+//a[true]	[]	=
+/doc/a[$i]	[]	=
+/doc/*[$i - 5]	[/doc/a[2]]	=
+//a | //b	[/doc/a[1] /doc/a[2] /doc/a[2]/b[1] /doc/b[1] /doc/b[1]/a[1] /doc/a[3]]	=
+//a union //c	[/doc/a[1] /doc/a[2] /doc/b[1]/a[1] /doc/b[1]/c[1] /doc/a[3]]	=
+//a intersect /doc/a	[/doc/a[1] /doc/a[2] /doc/a[3]]	=
+//a except /doc/a	[/doc/b[1]/a[1]]	=
+/doc/a | /doc/a	[/doc/a[1] /doc/a[2] /doc/a[3]]	=
+/doc/a except /doc/a	[]	=
+(//a | //b)/@id	[/doc/a[1]/@id /doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+/doc/* | /doc/text()	[/doc/a[1] /doc/a[2] /doc/b[1] /doc/a[3] /doc/text()[1]]	=
+/doc/@* | /doc/node()	[/doc/a[1] /doc/a[2] /doc/b[1] /doc/comment()[1] /doc/processing-instruction()[1] /doc/a[3] /doc/text()[1]]	=
+//b | 1	!XPTY0004 The required item type of the second operand of 'union' is gnode()	=
+1 | 2	!XPTY0004 The required item type of the first operand of 'union' is gnode()	=
+() | //c	[/doc/b[1]/c[1]]	=
+//c | ()	[/doc/b[1]/c[1]]	=
+//a intersect ()	[]	=
+//a except ()	[/doc/a[1] /doc/a[2] /doc/b[1]/a[1] /doc/a[3]]	=
+/doc/a[1] intersect //a	[/doc/a[1]]	=
+/doc/a[1] is /doc/a[1]	[xs:boolean(true)]	=
+/doc/a[1] is /doc/a[2]	[xs:boolean(false)]	=
+/doc/a[1] << /doc/a[2]	[xs:boolean(true)]	=
+/doc/a[1] >> /doc/a[2]	[xs:boolean(false)]	=
+() is /doc/a[1]	[]	=
+/doc/a is /doc/a[1]	!XPTY0004 A sequence of more than one item { (<a>, <a>) } is not allowed as the first operand of 'is'	!XPTY0004 A sequence of more than one item is not allowed as the first operand of 'is' (<a>, <a>) 
+1 is 1	!XPTY0004 The required item type of the first operand of 'is' is gnode()	=
+/doc/a ! @id	[/doc/a[1]/@id /doc/a[2]/@id]	=
+/doc/a/@id ! (. + 1)	[xs:double(2) xs:double(3)]	=
+//a ! (if (@id) then @id else 'none')	[/doc/a[1]/@id /doc/a[2]/@id /doc/b[1]/a[1]/@id xs:string(none)]	=
+/doc/a[1]/text() = 'one'	[xs:boolean(true)]	=
+/doc/a = 'two'	[xs:boolean(true)]	=
+/doc/a/@id = 3	[xs:boolean(false)]	=
+/doc/a/@id + 1	!XPTY0004 A sequence of more than one item { (u"1", u"2") } is not allowed as the first operand of '+'	=
+/doc/a[1]/@id + 1	[xs:double(2)]	=
+/doc/a[1]/@id * $d	[xs:double(2.5)]	=
+for $a in //a return $a/@id	[/doc/a[1]/@id /doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+some $a in //a satisfies $a/@id = 3	[xs:boolean(true)]	=
+/doc/a[1] = /doc/a[1]	[xs:boolean(true)]	=
+/doc/a[1] eq 'one'	[xs:boolean(true)]	=
+/doc/a eq 'one'	!XPTY0004 A sequence of more than one item { (u"one", u"two") } is not allowed as the first operand of 'eq'	=
+//b = ''	[xs:boolean(true)]	=
+-//a[1]/@id	!XPTY0004 A sequence of more than one item { (u"1", u"3") } is not allowed as the second operand of '-'	=
+/doc/a[@id = 1]/text() cast as xs:string	[xs:string(one)]	=
+/doc/a[@id = 1] cast as xs:string	[xs:string(one)]	=
+/doc/a[@id = 1]/@id cast as xs:integer	[xs:integer(1)]	=
+(/doc/a)[3] cast as xs:string?	[xs:string()]	=
+$n	[/]	=
+$n/doc/a[1]	[/doc/a[1]]	=
+$n//c	[/doc/b[1]/c[1]]	=
