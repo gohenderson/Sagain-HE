@@ -17,8 +17,34 @@ namespace Saxon.Functions;
 
 /// <summary>The functions <c>fn:id()</c> and <c>fn:element-with-id()</c>.</summary>
 /// <remarks>Binding the context for a function item (Java <c>bindContext</c>) isn't ported.</remarks>
-public abstract class SuperId : SystemFunction
+public abstract class SuperId : SystemFunction, IContextAccessorFunction
 {
+    /// <summary>Whether the function reads the context node (the one-argument form).</summary>
+    public bool DependsOnContext => Arity == 1;
+
+    /// <summary>The one-argument form bound to the context node, as a function item.</summary>
+    /// <param name="context">The dynamic context.</param>
+    public IFunctionItem BindContext(IXPathContext context)
+    {
+        if (Arity == 2)
+        {
+            return this;
+        }
+        Func<IXPathContext, ISequence[], ISequence> body;
+        try
+        {
+            var target = GetContextNode(context);
+            body = (cxt, args) => Call(cxt, [args[0], target]);
+        }
+        catch (XPathException e)
+        {
+            // Test function-lookup-350. Don't throw the error unless and until the function is called.
+            body = (cxt, args) => throw e;
+        }
+        return new CallableFunction(new SymbolicName.F(FunctionName, 1), body,
+                                    new SpecificFunctionType(SequenceType.StringSequence, SequenceType.NodeSequence));
+    }
+
     /// <summary>The operation of <c>fn:id()</c> (Java <c>ID</c>).</summary>
     public const int IdOp = 0;
 

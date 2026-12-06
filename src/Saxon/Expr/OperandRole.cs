@@ -16,8 +16,7 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>
 /// Not yet ported: <c>FLWOR_TUPLE_CONSTRAINED</c> and <c>PATTERN</c>, which come with FLWOR
-/// expressions and patterns. Function item types (<see cref="GetTypeDeterminedUsage"/>) come with
-/// higher-order functions.
+/// expressions and patterns.
 /// </remarks>
 public sealed class OperandRole
 {
@@ -108,10 +107,17 @@ public sealed class OperandRole
     /// <summary>Whether the operand is one of a choice of operands, only one of which is evaluated.</summary>
     public bool IsInChoiceGroup => (Properties & InChoiceGroup) != 0;
 
-    /// <summary>The usage that follows from an operand's type: absorption for plain types, otherwise navigation.</summary>
+    /// <summary>
+    /// The usage that follows from an operand's type: inspection for function types, absorption
+    /// for plain types, otherwise navigation.
+    /// </summary>
     /// <param name="type">The type.</param>
-    public static OperandUsage GetTypeDeterminedUsage(IItemType type) =>
-        type is IPlainType ? OperandUsage.Absorption : OperandUsage.Navigation;
+    public static OperandUsage GetTypeDeterminedUsage(IItemType type) => type switch
+    {
+        IFunctionItemType => OperandUsage.Inspection,
+        IPlainType => OperandUsage.Absorption,
+        _ => OperandUsage.Navigation,
+    };
 
     /// <summary>This role with a flag set or cleared.</summary>
     /// <param name="property">The flag.</param>

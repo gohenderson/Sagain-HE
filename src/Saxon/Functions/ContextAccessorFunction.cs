@@ -4,19 +4,26 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Expr;
+using Saxon.Om;
+
 namespace Saxon.Functions;
 
 /// <summary>
 /// A built-in function that reads the dynamic context, such as <c>position()</c> or the
 /// zero-argument forms of <c>string()</c> and <c>name()</c>.
 /// </summary>
-/// <remarks>
-/// The Java's <c>bindContext</c> (from <c>IContextAccessorFunction</c>), which binds the
-/// function to a context as a function item, comes with function items; the subclasses here
-/// each implement <see cref="AbstractFunction.Call"/> themselves, as they do in the Java.
-/// </remarks>
-public abstract class ContextAccessorFunction : SystemFunction
+public abstract class ContextAccessorFunction : SystemFunction, IContextAccessorFunction
 {
-    /// <summary>Whether the function depends on the context (always).</summary>
-    public static bool DependsOnContext => true;
+    /// <inheritdoc/>
+    public virtual bool DependsOnContext => true;
+
+    /// <inheritdoc/>
+    public abstract IFunctionItem BindContext(IXPathContext context);
+
+    /// <summary>Calls the function, bound to the context.</summary>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="arguments">The arguments.</param>
+    public override ISequence Call(IXPathContext context, ISequence[] arguments) =>
+        BindContext(context).Call(context, arguments);
 }

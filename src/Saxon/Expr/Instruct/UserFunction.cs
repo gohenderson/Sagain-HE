@@ -1,0 +1,343 @@
+// Ported from net/sf/saxon/expr/instruct/UserFunction.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using System.Text;
+using Saxon.Expr.Elab;
+using Saxon.Expr.Parser;
+using Saxon.Functions;
+using Saxon.Om;
+using Saxon.Str;
+using Saxon.Trans;
+using Saxon.Type;
+using Saxon.Value;
+
+namespace Saxon.Expr.Instruct;
+
+/// <summary>
+/// A user-defined function: in XPath, the function an inline function expression
+/// (<c>function($x) { $x + 1 }</c>) makes. It is a function item.
+/// </summary>
+/// <remarks>
+/// In part, for XPath's inline functions: XSLT's and XQuery's functions (components,
+/// visibility, streamability, memo functions, tail calls, inlining, updating functions, push
+/// evaluation and keyword arguments) come with XSLT and XQuery; <c>export</c> (SEF files)
+/// isn't ported.
+/// </remarks>
+public class UserFunction : Actor, IFunctionItem, IContextOriginator
+{
+    private static readonly string SaxonDotEqName = "Q{" + NamespaceUri.Saxon + "}dot";
+    private readonly object _lock = new();
+    private StructuredQName? _functionName;
+    private UserFunctionParameter[] _parameterDefinitions = [];
+    private SequenceType _resultType = SequenceType.AnySequence;
+    private SequenceType _declaredResultType = SequenceType.AnySequence;
+    private volatile ISequenceEvaluator? _bodyEvaluator;
+
+    /// <summary>The function's name (for an inline function, a made-up name in the anonymous namespace).</summary>
+    public StructuredQName FunctionName
+    {
+        get => _functionName ?? throw new InvalidOperationException("The function has no name");
+        set => _functionName = value;
+    }
+
+    StructuredQName? IFunctionItem.FunctionName => _functionName;
+
+    /// <inheritdoc/>
+    public string Description
+    {
+        get
+        {
+            var name = FunctionName;
+            if (!name.HasUri(NamespaceUri.Anonymous))
+            {
+                return name.DisplayName;
+            }
+            var first = true;
+            var sb = new StringBuilder("function");
+            if (_parameterDefinitions.Length != 1 || _parameterDefinitions[0].VariableQName.EQName != SaxonDotEqName)
+            {
+                sb.Append('(');
+                foreach (var param in _parameterDefinitions)
+                {
+                    if (first)
+                    {
+                        first = false;
+                    }
+                    else
+                    {
+                        sb.Append(", ");
+                    }
+                    sb.Append('$').Append(param.VariableQName.DisplayName);
+                }
+                sb.Append(')');
+            }
+            sb.Append('{');
+            var body = Body;
+            if (body is null)
+            {
+                sb.Append("...");
+            }
+            else
+            {
+                sb.Append(body.ToShortString().Replace("$saxon:dot!", ""));
+            }
+            sb.Append('}');
+            return sb.ToString();
+        }
+    }
+
+    /// <inheritdoc/>
+    public override SymbolicName SymbolicName => new SymbolicName.F(FunctionName, Arity);
+
+    /// <inheritdoc/>
+    public IFunctionItemType FunctionItemType => GetFunctionItemType(_parameterDefinitions.Length);
+
+    /// <summary>The function's type, for a call with the first <paramref name="arity"/> arguments.</summary>
+    /// <param name="arity">The arity.</param>
+    public IFunctionItemType GetFunctionItemType(int arity)
+    {
+        var argTypes = new SequenceType[arity];
+        for (var i = 0; i < arity; i++)
+        {
+            argTypes[i] = _parameterDefinitions[i].RequiredType;
+        }
+        return new SpecificFunctionType(argTypes, ResultType);
+    }
+
+    /// <inheritdoc/>
+    public OperandRole[] GetOperandRoles()
+    {
+        // The Java's first role depends on an XSLT function's declared streamability; for
+        // XPath's functions it is unclassified, which gives the same as the others.
+        var roles = new OperandRole[Arity];
+        for (var i = 0; i < roles.Length; i++)
+        {
+            var required = GetArgumentType(i);
+            roles[i] = new OperandRole(0, OperandRole.GetTypeDeterminedUsage(required.PrimaryType), required);
+        }
+        return roles;
+    }
+
+    /// <summary>The parameters.</summary>
+    public UserFunctionParameter[] ParameterDefinitions => _parameterDefinitions;
+
+    /// <summary>Sets the parameters.</summary>
+    /// <param name="parameters">The parameters.</param>
+    public void SetParameterDefinitions(UserFunctionParameter[] parameters)
+    {
+        _parameterDefinitions = parameters ?? throw new ArgumentNullException(nameof(parameters));
+        MinimumArity = parameters.Count(p => p.IsRequired);
+    }
+
+    /// <summary>The number of arguments that must be supplied.</summary>
+    public int MinimumArity { get; private set; }
+
+    /// <summary>The parameters' names.</summary>
+    public StructuredQName[] ParameterNames => _parameterDefinitions.Select(p => p.VariableQName).ToArray();
+
+    /// <summary>Sets the declared result type.</summary>
+    /// <param name="resultType">The type.</param>
+    public void SetResultType(SequenceType resultType)
+    {
+        _declaredResultType = resultType ?? throw new ArgumentNullException(nameof(resultType));
+        _resultType = resultType;
+    }
+
+    /// <summary>
+    /// The result type: the declared one or, when that is <c>item()*</c>, the body's static type
+    /// (which the Java takes only when the body calls no user functions, which XPath can't).
+    /// </summary>
+    public SequenceType ResultType
+    {
+        get
+        {
+            if (ReferenceEquals(_resultType, SequenceType.AnySequence) && Body is not null)
+            {
+                _resultType = SequenceType.MakeSequenceType(Body.ItemType, Body.Cardinality);
+            }
+            return _resultType;
+        }
+    }
+
+    /// <summary>The declared result type.</summary>
+    public SequenceType DeclaredResultType => _declaredResultType;
+
+    /// <summary>The declared type of an argument.</summary>
+    /// <param name="n">The argument's position, from 0.</param>
+    public SequenceType GetArgumentType(int n) => _parameterDefinitions[n].RequiredType;
+
+    /// <summary>How the body is evaluated (lazily, as a function that isn't tail-recursive).</summary>
+    public ISequenceEvaluator BodyEvaluator
+    {
+        get
+        {
+            if (_bodyEvaluator is null)
+            {
+                ComputeEvaluationMode();
+            }
+            return _bodyEvaluator!;
+        }
+        set => _bodyEvaluator = value;
+    }
+
+    /// <summary>Decides how the body is evaluated.</summary>
+    public void ComputeEvaluationMode() =>
+        _bodyEvaluator = (Body ?? throw new InvalidOperationException("No body")).MakeElaborator().Lazily(true, false);
+
+    /// <inheritdoc/>
+    public int Arity => _parameterDefinitions.Length;
+
+    /// <inheritdoc/>
+    public bool IsSequenceVariadic => false;
+
+    /// <summary>The number of references to the function.</summary>
+    public int ReferenceCount { get; private set; }
+
+    /// <summary>Counts a reference to the function.</summary>
+    public void IncrementReferenceCount() => ReferenceCount++;
+
+    /// <summary>Type-checks the body, and checks it against the declared result type.</summary>
+    /// <param name="visitor">The expression visitor.</param>
+    /// <exception cref="XPathException">A static error in the body.</exception>
+    public void TypeCheck(ExpressionVisitor visitor)
+    {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+        var exp = Body ?? throw new InvalidOperationException("No body");
+        // The Java warns here about an XSLT function body that is xsl:value-of.
+        ExpressionTool.ResetPropertiesWithinSubtree(exp);
+        Expression exp2;
+        try
+        {
+            var info = ContextItemStaticInfo.Absent;
+            exp2 = exp.TypeCheck(visitor, info);
+            if (!_declaredResultType.Equals(SequenceType.AnySequence))
+            {
+                var errorCode = PackageData is { IsXslt: true } && _functionName is not null ? "XTTE0780" : "XPTY0004";
+                RoleDiagnostic Role() => new(RoleDiagnostic.FunctionResult,
+                    _functionName is null ? "" : _functionName.DisplayName + "#" + Arity, 0, errorCode);
+                exp2 = visitor.Configuration.GetTypeChecker(false).StaticTypeCheck(exp2, _declaredResultType, Role, visitor);
+            }
+        }
+        catch (XPathException err)
+        {
+            throw err.MaybeWithLocation(Location);
+        }
+        if (exp2 != exp)
+        {
+            Body = exp2;
+        }
+    }
+
+    /// <inheritdoc/>
+    public IXPathContext MakeNewContext(IXPathContext callingContext, IContextOriginator? originator)
+    {
+        if (callingContext is null)
+        {
+            throw new ArgumentNullException(nameof(callingContext));
+        }
+        var c2 = callingContext.NewCleanContext();
+        // The Java also sets XSLT's temporary output state, output URI and current component.
+        c2.Origin = originator;
+        return c2;
+    }
+
+    /// <inheritdoc/>
+    public ISequence Call(IXPathContext context, ISequence[] arguments)
+    {
+        if (_bodyEvaluator is null)
+        {
+            lock (_lock)
+            {
+                if (_bodyEvaluator is null)
+                {
+                    ComputeEvaluationMode();
+                }
+            }
+        }
+        var c2 = (XPathContextMajor)context;
+        c2.SetStackFrame(StackFrameMap, arguments);
+        try
+        {
+            return _bodyEvaluator!.Evaluate(c2);
+        }
+        catch (XPathException err)
+        {
+            throw err.MaybeWithLocation(Location).MaybeWithContext(c2);
+        }
+    }
+
+    /// <inheritdoc/>
+    public bool IsTrustedResultType => false;
+
+    /// <inheritdoc/>
+    public bool IsMap => false;
+
+    /// <inheritdoc/>
+    public bool IsArray => false;
+
+    /// <inheritdoc/>
+    public Genre Genre => Genre.Function;
+
+    /// <inheritdoc/>
+    public IItem? ItemAt(int n) => n == 0 ? this : null;
+
+    /// <inheritdoc/>
+    public IGroundedValue Subsequence(int start, int length) => ItemDefaults.Subsequence(this, start, length);
+
+    /// <inheritdoc/>
+    public int Length => 1;
+
+    /// <inheritdoc/>
+    public bool EffectiveBooleanValue() => ExpressionTool.EffectiveBooleanValue(this);
+
+    /// <inheritdoc/>
+    public IGroundedValue Reduce() => this;
+
+    /// <inheritdoc/>
+    public IItem Head() => this;
+
+    /// <inheritdoc/>
+    public ISequenceIterator Iterate() => Tree.Iter.SingletonIterator.MakeIterator(this);
+
+    /// <inheritdoc/>
+    public IGroundedValue Materialize() => this;
+
+    /// <inheritdoc/>
+    public ISequence MakeRepeatable() => this;
+
+    /// <inheritdoc/>
+    public IGroundedValue Concatenate(params IGroundedValue[] others) => GroundedValueDefaults.Concatenate(this, others);
+
+    /// <inheritdoc/>
+    public UnicodeString UnicodeStringValue =>
+        throw new XPathException("The string value of a function is not defined", "FOTY0014");
+
+    /// <inheritdoc/>
+    public string StringValue => UnicodeStringValue.ToString();
+
+    /// <inheritdoc/>
+    public string ToShortString() => Description;
+
+    /// <inheritdoc/>
+    public IAtomicSequence Atomize() => throw new XPathException("Functions cannot be atomized", "FOTY0013");
+
+    /// <summary>The position of a parameter, or -1.</summary>
+    /// <param name="name">The parameter's name.</param>
+    public int GetPositionOfParameter(StructuredQName name)
+    {
+        for (var i = 0; i < _parameterDefinitions.Length; i++)
+        {
+            if (_parameterDefinitions[i].VariableQName.Equals(name))
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+}

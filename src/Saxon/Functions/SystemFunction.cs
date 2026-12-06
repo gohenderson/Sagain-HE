@@ -247,6 +247,42 @@ public abstract class SystemFunction : AbstractFunction
     /// <inheritdoc/>
     public override SequenceType ResultType => SequenceType.MakeSequenceType(ResultItemType, Details.Cardinality);
 
+    /// <summary>The function's type, from its signature.</summary>
+    public override IFunctionItemType FunctionItemType
+    {
+        get
+        {
+            var resultType = SequenceType.MakeSequenceType(ResultItemType, Details.Cardinality);
+            var paramTypes = Details.ParamTypes;
+            var args = new SequenceType[_arity];
+            for (var i = 0; i < _arity && i < paramTypes.Length; i++)
+            {
+                args[i] = paramTypes[i]!;
+            }
+            return new SpecificFunctionType(args, resultType);
+        }
+    }
+
+    /// <summary>
+    /// Whether this is the same function as another: the same name and arity, unless it depends
+    /// on the focus or the static context (then only itself).
+    /// </summary>
+    /// <param name="obj">The other.</param>
+    public override bool Equals(object? obj) =>
+        ReferenceEquals(this, obj) || (obj is SystemFunction other &&
+                                       FunctionName.Equals(other.FunctionName) &&
+                                       Arity == other.Arity &&
+                                       (Details.Properties & (BuiltInFunctionSet.Focus | BuiltInFunctionSet.DependsOnStaticContext)) == 0);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => base.GetHashCode();
+
+    /// <inheritdoc/>
+    public override string UniqueIdentifier =>
+        (Details.Properties & (BuiltInFunctionSet.Focus | BuiltInFunctionSet.DependsOnStaticContext)) == 0
+            ? Description
+            : base.UniqueIdentifier;
+
     /// <inheritdoc/>
     public override SequenceType[] ArgumentTypes
     {

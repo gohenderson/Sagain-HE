@@ -355,6 +355,8 @@ public static class SaxonType
                     default:
                         throw new ArgumentException("Unknown node kind " + node.NodeKind);
                 }
+            case IFunctionItem function:
+                return function.FunctionItemType;
             default:
                 throw new NotSupportedException("Item type of " + item.Genre + " items isn't ported yet");
         }

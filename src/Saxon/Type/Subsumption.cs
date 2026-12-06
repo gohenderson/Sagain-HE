@@ -109,8 +109,31 @@ public static class Subsumption
             Genre.Any => RelationshipFromAny(t1, t2),
             Genre.XNode => RelationshipFromXNode((GNode.XNodeType)t1, t2),
             Genre.Atomic => RelationshipFromAtomic((IPlainType)t1, t2),
+            Genre.Function => RelationshipFromFunction((IFunctionItemType)t1, t2),
             _ => throw new NotSupportedException("Type relationships for " + t1.Genre + " types are not ported yet"),
         };
+    }
+
+    private static Affinity RelationshipFromFunction(IFunctionItemType f1, IItemType t2)
+    {
+        if (ReferenceEquals(t2, AnyFunctionType.Instance) || ReferenceEquals(t2, AnyItemType.Instance))
+        {
+            return Affinity.SubsumedBy;
+        }
+        if (t2 is IFunctionItemType { IsArrayType: true } or IFunctionItemType { IsMapType: true })
+        {
+            return InverseRelationship(ComputeRelationship(t2, f1));
+        }
+        if (t2 is IFunctionItemType f2)
+        {
+            var signatureRelationship = f1.Relationship(f2);
+            // The Java combines this with the relationship of the types' annotation assertions,
+            // which XPath hasn't got (the same type).
+            return signatureRelationship == Affinity.Disjoint
+                ? Affinity.Disjoint
+                : CombineRelationships(signatureRelationship, Affinity.SameType);
+        }
+        return Affinity.Disjoint;
     }
 
     private static Affinity RelationshipFromAny(IItemType t1, IItemType t2)

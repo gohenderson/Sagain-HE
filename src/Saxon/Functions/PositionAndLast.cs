@@ -49,6 +49,27 @@ public abstract class PositionAndLast : ContextAccessorFunction
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments) => EvaluateItem(context);
 
+    /// <summary>
+    /// The function bound to the context: one that returns the position or size there (or, with
+    /// no focus, one that raises the error when called).
+    /// </summary>
+    /// <param name="context">The dynamic context.</param>
+    public override IFunctionItem BindContext(IXPathContext context)
+    {
+        Int64Value value;
+        try
+        {
+            value = EvaluateItem(context);
+        }
+        catch (XPathException e)
+        {
+            // This happens with a dynamic lookup of position() or last() when there is no context item.
+            var name = new SymbolicName.F(FunctionName, Arity);
+            return new CallableFunction(name, (cxt, args) => throw e, FunctionItemType).WithDescription(Description);
+        }
+        return new ConstantFunction(FunctionName, value, SequenceType.SingleInteger);
+    }
+
     /// <summary>The function <c>position()</c>.</summary>
     public sealed class Position : PositionAndLast
     {
