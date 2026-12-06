@@ -129,7 +129,14 @@ public class SequenceCoercer : UnaryExpression
         }
         Operand.TypeCheck(visitor, contextInfo);
         // We may now know that no coercion is needed.
+        // The exception is with functions, where function coercion is always done, to ensure that
+        // the parameters of a function call are checked against the required types even if the
+        // actual function accepts a supertype.
         var reqItemType = _requiredType.PrimaryType;
+        if (reqItemType is SpecificFunctionType)
+        {
+            return this; // Function coercion is mandatory
+        }
         var reqCardinality = _requiredType.Cardinality;
         var th = visitor.Configuration.TypeHierarchy;
         var supplied = Operand.ChildExpression;

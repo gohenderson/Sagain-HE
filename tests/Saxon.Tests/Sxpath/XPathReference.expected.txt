@@ -1319,3 +1319,112 @@ plan	false() or /doc/a	exists(((/)/child::element(Q{}doc))/child::element(Q{}a))
 plan	/doc/a and true()	exists(((/)/child::element(Q{}doc))/child::element(Q{}a))
 plan	boolean(/doc/a) and boolean(/doc/b)	(exists(((/)/child::element(Q{}doc))/child::element(Q{}a))) and (exists(((/)/child::element(Q{}doc))/child::element(Q{}b)))
 plan	count(/doc/a) and $i	(exists(((/)/child::element(Q{}doc))/child::element(Q{}a))) and $i
+count#1	[Count]	=
+count#1((1, 2, 3))	[xs:integer(3)]	=
+concat#3('a', 'b', 'c')	[xs:string(abc)]	=
+xs:integer#1('12')	[xs:integer(12)]	=
+xs:date#1('2020-01-02')	[xs:date(2020-01-02)]	=
+Q{http://www.w3.org/2005/xpath-functions}abs#1(-3)	[xs:integer(3)]	=
+upper-case#1	[UpperCase]	=
+nope#1	!XPST0017 Function Q{http://www.w3.org/2005/xpath-functions}nope#1 not found	=
+count#7	!XPST0017 Function Q{http://www.w3.org/2005/xpath-functions}count#7 not found	=
+let $f := upper-case#1 return $f('abc')	[xs:string(ABC)]	=
+let $f := substring#2 return $f('abcdef', 3)	[xs:string(cdef)]	=
+function($x) { $x * 2 }	[BoundUserFunction]	=
+function($x) { $x * 2 }(21)	[xs:integer(42)]	=
+function($x as xs:integer) as xs:integer { $x + 1 }(1)	[xs:integer(2)]	=
+function($x as xs:integer) as xs:integer { $x + 1 }('a')	!XPTY0004 Failed to convert the first argument of function($x){$x + 1}(): Cannot convert "a" to xs:integer	=
+function() { 42 }()	[xs:integer(42)]	=
+function($a, $b) { $a || $b }('x', 'y')	[xs:string(xy)]	=
+let $n := 10 return function($x) { $x + $n }(5)	[xs:integer(15)]	=
+let $n := 10, $m := 3 return function($x) { function($y) { $x + $y + $n + $m } }(1)(2)	[xs:integer(16)]	=
+for $i in 1 to 3 return function($x) { $x * $i }(10)	[xs:integer(10) xs:integer(20) xs:integer(30)]	=
+let $f := function($x) { $x * $x } return ($f(2), $f(3))	[xs:integer(4) xs:integer(9)]	=
+let $f := function($x) { $x } return $f(1, 2)	!XPTY0004 Number of arguments required for dynamic call to function($x){$x} is 1; number supplied = 2	=
+let $f := function($x) { $x } return $f()	!XPTY0004 Number of arguments required for dynamic call to function($x){$x} is 1; number supplied = 0	=
+let $f := 1 return $f(1)	!XPTY0004 The required item type of the target of a dynamic function call {1} is function(*)	=
+let $f := (count#1, sum#1) return $f(1)	!XPTY0004 The target of a dynamic function call {(fn:count#1, fn:sum#1)} must contain exactly one item(s)	=
+substring(?, 2)('abcd')	[xs:string(bcd)]	=
+substring('abcd', ?)(3)	[xs:string(cd)]	=
+substring(?, ?, 2)('abcd', 2)	[xs:string(bc)]	=
+concat('a', ?, 'c')('b')	[xs:string(abc)]	=
+let $f := function($a, $b, $c) { $a + $b * $c } return $f(1, ?, 3)(2)	[xs:integer(7)]	=
+let $f := function($a, $b) { $a - $b } return $f(?, 1)(10)	[xs:integer(9)]	=
+'abc' => upper-case()	[xs:string(ABC)]	=
+'abc' => substring(2)	[xs:string(bc)]	=
+'abcd' => substring(2) => string-length()	[xs:integer(3)]	=
+let $f := upper-case#1 return 'abc' => $f()	[xs:string(ABC)]	=
+(1, 2, 3) => sum() => string()	[xs:string(6)]	=
+function-arity(count#1)	[xs:integer(1)]	=
+function-arity(substring#3)	[xs:integer(3)]	=
+function-arity(function($a, $b) { $a })	[xs:integer(2)]	=
+function-arity(substring(?, 1))	[xs:integer(1)]	=
+function-name(count#1)	[xs:QName(fn:count)]	=
+function-name(xs:integer#1)	[xs:QName(xs:integer)]	=
+function-name(function($a) { $a })	[]	=
+function-name(substring(?, 1))	[]	=
+function-lookup(QName('http://www.w3.org/2005/xpath-functions', 'count'), 1)((1, 2))	[xs:integer(2)]	=
+function-lookup(QName('http://www.w3.org/2005/xpath-functions', 'count'), 2)	[]	=
+function-lookup(QName('http://www.w3.org/2005/xpath-functions', 'nope'), 1)	[]	=
+function-lookup(xs:QName('xs:integer'), 1)('5')	[xs:integer(5)]	=
+function-name(function-lookup(QName('http://www.w3.org/2005/xpath-functions', 'concat'), 4))	[xs:QName(fn:concat)]	=
+function-arity(function-lookup(QName('http://www.w3.org/2005/xpath-functions', 'concat'), 4))	[xs:integer(4)]	=
+count#1 instance of function(*)	[xs:boolean(true)]	=
+count#1 instance of function(item()*) as xs:integer	[xs:boolean(true)]	=
+count#1 instance of function(item()) as xs:integer	[xs:boolean(true)]	=
+count#1 instance of function(item()*, item()*) as xs:integer	[xs:boolean(false)]	=
+count#1 instance of function(xs:string) as item()*	[xs:boolean(true)]	=
+count#1 instance of function(item()*) as xs:string	[xs:boolean(false)]	=
+upper-case#1 instance of function(xs:string?) as xs:string	[xs:boolean(true)]	=
+function($x as xs:integer) { $x } instance of function(xs:integer) as item()*	[xs:boolean(true)]	=
+function($x as xs:integer) { $x } instance of function(xs:decimal) as item()*	[xs:boolean(false)]	=
+function($x as xs:integer) { $x } instance of function(xs:int) as item()*	[xs:boolean(true)]	=
+1 instance of function(*)	[xs:boolean(false)]	=
+(count#1, sum#1) instance of function(*)+	[xs:boolean(true)]	=
+count#1 treat as function(*)	[Count]	=
+1 treat as function(*)	!XPDY0050 The required item type of the value in 'treat as' expression is function(*)	=
+string(count#1)	!FOTY0014 The string value of a function is not defined	=
+data(count#1)	!FOTY0013 Cannot atomize a function item	=
+count#1 eq 1	!FOTY0013 The required item type of the first operand of 'eq' is xs:anyAtomicType. The supplied value is a function	=
+boolean(count#1)	!FORG0006 Effective boolean value is defined only for sequences containing booleans, strings, numbers, URIs, or nodes. The supplied expression `fn:count#1 delivers items of type (function(item()*) as xs:integer)	=
+if (count#1) then 1 else 2	!FORG0006 Effective boolean value is defined only for sequences containing booleans, strings, numbers, URIs, or nodes. The supplied expression `fn:count#1 delivers items of type (function(item()*) as xs:integer)	=
+count#1 = count#1	!FOTY0013 The required item type of the first operand of '=' is xs:anyAtomicType. The supplied value is a function	=
+for-each((1, 2, 3), function($x) { $x * 2 })	[xs:integer(2) xs:integer(4) xs:integer(6)]	=
+for-each((), function($x) { $x * 2 })	[]	=
+for-each(1 to 3, string#1)	[xs:string(1) xs:string(2) xs:string(3)]	=
+for-each(('a', 'b'), upper-case#1)	[xs:string(A) xs:string(B)]	=
+for-each((1, 2), function($x) { ($x, $x) })	[xs:integer(1) xs:integer(1) xs:integer(2) xs:integer(2)]	=
+for-each((1, 2), function($x, $y) { $x })	!XPTY0004 The supplied function (function($x, $y){$x}) has 2 parameters - expected a function with one parameter	=
+for-each((1, 2), function($x as xs:string) { $x })	!XPTY0004 Failed to convert the first argument of function($x){$x}(): Cannot convert 1 to xs:string	=
+for-each(1, 2)	!XPTY0004 The required item type of the second argument of fn:for-each() is (function(item()) as item()*)	=
+filter(1 to 10, function($x) { $x mod 2 = 0 })	[xs:integer(2) xs:integer(4) xs:integer(6) xs:integer(8) xs:integer(10)]	=
+filter((), function($x) { true() })	[]	=
+filter(1 to 3, function($x) { 1 })	!XPTY0004 Failed to convert the result of a call to function($x){1} (used where the required type is (function(item()) as xs:boolean)): Cannot convert 1 to xs:boolean	=
+filter(1 to 3, function($x) { () })	!XPTY0004 An empty sequence is not allowed as the result of a call to function($x){()} (used where the required type is (function(item()) as xs:boolean))	=
+filter(('a', 'bb', 'ccc'), function($s) { string-length($s) > 1 })	[xs:string(bb) xs:string(ccc)]	=
+filter(1 to 3, function($x, $y) { true() })	!XPTY0004 The supplied function (function($x, $y){true()}) has 2 parameters - expected a function with one parameter	=
+fold-left(1 to 5, 0, function($a, $b) { $a + $b })	[xs:integer(15)]	=
+fold-left((), 'z', function($a, $b) { $a || $b })	[xs:string(z)]	=
+fold-left(('a', 'b', 'c'), '', concat#2)	[xs:string(abc)]	=
+fold-left(1 to 3, (), function($a, $b) { ($b, $a) })	[xs:integer(3) xs:integer(2) xs:integer(1)]	=
+fold-left(1 to 3, 0, function($a) { $a })	!XPTY0004 The supplied function (function($a){$a}) has one parameter - expected a function with 2 parameters	=
+fold-right(1 to 5, 0, function($a, $b) { $a + $b })	[xs:integer(15)]	=
+fold-right(('a', 'b', 'c'), '', concat#2)	[xs:string(abc)]	=
+fold-right(1 to 3, (), function($a, $b) { ($b, $a) })	[xs:integer(3) xs:integer(2) xs:integer(1)]	=
+fold-right((), 0, function($a, $b) { error() })	[xs:integer(0)]	=
+for-each-pair((1, 2, 3), (10, 20), function($a, $b) { $a + $b })	[xs:integer(11) xs:integer(22)]	=
+for-each-pair(('a', 'b'), ('x', 'y', 'z'), concat#2)	[xs:string(ax) xs:string(by)]	=
+for-each-pair((), (1, 2), function($a, $b) { $a })	[]	=
+for-each-pair((1, 2), (3, 4), function($a) { $a })	!XPTY0004 The supplied function (function($a){$a}) has one parameter - expected a function with 2 parameters	=
+sum(for-each(1 to 100, function($x) { $x * $x }))	[xs:integer(338350)]	=
+count(filter(1 to 1000, function($x) { $x mod 7 = 0 }))	[xs:integer(142)]	=
+fold-left(1 to 1000, 0, function($a, $b) { $a + $b })	[xs:integer(500500)]	=
+let $compose := function($f, $g) { function($x) { $g($f($x)) } } return $compose(upper-case#1, string-length#1)('abc')	[xs:integer(3)]	=
+let $twice := function($f) { function($x) { $f($f($x)) } } return $twice(function($x) { $x * 3 })(2)	[xs:integer(18)]	=
+/doc/a ! function() { name() }()	!XPDY0002 There is no context item	=
+for-each(/doc/a, name#1)	[xs:string(a) xs:string(a)]	=
+for-each(/doc/a, function($n) { $n/@id/string() })	[xs:string(1) xs:string(2)]	=
+let $f := name#0 return /doc/a/$f()	[xs:string() xs:string()]	=
+plan	count#1((1, 2))	DynamicFunctionCall(fn:count#1, (1, 2))
+plan	'abc' => upper-case()	upper-case(abc)
+plan	substring(?, 2)	fn:substring#2(PlaceHolder, 2)

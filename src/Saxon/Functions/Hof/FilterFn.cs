@@ -34,10 +34,10 @@ public class FilterFn : SystemFunction
         switch (function.Arity)
         {
             case 0:
-            {
-                var head = (BooleanValue?)DynamicCall(function, context).Head();
-                return head is not null && head.BoolValue ? basis : EmptyIterator.Instance;
-            }
+                {
+                    var head = (BooleanValue?)DynamicCall(function, context).Head();
+                    return head is not null && head.BoolValue ? basis : EmptyIterator.Instance;
+                }
             case 1:
                 return ItemMappingIterator.Filter(basis, item =>
                 {

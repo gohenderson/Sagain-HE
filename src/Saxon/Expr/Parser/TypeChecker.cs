@@ -70,16 +70,23 @@ public class TypeChecker
         var reqCardinality = req.Cardinality;
         var th = visitor.Configuration.TypeHierarchy;
 
-        // Function coercion (forced for a specific function type) isn't ported yet.
-        if (supplied is Literal literal && literal.IsInstance(req, th))
+        // Function coercion is necessary even if the supplied function conforms to the required type;
+        // but it's not needed if the supplied expression is already a function coercer.
+        var forceCoercion = reqItemType is SpecificFunctionType && supplied is not SequenceCoercer;
+
+        if (!forceCoercion)
         {
-            return supplied;
-        }
-        if (th.IsSubType(supplied.ItemType, reqItemType))
-        {
-            return Cardinality.Subsumes(reqCardinality, supplied.Cardinality)
-                ? supplied
-                : CardinalityChecker.MakeCardinalityChecker(supplied, reqCardinality, roleSupplier);
+            // Unless coercion is forced, if the supplied type is a subtype of the required type, no action is needed
+            if (supplied is Literal literal && literal.IsInstance(req, th))
+            {
+                return supplied;
+            }
+            if (th.IsSubType(supplied.ItemType, reqItemType))
+            {
+                return Cardinality.Subsumes(reqCardinality, supplied.Cardinality)
+                    ? supplied
+                    : CardinalityChecker.MakeCardinalityChecker(supplied, reqCardinality, roleSupplier);
+            }
         }
 
         var version = visitor.StaticContext.PackageData.HostLanguageVersion;
@@ -104,6 +111,12 @@ public class TypeChecker
                     message += ". Set Feature.ALLOW_IMPLAUSIBLE_EXPRESSIONS to suppress this 4.0 error";
                 }
                 var errorCode = roleSupplier().ErrorCode;
+                var suppliedItemType = supplied.ItemType;
+                // (Array types, which are excluded here, come with arrays.)
+                if (suppliedItemType is IFunctionItemType && reqItemType.IsAtomicType)
+                {
+                    errorCode = "FOTY0013";
+                }
                 throw new XPathException(message, errorCode)
                     .AsTypeError()
                     .WithLocation(supplied.Location);
