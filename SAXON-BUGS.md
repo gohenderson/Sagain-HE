@@ -427,10 +427,10 @@ Then add it to the "Java bugs not kept" list for its package in ARCHITECTURE.md.
 issue tracker is <https://saxonica.plan.io/projects/saxon/issues>; reporting is up to the
 owner of this repository.
 
-[#2]: https://github.com/gohenderson/Saxon-HE.NET/pull/2
-[#5]: https://github.com/gohenderson/Saxon-HE.NET/pull/5
-[#6]: https://github.com/gohenderson/Saxon-HE.NET/pull/6
-[#7]: https://github.com/gohenderson/Saxon-HE.NET/pull/7
-[#9]: https://github.com/gohenderson/Saxon-HE.NET/pull/9
-[#10]: https://github.com/gohenderson/Saxon-HE.NET/pull/10
-[#12]: https://github.com/gohenderson/Saxon-HE.NET/pull/12
+[#2]: https://github.com/gohenderson/XsltSharp/pull/2
+[#5]: https://github.com/gohenderson/XsltSharp/pull/5
+[#6]: https://github.com/gohenderson/XsltSharp/pull/6
+[#7]: https://github.com/gohenderson/XsltSharp/pull/7
+[#9]: https://github.com/gohenderson/XsltSharp/pull/9
+[#10]: https://github.com/gohenderson/XsltSharp/pull/10
+[#12]: https://github.com/gohenderson/XsltSharp/pull/12

@@ -1,4 +1,4 @@
-XSLT Thing
+XsltSharp
 
 A transparent, idiomatic C#/.NET port of Saxon-HE 13.1, the open-source XSLT 3.0, XQuery 3.1, and XPath 3.1 processor. The goal is to make Saxon's processing capabilities available to .NET applications without requiring a Java or GraalVM process.
 
@@ -14,7 +14,7 @@ Ported functionality is checked against the original Java implementation. See "A
 In this repository
 
 Path| What
-"src/Saxon/"| The C# port, distributed as the "SaxonHE.Net" package. Targets .NET Framework 4.8 and .NET 6 through 11.
+"src/Saxon/"| The C# port, distributed as the "XsltSharp" package. Targets .NET Framework 4.8 and .NET 6 through 11.
 "tests/Saxon.Tests/"| Automated tests (xUnit).
 "java/"| Saxon-HE 13.1 Java source, extracted from Saxonica's source archive. See "java/SOURCE.txt". CI builds this source as the reference implementation.
 "10/", "11/", "12/", "13/"| Saxonica release archives, as maintained in the "upstream Saxon-HE repository" (https://github.com/Saxonica/Saxon-HE). This repository is based on that upstream project; see "UPSTREAM.md" (UPSTREAM.md).
@@ -30,7 +30,7 @@ Documentation
 
 Project Status and Affiliation
 
-XSLT Thing is an independent, community-developed .NET port based on the open-source Saxon-HE project.
+XsltSharp is an independent, community-developed .NET port based on the open-source Saxon-HE project.
 
 This project is not affiliated with, sponsored by, maintained by, or endorsed by Saxonica Limited. Saxon and Saxon-HE are names associated with the original Saxon project and its publisher.
 
