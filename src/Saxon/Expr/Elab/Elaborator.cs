@@ -27,13 +27,13 @@ namespace Saxon.Expr.Elab;
 /// </remarks>
 public abstract class Elaborator
 {
-    private Expression? expression;
+    private Expression? _expression;
 
     /// <summary>The expression being elaborated.</summary>
     public virtual Expression Expression
     {
-        get => expression ?? throw new InvalidOperationException("No expression");
-        set => expression = value;
+        get => _expression ?? throw new InvalidOperationException("No expression");
+        set => _expression = value;
     }
 
     /// <summary>The configuration.</summary>

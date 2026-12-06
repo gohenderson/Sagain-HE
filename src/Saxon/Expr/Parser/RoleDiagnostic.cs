@@ -67,9 +67,9 @@ public sealed class RoleDiagnostic
     /// <summary>An entry in a map constructor.</summary>
     public const int MapConstructor = 23;
 
-    private readonly int kind;
-    private readonly string operation;
-    private readonly int operand;
+    private readonly int _kind;
+    private readonly string _operation;
+    private readonly int _operand;
 
     /// <summary>Creates a role description, with error code XPTY0004.</summary>
     /// <param name="kind">One of the constants, such as <see cref="Function"/>.</param>
@@ -77,9 +77,9 @@ public sealed class RoleDiagnostic
     /// <param name="operand">The operand or argument number, from 0.</param>
     public RoleDiagnostic(int kind, string operation, int operand)
     {
-        this.kind = kind;
-        this.operation = operation ?? throw new ArgumentNullException(nameof(operation));
-        this.operand = operand;
+        _kind = kind;
+        _operation = operation ?? throw new ArgumentNullException(nameof(operation));
+        _operand = operand;
     }
 
     /// <summary>Creates a role description with a given error code.</summary>
@@ -93,44 +93,44 @@ public sealed class RoleDiagnostic
         ErrorCode = errorCode;
     }
 
-    private string errorCode = "XPTY0004";
+    private string _errorCode = "XPTY0004";
 
     /// <summary>The error code for a mismatch (XPTY0004 by default); setting null leaves it unchanged.</summary>
     public string ErrorCode
     {
-        get => errorCode;
+        get => _errorCode;
         set
         {
             if (value is not null)
             {
-                errorCode = value;
+                _errorCode = value;
             }
         }
     }
 
     /// <summary>Whether a mismatch is a type error (rather than a dynamic error, FORG* or XPDY0050).</summary>
     public bool IsTypeError =>
-        !errorCode.StartsWith("FORG", StringComparison.Ordinal) && errorCode != "XPDY0050";
+        !_errorCode.StartsWith("FORG", StringComparison.Ordinal) && _errorCode != "XPDY0050";
 
     /// <summary>The role, in words, such as "first argument of f()".</summary>
     public string Message
     {
         get
         {
-            var name = operation;
-            switch (kind)
+            var name = _operation;
+            switch (_kind)
             {
                 case Function:
                     if (name == "saxon:call" || name == "saxon:apply")
                     {
-                        return operand == 0
+                        return _operand == 0
                             ? "target of the dynamic function call"
-                            : Ordinal(operand) + " argument of the dynamic function call";
+                            : Ordinal(_operand) + " argument of the dynamic function call";
                     }
-                    return Ordinal(operand + 1) + " argument of " +
+                    return Ordinal(_operand + 1) + " argument of " +
                            (name.Length == 0 ? "the anonymous function" : name + "()");
                 case BinaryExpr:
-                    return Ordinal(operand + 1) + " operand of '" + name + '\'';
+                    return Ordinal(_operand + 1) + " operand of '" + name + '\'';
                 case UnaryExpr:
                     return "operand of '-'";
                 case TypeOp:
@@ -165,17 +165,17 @@ public sealed class RoleDiagnostic
                 case TemplateResult:
                     return "result of template " + name;
                 case OrderBy:
-                    return Ordinal(operand + 1) + " sort key";
+                    return Ordinal(_operand + 1) + " sort key";
                 case Param:
                     return "value of parameter $" + name;
                 case UpdatingExpr:
-                    return "value of the " + Ordinal(operand + 1) + " operand of " + name + " expression";
+                    return "value of the " + Ordinal(_operand + 1) + " operand of " + name + " expression";
                 case EvaluateResult:
                     return "result of the expression {" + name + "} evaluated by xsl:evaluate";
                 case ContextItem:
                     return "context item";
                 case AxisStep:
-                    return "context item for the " + AxisInfo.AxisName[operand] + " axis";
+                    return "context item for the " + AxisInfo.AxisName[_operand] + " axis";
                 case Option:
                     return "value of the " + name + " option";
                 case CharacterMapExpansion:
@@ -187,18 +187,18 @@ public sealed class RoleDiagnostic
                 case DynamicFunction:
                     return "target of a dynamic function call {" + name + "}";
                 case Misc:
-                    return operation;
+                    return _operation;
                 case PartialApply:
                     if (name == "saxon:call" || name == "saxon:apply")
                     {
-                        return operand == 0
+                        return _operand == 0
                             ? "target of the partial function application"
-                            : Ordinal(operand) + " argument of the partial function application";
+                            : Ordinal(_operand) + " argument of the partial function application";
                     }
-                    return Ordinal(operand + 1) + " argument of the partial application of " +
+                    return Ordinal(_operand + 1) + " argument of the partial application of " +
                            (name.Length == 0 ? "the anonymous function" : name + "()");
                 case MapConstructor:
-                    return Ordinal(operand) + " entry in the map constructor";
+                    return Ordinal(_operand) + " entry in the map constructor";
                 default:
                     return "";
             }
@@ -287,8 +287,8 @@ public sealed class RoleDiagnostic
 
     /// <summary>Saves the role as a string, for export (see <see cref="Reconstruct"/>).</summary>
     public string Save() =>
-        kind.ToString(CultureInfo.InvariantCulture) + "|" + operand.ToString(CultureInfo.InvariantCulture) + "|" +
-        (errorCode == "XPTY0004" ? "" : errorCode) + "|" + operation;
+        _kind.ToString(CultureInfo.InvariantCulture) + "|" + _operand.ToString(CultureInfo.InvariantCulture) + "|" +
+        (_errorCode == "XPTY0004" ? "" : _errorCode) + "|" + _operation;
 
     /// <summary>Rebuilds a role from the output of <see cref="Save"/>.</summary>
     /// <param name="saved">The saved string.</param>

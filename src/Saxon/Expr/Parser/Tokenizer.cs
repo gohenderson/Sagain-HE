@@ -40,24 +40,24 @@ public sealed class Tokenizer
 
     /// <summary>Finish when the end of the input is reached. (Java <c>END_OF_INPUT</c>.)</summary>
     public static readonly Func<Tokenizer, bool> EndOfInput =
-        tok => tok.InputOffset >= tok.inputLength;
+        tok => tok.InputOffset >= tok._inputLength;
 
     /// <summary>Finish at a closing curly brace that matches. (Java <c>CLOSING_CURLY</c>.)</summary>
     public static readonly Func<Tokenizer, bool> ClosingCurly =
-        tok => tok.InputOffset < tok.inputLength
+        tok => tok.InputOffset < tok._inputLength
             && tok.Input[tok.InputOffset] == '}'
-            && tok.braceDepth <= 0;
+            && tok._braceDepth <= 0;
 
-    private Token nextToken = Token.Eof;
-    private int nextTokenStartOffset;
-    private int inputLength;
-    private int lineNumber = 1;
-    private int nextLineNumber = 1;
-    private int braceDepth;
-    private readonly Stack<int> braceDepthStack = new();
-    private readonly Stack<Func<Tokenizer, bool>> finishConditionStack = new();
-    private List<int>? newlineOffsets;
-    private Func<Tokenizer, bool> finishCondition = EndOfInput;
+    private Token _nextToken = Token.Eof;
+    private int _nextTokenStartOffset;
+    private int _inputLength;
+    private int _lineNumber = 1;
+    private int _nextLineNumber = 1;
+    private int _braceDepth;
+    private readonly Stack<int> _braceDepthStack = new();
+    private readonly Stack<Func<Tokenizer, bool>> _finishConditionStack = new();
+    private List<int>? _newlineOffsets;
+    private Func<Tokenizer, bool> _finishCondition = EndOfInput;
 
     /// <summary>
     /// A condition that finishes when a keyword is reached (not followed by a letter or digit).
@@ -71,14 +71,14 @@ public sealed class Tokenizer
         }
         return tok =>
         {
-            if (tok.InputOffset >= tok.inputLength)
+            if (tok.InputOffset >= tok._inputLength)
             {
                 return true;
             }
             if (string.CompareOrdinal(tok.Input, tok.InputOffset, keyword, 0, keyword.Length) == 0
                 && tok.Input.Length - tok.InputOffset >= keyword.Length)
             {
-                var beyond = tok.InputOffset + keyword.Length >= tok.inputLength
+                var beyond = tok.InputOffset + keyword.Length >= tok._inputLength
                     ? Nul
                     : tok.Input[tok.InputOffset + keyword.Length];
                 return !char.IsLetterOrDigit(beyond);
@@ -117,7 +117,7 @@ public sealed class Tokenizer
     /// </summary>
     /// <param name="condition">The finish condition.</param>
     public void SetFinishCondition(Func<Tokenizer, bool> condition) =>
-        finishCondition = condition ?? throw new ArgumentNullException(nameof(condition));
+        _finishCondition = condition ?? throw new ArgumentNullException(nameof(condition));
 
     /// <summary>Starts tokenizing a string; the tokens are then read with <see cref="Next"/>.</summary>
     /// <param name="input">The string.</param>
@@ -130,13 +130,13 @@ public sealed class Tokenizer
         {
             throw new ArgumentNullException(nameof(input));
         }
-        nextToken = Token.Eof;
-        nextTokenStartOffset = 0;
+        _nextToken = Token.Eof;
+        _nextTokenStartOffset = 0;
         InputOffset = start;
         Input = input;
-        lineNumber = 0;
-        nextLineNumber = 0;
-        inputLength = end == -1 ? input.Length : end;
+        _lineNumber = 0;
+        _nextLineNumber = 0;
+        _inputLength = end == -1 ? input.Length : end;
         // The tokenizer reads one token ahead.
         LookAhead();
         Next();
@@ -150,14 +150,14 @@ public sealed class Tokenizer
     public void Next()
     {
         PrecedingToken = CurrentToken;
-        CurrentToken = nextToken;
-        CurrentTokenStartOffset = nextTokenStartOffset;
-        lineNumber = nextLineNumber;
+        CurrentToken = _nextToken;
+        CurrentTokenStartOffset = _nextTokenStartOffset;
+        _lineNumber = _nextLineNumber;
         if (CurrentToken is ComplexToken)
         {
             // A complex token has embedded expressions: the next token can't be read until
             // they have been parsed.
-            nextToken = Token.Unknown;
+            _nextToken = Token.Unknown;
         }
         else if (CurrentToken != Token.Eof)
         {
@@ -166,7 +166,7 @@ public sealed class Tokenizer
     }
 
     /// <summary>The next token, without moving to it.</summary>
-    public Token PeekAhead() => nextToken;
+    public Token PeekAhead() => _nextToken;
 
     /// <summary>The current token's name.</summary>
     /// <exception cref="InvalidCastException">The current token isn't a <see cref="NameToken"/>.</exception>
@@ -180,19 +180,19 @@ public sealed class Tokenizer
     public void LookAhead()
     {
         SkipWhitespaceAndComments();
-        if (finishCondition(this))
+        if (_finishCondition(this))
         {
-            nextToken = Token.Eof;
-            nextTokenStartOffset = InputOffset;
+            _nextToken = Token.Eof;
+            _nextTokenStartOffset = InputOffset;
             return;
         }
-        PrecedingToken = nextToken;
-        nextTokenStartOffset = InputOffset;
+        PrecedingToken = _nextToken;
+        _nextTokenStartOffset = InputOffset;
         while (true)
         {
-            if (InputOffset >= inputLength)
+            if (InputOffset >= _inputLength)
             {
-                nextToken = Token.Eof;
+                _nextToken = Token.Eof;
                 return;
             }
             var c = Input[InputOffset++];
@@ -202,57 +202,57 @@ public sealed class Tokenizer
                     if (IsFollowedBy('/'))
                     {
                         InputOffset++;
-                        nextToken = Token.SlashSlash;
+                        _nextToken = Token.SlashSlash;
                         return;
                     }
-                    nextToken = Token.Slash;
+                    _nextToken = Token.Slash;
                     return;
                 case ':':
                     if (IsFollowedBy(':'))
                     {
                         InputOffset++;
-                        nextToken = Token.ColonColon;
+                        _nextToken = Token.ColonColon;
                         return;
                     }
                     if (IsFollowedBy('='))
                     {
-                        nextToken = Token.ColonEquals;
+                        _nextToken = Token.ColonEquals;
                         InputOffset++;
                         return;
                     }
-                    nextToken = Token.Colon;
+                    _nextToken = Token.Colon;
                     return;
                 case '@':
-                    nextToken = Token.At;
+                    _nextToken = Token.At;
                     return;
                 case '?':
                     if (IsFollowedBy('['))
                     {
                         InputOffset++;
-                        nextToken = Token.QMarkLSqB;
+                        _nextToken = Token.QMarkLSqB;
                         return;
                     }
-                    nextToken = Token.QMark;
+                    _nextToken = Token.QMark;
                     return;
                 case '[':
-                    nextToken = Token.LSqB;
+                    _nextToken = Token.LSqB;
                     return;
                 case ']':
-                    nextToken = Token.RSqB;
+                    _nextToken = Token.RSqB;
                     return;
                 case '{':
-                    nextToken = Token.LCurly;
-                    braceDepth++;
+                    _nextToken = Token.LCurly;
+                    _braceDepth++;
                     return;
                 case '}':
-                    nextToken = Token.RCurly;
-                    braceDepth--;
+                    _nextToken = Token.RCurly;
+                    _braceDepth--;
                     return;
                 case ';':
-                    nextToken = Token.Semicolon;
+                    _nextToken = Token.Semicolon;
                     return;
                 case '%':
-                    nextToken = Token.Percent;
+                    _nextToken = Token.Percent;
                     return;
                 case '(':
                     if (IsFollowedBy('#') &&
@@ -263,7 +263,7 @@ public sealed class Tokenizer
                         var pragmaStart = InputOffset - 1;
                         InputOffset++;
                         var nestingDepth = 1;
-                        while (nestingDepth > 0 && InputOffset < inputLength - 1)
+                        while (nestingDepth > 0 && InputOffset < _inputLength - 1)
                         {
                             if (Input[InputOffset] == '\n')
                             {
@@ -285,7 +285,7 @@ public sealed class Tokenizer
                         {
                             throw new XPathException("Unclosed XQuery pragma");
                         }
-                        nextToken = new PragmaToken(Input.Substring(pragmaStart, InputOffset - pragmaStart));
+                        _nextToken = new PragmaToken(Input.Substring(pragmaStart, InputOffset - pragmaStart));
                         return;
                     }
                     if (IsFollowedBy(':'))
@@ -293,7 +293,7 @@ public sealed class Tokenizer
                         // A comment, (: ... :), which may be nested, and may be empty.
                         InputOffset++;
                         var nestingDepth = 1;
-                        while (nestingDepth > 0 && InputOffset < inputLength - 1)
+                        while (nestingDepth > 0 && InputOffset < _inputLength - 1)
                         {
                             if (Input[InputOffset] == '\n')
                             {
@@ -319,62 +319,62 @@ public sealed class Tokenizer
                     }
                     else
                     {
-                        nextToken = Token.LParen;
+                        _nextToken = Token.LParen;
                     }
                     return;
                 case ')':
-                    nextToken = Token.RParen;
+                    _nextToken = Token.RParen;
                     return;
                 case '+':
-                    nextToken = Token.Plus;
+                    _nextToken = Token.Plus;
                     return;
                 case '-':
-                    if (InputOffset < inputLength && IsGreaterThanChar(Input[InputOffset]))
+                    if (InputOffset < _inputLength && IsGreaterThanChar(Input[InputOffset]))
                     {
                         InputOffset++;
-                        nextToken = Token.ThinArrow;
+                        _nextToken = Token.ThinArrow;
                         return;
                     }
-                    nextToken = Token.Minus; // not detected if part of a name
+                    _nextToken = Token.Minus; // not detected if part of a name
                     return;
                 case '=':
-                    if (InputOffset < inputLength && IsGreaterThanChar(Input[InputOffset]))
+                    if (InputOffset < _inputLength && IsGreaterThanChar(Input[InputOffset]))
                     {
                         InputOffset++;
-                        nextToken = Token.FatArrow;
+                        _nextToken = Token.FatArrow;
                         return;
                     }
                     if (IsFollowedBy("!>"))
                     {
                         InputOffset += 2;
-                        nextToken = Token.MappingArrow; // accepted in 4.0 only
+                        _nextToken = Token.MappingArrow; // accepted in 4.0 only
                         return;
                     }
                     if (IsFollowedBy("?>"))
                     {
                         InputOffset += 2;
-                        nextToken = Token.MethodCall;
+                        _nextToken = Token.MethodCall;
                         return;
                     }
-                    nextToken = Token.EqualsToken;
+                    _nextToken = Token.EqualsToken;
                     return;
                 case '!':
                     if (IsFollowedBy('='))
                     {
                         InputOffset++;
-                        nextToken = Token.NE;
+                        _nextToken = Token.NE;
                         return;
                     }
-                    nextToken = Token.Bang;
+                    _nextToken = Token.Bang;
                     return;
                 case '*':
                     if (IsFollowedBy(':')
-                        && InputOffset + 1 < inputLength
+                        && InputOffset + 1 < _inputLength
                         && NameChecker.IsNCNameStartChar(Input[InputOffset + 1]))
                     {
                         InputOffset++;
                         var start = InputOffset;
-                        for (; InputOffset < inputLength; InputOffset++)
+                        for (; InputOffset < _inputLength; InputOffset++)
                         {
                             c = Input[InputOffset];
                             if (c == ':' || !NameChecker.IsNCNameChar(c))
@@ -382,67 +382,67 @@ public sealed class Tokenizer
                                 break;
                             }
                         }
-                        nextToken = new WildcardToken("*", Input.Substring(start, InputOffset - start));
+                        _nextToken = new WildcardToken("*", Input.Substring(start, InputOffset - start));
                         return;
                     }
-                    nextToken = Token.Star;
+                    _nextToken = Token.Star;
                     return;
                 case '×':
                     if (LanguageLevel >= 40)
                     {
-                        nextToken = Token.MathMult;
+                        _nextToken = Token.MathMult;
                         return;
                     }
                     throw new XPathException("Multiply operator '×' is recognized only when XPath 4.0 is enabled");
                 case '÷':
                     if (LanguageLevel >= 40)
                     {
-                        nextToken = Token.MathDivide;
+                        _nextToken = Token.MathDivide;
                         return;
                     }
                     throw new XPathException("Divide operator '÷' is recognized only when XPath 4.0 is enabled");
                 case ',':
-                    nextToken = Token.Comma;
+                    _nextToken = Token.Comma;
                     return;
                 case '$':
-                    nextToken = Token.Dollar;
+                    _nextToken = Token.Dollar;
                     return;
                 case '~':
                     if (LanguageLevel < 40)
                     {
                         throw new XPathException("Tilde '~' requires XPath 4.0 to be enabled");
                     }
-                    nextToken = Token.Tilde;
+                    _nextToken = Token.Tilde;
                     return;
                 case '>':
                     if (IsFollowedBy('='))
                     {
                         InputOffset++;
-                        nextToken = Token.GE;
+                        _nextToken = Token.GE;
                         return;
                     }
                     if (IsFollowedBy('>'))
                     {
                         InputOffset++;
-                        nextToken = Token.Follows;
+                        _nextToken = Token.Follows;
                         return;
                     }
-                    nextToken = Token.GT;
+                    _nextToken = Token.GT;
                     return;
                 case '<':
-                    if (InputOffset < inputLength)
+                    if (InputOffset < _inputLength)
                     {
                         int c2 = Input[InputOffset];
                         if (c2 == '=')
                         {
                             InputOffset++;
-                            nextToken = Token.LE;
+                            _nextToken = Token.LE;
                             return;
                         }
                         if (c2 == '<')
                         {
                             InputOffset++;
-                            nextToken = Token.Precedes;
+                            _nextToken = Token.Precedes;
                             return;
                         }
                         if (IsXQuery && c2 == '?')
@@ -454,7 +454,7 @@ public sealed class Tokenizer
                         }
                         else if (IsXQuery && c2 == '!')
                         {
-                            if (InputOffset + 1 < inputLength)
+                            if (InputOffset + 1 < _inputLength)
                             {
                                 int c3 = Input[InputOffset + 1];
                                 if (c3 == '-' && ReadDirectCommentConstructor())
@@ -468,75 +468,75 @@ public sealed class Tokenizer
                             var savedPosition = InputOffset;
                             if (ReadDirectElementConstructor())
                             {
-                                nextToken = new DirectElementConstructorToken(this, Input, savedPosition - 1);
+                                _nextToken = new DirectElementConstructorToken(this, Input, savedPosition - 1);
                                 return;
                             }
                         }
                     }
-                    nextToken = Token.LT;
+                    _nextToken = Token.LT;
                     return;
                 case '|':
                     if (IsFollowedBy('|'))
                     {
                         InputOffset++;
-                        nextToken = Token.Concat;
+                        _nextToken = Token.Concat;
                         return;
                     }
-                    nextToken = Token.VBar;
+                    _nextToken = Token.VBar;
                     return;
                 case '#':
-                    nextToken = Token.Hash;
+                    _nextToken = Token.Hash;
                     return;
                 case '.':
                     if (IsFollowedBy('.'))
                     {
                         InputOffset++;
-                        nextToken = Token.DotDot;
+                        _nextToken = Token.DotDot;
                         return;
                     }
-                    if (InputOffset == inputLength
+                    if (InputOffset == _inputLength
                         || Input[InputOffset] < '0'
                         || Input[InputOffset] > '9')
                     {
-                        nextToken = Token.Dot;
+                        _nextToken = Token.Dot;
                         return;
                     }
                     // Otherwise, a number starting with a decimal point.
                     ReadNumber(c);
                     return;
                 case '0':
-                    if (InputOffset < inputLength && LanguageLevel >= 40)
+                    if (InputOffset < _inputLength && LanguageLevel >= 40)
                     {
                         if (Input[InputOffset] == 'x')
                         {
                             InputOffset++;
-                            while (InputOffset < inputLength && "0123456789abcdefABCDEF_".IndexOf(Input[InputOffset]) >= 0)
+                            while (InputOffset < _inputLength && "0123456789abcdefABCDEF_".IndexOf(Input[InputOffset]) >= 0)
                             {
                                 InputOffset++;
                             }
-                            var body = Input.Substring(nextTokenStartOffset + 2, InputOffset - nextTokenStartOffset - 2);
+                            var body = Input.Substring(_nextTokenStartOffset + 2, InputOffset - _nextTokenStartOffset - 2);
                             if (body.StartsWith("_", StringComparison.Ordinal) || body.EndsWith("_", StringComparison.Ordinal))
                             {
                                 throw new XPathException("Underscore not allowed at start or end of hex literal");
                             }
                             body = body.Replace("_", "");
-                            nextToken = new NumericLiteralToken(body, ParseHexLiteral(body), 16);
+                            _nextToken = new NumericLiteralToken(body, ParseHexLiteral(body), 16);
                             return;
                         }
                         if (Input[InputOffset] == 'b')
                         {
                             InputOffset++;
-                            while (InputOffset < inputLength && "01_".IndexOf(Input[InputOffset]) >= 0)
+                            while (InputOffset < _inputLength && "01_".IndexOf(Input[InputOffset]) >= 0)
                             {
                                 InputOffset++;
                             }
-                            var body = Input.Substring(nextTokenStartOffset + 2, InputOffset - nextTokenStartOffset - 2);
+                            var body = Input.Substring(_nextTokenStartOffset + 2, InputOffset - _nextTokenStartOffset - 2);
                             if (body.StartsWith("_", StringComparison.Ordinal) || body.EndsWith("_", StringComparison.Ordinal))
                             {
                                 throw new XPathException("Underscore not allowed at start or end of binary literal");
                             }
                             body = body.Replace("_", "");
-                            nextToken = new NumericLiteralToken(body, ParseBinaryLiteral(body), 2);
+                            _nextToken = new NumericLiteralToken(body, ParseBinaryLiteral(body), 2);
                             return;
                         }
                     }
@@ -562,19 +562,19 @@ public sealed class Tokenizer
                         InputOffset = Input.IndexOf(c, InputOffset);
                         if (InputOffset < 0)
                         {
-                            InputOffset = nextTokenStartOffset + 1;
+                            InputOffset = _nextTokenStartOffset + 1;
                             throw new XPathException("Unmatched quote in expression");
                         }
-                        litStr.Append(Input, nextTokenStartOffset + 1, InputOffset - nextTokenStartOffset - 1);
+                        litStr.Append(Input, _nextTokenStartOffset + 1, InputOffset - _nextTokenStartOffset - 1);
                         InputOffset++;
-                        if (InputOffset < inputLength)
+                        if (InputOffset < _inputLength)
                         {
                             var n = Input[InputOffset];
                             if (n == c)
                             {
                                 // Doubled delimiters.
                                 litStr.Append(c);
-                                nextTokenStartOffset = InputOffset;
+                                _nextTokenStartOffset = InputOffset;
                                 InputOffset++;
                             }
                             else
@@ -592,10 +592,10 @@ public sealed class Tokenizer
                     {
                         if (litStr[i] == '\n')
                         {
-                            IncrementLineNumber(nextTokenStartOffset + i + 1);
+                            IncrementLineNumber(_nextTokenStartOffset + i + 1);
                         }
                     }
-                    nextToken = new StringLiteralToken(litStr.ToString());
+                    _nextToken = new StringLiteralToken(litStr.ToString());
                     return;
                 case '`':
                     if (IsFollowedBy("`["))
@@ -604,19 +604,19 @@ public sealed class Tokenizer
                         {
                             throw new XPathException("String constructors (starting '``[') are allowed only in XQuery, not XPath");
                         }
-                        nextToken = new StringConstructorToken(this, Input, InputOffset);
+                        _nextToken = new StringConstructorToken(this, Input, InputOffset);
                         return;
                     }
-                    nextToken = new StringTemplateToken(this, Input, InputOffset);
+                    _nextToken = new StringTemplateToken(this, Input, InputOffset);
                     return;
                 case '\n':
                     IncrementLineNumber();
-                    nextTokenStartOffset = InputOffset;
+                    _nextTokenStartOffset = InputOffset;
                     break;
                 case ' ':
                 case '\t':
                 case '\r':
-                    nextTokenStartOffset = InputOffset;
+                    _nextTokenStartOffset = InputOffset;
                     break;
                 case 'Q':
                     if (IsFollowedBy('{'))
@@ -665,7 +665,7 @@ public sealed class Tokenizer
                 case '_':
                     if (allowUnderscore)
                     {
-                        if (InputOffset >= inputLength || "0123456789_".IndexOf(Input[InputOffset]) < 0)
+                        if (InputOffset >= _inputLength || "0123456789_".IndexOf(Input[InputOffset]) < 0)
                         {
                             throw new XPathException("Underscore must be followed by a digit (or another underscore)");
                         }
@@ -711,14 +711,14 @@ public sealed class Tokenizer
                     keepGoing = false;
                     break;
             }
-            if (!keepGoing || InputOffset >= inputLength)
+            if (!keepGoing || InputOffset >= _inputLength)
             {
                 break;
             }
             c = Input[InputOffset++];
         }
-        var value = Input.Substring(nextTokenStartOffset, InputOffset - nextTokenStartOffset).Replace("_", "");
-        nextToken = new NumericLiteralToken(value, NumericValue.ParseNumber(value), 10);
+        var value = Input.Substring(_nextTokenStartOffset, InputOffset - _nextTokenStartOffset).Replace("_", "");
+        _nextToken = new NumericLiteralToken(value, NumericValue.ParseNumber(value), 10);
     }
 
     // An EQName, Q{uri}local, or a wildcard Q{uri}* (bug 15399's syntax).
@@ -737,11 +737,11 @@ public sealed class Tokenizer
         InputOffset = close + 1;
         var start = InputOffset;
         var isStar = false;
-        while (InputOffset < inputLength)
+        while (InputOffset < _inputLength)
         {
             var c2 = Input[InputOffset];
             if (c2 > 0x80 || char.IsLetterOrDigit(c2) || c2 == '_' || c2 == '.' || c2 == '-'
-                || (LanguageLevel >= 40 && c2 == ':' && InputOffset + 1 < inputLength
+                || (LanguageLevel >= 40 && c2 == ':' && InputOffset + 1 < _inputLength
                     && NameChecker.IsNCNameStartChar(Input[InputOffset + 1])))
             {
                 InputOffset++;
@@ -759,7 +759,7 @@ public sealed class Tokenizer
         }
         var localName = Input.Substring(start, InputOffset - start);
         // An EQName is a NameToken, because it's allowed wherever a QName is.
-        nextToken = isStar
+        _nextToken = isStar
             ? new WildcardToken("Q{" + uri + "}", "*")
             : new NameToken("Q{" + uri + "}" + localName);
     }
@@ -773,7 +773,7 @@ public sealed class Tokenizer
         }
         var foundColon = false;
         var breakLoop = false;
-        for (; InputOffset < inputLength; InputOffset++)
+        for (; InputOffset < _inputLength; InputOffset++)
         {
             c = Input[InputOffset];
             switch (c)
@@ -783,19 +783,19 @@ public sealed class Tokenizer
                     {
                         // The first colon. If a name character follows, keep going; if "*",
                         // it's a wildcard; otherwise the colon ends the name.
-                        if (InputOffset + 1 < inputLength)
+                        if (InputOffset + 1 < _inputLength)
                         {
                             var nc = Input[InputOffset + 1];
                             if (nc == '*')
                             {
-                                nextToken = new WildcardToken(Input.Substring(nextTokenStartOffset, InputOffset - nextTokenStartOffset), "*");
+                                _nextToken = new WildcardToken(Input.Substring(_nextTokenStartOffset, InputOffset - _nextTokenStartOffset), "*");
                                 InputOffset += 2;
                                 return;
                             }
                             if (!NameChecker.IsNCNameStartChar(nc))
                             {
                                 // For example "let $x:=2", "x:y:z", "x:2": end the token before the colon.
-                                nextToken = new NameToken(Input.Substring(nextTokenStartOffset, InputOffset - nextTokenStartOffset));
+                                _nextToken = new NameToken(Input.Substring(_nextTokenStartOffset, InputOffset - _nextTokenStartOffset));
                                 return;
                             }
                         }
@@ -823,19 +823,19 @@ public sealed class Tokenizer
                 break;
             }
         }
-        nextToken = new NameToken(Input.Substring(nextTokenStartOffset, InputOffset - nextTokenStartOffset));
+        _nextToken = new NameToken(Input.Substring(_nextTokenStartOffset, InputOffset - _nextTokenStartOffset));
     }
 
-    private bool IsFollowedBy(char ch) => InputOffset < inputLength && Input[InputOffset] == ch;
+    private bool IsFollowedBy(char ch) => InputOffset < _inputLength && Input[InputOffset] == ch;
 
     private bool IsFollowedBy(string s) =>
-        InputOffset + s.Length <= inputLength
+        InputOffset + s.Length <= _inputLength
         && string.CompareOrdinal(Input, InputOffset, s, 0, s.Length) == 0;
 
     // Skips whitespace and comments from InputOffset, keeping the line numbers.
     private void SkipWhitespaceAndComments()
     {
-        while (InputOffset < inputLength)
+        while (InputOffset < _inputLength)
         {
             var ch = Input[InputOffset];
             if (ch is ' ' or '\t' or '\r')
@@ -847,11 +847,11 @@ public sealed class Tokenizer
                 InputOffset++;
                 IncrementLineNumber();
             }
-            else if (ch == '(' && InputOffset < inputLength - 1 && Input[InputOffset + 1] == ':')
+            else if (ch == '(' && InputOffset < _inputLength - 1 && Input[InputOffset + 1] == ':')
             {
                 InputOffset += 2;
                 var nestingDepth = 1;
-                while (nestingDepth > 0 && InputOffset < inputLength - 1)
+                while (nestingDepth > 0 && InputOffset < _inputLength - 1)
                 {
                     if (Input[InputOffset] == '\n')
                     {
@@ -927,10 +927,10 @@ public sealed class Tokenizer
         {
             throw new InvalidOperationException("Embedded expression must start immediately after '{'");
         }
-        braceDepthStack.Push(braceDepth);
-        finishConditionStack.Push(finishCondition);
-        finishCondition = ClosingCurly;
-        braceDepth = 0;
+        _braceDepthStack.Push(_braceDepth);
+        _finishConditionStack.Push(_finishCondition);
+        _finishCondition = ClosingCurly;
+        _braceDepth = 0;
         LookAhead();
         Next();
     }
@@ -942,7 +942,7 @@ public sealed class Tokenizer
     /// <exception cref="XPathException">The input ends inside the embedded expression.</exception>
     public void EndEmbeddedExpression()
     {
-        if (InputOffset >= inputLength)
+        if (InputOffset >= _inputLength)
         {
             throw new XPathException("Reached end of input while processing an embedded expression: last token starts "
                                      + PrecedingToken).AsStaticError();
@@ -951,8 +951,8 @@ public sealed class Tokenizer
         {
             throw new InvalidOperationException("Embedded expression must end at '}'");
         }
-        braceDepth = braceDepthStack.Pop();
-        finishCondition = finishConditionStack.Pop();
+        _braceDepth = _braceDepthStack.Pop();
+        _finishCondition = _finishConditionStack.Pop();
     }
 
     /// <summary>A copy of the tokenizer's position, to go back to with <see cref="RollbackTo"/> (limited backtracking).</summary>
@@ -971,11 +971,11 @@ public sealed class Tokenizer
     private void CopyFrom(Tokenizer z)
     {
         InputOffset = z.InputOffset;
-        lineNumber = z.lineNumber;
+        _lineNumber = z._lineNumber;
         PrecedingToken = z.PrecedingToken;
         CurrentToken = z.CurrentToken;
-        nextToken = z.nextToken;
-        braceDepth = z.braceDepth;
+        _nextToken = z._nextToken;
+        _braceDepth = z._braceDepth;
     }
 
     /// <summary>Moves the position for reading characters (with care).</summary>
@@ -988,13 +988,13 @@ public sealed class Tokenizer
     /// <returns>The character, or <see cref="Nul"/> at the end of the input.</returns>
     public char NextChar()
     {
-        if (InputOffset < inputLength)
+        if (InputOffset < _inputLength)
         {
             var c = Input[InputOffset++];
             if (c == '\n')
             {
                 IncrementLineNumber();
-                lineNumber++;
+                _lineNumber++;
             }
             return c;
         }
@@ -1003,25 +1003,25 @@ public sealed class Tokenizer
     }
 
     /// <summary>The next character, without reading it; <see cref="Nul"/> at the end of the input.</summary>
-    public char PeekChar() => InputOffset < inputLength ? Input[InputOffset] : Nul;
+    public char PeekChar() => InputOffset < _inputLength ? Input[InputOffset] : Nul;
 
     /// <summary>The character after the next one, without reading; <see cref="Nul"/> at the end of the input.</summary>
-    public char PeekChar2() => InputOffset < inputLength - 1 ? Input[InputOffset + 1] : Nul;
+    public char PeekChar2() => InputOffset < _inputLength - 1 ? Input[InputOffset + 1] : Nul;
 
     private void IncrementLineNumber()
     {
-        nextLineNumber++;
-        newlineOffsets ??= new List<int>(20);
-        newlineOffsets.Add(InputOffset - 1);
+        _nextLineNumber++;
+        _newlineOffsets ??= new List<int>(20);
+        _newlineOffsets.Add(InputOffset - 1);
     }
 
     /// <summary>Counts a newline at a position in the input.</summary>
     /// <param name="offset">Where the newline is.</param>
     public void IncrementLineNumber(int offset)
     {
-        nextLineNumber++;
-        newlineOffsets ??= new List<int>(20);
-        newlineOffsets.Add(offset);
+        _nextLineNumber++;
+        _newlineOffsets ??= new List<int>(20);
+        _newlineOffsets.Add(offset);
     }
 
     /// <summary>
@@ -1030,15 +1030,15 @@ public sealed class Tokenizer
     /// </summary>
     public void UnreadChar()
     {
-        if (InputOffset > inputLength)
+        if (InputOffset > _inputLength)
         {
             return;
         }
         if (Input[--InputOffset] == '\n')
         {
-            nextLineNumber--;
-            lineNumber--;
-            newlineOffsets?.RemoveAt(newlineOffsets.Count - 1);
+            _nextLineNumber--;
+            _lineNumber--;
+            _newlineOffsets?.RemoveAt(_newlineOffsets.Count - 1);
         }
     }
 
@@ -1048,9 +1048,9 @@ public sealed class Tokenizer
     {
         if (offset == -1)
         {
-            if (InputOffset > inputLength)
+            if (InputOffset > _inputLength)
             {
-                InputOffset = inputLength;
+                InputOffset = _inputLength;
             }
             if (InputOffset < 34)
             {
@@ -1059,15 +1059,15 @@ public sealed class Tokenizer
             return Whitespace.CollapseWhitespace("..." + Input.Substring(InputOffset - 30, 30));
         }
         var end = offset + 30;
-        if (end > inputLength)
+        if (end > _inputLength)
         {
-            end = inputLength;
+            end = _inputLength;
         }
         return Whitespace.CollapseWhitespace((offset > 0 ? "..." : "") + Input.Substring(offset, end - offset));
     }
 
     /// <summary>The line number of the current token, from zero.</summary>
-    public int LineNumber => lineNumber;
+    public int LineNumber => _lineNumber;
 
     /// <summary>The column number of the current token, from zero.</summary>
     public int ColumnNumber => (int)(GetLineAndColumn(CurrentTokenStartOffset) & 0x7fffffff);
@@ -1075,13 +1075,13 @@ public sealed class Tokenizer
     // The line number in the top half and the column number in the bottom half, from zero.
     private long GetLineAndColumn(int offset)
     {
-        if (newlineOffsets is null)
+        if (_newlineOffsets is null)
         {
             return offset;
         }
-        for (var line = newlineOffsets.Count - 1; line >= 0; line--)
+        for (var line = _newlineOffsets.Count - 1; line >= 0; line--)
         {
-            var nloffset = newlineOffsets[line];
+            var nloffset = _newlineOffsets[line];
             if (offset > nloffset)
             {
                 return ((long)(line + 1) << 32) | (long)(offset - nloffset);
@@ -1114,7 +1114,7 @@ public sealed class Tokenizer
         {
             return false;
         }
-        nextToken = new DirectProcessingInstructionConstructorToken(Input.Substring(InputOffset + 1, end - InputOffset - 1));
+        _nextToken = new DirectProcessingInstructionConstructorToken(Input.Substring(InputOffset + 1, end - InputOffset - 1));
         InputOffset = end + 2;
         return true;
     }
@@ -1169,7 +1169,7 @@ public sealed class Tokenizer
     public bool ReadDirectCommentConstructor()
     {
         var start = InputOffset + 3;
-        if (start > inputLength)
+        if (start > _inputLength)
         {
             return false;
         }
@@ -1182,7 +1182,7 @@ public sealed class Tokenizer
         {
             return false;
         }
-        nextToken = new DirectCommentConstructorToken(Input.Substring(start, end - start));
+        _nextToken = new DirectCommentConstructorToken(Input.Substring(start, end - start));
         InputOffset = end + 3;
         return true;
     }
@@ -1194,7 +1194,7 @@ public sealed class Tokenizer
     public bool ReadDirectElementConstructor()
     {
         var pos = InputOffset;
-        while (pos < inputLength)
+        while (pos < _inputLength)
         {
             var c = Input[pos];
             if (c == ':' || NameChecker.IsNCNameChar(c))
@@ -1206,16 +1206,16 @@ public sealed class Tokenizer
                 break;
             }
         }
-        while (pos < inputLength && Whitespace.IsWhite(Input[pos]))
+        while (pos < _inputLength && Whitespace.IsWhite(Input[pos]))
         {
             pos++;
         }
-        if (pos >= inputLength)
+        if (pos >= _inputLength)
         {
             return false;
         }
         int ch = Input[pos];
-        if (ch == '/' && pos + 1 < inputLength && Input[pos + 1] == '>')
+        if (ch == '/' && pos + 1 < _inputLength && Input[pos + 1] == '>')
         {
             return true;
         }

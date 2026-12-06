@@ -23,7 +23,7 @@ namespace Saxon.Expr;
 /// </remarks>
 public class ErrorExpression : Expression
 {
-    private Expression? original;
+    private Expression? _original;
 
     /// <summary>An error with code XXXX9999 and message "Unspecified error".</summary>
     public ErrorExpression()
@@ -72,7 +72,7 @@ public class ErrorExpression : Expression
 
     /// <summary>Sets the expression that this one replaced, for display.</summary>
     /// <param name="expression">The original expression.</param>
-    public void SetOriginalExpression(Expression? expression) => original = expression;
+    public void SetOriginalExpression(Expression? expression) => _original = expression;
 
     /// <inheritdoc/>
     public override Expression TypeCheck(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo) => this;
@@ -117,7 +117,7 @@ public class ErrorExpression : Expression
     public override Expression Copy(RebindingMap rebindings)
     {
         var e2 = new ErrorExpression(Exception);
-        e2.SetOriginalExpression(original);
+        e2.SetOriginalExpression(_original);
         ExpressionTool.CopyLocationInfo(this, e2);
         return e2;
     }
@@ -126,11 +126,11 @@ public class ErrorExpression : Expression
     public override string ExpressionName => "errorExpr";
 
     /// <inheritdoc/>
-    public override string ToString() => original is not null ? original.ToString() : "error(\"" + Message + "\")";
+    public override string ToString() => _original is not null ? _original.ToString() : "error(\"" + Message + "\")";
 
     /// <inheritdoc/>
     public override string ToShortString() =>
-        original is not null ? original.ToShortString() : "error(\"" + Message + "\")";
+        _original is not null ? _original.ToShortString() : "error(\"" + Message + "\")";
 
     /// <inheritdoc/>
     public override Elaborator GetElaborator() => new ErrorExpressionElaborator();

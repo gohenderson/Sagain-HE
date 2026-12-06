@@ -14,28 +14,28 @@ namespace Saxon.Expr;
 /// <remarks>Export is not yet ported.</remarks>
 public abstract class UnaryExpression : Expression
 {
-    private readonly Operand operand;
+    private readonly Operand _operand;
 
     /// <summary>Creates the expression, taking the operand's location.</summary>
     /// <param name="p0">The operand.</param>
     protected UnaryExpression(Expression p0)
     {
-        operand = new Operand(this, p0, OperandRole);
+        _operand = new Operand(this, p0, OperandRole);
         ExpressionTool.CopyLocationInfo(p0, this);
     }
 
     /// <summary>The operand's expression.</summary>
     public Expression BaseExpression
     {
-        get => operand.ChildExpression;
-        set => operand.ChildExpression = value;
+        get => _operand.ChildExpression;
+        set => _operand.ChildExpression = value;
     }
 
     /// <summary>The operand.</summary>
-    public Operand Operand => operand;
+    public Operand Operand => _operand;
 
     /// <inheritdoc/>
-    public override IEnumerable<Operand> Operands() => operand;
+    public override IEnumerable<Operand> Operands() => _operand;
 
     /// <summary>
     /// The operand's role. (Called from the constructor, as in the Java, so it mustn't depend on
@@ -52,7 +52,7 @@ public abstract class UnaryExpression : Expression
         {
             throw new ArgumentNullException(nameof(visitor));
         }
-        operand.TypeCheck(visitor, contextInfo);
+        _operand.TypeCheck(visitor, contextInfo);
         try
         {
             if (BaseExpression is Literal)
@@ -81,7 +81,7 @@ public abstract class UnaryExpression : Expression
         {
             throw new ArgumentNullException(nameof(visitor));
         }
-        operand.Optimize(visitor, contextInfo);
+        _operand.Optimize(visitor, contextInfo);
         var baseExpression = BaseExpression;
         try
         {

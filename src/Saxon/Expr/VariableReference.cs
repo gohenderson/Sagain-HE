@@ -33,13 +33,13 @@ public abstract class VariableReference : Expression, IBindingReference
     /// <summary>The variable's value, if it's a constant.</summary>
     private IGroundedValue? _constantValue;
 
-    private StructuredQName variableName;
+    private StructuredQName _variableName;
 
     /// <summary>A reference to a variable not bound yet.</summary>
     /// <param name="name">The variable's name.</param>
     protected VariableReference(StructuredQName name)
     {
-        variableName = name ?? throw new ArgumentNullException(nameof(name));
+        _variableName = name ?? throw new ArgumentNullException(nameof(name));
     }
 
     /// <summary>A reference to a binding.</summary>
@@ -50,15 +50,15 @@ public abstract class VariableReference : Expression, IBindingReference
         {
             throw new ArgumentNullException(nameof(binding));
         }
-        variableName = binding.VariableQName;
+        _variableName = binding.VariableQName;
         Fixup(binding);
     }
 
     /// <summary>The variable's name.</summary>
     public StructuredQName VariableName
     {
-        get => variableName;
-        set => variableName = value ?? throw new ArgumentNullException(nameof(value));
+        get => _variableName;
+        set => _variableName = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <inheritdoc/>
@@ -75,7 +75,7 @@ public abstract class VariableReference : Expression, IBindingReference
         _binding = reference._binding;
         _staticType = reference._staticType;
         _constantValue = reference._constantValue;
-        variableName = reference.variableName;
+        _variableName = reference._variableName;
         IsFlattened = reference.IsFlattened;
         IsInLoop = reference.IsInLoop;
         IsFiltered = reference.IsFiltered;
@@ -340,7 +340,7 @@ public abstract class VariableReference : Expression, IBindingReference
     {
         if (_binding is null)
         {
-            throw new InvalidOperationException("Variable $" + variableName.DisplayName + " has not been fixed up");
+            throw new InvalidOperationException("Variable $" + _variableName.DisplayName + " has not been fixed up");
         }
         return _binding.EvaluateVariable(c);
     }
@@ -353,7 +353,7 @@ public abstract class VariableReference : Expression, IBindingReference
     }
 
     /// <summary>The variable's name as written (with its prefix).</summary>
-    public string DisplayName => _binding is not null ? _binding.VariableQName.DisplayName : variableName.DisplayName;
+    public string DisplayName => _binding is not null ? _binding.VariableQName.DisplayName : _variableName.DisplayName;
 
     /// <summary>The variable's name as an EQName (or a local name, in no namespace).</summary>
     public string EQName
@@ -365,7 +365,7 @@ public abstract class VariableReference : Expression, IBindingReference
                 var q = _binding.VariableQName;
                 return q.HasUri(NamespaceUri.Null) ? q.LocalPart : q.EQName;
             }
-            return variableName.EQName;
+            return _variableName.EQName;
         }
     }
 

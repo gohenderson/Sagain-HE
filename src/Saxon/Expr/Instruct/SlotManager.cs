@@ -15,7 +15,7 @@ namespace Saxon.Expr.Instruct;
 /// <remarks><c>showStackFrame</c>, which does nothing, isn't ported.</remarks>
 public class SlotManager
 {
-    private readonly List<StructuredQName> variableMap;
+    private readonly List<StructuredQName> _variableMap;
 
     /// <summary>A slot manager with no slots (Java <c>EMPTY</c>).</summary>
     public static SlotManager Empty { get; } = new(0);
@@ -23,7 +23,7 @@ public class SlotManager
     /// <summary>A slot manager with no slots yet.</summary>
     public SlotManager()
     {
-        variableMap = [];
+        _variableMap = [];
     }
 
     /// <summary>A slot manager with a number of slots already.</summary>
@@ -31,7 +31,7 @@ public class SlotManager
     public SlotManager(int n)
     {
         NumberOfVariables = n;
-        variableMap = new List<StructuredQName>(n);
+        _variableMap = new List<StructuredQName>(n);
     }
 
     /// <summary>The number of slots.</summary>
@@ -43,10 +43,10 @@ public class SlotManager
     /// <returns>The slot number.</returns>
     public virtual int AllocateSlotNumber(StructuredQName qName, ILocalBinding? binding)
     {
-        variableMap.Add(qName);
+        _variableMap.Add(qName);
         return NumberOfVariables++;
     }
 
     /// <summary>The names of the variables, by slot.</summary>
-    public IReadOnlyList<StructuredQName> VariableMap => variableMap;
+    public IReadOnlyList<StructuredQName> VariableMap => _variableMap;
 }

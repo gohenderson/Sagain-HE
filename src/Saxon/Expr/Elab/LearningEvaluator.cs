@@ -14,18 +14,18 @@ public sealed class LearningEvaluator : ISequenceEvaluator
 {
     private const int EvalLimit = 10;
     private const int LearningLimit = 40;
-    private readonly Expression expression;
-    private ISequenceEvaluator evaluator;
-    private int completed;
-    private int count;
+    private readonly Expression _expression;
+    private ISequenceEvaluator _evaluator;
+    private int _completed;
+    private int _count;
 
     /// <summary>A learning evaluator.</summary>
     /// <param name="expr">The expression.</param>
     /// <param name="lazy">The lazy evaluator to start with.</param>
     public LearningEvaluator(Expression expr, ISequenceEvaluator lazy)
     {
-        expression = expr;
-        evaluator = lazy;
+        _expression = expr;
+        _evaluator = lazy;
     }
 
     /// <summary>A learning evaluator, or the lazy one itself for a literal.</summary>
@@ -37,12 +37,12 @@ public sealed class LearningEvaluator : ISequenceEvaluator
     /// <inheritdoc/>
     public ISequence Evaluate(IXPathContext context)
     {
-        var numberStarted = Interlocked.Increment(ref count);
+        var numberStarted = Interlocked.Increment(ref _count);
         if (numberStarted > LearningLimit)
         {
-            return evaluator.Evaluate(context);
+            return _evaluator.Evaluate(context);
         }
-        var result = evaluator.Evaluate(context);
+        var result = _evaluator.Evaluate(context);
         if (result is Closure closure)
         {
             closure.SetLearningEvaluator(this, numberStarted);
@@ -57,11 +57,11 @@ public sealed class LearningEvaluator : ISequenceEvaluator
     /// <param name="serialNumber">The closure's serial number.</param>
     public void ReportCompletion(int serialNumber)
     {
-        var numberCompleted = Interlocked.Increment(ref completed);
-        var numberStarted = Volatile.Read(ref count);
+        var numberCompleted = Interlocked.Increment(ref _completed);
+        var numberStarted = Volatile.Read(ref _count);
         if (numberCompleted >= EvalLimit && numberCompleted == numberStarted)
         {
-            evaluator = expression.MakeElaborator().Eagerly();
+            _evaluator = _expression.MakeElaborator().Eagerly();
         }
     }
 }

@@ -27,7 +27,7 @@ namespace Saxon.Type;
 /// </remarks>
 public sealed class BuiltInAtomicType : IAtomicType, IItemTypeWithSequenceTypeCache
 {
-    private SequenceTypeCache? sequenceTypes;
+    private SequenceTypeCache? _sequenceTypes;
 
     // Declared before the types, which register themselves here as they're made.
     private static readonly Dictionary<string, BuiltInAtomicType> ByAlphaCode = new(60);
@@ -381,16 +381,16 @@ public sealed class BuiltInAtomicType : IAtomicType, IItemTypeWithSequenceTypeCa
     }
 
     /// <inheritdoc/>
-    public Value.SequenceType One() => (sequenceTypes ??= new SequenceTypeCache(this)).One;
+    public Value.SequenceType One() => (_sequenceTypes ??= new SequenceTypeCache(this)).One;
 
     /// <inheritdoc/>
-    public Value.SequenceType ZeroOrOne() => (sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrOne;
+    public Value.SequenceType ZeroOrOne() => (_sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrOne;
 
     /// <inheritdoc/>
-    public Value.SequenceType OneOrMore() => (sequenceTypes ??= new SequenceTypeCache(this)).OneOrMore;
+    public Value.SequenceType OneOrMore() => (_sequenceTypes ??= new SequenceTypeCache(this)).OneOrMore;
 
     /// <inheritdoc/>
-    public Value.SequenceType ZeroOrMore() => (sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrMore;
+    public Value.SequenceType ZeroOrMore() => (_sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrMore;
 
     IAtomicType IPlainType.PrimitiveItemType => PrimitiveItemType;
 

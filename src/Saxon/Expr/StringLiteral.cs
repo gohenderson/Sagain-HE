@@ -16,14 +16,14 @@ namespace Saxon.Expr;
 /// <summary>A literal whose value is a single string.</summary>
 public class StringLiteral : Literal
 {
-    private readonly string valueAsString;
+    private readonly string _valueAsString;
 
     /// <summary>A string literal holding a string value (kept as a twine, for fast access by position).</summary>
     /// <param name="value">The value.</param>
     public StringLiteral(StringValue value)
         : base(Entwine(value))
     {
-        valueAsString = value.StringValue;
+        _valueAsString = value.StringValue;
     }
 
     /// <summary>A string literal holding a string.</summary>
@@ -65,7 +65,7 @@ public class StringLiteral : Literal
     public UnicodeString UnicodeString => StringValue.UnicodeStringValue;
 
     /// <summary>The value, as a .NET string.</summary>
-    public string Stringify() => valueAsString;
+    public string Stringify() => _valueAsString;
 
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)

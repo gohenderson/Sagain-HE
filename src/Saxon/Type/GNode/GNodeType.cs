@@ -22,19 +22,19 @@ namespace Saxon.Type.GNode;
 /// </remarks>
 public abstract class GNodeType : IItemTypeWithSequenceTypeCache, INodeTest
 {
-    private SequenceTypeCache? sequenceTypes;
+    private SequenceTypeCache? _sequenceTypes;
 
     /// <inheritdoc/>
-    public Value.SequenceType One() => (sequenceTypes ??= new SequenceTypeCache(this)).One;
+    public Value.SequenceType One() => (_sequenceTypes ??= new SequenceTypeCache(this)).One;
 
     /// <inheritdoc/>
-    public Value.SequenceType ZeroOrOne() => (sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrOne;
+    public Value.SequenceType ZeroOrOne() => (_sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrOne;
 
     /// <inheritdoc/>
-    public Value.SequenceType OneOrMore() => (sequenceTypes ??= new SequenceTypeCache(this)).OneOrMore;
+    public Value.SequenceType OneOrMore() => (_sequenceTypes ??= new SequenceTypeCache(this)).OneOrMore;
 
     /// <inheritdoc/>
-    public Value.SequenceType ZeroOrMore() => (sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrMore;
+    public Value.SequenceType ZeroOrMore() => (_sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrMore;
 
     /// <summary><see cref="Om.Genre.Any"/> (the node types for XML nodes say <see cref="Om.Genre.XNode"/>).</summary>
     public virtual Genre Genre => Genre.Any;

@@ -12,19 +12,19 @@ namespace Saxon.Expr.Parser;
 /// </summary>
 public class RebindingMap
 {
-    private Dictionary<IBinding, IBinding>? map;
+    private Dictionary<IBinding, IBinding>? _map;
 
     /// <summary>Records that references to one binding become references to another.</summary>
     /// <param name="oldBinding">The original binding.</param>
     /// <param name="newBinding">The binding in the copy.</param>
     public void Put(IBinding oldBinding, IBinding newBinding)
     {
-        map ??= new Dictionary<IBinding, IBinding>(Z.IdentityComparer<IBinding>.Instance);
-        map[oldBinding] = newBinding;
+        _map ??= new Dictionary<IBinding, IBinding>(Z.IdentityComparer<IBinding>.Instance);
+        _map[oldBinding] = newBinding;
     }
 
     /// <summary>The binding in the copy for an original binding, or null.</summary>
     /// <param name="oldBinding">The original binding.</param>
     public IBinding? Get(IBinding oldBinding) =>
-        map is not null && map.TryGetValue(oldBinding, out var b) ? b : null;
+        _map is not null && _map.TryGetValue(oldBinding, out var b) ? b : null;
 }

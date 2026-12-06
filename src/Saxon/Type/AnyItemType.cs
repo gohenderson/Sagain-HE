@@ -13,11 +13,11 @@ namespace Saxon.Type;
 /// <remarks>Not yet ported: <c>asChoiceItemType</c> and <c>getCoercionPlan</c> (<c>type.coercion</c>).</remarks>
 public sealed class AnyItemType : IItemTypeWithSequenceTypeCache
 {
-    private readonly SequenceTypeCache cache;
+    private readonly SequenceTypeCache _cache;
 
     private AnyItemType()
     {
-        cache = new SequenceTypeCache(this);
+        _cache = new SequenceTypeCache(this);
     }
 
     /// <summary>The only instance.</summary>
@@ -76,14 +76,14 @@ public sealed class AnyItemType : IItemTypeWithSequenceTypeCache
     public override string ToString() => "item()";
 
     /// <inheritdoc/>
-    public SequenceType One() => cache.One;
+    public SequenceType One() => _cache.One;
 
     /// <inheritdoc/>
-    public SequenceType ZeroOrOne() => cache.ZeroOrOne;
+    public SequenceType ZeroOrOne() => _cache.ZeroOrOne;
 
     /// <inheritdoc/>
-    public SequenceType OneOrMore() => cache.OneOrMore;
+    public SequenceType OneOrMore() => _cache.OneOrMore;
 
     /// <inheritdoc/>
-    public SequenceType ZeroOrMore() => cache.ZeroOrMore;
+    public SequenceType ZeroOrMore() => _cache.ZeroOrMore;
 }

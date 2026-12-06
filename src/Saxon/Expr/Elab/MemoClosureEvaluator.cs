@@ -12,23 +12,23 @@ namespace Saxon.Expr.Elab;
 /// <summary>Evaluates an expression lazily, as a closure that remembers its items, so it can be read more than once.</summary>
 public sealed class MemoClosureEvaluator : ISequenceEvaluator
 {
-    private readonly Expression input;
-    private readonly PullEvaluator inputEvaluator;
-    private readonly bool singleton;
+    private readonly Expression _input;
+    private readonly PullEvaluator _inputEvaluator;
+    private readonly bool _singleton;
 
     /// <summary>An evaluator for an expression.</summary>
     /// <param name="input">The expression.</param>
     /// <param name="inputEvaluator">Its pull evaluator.</param>
     public MemoClosureEvaluator(Expression input, PullEvaluator inputEvaluator)
     {
-        this.input = input ?? throw new ArgumentNullException(nameof(input));
-        this.inputEvaluator = inputEvaluator;
-        singleton = !Cardinality.AllowsMany(input.Cardinality);
+        _input = input ?? throw new ArgumentNullException(nameof(input));
+        _inputEvaluator = inputEvaluator;
+        _singleton = !Cardinality.AllowsMany(input.Cardinality);
     }
 
     /// <inheritdoc/>
     public ISequence Evaluate(IXPathContext context) =>
-        singleton
-            ? new SingletonClosure(input, inputEvaluator, context)
-            : new MemoClosure(input, inputEvaluator, context);
+        _singleton
+            ? new SingletonClosure(_input, _inputEvaluator, context)
+            : new MemoClosure(_input, _inputEvaluator, context);
 }

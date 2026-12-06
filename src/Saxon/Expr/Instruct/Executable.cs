@@ -19,7 +19,7 @@ namespace Saxon.Expr.Instruct;
 /// </remarks>
 public class Executable
 {
-    private readonly List<PackageData> packages = [];
+    private readonly List<PackageData> _packages = [];
 
     /// <summary>An executable for a configuration.</summary>
     /// <param name="config">The configuration.</param>
@@ -36,10 +36,10 @@ public class Executable
 
     /// <summary>Adds a package.</summary>
     /// <param name="data">The package.</param>
-    public void AddPackage(PackageData data) => packages.Add(data);
+    public void AddPackage(PackageData data) => _packages.Add(data);
 
     /// <summary>The packages added.</summary>
-    public IEnumerable<PackageData> Packages => packages;
+    public IEnumerable<PackageData> Packages => _packages;
 
     /// <summary>The host language.</summary>
     public HostLanguage HostLanguage { get; set; }

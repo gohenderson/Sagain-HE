@@ -19,8 +19,8 @@ namespace Saxon.Expr.Parser;
 public class ExpressionVisitor
 {
     private const int MaxDepth = 500;
-    private IStaticContext? staticContext;
-    private int depth;
+    private IStaticContext? _staticContext;
+    private int _depth;
 
     /// <summary>A visitor for a configuration.</summary>
     /// <param name="config">The configuration.</param>
@@ -35,8 +35,8 @@ public class ExpressionVisitor
     /// <summary>The static context.</summary>
     public IStaticContext StaticContext
     {
-        get => staticContext ?? throw new InvalidOperationException("No static context");
-        set => staticContext = value;
+        get => _staticContext ?? throw new InvalidOperationException("No static context");
+        set => _staticContext = value;
     }
 
     /// <summary>A visitor for a static context.</summary>
@@ -72,10 +72,10 @@ public class ExpressionVisitor
     public bool IsOptimizeForExport { get; set; }
 
     /// <summary>Goes one level deeper; false if that's too deep (more than 500 levels).</summary>
-    public bool IncrementAndTestDepth() => depth++ < MaxDepth;
+    public bool IncrementAndTestDepth() => _depth++ < MaxDepth;
 
     /// <summary>Comes back one level.</summary>
-    public void DecrementDepth() => depth--;
+    public void DecrementDepth() => _depth--;
 
     /// <summary>Whether warnings are suppressed.</summary>
     public bool IsSuppressWarnings { get; set; }

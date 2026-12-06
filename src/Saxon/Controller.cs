@@ -22,8 +22,8 @@ namespace Saxon;
 /// </remarks>
 public class Controller : IContextOriginator
 {
-    private DateTimeValue? currentDateTime;
-    private Func<ISequenceIterator, IFocusIterator> focusTrackerFactory = FocusTrackingIterator.Track;
+    private DateTimeValue? _currentDateTime;
+    private Func<ISequenceIterator, IFocusIterator> _focusTrackerFactory = FocusTrackingIterator.Track;
 
     /// <summary>A controller for an executable.</summary>
     /// <param name="config">The configuration.</param>
@@ -44,7 +44,7 @@ public class Controller : IContextOriginator
     /// The current date and time: fixed for the whole evaluation, set by
     /// <see cref="SetCurrentDateTime"/> or else read from the clock the first time it's asked for.
     /// </summary>
-    public DateTimeValue CurrentDateTime => currentDateTime ??= DateTimeValue.Now();
+    public DateTimeValue CurrentDateTime => _currentDateTime ??= DateTimeValue.Now();
 
     /// <summary>Sets the current date and time, which must have a timezone; it can only be set once.</summary>
     /// <param name="dateTime">The date and time.</param>
@@ -56,7 +56,7 @@ public class Controller : IContextOriginator
         {
             throw new ArgumentNullException(nameof(dateTime));
         }
-        if (currentDateTime is not null)
+        if (_currentDateTime is not null)
         {
             throw new InvalidOperationException("Current date and time can only be set once, and cannot subsequently be changed");
         }
@@ -64,7 +64,7 @@ public class Controller : IContextOriginator
         {
             throw new Trans.XPathException("No timezone is present in supplied value of current date/time");
         }
-        currentDateTime = dateTime;
+        _currentDateTime = dateTime;
     }
 
     /// <summary>The implicit timezone, in minutes: the current date and time's.</summary>
@@ -76,7 +76,7 @@ public class Controller : IContextOriginator
     /// <param name="iter">The iterator.</param>
     /// <param name="multithreaded">Whether for multithreaded use (no different here).</param>
     public IFocusIterator MakeFocusTracker(ISequenceIterator iter, bool multithreaded) =>
-        iter as IFocusIterator ?? focusTrackerFactory(iter);
+        iter as IFocusIterator ?? _focusTrackerFactory(iter);
 
     /// <summary>
     /// Sets the factory that makes focus-tracking iterators, for example to add diagnostics
@@ -84,7 +84,7 @@ public class Controller : IContextOriginator
     /// </summary>
     /// <param name="factory">The factory.</param>
     public void SetFocusTrackerFactory(Func<ISequenceIterator, IFocusIterator> factory) =>
-        focusTrackerFactory = factory ?? throw new ArgumentNullException(nameof(factory));
+        _focusTrackerFactory = factory ?? throw new ArgumentNullException(nameof(factory));
 
     /// <summary>A new dynamic context for evaluating expressions under this controller.</summary>
     public XPathContextMajor NewXPathContext() => new(this);

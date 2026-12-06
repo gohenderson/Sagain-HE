@@ -21,7 +21,7 @@ namespace Saxon.Expr.Parser;
 /// </remarks>
 public class Token
 {
-    private readonly string display;
+    private readonly string _display;
 
     /// <summary>A token that isn't an operator.</summary>
     /// <param name="display">The display form of the token, for diagnostics.</param>
@@ -35,7 +35,7 @@ public class Token
     /// <param name="operatorSymbol">The operator the token stands for.</param>
     public Token(string display, OperatorSymbol operatorSymbol)
     {
-        this.display = display;
+        _display = display;
         OperatorSymbol = operatorSymbol;
     }
 
@@ -43,7 +43,7 @@ public class Token
     public OperatorSymbol OperatorSymbol { get; }
 
     /// <summary>The display form of the token.</summary>
-    public override string ToString() => display;
+    public override string ToString() => _display;
 
 #pragma warning disable CS1591 // The tokens are the symbols they display.
     /// <summary>The end of the expression (a pseudo-token).</summary>

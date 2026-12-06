@@ -33,16 +33,16 @@ public interface IItemTypeWithSequenceTypeCache : IItemType
 /// </summary>
 internal sealed class SequenceTypeCache(IItemType type)
 {
-    private SequenceType? one;
-    private SequenceType? zeroOrOne;
-    private SequenceType? oneOrMore;
-    private SequenceType? zeroOrMore;
+    private SequenceType? _one;
+    private SequenceType? _zeroOrOne;
+    private SequenceType? _oneOrMore;
+    private SequenceType? _zeroOrMore;
 
-    public SequenceType One => one ??= new SequenceType(type, Expr.StaticProperty.ExactlyOne);
+    public SequenceType One => _one ??= new SequenceType(type, Expr.StaticProperty.ExactlyOne);
 
-    public SequenceType ZeroOrOne => zeroOrOne ??= new SequenceType(type, Expr.StaticProperty.AllowsZeroOrOne);
+    public SequenceType ZeroOrOne => _zeroOrOne ??= new SequenceType(type, Expr.StaticProperty.AllowsZeroOrOne);
 
-    public SequenceType OneOrMore => oneOrMore ??= new SequenceType(type, Expr.StaticProperty.AllowsOneOrMore);
+    public SequenceType OneOrMore => _oneOrMore ??= new SequenceType(type, Expr.StaticProperty.AllowsOneOrMore);
 
-    public SequenceType ZeroOrMore => zeroOrMore ??= new SequenceType(type, Expr.StaticProperty.AllowsZeroOrMore);
+    public SequenceType ZeroOrMore => _zeroOrMore ??= new SequenceType(type, Expr.StaticProperty.AllowsZeroOrMore);
 }

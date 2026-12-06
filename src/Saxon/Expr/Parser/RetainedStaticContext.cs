@@ -21,8 +21,8 @@ namespace Saxon.Expr.Parser;
 /// </remarks>
 public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStaticContext>
 {
-    private INamespaceResolver namespaces;
-    private NamespaceUri? defaultElementNamespace;
+    private INamespaceResolver _namespaces;
+    private NamespaceUri? _defaultElementNamespace;
 
     /// <summary>A retained static context for a configuration, with a new package.</summary>
     /// <param name="config">The configuration.</param>
@@ -38,7 +38,7 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
     {
         Configuration = config ?? throw new ArgumentNullException(nameof(config));
         PackageData = pack ?? throw new ArgumentNullException(nameof(pack));
-        namespaces = NamespaceMap.Empty;
+        _namespaces = NamespaceMap.Empty;
         DefaultCollationName = NamespaceConstant.CodepointCollationUri;
     }
 
@@ -54,9 +54,9 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
         PackageData = sc.PackageData;
         StaticBaseUriString = sc.StaticBaseUri;
         DefaultCollationName = sc.DefaultCollationName;
-        defaultElementNamespace = sc.DefaultElementNamespace;
+        _defaultElementNamespace = sc.DefaultElementNamespace;
         IsBackwardsCompatibility = sc.IsInBackwardsCompatibleMode;
-        namespaces = sc.NamespaceResolver;
+        _namespaces = sc.NamespaceResolver;
     }
 
     /// <summary>The configuration.</summary>
@@ -84,8 +84,8 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
     /// <summary>The default namespace for element names (the empty namespace if none).</summary>
     public NamespaceUri DefaultElementNamespace
     {
-        get => defaultElementNamespace ?? NamespaceUri.Null;
-        set => defaultElementNamespace = value;
+        get => _defaultElementNamespace ?? NamespaceUri.Null;
+        set => _defaultElementNamespace = value;
     }
 
     /// <summary>Whether XPath 1.0 compatibility mode is on.</summary>
@@ -97,9 +97,9 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
     /// <exception cref="NotSupportedException">The namespaces aren't a namespace map.</exception>
     public void DeclareNamespace(string prefix, NamespaceUri uri)
     {
-        if (namespaces is NamespaceMap map)
+        if (_namespaces is NamespaceMap map)
         {
-            namespaces = map.Put(prefix, uri);
+            _namespaces = map.Put(prefix, uri);
         }
         else
         {
@@ -108,23 +108,23 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
     }
 
     /// <inheritdoc/>
-    public NamespaceUri? GetUriForPrefix(string prefix, bool useDefault) => namespaces.GetUriForPrefix(prefix, useDefault);
+    public NamespaceUri? GetUriForPrefix(string prefix, bool useDefault) => _namespaces.GetUriForPrefix(prefix, useDefault);
 
     /// <inheritdoc/>
-    public IEnumerable<string> Prefixes() => namespaces.Prefixes();
+    public IEnumerable<string> Prefixes() => _namespaces.Prefixes();
 
     /// <summary>Whether two retained static contexts declare the same namespaces.</summary>
     /// <param name="other">The other.</param>
     public bool DeclaresSameNamespaces(RetainedStaticContext other) =>
-        other is not null && namespaces.Equals(other.namespaces);
+        other is not null && _namespaces.Equals(other._namespaces);
 
     /// <summary>Sets the namespace bindings.</summary>
     /// <param name="resolver">The namespaces.</param>
     public void SetNamespaces(INamespaceResolver resolver) =>
-        namespaces = resolver ?? throw new ArgumentNullException(nameof(resolver));
+        _namespaces = resolver ?? throw new ArgumentNullException(nameof(resolver));
 
     /// <summary>The namespace bindings, as a namespace map.</summary>
-    public NamespaceMap NamespaceMap => NamespaceMap.FromNamespaceResolver(namespaces);
+    public NamespaceMap NamespaceMap => NamespaceMap.FromNamespaceResolver(_namespaces);
 
     /// <inheritdoc/>
     public override int GetHashCode()
@@ -135,7 +135,7 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
             h ^= Str.StringTool.JavaHashCode(StaticBaseUriString);
         }
         h ^= Str.StringTool.JavaHashCode(DefaultCollationName);
-        h ^= namespaces.GetHashCode();
+        h ^= _namespaces.GetHashCode();
         return h;
     }
 
@@ -148,5 +148,5 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
         other is not null
         && StaticBaseUriString == other.StaticBaseUriString
         && DefaultCollationName == other.DefaultCollationName
-        && namespaces.Equals(other.namespaces);
+        && _namespaces.Equals(other._namespaces);
 }

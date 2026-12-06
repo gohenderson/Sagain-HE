@@ -29,10 +29,10 @@ namespace Saxon.Expr;
 /// </remarks>
 public class LetExpression : Assignation
 {
-    private ISequenceEvaluator? evaluator;
-    private bool needsEagerEvaluation;
-    private bool needsLazyEvaluation;
-    private bool isInstruction;
+    private ISequenceEvaluator? _evaluator;
+    private bool _needsEagerEvaluation;
+    private bool _needsLazyEvaluation;
+    private bool _isInstruction;
 
     /// <summary>Creates a let expression; set its variable, sequence and action afterwards.</summary>
     public LetExpression()
@@ -41,10 +41,10 @@ public class LetExpression : Assignation
 
     /// <summary>Marks the expression as an instruction (an <c>xsl:variable</c>).</summary>
     /// <param name="inst">Whether it is one.</param>
-    public void SetInstruction(bool inst) => isInstruction = inst;
+    public void SetInstruction(bool inst) => _isInstruction = inst;
 
     /// <inheritdoc/>
-    public override bool IsInstruction => isInstruction;
+    public override bool IsInstruction => _isInstruction;
 
     /// <inheritdoc/>
     public override string ExpressionName => "let";
@@ -52,29 +52,29 @@ public class LetExpression : Assignation
     /// <summary>Whether the variable must be evaluated eagerly (lazy evaluation, if also needed, wins).</summary>
     public bool NeedsEagerEvaluation
     {
-        get => needsEagerEvaluation;
-        set => needsEagerEvaluation = value;
+        get => _needsEagerEvaluation;
+        set => _needsEagerEvaluation = value;
     }
 
     /// <summary>Whether the variable must be evaluated lazily (setting it turns off eager evaluation).</summary>
     public bool NeedsLazyEvaluation
     {
-        get => needsLazyEvaluation;
+        get => _needsLazyEvaluation;
         set
         {
-            if (value && needsEagerEvaluation)
+            if (value && _needsEagerEvaluation)
             {
-                needsEagerEvaluation = false; // Bug 2903: lazy evaluation wins
+                _needsEagerEvaluation = false; // Bug 2903: lazy evaluation wins
             }
-            needsLazyEvaluation = value;
+            _needsLazyEvaluation = value;
         }
     }
 
     /// <inheritdoc/>
-    public override bool SupportsLazyEvaluation() => !needsEagerEvaluation;
+    public override bool SupportsLazyEvaluation() => !_needsEagerEvaluation;
 
     /// <inheritdoc/>
-    public override bool IsLiftable(bool forStreaming) => base.IsLiftable(forStreaming) && !needsEagerEvaluation;
+    public override bool IsLiftable(bool forStreaming) => base.IsLiftable(forStreaming) && !_needsEagerEvaluation;
 
     /// <inheritdoc/>
     public override void ResetLocalStaticProperties()
@@ -144,7 +144,7 @@ public class LetExpression : Assignation
     {
         if (Sequence.HasSpecialProperty(StaticProperty.HasSideEffects))
         {
-            needsEagerEvaluation = true;
+            _needsEagerEvaluation = true;
         }
         HasLoopingReference |= RemoveDeadReferences();
         SequenceOp.Optimize(visitor, contextInfo);
@@ -155,17 +155,17 @@ public class LetExpression : Assignation
     /// <summary>Chooses how the variable is evaluated: eagerly, lazily, or by learning which is better.</summary>
     public void SetEvaluator()
     {
-        if (IsIndexedVariable || needsEagerEvaluation || !Sequence.SupportsLazyEvaluation())
+        if (IsIndexedVariable || _needsEagerEvaluation || !Sequence.SupportsLazyEvaluation())
         {
-            evaluator = Sequence.MakeElaborator().Eagerly();
+            _evaluator = Sequence.MakeElaborator().Eagerly();
         }
-        else if (needsLazyEvaluation)
+        else if (_needsLazyEvaluation)
         {
-            evaluator = Sequence.MakeElaborator().Lazily(NominalReferenceCount > 1, needsLazyEvaluation);
+            _evaluator = Sequence.MakeElaborator().Lazily(NominalReferenceCount > 1, _needsLazyEvaluation);
         }
-        else if (evaluator is null)
+        else if (_evaluator is null)
         {
-            evaluator = LearningEvaluator.MakeLearningEvaluator(
+            _evaluator = LearningEvaluator.MakeLearningEvaluator(
                 Sequence, Sequence.MakeElaborator().Lazily(NominalReferenceCount > 1, false));
         }
     }
@@ -208,14 +208,14 @@ public class LetExpression : Assignation
     /// <param name="context">The dynamic context.</param>
     public ISequence Eval(IXPathContext context)
     {
-        if (evaluator is null)
+        if (_evaluator is null)
         {
-            evaluator = needsEagerEvaluation
+            _evaluator = _needsEagerEvaluation
                 ? Sequence.MakeElaborator().Eagerly()
                 : LearningEvaluator.MakeLearningEvaluator(
                     Sequence, Sequence.MakeElaborator().Lazily(NominalReferenceCount > 1, false));
         }
-        return evaluator.Evaluate(context);
+        return _evaluator.Evaluate(context);
     }
 
     /// <inheritdoc/>
@@ -279,8 +279,8 @@ public class LetExpression : Assignation
         rebindings.Put(this, let);
         let.IsIndexedVariable = IsIndexedVariable;
         let.HasLoopingReference = HasLoopingReference;
-        let.NeedsEagerEvaluation = needsEagerEvaluation;
-        let.NeedsLazyEvaluation = needsLazyEvaluation;
+        let.NeedsEagerEvaluation = _needsEagerEvaluation;
+        let.NeedsLazyEvaluation = _needsLazyEvaluation;
         let.ObjectName = ObjectName;
         let.DeclaredType = DeclaredType;
         let.Sequence = Sequence.Copy(rebindings);
@@ -301,8 +301,8 @@ public class LetExpression : Assignation
     /// <summary>The evaluator for the variable's value, once chosen.</summary>
     public ISequenceEvaluator? Evaluator
     {
-        get => evaluator;
-        set => evaluator = value;
+        get => _evaluator;
+        set => _evaluator = value;
     }
 
     /// <inheritdoc/>
@@ -316,12 +316,12 @@ public class LetExpression : Assignation
     {
         private static ISequenceEvaluator MakeSequenceEvaluator(LetExpression let)
         {
-            if (let.evaluator is not null)
+            if (let._evaluator is not null)
             {
-                return let.evaluator;
+                return let._evaluator;
             }
             let.SetEvaluator();
-            return let.evaluator!;
+            return let._evaluator!;
         }
 
         private static Action<IXPathContext> SetAllVariables(LetExpression start, out Expression finalAction)
@@ -355,7 +355,7 @@ public class LetExpression : Assignation
         public override ISequenceEvaluator Eagerly()
         {
             var expr = (LetExpression)Expression;
-            if (expr.needsLazyEvaluation)
+            if (expr._needsLazyEvaluation)
             {
                 return Lazily(true, true);
             }

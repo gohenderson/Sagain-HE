@@ -24,7 +24,7 @@ namespace Saxon.Expr;
 /// </remarks>
 public sealed class Operand : IEnumerable<Operand>
 {
-    private Expression? childExpression;
+    private Expression? _childExpression;
 
     /// <summary>An operand.</summary>
     /// <param name="parentExpression">The parent expression.</param>
@@ -52,14 +52,14 @@ public sealed class Operand : IEnumerable<Operand>
     /// </summary>
     public Expression ChildExpression
     {
-        get => childExpression ?? throw new InvalidOperationException("Operand has no child expression yet");
+        get => _childExpression ?? throw new InvalidOperationException("Operand has no child expression yet");
         set
         {
             if (value is null)
             {
                 throw new ArgumentNullException(nameof(value));
             }
-            if (!ReferenceEquals(value, childExpression))
+            if (!ReferenceEquals(value, _childExpression))
             {
                 if (OperandRole.IsConstrainedClass)
                 {
@@ -70,12 +70,12 @@ public sealed class Operand : IEnumerable<Operand>
                             throw new InvalidOperationException("Operand constraint violated");
                         }
                     }
-                    else if (childExpression is not null && value.GetType() != childExpression.GetType())
+                    else if (_childExpression is not null && value.GetType() != _childExpression.GetType())
                     {
                         throw new InvalidOperationException("Operand class constraint violated");
                     }
                 }
-                childExpression = value;
+                _childExpression = value;
                 ParentExpression.AdoptChildExpression(value);
                 ParentExpression.ResetLocalStaticProperties();
             }

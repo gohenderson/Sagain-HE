@@ -15,7 +15,7 @@ namespace Saxon.Expr;
 /// </summary>
 public class StackFrame
 {
-    private Stack<ISequence>? dynamicStack;
+    private Stack<ISequence>? _dynamicStack;
 
     /// <summary>A stack frame.</summary>
     /// <param name="map">The slot manager, or null.</param>
@@ -41,9 +41,9 @@ public class StackFrame
     public StackFrame Copy()
     {
         var s = new StackFrame(StackFrameMap, (ISequence?[])Slots.Clone());
-        if (dynamicStack is not null)
+        if (_dynamicStack is not null)
         {
-            s.dynamicStack = new Stack<ISequence>(dynamicStack.Reverse());
+            s._dynamicStack = new Stack<ISequence>(_dynamicStack.Reverse());
         }
         return s;
     }
@@ -57,14 +57,14 @@ public class StackFrame
         {
             throw new InvalidOperationException("Immutable stack frame");
         }
-        dynamicStack ??= new Stack<ISequence>();
-        dynamicStack.Push(value);
+        _dynamicStack ??= new Stack<ISequence>();
+        _dynamicStack.Push(value);
     }
 
     /// <summary>Pops a value from the dynamic stack.</summary>
     public ISequence PopDynamicValue() =>
-        (dynamicStack ?? throw new InvalidOperationException("Empty dynamic stack")).Pop();
+        (_dynamicStack ?? throw new InvalidOperationException("Empty dynamic stack")).Pop();
 
     /// <summary>Whether the dynamic stack holds a value.</summary>
-    public bool HoldsDynamicValue => dynamicStack is not null && dynamicStack.Count > 0;
+    public bool HoldsDynamicValue => _dynamicStack is not null && _dynamicStack.Count > 0;
 }

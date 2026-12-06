@@ -63,17 +63,17 @@ public abstract class Expression : IIdentityComparable
     /// <summary>The largest sequence length (Java <c>MAX_SEQUENCE_LENGTH</c>).</summary>
     public static readonly IntegerValue MaxSequenceLength = Int64Value.MakeIntegerValue(int.MaxValue);
 
-    private readonly object elaboratorLock = new();
+    private readonly object _elaboratorLock = new();
 
     private int _staticProperties = -1;
 
-    private ILocation location = Loc.None;
-    private RetainedStaticContext? retainedStaticContext;
-    private int[]? slotsUsed;
-    private Dictionary<string, object>? extraProperties;
-    private double cost = -1;
-    private int cachedHashCode = -1;
-    private Elaborator? elaborator;
+    private ILocation _location = Loc.None;
+    private RetainedStaticContext? _retainedStaticContext;
+    private int[]? _slotsUsed;
+    private Dictionary<string, object>? _extraProperties;
+    private double _cost = -1;
+    private int _cachedHashCode = -1;
+    private Elaborator? _elaborator;
 
     /// <summary>The name of the kind of expression, for diagnostics (the class name, unless overridden).</summary>
     public virtual string ExpressionName => GetType().Name;
@@ -100,7 +100,7 @@ public abstract class Expression : IIdentityComparable
                                                     child.ToShortString() +
                                                     " at " + child.Location.SystemId + "#" + child.Location.LineNumber + " ***");
             }
-            if (child.retainedStaticContext is null)
+            if (child._retainedStaticContext is null)
             {
                 child.SetRetainedStaticContext(RetainedStaticContext);
             }
@@ -232,11 +232,11 @@ public abstract class Expression : IIdentityComparable
     {
         if (rsc is not null)
         {
-            retainedStaticContext = rsc;
+            _retainedStaticContext = rsc;
             foreach (var o in Operands())
             {
                 var child = o?.ChildExpression;
-                if (child is not null && child.retainedStaticContext is null)
+                if (child is not null && child._retainedStaticContext is null)
                 {
                     child.SetRetainedStaticContext(rsc);
                 }
@@ -253,7 +253,7 @@ public abstract class Expression : IIdentityComparable
     {
         if (rsc is not null)
         {
-            retainedStaticContext = rsc;
+            _retainedStaticContext = rsc;
             foreach (var o in Operands())
             {
                 var child = o?.ChildExpression;
@@ -283,7 +283,7 @@ public abstract class Expression : IIdentityComparable
     {
         if (rsc is not null)
         {
-            retainedStaticContext = rsc;
+            _retainedStaticContext = rsc;
         }
     }
 
@@ -293,17 +293,17 @@ public abstract class Expression : IIdentityComparable
     {
         get
         {
-            if (retainedStaticContext is null)
+            if (_retainedStaticContext is null)
             {
-                retainedStaticContext = ParentExpression?.RetainedStaticContext
+                _retainedStaticContext = ParentExpression?.RetainedStaticContext
                                         ?? throw new InvalidOperationException("No retained static context at " + ToShortString());
             }
-            return retainedStaticContext;
+            return _retainedStaticContext;
         }
     }
 
     /// <summary>This expression's own retained static context, or null.</summary>
-    public RetainedStaticContext? LocalRetainedStaticContext => retainedStaticContext;
+    public RetainedStaticContext? LocalRetainedStaticContext => _retainedStaticContext;
 
     /// <summary>The static base URI, as a string, or null.</summary>
     public string? StaticBaseUriString => RetainedStaticContext.StaticBaseUriString;
@@ -382,7 +382,7 @@ public abstract class Expression : IIdentityComparable
     {
         get
         {
-            if (cost < 0)
+            if (_cost < 0)
             {
                 double i = NetCost;
                 foreach (var o in Operands())
@@ -393,9 +393,9 @@ public abstract class Expression : IIdentityComparable
                         break;
                     }
                 }
-                cost = i;
+                _cost = i;
             }
-            return cost;
+            return _cost;
         }
     }
 
@@ -553,7 +553,7 @@ public abstract class Expression : IIdentityComparable
             return;
         }
         child.ParentExpression = this;
-        child.retainedStaticContext ??= retainedStaticContext;
+        child._retainedStaticContext ??= _retainedStaticContext;
         if (ReferenceEquals(Location, Loc.None))
         {
             ExpressionTool.CopyLocationInfo(child, this);
@@ -567,7 +567,7 @@ public abstract class Expression : IIdentityComparable
 
     /// <summary>Sets the location.</summary>
     /// <param name="id">The location.</param>
-    public void SetLocation(ILocation? id) => location = id ?? Loc.None;
+    public void SetLocation(ILocation? id) => _location = id ?? Loc.None;
 
     /// <summary>This expression, with its location set.</summary>
     /// <param name="id">The location.</param>
@@ -589,7 +589,7 @@ public abstract class Expression : IIdentityComparable
             var exp = this;
             while (limit < 10)
             {
-                if (ReferenceEquals(exp.location, Loc.None) && exp.ParentExpression is not null)
+                if (ReferenceEquals(exp._location, Loc.None) && exp.ParentExpression is not null)
                 {
                     exp = exp.ParentExpression;
                     limit++;
@@ -599,7 +599,7 @@ public abstract class Expression : IIdentityComparable
                     break;
                 }
             }
-            return exp.location;
+            return exp._location;
         }
     }
 
@@ -620,7 +620,7 @@ public abstract class Expression : IIdentityComparable
     public virtual void ResetLocalStaticProperties()
     {
         _staticProperties = -1;
-        cachedHashCode = -1;
+        _cachedHashCode = -1;
     }
 
     /// <summary>Whether the static properties have been computed.</summary>
@@ -700,16 +700,16 @@ public abstract class Expression : IIdentityComparable
     /// <summary>The slot numbers of the local variables the expression uses, in order.</summary>
     public int[] GetSlotsUsed()
     {
-        lock (elaboratorLock)
+        lock (_elaboratorLock)
         {
-            if (slotsUsed is not null)
+            if (_slotsUsed is not null)
             {
-                return slotsUsed;
+                return _slotsUsed;
             }
             var slots = new SortedSet<int>();
             GatherSlotsUsed(this, slots);
-            slotsUsed = [.. slots];
-            return slotsUsed;
+            _slotsUsed = [.. slots];
+            return _slotsUsed;
         }
     }
 
@@ -805,11 +805,11 @@ public abstract class Expression : IIdentityComparable
     /// <summary>The hash code, computed once by <see cref="ComputeHashCode"/>.</summary>
     public sealed override int GetHashCode()
     {
-        if (cachedHashCode == -1)
+        if (_cachedHashCode == -1)
         {
-            cachedHashCode = ComputeHashCode();
+            _cachedHashCode = ComputeHashCode();
         }
-        return cachedHashCode;
+        return _cachedHashCode;
     }
 
     /// <summary>
@@ -847,28 +847,28 @@ public abstract class Expression : IIdentityComparable
     /// <param name="value">Its value, or null.</param>
     public void SetExtraProperty(string name, object? value)
     {
-        if (extraProperties is null)
+        if (_extraProperties is null)
         {
             if (value is null)
             {
                 return;
             }
-            extraProperties = new Dictionary<string, object>(4);
+            _extraProperties = new Dictionary<string, object>(4);
         }
         if (value is null)
         {
-            extraProperties.Remove(name);
+            _extraProperties.Remove(name);
         }
         else
         {
-            extraProperties[name] = value;
+            _extraProperties[name] = value;
         }
     }
 
     /// <summary>An extra property, or null.</summary>
     /// <param name="name">The property's name.</param>
     public object? GetExtraProperty(string name) =>
-        extraProperties is not null && extraProperties.TryGetValue(name, out var v) ? v : null;
+        _extraProperties is not null && _extraProperties.TryGetValue(name, out var v) ? v : null;
 
     /// <summary>The elaborator for this expression (a <see cref="FallbackElaborator"/>, unless overridden).</summary>
     public virtual Elaborator GetElaborator() => new FallbackElaborator();
@@ -879,15 +879,15 @@ public abstract class Expression : IIdentityComparable
     /// </summary>
     public Elaborator MakeElaborator()
     {
-        lock (elaboratorLock)
+        lock (_elaboratorLock)
         {
-            if (elaborator is null)
+            if (_elaborator is null)
             {
                 var elab = GetElaborator();
                 elab.Expression = this;
-                elaborator = elab;
+                _elaborator = elab;
             }
-            return elaborator;
+            return _elaborator;
         }
     }
 }

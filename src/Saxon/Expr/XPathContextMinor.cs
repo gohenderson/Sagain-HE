@@ -17,9 +17,9 @@ namespace Saxon.Expr;
 /// </summary>
 public class XPathContextMinor : IXPathContext
 {
-    private Controller? controller;
-    private IFocusIterator? currentIterator;
-    private int? last;
+    private Controller? _controller;
+    private IFocusIterator? _currentIterator;
+    private int? _last;
 
     /// <summary>An empty minor context, for subclasses.</summary>
     protected XPathContextMinor()
@@ -29,12 +29,12 @@ public class XPathContextMinor : IXPathContext
     /// <summary>The cached context size, or null if not known yet.</summary>
     protected int? Last
     {
-        get => last;
-        set => last = value;
+        get => _last;
+        set => _last = value;
     }
 
     /// <summary>The cached context size, for <see cref="XPathContextMajor.NewContext(XPathContextMinor)"/>.</summary>
-    internal int? CachedLast => last;
+    internal int? CachedLast => _last;
 
     private StackFrame _stackFrame = StackFrame.Empty;
 
@@ -44,10 +44,10 @@ public class XPathContextMinor : IXPathContext
     /// <inheritdoc/>
     public virtual XPathContextMinor NewMinorContext() => new()
     {
-        controller = controller,
+        _controller = _controller,
         Caller = this,
-        currentIterator = currentIterator,
-        last = last,
+        _currentIterator = _currentIterator,
+        _last = _last,
         _stackFrame = _stackFrame,
     };
 
@@ -65,13 +65,13 @@ public class XPathContextMinor : IXPathContext
     /// <inheritdoc/>
     public Controller? Controller
     {
-        get => controller;
-        protected set => controller = value;
+        get => _controller;
+        protected set => _controller = value;
     }
 
     /// <inheritdoc/>
     public Configuration Configuration =>
-        (controller ?? throw new InvalidOperationException("No controller")).Configuration;
+        (_controller ?? throw new InvalidOperationException("No controller")).Configuration;
 
     /// <inheritdoc/>
     public NamePool NamePool => Configuration.NamePool;
@@ -93,55 +93,55 @@ public class XPathContextMinor : IXPathContext
     /// <inheritdoc/>
     public IFocusIterator? CurrentIterator
     {
-        get => currentIterator;
+        get => _currentIterator;
         set
         {
-            currentIterator = value;
-            last = null;
+            _currentIterator = value;
+            _last = null;
         }
     }
 
     /// <inheritdoc/>
     public IFocusIterator TrackFocus(ISequenceIterator iter)
     {
-        var fit = (controller ?? throw new InvalidOperationException("No controller")).MakeFocusTracker(iter, false);
+        var fit = (_controller ?? throw new InvalidOperationException("No controller")).MakeFocusTracker(iter, false);
         CurrentIterator = fit;
         return fit;
     }
 
     /// <inheritdoc/>
-    public IItem? ContextItem => currentIterator?.Current;
+    public IItem? ContextItem => _currentIterator?.Current;
 
     /// <inheritdoc/>
     public int GetLast()
     {
-        if (currentIterator is null)
+        if (_currentIterator is null)
         {
             throw new XPathException("The context item is absent, so last() is undefined")
                 .WithXPathContext(this)
                 .WithErrorCode("XPDY0002");
         }
-        if (last is { } l)
+        if (_last is { } l)
         {
             return l;
         }
-        var length = currentIterator.GetLength();
-        last = length;
+        var length = _currentIterator.GetLength();
+        _last = length;
         return length;
     }
 
     /// <inheritdoc/>
     public bool IsAtLast()
     {
-        if (currentIterator is null)
+        if (_currentIterator is null)
         {
             throw new XPathException("Cannot evaluate position()=last() because there is no context item", "XPDY0002");
         }
-        if (currentIterator is ILookaheadIterator { SupportsHasNext: true } la)
+        if (_currentIterator is ILookaheadIterator { SupportsHasNext: true } la)
         {
             return !la.HasNext;
         }
-        return currentIterator.Position == GetLast();
+        return _currentIterator.Position == GetLast();
     }
 
     /// <inheritdoc/>
@@ -182,9 +182,9 @@ public class XPathContextMinor : IXPathContext
 
     /// <inheritdoc/>
     public DateTimeValue CurrentDateTime =>
-        (controller ?? throw new NoDynamicContextException("No controller")).CurrentDateTime;
+        (_controller ?? throw new NoDynamicContextException("No controller")).CurrentDateTime;
 
     /// <inheritdoc/>
     public int ImplicitTimezone =>
-        (controller ?? throw new NoDynamicContextException("No controller")).ImplicitTimezone;
+        (_controller ?? throw new NoDynamicContextException("No controller")).ImplicitTimezone;
 }

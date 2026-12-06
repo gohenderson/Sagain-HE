@@ -24,8 +24,8 @@ public abstract class Assignation : Expression, ILocalBinding
 {
     private static readonly OperandRole RepeatedActionRole = new(OperandRole.HigherOrder, OperandUsage.Transmission);
 
-    private readonly Operand sequenceOp;
-    private readonly Operand actionOp;
+    private readonly Operand _sequenceOp;
+    private readonly Operand _actionOp;
 
     private int _slotNumber = -999;
     private StructuredQName? _variableName;
@@ -37,18 +37,18 @@ public abstract class Assignation : Expression, ILocalBinding
     /// <summary>Creates the binding, with no sequence or action yet.</summary>
     protected Assignation()
     {
-        sequenceOp = new Operand(this, null, OperandRole.Navigate);
-        actionOp = new Operand(this, null, this is LetExpression ? OperandRole.SameFocusAction : RepeatedActionRole);
+        _sequenceOp = new Operand(this, null, OperandRole.Navigate);
+        _actionOp = new Operand(this, null, this is LetExpression ? OperandRole.SameFocusAction : RepeatedActionRole);
     }
 
     /// <summary>The operand for the sequence the variable is bound to.</summary>
-    public Operand SequenceOp => sequenceOp;
+    public Operand SequenceOp => _sequenceOp;
 
     /// <summary>The operand for the action.</summary>
-    public Operand ActionOp => actionOp;
+    public Operand ActionOp => _actionOp;
 
     /// <inheritdoc/>
-    public override IEnumerable<Operand> Operands() => OperandList(sequenceOp, actionOp);
+    public override IEnumerable<Operand> Operands() => OperandList(_sequenceOp, _actionOp);
 
     /// <summary>The variable's declared type.</summary>
     public SequenceType RequiredType
@@ -149,15 +149,15 @@ public abstract class Assignation : Expression, ILocalBinding
     /// <summary>The action: the expression evaluated with the variable in scope.</summary>
     public Expression Action
     {
-        get => actionOp.ChildExpression;
-        set => actionOp.ChildExpression = value;
+        get => _actionOp.ChildExpression;
+        set => _actionOp.ChildExpression = value;
     }
 
     /// <summary>The expression the variable is bound to.</summary>
     public Expression Sequence
     {
-        get => sequenceOp.ChildExpression;
-        set => sequenceOp.ChildExpression = value;
+        get => _sequenceOp.ChildExpression;
+        set => _sequenceOp.ChildExpression = value;
     }
 
     /// <inheritdoc/>

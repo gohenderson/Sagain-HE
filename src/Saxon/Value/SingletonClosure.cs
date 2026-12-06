@@ -19,9 +19,9 @@ namespace Saxon.Value;
 /// </remarks>
 public class SingletonClosure : Closure
 {
-    private readonly object sync = new();
-    private bool built;
-    private IItem? value;
+    private readonly object _sync = new();
+    private bool _built;
+    private IItem? _value;
 
     /// <summary>A closure for an expression in a dynamic context.</summary>
     /// <param name="exp">The expression.</param>
@@ -52,12 +52,12 @@ public class SingletonClosure : Closure
     /// <summary>The item, or null for an empty sequence; evaluated the first time it's asked for (Saxon bug 6161).</summary>
     public IItem? AsItem()
     {
-        lock (sync)
+        lock (_sync)
         {
-            if (!built)
+            if (!_built)
             {
-                value = InputEvaluator!(SavedXPathContext!).Next();
-                built = true;
+                _value = InputEvaluator!(SavedXPathContext!).Next();
+                _built = true;
                 SavedXPathContext = null; // let the saved variables be collected
                 if (LearningEvaluator is not null)
                 {
@@ -65,7 +65,7 @@ public class SingletonClosure : Closure
                     LearningEvaluator = null;
                 }
             }
-            return value;
+            return _value;
         }
     }
 
@@ -83,5 +83,5 @@ public class SingletonClosure : Closure
     public override ISequence MakeRepeatable() => this;
 
     /// <summary>Whether the item has been computed.</summary>
-    public bool IsBuilt => built;
+    public bool IsBuilt => _built;
 }

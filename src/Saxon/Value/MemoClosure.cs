@@ -22,8 +22,8 @@ namespace Saxon.Value;
 /// </remarks>
 public class MemoClosure : Closure
 {
-    private readonly object sync = new();
-    private ISequence? sequence;
+    private readonly object _sync = new();
+    private ISequence? _sequence;
 
     /// <summary>A closure for an expression in a dynamic context.</summary>
     /// <param name="expr">The expression.</param>
@@ -45,26 +45,26 @@ public class MemoClosure : Closure
     /// <inheritdoc/>
     public override ISequenceIterator Iterate()
     {
-        lock (sync)
+        lock (_sync)
         {
             MakeSequence();
-            return sequence!.Iterate();
+            return _sequence!.Iterate();
         }
     }
 
     private void MakeSequence()
     {
-        if (sequence is null)
+        if (_sequence is null)
         {
             InputIterator = InputEvaluator!(SavedXPathContext!);
             if (InputIterator is IGroundedIterator { IsActuallyGrounded: true } gi)
             {
-                sequence = gi.Materialize();
+                _sequence = gi.Materialize();
                 LearningEvaluator?.ReportCompletion(SerialNumber);
             }
             else
             {
-                sequence = SequenceTool.ToMemoSequence(InputIterator);
+                _sequence = SequenceTool.ToMemoSequence(InputIterator);
             }
         }
     }
@@ -73,10 +73,10 @@ public class MemoClosure : Closure
     /// <param name="n">The position.</param>
     public IItem? ItemAt(int n)
     {
-        lock (sync)
+        lock (_sync)
         {
             MakeSequence();
-            return sequence switch
+            return _sequence switch
             {
                 IGroundedValue gv => gv.ItemAt(n),
                 MemoSequence ms => ms.ItemAt(n),
@@ -87,11 +87,11 @@ public class MemoClosure : Closure
 
     /// <inheritdoc/>
     public override IGroundedValue Reduce() =>
-        sequence as IGroundedValue ?? SequenceTool.ToGroundedValue(Iterate());
+        _sequence as IGroundedValue ?? SequenceTool.ToGroundedValue(Iterate());
 
     /// <summary>This closure, which is repeatable already.</summary>
     public override ISequence MakeRepeatable() => this;
 
     /// <summary>The sequence as it is so far, or null if evaluation hasn't started.</summary>
-    public ISequence? SequenceAsIs => sequence;
+    public ISequence? SequenceAsIs => _sequence;
 }

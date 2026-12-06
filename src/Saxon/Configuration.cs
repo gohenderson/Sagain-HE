@@ -31,7 +31,7 @@ public class Configuration
     /// <summary>The name pool this configuration's documents, queries and stylesheets share.</summary>
     public NamePool NamePool { get; } = new();
 
-    private TypeHierarchy? typeHierarchy;
+    private TypeHierarchy? _typeHierarchy;
 
     /// <summary>
     /// Whether Saxon's syntax extensions, and XPath 4.0, are allowed (Feature.ALLOW_SYNTAX_EXTENSIONS);
@@ -91,7 +91,7 @@ public class Configuration
                                          Trans.LicenseException.WrongConfiguration);
     }
 
-    private readonly Expr.Parser.TypeChecker typeChecker = new();
+    private readonly Expr.Parser.TypeChecker _typeChecker = new();
 
     /// <summary>The type checker.</summary>
     /// <param name="backwardsCompatible">Whether XPath 1.0 compatibility mode is on.</param>
@@ -99,7 +99,7 @@ public class Configuration
     public Expr.Parser.TypeChecker GetTypeChecker(bool backwardsCompatible) =>
         backwardsCompatible
             ? throw new NotSupportedException("XPath 1.0 compatibility mode isn't ported yet")
-            : typeChecker;
+            : _typeChecker;
 
     /// <summary>Static information about a context item of a known type, which must be present.</summary>
     /// <param name="itemType">The type.</param>
@@ -134,7 +134,7 @@ public class Configuration
     public Expr.IXPathContext ConversionContext => _conversionContext ??= new Expr.EarlyEvaluationContext(this);
 
     /// <summary>The type hierarchy, which answers how item types relate (Java <c>getTypeHierarchy()</c>).</summary>
-    public TypeHierarchy TypeHierarchy => typeHierarchy ??= new TypeHierarchy(this);
+    public TypeHierarchy TypeHierarchy => _typeHierarchy ??= new TypeHierarchy(this);
 
     /// <summary>The allocator of document numbers, so each tree gets a different one.</summary>
     public DocumentNumberAllocator DocumentNumberAllocator { get; } = new();
