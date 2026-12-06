@@ -245,6 +245,97 @@ $u cast as xs:integer
 ('1e-46' cast as xs:float)
 ('-INF' cast as xs:double)
 (12 cast as xs:untypedAtomic)
+# instance of, treat as, castable as
+1 instance of xs:integer
+1 instance of xs:decimal
+1 instance of xs:string
+1 instance of xs:integer?
+1 instance of xs:integer*
+1 instance of xs:integer+
+() instance of xs:integer
+() instance of xs:integer?
+() instance of xs:integer*
+() instance of empty-sequence()
+1 instance of empty-sequence()
+(1, 2) instance of xs:integer
+(1, 2) instance of xs:integer+
+(1, 'a') instance of xs:integer*
+(1, 'a') instance of xs:anyAtomicType*
+(1, 'a') instance of item()*
+$i instance of xs:integer
+$i instance of xs:double
+$d instance of xs:double
+$s instance of xs:string
+$u instance of xs:untypedAtomic
+$u instance of xs:string
+$e instance of xs:integer?
+$e instance of xs:integer
+(1 to $i) instance of xs:integer+
+(1 to $i) instance of xs:integer
+(1 to $i)[. > 5] instance of xs:integer*
+(1 to $i)[. > 100] instance of xs:integer+
+for $x in (1, 2.5, 3e0) return $x instance of xs:decimal
+1 instance of xs:numeric
+1.5e0 instance of xs:numeric
+'a' instance of xs:numeric
+1 instance of xs:error
+() instance of xs:error?
+1 instance of xs:anyAtomicType
+1 instance of xs:untypedAtomic
+$u instance of xs:anyAtomicType
+1 instance of node()
+1 instance of element()
+1 instance of (xs:integer)
+1 instance of (xs:integer)?
+1 instance of xs:nope
+1 instance of xs:untyped
+1 instance of xs:anyType
+1 instance of xs:anySimpleType
+1 instance of xs:NMTOKENS
+1 instance of
+1 instance of xs:integer instance of xs:boolean
+1 treat as xs:integer
+1 treat as xs:decimal
+1 treat as xs:string
+$i treat as xs:integer
+$s treat as xs:integer
+() treat as xs:integer
+() treat as xs:integer?
+(1, 2) treat as xs:integer
+(1, 2) treat as xs:integer+
+(1 to $i) treat as xs:integer
+(1 to $i)[. > 100] treat as xs:integer+
+($i treat as xs:integer) + 1
+($u treat as xs:untypedAtomic) cast as xs:integer
+'12' castable as xs:integer
+'1.5' castable as xs:integer
+'abc' castable as xs:integer
+() castable as xs:integer
+() castable as xs:integer?
+(1, 2) castable as xs:integer
+$s castable as xs:integer
+$u castable as xs:integer
+$u castable as xs:date
+$i castable as xs:boolean
+$i castable as xs:date
+$d castable as xs:integer
+'2024-02-29' castable as xs:date
+'2023-02-29' castable as xs:date
+'P1Y' castable as xs:duration
+'x:y' castable as xs:QName
+'y' castable as xs:QName
+'1e3' castable as xs:double
+'INF' castable as xs:float
+'-0' castable as xs:decimal
+'300' castable as xs:byte
+'-1' castable as xs:nonNegativeInteger
+$e castable as xs:integer
+$e castable as xs:integer?
+for $x in ('1', 'a', '2') return $x castable as xs:integer
+1 castable as xs:anyAtomicType
+1 castable as xs:NOTATION
+1 castable as xs:nope
+'1' castable as xs:integer castable as xs:boolean
 # Syntax and static errors
 1 +
 (1, 2
@@ -405,3 +496,185 @@ some $a in //a satisfies $a/@id = 3
 $n
 $n/doc/a[1]
 $n//c
+$n instance of document-node()
+$n instance of document-node(element(doc))
+$n instance of document-node(element(x))
+$n instance of node()
+$n instance of element()
+/doc instance of element(doc)
+/doc instance of element(x)
+/doc instance of element(*)
+/doc instance of element(doc, xs:untyped)
+/doc instance of element(doc, xs:anyType)
+/doc instance of element(doc, xs:untyped?)
+/doc instance of element(*, xs:untyped)
+/doc instance of element(doc, xs:string)
+/doc instance of element(doc, xs:nope)
+/doc instance of element(doc, xs:untyped
+/doc/a/@id instance of attribute(id)+
+/doc/a/@id instance of attribute(id, xs:untypedAtomic)+
+/doc/a/@id instance of attribute(*, xs:untypedAtomic)+
+/doc/a/@id instance of attribute(id, xs:anyType)+
+/doc/a/@id instance of attribute(id, xs:untypedAtomic?)+
+/doc/a/@id instance of attribute(id)
+/doc/a instance of element(a)+
+/doc/a instance of element(a)*
+/doc/node() instance of element()*
+/doc/node() instance of node()*
+/doc/comment() instance of comment()
+/doc/processing-instruction() instance of processing-instruction(pi)
+/doc/processing-instruction() instance of processing-instruction('pi')
+/doc/processing-instruction() instance of processing-instruction(x)
+/doc/text() instance of text()
+/doc/a[1]/text() instance of text()?
+/doc instance of item()
+/doc instance of xs:anyAtomicType
+/doc/a[1] treat as element(a)
+/doc/a treat as element(a)
+/doc/a treat as element(b)+
+/doc/a treat as element(a)+
+/doc treat as document-node()
+/doc/a[1] castable as xs:string
+/doc/a[@id = 1] castable as xs:integer
+/doc/a[@id = 1]/@id castable as xs:integer
+/doc/a castable as xs:string
+/doc/a/@id castable as xs:integer
+/doc/c castable as xs:string?
+/doc/c castable as xs:string
+/doc/a[@id = 2] castable as xs:integer
+/doc/a[@id = 2]/@id castable as xs:integer
+/doc/a[. instance of element(a, xs:untyped)]
+/doc/*[@id castable as xs:integer]
+# Compiled expressions: what type checking and the optimizer make of them
+plan	1 + 2
+plan	$i + 1
+plan	let $x := 1 return $x + 1
+plan	let $x := $i return $x
+plan	let $x := $i return $x + 1
+plan	let $x := $i return ($x, $x)
+plan	let $x := 5 return 3
+plan	let $x := $i * 2 return for $y in 1 to 3 return $x + $y
+plan	let $x := $i, $y := $x + 1 return $y * 2
+plan	let $x := /doc/a return $x[1]
+plan	let $x := . return $x
+plan	for $x in (1, 2, 3) return $x + 1
+plan	for $x in $i return $x
+plan	some $x in (1, 2) satisfies $x = 2
+plan	1 instance of xs:integer
+plan	$i instance of xs:integer
+plan	$i treat as xs:integer
+plan	$s castable as xs:integer
+plan	'1' castable as xs:integer
+plan	/doc/a[@id = 1]
+plan	//a
+plan	/doc/a/b
+plan	(/doc/a)[1]
+plan	/doc/a[. instance of element(a)]
+plan	if ($i) then 1 else 2
+plan	$i = 1
+plan	$i eq 1
+plan	$i < 3 or $i > 5
+plan	(1 to 5)[. > 2]
+plan	$s cast as xs:integer
+plan	//a/b
+plan	/doc//a/text()
+plan	for $x in /doc/a return $x/b
+plan	for $x in /doc/a return $x/@id
+plan	for $x in /doc/a return ($x/b, $x/c)
+plan	for $x in /doc/a return if ($i = 1) then $x else ()
+plan	for $x in /doc/a return if ($i = 1 and $x/@id = 1) then $x else ()
+plan	for $x in /doc/a return if ($x/@id = 1) then $x else ()
+plan	for $x in /doc return $x/a
+plan	for $x in 1 return $x + $i
+plan	let $x := $i + 1 return for $y in /doc/a return ($y, $x)
+plan	let $x := /doc/a return ($x, $x)
+plan	let $x := (1, 2) return $x[2]
+plan	let $x := $i return let $y := $x return $y
+plan	some $x in /doc/a satisfies $x/@id = 2
+plan	/doc/a[@id = 1][1]
+plan	/doc/a[1][@id = 1]
+plan	/doc/a/@id[. = 1]
+plan	/doc/a[@id = $i]
+plan	. instance of element()
+plan	. treat as element()
+plan	/doc/a treat as element(a)+
+plan	(/doc/a, /doc/b)
+plan	/doc/a | /doc/b
+plan	/doc/(a | b)
+doc	<doc><a/></doc>
+/doc/a/(.. | parent::doc)
+/doc/a/(parent::doc | ..)
+/doc/a/(.. except parent::doc)
+/doc/a/(.. | ..)
+doc	<doc><a id="1">one</a><a id="2">two<b/></a><b><a id="3">three</a><c/></b><!--c1--><?pi data?><a/>text</doc>
+/doc/(a | b)
+/doc/(a intersect b)
+/doc/(a except b)
+/doc/(node() except a)
+/doc/(* intersect a)
+/doc/(@* | node())
+/doc/(text() | comment())
+plan	/doc/(a intersect *)
+plan	/doc/(* except a)
+plan	/doc/(@* | node())
+/doc/a[1] intersect /doc/a
+/doc/a intersect /doc/a[2]
+/doc/b intersect /doc/a
+/doc/a[3] intersect //a
+if (/doc/a[1] intersect /doc/a) then 1 else 0
+plan	/doc/a[1] intersect /doc/a
+plan	/doc/a intersect /doc/a[2]
+plan	/doc/a intersect /doc/b
+plan	. intersect /doc/a
+plan	/doc/a intersect .
+/doc/a[. intersect /doc/a[2]]
+plan	(1, 2, 3)[. gt 1]
+plan	(1, 'a', 2)[. instance of xs:integer]
+plan	(1, 2, 3)[$i]
+plan	(/doc/*[. instance of element(a)]) treat as element(a)*
+plan	(/doc/*[. instance of element(b)]) treat as element(a)*
+plan	(1 to 5)[. gt 2]
+plan	(4, 5, 6)[1]
+plan	(4, 5, 6)[0]
+plan	(4, 5, 6)[2.5]
+plan	(4, 5, 6)['a']
+plan	(4, 5, 6)['']
+plan	//a[2]
+plan	//a[$i treat as xs:integer]
+(4, 5, 6)[2]
+(4, 5, 6)[2.0]
+(4, 5, 6)[2.5]
+(4, 5, 6)[4]
+(4, 5, 6)[-1]
+(4, 5, 6)['x']
+(4, 5, 6)[($i treat as xs:integer) - 5]
+(4, 5, 6)[($d treat as xs:double) - 0.5]
+(4, 5, 6)[$e treat as xs:integer?]
+//a[2]/@id
+(//a)[2]/@id
+(//a)[3]/@id
+(//a)[9]
+//a[1]/@id
+plan	$i = (1 to 10)
+plan	(1 to 10) = $i
+plan	$i = (1 to ($i treat as xs:integer))
+plan	3 = (1 to 5)
+plan	(1 to 5) = 7
+plan	$i = (5 to 1)
+$i = (1 to 10)
+$i = (8 to 10)
+$d = (1 to 10)
+($d treat as xs:double) + 0.5 = (1 to 10)
+$u = (1 to 20)
+$u = (13 to 20)
+$s = (1 to 10)
+$e = (1 to 10)
+(1.0, 2.5) = (2 to 3)
+(1.5, 3.0e0) = (2 to 3)
+$i = (1 to $e)
+$i = (8 to 2)
+(1 to 3) = (3 to 5)
+(1 to 3) = (4 to 5)
+(//a/@id) = (2 to 3)
+(//a/@id) = (5 to 6)
+//a[@id = (2 to 3)]/@id

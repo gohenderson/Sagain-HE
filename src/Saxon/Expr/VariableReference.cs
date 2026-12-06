@@ -131,6 +131,29 @@ public abstract class VariableReference : Expression, IBindingReference
         return this;
     }
 
+    /// <summary>The expression that binds the variable.</summary>
+    /// <remarks>XSLT's local parameters, which the Java treats specially here, aren't ported.</remarks>
+    public override Expression? ScopingExpression
+    {
+        get
+        {
+            if (_binding is Expression bindingExpression)
+            {
+                return bindingExpression;
+            }
+            var parent = ParentExpression;
+            while (parent is not null)
+            {
+                if (_binding is not null && parent.HasVariableBinding(_binding))
+                {
+                    return parent;
+                }
+                parent = parent.ParentExpression;
+            }
+            return null;
+        }
+    }
+
     /// <summary>Works out again whether the reference is in a loop relative to its binding.</summary>
     public void RecomputeInLoop() => IsInLoop = ExpressionTool.IsLoopingReference(this, _binding);
 
@@ -193,7 +216,7 @@ public abstract class VariableReference : Expression, IBindingReference
         {
             newcard = Cardinality;
         }
-        SetStaticType(SequenceType.MakeSequenceType(newItemType, newcard), _constantValue, properties);
+        SetStaticType(SequenceType.MakeSequenceType(newItemType, newcard), constantValue, properties);
     }
 
     /// <inheritdoc/>

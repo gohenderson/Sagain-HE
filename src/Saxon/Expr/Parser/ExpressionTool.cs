@@ -14,8 +14,8 @@ namespace Saxon.Expr.Parser;
 /// <summary>Helpers for working with expressions.</summary>
 /// <remarks>
 /// Ported in part, as the core of XPath needs it. Not yet ported: the helpers for code injection,
-/// tail calls, user functions, templates, streaming, <c>current()</c>, variable inlining and
-/// replacement, and the branches of the ported helpers for FLWOR expressions, XSLT instructions
+/// tail calls, user functions, templates, streaming, <c>current()</c>, variable replacement
+/// (<c>replaceVariableReferences</c>), and the branches of the ported helpers for FLWOR expressions, XSLT instructions
 /// and patterns.
 /// </remarks>
 public static class ExpressionTool
@@ -384,6 +384,62 @@ public static class ExpressionTool
         return false;
     }
 
+    /// <summary>
+    /// The nearest ancestor that sets the context document for an expression (the focus, unless
+    /// the new focus is in the same document), or null if none does.
+    /// </summary>
+    /// <param name="exp">The expression.</param>
+    public static Expression? GetContextDocumentSettingContainer(Expression exp)
+    {
+        if (exp is null)
+        {
+            throw new ArgumentNullException(nameof(exp));
+        }
+        var child = exp;
+        var parent = child.ParentExpression;
+        while (parent is not null)
+        {
+            if (parent is IContextSwitchingExpression switcher && child == switcher.ActionExpression &&
+                switcher.SelectExpression.HasSpecialProperty(StaticProperty.ContextDocumentNodeset))
+            {
+                parent.ResetLocalStaticProperties();
+                _ = parent.SpecialProperties;
+                return GetContextDocumentSettingContainer(parent);
+            }
+            var o = FindOperand(parent, child) ?? throw new InvalidOperationException("Child not found among its parent's operands");
+            if (!o.HasSameFocus)
+            {
+                return parent;
+            }
+            child = parent;
+            parent = child.ParentExpression;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Forgets the static properties of every expression in a subtree, records again the
+    /// references to local variables, and repairs the parent pointers.
+    /// </summary>
+    /// <param name="exp">The root of the subtree.</param>
+    public static void ResetPropertiesWithinSubtree(Expression exp)
+    {
+        if (exp is null)
+        {
+            throw new ArgumentNullException(nameof(exp));
+        }
+        exp.ResetLocalStaticProperties();
+        if (exp is LocalVariableReference reference && reference.Binding is Assignation binding)
+        {
+            binding.AddReference(reference, reference.IsInLoop);
+        }
+        foreach (var o in exp.Operands())
+        {
+            ResetPropertiesWithinSubtree(o.ChildExpression);
+            o.ChildExpression.ParentExpression = exp;
+        }
+    }
+
     /// <summary>The nearest ancestor that sets the focus for an expression, or null if none does.</summary>
     /// <param name="exp">The expression.</param>
     public static Expression? GetFocusSettingContainer(Expression exp)
@@ -405,6 +461,121 @@ public static class ExpressionTool
             parent = child.ParentExpression;
         }
         return null;
+    }
+
+    /// <summary>
+    /// Whether evaluating an expression might change the XSLT context: call
+    /// <c>xsl:result-document</c>, apply or call templates, or use <c>regex-group()</c> or
+    /// <c>current-group()</c>.
+    /// </summary>
+    /// <param name="exp">The expression.</param>
+    /// <remarks>
+    /// The XSLT instructions, those functions and dynamic function calls, which the Java checks
+    /// for, aren't ported yet, so only the search of the operands is.
+    /// </remarks>
+    public static bool ChangesXsltContext(Expression exp)
+    {
+        if (exp is null)
+        {
+            throw new ArgumentNullException(nameof(exp));
+        }
+        foreach (var o in exp.Operands())
+        {
+            if (ChangesXsltContext(o.ChildExpression))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Replaces each reference to a variable with a copy of an expression.</summary>
+    /// <param name="expr">The expression to search.</param>
+    /// <param name="binding">The variable.</param>
+    /// <param name="replacement">The expression to put in place of the references.</param>
+    /// <returns>Whether any reference was replaced.</returns>
+    /// <remarks>
+    /// The Java doesn't look inside a try/catch (XSLT and XQuery's <c>TryCatch</c>, not ported
+    /// yet) unless the replacement is a literal.
+    /// </remarks>
+    public static bool InlineVariableReferences(Expression expr, IBinding binding, Expression replacement)
+    {
+        if (expr is null)
+        {
+            throw new ArgumentNullException(nameof(expr));
+        }
+        if (replacement is null)
+        {
+            throw new ArgumentNullException(nameof(replacement));
+        }
+        var found = false;
+        foreach (var o in expr.Operands())
+        {
+            var child = o.ChildExpression;
+            if (child is VariableReference vr && ReferenceEquals(vr.Binding, binding))
+            {
+                Expression copy;
+                try
+                {
+                    copy = replacement.Copy(new RebindingMap());
+                    CopyLocationInfo(child, copy);
+                }
+                catch (NotSupportedException)
+                {
+                    // If we can't make a copy, return the original. This is safer than it seems,
+                    // because on the paths where this happens, we are merely moving the expression from
+                    // one place to another, not replicating it
+                    copy = replacement;
+                }
+                o.ChildExpression = copy;
+                found = true;
+            }
+            else
+            {
+                found |= InlineVariableReferences(child, binding, replacement);
+            }
+        }
+        if (found)
+        {
+            expr.ResetLocalStaticProperties();
+        }
+        return found;
+    }
+
+    /// <summary>Whether an expression refers to a variable or calls a function.</summary>
+    /// <param name="exp">The expression to search.</param>
+    /// <remarks>
+    /// The Java also looks for user function calls, templates, <c>function-lookup</c> and
+    /// <c>apply</c>; none of those is ported yet, so the port looks for variable references and
+    /// bindings.
+    /// </remarks>
+    public static bool RefersToVariableOrFunction(Expression exp) =>
+        Contains(exp, false, e => e is VariableReference || e is IBinding);
+
+    /// <summary>Points the references to one variable binding at another.</summary>
+    /// <param name="exp">The expression to search.</param>
+    /// <param name="oldBinding">The binding the references point to now.</param>
+    /// <param name="newBinding">The binding they're to point to.</param>
+    public static void RebindVariableReferences(Expression exp, IBinding oldBinding, IBinding newBinding)
+    {
+        if (exp is null)
+        {
+            throw new ArgumentNullException(nameof(exp));
+        }
+        if (exp is VariableReference vr)
+        {
+            if (ReferenceEquals(vr.Binding, oldBinding))
+            {
+                vr.Fixup(newBinding);
+            }
+        }
+        else
+        {
+            foreach (var o in exp.Operands())
+            {
+                RebindVariableReferences(o.ChildExpression, oldBinding, newBinding);
+            }
+        }
     }
 
     /// <summary>Forgets the static properties of an expression and its ancestors.</summary>

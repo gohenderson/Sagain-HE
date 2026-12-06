@@ -201,6 +201,25 @@ public abstract class Expression : IIdentityComparable
     /// <param name="config">The configuration.</param>
     public virtual bool IsMultiThreaded(Configuration config) => false;
 
+    /// <summary>
+    /// The expression that sets what this one depends on (the focus or the context document),
+    /// or null if it depends on neither: an expression can't be moved out of it.
+    /// </summary>
+    public virtual Expression? ScopingExpression
+    {
+        get
+        {
+            var d = IntrinsicDependencies & StaticProperty.DependsOnFocus;
+            if (d == 0)
+            {
+                return null;
+            }
+            return d == StaticProperty.DependsOnContextDocument
+                ? ExpressionTool.GetContextDocumentSettingContainer(this)
+                : ExpressionTool.GetFocusSettingContainer(this);
+        }
+    }
+
     /// <summary>Whether common subexpressions may be extracted from this expression.</summary>
     public virtual bool AllowExtractingCommonSubexpressions => true;
 

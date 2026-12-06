@@ -59,6 +59,42 @@ public class Configuration
             .Intersect(Expr.Parser.OptimizerOptions.FullHeOptimization);
     }
 
+    /// <summary>
+    /// Whether the optimizer writes what it rewrites to <see cref="Logger"/> (Java
+    /// <c>Feature.TRACE_OPTIMIZER_DECISIONS</c>); false by default.
+    /// </summary>
+    public bool TraceOptimizerDecisions { get; set; }
+
+    /// <summary>
+    /// Where diagnostic messages, such as the optimizer's trace, are written (the Java's
+    /// <c>Logger</c>); standard error by default.
+    /// </summary>
+    public TextWriter Logger
+    {
+        get => _logger;
+        set => _logger = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    private TextWriter _logger = Console.Error;
+
+    private Expr.Parser.Optimizer? _optimizer;
+
+    /// <summary>The optimizer, made when first asked for, with the configuration's optimizer options.</summary>
+    public Expr.Parser.Optimizer ObtainOptimizer() =>
+        _optimizer ??= new Expr.Parser.Optimizer(this)
+        {
+            OptimizerOptions = _optimizerOptions.Intersect(Expr.Parser.OptimizerOptions.FullHeOptimization),
+        };
+
+    /// <summary>A new optimizer with given options, as far as Saxon-HE allows them.</summary>
+    /// <param name="options">The optimizer options.</param>
+    public Expr.Parser.Optimizer ObtainOptimizer(Expr.Parser.OptimizerOptions options) =>
+        new(this)
+        {
+            OptimizerOptions = (options ?? throw new ArgumentNullException(nameof(options)))
+                .Intersect(Expr.Parser.OptimizerOptions.FullHeOptimization),
+        };
+
     /// <summary>Feature codes for <see cref="CheckLicensedFeature"/> (Java <c>Configuration.LicenseFeature</c>).</summary>
     public static class LicenseFeature
     {

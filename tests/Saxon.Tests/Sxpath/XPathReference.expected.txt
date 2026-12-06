@@ -230,6 +230,96 @@ $u cast as xs:integer	[xs:integer(12)]	=
 ('1e-46' cast as xs:float)	[xs:float(0)]	=
 ('-INF' cast as xs:double)	[xs:double(-INF)]	=
 (12 cast as xs:untypedAtomic)	[xs:untypedAtomic(12)]	=
+1 instance of xs:integer	[xs:boolean(true)]	=
+1 instance of xs:decimal	[xs:boolean(true)]	=
+1 instance of xs:string	[xs:boolean(false)]	=
+1 instance of xs:integer?	[xs:boolean(true)]	=
+1 instance of xs:integer*	[xs:boolean(true)]	=
+1 instance of xs:integer+	[xs:boolean(true)]	=
+() instance of xs:integer	[xs:boolean(false)]	=
+() instance of xs:integer?	[xs:boolean(true)]	=
+() instance of xs:integer*	[xs:boolean(true)]	=
+() instance of empty-sequence()	[xs:boolean(true)]	=
+1 instance of empty-sequence()	[xs:boolean(false)]	=
+(1, 2) instance of xs:integer	[xs:boolean(false)]	=
+(1, 2) instance of xs:integer+	[xs:boolean(true)]	=
+(1, 'a') instance of xs:integer*	[xs:boolean(false)]	=
+(1, 'a') instance of xs:anyAtomicType*	[xs:boolean(true)]	=
+(1, 'a') instance of item()*	[xs:boolean(true)]	=
+$i instance of xs:integer	[xs:boolean(true)]	=
+$i instance of xs:double	[xs:boolean(false)]	=
+$d instance of xs:double	[xs:boolean(true)]	=
+$s instance of xs:string	[xs:boolean(true)]	=
+$u instance of xs:untypedAtomic	[xs:boolean(true)]	=
+$u instance of xs:string	[xs:boolean(false)]	=
+$e instance of xs:integer?	[xs:boolean(true)]	=
+$e instance of xs:integer	[xs:boolean(false)]	=
+(1 to $i) instance of xs:integer+	[xs:boolean(true)]	=
+(1 to $i) instance of xs:integer	[xs:boolean(false)]	=
+(1 to $i)[. > 5] instance of xs:integer*	[xs:boolean(true)]	=
+(1 to $i)[. > 100] instance of xs:integer+	[xs:boolean(false)]	=
+for $x in (1, 2.5, 3e0) return $x instance of xs:decimal	[xs:boolean(true) xs:boolean(true) xs:boolean(false)]	=
+1 instance of xs:numeric	[xs:boolean(true)]	=
+1.5e0 instance of xs:numeric	[xs:boolean(true)]	=
+'a' instance of xs:numeric	[xs:boolean(false)]	=
+1 instance of xs:error	[xs:boolean(false)]	=
+() instance of xs:error?	[xs:boolean(true)]	=
+1 instance of xs:anyAtomicType	[xs:boolean(true)]	=
+1 instance of xs:untypedAtomic	[xs:boolean(false)]	=
+$u instance of xs:anyAtomicType	[xs:boolean(true)]	=
+1 instance of node()	[xs:boolean(false)]	=
+1 instance of element()	[xs:boolean(false)]	=
+1 instance of (xs:integer)	[xs:boolean(true)]	=
+1 instance of (xs:integer)?	[xs:boolean(true)]	=
+1 instance of xs:nope	!XPST0051 Unknown atomic type xs:nope	=
+1 instance of xs:untyped	!XPST0051 Unknown atomic type xs:untyped	=
+1 instance of xs:anyType	!XPST0051 Unknown atomic type xs:anyType	=
+1 instance of xs:anySimpleType	!XPST0051 Unknown atomic type xs:anySimpleType	=
+1 instance of xs:NMTOKENS	!XPST0051 Unknown atomic type xs:NMTOKENS	=
+1 instance of	!XPST0003 Expected type name in ItemType, found <eof>	=
+1 instance of xs:integer instance of xs:boolean	[xs:boolean(true)]	=
+1 treat as xs:integer	[xs:integer(1)]	=
+1 treat as xs:decimal	[xs:integer(1)]	=
+1 treat as xs:string	!XPDY0050 The required item type of the value in 'treat as' expression is xs:string. The supplied value is of type xs:integer	=
+$i treat as xs:integer	[xs:integer(7)]	=
+$s treat as xs:integer	!XPDY0050 The required item type of the value in 'treat as' expression is xs:integer; the supplied value "abc" does not match. The supplied value is of type xs:string	=
+() treat as xs:integer	!XPDY0050 An empty sequence is not allowed as the value in 'treat as' expression	=
+() treat as xs:integer?	[]	=
+(1, 2) treat as xs:integer	!XPDY0050 The value in 'treat as' expression must contain exactly one item(s)	=
+(1, 2) treat as xs:integer+	[xs:integer(1) xs:integer(2)]	=
+(1 to $i) treat as xs:integer	!XPDY0050 A sequence of more than one item is not allowed as the value in 'treat as' expression (1, 2, ...) 	=
+(1 to $i)[. > 100] treat as xs:integer+	!XPDY0050 An empty sequence is not allowed as the value in 'treat as' expression	=
+($i treat as xs:integer) + 1	[xs:integer(8)]	=
+($u treat as xs:untypedAtomic) cast as xs:integer	[xs:integer(12)]	=
+'12' castable as xs:integer	[xs:boolean(true)]	=
+'1.5' castable as xs:integer	[xs:boolean(false)]	=
+'abc' castable as xs:integer	[xs:boolean(false)]	=
+() castable as xs:integer	[xs:boolean(false)]	=
+() castable as xs:integer?	[xs:boolean(true)]	=
+(1, 2) castable as xs:integer	[xs:boolean(false)]	=
+$s castable as xs:integer	[xs:boolean(false)]	=
+$u castable as xs:integer	[xs:boolean(true)]	=
+$u castable as xs:date	[xs:boolean(false)]	=
+$i castable as xs:boolean	[xs:boolean(true)]	=
+$i castable as xs:date	[xs:boolean(false)]	=
+$d castable as xs:integer	[xs:boolean(true)]	=
+'2024-02-29' castable as xs:date	[xs:boolean(true)]	=
+'2023-02-29' castable as xs:date	[xs:boolean(false)]	=
+'P1Y' castable as xs:duration	[xs:boolean(true)]	=
+'x:y' castable as xs:QName	[xs:boolean(false)]	=
+'y' castable as xs:QName	[xs:boolean(true)]	=
+'1e3' castable as xs:double	[xs:boolean(true)]	=
+'INF' castable as xs:float	[xs:boolean(true)]	=
+'-0' castable as xs:decimal	[xs:boolean(true)]	=
+'300' castable as xs:byte	[xs:boolean(false)]	=
+'-1' castable as xs:nonNegativeInteger	[xs:boolean(false)]	=
+$e castable as xs:integer	[xs:boolean(false)]	=
+$e castable as xs:integer?	[xs:boolean(true)]	=
+for $x in ('1', 'a', '2') return $x castable as xs:integer	[xs:boolean(true) xs:boolean(false) xs:boolean(true)]	=
+1 castable as xs:anyAtomicType	!XPST0080 No value is castable to xs:anyAtomicType	=
+1 castable as xs:NOTATION	!XPST0080 No value is castable to xs:NOTATION	=
+1 castable as xs:nope	!XQST0052 Unknown simple type xs:nope	=
+'1' castable as xs:integer castable as xs:boolean	!XPST0003 Left operand of '`castable`' needs parentheses	=
 1 +	!XPST0003 Unexpected token <eof> before ...	=
 (1, 2	!XPST0003 After 2 expected ), found <eof>	=
 1 2	!XPST0003 Unexpected token 2: no further input expected	=
@@ -382,3 +472,182 @@ some $a in //a satisfies $a/@id = 3	[xs:boolean(true)]	=
 $n	[/]	=
 $n/doc/a[1]	[/doc/a[1]]	=
 $n//c	[/doc/b[1]/c[1]]	=
+$n instance of document-node()	[xs:boolean(true)]	=
+$n instance of document-node(element(doc))	[xs:boolean(true)]	=
+$n instance of document-node(element(x))	[xs:boolean(false)]	=
+$n instance of node()	[xs:boolean(true)]	=
+$n instance of element()	[xs:boolean(false)]	=
+/doc instance of element(doc)	[xs:boolean(true)]	=
+/doc instance of element(x)	[xs:boolean(false)]	=
+/doc instance of element(*)	[xs:boolean(true)]	=
+/doc instance of element(doc, xs:untyped)	[xs:boolean(true)]	=
+/doc instance of element(doc, xs:anyType)	[xs:boolean(true)]	=
+/doc instance of element(doc, xs:untyped?)	[xs:boolean(true)]	=
+/doc instance of element(*, xs:untyped)	[xs:boolean(true)]	=
+/doc instance of element(doc, xs:string)	[xs:boolean(false)]	=
+/doc instance of element(doc, xs:nope)	!XPST0008 Unknown type name Q{http://www.w3.org/2001/XMLSchema}nope	=
+/doc instance of element(doc, xs:untyped	!XPST0003 After `xs:untyped` expected ), found <eof>	=
+/doc/a/@id instance of attribute(id)+	[xs:boolean(true)]	=
+/doc/a/@id instance of attribute(id, xs:untypedAtomic)+	[xs:boolean(true)]	=
+/doc/a/@id instance of attribute(*, xs:untypedAtomic)+	[xs:boolean(true)]	=
+/doc/a/@id instance of attribute(id, xs:anyType)+	[xs:boolean(true)]	=
+/doc/a/@id instance of attribute(id, xs:untypedAtomic?)+	!XPST0003 attribute() tests must not be nillable	=
+/doc/a/@id instance of attribute(id)	[xs:boolean(false)]	=
+/doc/a instance of element(a)+	[xs:boolean(true)]	=
+/doc/a instance of element(a)*	[xs:boolean(true)]	=
+/doc/node() instance of element()*	[xs:boolean(false)]	=
+/doc/node() instance of node()*	[xs:boolean(true)]	=
+/doc/comment() instance of comment()	[xs:boolean(true)]	=
+/doc/processing-instruction() instance of processing-instruction(pi)	[xs:boolean(true)]	=
+/doc/processing-instruction() instance of processing-instruction('pi')	[xs:boolean(true)]	=
+/doc/processing-instruction() instance of processing-instruction(x)	[xs:boolean(false)]	=
+/doc/text() instance of text()	[xs:boolean(true)]	=
+/doc/a[1]/text() instance of text()?	[xs:boolean(true)]	=
+/doc instance of item()	[xs:boolean(true)]	=
+/doc instance of xs:anyAtomicType	[xs:boolean(false)]	=
+/doc/a[1] treat as element(a)	[/doc/a[1]]	=
+/doc/a treat as element(a)	!XPDY0050 A sequence of more than one item { (<a>, <a>) } is not allowed as the value in 'treat as' expression	=
+/doc/a treat as element(b)+	!XPDY0050 The required item type of the value in 'treat as' expression is element(Q{}b), but the supplied expression {docOrder(docOrder(root/element(Q{}doc))/element(Q{}a))} delivers items of type element(Q{}a)	=
+/doc/a treat as element(a)+	[/doc/a[1] /doc/a[2] /doc/a[3]]	=
+/doc treat as document-node()	!XPDY0050 The required item type of the value in 'treat as' expression is document-node(), but the supplied expression {docOrder(root/element(Q{}doc))} delivers items of type element(Q{}doc)	=
+/doc/a[1] castable as xs:string	[xs:boolean(true)]	=
+/doc/a[@id = 1] castable as xs:integer	[xs:boolean(false)]	=
+/doc/a[@id = 1]/@id castable as xs:integer	[xs:boolean(true)]	=
+/doc/a castable as xs:string	[xs:boolean(false)]	=
+/doc/a/@id castable as xs:integer	[xs:boolean(false)]	=
+/doc/c castable as xs:string?	[xs:boolean(true)]	=
+/doc/c castable as xs:string	[xs:boolean(false)]	=
+/doc/a[@id = 2] castable as xs:integer	[xs:boolean(false)]	=
+/doc/a[@id = 2]/@id castable as xs:integer	[xs:boolean(true)]	=
+/doc/a[. instance of element(a, xs:untyped)]	[/doc/a[1] /doc/a[2] /doc/a[3]]	=
+/doc/*[@id castable as xs:integer]	[/doc/a[1] /doc/a[2]]	=
+plan	1 + 2	3
+plan	$i + 1	(convertTo_xs:double(coercer{xs:anyAtomicType?}($i))) + 1
+plan	let $x := 1 return $x + 1	2
+plan	let $x := $i return $x	$i
+plan	let $x := $i return $x + 1	(convertTo_xs:double(coercer{xs:anyAtomicType?}($i))) + 1
+plan	let $x := $i return ($x, $x)	sequence($i, $i)
+plan	let $x := 5 return 3	3
+plan	let $x := $i * 2 return for $y in 1 to 3 return $x + $y	let $x := (convertTo_xs:double(coercer{xs:anyAtomicType?}($i))) * 2 return (for $y in (1 to 3) return ($x + $y))
+plan	let $x := $i, $y := $x + 1 return $y * 2	(coercer{xs:anyAtomicType?}((convertTo_xs:double(coercer{xs:anyAtomicType?}($i))) + 1)) * 2
+plan	let $x := /doc/a return $x[1]	first(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	let $x := . return $x	.
+plan	for $x in (1, 2, 3) return $x + 1	for $x in (1, 2, 3) return ($x + 1)
+plan	for $x in $i return $x	$i
+plan	some $x in (1, 2) satisfies $x = 2	some $x in (1, 2) satisfies ($x eq 2)
+plan	1 instance of xs:integer	true
+plan	$i instance of xs:integer	($i instance of xs:integer)
+plan	$i treat as xs:integer	(exactly-one($i)) treat as xs:integer
+plan	$s castable as xs:integer	coercer{xs:anyAtomicType*}($s) castable as Q{http://www.w3.org/2001/XMLSchema}integer
+plan	'1' castable as xs:integer	1 castable as Q{http://www.w3.org/2001/XMLSchema}integer
+plan	/doc/a[@id = 1]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[(coercer{xs:anyAtomicType*}(data(attribute::attribute(Q{}id)))) = 1]
+plan	//a	(/)/descendant::element(Q{}a)
+plan	/doc/a/b	(((/)/child::element(Q{}doc))/child::element(Q{}a))/child::element(Q{}b)
+plan	(/doc/a)[1]	first(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	/doc/a[. instance of element(a)]	((/)/child::element(Q{}doc))/child::element(Q{}a)
+plan	if ($i) then 1 else 2	if ($i) then (1) else if (true) then (2)
+plan	$i = 1	(coercer{xs:anyAtomicType*}($i)) = 1
+plan	$i eq 1	(coercer{xs:anyAtomicType?}($i)) eq 1
+plan	$i < 3 or $i > 5	((coercer{xs:anyAtomicType*}($i)) < 3) or ((coercer{xs:anyAtomicType*}($i)) > 5)
+plan	(1 to 5)[. > 2]	(1 to 5)[. gt 2]
+plan	$s cast as xs:integer	Q{http://www.w3.org/2001/XMLSchema}integer(coercer{xs:anyAtomicType}($s))
+plan	//a/b	docOrder(((/)/descendant::element(Q{}a))/child::element(Q{}b))
+plan	/doc//a/text()	docOrder((((/)/child::element(Q{}doc))/descendant::element(Q{}a))/child::text())
+plan	for $x in /doc/a return $x/b	(((/)/child::element(Q{}doc))/child::element(Q{}a))/child::element(Q{}b)
+plan	for $x in /doc/a return $x/@id	(((/)/child::element(Q{}doc))/child::element(Q{}a))/attribute::attribute(Q{}id)
+plan	for $x in /doc/a return ($x/b, $x/c)	for $x in ((/)/child::element(Q{}doc))/child::element(Q{}a) return (sequence($x/child::element(Q{}b), $x/child::element(Q{}c)))
+plan	for $x in /doc/a return if ($i = 1) then $x else ()	if ((coercer{xs:anyAtomicType*}($i)) = 1) then (((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	for $x in /doc/a return if ($i = 1 and $x/@id = 1) then $x else ()	if ((coercer{xs:anyAtomicType*}($i)) = 1) then (for $x in ((/)/child::element(Q{}doc))/child::element(Q{}a) return (if ((coercer{xs:anyAtomicType*}(data($x/attribute::attribute(Q{}id)))) = 1) then ($x)))
+plan	for $x in /doc/a return if ($x/@id = 1) then $x else ()	for $x in ((/)/child::element(Q{}doc))/child::element(Q{}a) return (if ((coercer{xs:anyAtomicType*}(data($x/attribute::attribute(Q{}id)))) = 1) then ($x))
+plan	for $x in /doc return $x/a	((/)/child::element(Q{}doc))/child::element(Q{}a)
+plan	for $x in 1 return $x + $i	1 + (convertTo_xs:double(coercer{xs:anyAtomicType?}($i)))
+plan	let $x := $i + 1 return for $y in /doc/a return ($y, $x)	let $x := (convertTo_xs:double(coercer{xs:anyAtomicType?}($i))) + 1 return (for $y in ((/)/child::element(Q{}doc))/child::element(Q{}a) return (sequence($y, $x)))
+plan	let $x := /doc/a return ($x, $x)	let $x := ((/)/child::element(Q{}doc))/child::element(Q{}a) return (sequence($x, $x))
+plan	let $x := (1, 2) return $x[2]	(1, 2)[2]
+plan	let $x := $i return let $y := $x return $y	$i
+plan	some $x in /doc/a satisfies $x/@id = 2	some $x in ((/)/child::element(Q{}doc))/child::element(Q{}a) satisfies ((coercer{xs:anyAtomicType*}(data($x/attribute::attribute(Q{}id)))) = 2)
+plan	/doc/a[@id = 1][1]	((/)/child::element(Q{}doc))/(first(child::element(Q{}a)[(coercer{xs:anyAtomicType*}(data(attribute::attribute(Q{}id)))) = 1]))
+plan	/doc/a[1][@id = 1]	(((/)/child::element(Q{}doc))/(first(child::element(Q{}a))))[(coercer{xs:anyAtomicType*}(data(attribute::attribute(Q{}id)))) = 1]
+plan	/doc/a/@id[. = 1]	((((/)/child::element(Q{}doc))/child::element(Q{}a))/attribute::attribute(Q{}id))[(coercer{xs:anyAtomicType*}(data(.))) = 1]
+plan	/doc/a[@id = $i]	let $Q{http://saxon.sf.net/generated-variable}v0 := coercer{xs:anyAtomicType*}($i) return ((((/)/child::element(Q{}doc))/child::element(Q{}a))[(coercer{xs:anyAtomicType*}(data(attribute::attribute(Q{}id)))) = $Q{http://saxon.sf.net/generated-variable}v0])
+plan	. instance of element()	(. instance of element())
+plan	. treat as element()	(.) treat as element()
+plan	/doc/a treat as element(a)+	one-or-more(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	(/doc/a, /doc/b)	sequence(((/)/child::element(Q{}doc))/child::element(Q{}a), ((/)/child::element(Q{}doc))/child::element(Q{}b))
+plan	/doc/a | /doc/b	(/)/(child::element(Q{}doc)/child::(element(Q{}a) union element(Q{}b)))
+plan	/doc/(a | b)	((/)/child::element(Q{}doc))/child::(element(Q{}a) union element(Q{}b))
+/doc/a/(.. | parent::doc)	[/doc]	=
+/doc/a/(parent::doc | ..)	[/doc]	=
+/doc/a/(.. except parent::doc)	[]	=
+/doc/a/(.. | ..)	[/doc]	=
+/doc/(a | b)	[/doc/a[1] /doc/a[2] /doc/b[1] /doc/a[3]]	=
+/doc/(a intersect b)	[]	=
+/doc/(a except b)	[/doc/a[1] /doc/a[2] /doc/a[3]]	=
+/doc/(node() except a)	[/doc/b[1] /doc/comment()[1] /doc/processing-instruction()[1] /doc/text()[1]]	=
+/doc/(* intersect a)	[/doc/a[1] /doc/a[2] /doc/a[3]]	=
+/doc/(@* | node())	[/doc/a[1] /doc/a[2] /doc/b[1] /doc/comment()[1] /doc/processing-instruction()[1] /doc/a[3] /doc/text()[1]]	=
+/doc/(text() | comment())	[/doc/comment()[1] /doc/text()[1]]	=
+plan	/doc/(a intersect *)	((/)/child::element(Q{}doc))/child::(element(Q{}a) intersect element())
+plan	/doc/(* except a)	((/)/child::element(Q{}doc))/child::(element() except element(Q{}a))
+plan	/doc/(@* | node())	((/)/child::element(Q{}doc))/(sequence(attribute::attribute(), child::node()))
+/doc/a[1] intersect /doc/a	[/doc/a[1]]	=
+/doc/a intersect /doc/a[2]	[/doc/a[2]]	=
+/doc/b intersect /doc/a	[]	=
+/doc/a[3] intersect //a	[/doc/a[3]]	=
+if (/doc/a[1] intersect /doc/a) then 1 else 0	[xs:integer(1)]	=
+plan	/doc/a[1] intersect /doc/a	(((/)/child::element(Q{}doc))/(first(child::element(Q{}a)))) intersect (((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	/doc/a intersect /doc/a[2]	(((/)/child::element(Q{}doc))/child::element(Q{}a)) intersect (((/)/child::element(Q{}doc))/(child::element(Q{}a)[2]))
+plan	/doc/a intersect /doc/b	()
+plan	. intersect /doc/a	. among (((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	/doc/a intersect .	. among (((/)/child::element(Q{}doc))/child::element(Q{}a))
+/doc/a[. intersect /doc/a[2]]	[/doc/a[2]]	=
+plan	(1, 2, 3)[. gt 1]	(2, 3)
+plan	(1, 'a', 2)[. instance of xs:integer]	(1, 2)
+plan	(1, 2, 3)[$i]	(1, 2, 3)[$i]
+plan	(/doc/*[. instance of element(a)]) treat as element(a)*	(((/)/child::element(Q{}doc))/child::element())[(. instance of element(Q{}a))]
+plan	(/doc/*[. instance of element(b)]) treat as element(a)*	((((/)/child::element(Q{}doc))/child::element())[(. instance of element(Q{}b))]) treat as element(Q{}a)
+plan	(1 to 5)[. gt 2]	(1 to 5)[. gt 2]
+plan	(4, 5, 6)[1]	4
+plan	(4, 5, 6)[0]	()
+plan	(4, 5, 6)[2.5]	()
+plan	(4, 5, 6)['a']	(4, 5, 6)
+plan	(4, 5, 6)['']	()
+plan	//a[2]	docOrder(((/)/descendant-or-self::node())/(child::element(Q{}a)[2]))
+plan	//a[$i treat as xs:integer]	let $Q{http://saxon.sf.net/generated-variable}v0 := (exactly-one($i)) treat as xs:integer return (docOrder(((/)/descendant-or-self::node())/(child::element(Q{}a)[$Q{http://saxon.sf.net/generated-variable}v0])))
+(4, 5, 6)[2]	[xs:integer(5)]	=
+(4, 5, 6)[2.0]	[xs:integer(5)]	=
+(4, 5, 6)[2.5]	[]	=
+(4, 5, 6)[4]	[]	=
+(4, 5, 6)[-1]	[]	=
+(4, 5, 6)['x']	[xs:integer(4) xs:integer(5) xs:integer(6)]	=
+(4, 5, 6)[($i treat as xs:integer) - 5]	[xs:integer(5)]	=
+(4, 5, 6)[($d treat as xs:double) - 0.5]	[xs:integer(5)]	=
+(4, 5, 6)[$e treat as xs:integer?]	[]	=
+//a[2]/@id	[/doc/a[2]/@id]	=
+(//a)[2]/@id	[/doc/a[2]/@id]	=
+(//a)[3]/@id	[/doc/b[1]/a[1]/@id]	=
+(//a)[9]	[]	=
+//a[1]/@id	[/doc/a[1]/@id /doc/b[1]/a[1]/@id]	=
+plan	$i = (1 to 10)	(coercer{xs:anyAtomicType*}($i)) = (1 to 10)
+plan	(1 to 10) = $i	(coercer{xs:anyAtomicType*}($i)) = (1 to 10)
+plan	$i = (1 to ($i treat as xs:integer))	(coercer{xs:anyAtomicType*}($i)) = (1 to ((exactly-one($i)) treat as xs:integer))
+plan	3 = (1 to 5)	true
+plan	(1 to 5) = 7	false
+plan	$i = (5 to 1)	false
+$i = (1 to 10)	[xs:boolean(true)]	=
+$i = (8 to 10)	[xs:boolean(false)]	=
+$d = (1 to 10)	[xs:boolean(false)]	=
+($d treat as xs:double) + 0.5 = (1 to 10)	[xs:boolean(true)]	=
+$u = (1 to 20)	[xs:boolean(true)]	=
+$u = (13 to 20)	[xs:boolean(false)]	=
+$s = (1 to 10)	!XPTY0004 Cannot compare value of type string to xs:integer	=
+$e = (1 to 10)	[xs:boolean(false)]	=
+(1.0, 2.5) = (2 to 3)	[xs:boolean(false)]	=
+(1.5, 3.0e0) = (2 to 3)	[xs:boolean(true)]	=
+$i = (1 to $e)	[xs:boolean(false)]	=
+$i = (8 to 2)	[xs:boolean(false)]	=
+(1 to 3) = (3 to 5)	[xs:boolean(true)]	=
+(1 to 3) = (4 to 5)	[xs:boolean(false)]	=
+(//a/@id) = (2 to 3)	[xs:boolean(true)]	=
+(//a/@id) = (5 to 6)	[xs:boolean(false)]	=
+//a[@id = (2 to 3)]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=

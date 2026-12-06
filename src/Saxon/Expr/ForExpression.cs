@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Flwor;
+using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Trans;
@@ -19,9 +20,7 @@ namespace Saxon.Expr;
 /// range variable bound to the item, and concatenates the results.
 /// </summary>
 /// <remarks>
-/// Not yet ported: most of <see cref="Optimize"/> (where-clause promotion, merging into a path,
-/// conversion to a <c>let</c> for a singleton; it optimizes the children and drops an empty
-/// action or sequence), push and update evaluation, <c>markTailFunctionCalls</c>,
+/// Not yet ported: push and update evaluation, <c>markTailFunctionCalls</c>,
 /// <c>checkPermittedContents</c> and export.
 /// </remarks>
 public class ForExpression : Assignation
@@ -109,32 +108,156 @@ public class ForExpression : Assignation
     /// <summary>The cardinality of the range variable (one item).</summary>
     protected virtual int RangeVariableCardinality => StaticProperty.ExactlyOne;
 
-    /// <summary>Optimizes the sequence and action, returning the empty sequence if either is empty.</summary>
+    /// <summary>
+    /// Optimizes the expression: promotes a where clause, merges <c>for $b in a/b return $b/c</c>
+    /// into a path, drops <c>for $x in E return $x</c>, and makes a <c>let</c> of a singleton.
+    /// </summary>
     /// <param name="visitor">The expression visitor.</param>
     /// <param name="contextInfo">What is known about the context item.</param>
     public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
     {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+        var opt = visitor.ObtainOptimizer();
+
+        // Try to promote any WHERE clause appearing immediately within the FOR expression
+        if (Choose.IsSingleBranchChoice(Action))
+        {
+            ActionOp.Optimize(visitor, contextInfo);
+        }
+
+        var p = PromoteWhereClause();
+        if (p is not null)
+        {
+            opt.Trace("Promoted where clause in for $" + VariableName, p);
+            return p.Optimize(visitor, contextInfo);
+        }
+
         var seq0 = Sequence;
         SequenceOp.Optimize(visitor, contextInfo);
         if (!ReferenceEquals(seq0, Sequence))
         {
+            // if it changed, re-optimize
             return Optimize(visitor, contextInfo);
         }
+
         if (Literal.IsEmptySequence(Sequence))
         {
             return Sequence;
         }
+
         var act0 = Action;
         ActionOp.Optimize(visitor, contextInfo);
         if (!ReferenceEquals(act0, Action))
         {
+            // it's now worth re-attempting the "where" clause optimizations
             return Optimize(visitor, contextInfo);
         }
+
         if (Literal.IsEmptySequence(Action))
         {
             return Action;
         }
+
+        // Simplify an expression of the form "for $b in a/b/c return $b/d".
+        // (XQuery users seem to write these a lot!)
+        if (Sequence is SlashExpression && Action is SlashExpression path2)
+        {
+            var start2 = path2.SelectExpression;
+            var step2 = path2.ActionExpression;
+            if (start2 is VariableReference svr && ReferenceEquals(svr.Binding, this) &&
+                ExpressionTool.GetReferenceCount(Action, this, false) == 1 &&
+                (step2.Dependencies & (StaticProperty.DependsOnPosition | StaticProperty.DependsOnLast)) == 0)
+            {
+                Expression newPath = new SlashExpression(Sequence, path2.ActionExpression);
+                ExpressionTool.CopyLocationInfo(this, newPath);
+                newPath = newPath.Simplify().TypeCheck(visitor, contextInfo);
+                if (newPath is SlashExpression)
+                {
+                    // if not, it has been wrapped in a DocumentSorter or Reverser, which makes it ineligible.
+                    // see test qxmp299, where this condition isn't satisfied
+                    opt.Trace("Collapsed return clause of for $" + VariableName + " into path expression", newPath);
+                    return newPath.Optimize(visitor, contextInfo);
+                }
+            }
+        }
+
+        // Simplify an expression of the form "for $x in EXPR return $x". These sometimes
+        // arise as a result of previous optimization steps.
+        if (Action is VariableReference avr && ReferenceEquals(avr.Binding, this))
+        {
+            opt.Trace("Collapsed redundant for expression $" + VariableName, Sequence);
+            return Sequence;
+        }
+
+        // If the cardinality of the sequence is exactly one, rewrite as a LET expression
+        if (Sequence.Cardinality == StaticProperty.ExactlyOne)
+        {
+            var let = new LetExpression
+            {
+                VariableQName = VariableQName,
+                RequiredType = SequenceType.MakeOne(Sequence.ItemType),
+                Sequence = Sequence,
+                Action = Action,
+                SlotNumber = LocalSlotNumber,
+            };
+            let.SetRetainedStaticContextLocally(RetainedStaticContext);
+            ExpressionTool.RebindVariableReferences(Action, this, let);
+            return let.TypeCheck(visitor, contextInfo).Optimize(visitor, contextInfo);
+        }
+
         return this;
+    }
+
+    /// <summary>
+    /// Promotes the terms of a where clause that don't depend on the variable: rewrites
+    /// <c>for $i in SEQ return if (C) then R else ()</c> as
+    /// <c>if (C) then (for $i in SEQ return R) else ()</c>.
+    /// </summary>
+    /// <returns>The rewritten expression, or null if nothing could be promoted.</returns>
+    private Expression? PromoteWhereClause()
+    {
+        if (Choose.IsSingleBranchChoice(Action))
+        {
+            var choose = (Choose)Action;
+            var condition = choose.GetCondition(0);
+            IBinding[] bindingList = [this];
+            var list = new List<Expression>(5);
+            Expression? promotedCondition = null;
+            BooleanExpression.ListAndComponents(condition, list);
+            for (var i = list.Count - 1; i >= 0; i--)
+            {
+                var term = list[i];
+                if (!ExpressionTool.DependsOnVariable(term, bindingList))
+                {
+                    promotedCondition = promotedCondition is null ? term : new AndExpression(term, promotedCondition);
+                    list.RemoveAt(i);
+                }
+            }
+            if (promotedCondition is not null)
+            {
+                if (list.Count == 0)
+                {
+                    // the whole if() condition has been promoted
+                    var oldThen = choose.GetAction(0);
+                    Action = oldThen;
+                    return Choose.MakeConditional(promotedCondition, this);
+                }
+                // one or more terms of the if() condition have been promoted
+                var retainedCondition = list[0];
+                for (var i = 1; i < list.Count; i++)
+                {
+                    retainedCondition = new AndExpression(retainedCondition, list[i]);
+                }
+                choose.SetCondition(0, retainedCondition);
+                var newIf = Choose.MakeConditional(promotedCondition, this, Literal.MakeEmptySequence());
+                ExpressionTool.CopyLocationInfo(this, newIf);
+                return newIf;
+            }
+        }
+        return null;
     }
 
     /// <inheritdoc/>

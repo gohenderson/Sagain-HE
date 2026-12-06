@@ -17,8 +17,7 @@ namespace Saxon.Sxpath;
 /// static context.
 /// </summary>
 /// <remarks>
-/// Not yet ported: function libraries (functions come later), loop lifting (an optimization
-/// that doesn't change results), and <c>createPattern</c>.
+/// Not yet ported: function libraries (functions come later) and <c>createPattern</c>.
 /// </remarks>
 public class XPathEvaluator
 {
@@ -56,10 +55,16 @@ public class XPathEvaluator
         cit.IsParentless = StaticContext.IsContextItemParentless;
         exp = exp.TypeCheck(visitor, cit);
         exp.SetRetainedStaticContext(rsc);
-        // The Java asks the configuration's optimizer, which has the configuration's options.
-        if (config.OptimizerOptions.IsSet(OptimizerOptions.Miscellaneous))
+        var opt = config.ObtainOptimizer();
+        if (opt.IsOptionSet(OptimizerOptions.Miscellaneous))
         {
             exp = exp.Optimize(visitor, cit);
+            exp.SetRetainedStaticContext(rsc);
+        }
+        if (opt.IsOptionSet(OptimizerOptions.LoopLifting))
+        {
+            exp.ParentExpression = null;
+            exp = LoopLifter.Process(exp, visitor, cit);
             exp.SetRetainedStaticContext(rsc);
         }
         exp = PostProcess(exp, visitor, cit);
