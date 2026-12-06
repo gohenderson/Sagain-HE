@@ -101,8 +101,8 @@ public class RangeExpression : Expression
             {
                 var i0 = ((IntegerValue)v0).AsBigInteger();
                 var i2 = ((IntegerValue)v2).AsBigInteger();
-                // As in the Java, a start of zero gives an empty result here.
-                if (i0.Equals(BigInteger.Zero) || i0.CompareTo(i2) > 0)
+                // The Java also gives an empty result when the start is zero (SAXON-BUGS.md, 23).
+                if (i0.CompareTo(i2) > 0)
                 {
                     result = Literal.MakeEmptySequence();
                 }

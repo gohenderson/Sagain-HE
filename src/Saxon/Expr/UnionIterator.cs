@@ -16,7 +16,18 @@ namespace Saxon.Expr;
 /// <remarks>The Java keeps the inputs in a <c>TreeSet</c>; the port uses a <see cref="SortedSet{T}"/>.</remarks>
 public class UnionIterator : ILookaheadIterator
 {
-    private sealed record Intake(ISequenceIterator Iter, IGNode NextNode);
+    private sealed class Intake
+    {
+        public Intake(ISequenceIterator iter, IGNode nextNode)
+        {
+            Iter = iter;
+            NextNode = nextNode;
+        }
+
+        public ISequenceIterator Iter { get; }
+
+        public IGNode NextNode { get; }
+    }
 
     private sealed class IntakeComparer : IComparer<Intake>
     {

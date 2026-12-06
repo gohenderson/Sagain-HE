@@ -2215,11 +2215,27 @@ public class XPathParser
     /// <param name="column">The column within the expression, from 0.</param>
     /// <param name="nearbyText">Text near the location, for messages, or null.</param>
     /// <returns>The location.</returns>
+    /// <remarks>
+    /// An expression that stands alone has no real container. The Java still nests a location
+    /// with nearby text (as a syntax error's has) in that container, whose line is -1, so the
+    /// error is reported two lines too early and one column too early (SAXON-BUGS.md, 25).
+    /// The port nests it in line 1 of the expression instead, and counts columns from 1, as
+    /// it does for a plain <see cref="Loc"/>.
+    /// </remarks>
     public ILocation MakeNestedLocation(ILocation containingLoc, int line, int column, string? nearbyText)
     {
-        if (containingLoc is Loc && containingLoc.LineNumber <= 1 && containingLoc.ColumnNumber == -1 && nearbyText is null)
+        if (containingLoc is null)
+        {
+            throw new ArgumentNullException(nameof(containingLoc));
+        }
+        var standalone = containingLoc is Loc && containingLoc.LineNumber <= 1 && containingLoc.ColumnNumber == -1;
+        if (standalone && nearbyText is null)
         {
             return new Loc(_env.SystemId, line + 1, column + 1);
+        }
+        if (standalone)
+        {
+            return new NestedLocation(new Loc(_env.SystemId, 1, -1), line, column + 1, nearbyText);
         }
         return new NestedLocation(containingLoc, line, column, nearbyText);
     }

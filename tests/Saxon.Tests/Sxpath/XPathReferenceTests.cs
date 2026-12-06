@@ -53,13 +53,13 @@ public class XPathReferenceTests
         INodeInfo? doc = null;
         foreach (var line in lines)
         {
-            if (line.Length == 0 || line.StartsWith('#'))
+            if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal))
             {
                 continue;
             }
             if (line.StartsWith("doc\t", StringComparison.Ordinal))
             {
-                doc = (INodeInfo)config.BuildDocumentTree(new StringReader(line[4..]), null).RootNode;
+                doc = (INodeInfo)config.BuildDocumentTree(new StringReader(line.Substring(4)), null).RootNode;
                 continue;
             }
             if (line == "nodoc")
