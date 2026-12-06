@@ -81,6 +81,26 @@ public class Configuration
     public Expr.Parser.ContextItemStaticInfo MakeContextItemStaticInfo(IItemType itemType, Expr.Parser.Optionality status) =>
         new(itemType, status);
 
+    /// <summary>
+    /// In part: the collation with a given URI, or null if it isn't known. Only the Unicode
+    /// code point collation is available so far (null also means it): the others come with
+    /// collations.
+    /// </summary>
+    /// <param name="collationName">The collation URI.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method, as in the Java, which looks in the configuration's collation map.")]
+    public IStringCollator? GetCollation(string? collationName) =>
+        collationName is null || collationName == NamespaceConstant.CodepointCollationUri
+            ? Expr.Sort.CodepointCollator.Instance
+            : null;
+
+    private Expr.IXPathContext? _conversionContext;
+
+    /// <summary>
+    /// A dynamic context for conversions that need one (such as for the implicit timezone) when
+    /// no other is available (Java <c>getConversionContext()</c>).
+    /// </summary>
+    public Expr.IXPathContext ConversionContext => _conversionContext ??= new Expr.EarlyEvaluationContext(this);
+
     /// <summary>The type hierarchy, which answers how item types relate (Java <c>getTypeHierarchy()</c>).</summary>
     public TypeHierarchy TypeHierarchy => typeHierarchy ??= new TypeHierarchy(this);
 
