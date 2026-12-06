@@ -7,6 +7,8 @@
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trans;
+using Saxon.Type.Coercion;
 using Saxon.Value;
 
 namespace Saxon.Type;
@@ -23,8 +25,10 @@ namespace Saxon.Type;
 /// <c>expr</c> and <c>ma</c>. <see cref="HasSubType"/> uses <see cref="SaxonType.IsSubType"/>
 /// for user-defined types until <c>Subsumption</c> is ported.
 /// </remarks>
-public sealed class BuiltInAtomicType : IAtomicType
+public sealed class BuiltInAtomicType : IAtomicType, IItemTypeWithSequenceTypeCache
 {
+    private SequenceTypeCache? _sequenceTypes;
+
     // Declared before the types, which register themselves here as they're made.
     private static readonly Dictionary<string, BuiltInAtomicType> ByAlphaCode = new(60);
 
@@ -318,6 +322,75 @@ public sealed class BuiltInAtomicType : IAtomicType
     }
 
     IItemType IItemType.PrimitiveItemType => PrimitiveItemType;
+
+    /// <summary>True: atomic values atomize to themselves.</summary>
+    public bool IsAtomizable => true;
+
+    /// <summary>Why an item isn't of this type: it's of another type, or not atomic.</summary>
+    /// <param name="item">The item.</param>
+    public string? ExplainMismatch(IItem item) => item switch
+    {
+        null => throw new ArgumentNullException(nameof(item)),
+        AtomicValue av => "The supplied value is of type " + av.ItemType,
+        _ => "The supplied value is " + Err.DescribeGenre(item.Genre),
+    };
+
+    /// <inheritdoc/>
+    public CoercionPlan? GetCoercionPlan(int version)
+    {
+        if (version >= 40)
+        {
+            return Fingerprint switch
+            {
+                StandardNames.XsAnyAtomicType => AtomicCoercionPlan.Instance,
+                StandardNames.XsString => StringCoercionPlan.Instance,
+                StandardNames.XsAnyUri => AnyUriCoercionPlan.Instance,
+                StandardNames.XsDecimal => DecimalCoercionPlan.Instance,
+                StandardNames.XsDuration => AtomicCoercionPlan.Instance,
+                StandardNames.XsGYear => AtomicCoercionPlan.Instance,
+                StandardNames.XsGYearMonth => AtomicCoercionPlan.Instance,
+                StandardNames.XsGMonth => AtomicCoercionPlan.Instance,
+                StandardNames.XsGMonthDay => AtomicCoercionPlan.Instance,
+                StandardNames.XsGDay => AtomicCoercionPlan.Instance,
+                StandardNames.XsTime => AtomicCoercionPlan.Instance,
+                StandardNames.XsDate => AtomicCoercionPlan.Instance,
+                StandardNames.XsDateTime => AtomicCoercionPlan.Instance,
+                StandardNames.XsDateTimeStamp => AtomicCoercionPlan.Instance,
+                StandardNames.XsBoolean => AtomicCoercionPlan.Instance,
+                StandardNames.XsDouble => DoubleCoercionPlan.Instance,
+                StandardNames.XsFloat => FloatCoercionPlan.GetInstance(version),
+                StandardNames.XsHexBinary => HexBinaryCoercionPlan.Instance,
+                StandardNames.XsBase64Binary => Base64BinaryCoercionPlan.Instance,
+                StandardNames.XsQName => QNameCoercionPlan.Instance,
+                StandardNames.XsNotation => QNameCoercionPlan.Instance,
+                StandardNames.XsUntypedAtomic => AtomicCoercionPlan.Instance,
+                _ => DerivedAtomicCoercionPlan.Instance,
+            };
+        }
+        return Fingerprint switch
+        {
+            StandardNames.XsString => StringCoercionPlan.Instance,
+            StandardNames.XsAnyUri => AnyUriCoercionPlan.Instance,
+            StandardNames.XsDecimal => DecimalCoercionPlan.Instance,
+            StandardNames.XsDouble => DoubleCoercionPlan.Instance,
+            StandardNames.XsFloat => FloatCoercionPlan.GetInstance(version),
+            StandardNames.XsQName => QNameCoercionPlan.Instance,
+            StandardNames.XsNotation => QNameCoercionPlan.Instance,
+            _ => AtomicCoercionPlan.Instance,
+        };
+    }
+
+    /// <inheritdoc/>
+    public Value.SequenceType One() => (_sequenceTypes ??= new SequenceTypeCache(this)).One;
+
+    /// <inheritdoc/>
+    public Value.SequenceType ZeroOrOne() => (_sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrOne;
+
+    /// <inheritdoc/>
+    public Value.SequenceType OneOrMore() => (_sequenceTypes ??= new SequenceTypeCache(this)).OneOrMore;
+
+    /// <inheritdoc/>
+    public Value.SequenceType ZeroOrMore() => (_sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrMore;
 
     IAtomicType IPlainType.PrimitiveItemType => PrimitiveItemType;
 

@@ -18,9 +18,9 @@ namespace Saxon.Om;
 /// <para>New in the port: the extension methods <see cref="AsEnumerable(ISequenceIterator)"/>
 /// and <see cref="Items(IGroundedValue)"/> (Java <c>GroundedValue.asIterable()</c>), which let
 /// .NET code read a sequence with <c>foreach</c> and LINQ.</para>
-/// <para>Not yet ported: <c>convertToJava</c> (Java objects), <c>getItemType</c>,
-/// <c>getSequenceType</c>, <c>getUType</c> and <c>getCardinality</c> (which need the type of a
-/// node and <c>expr.StaticProperty</c>), <c>process</c> (<c>event.Outputter</c>), and
+/// <para><c>getItemType</c> is <see cref="Saxon.Type.SaxonType.GetItemType(ISequence, Saxon.Type.TypeHierarchy)"/>
+/// here, beside the other item-type helpers. Not yet ported: <c>convertToJava</c> (Java objects),
+/// <c>getSequenceType</c> and <c>getUType</c>, <c>process</c> (<c>event.Outputter</c>), and
 /// <c>joinSequences</c> with <c>MultiSequenceIterator</c>
 /// (<c>expr.instruct.AbstractBlockIterator</c>). <c>makeSequenceArray</c> and
 /// <c>fromItems</c> aren't needed: C# makes arrays of interfaces itself.</para>
@@ -140,9 +140,44 @@ public static class SequenceTool
         }
     }
 
-    /// <summary>Whether a sequence can be read only once.</summary>
-    /// <remarks>The Java also counts closures (<c>value.Closure</c>), which aren't ported yet.</remarks>
-    public static bool IsUnrepeatable(ISequence seq) => seq is LazySequence;
+    /// <summary>Whether a sequence can be read only once: a lazy sequence, or a closure that doesn't remember its items.</summary>
+    public static bool IsUnrepeatable(ISequence seq) =>
+        seq is LazySequence || (seq is Closure && seq is not (MemoClosure or SingletonClosure));
+
+    /// <summary>The cardinality of a sequence (<see cref="StaticProperty.Empty"/>, <see cref="StaticProperty.ExactlyOne"/> or <see cref="StaticProperty.AllowsOneOrMore"/>).</summary>
+    /// <param name="sequence">The sequence.</param>
+    public static int GetCardinality(ISequence sequence)
+    {
+        switch (sequence)
+        {
+            case IItem:
+                return StaticProperty.ExactlyOne;
+            case IGroundedValue grounded:
+                return grounded.Length switch
+                {
+                    0 => StaticProperty.AllowsZero,
+                    1 => StaticProperty.ExactlyOne,
+                    _ => StaticProperty.AllowsOneOrMore,
+                };
+            case null:
+                throw new ArgumentNullException(nameof(sequence));
+        }
+        try
+        {
+            var iter = sequence.Iterate();
+            var item = iter.Next();
+            if (item is null)
+            {
+                return StaticProperty.AllowsZero;
+            }
+            item = iter.Next();
+            return item is null ? StaticProperty.ExactlyOne : StaticProperty.AllowsOneOrMore;
+        }
+        catch (XPathException)
+        {
+            return StaticProperty.AllowsOneOrMore;
+        }
+    }
 
     /// <summary>The number of items in a sequence, counting them if need be.</summary>
     /// <exception cref="XPathException">Evaluating the sequence failed.</exception>

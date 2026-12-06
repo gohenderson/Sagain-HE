@@ -1,0 +1,82 @@
+// Ported from net/sf/saxon/sxpath/XPathEvaluator.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Api;
+using Saxon.Expr;
+using Saxon.Expr.Instruct;
+using Saxon.Expr.Parser;
+using Saxon.Trans;
+
+namespace Saxon.Sxpath;
+
+/// <summary>
+/// Compiles free-standing XPath expressions, with an <see cref="IndependentContext"/> as their
+/// static context.
+/// </summary>
+/// <remarks>
+/// Not yet ported: function libraries (functions come later), loop lifting (an optimization
+/// that doesn't change results), and <c>createPattern</c>.
+/// </remarks>
+public class XPathEvaluator
+{
+    /// <summary>Creates an evaluator.</summary>
+    /// <param name="config">The configuration.</param>
+    public XPathEvaluator(Configuration config)
+    {
+        StaticContext = new IndependentContext(config);
+    }
+
+    /// <summary>The configuration.</summary>
+    public Configuration Configuration => StaticContext.Configuration;
+
+    /// <summary>The static context, which can be changed before compiling.</summary>
+    public IndependentContext StaticContext { get; set; }
+
+    /// <summary>Compiles an expression.</summary>
+    /// <param name="expression">The expression's text.</param>
+    /// <returns>The compiled expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public XPathExpression CreateExpression(string expression)
+    {
+        var config = Configuration;
+        var exec = new Executable(config);
+        var pack = StaticContext.PackageData;
+        exec.TopLevelPackage = pack;
+        exec.IsSchemaAware = pack.IsSchemaAware;
+        exec.HostLanguage = HostLanguage.XPath;
+        var exp = ExpressionTool.Make(expression, StaticContext, 0, Tokenizer.EndOfInput);
+        var rsc = StaticContext.MakeRetainedStaticContext();
+        exp.SetRetainedStaticContext(rsc);
+        var visitor = ExpressionVisitor.Make(StaticContext);
+        var contextItemType = StaticContext.RequiredContextItemType;
+        var cit = config.MakeContextItemStaticInfo(contextItemType, Optionality.Optional);
+        cit.IsParentless = StaticContext.IsContextItemParentless;
+        exp = exp.TypeCheck(visitor, cit);
+        exp.SetRetainedStaticContext(rsc);
+        // The Java asks the configuration's optimizer, which has the configuration's options.
+        if (config.OptimizerOptions.IsSet(OptimizerOptions.Miscellaneous))
+        {
+            exp = exp.Optimize(visitor, cit);
+            exp.SetRetainedStaticContext(rsc);
+        }
+        exp = PostProcess(exp, visitor, cit);
+        exp.SetRetainedStaticContext(rsc);
+        var map = StaticContext.GetStackFrameMap();
+        var numberOfExternalVariables = map.NumberOfVariables;
+        ExpressionTool.AllocateSlots(exp, numberOfExternalVariables, map);
+        var xpe = new XPathExpression(StaticContext, exp, exec);
+        xpe.SetStackFrameMap(map, numberOfExternalVariables);
+        return xpe;
+    }
+
+    /// <summary>Lets a subclass change the expression after optimization.</summary>
+    /// <param name="exp">The expression.</param>
+    /// <param name="visitor">The expression visitor.</param>
+    /// <param name="cit">The context item's static type.</param>
+    /// <returns>The expression to use.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected virtual Expression PostProcess(Expression exp, ExpressionVisitor visitor, ContextItemStaticInfo cit) => exp;
+}

@@ -1,0 +1,461 @@
+// Ported from net/sf/saxon/expr/VennExpression.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr.Elab;
+using Saxon.Expr.Instruct;
+using Saxon.Expr.Parser;
+using Saxon.Expr.Sort;
+using Saxon.Om;
+using Saxon.Type;
+using Saxon.Value;
+
+namespace Saxon.Expr;
+
+/// <summary>
+/// A node sequence that is the union, intersection or difference of two others: <c>A | B</c>,
+/// <c>A intersect B</c> or <c>A except B</c>.
+/// </summary>
+/// <remarks>
+/// Not yet ported: the optimizer's rewrites that need classes still to come (merging two axis
+/// steps into one with a combined node test, <c>SingletonIntersectExpression</c>, the
+/// <c>current-group()</c> rewrites and the <c>except</c> filter merge, which needs
+/// <c>fn:not</c>), patterns and export. Without them the expression is evaluated as written,
+/// with the same result.
+/// </remarks>
+public sealed class VennExpression : BinaryExpression
+{
+    /// <summary>Creates the expression.</summary>
+    /// <param name="p1">The left-hand operand.</param>
+    /// <param name="op"><see cref="OperatorSymbol.Union"/>, <see cref="OperatorSymbol.Intersect"/> or <see cref="OperatorSymbol.Except"/>.</param>
+    /// <param name="p2">The right-hand operand.</param>
+    public VennExpression(Expression p1, OperatorSymbol op, Expression p2)
+        : base(p1, op, p2)
+    {
+    }
+
+    /// <inheritdoc/>
+    public override Expression Simplify()
+    {
+        // Force both operands into document order; the sort is optimized away when it isn't needed.
+        if (LhsExpression is not DocumentSorter)
+        {
+            LhsExpression = new DocumentSorter(LhsExpression);
+        }
+        if (RhsExpression is not DocumentSorter)
+        {
+            RhsExpression = new DocumentSorter(RhsExpression);
+        }
+        return base.Simplify();
+    }
+
+    /// <inheritdoc/>
+    public override string ExpressionName => Operator.ToDisplayString();
+
+    /// <inheritdoc/>
+    public override IItemType ItemType
+    {
+        get
+        {
+            var t1 = LhsExpression.ItemType;
+            return Operator == OperatorSymbol.Union
+                ? SaxonType.GetCommonSuperType(t1, RhsExpression.ItemType, Configuration.TypeHierarchy)
+                : t1;
+        }
+    }
+
+    /// <inheritdoc/>
+    public override UType GetStaticUType(UType contextItemType) => Operator switch
+    {
+        OperatorSymbol.Union => LhsExpression.GetStaticUType(contextItemType).Union(RhsExpression.GetStaticUType(contextItemType)),
+        OperatorSymbol.Intersect => LhsExpression.GetStaticUType(contextItemType).Intersection(RhsExpression.GetStaticUType(contextItemType)),
+        _ => LhsExpression.GetStaticUType(contextItemType),
+    };
+
+    /// <inheritdoc/>
+    protected override int ComputeCardinality()
+    {
+        var c1 = LhsExpression.Cardinality;
+        var c2 = RhsExpression.Cardinality;
+        switch (Operator)
+        {
+            case OperatorSymbol.Union:
+                if (Literal.IsEmptySequence(LhsExpression))
+                {
+                    return c2;
+                }
+                if (Literal.IsEmptySequence(RhsExpression))
+                {
+                    return c1;
+                }
+                // allows zero only if one operand allows zero
+                return c1 | c2 | StaticProperty.AllowsOne | StaticProperty.AllowsMany;
+            case OperatorSymbol.Intersect:
+                if (Literal.IsEmptySequence(LhsExpression) || Literal.IsEmptySequence(RhsExpression))
+                {
+                    return StaticProperty.Empty;
+                }
+                // allows many only if both operands allow many
+                return (c1 & c2) | StaticProperty.AllowsZero | StaticProperty.AllowsOne;
+            case OperatorSymbol.Except:
+                if (Literal.IsEmptySequence(LhsExpression))
+                {
+                    return StaticProperty.Empty;
+                }
+                if (Literal.IsEmptySequence(RhsExpression))
+                {
+                    return c1;
+                }
+                // allows many only if the first operand allows many
+                return c1 | StaticProperty.AllowsZero | StaticProperty.AllowsOne;
+            default:
+                return StaticProperty.AllowsZeroOrMore;
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override int ComputeSpecialProperties()
+    {
+        var prop0 = LhsExpression.SpecialProperties;
+        var prop1 = RhsExpression.SpecialProperties;
+        var props = StaticProperty.OrderedNodeset;
+        if (TestProperty(prop0, prop1, StaticProperty.ContextDocumentNodeset))
+        {
+            props |= StaticProperty.ContextDocumentNodeset;
+        }
+        if (TestProperty(prop0, prop1, StaticProperty.SubtreeNodeset))
+        {
+            props |= StaticProperty.SubtreeNodeset;
+        }
+        if ((prop0 & StaticProperty.NoNodesNewlyCreated) != 0 && (prop1 & StaticProperty.NoNodesNewlyCreated) != 0)
+        {
+            props |= StaticProperty.NoNodesNewlyCreated;
+        }
+        return props;
+    }
+
+    // Java testContextDocumentNodeSet and testSubTree, which differ only in the property tested.
+    private bool TestProperty(int prop0, int prop1, int property) => Operator switch
+    {
+        OperatorSymbol.Union => (prop0 & prop1 & property) != 0,
+        OperatorSymbol.Intersect => ((prop0 | prop1) & property) != 0,
+        OperatorSymbol.Except => (prop0 & property) != 0,
+        _ => false,
+    };
+
+    /// <summary>
+    /// Gathers the operands of a tree of union (or intersect) expressions into a set.
+    /// </summary>
+    /// <param name="op">The operator whose operands are gathered.</param>
+    /// <param name="set">The set receiving the operands.</param>
+    public void GatherComponents(OperatorSymbol op, ISet<Expression> set)
+    {
+        if (set is null)
+        {
+            throw new ArgumentNullException(nameof(set));
+        }
+        if (LhsExpression is VennExpression l && l.Operator == op)
+        {
+            l.GatherComponents(op, set);
+        }
+        else
+        {
+            set.Add(LhsExpression);
+        }
+        if (RhsExpression is VennExpression r && r.Operator == op)
+        {
+            r.GatherComponents(op, set);
+        }
+        else
+        {
+            set.Add(RhsExpression);
+        }
+    }
+
+    /// <inheritdoc/>
+    public override Expression TypeCheck(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
+    {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+        var config = visitor.Configuration;
+        var tc = config.GetTypeChecker(false);
+        Lhs.TypeCheck(visitor, contextInfo);
+        Rhs.TypeCheck(visitor, contextInfo);
+
+        // The Java skips these checks when an operand is a pattern; patterns aren't ported yet.
+        var opName = Operator.ToDisplayString();
+        RoleDiagnostic Role0() => new(RoleDiagnostic.BinaryExpr, opName, 0);
+        var lhs2 = tc.StaticTypeCheck(LhsExpression, SequenceType.GNodeSequence, Role0, visitor);
+        RoleDiagnostic Role1() => new(RoleDiagnostic.BinaryExpr, opName, 1);
+        var rhs2 = tc.StaticTypeCheck(RhsExpression, SequenceType.GNodeSequence, Role1, visitor);
+
+        // As in the Java, the checked operands are used only for these two rewrites.
+        if (Literal.IsEmptySequence(lhs2))
+        {
+            return Operator == OperatorSymbol.Union ? Sorted(rhs2) : lhs2;
+        }
+        if (Literal.IsEmptySequence(rhs2))
+        {
+            return Operator == OperatorSymbol.Intersect ? rhs2 : Sorted(lhs2);
+        }
+
+        // For intersect and except, disjoint types simplify the expression.
+        if (Operator != OperatorSymbol.Union && OperandsAreDisjoint(config.TypeHierarchy))
+        {
+            return Operator == OperatorSymbol.Intersect ? Literal.MakeEmptySequence() : Sorted(LhsExpression);
+        }
+        return this;
+    }
+
+    private static Expression Sorted(Expression operand) =>
+        (operand.SpecialProperties & StaticProperty.OrderedNodeset) != 0 ? operand : new DocumentSorter(operand);
+
+    /// <inheritdoc/>
+    public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
+    {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+        var e = base.Optimize(visitor, contextInfo);
+        if (e != this)
+        {
+            return e;
+        }
+
+        var th = visitor.Configuration.TypeHierarchy;
+        var lhs = LhsExpression;
+        var rhs = RhsExpression;
+
+        // An empty operand simplifies the expression. This can follow from constructs such as
+        // //a[condition] | //b[not(condition)], common in XPath 1.0.
+        switch (Operator)
+        {
+            case OperatorSymbol.Union:
+                if (Literal.IsEmptySequence(lhs) && (rhs.SpecialProperties & StaticProperty.OrderedNodeset) != 0)
+                {
+                    return rhs;
+                }
+                if (Literal.IsEmptySequence(rhs) && (lhs.SpecialProperties & StaticProperty.OrderedNodeset) != 0)
+                {
+                    return lhs;
+                }
+                break;
+            case OperatorSymbol.Intersect:
+                if (Literal.IsEmptySequence(lhs))
+                {
+                    return lhs;
+                }
+                if (Literal.IsEmptySequence(rhs))
+                {
+                    return rhs;
+                }
+                break;
+            case OperatorSymbol.Except:
+                if (Literal.IsEmptySequence(lhs))
+                {
+                    return lhs;
+                }
+                if (Literal.IsEmptySequence(rhs) && (lhs.SpecialProperties & StaticProperty.OrderedNodeset) != 0)
+                {
+                    return lhs;
+                }
+                break;
+        }
+
+        // Two steps on the same axis with the same node test: (a | a) is a, (a except a) is empty.
+        // The Java merges different node tests into a CombinedNodeTest, which isn't ported yet.
+        if (lhs is AxisExpression a1 && rhs is AxisExpression a2 && a1.Axis == a2.Axis &&
+            Equals(a1.NodeTest, a2.NodeTest))
+        {
+            return Operator == OperatorSymbol.Except ? Literal.MakeEmptySequence() : a1;
+        }
+
+        // Paths starting the same way are merged: (/X | /Y) becomes /(X | Y). Only for union,
+        // as in the Java, where it isn't safe for except.
+        if (lhs is SlashExpression path1 && rhs is SlashExpression path2 && Operator == OperatorSymbol.Union &&
+            path1.FirstStep.IsEqual(path2.FirstStep))
+        {
+            var venn = new VennExpression(path1.RemainingSteps, Operator, path2.RemainingSteps);
+            ExpressionTool.CopyLocationInfo(this, venn);
+            var path = ExpressionTool.MakePathExpression(path1.FirstStep, venn);
+            ExpressionTool.CopyLocationInfo(this, path);
+            return path.Optimize(visitor, contextInfo);
+        }
+
+        // Two non-positional filters on the same base are merged: A[x] | A[y] becomes A[x or y].
+        // The except case needs fn:not, which isn't ported yet.
+        if (lhs is FilterExpression exp0 && rhs is FilterExpression exp1 && Operator != OperatorSymbol.Except &&
+            !exp0.IsPositional(th) && !exp1.IsPositional(th) &&
+            exp0.SelectExpression.IsEqual(exp1.SelectExpression))
+        {
+            Expression filter = Operator == OperatorSymbol.Union
+                ? new OrExpression(exp0.Filter, exp1.Filter)
+                : new AndExpression(exp0.Filter, exp1.Filter);
+            ExpressionTool.CopyLocationInfo(this, filter);
+            var f = new FilterExpression(exp0.SelectExpression, filter);
+            ExpressionTool.CopyLocationInfo(this, f);
+            return f.Simplify().TypeCheck(visitor, contextInfo).Optimize(visitor, contextInfo);
+        }
+
+        // @* | node() becomes (@*, node()), avoiding the sorted merge (not when streaming).
+        if (!visitor.IsOptimizeForStreaming && Operator == OperatorSymbol.Union &&
+            lhs is AxisExpression ax0 && rhs is AxisExpression ax1)
+        {
+            if (ax0.Axis == AxisInfo.Attribute && ax1.Axis == AxisInfo.Child)
+            {
+                return new Block(new[] { lhs, rhs });
+            }
+            if (ax1.Axis == AxisInfo.Attribute && ax0.Axis == AxisInfo.Child)
+            {
+                return new Block(new[] { rhs, lhs });
+            }
+        }
+
+        // The Java's SingletonIntersectExpression rewrite isn't ported yet.
+
+        if (OperandsAreDisjoint(th))
+        {
+            if (Operator == OperatorSymbol.Intersect)
+            {
+                return Literal.MakeEmptySequence();
+            }
+            if (Operator == OperatorSymbol.Except)
+            {
+                return Sorted(lhs);
+            }
+        }
+        return this;
+    }
+
+    private bool OperandsAreDisjoint(TypeHierarchy th) =>
+        th.Relationship(LhsExpression.ItemType, RhsExpression.ItemType) == Affinity.Disjoint;
+
+    /// <inheritdoc/>
+    public override Expression Unordered(bool retainAllNodes, bool forStreaming)
+    {
+        if (Operator == OperatorSymbol.Union && !forStreaming && OperandsAreDisjoint(Configuration.TypeHierarchy))
+        {
+            // The comma operator avoids sorting into document order (XMark q7).
+            var block = new Block(new[] { LhsExpression, RhsExpression });
+            ExpressionTool.CopyLocationInfo(this, block);
+            return block;
+        }
+        return this;
+    }
+
+    /// <inheritdoc/>
+    public override Expression Copy(RebindingMap rebindings)
+    {
+        var exp = new VennExpression(LhsExpression.Copy(rebindings), Operator, RhsExpression.Copy(rebindings));
+        ExpressionTool.CopyLocationInfo(this, exp);
+        return exp;
+    }
+
+    /// <inheritdoc/>
+    public override int GetImplementationMethod() => IterateMethod;
+
+    /// <inheritdoc/>
+    protected override OperandRole GetOperandRole(int arg) => OperandRole.SameFocusAction;
+
+    /// <inheritdoc/>
+    protected override bool EqualsExpression(Expression other)
+    {
+        if (other is not VennExpression b || Operator != b.Operator)
+        {
+            return false;
+        }
+        if (LhsExpression.IsEqual(b.LhsExpression) && RhsExpression.IsEqual(b.RhsExpression))
+        {
+            return true;
+        }
+        if (Operator is OperatorSymbol.Union or OperatorSymbol.Intersect)
+        {
+            // Commutative and associative: (A|B)|C equals B|(A|C).
+            var s0 = new HashSet<Expression>();
+            GatherComponents(Operator, s0);
+            var s1 = new HashSet<Expression>();
+            b.GatherComponents(Operator, s1);
+            return s0.SetEquals(s1);
+        }
+        return false;
+    }
+
+    /// <inheritdoc/>
+    protected override int ComputeHashCode() => LhsExpression.GetHashCode() ^ RhsExpression.GetHashCode();
+
+    /// <inheritdoc/>
+    public override ISequenceIterator Iterate(IXPathContext context) => Operator switch
+    {
+        OperatorSymbol.Union => new UnionIterator(GatherUnionLeaves(this).Select(e => e.Iterate(context)).ToList(), GlobalOrderComparer.Instance),
+        OperatorSymbol.Intersect => new IntersectionIterator(LhsExpression.Iterate(context), RhsExpression.Iterate(context), GlobalOrderComparer.Instance),
+        OperatorSymbol.Except => new DifferenceIterator(LhsExpression.Iterate(context), RhsExpression.Iterate(context), GlobalOrderComparer.Instance),
+        _ => throw new NotSupportedException("Unknown operator in Venn Expression"),
+    };
+
+    // The leaf operands of a tree of unions, left to right.
+    private static List<Expression> GatherUnionLeaves(VennExpression exp)
+    {
+        var leaves = new List<Expression>();
+        Gather(exp);
+        return leaves;
+
+        void Gather(VennExpression v)
+        {
+            foreach (var e in new[] { v.LhsExpression, v.RhsExpression })
+            {
+                if (e is VennExpression inner && inner.Operator == OperatorSymbol.Union)
+                {
+                    Gather(inner);
+                }
+                else
+                {
+                    leaves.Add(e);
+                }
+            }
+        }
+    }
+
+    /// <inheritdoc/>
+    public override bool EffectiveBooleanValue(IXPathContext context) =>
+        Operator == OperatorSymbol.Union
+            ? LhsExpression.EffectiveBooleanValue(context) || RhsExpression.EffectiveBooleanValue(context)
+            : base.EffectiveBooleanValue(context);
+
+    /// <inheritdoc/>
+    public override Elaborator GetElaborator() => new VennElaborator();
+
+    /// <summary>Evaluates <c>A union B</c>, <c>A intersect B</c> or <c>A except B</c>.</summary>
+    public class VennElaborator : PullElaborator
+    {
+        /// <inheritdoc/>
+        public override PullEvaluator ElaborateForPull()
+        {
+            var exp = (VennExpression)Expression;
+            if (exp.Operator == OperatorSymbol.Union)
+            {
+                var leafEvaluators = GatherUnionLeaves(exp).Select(e => e.MakeElaborator().ElaborateForPull()).ToList();
+                return context =>
+                {
+                    var iterators = new List<ISequenceIterator>(leafEvaluators.Count);
+                    foreach (var evaluator in leafEvaluators)
+                    {
+                        iterators.Add(evaluator(context));
+                    }
+                    return new UnionIterator(iterators, GlobalOrderComparer.Instance);
+                };
+            }
+            var p1 = exp.LhsExpression.MakeElaborator().ElaborateForPull();
+            var p2 = exp.RhsExpression.MakeElaborator().ElaborateForPull();
+            if (exp.Operator == OperatorSymbol.Intersect)
+            {
+                return context => new IntersectionIterator(p1(context), p2(context), GlobalOrderComparer.Instance);
+            }
+            return context => new DifferenceIterator(p1(context), p2(context), GlobalOrderComparer.Instance);
+        }
+    }
+}

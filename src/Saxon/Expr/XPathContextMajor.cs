@@ -1,0 +1,175 @@
+// Ported from net/sf/saxon/expr/XPathContextMajor.java (in part) (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr.Instruct;
+using Saxon.Om;
+using Saxon.Tree.Iter;
+
+namespace Saxon.Expr;
+
+/// <summary>
+/// A dynamic context made where a new stack frame (or other state) starts. See
+/// <see cref="IXPathContext"/>.
+/// </summary>
+/// <remarks>
+/// Not yet ported: parameters, tail calls, the current mode, template, group and regex
+/// iterators, thread managers, resource resolvers and error reporters (XQuery and XSLT).
+/// The Java's constructor from an item and an executable makes an <c>XsltController</c> for a
+/// stylesheet; here it always makes a <see cref="Saxon.Controller"/>.
+/// </remarks>
+public class XPathContextMajor : XPathContextMinor
+{
+    /// <summary>A major context for a controller, with an empty stack frame.</summary>
+    /// <param name="controller">The controller.</param>
+    public XPathContextMajor(Controller controller)
+    {
+        Controller = controller ?? throw new ArgumentNullException(nameof(controller));
+        StackFrame = StackFrame.Empty;
+        Origin = controller;
+    }
+
+    /// <summary>
+    /// A major context for evaluating an executable, with a context item (or none), at
+    /// position 1 of 1.
+    /// </summary>
+    /// <param name="item">The context item, or null.</param>
+    /// <param name="exec">The executable.</param>
+    public XPathContextMajor(IItem? item, Executable exec)
+    {
+        if (exec is null)
+        {
+            throw new ArgumentNullException(nameof(exec));
+        }
+        var controller = new Controller(exec.Configuration, exec);
+        Controller = controller;
+        if (item is not null)
+        {
+            var it = SequenceTool.FocusTracker(SingletonIterator.MakeIterator(item));
+            it.Next();
+            CurrentIterator = it;
+            Last = 1;
+        }
+        Origin = controller;
+    }
+
+    private XPathContextMajor()
+    {
+    }
+
+    /// <inheritdoc/>
+    public override XPathContextMajor NewContext()
+    {
+        var c = new XPathContextMajor
+        {
+            Controller = Controller,
+            CurrentIterator = CurrentIterator,
+            Last = Last,
+            Caller = this,
+        };
+        c.StackFrame = StackFrame;
+        return c;
+    }
+
+    /// <summary>A new major context from a minor one (and its major context).</summary>
+    /// <param name="prev">The minor context.</param>
+    public static XPathContextMajor NewContext(XPathContextMinor prev)
+    {
+        if (prev is null)
+        {
+            throw new ArgumentNullException(nameof(prev));
+        }
+        var p = prev.MajorContext;
+        var c = new XPathContextMajor
+        {
+            Controller = p.Controller,
+            CurrentIterator = prev.CurrentIterator,
+            Caller = prev,
+        };
+        c.Last = prev.CachedLast;
+        c.StackFrame = prev.StackFrame;
+        return c;
+    }
+
+    /// <summary>A new major context from a minor one, with its own copy of the stack frame, for another thread.</summary>
+    /// <param name="prev">The minor context.</param>
+    public static XPathContextMajor NewThreadContext(XPathContextMinor prev)
+    {
+        var c = NewContext(prev);
+        c.StackFrame = prev.StackFrame.Copy();
+        return c;
+    }
+
+    /// <summary>What created this context (a closure, the controller, and so on), for diagnostics.</summary>
+    public IContextOriginator? Origin { get; set; }
+
+    /// <summary>Starts a new stack frame with the given variables (extended to the slot manager's size).</summary>
+    /// <param name="map">The slot manager, or null.</param>
+    /// <param name="variables">The values.</param>
+    /// <exception cref="InvalidOperationException">More values than the slot manager has slots.</exception>
+    public void SetStackFrame(SlotManager? map, ISequence?[] variables)
+    {
+        if (variables is null)
+        {
+            throw new ArgumentNullException(nameof(variables));
+        }
+        StackFrame = new StackFrame(map, variables);
+        if (map is not null && variables.Length != map.NumberOfVariables)
+        {
+            if (variables.Length > map.NumberOfVariables)
+            {
+                throw new InvalidOperationException(
+                    "Attempting to set more local variables (" + variables.Length +
+                    ") than the stackframe can accommodate (" + map.NumberOfVariables + ")");
+            }
+            var slots = new ISequence?[map.NumberOfVariables];
+            Array.Copy(variables, slots, variables.Length);
+            StackFrame.Slots = slots;
+        }
+    }
+
+    /// <summary>
+    /// Sets the slot manager of the stack frame, keeping the parameters' values and clearing
+    /// the rest.
+    /// </summary>
+    /// <param name="map">The slot manager.</param>
+    /// <param name="numberOfParams">How many slots, from the first, hold parameters.</param>
+    public void ResetStackFrameMap(SlotManager map, int numberOfParams)
+    {
+        if (map is null)
+        {
+            throw new ArgumentNullException(nameof(map));
+        }
+        StackFrame.StackFrameMap = map;
+        if (StackFrame.Slots.Length != map.NumberOfVariables)
+        {
+            var v2 = new ISequence?[map.NumberOfVariables];
+            Array.Copy(StackFrame.Slots, v2, numberOfParams);
+            StackFrame.Slots = v2;
+        }
+        else
+        {
+            Array.Clear(StackFrame.Slots, numberOfParams, StackFrame.Slots.Length - numberOfParams);
+        }
+    }
+
+    /// <summary>Makes a new, empty stack frame with room for a number of variables.</summary>
+    /// <param name="map">The slot manager.</param>
+    public void OpenStackFrame(SlotManager map)
+    {
+        if (map is null)
+        {
+            throw new ArgumentNullException(nameof(map));
+        }
+        StackFrame = map.NumberOfVariables == 0
+            ? StackFrame.Empty
+            : new StackFrame(map, new ISequence?[map.NumberOfVariables]);
+    }
+
+    /// <summary>Makes a new, empty stack frame with room for a number of variables.</summary>
+    /// <param name="numberOfVariables">The number of slots.</param>
+    public void OpenStackFrame(int numberOfVariables) =>
+        StackFrame = new StackFrame(new SlotManager(numberOfVariables), new ISequence?[numberOfVariables]);
+}
