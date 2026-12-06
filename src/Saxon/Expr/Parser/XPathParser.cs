@@ -550,69 +550,69 @@ public class XPathParser
                     throw new NotSupportedException("'" + op.ToDisplayString() + "' isn't ported yet");
                 case OperatorSymbol.CastAs:
                 case OperatorSymbol.CastableAs:
-                {
-                    NextToken();
-                    NextToken();
-                    var name = ExpectName();
-                    var at = GetSimpleType(name);
-                    NextToken();
-                    if (at == BuiltInAtomicType.AnyAtomic)
-                    {
-                        Grumble("No value is castable to xs:anyAtomicType", "XPST0080");
-                    }
-                    if (at == BuiltInAtomicType.Notation)
-                    {
-                        Grumble("No value is castable to xs:NOTATION", "XPST0080");
-                    }
-                    var allowEmpty = T.CurrentToken == Token.QMark;
-                    if (allowEmpty)
                     {
                         NextToken();
+                        NextToken();
+                        var name = ExpectName();
+                        var at = GetSimpleType(name);
+                        NextToken();
+                        if (at == BuiltInAtomicType.AnyAtomic)
+                        {
+                            Grumble("No value is castable to xs:anyAtomicType", "XPST0080");
+                        }
+                        if (at == BuiltInAtomicType.Notation)
+                        {
+                            Grumble("No value is castable to xs:NOTATION", "XPST0080");
+                        }
+                        var allowEmpty = T.CurrentToken == Token.QMark;
+                        if (allowEmpty)
+                        {
+                            NextToken();
+                        }
+                        lhs = MakeSingleTypeExpression(lhs, op, at, allowEmpty);
+                        SetLocation(lhs, offset);
+                        if (GetCurrentOperatorPrecedence() >= prec)
+                        {
+                            Grumble("Left operand of '" + T.CurrentToken + "' needs parentheses");
+                        }
+                        break;
                     }
-                    lhs = MakeSingleTypeExpression(lhs, op, at, allowEmpty);
-                    SetLocation(lhs, offset);
-                    if (GetCurrentOperatorPrecedence() >= prec)
-                    {
-                        Grumble("Left operand of '" + T.CurrentToken + "' needs parentheses");
-                    }
-                    break;
-                }
                 case OperatorSymbol.FatArrow:
                 case OperatorSymbol.MappingArrow:
                 case OperatorSymbol.MethodCall:
                     throw new NotSupportedException("Arrow expressions aren't ported yet");
                 default:
-                {
-                    NextToken();
-                    var rhs = ParseUnaryExpression();
-                    while (true)
                     {
-                        var op2 = GetCurrentOperatorSymbol();
-                        if (op2 == OperatorSymbol.NotAnOperator)
+                        NextToken();
+                        var rhs = ParseUnaryExpression();
+                        while (true)
                         {
-                            break;
+                            var op2 = GetCurrentOperatorSymbol();
+                            if (op2 == OperatorSymbol.NotAnOperator)
+                            {
+                                break;
+                            }
+                            var prec2 = OperatorInfo.OperatorPrecedence(op2);
+                            if (prec2 <= prec)
+                            {
+                                break;
+                            }
+                            rhs = ParseBinaryExpression(rhs, prec2);
                         }
-                        var prec2 = OperatorInfo.OperatorPrecedence(op2);
-                        if (prec2 <= prec)
+                        if (GetCurrentOperatorPrecedence() == prec && !AllowMultipleOperators(op))
                         {
-                            break;
+                            var tok = T.CurrentToken.ToString();
+                            var message = "Left operand of " + tok + " needs parentheses";
+                            if (tok is "<" or ">")
+                            {
+                                message += ". Or perhaps an XQuery element constructor appears where it is not allowed";
+                            }
+                            Grumble(message);
                         }
-                        rhs = ParseBinaryExpression(rhs, prec2);
+                        lhs = MakeBinaryExpression(lhs, op, rhs);
+                        SetLocation(lhs, offset);
+                        break;
                     }
-                    if (GetCurrentOperatorPrecedence() == prec && !AllowMultipleOperators(op))
-                    {
-                        var tok = T.CurrentToken.ToString();
-                        var message = "Left operand of " + tok + " needs parentheses";
-                        if (tok is "<" or ">")
-                        {
-                            message += ". Or perhaps an XQuery element constructor appears where it is not allowed";
-                        }
-                        Grumble(message);
-                    }
-                    lhs = MakeBinaryExpression(lhs, op, rhs);
-                    SetLocation(lhs, offset);
-                    break;
-                }
             }
         }
         return lhs;
@@ -1324,19 +1324,19 @@ public class XPathParser
                 switch (name)
                 {
                     case "namespace-node":
-                    {
-                        if (LanguageVersion < 30)
                         {
-                            return ParseFunctionCall(name);
+                            if (LanguageVersion < 30)
+                            {
+                                return ParseFunctionCall(name);
+                            }
+                            TestPermittedAxis(AxisInfo.Namespace, "XQST0134");
+                            NextToken();
+                            ReadToken(Token.LParen);
+                            ReadToken(Token.RParen);
+                            var nsExp = new AxisExpression(AxisInfo.Namespace, NodeKindType.Namespace);
+                            SetLocation(nsExp);
+                            return nsExp;
                         }
-                        TestPermittedAxis(AxisInfo.Namespace, "XQST0134");
-                        NextToken();
-                        ReadToken(Token.LParen);
-                        ReadToken(Token.RParen);
-                        var nsExp = new AxisExpression(AxisInfo.Namespace, NodeKindType.Namespace);
-                        SetLocation(nsExp);
-                        return nsExp;
-                    }
                     case "node":
                     case "schema-element":
                     case "processing-instruction":
@@ -1344,17 +1344,17 @@ public class XPathParser
                     case "comment":
                     case "element":
                     case "text":
-                    {
-                        var nodeTest = ParseNodeTest(SaxonType.Element);
-                        var defaultAxis = firstInPattern && name == "document-node" ? AxisInfo.Self : AxisInfo.Child;
-                        if (firstInPattern && defaultAxis == AxisInfo.Child && name == "node")
                         {
-                            nodeTest = MultipleNodeKindTest.ChildNode;
+                            var nodeTest = ParseNodeTest(SaxonType.Element);
+                            var defaultAxis = firstInPattern && name == "document-node" ? AxisInfo.Self : AxisInfo.Child;
+                            if (firstInPattern && defaultAxis == AxisInfo.Child && name == "node")
+                            {
+                                nodeTest = MultipleNodeKindTest.ChildNode;
+                            }
+                            var ae = new AxisExpression(defaultAxis, nodeTest);
+                            SetLocation(ae);
+                            return ae;
                         }
-                        var ae = new AxisExpression(defaultAxis, nodeTest);
-                        SetLocation(ae);
-                        return ae;
-                    }
                     case "jnode":
                     case "gnode":
                     case "get":
@@ -1363,12 +1363,12 @@ public class XPathParser
                         return ParseFunctionCall(name);
                     case "attribute":
                     case "schema-attribute":
-                    {
-                        var attNodeTest = ParseNodeTest(SaxonType.Attribute);
-                        var ae = new AxisExpression(AxisInfo.Attribute, attNodeTest);
-                        SetLocation(ae);
-                        return ae;
-                    }
+                        {
+                            var attNodeTest = ParseNodeTest(SaxonType.Attribute);
+                            var ae = new AxisExpression(AxisInfo.Attribute, attNodeTest);
+                            SetLocation(ae);
+                            return ae;
+                        }
                     case "function":
                         throw new NotSupportedException("Inline functions aren't ported yet");
                     default:
@@ -1388,18 +1388,18 @@ public class XPathParser
                         throw new NotSupportedException("Focus functions aren't ported yet");
                     case "ordered":
                     case "unordered":
-                    {
-                        NextToken();
-                        ReadToken(Token.LCurly);
-                        if (T.CurrentToken == Token.RCurly)
                         {
                             NextToken();
-                            return Literal.MakeEmptySequence();
+                            ReadToken(Token.LCurly);
+                            if (T.CurrentToken == Token.RCurly)
+                            {
+                                NextToken();
+                                return Literal.MakeEmptySequence();
+                            }
+                            var wrapped = ParseExpression();
+                            ReadToken(Token.RCurly);
+                            return wrapped;
                         }
-                        var wrapped = ParseExpression();
-                        ReadToken(Token.RCurly);
-                        return wrapped;
-                    }
                     case "document":
                     case "element":
                     case "attribute":
@@ -1787,104 +1787,104 @@ public class XPathParser
                 Grumble("After 'document-node('", " expected 'element' or 'schema-element'");
                 throw new InvalidOperationException();
             case "processing-instruction":
-            {
-                var piNameToken = ReadParenthesizedToken(true);
-                if (piNameToken is null)
                 {
-                    return NodeKindType.ProcessingInstruction;
-                }
-                StructuredQName? piQName = null;
-                if (piNameToken is StringLiteralToken s)
-                {
-                    var piName = Whitespace.Trim(Unescape(s.Value));
-                    if (!NameChecker.IsValidNCName(piName))
+                    var piNameToken = ReadParenthesizedToken(true);
+                    if (piNameToken is null)
                     {
-                        Grumble("Processing instruction name must be a valid NCName", "XPTY0004");
+                        return NodeKindType.ProcessingInstruction;
                     }
-                    else
+                    StructuredQName? piQName = null;
+                    if (piNameToken is StringLiteralToken s)
                     {
-                        piQName = new StructuredQName("", NamespaceUri.Null, piName);
-                        pool.AllocateFingerprint(NamespaceUri.Null, piName);
-                    }
-                }
-                else if (piNameToken is NameToken n)
-                {
-                    try
-                    {
-                        var parts = NameChecker.GetQNameParts(n.Value);
-                        if (parts[0].Length == 0)
+                        var piName = Whitespace.Trim(Unescape(s.Value));
+                        if (!NameChecker.IsValidNCName(piName))
                         {
-                            piQName = new StructuredQName("", NamespaceUri.Null, parts[1]);
+                            Grumble("Processing instruction name must be a valid NCName", "XPTY0004");
                         }
                         else
                         {
-                            Grumble("Processing instruction name must not contain a colon");
+                            piQName = new StructuredQName("", NamespaceUri.Null, piName);
+                            pool.AllocateFingerprint(NamespaceUri.Null, piName);
                         }
                     }
-                    catch (QNameException e)
+                    else if (piNameToken is NameToken n)
                     {
-                        Grumble("Invalid processing instruction name. " + e.Message);
+                        try
+                        {
+                            var parts = NameChecker.GetQNameParts(n.Value);
+                            if (parts[0].Length == 0)
+                            {
+                                piQName = new StructuredQName("", NamespaceUri.Null, parts[1]);
+                            }
+                            else
+                            {
+                                Grumble("Processing instruction name must not contain a colon");
+                            }
+                        }
+                        catch (QNameException e)
+                        {
+                            Grumble("Invalid processing instruction name. " + e.Message);
+                        }
                     }
+                    else
+                    {
+                        Grumble("Processing instruction name must be a QName or a string literal");
+                    }
+                    return new NamedXNodeType(SaxonType.ProcessingInstruction, piQName!, config);
                 }
-                else
-                {
-                    Grumble("Processing instruction name must be a QName or a string literal");
-                }
-                return new NamedXNodeType(SaxonType.ProcessingInstruction, piQName!, config);
-            }
             case "schema-attribute":
             case "schema-element":
-            {
-                // Saxon-HE has no imported schema, so no declaration is ever found.
-                var name = ReadParenthesizedToken(false);
-                if (name is not NameToken)
                 {
-                    Grumble("Expected name after 'schema-attribute('");
+                    // Saxon-HE has no imported schema, so no declaration is ever found.
+                    var name = ReadParenthesizedToken(false);
+                    if (name is not NameToken)
+                    {
+                        Grumble("Expected name after 'schema-attribute('");
+                    }
+                    var isElement = kind == "schema-element";
+                    MakeFingerprint(((NameToken)name!).Value, isElement);
+                    Grumble(isElement
+                            ? "There is no declaration for element " + name + " in an imported schema"
+                            : "There is no declaration for attribute @" + name + " in an imported schema",
+                        "XPST0008");
+                    throw new InvalidOperationException();
                 }
-                var isElement = kind == "schema-element";
-                MakeFingerprint(((NameToken)name!).Value, isElement);
-                Grumble(isElement
-                        ? "There is no declaration for element " + name + " in an imported schema"
-                        : "There is no declaration for attribute @" + name + " in an imported schema",
-                    "XPST0008");
-                throw new InvalidOperationException();
-            }
             case "attribute":
             case "element":
-            {
-                var isElementTest = kind == "element";
-                var nodeKind = isElementTest ? SaxonType.Element : SaxonType.Attribute;
-                NextToken();
-                ReadToken(Token.LParen);
-                if (T.CurrentToken == Token.RParen)
                 {
+                    var isElementTest = kind == "element";
+                    var nodeKind = isElementTest ? SaxonType.Element : SaxonType.Attribute;
                     NextToken();
-                    return isElementTest ? NodeKindType.Element : NodeKindType.Attribute;
-                }
-                var qNameTest2 = ParseNameTestUnion(nodeKind);
-                if (LanguageVersion < 40)
-                {
-                    if (qNameTest2 is NamespaceQNameTest or LocalQNameTest)
+                    ReadToken(Token.LParen);
+                    if (T.CurrentToken == Token.RParen)
                     {
-                        Grumble("Wildcard syntax in item types requires 4.0 to be enabled");
+                        NextToken();
+                        return isElementTest ? NodeKindType.Element : NodeKindType.Attribute;
                     }
-                    else if (qNameTest2 is UnionQNameTest)
+                    var qNameTest2 = ParseNameTestUnion(nodeKind);
+                    if (LanguageVersion < 40)
                     {
-                        Grumble("Union syntax in item types requires 4.0 to be enabled");
+                        if (qNameTest2 is NamespaceQNameTest or LocalQNameTest)
+                        {
+                            Grumble("Wildcard syntax in item types requires 4.0 to be enabled");
+                        }
+                        else if (qNameTest2 is UnionQNameTest)
+                        {
+                            Grumble("Union syntax in item types requires 4.0 to be enabled");
+                        }
                     }
+                    if (T.CurrentToken == Token.RParen)
+                    {
+                        NextToken();
+                        return new NamedXNodeType(nodeKind, qNameTest2, config);
+                    }
+                    if (T.CurrentToken == Token.Comma)
+                    {
+                        throw new NotSupportedException("element() and attribute() tests with a type aren't ported yet");
+                    }
+                    Grumble("Expected ')' or ',' in SequenceType");
+                    throw new InvalidOperationException();
                 }
-                if (T.CurrentToken == Token.RParen)
-                {
-                    NextToken();
-                    return new NamedXNodeType(nodeKind, qNameTest2, config);
-                }
-                if (T.CurrentToken == Token.Comma)
-                {
-                    throw new NotSupportedException("element() and attribute() tests with a type aren't ported yet");
-                }
-                Grumble("Expected ')' or ',' in SequenceType");
-                throw new InvalidOperationException();
-            }
             case "jnode":
             case "gnode":
             case "record":
@@ -2119,15 +2119,15 @@ public class XPathParser
                     defaultNS = _env.DefaultElementNamespace;
                     break;
                 case UnprefixedElementMatchingPolicy.DefaultNamespaceOrNone:
-                {
-                    defaultNS = _env.DefaultElementNamespace;
-                    var q = MakeStructuredQName(qname, defaultNS);
-                    var fp1 = pool.AllocateFingerprint(q.NamespaceUri, q.LocalPart);
-                    IQNameTest test1 = new SpecificQNameTest(pool, fp1);
-                    var fp2 = pool.AllocateFingerprint(NamespaceUri.Null, q.LocalPart);
-                    IQNameTest test2 = new SpecificQNameTest(pool, fp2);
-                    return new UnionQNameTest(test1, test2);
-                }
+                    {
+                        defaultNS = _env.DefaultElementNamespace;
+                        var q = MakeStructuredQName(qname, defaultNS);
+                        var fp1 = pool.AllocateFingerprint(q.NamespaceUri, q.LocalPart);
+                        IQNameTest test1 = new SpecificQNameTest(pool, fp1);
+                        var fp2 = pool.AllocateFingerprint(NamespaceUri.Null, q.LocalPart);
+                        IQNameTest test2 = new SpecificQNameTest(pool, fp2);
+                        return new UnionQNameTest(test1, test2);
+                    }
                 case UnprefixedElementMatchingPolicy.AnyNamespace:
                     if (!NameChecker.IsValidNCName(qname))
                     {

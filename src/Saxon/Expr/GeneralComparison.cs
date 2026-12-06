@@ -449,39 +449,39 @@ public abstract class GeneralComparison : BinaryExpression, IComparisonExpressio
             switch (exp.CardinalityKind)
             {
                 case ComparisonCardinality.OneToOne:
-                {
-                    var p0 = exp.LhsExpression.MakeElaborator().ElaborateForItem();
-                    var p1 = exp.RhsExpression.MakeElaborator().ElaborateForItem();
-                    return context =>
                     {
-                        var av0 = (AtomicValue?)p0(context);
-                        if (av0 is null)
+                        var p0 = exp.LhsExpression.MakeElaborator().ElaborateForItem();
+                        var p1 = exp.RhsExpression.MakeElaborator().ElaborateForItem();
+                        return context =>
                         {
-                            return false;
-                        }
-                        var av1 = (AtomicValue?)p1(context);
-                        if (av1 is null)
-                        {
-                            return false;
-                        }
-                        return Compare(av0, singletonOperator, av1, comparer.ProvideContext(context),
-                                       needsRunTimeCheck, context, staticContext);
-                    };
-                }
+                            var av0 = (AtomicValue?)p0(context);
+                            if (av0 is null)
+                            {
+                                return false;
+                            }
+                            var av1 = (AtomicValue?)p1(context);
+                            if (av1 is null)
+                            {
+                                return false;
+                            }
+                            return Compare(av0, singletonOperator, av1, comparer.ProvideContext(context),
+                                           needsRunTimeCheck, context, staticContext);
+                        };
+                    }
                 case ComparisonCardinality.ManyToOne:
-                {
-                    var p0 = exp.LhsExpression.MakeElaborator().ElaborateForPull();
-                    var p1 = exp.RhsExpression.MakeElaborator().ElaborateForItem();
-                    return context => EvaluateManyToOne(p0(context), (AtomicValue?)p1(context), singletonOperator,
-                                                        comparer, needsRunTimeCheck, staticContext, exp.Location, context);
-                }
+                    {
+                        var p0 = exp.LhsExpression.MakeElaborator().ElaborateForPull();
+                        var p1 = exp.RhsExpression.MakeElaborator().ElaborateForItem();
+                        return context => EvaluateManyToOne(p0(context), (AtomicValue?)p1(context), singletonOperator,
+                                                            comparer, needsRunTimeCheck, staticContext, exp.Location, context);
+                    }
                 case ComparisonCardinality.ManyToMany:
-                {
-                    var p0 = exp.LhsExpression.MakeElaborator().ElaborateForPull();
-                    var p1 = exp.RhsExpression.MakeElaborator().ElaborateForPull();
-                    return context => EvaluateManyToMany(p0(context), p1(context), singletonOperator,
-                                                         comparer, needsRunTimeCheck, staticContext, exp.Location, context);
-                }
+                    {
+                        var p0 = exp.LhsExpression.MakeElaborator().ElaborateForPull();
+                        var p1 = exp.RhsExpression.MakeElaborator().ElaborateForPull();
+                        return context => EvaluateManyToMany(p0(context), p1(context), singletonOperator,
+                                                             comparer, needsRunTimeCheck, staticContext, exp.Location, context);
+                    }
                 default:
                     throw new NotSupportedException();
             }

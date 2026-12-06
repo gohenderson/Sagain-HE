@@ -331,19 +331,19 @@ public static class SaxonType
                             ? Saxon.Type.GNode.NodeKindType.Document
                             : new Saxon.Type.GNode.DocumentNodeType((Saxon.Type.GNode.XNodeType)elementType);
                     case Element:
-                    {
-                        var config = node.Configuration;
-                        return new Saxon.Type.GNode.NamedXNodeType(Element,
-                            new Pattern.QName.SpecificQNameTest(node.QName, config.NamePool),
-                            node.SchemaType ?? Untyped.Instance, true, config);
-                    }
+                        {
+                            var config = node.Configuration;
+                            return new Saxon.Type.GNode.NamedXNodeType(Element,
+                                new Pattern.QName.SpecificQNameTest(node.QName, config.NamePool),
+                                node.SchemaType ?? Untyped.Instance, true, config);
+                        }
                     case Attribute:
-                    {
-                        var config = node.Configuration;
-                        return new Saxon.Type.GNode.NamedXNodeType(Attribute,
-                            new Pattern.QName.SpecificQNameTest(node.QName, config.NamePool),
-                            node.SchemaType ?? BuiltInAtomicType.UntypedAtomic, true, config);
-                    }
+                        {
+                            var config = node.Configuration;
+                            return new Saxon.Type.GNode.NamedXNodeType(Attribute,
+                                new Pattern.QName.SpecificQNameTest(node.QName, config.NamePool),
+                                node.SchemaType ?? BuiltInAtomicType.UntypedAtomic, true, config);
+                        }
                     case Text:
                         return Saxon.Type.GNode.NodeKindType.Text;
                     case Comment:
@@ -372,18 +372,18 @@ public static class SaxonType
             case IntegerRange:
                 return BuiltInAtomicType.Integer;
             case IGroundedValue grounded:
-            {
-                IItemType? type = null;
-                foreach (var item in grounded.Items())
                 {
-                    type = type is null ? GetItemType(item, th) : GetCommonSuperType(type, GetItemType(item, th), th);
-                    if (ReferenceEquals(type, AnyItemType.Instance))
+                    IItemType? type = null;
+                    foreach (var item in grounded.Items())
                     {
-                        break;
+                        type = type is null ? GetItemType(item, th) : GetCommonSuperType(type, GetItemType(item, th), th);
+                        if (ReferenceEquals(type, AnyItemType.Instance))
+                        {
+                            break;
+                        }
                     }
+                    return type ?? ErrorType.Instance;
                 }
-                return type ?? ErrorType.Instance;
-            }
             default:
                 return AnyItemType.Instance;
         }

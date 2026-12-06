@@ -138,28 +138,28 @@ public sealed class RoleDiagnostic
                 case Variable:
                     return name == "saxon:context-item" ? "context item" : "supplied value for variable $" + name;
                 case Instruction:
-                {
-                    var slash = name.IndexOf('/');
-                    var attributeName = "";
-                    if (slash >= 0)
                     {
-                        attributeName = name.Substring(slash + 1);
-                        name = name.Substring(0, slash);
+                        var slash = name.IndexOf('/');
+                        var attributeName = "";
+                        if (slash >= 0)
+                        {
+                            attributeName = name.Substring(slash + 1);
+                            name = name.Substring(0, slash);
+                        }
+                        var a = attributeName == "#content" ? "content of " : "@" + attributeName + " attribute of ";
+                        return a + (name == "LRE" ? "a literal result element" : name);
                     }
-                    var a = attributeName == "#content" ? "content of " : "@" + attributeName + " attribute of ";
-                    return a + (name == "LRE" ? "a literal result element" : name);
-                }
                 case Subexpression:
-                {
-                    var slash = name.IndexOf('/');
-                    var operandName = "";
-                    if (slash >= 0)
                     {
-                        operandName = name.Substring(slash + 1);
-                        name = name.Substring(0, slash);
+                        var slash = name.IndexOf('/');
+                        var operandName = "";
+                        if (slash >= 0)
+                        {
+                            operandName = name.Substring(slash + 1);
+                            name = name.Substring(0, slash);
+                        }
+                        return operandName + " sub-expression of the " + name + " expression";
                     }
-                    return operandName + " sub-expression of the " + name + " expression";
-                }
                 case FunctionResult:
                     return name.Length == 0 ? "result of the anonymous function" : "result of a call to " + name;
                 case TemplateResult:
