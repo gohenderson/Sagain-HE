@@ -56,8 +56,12 @@ When Saxonica publishes a new Saxon-HE (the weekly Security report says so):
    and publish them as a release of this repository tagged `saxon-he-13.2` (say): the source
    zip (`saxon13-2source.zip`), the Java zip (`SaxonHE13-2J.zip`) and, when it changed, the
    resources zip. Binaries stay out of git history.
-2. `tools/extract-source.sh 13.2` on a new branch: it downloads the zips into `.saxon/`,
-   replaces `java/` with the new source and records the zips' SHA-256 in `java/SOURCE.txt`.
-3. Commit, open a pull request, and port what changed (`git diff` on `java/src` shows it).
+2. On a new branch, add the version and the Saxonica commit that published its zips to
+   `tools/saxon-upstream.txt`.
+3. `tools/extract-source.sh 13.2`: it downloads the zips into `.saxon/`, replaces `java/` with
+   the new source and records the zips' SHA-256 and the Saxonica commit in `java/SOURCE.txt`.
+   `tools/verify-upstream.sh` (CI runs it too) checks the release's zips are byte for byte
+   Saxonica's.
+4. Commit, open a pull request, and port what changed (`git diff` on `java/src` shows it).
 
 Never edit `java/src` by hand: CI checks it's exactly the zip's content.

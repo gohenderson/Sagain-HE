@@ -1,0 +1,5 @@
+# Where each Saxon-HE version's zips come from: the commit of Saxonica's repository
+# (https://github.com/Saxonica/Saxon-HE) that published them. tools/extract-source.sh records
+# it in java/SOURCE.txt, and tools/verify-upstream.sh checks the zips against it.
+# version  commit
+13.1       7ff5ce4895c107349e55f5685958346a114bbb00

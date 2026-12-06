@@ -3,7 +3,8 @@
 ## In CI (every pull request)
 
 - **Build** (`.github/workflows/build.yml`):
-  - *Java reference*: checks `java/` is exactly Saxonica's zip (`tools/extract-source.sh`),
+  - *Java reference*: checks `java/` is exactly Saxonica's zip (`tools/extract-source.sh`), and
+    the zip is byte for byte the one in Saxonica's repository (`tools/verify-upstream.sh`),
     compiles Saxon-HE 13.1 with Maven, runs a smoke test (an XQuery through the Java), and
     checks the committed reference answers are still what the Java says (below).
   - *.NET build and tests*: builds every target with warnings as errors, checks code style

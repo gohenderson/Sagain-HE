@@ -48,6 +48,11 @@ jobs:
             exit 1
           fi
 
+      # The zips come from this repository's release; check they are byte for byte the ones in
+      # Saxonica's repository at the commit that published them.
+      - name: The zips match Saxonica's repository
+        run: tools/verify-upstream.sh
+
       - name: Compile Saxon-HE (Maven)
         run: mvn -B -ntp -s .github/maven-settings.xml -f java/pom.xml package
 

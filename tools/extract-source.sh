@@ -29,6 +29,8 @@ for name in "$src_name" "$java_name"; do
 done
 src_zip="$cache/$src_name"
 java_zip="$cache/$java_name"
+upstream="$(awk -v v="$version" '$1 == v { print $2 }' "$repo/tools/saxon-upstream.txt")"
+[ -n "$upstream" ] || { echo "No upstream commit for $version in tools/saxon-upstream.txt" >&2; exit 1; }
 
 out="$repo/java"
 # Java files to src/main/java, everything else (net/sf/saxon/data/…) to src/main/resources,
@@ -52,6 +54,9 @@ other_files=$(find "$out/src/main/resources" -type f | wc -l | tr -d ' ')
   echo "sha256: $(sha256sum "$src_zip" | cut -d' ' -f1)"
   echo "java:   $java_name (release saxon-he-$version)"
   echo "sha256: $(sha256sum "$java_zip" | cut -d' ' -f1)"
+  echo
+  echo "upstream: https://github.com/Saxonica/Saxon-HE/tree/$upstream/$major"
+  echo "  (Saxonica's commit that published both zips; tools/verify-upstream.sh compares them)"
   echo
   echo "files:  $java_files Java, $other_files other"
 } > "$out/SOURCE.txt"
