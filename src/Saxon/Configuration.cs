@@ -59,6 +59,39 @@ public class Configuration
             .Intersect(Expr.Parser.OptimizerOptions.FullHeOptimization);
     }
 
+    /// <summary>Feature codes for <see cref="CheckLicensedFeature"/> (Java <c>Configuration.LicenseFeature</c>).</summary>
+    public static class LicenseFeature
+    {
+        /// <summary>Schema validation (Saxon-EE).</summary>
+        public const int SchemaValidation = 1;
+
+        /// <summary>Enterprise XSLT (Saxon-EE).</summary>
+        public const int EnterpriseXslt = 2;
+
+        /// <summary>Enterprise XQuery (Saxon-EE).</summary>
+        public const int EnterpriseXQuery = 4;
+
+        /// <summary>A Saxon-PE feature.</summary>
+        public const int ProfessionalEdition = 8;
+    }
+
+    /// <summary>
+    /// Checks that a feature is licensed. In Saxon-HE no PE or EE feature is, so this always throws.
+    /// </summary>
+    /// <param name="feature">The feature, a <see cref="LicenseFeature"/> constant.</param>
+    /// <param name="name">The feature's name, for the message.</param>
+    /// <param name="localLicenseId">An embedded licence, or -1.</param>
+    /// <exception cref="Trans.LicenseException">Always, in Saxon-HE.</exception>
+#pragma warning disable CA1822 // Saxon-PE and EE configurations override this in the Java.
+    public void CheckLicensedFeature(int feature, string name, int localLicenseId)
+#pragma warning restore CA1822
+    {
+        _ = localLicenseId;
+        var require = feature == LicenseFeature.ProfessionalEdition ? "PE" : "EE";
+        throw new Trans.LicenseException("Requested feature (" + name + ") requires Saxon-" + require,
+                                         Trans.LicenseException.WrongConfiguration);
+    }
+
     private readonly Expr.Parser.TypeChecker typeChecker = new();
 
     /// <summary>The type checker.</summary>
