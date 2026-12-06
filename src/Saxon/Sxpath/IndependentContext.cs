@@ -8,6 +8,7 @@ using Saxon.Api;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
+using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
 using Saxon.Trans;
@@ -21,8 +22,7 @@ namespace Saxon.Sxpath;
 /// namespaces, variables and context item type are set through this object.
 /// </summary>
 /// <remarks>
-/// Not yet ported: function libraries (functions come later), imported schemas (Saxon-HE has
-/// none), and copying a function library in the copy constructor.
+/// Not yet ported: imported schemas (Saxon-HE has none).
 /// </remarks>
 public class IndependentContext : AbstractStaticContext, INamespaceResolver
 {
@@ -58,6 +58,8 @@ public class IndependentContext : AbstractStaticContext, INamespaceResolver
         SetConfiguration(config);
         ClearNamespaces();
         XPathLanguageLevel = version;
+        SetDefaultFunctionLibrary(version);
+        UsingDefaultFunctionLibrary = true;
         DefaultCollationName = config.DefaultCollationName;
         _optimizerOptions = config.OptimizerOptions;
         var pd = new PackageData(config);
@@ -79,6 +81,7 @@ public class IndependentContext : AbstractStaticContext, INamespaceResolver
         IsInBackwardsCompatibleMode = ic.IsInBackwardsCompatibleMode;
         _namespaces = new Dictionary<string, NamespaceUri>(ic._namespaces);
         _variables = new Dictionary<StructuredQName, XPathVariable>(10);
+        SetFunctionLibrary((FunctionLibraryList)((FunctionLibraryList)ic.FunctionLibrary).Copy());
         DefaultCollationName = ic.DefaultCollationName;
         _externalResolver = ic._externalResolver;
         IsAllowUndeclaredVariables = ic.IsAllowUndeclaredVariables;

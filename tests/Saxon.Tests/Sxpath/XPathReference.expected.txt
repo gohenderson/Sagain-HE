@@ -651,3 +651,671 @@ $i = (8 to 2)	[xs:boolean(false)]	=
 (//a/@id) = (2 to 3)	[xs:boolean(true)]	=
 (//a/@id) = (5 to 6)	[xs:boolean(false)]	=
 //a[@id = (2 to 3)]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+true()	[xs:boolean(true)]	=
+false()	[xs:boolean(false)]	=
+not(1)	[xs:boolean(false)]	=
+not(())	[xs:boolean(true)]	=
+boolean('')	[xs:boolean(false)]	=
+boolean((1, 2))	!FORG0006 Effective boolean value is not defined for a sequence of two or more items starting with a numeric value (1)	=
+boolean(('a', 'b'))	!FORG0006 Effective boolean value is not defined for a sequence of two or more items starting with a string ('a')	=
+exists(())	[xs:boolean(false)]	=
+exists((1, 2))	[xs:boolean(true)]	=
+empty($e)	[xs:boolean(true)]	=
+empty($i)	[xs:boolean(false)]	=
+count(1 to 10)	[xs:integer(10)]	=
+count(())	[xs:integer(0)]	=
+count($i)	[xs:integer(1)]	=
+true(1)	!XPST0017 Cannot find a 1-argument function named Q{http://www.w3.org/2005/xpath-functions}true(). The namespace URI and local name are recognized, but the number of arguments is wrong	=
+nope()	!XPST0017 Cannot find a 0-argument function named Q{http://www.w3.org/2005/xpath-functions}nope()	=
+fn:nope(1)	!XPST0081 Namespace prefix 'fn' has not been declared	=
+xs:nope(1)	!XPST0017 Cannot find a 1-argument function named Q{http://www.w3.org/2001/XMLSchema}nope(). Unknown constructor function: {http://www.w3.org/2001/XMLSchema}nope	=
+math:nope()	!XPST0081 Namespace prefix 'math' has not been declared	=
+saxon:nope()	!XPST0017 Cannot find a 0-argument function named Q{http://saxon.sf.net/}nope(). Saxon extension functions are not available under Saxon-HE	=
+Q{http://www.w3.org/2005/xpath-functions}count((1, 2))	[xs:integer(2)]	=
+fn:count((1, 2))	!XPST0081 Namespace prefix 'fn' has not been declared	=
+count(1, 2)	!XPST0017 Cannot find a 2-argument function named Q{http://www.w3.org/2005/xpath-functions}count(). The namespace URI and local name are recognized, but the number of arguments is wrong	=
+substring()	!XPST0017 Cannot find a 0-argument function named Q{http://www.w3.org/2005/xpath-functions}substring(). The namespace URI and local name are recognized, but the number of arguments is wrong	=
+if(1)	!XPST0003 expected 'then', found <eof>	=
+string(1.5)	[xs:string(1.5)]	=
+string($u)	[xs:string(12)]	=
+string(())	[xs:string()]	=
+string-length('abcde')	[xs:integer(5)]	=
+string-length('')	[xs:integer(0)]	=
+string-length(())	[xs:integer(0)]	=
+string-length('𝄞a')	[xs:integer(2)]	=
+data((1, 'a'))	[xs:integer(1) xs:string(a)]	=
+number('12')	[xs:double(12)]	=
+number('x')	[xs:double(NaN)]	=
+number(())	[xs:double(NaN)]	=
+number($u)	[xs:double(12)]	=
+number(true())	[xs:double(1)]	=
+abs(-3)	[xs:integer(3)]	=
+abs(-3.5)	[xs:decimal(3.5)]	=
+abs(-0e0)	[xs:double(0)]	=
+abs($e)	[]	=
+abs('a')	!XPTY0004 The required item type of the first argument of fn:abs() is xs:numeric	=
+abs($u)	[xs:double(12)]	=
+ceiling(2.1)	[xs:decimal(3)]	=
+ceiling(-2.1)	[xs:decimal(-2)]	=
+ceiling(2.5e0)	[xs:double(3)]	=
+floor(2.9)	[xs:decimal(2)]	=
+floor(-2.1e0)	[xs:double(-3)]	=
+round(2.5)	[xs:decimal(3)]	=
+round(-2.5)	[xs:decimal(-2)]	=
+round(2.4999)	[xs:decimal(2)]	=
+round(-0.5e0)	[xs:double(-0)]	=
+round(1.2345, 2)	[xs:decimal(1.23)]	=
+round(1234.5, -2)	[xs:decimal(1200)]	=
+round(12, -1)	[xs:integer(10)]	=
+round(15, -1)	[xs:integer(20)]	=
+round(-15, -1)	[xs:integer(-10)]	=
+round(1.5e0, 0)	[xs:double(2)]	=
+round(xs:float('2.5'))	[xs:float(3)]	=
+round-half-to-even(2.5)	[xs:decimal(2)]	=
+round-half-to-even(3.5)	[xs:decimal(4)]	=
+round-half-to-even(-2.5)	[xs:decimal(-2)]	=
+round-half-to-even(1.2345, 3)	[xs:decimal(1.234)]	=
+round-half-to-even(12345, -2)	[xs:integer(12300)]	=
+round-half-to-even(2.5e0)	[xs:double(2)]	=
+round-half-to-even(xs:float('3.5'), 0)	[xs:float(4)]	=
+sum((1, 2, 3))	[xs:integer(6)]	=
+sum(())	[xs:integer(0)]	=
+sum((), 'z')	[xs:string(z)]	=
+sum((1.5, 2))	[xs:decimal(3.5)]	=
+sum((1, 2.5e0))	[xs:double(3.5)]	=
+sum(('a', 1))	!FORG0006 Input to sum() contains a value of type xs:string which is neither numeric, nor a duration	=
+sum($u)	[xs:double(12)]	=
+sum((xs:dayTimeDuration('PT1H'), xs:dayTimeDuration('PT30M')))	[xs:dayTimeDuration(PT1H30M)]	=
+sum((xs:yearMonthDuration('P1Y'), xs:dayTimeDuration('PT1H')))	!XPTY0004 Cannot add two durations of different type	=
+sum(1 to 100000)	[xs:integer(5000050000)]	=
+avg((1, 2, 3, 4))	[xs:decimal(2.5)]	=
+avg(())	[]	=
+avg((1, 2.5e0))	[xs:double(1.75)]	=
+avg((xs:dayTimeDuration('PT1H'), xs:dayTimeDuration('PT2H')))	[xs:dayTimeDuration(PT1H30M)]	=
+avg(('a', 'b'))	!FORG0006 Input to avg() contains a value ("a") that is neither numeric, nor a duration	=
+max((1, 3, 2))	[xs:integer(3)]	=
+min((1, 3, 2))	[xs:integer(1)]	=
+max(())	[]	=
+max((1, 2.5e0, 2))	[xs:double(2.5)]	=
+min(('b', 'a', 'c'))	[xs:string(a)]	=
+max(('a', 1))	!FORG0006 Cannot compare xs:string with xs:integer	=
+max((1, 0e0 div 0))	[xs:double(NaN)]	=
+min((xs:date('2020-01-01'), xs:date('2019-01-01')))	[xs:date(2019-01-01)]	=
+max($u)	[xs:double(12)]	=
+max(('a', 'B'), 'http://www.w3.org/2005/xpath-functions/collation/codepoint')	[xs:string(a)]	=
+max(('a', 'B'), 'http://example.com/nope')	!FOCH0002 Unknown collation http://example.com/nope	=
+concat('a', 'b')	[xs:string(ab)]	=
+concat('a', 1, (), 2.5)	[xs:string(a12.5)]	=
+concat('a')	!XPST0017 Cannot find a 1-argument function named Q{http://www.w3.org/2005/xpath-functions}concat(). concat() prior to XPath 4.0 requires at least two arguments. The namespace URI and local name are recognized, but the number of arguments is wrong	=
+concat(('a', 'b'), 'c')	!XPTY0004 The first argument of fn:concat() must contain zero or one item(s)	=
+'a' || 'b' || 'c'	[xs:string(abc)]	=
+1 || 2	[xs:string(12)]	=
+() || ()	[xs:string()]	=
+string-join(('a', 'b', 'c'), '-')	[xs:string(a-b-c)]	=
+string-join(())	[xs:string()]	=
+string-join(('a', 'b'))	[xs:string(ab)]	=
+string-join(1 to 3, ', ')	[xs:string(1, 2, 3)]	=
+substring('abcde', 2)	[xs:string(bcde)]	=
+substring('abcde', 2, 3)	[xs:string(bcd)]	=
+substring('abcde', 0)	[xs:string(abcde)]	=
+substring('abcde', 1.5, 2.6)	[xs:string(bcd)]	=
+substring('abcde', 0, 3)	[xs:string(ab)]	=
+substring('abcde', 5, -3)	[xs:string()]	=
+substring('abcde', -3, 5)	[xs:string(a)]	=
+substring('abcde', 0e0 div 0, 3)	[xs:string()]	=
+substring('abcde', 1, 0e0 div 0)	[xs:string()]	=
+substring('abcde', -42, 1e0 div 0)	[xs:string(abcde)]	=
+substring('abcde', -1e0 div 0, 1e0 div 0)	[xs:string()]	=
+substring((), 1)	[xs:string()]	=
+substring('𝄞abc', 2, 2)	[xs:string(ab)]	=
+substring($s, $i - 6)	[xs:string(abc)]	=
+contains('abcde', 'cd')	[xs:boolean(true)]	=
+contains('abcde', '')	[xs:boolean(true)]	=
+contains((), 'a')	[xs:boolean(false)]	=
+contains('abc', 'x')	[xs:boolean(false)]	=
+starts-with('abcde', 'ab')	[xs:boolean(true)]	=
+starts-with('abcde', '')	[xs:boolean(true)]	=
+starts-with('', 'a')	[xs:boolean(false)]	=
+ends-with('abcde', 'de')	[xs:boolean(true)]	=
+ends-with('abcde', 'x')	[xs:boolean(false)]	=
+contains('abc', 'B', 'http://www.w3.org/2005/xpath-functions/collation/codepoint')	[xs:boolean(false)]	=
+contains('abc', 'B', 'http://example.com/nope')	!FOCH0002 Unknown collation http://example.com/nope	=
+substring-before('abcde', 'cd')	[xs:string(ab)]	=
+substring-before('abcde', '')	[xs:string()]	=
+substring-before('abcde', 'x')	[xs:string()]	=
+substring-before((), 'a')	[xs:string()]	=
+substring-after('abcde', 'cd')	[xs:string(e)]	=
+substring-after('abcde', '')	[xs:string(abcde)]	=
+substring-after('abcde', 'x')	[xs:string()]	=
+upper-case('abcß')	[xs:string(ABCSS)]	=
+lower-case('ABCİ')	[xs:string(abci̇)]	=
+upper-case(())	[xs:string()]	=
+normalize-space('  a  b   c ')	[xs:string(a b c)]	=
+normalize-space(())	[xs:string()]	=
+translate('abcdabc', 'abc', 'AB')	[xs:string(ABdAB)]	=
+translate('abc', '', 'x')	[xs:string(abc)]	=
+translate('𝄞a', '𝄞', 'x')	[xs:string(xa)]	=
+string-to-codepoints('a𝄞b')	[xs:integer(97) xs:integer(119070) xs:integer(98)]	=
+string-to-codepoints('')	[]	=
+codepoints-to-string((97, 119070, 98))	[xs:string(a𝄞b)]	=
+codepoints-to-string(())	[xs:string()]	=
+codepoints-to-string(0)	!FOCH0001 codepoints-to-string(): invalid XML character [x0]	=
+codepoints-to-string(55296)	!FOCH0001 codepoints-to-string(): invalid XML character [xd800]	=
+codepoint-equal('a', 'a')	[xs:boolean(true)]	=
+codepoint-equal('a', ())	[]	=
+compare('a', 'b')	[xs:integer(-1)]	=
+compare('b', 'a')	[xs:integer(1)]	=
+compare('a', 'a')	[xs:integer(0)]	=
+compare('a', ())	[]	=
+compare('𝄞', 'ﬀ')	[xs:integer(1)]	=
+default-collation()	[xs:string(http://www.w3.org/2005/xpath-functions/collation/codepoint)]	=
+reverse((1, 2, 3))	[xs:integer(3) xs:integer(2) xs:integer(1)]	=
+reverse(())	[]	=
+head((1, 2, 3))	[xs:integer(1)]	=
+head(())	[]	=
+tail((1, 2, 3))	[xs:integer(2) xs:integer(3)]	=
+tail(1)	[]	=
+insert-before((1, 2, 3), 2, 'x')	[xs:integer(1) xs:string(x) xs:integer(2) xs:integer(3)]	=
+insert-before((1, 2, 3), 0, 'x')	[xs:string(x) xs:integer(1) xs:integer(2) xs:integer(3)]	=
+insert-before((1, 2, 3), 10, 'x')	[xs:integer(1) xs:integer(2) xs:integer(3) xs:string(x)]	=
+insert-before((), 1, 'x')	[xs:string(x)]	=
+insert-before((1, 2), 1, ())	[xs:integer(1) xs:integer(2)]	=
+remove((1, 2, 3), 2)	[xs:integer(1) xs:integer(3)]	=
+remove((1, 2, 3), 0)	[xs:integer(1) xs:integer(2) xs:integer(3)]	=
+remove((1, 2, 3), 4)	[xs:integer(1) xs:integer(2) xs:integer(3)]	=
+remove((), 1)	[]	=
+subsequence((1, 2, 3, 4, 5), 2)	[xs:integer(2) xs:integer(3) xs:integer(4) xs:integer(5)]	=
+subsequence((1, 2, 3, 4, 5), 2, 2)	[xs:integer(2) xs:integer(3)]	=
+subsequence((1, 2, 3, 4, 5), 0)	[xs:integer(1) xs:integer(2) xs:integer(3) xs:integer(4) xs:integer(5)]	=
+subsequence((1, 2, 3, 4, 5), 0, 3)	[xs:integer(1) xs:integer(2)]	=
+subsequence((1, 2, 3, 4, 5), -1, 3)	[xs:integer(1)]	=
+subsequence((1, 2, 3, 4, 5), 1.5, 2)	[xs:integer(2) xs:integer(3)]	=
+subsequence((1, 2, 3, 4, 5), 1.4, 2.4)	[xs:integer(1) xs:integer(2)]	=
+subsequence((1, 2, 3, 4, 5), 0e0 div 0)	[]	=
+subsequence((1, 2, 3, 4, 5), 2, 0e0 div 0)	[]	=
+subsequence((1, 2, 3, 4, 5), -1e0 div 0, 1e0 div 0)	[]	=
+subsequence((1, 2, 3, 4, 5), -1e0 div 0, 3)	[]	=
+subsequence((1, 2, 3, 4, 5), 3, 1e0 div 0)	[xs:integer(3) xs:integer(4) xs:integer(5)]	=
+subsequence((1, 2, 3, 4, 5), 3, -1)	[]	=
+subsequence(1 to $i, 2, 2147483646)	[xs:integer(2) xs:integer(3) xs:integer(4) xs:integer(5) xs:integer(6) xs:integer(7)]	=
+subsequence(1 to $i, -2147483647, 2147483650)	[]	=
+subsequence(1 to $i, $i - 9, 4)	[xs:integer(1)]	=
+subsequence(1 to $i, $i - 9)	[xs:integer(1) xs:integer(2) xs:integer(3) xs:integer(4) xs:integer(5) xs:integer(6) xs:integer(7)]	=
+subsequence(1 to $i, $d - 3.5, 3)	[xs:integer(1)]	=
+count(subsequence(1 to $i, $i - 9, 4))	[xs:integer(1)]	=
+count(subsequence(1 to $i, $i - 9))	[xs:integer(7)]	=
+count(subsequence(1 to 10, -3, 6))	[xs:integer(2)]	=
+count(subsequence(1 to 10, 0))	[xs:integer(10)]	=
+count(subsequence(1 to 10, -5))	[xs:integer(10)]	=
+subsequence(1 to $i, -3, 6)[last()]	[xs:integer(2)]	=
+subsequence((1 to $i)[. > 2], -3, 6)	[xs:integer(3) xs:integer(4)]	=
+count(subsequence((1 to $i)[. > 2], -3, 6))	[xs:integer(2)]	=
+count(subsequence((1 to $i)[. > 2], 0))	[xs:integer(5)]	=
+unordered((1, 2))	[xs:integer(1) xs:integer(2)]	=
+index-of((1, 2, 3, 2), 2)	[xs:integer(2) xs:integer(4)]	=
+index-of((1, 2, 3), 'a')	[]	=
+index-of(('a', 'b', 'a'), 'a')	[xs:integer(1) xs:integer(3)]	=
+index-of((), 1)	[]	=
+index-of((1, 2.0, 2e0), 2)	[xs:integer(2) xs:integer(3)]	=
+distinct-values((1, 2, 1, 2.0, '1', 'a', 'a'))	[xs:integer(1) xs:integer(2) xs:string(1) xs:string(a)]	=
+distinct-values(())	[]	=
+distinct-values((0e0 div 0, 0e0 div 0))	[xs:double(NaN)]	=
+zero-or-one(())	[]	=
+zero-or-one(1)	[xs:integer(1)]	=
+zero-or-one((1, 2))	!FORG0003 A sequence of more than one item { (1, 2) } is not allowed as the first argument of fn:zero-or-one()	=
+one-or-more(())	!FORG0004 An empty sequence is not allowed as the first argument of fn:one-or-more()	=
+one-or-more((1, 2))	[xs:integer(1) xs:integer(2)]	=
+exactly-one(1)	[xs:integer(1)]	=
+exactly-one(())	!FORG0005 An empty sequence is not allowed as the first argument of fn:exactly-one()	=
+exactly-one((1, 2))	!FORG0005 A sequence of more than one item { (1, 2) } is not allowed as the first argument of fn:exactly-one()	=
+error()	!FOER0000 Error signalled by application call on error()	=
+error(xs:QName('err:FOER0001'))	!FONS0004 Namespace prefix {err} has not been declared	=
+error(QName('http://example.com/e', 'my:e'), 'boom')	!e boom	=
+error((), 'boom')	!FOER0000 boom	=
+contains-token('a b c', 'b')	[xs:boolean(true)]	=
+contains-token('a b c', ' b ')	[xs:boolean(true)]	=
+contains-token('a b c', 'B')	[xs:boolean(false)]	=
+contains-token((), 'a')	[xs:boolean(false)]	=
+contains-token('a b', '')	[xs:boolean(false)]	=
+tokenize('  a  b c ')	[xs:string(a) xs:string(b) xs:string(c)]	=
+tokenize('')	[]	=
+xs:integer('12')	[xs:integer(12)]	=
+xs:integer('x')	!FORG0001 Cannot convert string "x" to an integer	=
+xs:date('2020-02-29')	[xs:date(2020-02-29)]	=
+xs:string(1)	[xs:string(1)]	=
+xs:integer(())	[]	=
+xs:untypedAtomic(1.5)	[xs:untypedAtomic(1.5)]	=
+xs:anyAtomicType('a')	!XPST0017 Cannot find a 1-argument function named Q{http://www.w3.org/2001/XMLSchema}anyAtomicType(). Abstract type used in constructor function: {http://www.w3.org/2001/XMLSchema}anyAtomicType	=
+xs:NOTATION('a')	!XPST0017 Cannot find a 1-argument function named Q{http://www.w3.org/2001/XMLSchema}NOTATION(). Abstract type used in constructor function: {http://www.w3.org/2001/XMLSchema}NOTATION	=
+xs:integer(1, 2)	!XPST0017 Cannot find a 2-argument function named Q{http://www.w3.org/2001/XMLSchema}integer(). A constructor function must have exactly one argument. The namespace URI and local name are recognized, but the number of arguments is wrong	=
+xs:anySimpleType('a')	!XPST0017 Cannot find a 1-argument function named Q{http://www.w3.org/2001/XMLSchema}anySimpleType(). Abstract type used in constructor function: {http://www.w3.org/2001/XMLSchema}anySimpleType	=
+xs:boolean('true')	[xs:boolean(true)]	=
+xs:dayTimeDuration('PT1H')	[xs:dayTimeDuration(PT1H)]	=
+xs:double('INF')	[xs:double(INF)]	=
+QName('http://example.com/', 'p:local')	[xs:QName(p:local)]	=
+QName('', 'local')	[xs:QName(local)]	=
+QName('', 'p:local')	!FOCA0002 QName has null namespace but non-empty prefix	=
+QName('http://example.com/', '1x')	!FOCA0002 Invalid QName {1x}	=
+local-name-from-QName(QName('http://example.com/', 'p:local'))	[xs:NCName(local)]	=
+prefix-from-QName(QName('http://example.com/', 'p:local'))	[xs:NCName(p)]	=
+namespace-uri-from-QName(QName('http://example.com/', 'p:local'))	[xs:anyURI(http://example.com/)]	=
+prefix-from-QName(QName('', 'local'))	[]	=
+year-from-date(xs:date('2020-02-29'))	[xs:integer(2020)]	=
+month-from-date(xs:date('2020-02-29+05:00'))	[xs:integer(2)]	=
+day-from-date(xs:date('2020-02-29'))	[xs:integer(29)]	=
+timezone-from-date(xs:date('2020-02-29+05:00'))	[xs:dayTimeDuration(PT5H)]	=
+timezone-from-date(xs:date('2020-02-29'))	[]	=
+hours-from-time(xs:time('13:20:05.5'))	[xs:integer(13)]	=
+minutes-from-time(xs:time('13:20:05.5'))	[xs:integer(20)]	=
+seconds-from-time(xs:time('13:20:05.5'))	[xs:decimal(5.5)]	=
+year-from-dateTime(xs:dateTime('2020-02-29T13:20:05Z'))	[xs:integer(2020)]	=
+hours-from-dateTime(xs:dateTime('2020-02-29T13:20:05Z'))	[xs:integer(13)]	=
+seconds-from-dateTime(xs:dateTime('2020-02-29T13:20:05.25Z'))	[xs:decimal(5.25)]	=
+timezone-from-dateTime(xs:dateTime('2020-02-29T13:20:05-08:00'))	[xs:dayTimeDuration(-PT8H)]	=
+years-from-duration(xs:duration('P1Y2M3DT4H5M6.5S'))	[xs:integer(1)]	=
+months-from-duration(xs:duration('P1Y2M3DT4H5M6.5S'))	[xs:integer(2)]	=
+days-from-duration(xs:duration('P1Y2M3DT4H5M6.5S'))	[xs:integer(3)]	=
+hours-from-duration(xs:duration('P1Y2M3DT4H5M6.5S'))	[xs:integer(4)]	=
+minutes-from-duration(xs:duration('-P1Y2M3DT4H5M6.5S'))	[xs:integer(-5)]	=
+seconds-from-duration(xs:duration('-P1Y2M3DT4H5M6.5S'))	[xs:decimal(-6.5)]	=
+years-from-duration(xs:dayTimeDuration('PT25H'))	[xs:integer(0)]	=
+days-from-duration(xs:dayTimeDuration('PT25H'))	[xs:integer(1)]	=
+years-from-duration(())	[]	=
+dateTime(xs:date('2020-02-29'), xs:time('13:20:05'))	[xs:dateTime(2020-02-29T13:20:05)]	=
+dateTime(xs:date('2020-02-29Z'), xs:time('13:20:05Z'))	[xs:dateTimeStamp(2020-02-29T13:20:05Z)]	=
+dateTime(xs:date('2020-02-29Z'), xs:time('13:20:05+01:00'))	!FORG0008 Supplied date and time are in different timezones	=
+dateTime(xs:date('2020-02-29Z'), xs:time('13:20:05'))	[xs:dateTimeStamp(2020-02-29T13:20:05Z)]	=
+dateTime((), xs:time('13:20:05'))	[]	=
+adjust-date-to-timezone(xs:date('2020-02-29+05:00'), xs:dayTimeDuration('-PT5H'))	[xs:date(2020-02-28-05:00)]	=
+adjust-date-to-timezone(xs:date('2020-02-29+05:00'), ())	[xs:date(2020-02-29)]	=
+adjust-dateTime-to-timezone(xs:dateTime('2020-02-29T01:00:00Z'), xs:dayTimeDuration('PT10H'))	[xs:dateTimeStamp(2020-02-29T11:00:00+10:00)]	=
+adjust-dateTime-to-timezone(xs:dateTime('2020-02-29T01:00:00'), xs:dayTimeDuration('PT10H'))	[xs:dateTimeStamp(2020-02-29T01:00:00+10:00)]	=
+adjust-time-to-timezone(xs:time('01:00:00-01:00'), xs:dayTimeDuration('PT1H'))	[xs:time(03:00:00+01:00)]	=
+adjust-time-to-timezone(xs:time('01:00:00'), xs:dayTimeDuration('PT15H'))	!FODT0003 Timezone out of range (-14:00 to +14:00)	=
+adjust-time-to-timezone(xs:time('01:00:00'), xs:dayTimeDuration('PT1H30S'))	!FODT0003 Timezone is not an integral number of minutes	=
+current-date() = current-date()	[xs:boolean(true)]	=
+current-dateTime() = current-dateTime()	[xs:boolean(true)]	=
+current-time() eq current-time()	[xs:boolean(true)]	=
+implicit-timezone() instance of xs:dayTimeDuration	[xs:boolean(true)]	=
+encode-for-uri('a b/c?d=é~')	[xs:string(a%20b%2Fc%3Fd%3D%C3%A9~)]	=
+encode-for-uri(())	[xs:string()]	=
+iri-to-uri('http://example.com/a b/é?x=<y>')	[xs:string(http://example.com/a%20b/%C3%A9?x=%3Cy%3E)]	=
+escape-html-uri('http://example.com/a b/é?x=<y>')	[xs:string(http://example.com/a b/%C3%A9?x=<y>)]	=
+normalize-unicode('é')	[xs:string(é)]	=
+string-to-codepoints(normalize-unicode('é', 'NFD'))	[xs:integer(101) xs:integer(769)]	=
+normalize-unicode('é', 'nope')	!FOCH0003 Normalization form nope is not supported	=
+normalize-unicode('ﬀ', 'NFKC')	[xs:string(ff)]	=
+normalize-unicode('a', '')	[xs:string(a)]	=
+normalize-unicode('é', ' nfc ')	[xs:string(é)]	=
+normalize-unicode('é', 'FULLY-NORMALIZED')	!FOCH0003 Normalization form FULLY-NORMALIZED is not supported	=
+static-base-uri()	[xs:anyURI()]	=
+math:pi()	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:sqrt(2)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:sqrt(-1)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:sqrt(())	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:exp(1)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:exp10(2)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:log(0)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:log10(1000)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:pow(2, 10)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:pow(-8, 1e0 div 3)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:pow(0, -1)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:pow(2, 0.5)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:sin(0)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:cos(math:pi())	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:tan(0)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:asin(2)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:acos(1)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:atan(1)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:atan2(1, 0)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:e()	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:pi() * 2	!XPST0081 Namespace prefix 'math' has not been declared	=
+name(/doc/a[1])	[xs:string(a)]	=
+name(/doc/*:a)	!XPTY0004 A sequence of more than one item { (<a>, <a>) } is not allowed as the first argument of fn:name()	=
+local-name(/doc/*:a)	!XPTY0004 A sequence of more than one item { (<a>, <a>) } is not allowed as the first argument of fn:local-name()	=
+namespace-uri(/doc/*:a)	!XPTY0004 A sequence of more than one item { (<a>, <a>) } is not allowed as the first argument of fn:namespace-uri()	=
+node-name(/doc/*:a)	!XPTY0004 A sequence of more than one item { (<a>, <a>) } is not allowed as the first argument of fn:node-name()	=
+node-name(/doc/comment())	[]	=
+node-name(/doc/processing-instruction())	[xs:QName(pi)]	=
+name(/doc/processing-instruction())	[xs:string(pi)]	=
+name(/doc/text()[1])	[xs:string()]	=
+name(())	[xs:string()]	=
+name(/doc/a)	!XPTY0004 A sequence of more than one item { (<a>, <a>) } is not allowed as the first argument of fn:name()	=
+/doc/a[2]/name()	[xs:string(a)]	=
+/doc/a[1]/@id/name()	[xs:string(id)]	=
+local-name(/doc/a[1]/@id)	[xs:string(id)]	=
+nilled(/doc/a[1])	[xs:boolean(false)]	=
+nilled(/doc/a[1]/@id)	[]	=
+has-children(/doc/a[1])	[xs:boolean(true)]	=
+has-children(/doc/a[1]/@id)	[xs:boolean(false)]	=
+has-children(/doc/c)	[xs:boolean(false)]	=
+/doc/b/c/has-children()	[xs:boolean(false)]	=
+root(/doc/a[1]) is /	[xs:boolean(true)]	=
+root(())	[]	=
+/doc/a/root() is /	[xs:boolean(true)]	=
+count(/doc/a/root())	[xs:integer(1)]	=
+/doc/b/a/root()/doc/name()	[xs:string(doc)]	=
+generate-id(/doc/a[1]) = generate-id(/doc/a[1])	[xs:boolean(true)]	=
+generate-id(/doc/a[1]) = generate-id(/doc/a[2])	[xs:boolean(false)]	=
+generate-id(())	[xs:string()]	=
+/doc/b/c/base-uri()	[xs:anyURI()]	=
+base-uri(())	[]	=
+in-scope-prefixes(/doc)	[xs:string(p) xs:string(xml)]	=
+in-scope-prefixes(/doc/a[1])	[xs:string(p) xs:string(xml)]	=
+namespace-uri-for-prefix('p', /doc)	[xs:anyURI(http://example.com/p)]	=
+namespace-uri-for-prefix('q', /doc)	[]	=
+namespace-uri-for-prefix('xml', /doc)	[xs:anyURI(http://www.w3.org/XML/1998/namespace)]	=
+namespace-uri-for-prefix((), /doc)	[]	=
+resolve-QName('p:x', /doc)	[xs:QName(p:x)]	=
+resolve-QName('x', /doc)	[xs:QName(x)]	=
+resolve-QName('q:x', /doc)	!FONS0004 Namespace prefix 'q' has not been declared	=
+resolve-QName('1x', /doc)	!FOCA0002 Invalid QName {1x}	=
+resolve-QName((), /doc)	[]	=
+/doc/a[1]/lang('en')	[xs:boolean(true)]	=
+/doc/a[1]/lang('EN')	[xs:boolean(true)]	=
+/doc/a[1]/lang('en-GB')	[xs:boolean(true)]	=
+/doc/a[1]/lang('fr')	[xs:boolean(false)]	=
+/doc/e/lang('fr')	[xs:boolean(true)]	=
+/doc/e/lang('en')	[xs:boolean(false)]	=
+lang('en', /doc/a[1])	[xs:boolean(true)]	=
+lang('en', /doc/a[1]/@id)	[xs:boolean(true)]	=
+lang('en')	[xs:boolean(false)]	=
+string(/doc/a[1])	[xs:string(one)]	=
+string-length(/doc/a[2])	[xs:integer(3)]	=
+data(/doc/a/@id)	[xs:untypedAtomic(1) xs:untypedAtomic(2)]	=
+data(/doc)	[xs:untypedAtomic(onetwothreetext)]	=
+sum(/doc/a/@id)	[xs:double(3)]	=
+avg(/doc/a/@id)	[xs:double(1.5)]	=
+max(/doc/a/@id)	[xs:double(2)]	=
+min(//a/string())	[xs:string(one)]	=
+count(//a)	[xs:integer(3)]	=
+count(/doc/node())	[xs:integer(8)]	=
+exists(/doc/x)	[xs:boolean(false)]	=
+empty(/doc/x)	[xs:boolean(true)]	=
+boolean(/doc/a)	[xs:boolean(true)]	=
+not(/doc/a)	[xs:boolean(false)]	=
+//a[last()]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+//a[last() - 1]/@id	[/doc/a[1]/@id]	=
+(//a)[last()]/@id	[/doc/b[1]/a[1]/@id]	=
+(//a)[last() - 1]/@id	[/doc/a[2]/@id]	=
+/doc/a[position() = 2]/@id	[/doc/a[2]/@id]	=
+/doc/a[position() > 1]/@id	[/doc/a[2]/@id]	=
+/doc/a[position() < 2]/@id	[/doc/a[1]/@id]	=
+(//a)[position() = 2 to 3]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+(//a)[position() > 1 and position() < 3]/@id	[/doc/a[2]/@id]	=
+(//a)[position() >= $i - 5]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+(//a)[position() <= $i - 5]/@id	[/doc/a[1]/@id /doc/a[2]/@id]	=
+(//a)[position() > $i - 9]/@id	[/doc/a[1]/@id /doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+(//a)[position() < $i - 9]/@id	[]	=
+(//a)[position() = $i - 5]/@id	[/doc/a[2]/@id]	=
+(//a)[position() != 1]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+/doc/a[@id and b]/@id	[/doc/a[2]/@id]	=
+/doc/*[local-name() = 'a']/@id	[/doc/a[1]/@id /doc/a[2]/@id]	=
+/doc/*[name() = 'p:a']/name()	[xs:string(p:a)]	=
+//b/a[@id]/@id	[/doc/b[1]/a[1]/@id]	=
+/doc/a[exists(b)]/@id	[/doc/a[2]/@id]	=
+/doc/a[empty(b)]/@id	[/doc/a[1]/@id]	=
+/doc/a[not(b)]/@id	[/doc/a[1]/@id]	=
+/doc/a[count(b) = 0]/@id	[/doc/a[1]/@id]	=
+/doc/a[count(b) > 0]/@id	[/doc/a[2]/@id]	=
+some $x in /doc/a satisfies exists($x/b)	[xs:boolean(true)]	=
+/doc/a except /doc/a[b]	[/doc/a[1]]	=
+/doc/a[1]/following-sibling::a/@id	[/doc/a[2]/@id]	=
+/doc/a[2]/preceding-sibling::*/@id	[/doc/a[1]/@id]	=
+/doc/a[2]/preceding-sibling::*[1]/@id	[/doc/a[1]/@id]	=
+/doc/b/a/ancestor::*[last()]/name()	[xs:string(doc)]	=
+/doc/b/a/ancestor::*[1]/name()	[xs:string(b)]	=
+/doc/b/a/ancestor-or-self::*/name()	[xs:string(doc) xs:string(b) xs:string(a)]	=
+(/doc/b/a/ancestor::*)[1]/name()	[xs:string(doc)]	=
+/doc/b/c/preceding::*/name()	[xs:string(a) xs:string(a) xs:string(b) xs:string(a)]	=
+/doc/b/c/preceding::a[1]/@id	[/doc/b[1]/a[1]/@id]	=
+/doc/b/c/preceding::a[last()]/@id	[/doc/a[1]/@id]	=
+count(/doc/b/c/preceding::node())	[xs:integer(7)]	=
+reverse(/doc/a)/@id	[/doc/a[1]/@id /doc/a[2]/@id]	=
+reverse(/doc/a/@id)	[/doc/a[2]/@id /doc/a[1]/@id]	=
+head(/doc/a)/@id	[/doc/a[1]/@id]	=
+tail(/doc/a)/@id	[/doc/a[2]/@id]	=
+subsequence(/doc/a, 2)/@id	[/doc/a[2]/@id]	=
+remove(//a, 2)/@id	[/doc/a[1]/@id /doc/b[1]/a[1]/@id]	=
+insert-before(/doc/a, 2, /doc/b)/name()	[xs:string(a) xs:string(b) xs:string(a)]	=
+index-of(/doc/a/@id, 2)	[]	=
+distinct-values(//a/@id | //a/@xml:id)	[xs:untypedAtomic(1) xs:untypedAtomic(2) xs:untypedAtomic(x2) xs:untypedAtomic(3)]	=
+innermost(//*)/name()	[xs:string(a) xs:string(b) xs:string(a) xs:string(c) xs:string(p:a) xs:string(e)]	=
+outermost(//*)/name()	[xs:string(doc)]	=
+innermost(/doc/a/text())	[/doc/a[1]/text()[1] /doc/a[2]/text()[1]]	=
+outermost(())	[]	=
+id('x2')/@id	[/doc/a[2]/@id]	=
+id('x2 nope x2')/@id	[/doc/a[2]/@id]	=
+id(('x2', 'x2'))/@id	[/doc/a[2]/@id]	=
+id('x2', /doc/a[1])/@id	[/doc/a[2]/@id]	=
+element-with-id('x2')/@id	[/doc/a[2]/@id]	=
+id('x2')	[/doc/a[2]]	=
+string-join(/doc/a, ',')	[xs:string(one,two)]	=
+contains(/doc/a[1], 'n')	[xs:boolean(true)]	=
+upper-case(/doc/a[1])	[xs:string(ONE)]	=
+concat(/doc/a[1], /doc/a[2])	[xs:string(onetwo)]	=
+/doc/a[1] || /doc/a[2]	[xs:string(onetwo)]	=
+translate(/doc/a[1], 'o', 'O')	[xs:string(One)]	=
+normalize-space(/doc/a[3])	[xs:string()]	=
+number(/doc/a[1]/@id) + 1	[xs:double(2)]	=
+/doc/a/number(@id)	[xs:double(1) xs:double(2)]	=
+/doc/a/string-length()	[xs:integer(3) xs:integer(3)]	=
+/doc/a/normalize-space()	[xs:string(one) xs:string(two)]	=
+/doc/a/string()	[xs:string(one) xs:string(two)]	=
+/doc/a/data()	[xs:untypedAtomic(one) xs:untypedAtomic(two)]	=
+/doc/a/number()	[xs:double(NaN) xs:double(NaN)]	=
+/doc/a/position()	[xs:integer(1) xs:integer(2)]	=
+/doc/a/last()	[xs:integer(2) xs:integer(2)]	=
+/doc/a[1]/local-name()	[xs:string(a)]	=
+/doc/a[1]/namespace-uri()	[xs:anyURI()]	=
+/doc/*:a/namespace-uri()	[xs:anyURI() xs:anyURI() xs:anyURI(http://example.com/p)]	=
+/doc/a[1]/generate-id() = generate-id(/doc/a[1])	[xs:boolean(true)]	=
+/doc/a[1]/root() is /	[xs:boolean(true)]	=
+/doc/a[1]/base-uri()	[xs:anyURI()]	=
+/doc/a[1]/has-children()	[xs:boolean(true)]	=
+/doc/a[1]/nilled()	[xs:boolean(false)]	=
+/doc/a[1]/node-name()	[xs:QName(a)]	=
+local-name()	[xs:string()]	=
+name()	[xs:string()]	=
+string()	[xs:string(onetwothreetext)]	=
+string-length()	[xs:integer(15)]	=
+normalize-space()	[xs:string(onetwothreetext)]	=
+number()	[xs:double(NaN)]	=
+(//a)[position() = $i treat as xs:integer]/@id	[]	=
+(//a)[position() < ($i treat as xs:integer) - 5]/@id	[/doc/a[1]/@id]	=
+(//a)[position() <= ($i treat as xs:integer) - 5]/@id	[/doc/a[1]/@id /doc/a[2]/@id]	=
+(//a)[position() > ($i treat as xs:integer) - 5]/@id	[/doc/b[1]/a[1]/@id]	=
+(//a)[position() >= ($i treat as xs:integer) - 5]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+(//a)[position() != ($i treat as xs:integer) - 5]/@id	[/doc/a[1]/@id /doc/b[1]/a[1]/@id]	=
+(//a)[position() = 0]/@id	[]	=
+(//a)[position() != 2]/@id	[/doc/a[1]/@id /doc/b[1]/a[1]/@id]	=
+(//a)[position() <= 2]/@id	[/doc/a[1]/@id /doc/a[2]/@id]	=
+(//a)[2 < position()]/@id	[/doc/b[1]/a[1]/@id]	=
+(//a)[position() < ($d treat as xs:double)]/@id	[/doc/a[1]/@id /doc/a[2]/@id]	=
+(//a)[position() <= ($d treat as xs:double)]/@id	[/doc/a[1]/@id /doc/a[2]/@id]	=
+(//a)[position() > ($d treat as xs:double)]/@id	[/doc/b[1]/a[1]/@id]	=
+(//a)[position() >= ($d treat as xs:double)]/@id	[/doc/b[1]/a[1]/@id]	=
+(//a)[position() != ($d treat as xs:double)]/@id	[/doc/a[1]/@id /doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+(//a)[position() != ($d treat as xs:double) - 0.5]/@id	[/doc/a[1]/@id /doc/b[1]/a[1]/@id]	=
+(//a)[position() = ($d treat as xs:double)]/@id	[]	=
+(//a)[position() > ($e treat as xs:integer?)]/@id	[]	=
+(//a)[position() = 2 to last()]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+(//a)[position() = ($i treat as xs:integer) - 5 to 5]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+(//a)[position() = last()]/@id	[/doc/b[1]/a[1]/@id]	=
+(//a)[position() != last()]/@id	[/doc/a[1]/@id /doc/a[2]/@id]	=
+(//a)[position() < last()]/@id	[/doc/a[1]/@id /doc/a[2]/@id]	=
+(//a)[position() > last()]/@id	[]	=
+(//a)[last() = position()]/@id	[/doc/b[1]/a[1]/@id]	=
+(//a)[position() > 1 and @id]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+(//a)[@id and position() > 1]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=
+/doc/a[b] | /doc/a[@id = 1]	[/doc/a[1] /doc/a[2]]	=
+/doc/a[b] intersect /doc/a[@id]	[/doc/a[2]]	=
+/doc/a[b] except /doc/a[@id = 2]	[]	=
+/doc/a[@id] except /doc/a[b]	[/doc/a[1]]	=
+/doc/a[last()]/b	[/doc/a[2]/b[1]]	=
+some $x in /doc/a satisfies true()	[xs:boolean(true)]	=
+every $x in /doc/a satisfies false()	[xs:boolean(false)]	=
+every $x in () satisfies false()	[xs:boolean(true)]	=
+some $x in 3 satisfies $x = 3	[xs:boolean(true)]	=
+if (/doc/a) then true() else false()	[xs:boolean(true)]	=
+not(/doc/a and /doc/b)	[xs:boolean(false)]	=
+not(/doc/a and /doc/x)	[xs:boolean(true)]	=
+/doc/a/@id < /doc/b/a/@id	[xs:boolean(true)]	=
+/doc/a/@id > /doc/b/a/@id	[xs:boolean(false)]	=
+(1, 2, 3) < $i	[xs:boolean(true)]	=
+(1, 0e0 div 0) < 2	[xs:boolean(true)]	=
+(0e0 div 0, 3) > 2	[xs:boolean(true)]	=
+(1 to 5) < /doc/a/@id	[xs:boolean(true)]	=
+/doc/a[string-length() > (1, 2)]/@id	[/doc/a[1]/@id /doc/a[2]/@id]	=
+/doc/*[(1, 2) = position()]/name()	[xs:string(a) xs:string(a)]	=
+count(/doc/a) and $i	[xs:boolean(true)]	=
+saxon:is-whole-number(2.0)	[xs:boolean(true)]	=
+saxon:is-whole-number(2.5e0)	[xs:boolean(false)]	=
+saxon:is-whole-number(())	[xs:boolean(false)]	=
+saxon:yes-no-boolean(' yes ')	[xs:boolean(true)]	=
+saxon:yes-no-boolean('maybe')	!FORG0001 Supplied value for boolean argument must be 0|false|no or 1|true|yes	=
+saxon:concatenate-sequences((1, 2), (3, 4))	[xs:integer(1) xs:integer(2) xs:integer(3) xs:integer(4)]	=
+saxon:has-local-namespaces(/doc)	[xs:boolean(true)]	=
+saxon:has-local-namespaces(/doc/a[1])	[xs:boolean(false)]	=
+saxon:has-uniform-namespaces(/doc)	[xs:boolean(false)]	=
+plan	count(1 to 10)	count((1 to 10))
+plan	count($e)	count($e)
+plan	exists(/doc/a)	exists(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	empty(/doc/a)	empty(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	boolean(/doc/a)	exists(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	not(/doc/a)	empty(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	not(not($i))	boolean($i)
+plan	string-length($s)	string-length(coercer{xs:string?}($s))
+plan	string($i)	string(zero-or-one($i))
+plan	concat($s, 'x')	concat(coercer{xs:anyAtomicType?}($s), x)
+plan	$s || 'x' || $i	concat(concat(coercer{xs:anyAtomicType?}($s), x), coercer{xs:anyAtomicType?}($i))
+plan	substring($s, 2)	substring(coercer{xs:string?}($s), 2)
+plan	contains($s, 'b')	contains(coercer{xs:string?}($s), b)
+plan	starts-with($s, '')	starts-with(coercer{xs:string?}($s), )
+plan	upper-case($s)	upper-case(coercer{xs:string?}($s))
+plan	sum((1, 2, 3))	sum((1, 2, 3), 0)
+plan	sum($e)	sum(coercer{xs:anyAtomicType*}($e), 0)
+plan	avg($e)	avg(coercer{xs:anyAtomicType*}($e))
+plan	max((1, $i))	max(sequence(1, coercer{xs:anyAtomicType*}($i)))
+plan	reverse((1, 2, 3))	reverse((1, 2, 3))
+plan	reverse(reverse(/doc/a))	reverse(reverse(((/)/child::element(Q{}doc))/child::element(Q{}a)))
+plan	head(/doc/a)	first(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	tail(/doc/a)	tail(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	subsequence(/doc/a, 2)	tail(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	subsequence(/doc/a, 1, 1)	subsequence(((/)/child::element(Q{}doc))/child::element(Q{}a), 1, 1)
+plan	subsequence(/doc/a, $i, 2)	subsequence(((/)/child::element(Q{}doc))/child::element(Q{}a), coercer{xs:numeric}($i), 2)
+plan	remove(/doc/a, 1)	tail(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	/doc/a[last()]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[empty(following-sibling::element(Q{}a))]
+plan	/doc/a[position() = 2]	((/)/child::element(Q{}doc))/(child::element(Q{}a)[2])
+plan	/doc/a[position() > 1]	((/)/child::element(Q{}doc))/(tail(child::element(Q{}a)))
+plan	/doc/a[position() < 3]	((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), 1, 2))
+plan	/doc/a[position() = 2 to 3]	((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), 2, 2))
+plan	/doc/a[position() > $i]	let $Q{http://saxon.sf.net/generated-variable}v0 := coercer{xs:anyAtomicType*}($i) return (((/)/child::element(Q{}doc))/(child::element(Q{}a)[(min($Q{http://saxon.sf.net/generated-variable}v0)) lt position()]))
+plan	/doc/a[position() < $i]	let $Q{http://saxon.sf.net/generated-variable}v0 := coercer{xs:anyAtomicType*}($i) return (((/)/child::element(Q{}doc))/(child::element(Q{}a)[(max($Q{http://saxon.sf.net/generated-variable}v0)) gt position()]))
+plan	(1 to 10)[position() >= 3]	(3 to 10)
+plan	(1 to 10)[position() <= $i]	let $Q{http://saxon.sf.net/generated-variable}v0 := coercer{xs:anyAtomicType*}($i) return ((1 to 10)[(max($Q{http://saxon.sf.net/generated-variable}v0)) ge position()])
+plan	/doc/a[@id and b]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[(exists(attribute::attribute(Q{}id))) and (exists(child::element(Q{}b)))]
+plan	/doc/*[local-name() = 'a']	(((/)/child::element(Q{}doc))/child::element())[(local-name(.)) eq a]
+plan	//b/a[@id]	docOrder((((/)/descendant::element(Q{}b))/child::element(Q{}a))[exists(attribute::attribute(Q{}id))])
+plan	/doc/a[exists(b)]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[exists(child::element(Q{}b))]
+plan	/doc/a[empty(b)]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[empty(child::element(Q{}b))]
+plan	/doc/a[not(b)]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[empty(child::element(Q{}b))]
+plan	/doc/a[count(b) = 0]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[(count(child::element(Q{}b))) eq 0]
+plan	/doc/a[count(b) > 0]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[(count(child::element(Q{}b))) gt 0]
+plan	some $x in /doc/a satisfies exists($x/b)	some $x in ((/)/child::element(Q{}doc))/child::element(Q{}a) satisfies (exists($x/child::element(Q{}b)))
+plan	/doc/a except /doc/a[b]	(((/)/child::element(Q{}doc))/child::element(Q{}a)) except ((((/)/child::element(Q{}doc))/child::element(Q{}a))[exists(child::element(Q{}b))])
+plan	$i = (1, 2, 3)	(coercer{xs:anyAtomicType*}($i)) = (1, 2, 3)
+plan	/doc/a/@id > 2	(coercer{xs:anyAtomicType*}(data((((/)/child::element(Q{}doc))/child::element(Q{}a))/attribute::attribute(Q{}id)))) > 2
+plan	/doc/a/@id = $i	(coercer{xs:anyAtomicType*}(data((((/)/child::element(Q{}doc))/child::element(Q{}a))/attribute::attribute(Q{}id)))) = (coercer{xs:anyAtomicType*}($i))
+plan	preceding-sibling::a	reverse(preceding-sibling::element(Q{}a))
+plan	preceding-sibling::a[1]	first(preceding-sibling::element(Q{}a))
+plan	ancestor::*[last()]	lastOf(ancestor::element())
+plan	/doc/a[1]/preceding::node()	docOrder((((/)/child::element(Q{}doc))/(first(child::element(Q{}a))))/(reverse(preceding::node())))
+plan	xs:integer($s)	Q{http://www.w3.org/2001/XMLSchema}integer(coercer{xs:anyAtomicType?}($s))
+plan	xs:integer('12')	12
+plan	xs:date(())	()
+plan	true() and $i	boolean($i)
+plan	if (exists(/doc/a)) then 1 else 2	if (exists(((/)/child::element(Q{}doc))/child::element(Q{}a))) then (1) else if (true) then (2)
+plan	not(empty(/doc/a))	exists(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	data(/doc/a)	data(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	string(/doc/a[1])	string(zero-or-one(((/)/child::element(Q{}doc))/(first(child::element(Q{}a)))))
+plan	number($u)	number(coercer{xs:anyAtomicType?}($u))
+plan	round($d)	round(coercer{xs:numeric?}($d))
+plan	abs($i)	abs(coercer{xs:numeric?}($i))
+plan	name(/doc/a[1])	name(zero-or-one(((/)/child::element(Q{}doc))/(first(child::element(Q{}a)))))
+plan	local-name()	local-name(.)
+plan	root()	root(.)
+plan	position()	position()
+plan	last()	last()
+plan	(1 to 10)[last()]	(1 to 10)[10]
+plan	(1 to 10)[last() - 1]	(1 to 10)[last() - 1]
+plan	(/doc/a)[position() = last()]	lastOf(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	count(/doc/a) = 0	(count(((/)/child::element(Q{}doc))/child::element(Q{}a))) eq 0
+plan	count(/doc/a) > 0	(count(((/)/child::element(Q{}doc))/child::element(Q{}a))) gt 0
+plan	count(/doc/a) != 0	(count(((/)/child::element(Q{}doc))/child::element(Q{}a))) ne 0
+plan	count(/doc/a) >= 1	(count(((/)/child::element(Q{}doc))/child::element(Q{}a))) ge 1
+plan	count(/doc/a) eq 0	(count(((/)/child::element(Q{}doc))/child::element(Q{}a))) eq 0
+plan	distinct-values(/doc/a/@id)	distinct-values(coercer{xs:anyAtomicType*}(data((((/)/child::element(Q{}doc))/child::element(Q{}a))/attribute::attribute(Q{}id))))
+plan	index-of((1, 2), $i)	index-of((1, 2), coercer{xs:anyAtomicType}($i))
+plan	string-join(/doc/a, ',')	string-join(coercer{xs:anyAtomicType*}(data(((/)/child::element(Q{}doc))/child::element(Q{}a))), ,)
+plan	lang('en')	lang(en, .)
+plan	id('x')	id(x)
+plan	generate-id()	generate-id(.)
+plan	insert-before(/doc/a, 2, /doc/b)	insert-before(((/)/child::element(Q{}doc))/child::element(Q{}a), 2, ((/)/child::element(Q{}doc))/child::element(Q{}b))
+plan	codepoints-to-string((97, 98))	codepoints-to-string((97, 98))
+math:sqrt($d)	!XPST0081 Namespace prefix 'math' has not been declared	=
+math:pi()	!XPST0081 Namespace prefix 'math' has not been declared	=
+plan	error()	error()
+plan	exactly-one(/doc/a)	exactly-one(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	zero-or-one($e)	zero-or-one($e)
+plan	/doc/a[position() = $i treat as xs:integer]	let $Q{http://saxon.sf.net/generated-variable}v0 := (exactly-one($i)) treat as xs:integer return (((/)/child::element(Q{}doc))/(child::element(Q{}a)[$Q{http://saxon.sf.net/generated-variable}v0]))
+plan	/doc/a[position() < ($i treat as xs:integer)]	let $Q{http://saxon.sf.net/generated-variable}v0 := ((exactly-one($i)) treat as xs:integer) - 1 return (((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), 1, $Q{http://saxon.sf.net/generated-variable}v0)))
+plan	/doc/a[position() <= ($i treat as xs:integer)]	let $Q{http://saxon.sf.net/generated-variable}v0 := (exactly-one($i)) treat as xs:integer return (((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), 1, $Q{http://saxon.sf.net/generated-variable}v0)))
+plan	/doc/a[position() > ($i treat as xs:integer)]	let $Q{http://saxon.sf.net/generated-variable}v0 := ((exactly-one($i)) treat as xs:integer) + 1 return (((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), $Q{http://saxon.sf.net/generated-variable}v0)))
+plan	/doc/a[position() >= ($i treat as xs:integer)]	let $Q{http://saxon.sf.net/generated-variable}v0 := (exactly-one($i)) treat as xs:integer return (((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), $Q{http://saxon.sf.net/generated-variable}v0)))
+plan	/doc/a[position() != ($i treat as xs:integer)]	let $Q{http://saxon.sf.net/generated-variable}v0 := (exactly-one($i)) treat as xs:integer return (docOrder(((/)/child::element(Q{}doc))/(remove(child::element(Q{}a), $Q{http://saxon.sf.net/generated-variable}v0))))
+plan	/doc/a[position() = 0]	()
+plan	/doc/a[position() != 2]	docOrder(((/)/child::element(Q{}doc))/(remove(child::element(Q{}a), 2)))
+plan	/doc/a[position() <= 2]	((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), 1, 2))
+plan	/doc/a[2 < position()]	((/)/child::element(Q{}doc))/(child::element(Q{}a)[position() ge 3])
+plan	/doc/a[position() < ($d treat as xs:double)]	let $Q{http://saxon.sf.net/generated-variable}v0 := (exactly-one($d)) treat as xs:double return (((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), 1, if (Q{http://saxon.sf.net/}is-whole-number($Q{http://saxon.sf.net/generated-variable}v0)) then ($Q{http://saxon.sf.net/generated-variable}v0 - 1) else if (true) then (exactly-one(floor($Q{http://saxon.sf.net/generated-variable}v0))))))
+plan	/doc/a[position() <= ($d treat as xs:double)]	let $Q{http://saxon.sf.net/generated-variable}v0 := exactly-one(floor((exactly-one($d)) treat as xs:double)) return (((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), 1, $Q{http://saxon.sf.net/generated-variable}v0)))
+plan	/doc/a[position() > ($d treat as xs:double)]	let $Q{http://saxon.sf.net/generated-variable}v0 := (exactly-one($d)) treat as xs:double return (((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), if (Q{http://saxon.sf.net/}is-whole-number($Q{http://saxon.sf.net/generated-variable}v0)) then ($Q{http://saxon.sf.net/generated-variable}v0 + 1) else if (true) then (exactly-one(ceiling($Q{http://saxon.sf.net/generated-variable}v0))))))
+plan	/doc/a[position() >= ($d treat as xs:double)]	let $Q{http://saxon.sf.net/generated-variable}v0 := exactly-one(ceiling((exactly-one($d)) treat as xs:double)) return (((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), $Q{http://saxon.sf.net/generated-variable}v0)))
+plan	/doc/a[position() != ($d treat as xs:double)]	let $Q{http://saxon.sf.net/generated-variable}v0 := (exactly-one($d)) treat as xs:double return (docOrder(((/)/child::element(Q{}doc))/(remove(child::element(Q{}a), if (Q{http://saxon.sf.net/}is-whole-number($Q{http://saxon.sf.net/generated-variable}v0)) then (Q{http://www.w3.org/2001/XMLSchema}integer($Q{http://saxon.sf.net/generated-variable}v0)) else if (true) then (0)))))
+plan	/doc/a[position() = ($d treat as xs:double)]	let $Q{http://saxon.sf.net/generated-variable}v0 := (exactly-one($d)) treat as xs:double return (((/)/child::element(Q{}doc))/(child::element(Q{}a)[$Q{http://saxon.sf.net/generated-variable}v0]))
+plan	/doc/a[position() > ($e treat as xs:integer?)]	let $Q{http://saxon.sf.net/generated-variable}v0 := (zero-or-one($e)) treat as xs:integer return (((/)/child::element(Q{}doc))/(if (exists($Q{http://saxon.sf.net/generated-variable}v0)) then (subsequence(child::element(Q{}a), exactly-one($Q{http://saxon.sf.net/generated-variable}v0 + 1)))))
+plan	/doc/a[position() = 2 to last()]	((/)/child::element(Q{}doc))/(tail(child::element(Q{}a)))
+plan	/doc/a[position() = ($i treat as xs:integer) to 5]	let $Q{http://saxon.sf.net/generated-variable}v0 := (exactly-one($i)) treat as xs:integer return (((/)/child::element(Q{}doc))/(subsequence(child::element(Q{}a), $Q{http://saxon.sf.net/generated-variable}v0, 5 - ($Q{http://saxon.sf.net/generated-variable}v0 - 1))))
+plan	/doc/a[position() = last()]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[empty(following-sibling::element(Q{}a))]
+plan	/doc/a[position() != last()]	((/)/child::element(Q{}doc))/(child::element(Q{}a)[isNotLast()])
+plan	/doc/a[position() < last()]	((/)/child::element(Q{}doc))/(child::element(Q{}a)[isNotLast()])
+plan	/doc/a[position() > last()]	()
+plan	/doc/a[last() = position()]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[empty(following-sibling::element(Q{}a))]
+plan	/doc/a[position() > 1 and @id]	(((/)/child::element(Q{}doc))/(tail(child::element(Q{}a))))[exists(attribute::attribute(Q{}id))]
+plan	/doc/a[@id and position() > 1]	(((/)/child::element(Q{}doc))/(tail(child::element(Q{}a))))[exists(attribute::attribute(Q{}id))]
+plan	/doc/a[b] | /doc/a[@id]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[(exists(child::element(Q{}b))) or (exists(attribute::attribute(Q{}id)))]
+plan	/doc/a[b] intersect /doc/a[@id]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[(exists(child::element(Q{}b))) and (exists(attribute::attribute(Q{}id)))]
+plan	/doc/a[b] except /doc/a[@id]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[(exists(child::element(Q{}b))) and (empty(attribute::attribute(Q{}id)))]
+plan	(1 to 5)[last()]	(1 to 5)[5]
+plan	(1, 2, 3)[last()]	(1, 2, 3)[3]
+plan	/doc/a[last()]/b	((((/)/child::element(Q{}doc))/child::element(Q{}a))[empty(following-sibling::element(Q{}a))])/child::element(Q{}b)
+plan	some $x in /doc/a satisfies true()	exists(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	every $x in /doc/a satisfies false()	empty(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	some $x in () satisfies $x	false
+plan	some $x in 3 satisfies $x	boolean(3)
+plan	some $x in 3 satisfies $x = 3	3 eq 3
+plan	if (/doc/a) then true() else false()	if (exists(((/)/child::element(Q{}doc))/child::element(Q{}a))) then (true) else if (true) then (false)
+plan	if ($i) then true() else false()	if ($i) then (true) else if (true) then (false)
+plan	/doc/a[@id = 1 or @id = 2]	(((/)/child::element(Q{}doc))/child::element(Q{}a))[((coercer{xs:anyAtomicType*}(data(attribute::attribute(Q{}id)))) = 1) or ((coercer{xs:anyAtomicType*}(data(attribute::attribute(Q{}id)))) = 2)]
+plan	not(/doc/a and /doc/b)	(not(exists(((/)/child::element(Q{}doc))/child::element(Q{}a)))) or (not(exists(((/)/child::element(Q{}doc))/child::element(Q{}b))))
+plan	not($i = 1 or $i = 2)	(not((coercer{xs:anyAtomicType*}($i)) = 1)) and (not((coercer{xs:anyAtomicType*}($i)) = 2))
+plan	/doc/a/@id < /doc/b/a/@id	(coercer{xs:anyAtomicType*}(data((((/)/child::element(Q{}doc))/child::element(Q{}a))/attribute::attribute(Q{}id)))) < (coercer{xs:anyAtomicType*}(data(((((/)/child::element(Q{}doc))/child::element(Q{}b))/child::element(Q{}a))/attribute::attribute(Q{}id))))
+plan	(1, 2, 3) < $i	(min((1, 2, 3))) lt (max(coercer{xs:anyAtomicType*}($i)))
+plan	(1 to 5) < /doc/a/@id	(min((1 to 5))) lt (max(data((((/)/child::element(Q{}doc))/child::element(Q{}a))/attribute::attribute(Q{}id))))
+plan	/doc/a[string-length() > (1, 2)]	let $Q{http://saxon.sf.net/generated-variable}v0 := min((1, 2)) return ((((/)/child::element(Q{}doc))/child::element(Q{}a))[$Q{http://saxon.sf.net/generated-variable}v0 lt (string-length(string(.)))])
+plan	/doc/*[(1, 2) = position()]	((/)/child::element(Q{}doc))/(child::element()[(1, 2) = position()])
+plan	false() or /doc/a	exists(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	/doc/a and true()	exists(((/)/child::element(Q{}doc))/child::element(Q{}a))
+plan	boolean(/doc/a) and boolean(/doc/b)	(exists(((/)/child::element(Q{}doc))/child::element(Q{}a))) and (exists(((/)/child::element(Q{}doc))/child::element(Q{}b)))
+plan	count(/doc/a) and $i	(exists(((/)/child::element(Q{}doc))/child::element(Q{}a))) and $i

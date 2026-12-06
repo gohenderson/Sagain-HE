@@ -712,6 +712,10 @@ public abstract class Expression : IIdentityComparable
     /// <summary>Whether the expression is vacuous (returns nothing, or always fails).</summary>
     public virtual bool IsVacuousExpression => false;
 
+    /// <summary>Whether the expression is a call on a system function of the given class.</summary>
+    /// <typeparam name="T">The class of system function.</typeparam>
+    public virtual bool IsCallOn<T>() where T : Functions.SystemFunction => false;
+
     /// <summary>A deep copy of the expression.</summary>
     /// <param name="rebindings">Variables to rebind in the copy.</param>
     public abstract Expression Copy(RebindingMap rebindings);

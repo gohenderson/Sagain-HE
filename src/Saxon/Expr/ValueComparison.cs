@@ -17,8 +17,7 @@ namespace Saxon.Expr;
 
 /// <summary>A value comparison: <c>eq</c>, <c>ne</c>, <c>lt</c>, <c>le</c>, <c>gt</c> or <c>ge</c>.</summary>
 /// <remarks>
-/// The optimizer isn't ported yet, so <see cref="Optimize"/> leaves out its rewrite of
-/// <c>position() = last()</c>. Export isn't ported. The Java throws
+/// Export isn't ported. The Java throws
 /// <c>IllegalStateException</c> for an unknown default collation; the port throws
 /// <see cref="InvalidOperationException"/>.
 /// </remarks>
@@ -182,9 +181,13 @@ public sealed class ValueComparison : BinaryExpression, IComparisonExpression, I
     /// <inheritdoc/>
     public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
     {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
         Lhs.Optimize(visitor, contextInfo);
         Rhs.Optimize(visitor, contextInfo);
-        return this;
+        return visitor.ObtainOptimizer().OptimizeValueComparison(this, visitor, contextInfo);
     }
 
     /// <inheritdoc/>

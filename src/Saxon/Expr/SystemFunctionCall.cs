@@ -1,0 +1,360 @@
+// Ported from net/sf/saxon/expr/SystemFunctionCall.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr.Elab;
+using Saxon.Expr.Parser;
+using Saxon.Functions;
+using Saxon.Functions.Registry;
+using Saxon.Om;
+using Saxon.Trans;
+using Saxon.Type;
+
+namespace Saxon.Expr;
+
+/// <summary>A call on a built-in function (a <see cref="SystemFunction"/>).</summary>
+/// <remarks>
+/// Not ported: export, push and update evaluation, <c>toPattern</c>, and the Java's special
+/// cases for XSLT's <c>regex-group</c> and <c>current-merge-*</c> functions, XQuery Update's
+/// <c>put</c> and <c>map:entry</c> in streaming, none of which are ported.
+/// </remarks>
+public class SystemFunctionCall : StaticFunctionCall, INegatable
+{
+    /// <summary>Creates the call.</summary>
+    /// <param name="target">The function.</param>
+    /// <param name="arguments">The arguments.</param>
+    public SystemFunctionCall(SystemFunction target, Expression[] arguments)
+        : base(target, arguments)
+    {
+    }
+
+    /// <inheritdoc/>
+    public override void SetRetainedStaticContext(RetainedStaticContext? rsc)
+    {
+        base.SetRetainedStaticContext(rsc);
+        if (rsc is not null)
+        {
+            TargetFunction.RetainedStaticContext = rsc;
+        }
+    }
+
+    /// <inheritdoc/>
+    public override Expression PreEvaluate(ExpressionVisitor visitor)
+    {
+        var target = TargetFunction;
+        return (target.Details.Properties & BuiltInFunctionSet.Late) == 0 ? base.PreEvaluate(visitor) : this;
+    }
+
+    /// <inheritdoc/>
+    public override Expression TypeCheck(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
+    {
+        TypeCheckChildren(visitor, contextInfo);
+        CheckFunctionCall(TargetFunction, visitor);
+        TargetFunction.SupplyTypeInformation(visitor, contextInfo, GetArguments());
+        if ((TargetFunction.Details.Properties & BuiltInFunctionSet.Late) == 0)
+        {
+            return PreEvaluateIfConstant(visitor);
+        }
+        return this;
+    }
+
+    /// <summary>The function.</summary>
+    public new SystemFunction TargetFunction => (SystemFunction)base.TargetFunction;
+
+    /// <inheritdoc/>
+    public override int IntrinsicDependencies
+    {
+        get
+        {
+            var properties = TargetFunction.Details.Properties;
+            var dep = 0;
+            if ((properties & BuiltInFunctionSet.Late) != 0)
+            {
+                dep = StaticProperty.DependsOnRuntimeEnvironment;
+            }
+            if ((properties & BuiltInFunctionSet.Focus) != 0)
+            {
+                if ((properties & BuiltInFunctionSet.CDoc) != 0)
+                {
+                    dep |= StaticProperty.DependsOnContextDocument;
+                }
+                if ((properties & BuiltInFunctionSet.CItem) != 0)
+                {
+                    dep |= StaticProperty.DependsOnContextItem;
+                }
+                if ((properties & BuiltInFunctionSet.Posn) != 0)
+                {
+                    dep |= StaticProperty.DependsOnPosition;
+                }
+                if ((properties & BuiltInFunctionSet.Last) != 0)
+                {
+                    dep |= StaticProperty.DependsOnLast;
+                }
+            }
+            if ((properties & BuiltInFunctionSet.Base) != 0)
+            {
+                dep |= StaticProperty.DependsOnStaticContext;
+            }
+            if ((properties & BuiltInFunctionSet.DColl) != 0)
+            {
+                dep |= StaticProperty.DependsOnStaticContext;
+            }
+            // (The Java adds DEPENDS_ON_CURRENT_GROUP for regex-group() and the
+            // current-merge-* functions of XSLT, which aren't ported.)
+            return dep;
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override int ComputeCardinality() => TargetFunction.GetCardinality(GetArguments());
+
+    /// <inheritdoc/>
+    protected override int ComputeSpecialProperties() => TargetFunction.GetSpecialProperties(GetArguments());
+
+    /// <inheritdoc/>
+    public override int NetCost => TargetFunction.NetCost;
+
+    /// <inheritdoc/>
+    public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
+    {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+        var properties = TargetFunction.Details.Properties;
+        if ((properties & BuiltInFunctionSet.Ctrl) != 0)
+        {
+            var sfo = TargetFunction.MakeOptimizedFunctionCall(visitor, contextInfo, GetArguments());
+            if (sfo is not null)
+            {
+                sfo.ParentExpression = ParentExpression;
+                ExpressionTool.CopyLocationInfo(this, sfo);
+                return sfo;
+            }
+        }
+        var sf = base.Optimize(visitor, contextInfo);
+        if (sf == this)
+        {
+            var sfo = TargetFunction.MakeOptimizedFunctionCall(visitor, contextInfo, GetArguments());
+            if (sfo is not null)
+            {
+                sfo.ParentExpression = ParentExpression;
+                ExpressionTool.CopyLocationInfo(this, sfo);
+                return sfo;
+            }
+        }
+        var opt = visitor.ObtainOptimizer();
+        if (sf is SystemFunctionCall sfc && opt.IsOptionSet(OptimizerOptions.ConstantFolding))
+        {
+            var details = sfc.TargetFunction.Details;
+            if ((details.Properties & BuiltInFunctionSet.Uo) != 0)
+            {
+                SetArg(0, GetArg(0).Unordered(true, visitor.IsOptimizeForStreaming));
+            }
+            if (Arity <= details.ResultIfEmpty.Length)
+            {
+                for (var i = 0; i < Arity; i++)
+                {
+                    if (Literal.IsEmptySequence(GetArg(i)) && details.ResultIfEmpty[i] is { } r)
+                    {
+                        return Literal.MakeLiteral(r.Materialize(), this);
+                    }
+                }
+            }
+        }
+        return sf;
+    }
+
+    /// <inheritdoc/>
+    public override bool IsVacuousExpression => IsCallOn<Error>();
+
+    /// <inheritdoc/>
+    public override IItemType ItemType => TargetFunction.GetResultItemType(GetArguments());
+
+    /// <inheritdoc/>
+    public override Expression Copy(RebindingMap rebindings)
+    {
+        var args = new Expression[Arity];
+        for (var i = 0; i < args.Length; i++)
+        {
+            args[i] = GetArg(i).Copy(rebindings);
+        }
+        var target = TargetFunction;
+        if (target is IStatefulSystemFunction stateful)
+        {
+            target = stateful.Copy();
+        }
+        var e = target.MakeFunctionCall(args);
+        ExpressionTool.CopyLocationInfo(this, e);
+        return e;
+    }
+
+    /// <inheritdoc/>
+    public bool IsNegatable(TypeHierarchy th) =>
+        IsCallOn<NotFn>() || IsCallOn<BooleanFn>() || IsCallOn<Empty>() || IsCallOn<Exists>();
+
+    /// <inheritdoc/>
+    public Expression Negate()
+    {
+        var fn = TargetFunction;
+        if (fn is NotFn)
+        {
+            var arg = GetArg(0);
+            if (ReferenceEquals(arg.ItemType, BuiltInAtomicType.Boolean) && arg.Cardinality == StaticProperty.ExactlyOne)
+            {
+                return arg;
+            }
+            return SystemFunction.MakeCall("boolean", RetainedStaticContext, arg);
+        }
+        if (fn is BooleanFn)
+        {
+            return SystemFunction.MakeCall("not", RetainedStaticContext, GetArg(0));
+        }
+        if (fn is Exists)
+        {
+            return SystemFunction.MakeCall("empty", RetainedStaticContext, GetArg(0));
+        }
+        if (fn is Empty)
+        {
+            return SystemFunction.MakeCall("exists", RetainedStaticContext, GetArg(0));
+        }
+        throw new NotSupportedException();
+    }
+
+    /// <inheritdoc/>
+    public override Expression Unordered(bool retainAllNodes, bool forStreaming)
+    {
+        var fn = TargetFunction;
+        if (fn is Reverse)
+        {
+            return GetArg(0);
+        }
+        if (fn is TreatFn)
+        {
+            SetArg(0, GetArg(0).Unordered(retainAllNodes, forStreaming));
+        }
+        return this;
+    }
+
+    /// <inheritdoc/>
+    public override string ExpressionName => "sysFuncCall";
+
+    /// <summary>A call that optimizing leaves alone, for calls that are already optimized.</summary>
+    public abstract class Optimized : SystemFunctionCall
+    {
+        /// <summary>Creates the call.</summary>
+        /// <param name="target">The function.</param>
+        /// <param name="arguments">The arguments.</param>
+        protected Optimized(SystemFunction target, Expression[] arguments)
+            : base(target, arguments)
+        {
+        }
+
+        /// <inheritdoc/>
+        public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo) =>
+            this; // prevent infinite optimization
+    }
+
+    /// <inheritdoc/>
+    public override Elaborator GetElaborator() => TargetFunction.GetElaborator() ?? new SystemFunctionCallElaborator();
+
+    /// <summary>
+    /// Evaluates a call by calling the function, through its one-, two- or three-argument
+    /// entry point where it has one.
+    /// </summary>
+    public class SystemFunctionCallElaborator : FunctionCallElaborator
+    {
+        /// <inheritdoc/>
+        public override Expression Expression
+        {
+            get => base.Expression;
+            set
+            {
+                base.Expression = value;
+                AllocateArgumentEvaluators((FunctionCall)value, false);
+            }
+        }
+
+        /// <inheritdoc/>
+        public override PullEvaluator ElaborateForPull()
+        {
+            var expr = (SystemFunctionCall)Expression;
+            var arity = expr.Arity;
+            var fn = expr.TargetFunction;
+            var evals = ArgumentEvaluators;
+            Func<IXPathContext, ISequence> call;
+            if (arity == 0 && fn is IArityZeroFunction fn0)
+            {
+                call = fn0.Call0;
+            }
+            else if (arity == 1 && fn is IArityOneFunction fn1)
+            {
+                var eval0 = evals[0];
+                call = context => fn1.Call1(context, eval0.Evaluate(context));
+            }
+            else if (arity == 2 && fn is IArityTwoFunction fn2)
+            {
+                var eval0 = evals[0];
+                var eval1 = evals[1];
+                call = context => fn2.Call2(context, eval0.Evaluate(context), eval1.Evaluate(context));
+            }
+            else
+            {
+                call = context => fn.Call(context, EvaluateArguments(context));
+            }
+            return context =>
+            {
+                try
+                {
+                    return call(context).Iterate();
+                }
+                catch (XPathException err)
+                {
+                    throw err.MaybeWithLocation(expr.Location).MaybeWithContext(context);
+                }
+            };
+        }
+
+        /// <inheritdoc/>
+        public override ItemEvaluator ElaborateForItem()
+        {
+            var expr = (SystemFunctionCall)Expression;
+            var arity = expr.Arity;
+            var fn = expr.TargetFunction;
+            var evals = ArgumentEvaluators;
+            Func<IXPathContext, ISequence> call;
+            if (arity == 0 && fn is IArityZeroFunction fn0)
+            {
+                call = fn0.Call0;
+            }
+            else if (arity == 1 && fn is IArityOneFunction fn1)
+            {
+                var eval0 = evals[0];
+                call = context => fn1.Call1(context, eval0.Evaluate(context));
+            }
+            else if (arity == 2 && fn is IArityTwoFunction fn2)
+            {
+                var eval0 = evals[0];
+                var eval1 = evals[1];
+                call = context => fn2.Call2(context, eval0.Evaluate(context), eval1.Evaluate(context));
+            }
+            else
+            {
+                call = context => fn.Call(context, EvaluateArguments(context));
+            }
+            return context =>
+            {
+                try
+                {
+                    return call(context).Head();
+                }
+                catch (XPathException err)
+                {
+                    throw err.MaybeWithLocation(expr.Location).MaybeWithContext(context);
+                }
+            };
+        }
+    }
+}

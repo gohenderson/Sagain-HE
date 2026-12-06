@@ -6,16 +6,13 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Functions;
 using Saxon.Trans;
 using Saxon.Value;
 
 namespace Saxon.Expr;
 
 /// <summary>An <c>or</c> expression.</summary>
-/// <remarks>
-/// The optimizer and <c>fn:not()</c> aren't ported yet, so optimizing leaves out the
-/// rewrite of several branches to a general comparison, and <see cref="Negate"/> isn't supported.
-/// </remarks>
 public class OrExpression : BooleanExpression
 {
     /// <summary>Creates the expression.</summary>
@@ -37,12 +34,36 @@ public class OrExpression : BooleanExpression
         if (Literal.HasEffectiveBooleanValue(LhsExpression, false))
         {
             // false() or B => B
-            return ForceToBoolean(RhsExpression) ?? this;
+            return ForceToBoolean(RhsExpression);
         }
         if (Literal.HasEffectiveBooleanValue(RhsExpression, false))
         {
             // A or false() => A
-            return ForceToBoolean(LhsExpression) ?? this;
+            return ForceToBoolean(LhsExpression);
+        }
+        return this;
+    }
+
+    /// <inheritdoc/>
+    public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
+    {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+        var e = base.Optimize(visitor, contextInfo);
+        if (e != this)
+        {
+            return e;
+        }
+        // If this is a top-level or-expression then try to replace multiple branches with a general comparison
+        if (ParentExpression is not OrExpression)
+        {
+            var e2 = visitor.ObtainOptimizer().TryGeneralComparison(visitor, contextInfo, this);
+            if (e2 != this)
+            {
+                return e2;
+            }
         }
         return this;
     }
@@ -59,7 +80,15 @@ public class OrExpression : BooleanExpression
     }
 
     /// <inheritdoc/>
-    public override Expression Negate() => throw new NotSupportedException("Negating needs fn:not(), which isn't ported yet");
+    public override Expression Negate()
+    {
+        // Apply de Morgan's laws: not(A or B) ==> not(A) and not(B)
+        var not0 = SystemFunction.MakeCall("not", RetainedStaticContext!, LhsExpression);
+        var not1 = SystemFunction.MakeCall("not", RetainedStaticContext!, RhsExpression);
+        var result = new AndExpression(not0, not1);
+        ExpressionTool.CopyLocationInfo(this, result);
+        return result;
+    }
 
     /// <inheritdoc/>
     public override bool EffectiveBooleanValue(IXPathContext context) =>

@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type;
@@ -15,9 +16,7 @@ namespace Saxon.Expr;
 
 /// <summary>A quantified expression: <c>some $x in seq satisfies cond</c> or <c>every $x in seq satisfies cond</c>.</summary>
 /// <remarks>
-/// Not yet ported: most of <see cref="Optimize"/> (rewriting to <c>exists()</c>, <c>empty()</c> or
-/// <c>boolean()</c>, which need the function library, and constant folding; it optimizes the
-/// children), XQuery Update checks, streaming and export.
+/// Not yet ported: XQuery Update checks, streaming and export.
 /// </remarks>
 public class QuantifiedExpression : Assignation
 {
@@ -88,13 +87,63 @@ public class QuantifiedExpression : Assignation
         return this;
     }
 
-    /// <summary>Optimizes the sequence and the condition.</summary>
-    /// <param name="visitor">The expression visitor.</param>
-    /// <param name="contextInfo">What is known about the context item.</param>
+    /// <inheritdoc/>
     public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
     {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
         SequenceOp.Optimize(visitor, contextInfo);
         ActionOp.Optimize(visitor, contextInfo);
+        var ebv = BooleanFn.RewriteEffectiveBooleanValue(Action, visitor, contextInfo);
+        if (ebv is not null)
+        {
+            Action = ebv;
+            AdoptChildExpression(ebv);
+        }
+        if (ebv is not null && Literal.HasEffectiveBooleanValue(ebv, true))
+        {
+            // some $x satisfies true() => exists($x); every $x satisfies true() => true()
+            if (Operator == Qualifier.Some)
+            {
+                return SystemFunction.MakeCall("exists", RetainedStaticContext!, Sequence);
+            }
+            var e2 = Literal.MakeLiteral(BooleanValue.True);
+            ExpressionTool.CopyLocationInfo(this, e2);
+            return e2;
+        }
+        if (ebv is not null && Literal.HasEffectiveBooleanValue(ebv, false))
+        {
+            // some $x satisfies false() => false(); every $x satisfies false() => empty($x)
+            if (Operator == Qualifier.Some)
+            {
+                var e2 = Literal.MakeLiteral(BooleanValue.False);
+                ExpressionTool.CopyLocationInfo(this, e2);
+                return e2;
+            }
+            return SystemFunction.MakeCall("empty", RetainedStaticContext!, Sequence);
+        }
+        if (Sequence is Literal lit)
+        {
+            var len = lit.GroundedValue.Length;
+            if (len == 0)
+            {
+                var e2 = Literal.MakeLiteral(BooleanValue.Get(Operator == Qualifier.Every));
+                ExpressionTool.CopyLocationInfo(this, e2);
+                return e2;
+            }
+            if (len == 1)
+            {
+                if (Action is VariableReference vr && ReferenceEquals(vr.Binding, this))
+                {
+                    return SystemFunction.MakeCall("boolean", RetainedStaticContext!, Sequence);
+                }
+                ReplaceVariable(Sequence);
+                return Action;
+            }
+        }
+        // (The Java then rewrites the expression for streaming, which isn't ported.)
         return this;
     }
 

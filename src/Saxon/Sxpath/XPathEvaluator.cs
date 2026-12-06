@@ -17,7 +17,7 @@ namespace Saxon.Sxpath;
 /// static context.
 /// </summary>
 /// <remarks>
-/// Not yet ported: function libraries (functions come later) and <c>createPattern</c>.
+/// Not yet ported: <c>createPattern</c>, and the executable's library of user functions.
 /// </remarks>
 public class XPathEvaluator
 {

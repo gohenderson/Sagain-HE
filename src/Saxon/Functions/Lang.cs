@@ -1,0 +1,94 @@
+// Ported from net/sf/saxon/functions/Lang.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr;
+using Saxon.Om;
+using Saxon.Trans;
+using Saxon.Value;
+
+namespace Saxon.Functions;
+
+/// <summary>The function <c>fn:lang()</c>, with one or two arguments.</summary>
+/// <remarks>
+/// Binding the context for a function item (Java <c>bindContext</c>) isn't ported, nor is
+/// XPath 4.0's <c>Parcel</c> as a context item.
+/// </remarks>
+public class Lang : SystemFunction
+{
+    /// <summary>Whether a node is in a language, by its <c>xml:lang</c> or its nearest ancestor's.</summary>
+    /// <param name="arglang">The language.</param>
+    /// <param name="target">The node.</param>
+    public static bool IsLang(string arglang, INodeInfo? target)
+    {
+        if (arglang is null)
+        {
+            throw new ArgumentNullException(nameof(arglang));
+        }
+        string? doclang = null;
+        var node = target;
+        while (node is not null)
+        {
+            doclang = node.GetAttributeValue(NamespaceUri.Xml, "lang");
+            if (doclang is not null)
+            {
+                break;
+            }
+            node = (INodeInfo?)node.Parent;
+            if (node is null)
+            {
+                return false;
+            }
+        }
+        if (doclang is null)
+        {
+            return false;
+        }
+        while (true)
+        {
+            if (string.Equals(arglang, doclang, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+            var hyphen = doclang.LastIndexOf('-');
+            if (hyphen < 0)
+            {
+                return false;
+            }
+            doclang = doclang.Substring(0, hyphen);
+        }
+    }
+
+    /// <inheritdoc/>
+    public override ISequence Call(IXPathContext context, ISequence[] arguments)
+    {
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        var target = arguments.Length > 1 ? (INodeInfo?)arguments[1].Head() : GetAndCheckContextItem(context);
+        var arg0Val = arguments[0].Head();
+        var testLang = arg0Val is null ? "" : arg0Val.StringValue;
+        return BooleanValue.Get(IsLang(testLang, target));
+    }
+
+    private static INodeInfo GetAndCheckContextItem(IXPathContext context)
+    {
+        var current = context.ContextItem;
+        if (current is null)
+        {
+            throw new XPathException("The context item for lang() is absent")
+                .WithErrorCode("XPDY0002")
+                .WithXPathContext(context);
+        }
+        if (current is not INodeInfo target)
+        {
+            throw new XPathException("The context item for lang() is not a node")
+                .WithErrorCode("XPTY0004")
+                .WithXPathContext(context);
+        }
+        return target;
+    }
+}

@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Functions;
 using Saxon.Trans;
 using Saxon.Value;
 
@@ -13,8 +14,8 @@ namespace Saxon.Expr;
 
 /// <summary>An <c>and</c> expression.</summary>
 /// <remarks>
-/// User functions and <c>fn:not()</c> aren't ported yet, so optimizing leaves out the
-/// rewrite of a tail call on the right to a conditional, and <see cref="Negate"/> isn't supported.
+/// User functions aren't ported yet, so optimizing leaves out the rewrite of a tail call on
+/// the right to a conditional.
 /// </remarks>
 public class AndExpression : BooleanExpression
 {
@@ -38,12 +39,12 @@ public class AndExpression : BooleanExpression
         if (Literal.HasEffectiveBooleanValue(LhsExpression, true))
         {
             // true() and B => B
-            return ForceToBoolean(RhsExpression) ?? this;
+            return ForceToBoolean(RhsExpression);
         }
         if (Literal.HasEffectiveBooleanValue(RhsExpression, true))
         {
             // A and true() => A
-            return ForceToBoolean(LhsExpression) ?? this;
+            return ForceToBoolean(LhsExpression);
         }
         return this;
     }
@@ -60,7 +61,14 @@ public class AndExpression : BooleanExpression
     }
 
     /// <inheritdoc/>
-    public override Expression Negate() => throw new NotSupportedException("Negating needs fn:not(), which isn't ported yet");
+    public override Expression Negate()
+    {
+        // Apply de Morgan's laws: not(A and B) ==> not(A) or not(B)
+        var not0 = SystemFunction.MakeCall("not", RetainedStaticContext!, LhsExpression);
+        var not1 = SystemFunction.MakeCall("not", RetainedStaticContext!, RhsExpression);
+        var result = new OrExpression(not0, not1);
+        return result;
+    }
 
     /// <inheritdoc/>
     public override bool EffectiveBooleanValue(IXPathContext context) =>

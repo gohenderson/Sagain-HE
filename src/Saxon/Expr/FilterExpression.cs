@@ -5,7 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr.Elab;
+using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
+using Saxon.Functions;
+using Saxon.Functions.Registry;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
@@ -24,11 +27,11 @@ namespace Saxon.Expr;
 /// rewrites a constant or focus-independent numeric predicate as a subscript
 /// (<see cref="SubscriptExpression"/>, <see cref="FirstItemExpression"/>), asks the optimizer
 /// about indexes and reordering (no-ops in Saxon-HE), and evaluates a filter on a constant
-/// sequence early. The rewrites that need functions come with them: wrapping a non-numeric
-/// predicate in <c>boolean()</c>, <c>[last()]</c>, <c>[local-name() = 'x']</c>, splitting
-/// <c>[a and b]</c>, and <c>subsequence()</c>, <c>slice()</c> or <c>remove()</c> for
-/// <c>[position() op N]</c> and 4.0's <c>[M to N]</c>. <c>toPattern</c>, export and streaming
-/// aren't ported.</para>
+/// sequence early. Not ported: the rewrite of <c>axis::*[local-name() = 'x']</c> as
+/// <c>axis::*:x</c>, which applies only to a <c>CompareToStringConstant</c>, an expression
+/// Saxon-HE makes only when it loads a compiled package (SEF); XPath 4.0's
+/// <c>$input[M to N]</c> and <c>$input[(1, 3)]</c> rewrites (XPath 4.0 needs Saxon-PE);
+/// <c>toPattern</c>, export and streaming.</para>
 /// <para>The Java's <see cref="Cost"/> takes the larger of the cost and
 /// <see cref="Expression.MaxCost"/>; the port takes the smaller (SAXON-BUGS.md, 23).</para>
 /// </remarks>
@@ -145,6 +148,13 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
                 }
             }
         }
+
+        // check whether the filter is [last()] (note, [position()=last()] is handled elsewhere)
+        if (Filter.IsCallOn<PositionAndLast.Last>())
+        {
+            Filter = new IsLastExpression(true);
+            AdoptChildExpression(Filter);
+        }
         return this;
     }
 
@@ -219,6 +229,30 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
             Filter = filter2;
         }
 
+        // Rewrite child::X[last()] as child::X[empty(following-sibling::X)] - especially useful for patterns
+        if (Filter is IsLastExpression { Condition: true } && Base is AxisExpression { Axis: AxisInfo.Child } childAxis)
+        {
+            var fs = new AxisExpression(AxisInfo.FollowingSibling, childAxis.NodeTest);
+            Filter = SystemFunction.MakeCall("empty", RetainedStaticContext!, fs);
+            if (config.TraceOptimizerDecisions)
+            {
+                Optimizer.Trace(config, "Replaced [last()] predicate by test for following-sibling", this);
+            }
+        }
+
+        // (The Java rewrites axis::*[local-name() = 'literal'] as axis::*:literal here, when the
+        // predicate is a CompareToStringConstant; Saxon-HE makes those only when loading a SEF.)
+
+        // if the result of evaluating the filter cannot include numeric values, then we can use
+        // its effective boolean value
+        var filterType = Filter.ItemType;
+        if (!th.IsSubType(filterType, BuiltInAtomicType.Boolean) &&
+            th.Relationship(filterType, NumericType.Instance) == Affinity.Disjoint)
+        {
+            var f = SystemFunction.MakeCall("boolean", RetainedStaticContext!, Filter);
+            Filter = f.Optimize(visitor, baseItemType);
+        }
+
         // A predicate that is always true or always false.
         if (Filter is Literal { GroundedValue: BooleanValue b })
         {
@@ -248,6 +282,52 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
                 {
                     return f.TypeCheck(visitor, contextInfo!).Optimize(visitor, contextInfo!);
                 }
+            }
+        }
+
+        // if the filter is positional, try changing f[a and b] to f[a][b] to increase
+        // the chances of finishing early.
+        if (_filterIsPositional && Filter is BooleanExpression { Operator: OperatorSymbol.And } bf)
+        {
+            if (IsExplicitlyPositional(bf.LhsExpression) && !IsExplicitlyPositional(bf.RhsExpression))
+            {
+                var p0 = ForceToBoolean(bf.LhsExpression);
+                var p1 = ForceToBoolean(bf.RhsExpression);
+                var f1 = new FilterExpression(Base, p0);
+                ExpressionTool.CopyLocationInfo(this, f1);
+                var f2 = new FilterExpression(f1, p1);
+                ExpressionTool.CopyLocationInfo(this, f2);
+                if (config.TraceOptimizerDecisions)
+                {
+                    opt.Trace("Composite filter replaced by nested filter expressions", f2);
+                }
+                return f2.Optimize(visitor, contextInfo!);
+            }
+            if (IsExplicitlyPositional(bf.RhsExpression) && !IsExplicitlyPositional(bf.LhsExpression))
+            {
+                var p0 = ForceToBoolean(bf.LhsExpression);
+                var p1 = ForceToBoolean(bf.RhsExpression);
+                var f1 = new FilterExpression(Base, p1);
+                ExpressionTool.CopyLocationInfo(this, f1);
+                var f2 = new FilterExpression(f1, p0);
+                ExpressionTool.CopyLocationInfo(this, f2);
+                if (config.TraceOptimizerDecisions)
+                {
+                    opt.Trace("Composite filter replaced by nested filter expressions", f2);
+                }
+                return f2.Optimize(visitor, contextInfo!);
+            }
+        }
+
+        if (Filter is IsLastExpression { Condition: true })
+        {
+            if (Base is Literal baseLit)
+            {
+                Filter = Literal.MakeLiteral(new Int64Value(baseLit.GroundedValue.Length), this);
+            }
+            else
+            {
+                return new LastItemExpression(Base);
             }
         }
 
@@ -284,13 +364,13 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
         return this;
     }
 
-    // Rewrites a filter whose predicate is a constant, or a number that doesn't depend on the
-    // focus, as a subscript (or as the base, or an empty sequence). The Java's other rewrites,
-    // into subsequence(), slice() or remove() for [position() op N] and 4.0's [M to N], need the
-    // functions, and come with them.
+    // Rewrites a filter whose predicate is a constant, a number that doesn't depend on the
+    // focus, [position() op N] or [position() = M to N] as a subscript, or a call on
+    // subsequence() or remove() (or as the base, or an empty sequence).
     private Expression? TryToRewritePositionalFilter(ExpressionVisitor visitor)
     {
         var config = visitor.Configuration;
+        var th = config.TypeHierarchy;
         var isXPath40 = visitor.StaticContext.XPathVersion >= 40;
         if (Filter is Literal lit)
         {
@@ -339,7 +419,266 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
             }
             return result;
         }
+        // (The Java rewrites 4.0's $input[M to N] with subsequence() or slice() here.)
+        if (Filter is IComparisonExpression comparison)
+        {
+            var lhs = comparison.LhsExpression;
+            var rhs = comparison.RhsExpression;
+            var op = comparison.SingletonOperator;
+            Expression comparand;
+            if (lhs.IsCallOn<PositionAndLast.Position>() && NumericType.IsNumericType(rhs.ItemType))
+            {
+                comparand = rhs;
+            }
+            else if (rhs.IsCallOn<PositionAndLast.Position>() && NumericType.IsNumericType(lhs.ItemType))
+            {
+                comparand = lhs;
+                op = OperatorInfo.Inverse(op);
+            }
+            else
+            {
+                return null;
+            }
+
+            if (ExpressionTool.DependsOnFocus(comparand))
+            {
+                return null;
+            }
+
+            var card = comparand.Cardinality;
+            if (Value.Cardinality.AllowsMany(card))
+            {
+                return null;
+            }
+
+            // If the comparand might be an empty sequence, do the base rewrite and then wrap the
+            // rewritten expression EXP in "let $n := comparand if exists($n) then EXP else ()
+            if (Value.Cardinality.AllowsZero(card))
+            {
+                var let = new LetExpression();
+                let.RequiredType = SequenceType.MakeSequenceType(comparand.ItemType, card);
+                let.VariableQName = new StructuredQName("pp", NamespaceUri.Saxon, "pp" + let.GetHashCode());
+                let.Sequence = comparand;
+                comparand = new LocalVariableReference(let);
+                var existsArg = new LocalVariableReference(let);
+                var exists = SystemFunction.MakeCall("exists", RetainedStaticContext!, existsArg);
+                var rewrite = TryToRewritePositionalFilterSupport(Base, comparand, op, th);
+                if (rewrite is null)
+                {
+                    return this;
+                }
+                var choice = Choose.MakeConditional(exists, rewrite);
+                let.Action = choice;
+                return let;
+            }
+            return TryToRewritePositionalFilterSupport(Base, comparand, op, th);
+        }
+        if (Filter is IntegerRangeTest rangeTest)
+        {
+            // rewrite SEQ[position() = N to M]
+            // => let $n := N return subsequence(SEQ, $n, (M - ($n - 1))
+            // (precise form is optimized for the case where $n is a literal, especially N = 1)
+            var val = rangeTest.Value;
+            if (!val.IsCallOn<PositionAndLast>())
+            {
+                return null;
+            }
+            var min = rangeTest.Min;
+            var max = rangeTest.Max;
+
+            if (ExpressionTool.DependsOnFocus(min))
+            {
+                return null;
+            }
+            if (ExpressionTool.DependsOnFocus(max))
+            {
+                if (max.IsCallOn<PositionAndLast.Last>())
+                {
+                    var result = SystemFunction.MakeCall("subsequence", RetainedStaticContext!, Base, min);
+                    if (config.TraceOptimizerDecisions)
+                    {
+                        Optimizer.Trace(config, "Rewriting numeric range filter expression using subsequence()", result);
+                    }
+                    return result;
+                }
+                return null;
+            }
+
+            var let = new LetExpression();
+            let.RequiredType = BuiltInAtomicType.Integer.One();
+            let.VariableQName = new StructuredQName("nn", NamespaceUri.Saxon, "nn" + let.GetHashCode());
+            let.Sequence = min;
+            min = new LocalVariableReference(let);
+            var min2 = new LocalVariableReference(let);
+            Expression minMinusOne = new ArithmeticExpression(
+                min2, OperatorSymbol.Minus, Literal.MakeLiteral(Int64Value.MakeIntegerValue(1), this));
+            Expression length = new ArithmeticExpression(max, OperatorSymbol.Minus, minMinusOne);
+            var subs = SystemFunction.MakeCall("subsequence", RetainedStaticContext!, Base, min, length);
+            let.Action = subs;
+            if (config.TraceOptimizerDecisions)
+            {
+                Optimizer.Trace(config, "Rewriting numeric range filter expression using subsequence()", subs);
+            }
+            return let;
+        }
         return null;
+    }
+
+    private static Expression ForceToBoolean(Expression input) =>
+        input.ItemType.PrimitiveType == StandardNames.XsBoolean
+            ? input
+            : SystemFunction.MakeCall("boolean", input.RetainedStaticContext!, input);
+
+    // Rewrites a filter whose predicate is a test of the form [position() op expr] as a call on
+    // subsequence() or remove(), or a subscript.
+    private static Expression? TryToRewritePositionalFilterSupport(Expression start, Expression comparand, OperatorSymbol op,
+                                                                   TypeHierarchy th)
+    {
+        var rsc = start.RetainedStaticContext!;
+        if (th.IsSubType(comparand.ItemType, BuiltInAtomicType.Integer))
+        {
+            switch (op)
+            {
+                case OperatorSymbol.FEQ:
+                    if (Literal.IsConstantOne(comparand))
+                    {
+                        return FirstItemExpression.MakeFirstItemExpression(start);
+                    }
+                    if (comparand is Literal cl && ((IntegerValue)cl.GroundedValue).AsBigInteger().Sign <= 0)
+                    {
+                        return Literal.MakeEmptySequence();
+                    }
+                    return new SubscriptExpression(start, comparand);
+                case OperatorSymbol.FLT:
+                    {
+                        var args = new Expression[3];
+                        args[0] = start;
+                        args[1] = Literal.MakeLiteral(Int64Value.MakeIntegerValue(1), start);
+                        if (Literal.IsAtomic(comparand))
+                        {
+                            var n = ((NumericValue)((Literal)comparand).GroundedValue).ToLong();
+                            args[2] = Literal.MakeLiteral(Int64Value.MakeIntegerValue(n - 1), start);
+                        }
+                        else
+                        {
+                            var decrement = new ArithmeticExpression(
+                                comparand, OperatorSymbol.Minus, Literal.MakeLiteral(Int64Value.MakeIntegerValue(1), start));
+                            decrement.Calculator = Calculator.GetCalculator( // bug 2704
+                                StandardNames.XsInteger, StandardNames.XsInteger, Calculator.MinusOp, true);
+                            args[2] = decrement;
+                        }
+                        return SystemFunction.MakeCall("subsequence", rsc, args);
+                    }
+                case OperatorSymbol.FLE:
+                    return SystemFunction.MakeCall("subsequence", rsc, start,
+                                                   Literal.MakeLiteral(Int64Value.MakeIntegerValue(1), start), comparand);
+                case OperatorSymbol.FNE:
+                    return SystemFunction.MakeCall("remove", rsc, start, comparand);
+                case OperatorSymbol.FGT:
+                    {
+                        var args = new Expression[2];
+                        args[0] = start;
+                        if (Literal.IsAtomic(comparand))
+                        {
+                            var n = ((NumericValue)((Literal)comparand).GroundedValue).ToLong();
+                            args[1] = Literal.MakeLiteral(Int64Value.MakeIntegerValue(n + 1), start);
+                        }
+                        else
+                        {
+                            args[1] = new ArithmeticExpression(
+                                comparand, OperatorSymbol.Plus, Literal.MakeLiteral(Int64Value.MakeIntegerValue(1), start));
+                        }
+                        return SystemFunction.MakeCall("subsequence", rsc, args);
+                    }
+                case OperatorSymbol.FGE:
+                    return SystemFunction.MakeCall("subsequence", rsc, start, comparand);
+                default:
+                    throw new ArgumentException("operator", nameof(op));
+            }
+        }
+
+        // the comparand is not known statically to be an integer
+        switch (op)
+        {
+            case OperatorSymbol.FEQ:
+                return new SubscriptExpression(start, comparand);
+            case OperatorSymbol.FLT:
+                {
+                    // rewrite SEQ[position() lt V] as
+                    // let $N := V return subsequence(SEQ, 1, if (is-whole-number($N)) then $N-1 else floor($N)))
+                    var let = new LetExpression();
+                    let.RequiredType = SequenceType.MakeSequenceType(comparand.ItemType, StaticProperty.ExactlyOne);
+                    let.VariableQName = new StructuredQName("pp", NamespaceUri.Saxon, "pp" + let.GetHashCode());
+                    let.Sequence = comparand;
+                    var isWholeArg = new LocalVariableReference(let);
+                    var arithArg = new LocalVariableReference(let);
+                    var floorArg = new LocalVariableReference(let);
+                    var isWhole = VendorFunctionSetHE.Instance.MakeFunction("is-whole-number", 1).MakeFunctionCall(isWholeArg);
+                    Expression minusOne = new ArithmeticExpression(
+                        arithArg, OperatorSymbol.Minus, Literal.MakeLiteral(Int64Value.MakeIntegerValue(1), start));
+                    var floor = SystemFunction.MakeCall("floor", rsc, floorArg);
+                    var choice = Choose.MakeConditional(isWhole, minusOne, floor);
+                    var subs = SystemFunction.MakeCall(
+                        "subsequence", rsc, start, Literal.MakeLiteral(Int64Value.MakeIntegerValue(1), start), choice);
+                    let.Action = subs;
+                    return let;
+                }
+            case OperatorSymbol.FLE:
+                {
+                    var floor = SystemFunction.MakeCall("floor", rsc, comparand);
+                    return SystemFunction.MakeCall(
+                        "subsequence", rsc, start, Literal.MakeLiteral(Int64Value.MakeIntegerValue(1), start), floor);
+                }
+            case OperatorSymbol.FNE:
+                {
+                    // rewrite SEQ[position() ne V] as
+                    // let $N := V return remove(SEQ, if (is-whole-number($N)) then xs:integer($N) else 0)
+                    var let = new LetExpression();
+                    ExpressionTool.CopyLocationInfo(start, let);
+                    let.RequiredType = SequenceType.MakeSequenceType(comparand.ItemType, StaticProperty.ExactlyOne);
+                    let.VariableQName = new StructuredQName("pp", NamespaceUri.Saxon, "pp" + let.GetHashCode());
+                    let.Sequence = comparand;
+                    var isWholeArg = new LocalVariableReference(let);
+                    var castArg = new LocalVariableReference(let);
+                    var isWhole = VendorFunctionSetHE.Instance.MakeFunction("is-whole-number", 1).MakeFunctionCall(isWholeArg);
+                    ExpressionTool.CopyLocationInfo(start, isWhole);
+                    Expression cast = new CastExpression(castArg, BuiltInAtomicType.Integer, false);
+                    ExpressionTool.CopyLocationInfo(start, cast);
+                    var choice = Choose.MakeConditional(
+                        isWhole, cast, Literal.MakeLiteral(Int64Value.MakeIntegerValue(0), start));
+                    var rem = SystemFunction.MakeCall("remove", rsc, start, choice);
+                    let.Action = rem;
+                    return let;
+                }
+            case OperatorSymbol.FGT:
+                {
+                    // rewrite SEQ[position() gt V] as
+                    // let $N := V return subsequence(SEQ, if (is-whole-number($N)) then $N+1 else ceiling($N)))
+                    var let = new LetExpression();
+                    let.RequiredType = SequenceType.MakeSequenceType(comparand.ItemType, StaticProperty.ExactlyOne);
+                    let.VariableQName = new StructuredQName("pp", NamespaceUri.Saxon, "pp" + let.GetHashCode());
+                    let.Sequence = comparand;
+                    var isWholeArg = new LocalVariableReference(let);
+                    var arithArg = new LocalVariableReference(let);
+                    var ceilingArg = new LocalVariableReference(let);
+                    var isWhole = VendorFunctionSetHE.Instance.MakeFunction("is-whole-number", 1).MakeFunctionCall(isWholeArg);
+                    Expression plusOne = new ArithmeticExpression(
+                        arithArg, OperatorSymbol.Plus, Literal.MakeLiteral(Int64Value.MakeIntegerValue(1), start));
+                    var ceiling = SystemFunction.MakeCall("ceiling", rsc, ceilingArg);
+                    var choice = Choose.MakeConditional(isWhole, plusOne, ceiling);
+                    var subs = SystemFunction.MakeCall("subsequence", rsc, start, choice);
+                    let.Action = subs;
+                    return let;
+                }
+            case OperatorSymbol.FGE:
+                {
+                    // rewrite SEQ[position() ge V] => subsequence(SEQ, ceiling(V))
+                    var ceiling = SystemFunction.MakeCall("ceiling", rsc, comparand);
+                    return SystemFunction.MakeCall("subsequence", rsc, start, ceiling);
+                }
+            default:
+                throw new ArgumentException("operator", nameof(op));
+        }
     }
 
     // SequenceType.NUMERIC_SEQUENCE.matches(val) in the Java: every item is a number.

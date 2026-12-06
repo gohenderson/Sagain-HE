@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr.Parser;
+using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Type;
 using Saxon.Value;
@@ -12,12 +13,6 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>An <c>and</c> or <c>or</c> expression.</summary>
-/// <remarks>
-/// Functions aren't ported yet, so where the Java wraps an operand in <c>fn:boolean()</c>
-/// (<c>forceToBoolean</c>) the expression is kept as it is instead, which gives the same result;
-/// <see cref="Negate"/>, which needs <c>fn:not()</c>, isn't supported yet; and
-/// <see cref="Optimize"/> leaves out <c>BooleanFn.rewriteEffectiveBooleanValue</c>.
-/// </remarks>
 public abstract class BooleanExpression : BinaryExpression, INegatable
 {
     /// <summary>Creates the expression.</summary>
@@ -65,22 +60,29 @@ public abstract class BooleanExpression : BinaryExpression, INegatable
         var forStreaming = visitor.IsOptimizeForStreaming;
         LhsExpression = ExpressionTool.UnsortedIfHomogeneous(LhsExpression, forStreaming);
         RhsExpression = ExpressionTool.UnsortedIfHomogeneous(RhsExpression, forStreaming);
+        var op0 = BooleanFn.RewriteEffectiveBooleanValue(LhsExpression, visitor, contextInfo);
+        if (op0 is not null)
+        {
+            LhsExpression = op0;
+        }
+        var op1 = BooleanFn.RewriteEffectiveBooleanValue(RhsExpression, visitor, contextInfo);
+        if (op1 is not null)
+        {
+            RhsExpression = op1;
+        }
         return PreEvaluate();
     }
 
     /// <summary>Simplifies the expression if one operand is a constant.</summary>
     protected abstract Expression PreEvaluate();
 
-    /// <summary>
-    /// The operand as a boolean expression, or null if it would need wrapping in
-    /// <c>fn:boolean()</c>, which isn't ported yet (the Java's <c>forceToBoolean</c>).
-    /// </summary>
+    /// <summary>The operand as a single boolean: itself if it is one, otherwise a call on <c>fn:boolean()</c>.</summary>
     /// <param name="input">The operand.</param>
-    protected static Expression? ForceToBoolean(Expression input) =>
+    protected Expression ForceToBoolean(Expression input) =>
         ReferenceEquals((input ?? throw new ArgumentNullException(nameof(input))).ItemType, BuiltInAtomicType.Boolean) &&
         input.Cardinality == StaticProperty.AllowsOne
             ? input
-            : null;
+            : SystemFunction.MakeCall("boolean", RetainedStaticContext!, input);
 
     /// <inheritdoc/>
     public bool IsNegatable(TypeHierarchy th) => true;

@@ -33,6 +33,9 @@ import net.sf.saxon.type.gnode.AnyXNodeType;
 import net.sf.saxon.value.*;
 
 import javax.xml.transform.stream.StreamSource;
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.PrintStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -155,6 +158,9 @@ public class XPathReference {
             out.append(esc(line)).append('\t').append(esc(first)).append('\t')
                     .append(second.equals(first) ? "=" : esc(second)).append('\n');
         }
-        System.out.print(out);
+        // UTF-8 whatever the platform default, so non-ASCII answers come out the same everywhere.
+        PrintStream stdout = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
+        stdout.print(out);
+        stdout.flush();
     }
 }

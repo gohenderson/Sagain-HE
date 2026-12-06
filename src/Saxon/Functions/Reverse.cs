@@ -1,25 +1,39 @@
-// Ported from net/sf/saxon/functions/Reverse.java (reverseIterator, getReverseIterator and ReverseListIterator) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/functions/Reverse.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr;
+using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Tree.Iter;
+using Saxon.Value;
 
 namespace Saxon.Functions;
 
-/// <summary>The XPath function <c>reverse()</c>.</summary>
-/// <remarks>
-/// Only <see cref="ReverseIterator"/> and <see cref="GetReverseIterator"/> are ported so far; the function itself needs <c>expr</c>.
-/// </remarks>
-public static class Reverse
+/// <summary>The function <c>fn:reverse()</c>.</summary>
+/// <remarks>Streaming (<c>getStreamerName</c>) isn't ported.</remarks>
+public class Reverse : SystemFunction
 {
-    /// <summary>An iterator over the items of a list, last first.</summary>
-    public static ISequenceIterator ReverseIterator<T>(IReadOnlyList<T> list)
-        where T : class, IItem =>
-        new ReverseListIterator<T>(list);
+    /// <inheritdoc/>
+    public override int GetSpecialProperties(Expression[] arguments)
+    {
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        var baseProps = arguments[0].SpecialProperties;
+        if ((baseProps & StaticProperty.ReverseDocumentOrder) != 0)
+        {
+            return (baseProps & ~StaticProperty.ReverseDocumentOrder) | StaticProperty.OrderedNodeset;
+        }
+        if ((baseProps & StaticProperty.OrderedNodeset) != 0)
+        {
+            return (baseProps & ~StaticProperty.OrderedNodeset) | StaticProperty.ReverseDocumentOrder;
+        }
+        return baseProps;
+    }
 
     /// <summary>
     /// An iterator over the remaining items of <paramref name="forwards"/>, last first: the
@@ -30,7 +44,38 @@ public static class Reverse
     public static ISequenceIterator GetReverseIterator(ISequenceIterator forwards) =>
         forwards is IReversibleIterator r
             ? r.GetReverseIterator()
-            : Value.SequenceExtent.From(forwards).ReverseIterate();
+            : SequenceExtent.From(forwards).ReverseIterate();
+
+    /// <inheritdoc/>
+    public override ISequence Call(IXPathContext context, ISequence[] arguments)
+    {
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        var input = arguments[0] as SequenceExtent ?? SequenceExtent.From(arguments[0].Iterate());
+        return SequenceTool.ToLazySequence(input.ReverseIterate());
+    }
+
+    /// <inheritdoc/>
+    public override Expression? MakeOptimizedFunctionCall(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo, params Expression[] arguments)
+    {
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        if (arguments[0].Cardinality == StaticProperty.AllowsZeroOrOne)
+        {
+            return arguments[0];
+        }
+        return base.MakeOptimizedFunctionCall(visitor, contextInfo, arguments);
+    }
+
+    /// <summary>An iterator over the items of a list, last first.</summary>
+    /// <param name="list">The list.</param>
+    public static ISequenceIterator ReverseIterator<T>(IReadOnlyList<T> list)
+        where T : class, IItem =>
+        new ReverseListIterator<T>(list);
 }
 
 /// <summary>An iterator over the items of a list, last first. (Java <c>Reverse.ReverseListIterator</c>.)</summary>
@@ -42,6 +87,7 @@ public sealed class ReverseListIterator<T> : ILastPositionFinder, IReversibleIte
     private int _index;
 
     /// <summary>An iterator over the list's items, last first.</summary>
+    /// <param name="list">The list.</param>
     public ReverseListIterator(IReadOnlyList<T> list)
     {
         _list = list ?? throw new ArgumentNullException(nameof(list));

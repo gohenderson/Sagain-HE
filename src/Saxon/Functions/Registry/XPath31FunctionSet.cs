@@ -1,0 +1,128 @@
+// Ported from net/sf/saxon/functions/registry/XPath31FunctionSet.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr;
+using Saxon.Type;
+using Saxon.Type.GNode;
+using Saxon.Value;
+
+namespace Saxon.Functions.Registry;
+
+/// <summary>The signatures, and implementations, of the functions of XPath 3.1 (without the higher-order function feature's).</summary>
+/// <remarks>
+/// The functions that need what isn't ported yet (maps, arrays and JSON, collations other
+/// than the code point collation, copying trees, parsing and serializing XML, sorting, XQuery
+/// and XSLT) are registered as <see cref="BuiltInFunctionSet.NotPorted"/>.
+/// </remarks>
+public sealed class XPath31FunctionSet : BuiltInFunctionSet
+{
+    /// <summary>The function set.</summary>
+    public static XPath31FunctionSet Instance { get; } = new();
+
+    private XPath31FunctionSet()
+    {
+        ImportFunctionSet(XPath20FunctionSet.Instance);
+        ImportFunctionSet(XPath30FunctionSet.Instance);
+
+        Register("collation-key", 1, NotPorted("collations"));
+
+        Register("collation-key", 2, NotPorted("collations"));
+
+        Register("contains-token", 2, e => e.Populate(() => new ContainsToken(), BuiltInAtomicType.Boolean, One, DColl)
+                .Arg(0, BuiltInAtomicType.String, Star, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
+
+        Register("contains-token", 3, e => e.Populate(() => new CollatingFunctionFree(), BuiltInAtomicType.Boolean, One, Base)
+                .Arg(0, BuiltInAtomicType.String, Star, null)
+                .Arg(1, BuiltInAtomicType.String, One, null)
+                .Arg(2, BuiltInAtomicType.String, One, null));
+
+        Register("copy-of", 0, NotPorted("copying trees"));
+
+        Register("copy-of", 1, NotPorted("copying trees"));
+
+        Register("default-language", 0, e => e.Populate(() => new DynamicContextAccessor.DefaultLanguage(), BuiltInAtomicType.Language, One, DLang));
+
+        Register("generate-id", 0, e => e.Populate(() => new ContextItemAccessorFunction(), BuiltInAtomicType.String, One, CItem | Late));
+
+        Register("generate-id", 1, e => e.Populate(() => new GenerateId_1(), BuiltInAtomicType.String, One, 0)
+                .Arg(0, AnyXNodeType.Instance, Opt | Ins, StringValue.EmptyString));
+
+        Register("has-children", 0, e => e.Populate(() => new ContextItemAccessorFunction(), BuiltInAtomicType.Boolean,
+                 One, CItem | Late));
+
+        Register("has-children", 1, e => e.Populate(() => new HasChildren_1(), BuiltInAtomicType.Boolean,
+                 One, 0)
+                .Arg(0, AnyXNodeType.Instance, Opt | Ins, null));
+
+        Register("head", 1, e =>
+        {
+            return e.Populate(() => new HeadFn(), AnyItemType.Instance,
+                                  Opt, Filter)
+                    .Arg(0, AnyItemType.Instance, Star | Tra, null);
+        });
+
+        Register("innermost", 1, e => e.Populate(() => new Innermost(), AnyXNodeType.Instance,
+                        Star, 0)
+                .Arg(0, AnyXNodeType.Instance, Star | Nav, null));
+
+        Register("json-doc", 1, NotPorted("maps, arrays and JSON"));
+
+        Register("json-doc", 2, NotPorted("maps, arrays and JSON"));
+
+        Register("json-to-xml", 1, NotPorted("maps, arrays and JSON"));
+
+        Register("json-to-xml", 2, NotPorted("maps, arrays and JSON"));
+
+        Register("load-xquery-module", 1, NotPorted("XQuery"));
+
+        Register("load-xquery-module", 2, NotPorted("XQuery"));
+
+        Register("parse-ietf-date", 1, NotPorted("its date parser"));
+
+        Register("parse-json", 1, NotPorted("maps, arrays and JSON"));
+
+        Register("parse-json", 2, NotPorted("maps, arrays and JSON"));
+
+        Register("parse-xml", 1, NotPorted("a parser for strings"));
+
+        Register("random-number-generator", 0, NotPorted("maps and function items"));
+
+        Register("random-number-generator", 1, NotPorted("maps and function items"));
+
+        Register("parse-xml-fragment", 1, NotPorted("a parser for strings"));
+
+        Register("serialize", 2, NotPorted("serialization"));
+
+        Register("snapshot", 0, NotPorted("copying trees"));
+
+        Register("snapshot", 1, NotPorted("copying trees"));
+
+        Register("sort", 1, NotPorted("sorting"));
+
+        Register("sort", 2, NotPorted("sorting"));
+
+        Register("sort", 3, NotPorted("sorting"));
+
+        Register("string-join", 1, e => e.Populate(() => new StringJoin(), BuiltInAtomicType.String, One, 0)
+                .Arg(0, BuiltInAtomicType.AnyAtomic, Star, StringValue.EmptyString));
+
+        Register("string-join", 2, e => e.Populate(() => new StringJoin(), BuiltInAtomicType.String, One, 0)
+                .Arg(0, BuiltInAtomicType.AnyAtomic, Star, StringValue.EmptyString)
+                .Arg(1, BuiltInAtomicType.String, One, null));
+
+        Register("tokenize", 1, e => e.Populate(() => new Tokenize_1(), BuiltInAtomicType.String, Star, 0)
+                .Arg(0, BuiltInAtomicType.String, Opt, Empty));
+
+        Register("trace", 1, NotPorted("the trace listener and logger"));
+
+        Register("transform", 1, NotPorted("XSLT"));
+
+        Register("xml-to-json", 1, NotPorted("maps, arrays and JSON"));
+
+        Register("xml-to-json", 2, NotPorted("maps, arrays and JSON"));
+    }
+}

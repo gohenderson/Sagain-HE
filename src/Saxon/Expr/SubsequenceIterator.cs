@@ -11,8 +11,10 @@ namespace Saxon.Expr;
 
 /// <summary>Iterates over the items of a sequence between two positions.</summary>
 /// <remarks>
-/// As in the Java, the constructor clamps a minimum below 1 for skipping but keeps the original
-/// minimum for <see cref="GetLength"/>.
+/// A minimum below 1 is taken as 1. The Java clamps it only for skipping and keeps the original
+/// for <c>getLength</c>, which then counts positions before the first item (SAXON-BUGS.md, 29);
+/// the port clamps it for both. No caller in Saxon passes a minimum below 1:
+/// <c>fn:subsequence</c> and the positional filters clamp it first.
 /// </remarks>
 public class SubsequenceIterator : ILastPositionFinder, ILookaheadIterator
 {
@@ -25,11 +27,11 @@ public class SubsequenceIterator : ILastPositionFinder, ILookaheadIterator
     private SubsequenceIterator(ISequenceIterator @base, int min, int max)
     {
         _base = @base;
-        _min = min;
         if (min < 1)
         {
             min = 1;
         }
+        _min = min; // the Java keeps the unclamped minimum here (SAXON-BUGS.md, 29)
         _max = max;
         if (max < min)
         {
