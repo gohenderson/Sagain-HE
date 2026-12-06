@@ -103,11 +103,13 @@ so the expected answers are always the Java's own.
   checks the port against it; `TinyTreeTests` covers the loader's settings, security, errors,
   line numbers, the condensed builder and the builder monitor.
 - XPath (`expr`, `expr.parser`, `sxpath`, `functions`): `tools/reference/XPathReference.java`,
-  with `tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt` (about 1,300 XPath expressions:
+  with `tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt` (about 1,400 XPath expressions:
   literals and numbers, arithmetic, comparisons of every kind, casts, ranges, `for`, `let`,
   `some`, `every` and `if`, paths, axes, filters, unions, intersections and differences over a
   small document, `instance of`, `treat as` and `castable as` with every kind of sequence
-  type, every ported function with ordinary, empty, wrong and edge-case arguments, the
+  type, function items (inline functions and closures, `f#N`, dynamic calls, partial
+  application, arrows, function types) and the higher-order functions, every ported
+  function with ordinary, empty, wrong and edge-case arguments, the
   optimizer's rewrites of function calls, variables of several types, and syntax, static and
   dynamic errors; a line
   `doc<TAB>xml` sets the document that is the context item, and `nodoc` takes it away; a line
