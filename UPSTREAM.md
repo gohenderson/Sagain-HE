@@ -5,6 +5,10 @@
 
 # Saxon-HE
 
+> This is Saxonica's README, kept for reference. The release folders it mentions are in
+> [Saxonica/Saxon-HE](https://github.com/Saxonica/Saxon-HE), not in this repository; the
+> Saxon-HE 13.1 archives the port uses are this repository's `saxon-he-13.1` release.
+
 This is the home for open-source versions of the Saxon XSLT 3.0,
 XQuery 3.1, and XPath 3.1 processor for Java and .NET platforms
 which has been maintained and upgraded continuously since 1999. See also

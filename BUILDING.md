@@ -52,9 +52,12 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
 
 When Saxonica publishes a new Saxon-HE (the weekly Security report says so):
 
-1. On GitHub, **Sync fork** to bring the new zips into `13/` (or a new major version's folder).
-2. `tools/extract-source.sh 13.2` (say) on a new branch: it replaces `java/` with the new
-   source and records the zips' SHA-256 in `java/SOURCE.txt`.
+1. Download its zips from [Saxonica's Saxon-HE repository](https://github.com/Saxonica/Saxon-HE)
+   and publish them as a release of this repository tagged `saxon-he-13.2` (say): the source
+   zip (`saxon13-2source.zip`), the Java zip (`SaxonHE13-2J.zip`) and, when it changed, the
+   resources zip. Binaries stay out of git history.
+2. `tools/extract-source.sh 13.2` on a new branch: it downloads the zips into `.saxon/`,
+   replaces `java/` with the new source and records the zips' SHA-256 in `java/SOURCE.txt`.
 3. Commit, open a pull request, and port what changed (`git diff` on `java/src` shows it).
 
 Never edit `java/src` by hand: CI checks it's exactly the zip's content.
