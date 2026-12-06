@@ -18,7 +18,7 @@ namespace Saxon.Type;
 /// <remarks>
 /// Node kind codes are DOM's; the codes for built-in atomic types are fingerprints from
 /// <see cref="StandardNames"/>. Not yet ported: <c>XNODE_TYPE</c>, <c>ITEM_TYPE</c>,
-/// <c>isNodeType</c> and <c>unlabelItem</c>; <see cref="GetItemType"/> and
+/// <c>isNodeType</c> and <c>unlabelItem</c>; <see cref="GetItemType(IItem, TypeHierarchy)"/> and
 /// <see cref="GetCommonSuperType(IItemType, IItemType, TypeHierarchy)"/> handle atomic values and
 /// nodes so far (not maps, arrays, functions, JNodes or external objects);
 /// <see cref="DisplayTypeName"/> handles atomic values only so far.

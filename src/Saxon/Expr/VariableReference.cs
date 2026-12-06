@@ -269,7 +269,7 @@ public abstract class VariableReference : Expression, IBindingReference
     public override bool SupportsLazyEvaluation() => false;
 
     /// <summary>Whether two references are to the same (known) binding.</summary>
-    /// <param name="obj">The other object.</param>
+    /// <param name="other">The other expression.</param>
     protected override bool EqualsExpression(Expression other) =>
         other is VariableReference reference && _binding is not null && ReferenceEquals(_binding, reference._binding);
 
