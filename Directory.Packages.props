@@ -6,9 +6,19 @@
   <ItemGroup>
     <!-- The library on .NET Framework 4.8 only (ARCHITECTURE.md, "Targets"). -->
     <PackageVersion Include="System.Memory" Version="4.6.3" />
-    <!-- Tests -->
+  </ItemGroup>
+  <!-- Tests: the latest versions on .NET Framework 4.8 and .NET 8 and up. -->
+  <ItemGroup Condition="'$(TargetFramework)' != 'net6.0' and '$(TargetFramework)' != 'net7.0'">
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+  </ItemGroup>
+  <!-- Tests on .NET 6 and 7: the last versions that support them (xUnit v3 2.0, its Visual
+       Studio runner 3.1 and Microsoft.NET.Test.Sdk 17.14 need .NET 8). Keep them here: a newer
+       version fails to restore for net6.0 and net7.0 (NU1202), so CI catches an update. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net6.0' or '$(TargetFramework)' == 'net7.0'">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <PackageVersion Include="xunit.v3" Version="1.1.0" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.0.2" />
   </ItemGroup>
 </Project>
