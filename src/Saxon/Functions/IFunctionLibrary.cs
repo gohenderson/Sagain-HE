@@ -12,8 +12,7 @@ namespace Saxon.Functions;
 
 /// <summary>A library of functions, which binds a function call's name and arity to a function.</summary>
 /// <remarks>
-/// Not ported: <c>getFunctionItem</c> (function items come with higher-order functions) and
-/// <c>setConfiguration</c>. <see cref="IsAvailable"/> takes no schema: Saxon-HE imports none.
+/// Not ported: <c>setConfiguration</c>. <see cref="IsAvailable"/> takes no schema: Saxon-HE imports none.
 /// </remarks>
 public interface IFunctionLibrary
 {
@@ -37,4 +36,11 @@ public interface IFunctionLibrary
 
     /// <summary>A copy of the library (or the library itself, if it can't change).</summary>
     IFunctionLibrary Copy();
+
+    /// <summary>A function as a function item (for a named function reference or <c>function-lookup()</c>).</summary>
+    /// <param name="functionName">The function's name and arity.</param>
+    /// <param name="staticContext">The static context.</param>
+    /// <returns>The function, or null if the library hasn't got it.</returns>
+    /// <exception cref="XPathException">The function can't be made.</exception>
+    IFunctionItem? GetFunctionItem(SymbolicName.F functionName, IStaticContext staticContext);
 }

@@ -9,6 +9,8 @@ using Saxon.Api;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Sort;
 using Saxon.Functions;
+using Saxon.Functions.Hof;
+using Saxon.Functions.Registry;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Pattern;
@@ -586,9 +588,13 @@ public class XPathParser
                         break;
                     }
                 case OperatorSymbol.FatArrow:
+                    lhs = ParseArrowPostfix(lhs);
+                    break;
                 case OperatorSymbol.MappingArrow:
                 case OperatorSymbol.MethodCall:
-                    throw new NotSupportedException("Arrow expressions aren't ported yet");
+                    // The mapping arrow =!> is XPath 4.0 (Saxon-PE).
+                    CheckLanguageVersion40("the mapping arrow =!>");
+                    throw new InvalidOperationException();
                 default:
                     {
                         NextToken();
@@ -1119,10 +1125,67 @@ public class XPathParser
         }
         if (T.CurrentToken == Token.Percent)
         {
-            throw new NotSupportedException("Function types aren't ported yet");
+            // Annotations aren't allowed in XPath (parseAnnotationsList grumbles).
+            ParseAnnotationsList();
         }
         Grumble("Expected type name in ItemType, found " + T.CurrentToken);
         return BuiltInAtomicType.AnyAtomic;
+    }
+
+    /// <summary>Parses the annotations of a declaration or function type, which XPath doesn't allow.</summary>
+    /// <exception cref="XPathException">Always, in XPath.</exception>
+    protected virtual void ParseAnnotationsList() => Grumble("Function annotations are not allowed in XPath");
+
+    /// <summary>
+    /// Parses a function type, <c>function(*)</c> or <c>function(A, B) as R</c>; the current
+    /// token is <c>function</c>.
+    /// </summary>
+    /// <returns>The type.</returns>
+    /// <exception cref="XPathException">A syntax error.</exception>
+    /// <remarks>Not ported: annotation assertions (XPath has none) and XPath 4.0's parameter names.</remarks>
+    protected IItemType ParseFunctionItemType()
+    {
+        NextToken();
+        ReadToken(Token.LParen);
+        var argTypes = new List<SequenceType>(3);
+        if (T.CurrentToken == Token.Star)
+        {
+            NextToken();
+            ReadToken(Token.RParen);
+            return AnyFunctionType.Instance;
+        }
+        while (T.CurrentToken != Token.RParen)
+        {
+            var arg = ParseSequenceType();
+            argTypes.Add(arg);
+            if (T.CurrentToken == Token.RParen)
+            {
+                break;
+            }
+            if (T.CurrentToken == Token.Comma)
+            {
+                NextToken();
+            }
+            else
+            {
+                Grumble("Expected ',' or ')' after function argument type, found '" + T.CurrentToken + '\'');
+            }
+        }
+        NextToken();
+        if (TryKeyword("as"))
+        {
+            var resultType = ParseSequenceType();
+            return new SpecificFunctionType(argTypes.ToArray(), resultType);
+        }
+        if (argTypes.Count > 0)
+        {
+            Grumble("Result type must be given if an argument type is given: expected 'as (type)'");
+        }
+        else
+        {
+            Grumble("function() is no longer allowed for a general function type: must be function(*)");
+        }
+        return AnyFunctionType.Instance;
     }
 
     private IItemType ParseKeywordItemType()
@@ -1161,7 +1224,7 @@ public class XPathParser
                 throw new InvalidOperationException();
             case "function":
                 CheckLanguageVersion30();
-                throw new NotSupportedException("Function types aren't ported yet");
+                return ParseFunctionItemType();
             case "record":
                 CheckLanguageVersion40("a record type");
                 throw new InvalidOperationException();
@@ -1499,11 +1562,16 @@ public class XPathParser
             {
                 step = ParsePredicate(step);
             }
-            else if (!isAxisStep &&
-                     (T.CurrentToken == Token.LParen || T.CurrentToken == Token.QMark ||
-                      T.CurrentToken == Token.MethodCall || T.CurrentToken == Token.QMarkLSqB))
+            else if (!isAxisStep && T.CurrentToken == Token.LParen)
             {
-                throw new NotSupportedException("Dynamic function calls and lookups aren't ported yet");
+                step = ParseDynamicFunctionCall(step, null);
+                SetLocation(step);
+            }
+            else if (!isAxisStep &&
+                     (T.CurrentToken == Token.QMark || T.CurrentToken == Token.MethodCall ||
+                      T.CurrentToken == Token.QMarkLSqB))
+            {
+                throw new NotSupportedException("Lookups aren't ported yet");
             }
             else
             {
@@ -1616,7 +1684,7 @@ public class XPathParser
                             return ae;
                         }
                     case "function":
-                        throw new NotSupportedException("Inline functions aren't ported yet");
+                        return ParseInlineFunction();
                     default:
                         return ParseFunctionCall(name);
                 }
@@ -1667,7 +1735,7 @@ public class XPathParser
                 T.RollbackTo(checkPoint);
                 if (nextButOne is NumericLiteralToken)
                 {
-                    throw new NotSupportedException("Named function references aren't ported yet");
+                    return ParseNamedFunctionReference();
                 }
                 return ParseComputedNodeConstructor();
             }
@@ -1774,7 +1842,8 @@ public class XPathParser
         }
         if (token == Token.Percent)
         {
-            throw new NotSupportedException("Inline functions aren't ported yet");
+            // Annotations aren't allowed in XPath (parseAnnotationsList grumbles).
+            ParseAnnotationsList();
         }
         if (token is StringTemplateToken)
         {
@@ -1820,16 +1889,29 @@ public class XPathParser
     /// <returns>The function call (or the expression the function library binds it to).</returns>
     /// <exception cref="XPathException">A syntax or static error, including XPST0017 for an unknown function.</exception>
     /// <remarks>
-    /// Not ported: the left-hand operand of an arrow, keyword arguments and <c>?</c> placeholders
-    /// (partial application), which come with arrows, XPath 4.0 and function items; XQuery's
-    /// deferred binding; and XSLT patterns' special cases.
+    /// Not ported: keyword arguments (XPath 4.0), XQuery's deferred binding, and XSLT patterns'
+    /// special cases.
     /// </remarks>
-    protected virtual Expression ParseFunctionCall(string name)
+    protected virtual Expression ParseFunctionCall(string name) => ParseFunctionCall(name, null);
+
+    /// <summary>
+    /// Parses a static function call, or a partial application of a named function; the
+    /// current token is the function name.
+    /// </summary>
+    /// <param name="name">The function's lexical name.</param>
+    /// <param name="prefixArgument">The left-hand operand of an arrow, which is the first argument; or null.</param>
+    /// <returns>The function call (or the expression the function library binds it to).</returns>
+    /// <exception cref="XPathException">A syntax or static error, including XPST0017 for an unknown function.</exception>
+    protected virtual Expression ParseFunctionCall(string name, Expression? prefixArgument)
     {
         var offset = T.CurrentTokenStartOffset;
         NextToken();
         Expect(Token.LParen);
         var args = new List<Expression>(10);
+        if (prefixArgument is not null)
+        {
+            args.Add(prefixArgument);
+        }
 
         StructuredQName? nominalName = null;
         try
@@ -1841,17 +1923,24 @@ public class XPathParser
             Grumble(e.Message, e.ErrorCodeQName);
         }
 
+        var placeHolderSequence = 0;
         NextToken();
         if (T.CurrentToken != Token.RParen)
         {
             while (true)
             {
                 var peek = T.PeekAhead();
+                Expression arg;
                 if (T.CurrentToken == Token.QMark && (peek == Token.Comma || peek == Token.RParen))
                 {
-                    throw new NotSupportedException("Partial function application isn't ported yet");
+                    NextToken();
+                    // a "?" placeholder
+                    arg = new PlaceHolder(placeHolderSequence++);
                 }
-                var arg = ParseFunctionArgument();
+                else
+                {
+                    arg = ParseFunctionArgument();
+                }
                 CheckAllowedFunctionArgument(arg);
                 args.Add(arg);
                 if (T.CurrentToken == Token.Comma)
@@ -1896,6 +1985,23 @@ public class XPathParser
                 }
                 exp.AdoptChildExpression(fc.GetArg(i));
             }
+
+            // A partial application: bind() has dealt with the defaulted arguments.
+            if (placeHolderSequence > 0)
+            {
+                var sn2 = new SymbolicName.F(functionName.ComponentName, fc.GetArguments().Length);
+                var target = _env.FunctionLibrary.GetFunctionItem(sn2, _env)!;
+                var targetExp = MakeNamedFunctionReference(functionName.ComponentName, target);
+                SetLocation(targetExp, offset);
+                return new DynamicPartialApply(targetExp, fc.GetArguments());
+            }
+        }
+        else if (placeHolderSequence > 0)
+        {
+            // A partial application, where bind() returned something other than a function
+            // call: a cast, as for xs:NCName(?).
+            var functionItem = _env.FunctionLibrary.GetFunctionItem(functionName, _env)!;
+            return new DynamicPartialApply(new FunctionLiteral(functionItem), arguments);
         }
 
         exp.SetRetainedStaticContext(_env.MakeRetainedStaticContext());
@@ -1914,6 +2020,572 @@ public class XPathParser
     /// <returns>The argument.</returns>
     /// <exception cref="XPathException">A syntax or static error.</exception>
     public virtual Expression ParseFunctionArgument() => ParseExprSingle();
+
+    /// <summary>Parses the right-hand side of an arrow <c>=&gt;</c>; the arrow is the current token.</summary>
+    /// <param name="lhs">The left-hand operand, which becomes the first argument.</param>
+    /// <returns>The function call.</returns>
+    /// <exception cref="XPathException">A syntax or static error.</exception>
+    protected Expression ParseArrowPostfix(Expression lhs)
+    {
+        CheckLanguageVersion31();
+        ReadToken(Token.FatArrow);
+        return ParseArrowRhs(lhs, Token.FatArrow);
+    }
+
+    private Expression ParseArrowRhs(Expression lhs, Token arrow)
+    {
+        var token = T.CurrentToken;
+        if (token is NameToken && T.PeekAhead() == Token.LParen && !IsReservedFunctionName(T.CurrentName(), LanguageVersion))
+        {
+            return ParseFunctionCall(T.CurrentName(), lhs);
+        }
+        if (token == Token.Dollar)
+        {
+            var offset = T.CurrentTokenStartOffset;
+            var varName = ParseEQName();
+            var var = ResolveVariableReference(offset, varName);
+            Expect(Token.LParen);
+            return ParseDynamicFunctionCall(var, lhs);
+        }
+        if (token == Token.LParen)
+        {
+            var var = ParseParenthesizedExpression();
+            Expect(Token.LParen);
+            return ParseDynamicFunctionCall(var, lhs);
+        }
+        // XPath 4.0 allows more on the right (Saxon-PE).
+        Grumble("Unexpected " + token + " after " + arrow);
+        return new ErrorExpression();
+    }
+
+    /// <summary>
+    /// Parses a dynamic function call or partial application, <c>F(args)</c>; the current token
+    /// is the <c>(</c>.
+    /// </summary>
+    /// <param name="functionItem">The expression giving the function.</param>
+    /// <param name="prefixArgument">The left-hand operand of an arrow, which is the first argument; or null.</param>
+    /// <returns>The call.</returns>
+    /// <exception cref="XPathException">A syntax or static error.</exception>
+    public Expression ParseDynamicFunctionCall(Expression functionItem, Expression? prefixArgument)
+    {
+        CheckLanguageVersion30();
+        var args = new List<Expression>(10);
+        if (prefixArgument is not null)
+        {
+            args.Add(prefixArgument);
+        }
+        var placeHolderSequence = 0;
+        NextToken();
+        if (T.CurrentToken != Token.RParen)
+        {
+            while (true)
+            {
+                Expression arg;
+                var peek = T.PeekAhead();
+                if (T.CurrentToken == Token.QMark && (peek == Token.Comma || peek == Token.RParen))
+                {
+                    NextToken();
+                    arg = new PlaceHolder(placeHolderSequence++);
+                }
+                else
+                {
+                    arg = ParseFunctionArgument();
+                }
+                args.Add(arg);
+                if (T.CurrentToken == Token.Comma)
+                {
+                    NextToken();
+                }
+                else if (T.CurrentToken == Token.Colon)
+                {
+                    Grumble("Keyword arguments are not allowed in a dynamic function call");
+                }
+                else
+                {
+                    break;
+                }
+            }
+            Expect(Token.RParen);
+        }
+        NextToken();
+        Expression result = placeHolderSequence == 0
+            ? new DynamicFunctionCall(functionItem, args)
+            : new DynamicPartialApply(functionItem, args.ToArray());
+        SetLocation(result, T.CurrentTokenStartOffset);
+        return result;
+    }
+
+    /// <summary>Parses a named function reference, <c>QName#arity</c>; the current token is the name.</summary>
+    /// <returns>The function, as an expression.</returns>
+    /// <exception cref="XPathException">A syntax error, or XPST0017 if there is no such function.</exception>
+    /// <remarks>Not ported: XQuery's deferred binding and XPath 4.0's no-namespace functions.</remarks>
+    protected Expression ParseNamedFunctionReference()
+    {
+        var fname = ExpectName();
+        var offset = T.CurrentTokenStartOffset;
+        var env = _env;
+        NextToken();
+        ReadToken(Token.Hash);
+        if (T.CurrentToken is not NumericLiteralToken numeric)
+        {
+            Grumble("Expected number following '#'");
+            return new ErrorExpression();
+        }
+        var number = numeric.Value;
+        if (number is not IntegerValue)
+        {
+            Grumble("Number following '#' must be an integer");
+        }
+        if (numeric.Radix != 10)
+        {
+            Grumble("Number following '#' must be a decimal integer");
+        }
+        if (number.CompareTo(0) < 0 || number.CompareTo(int.MaxValue) > 0)
+        {
+            Grumble("Number following '#' is out of range", "FOAR0002");
+        }
+        var arity = (int)number.ToLong();
+        NextToken();
+
+        if (NameChecker.IsValidNCName(fname) && IsReservedFunctionName(fname, LanguageVersion))
+        {
+            Grumble("The unprefixed function name '" + fname + "' is reserved");
+        }
+        StructuredQName functionName = null!;
+        try
+        {
+            functionName = QNames.Parse(fname, env.DefaultFunctionNamespace);
+            if (functionName.Prefix.Length == 0 && IsReservedFunctionName(functionName.LocalPart, LanguageVersion))
+            {
+                Grumble("The unprefixed function name '" + functionName.LocalPart + "' is reserved");
+            }
+        }
+        catch (XPathException e)
+        {
+            Grumble(e.Message, e.ErrorCodeQName);
+        }
+
+        // The Java checks here for a function disabled in the configuration; disabling
+        // functions isn't ported, so none is.
+        try
+        {
+            var lib = env.FunctionLibrary;
+            var sn = new SymbolicName.F(functionName, arity);
+            var foundFunction = lib.GetFunctionItem(sn, env);
+            if (foundFunction is null)
+            {
+                Grumble("Function " + functionName.EQName + "#" + arity + " not found", "XPST0017", offset);
+                return new ErrorExpression();
+            }
+            if (foundFunction is IContextAccessorFunction { DependsOnContext: true })
+            {
+                // A context-dependent function becomes a call on function-lookup(), which saves the context.
+                var lookup = XPath31FunctionSet.Instance.MakeFunction("function-lookup", 2);
+                lookup.RetainedStaticContext = env.MakeRetainedStaticContext();
+                return lookup.MakeFunctionCall(
+                    Literal.MakeLiteral(new QNameValue(functionName, BuiltInAtomicType.QName)),
+                    Literal.MakeLiteral(Int64Value.MakeIntegerValue(arity)));
+            }
+            var reference = MakeNamedFunctionReference(functionName, foundFunction);
+            SetLocation(reference, offset);
+            return reference;
+        }
+        catch (XPathException e)
+        {
+            Grumble(e.Message, "XPST0017", offset);
+            return new ErrorExpression();
+        }
+    }
+
+    /// <summary>Makes the expression for a reference to a function item.</summary>
+    /// <param name="functionName">The function's name.</param>
+    /// <param name="fcf">The function.</param>
+    public static Expression MakeNamedFunctionReference(StructuredQName functionName, IFunctionItem fcf)
+    {
+        if (functionName is null)
+        {
+            throw new ArgumentNullException(nameof(functionName));
+        }
+        if (fcf is UserFunction uf && !functionName.HasUri(NamespaceUri.Xslt))
+        {
+            return new UserFunctionReference(uf);
+        }
+        return new FunctionLiteral(fcf);
+    }
+
+    /// <summary>What the parser knows of an inline function while parsing its body (Java's <c>InlineFunctionDetails</c>).</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Keeps the Java's structure: XPathParser.InlineFunctionDetails.")]
+    public sealed class InlineFunctionDetails
+    {
+        /// <summary>The local variables in scope outside the function.</summary>
+        public List<ILocalBinding> OuterVariables { get; } = [];
+
+        /// <summary>The outer variables the function uses.</summary>
+        public List<ILocalBinding> OuterVariablesUsed { get; } = new(4);
+
+        /// <summary>The function's implicit parameters, one for each outer variable it uses.</summary>
+        public List<UserFunctionParameter> ImplicitParams { get; } = new(4);
+    }
+
+    /// <summary>The inline functions being parsed, outermost first.</summary>
+    public List<InlineFunctionDetails> InlineFunctionStack { get; } = [];
+
+    /// <summary>Parses an inline function, <c>function($x as T) as R { body }</c>; the current token is <c>function</c>.</summary>
+    /// <returns>The function, as an expression.</returns>
+    /// <exception cref="XPathException">A syntax or static error.</exception>
+    /// <remarks>Not ported: annotations (XPath has none).</remarks>
+    protected Expression ParseInlineFunction()
+    {
+        NextToken();
+        ReadToken(Token.LParen);
+        var parameters = new List<UserFunctionParameter>(8);
+        var paramSlot = 0;
+        while (T.CurrentToken != Token.RParen)
+        {
+            var argQName = ReadVariableName();
+            var paramType = ReadOptionalAsClause(SequenceType.AnySequence);
+            var arg = new UserFunctionParameter
+            {
+                RequiredType = paramType,
+                VariableQName = argQName,
+                SlotNumber = paramSlot++,
+            };
+            parameters.Add(arg);
+            if (T.CurrentToken == Token.RParen)
+            {
+                break;
+            }
+            if (T.CurrentToken == Token.Comma)
+            {
+                NextToken();
+            }
+            else
+            {
+                Grumble("Expected ',' or ')' after function argument, found '" + T.CurrentToken + '\'');
+            }
+        }
+        NextToken();
+        var resultType = ReadOptionalAsClause(SequenceType.AnySequence);
+        return ParseInlineFunctionBody(parameters, resultType);
+    }
+
+    /// <summary>Reads an optional <c>as SequenceType</c> clause.</summary>
+    /// <param name="defaultType">The type if there is no clause.</param>
+    /// <returns>The type.</returns>
+    /// <exception cref="XPathException">A syntax error.</exception>
+    protected SequenceType ReadOptionalAsClause(SequenceType defaultType) =>
+        TryKeyword("as") ? ParseSequenceType() : defaultType;
+
+    /// <summary>Parses the body of an inline function; the current token is the <c>{</c>.</summary>
+    /// <param name="parameters">The declared parameters.</param>
+    /// <param name="resultType">The declared result type.</param>
+    /// <returns>The function, as an expression.</returns>
+    /// <exception cref="XPathException">A syntax or static error.</exception>
+    protected Expression ParseInlineFunctionBody(List<UserFunctionParameter> parameters, SequenceType resultType)
+    {
+        if (parameters is null)
+        {
+            throw new ArgumentNullException(nameof(parameters));
+        }
+        var offset = T.CurrentTokenStartOffset;
+        var details = new InlineFunctionDetails();
+        details.OuterVariables.AddRange(_rangeVariables);
+        InlineFunctionStack.Add(details);
+        _rangeVariables = [];
+
+        var paramNameSet = new HashSet<StructuredQName>();
+        foreach (var arg in parameters)
+        {
+            if (!paramNameSet.Add(arg.VariableQName))
+            {
+                Grumble("Duplicate parameter name " + Err.Wrap(arg.VariableQName.EQName, Err.Variable), "XQST0039");
+            }
+            DeclareRangeVariable(arg);
+        }
+
+        ReadToken(Token.LCurly);
+        Expression body;
+        if (T.CurrentToken == Token.RCurly && LanguageVersion >= 31)
+        {
+            NextToken();
+            body = Literal.MakeEmptySequence();
+        }
+        else
+        {
+            body = ParseExpression();
+            ReadToken(Token.RCurly);
+        }
+        ExpressionTool.SetDeepRetainedStaticContext(body, _env.MakeRetainedStaticContext());
+        var result = MakeInlineFunctionValue(this, details, parameters, resultType, body);
+        SetLocation(result, offset);
+
+        foreach (var unused in parameters)
+        {
+            UndeclareRangeVariable();
+        }
+        // restore the previous stack of range variables
+        _rangeVariables = details.OuterVariables;
+        InlineFunctionStack.RemoveAt(InlineFunctionStack.Count - 1);
+        return result;
+    }
+
+    /// <summary>
+    /// Makes the expression for an inline function. A function that uses variables from outside
+    /// gets an extra parameter for each, and the expression partially applies it to the
+    /// variables' values.
+    /// </summary>
+    /// <param name="p">The parser.</param>
+    /// <param name="details">What the parser found in the function.</param>
+    /// <param name="parameters">The declared parameters.</param>
+    /// <param name="resultType">The declared result type.</param>
+    /// <param name="body">The body.</param>
+    /// <returns>The expression.</returns>
+    public static Expression MakeInlineFunctionValue(XPathParser p, InlineFunctionDetails details,
+                                                     List<UserFunctionParameter> parameters, SequenceType resultType,
+                                                     Expression body)
+    {
+        if (p is null)
+        {
+            throw new ArgumentNullException(nameof(p));
+        }
+        if (details is null)
+        {
+            throw new ArgumentNullException(nameof(details));
+        }
+        if (parameters is null)
+        {
+            throw new ArgumentNullException(nameof(parameters));
+        }
+        var arity = parameters.Count;
+        var uf = new UserFunction();
+        uf.FunctionName = new StructuredQName("anon", NamespaceUri.Anonymous,
+            "f_" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(uf).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        uf.PackageData = p._env.PackageData;
+        uf.Body = body;
+        uf.SetResultType(resultType);
+        uf.IncrementReferenceCount();
+
+        Expression result;
+        var implicitParams = details.ImplicitParams;
+        if (implicitParams.Count > 0)
+        {
+            var extraParams = implicitParams.Count;
+            var expandedArity = parameters.Count + extraParams;
+            var paramArray = new UserFunctionParameter[expandedArity];
+            for (var i = 0; i < parameters.Count; i++)
+            {
+                paramArray[i] = parameters[i];
+            }
+            var k = parameters.Count;
+            foreach (var implicitParam in implicitParams)
+            {
+                paramArray[k++] = implicitParam;
+            }
+            uf.SetParameterDefinitions(paramArray);
+            var stackFrame = new SlotManager();
+            for (var i = 0; i < expandedArity; i++)
+            {
+                var slot = stackFrame.AllocateSlotNumber(paramArray[i].VariableQName, paramArray[i]);
+                paramArray[i].SlotNumber = slot;
+            }
+            ExpressionTool.AllocateSlots(body, expandedArity, stackFrame);
+            uf.StackFrameMap = stackFrame;
+            result = new UserFunctionReference(uf);
+
+            var partialArgs = new Expression[expandedArity];
+            for (var i = 0; i < arity; i++)
+            {
+                partialArgs[i] = new PlaceHolder(i);
+            }
+            for (var ip = 0; ip < implicitParams.Count; ip++)
+            {
+                var ufp = implicitParams[ip];
+                var binding = details.OuterVariablesUsed[ip];
+                var var = new LocalVariableReference(binding);
+                var.SetStaticType(binding.RequiredType, null, 0);
+                ufp.RequiredType = binding.RequiredType;
+                partialArgs[ip + arity] = var;
+            }
+            result = new DynamicPartialApply(result, partialArgs);
+        }
+        else
+        {
+            var paramArray = parameters.ToArray();
+            uf.SetParameterDefinitions(paramArray);
+            var stackFrame = new SlotManager();
+            foreach (var param in paramArray)
+            {
+                stackFrame.AllocateSlotNumber(param.VariableQName, param);
+            }
+            ExpressionTool.AllocateSlots(body, parameters.Count, stackFrame);
+            uf.StackFrameMap = stackFrame;
+            result = new UserFunctionReference(uf);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Finds a variable declared outside the inline functions being parsed, adding implicit
+    /// parameters to the functions between it and the reference (Java <c>findOuterRangeVariable</c>).
+    /// </summary>
+    /// <param name="qName">The variable's name.</param>
+    /// <returns>The binding to refer to (the innermost implicit parameter), or null.</returns>
+    /// <remarks>Not ported: XSLT's local variables.</remarks>
+    public ILocalBinding? FindOuterRangeVariable(StructuredQName qName) =>
+        FindOuterRangeVariable(qName, InlineFunctionStack, _env);
+
+    /// <summary>The static form of <see cref="FindOuterRangeVariable(StructuredQName)"/>.</summary>
+    /// <param name="qName">The variable's name.</param>
+    /// <param name="inlineFunctionStack">The inline functions being parsed.</param>
+    /// <param name="env">The static context.</param>
+    public static ILocalBinding? FindOuterRangeVariable(StructuredQName qName, List<InlineFunctionDetails> inlineFunctionStack,
+                                                        IStaticContext env)
+    {
+        if (inlineFunctionStack is null)
+        {
+            throw new ArgumentNullException(nameof(inlineFunctionStack));
+        }
+        var b2 = FindOuterXPathRangeVariable(qName, inlineFunctionStack);
+        if (b2 is not null)
+        {
+            return b2;
+        }
+        // Not an in-scope range variable: in a free-standing XPath expression, it may be a
+        // variable declared in the static context.
+        if (env is Sxpath.IndependentContext && inlineFunctionStack.Count > 0)
+        {
+            b2 = FindXPathParameter(qName, inlineFunctionStack, env);
+        }
+        return b2;
+    }
+
+    // The Java's loops over the variables already used stop one short of the end
+    // (outerVariablesUsed().size() - 1), so a variable used last is given another implicit
+    // parameter when it is used again; the port does the same.
+    private static ILocalBinding? FindOuterXPathRangeVariable(StructuredQName qName, List<InlineFunctionDetails> inlineFunctionStack)
+    {
+        for (var s = inlineFunctionStack.Count - 1; s >= 0; s--)
+        {
+            var details = inlineFunctionStack[s];
+            var outerVariables = details.OuterVariables;
+            for (var v = outerVariables.Count - 1; v >= 0; v--)
+            {
+                var b2 = outerVariables[v];
+                if (b2.VariableQName.Equals(qName))
+                {
+                    for (var bs = s; bs <= inlineFunctionStack.Count - 1; bs++)
+                    {
+                        details = inlineFunctionStack[bs];
+                        var found = false;
+                        for (var p = 0; p < details.OuterVariablesUsed.Count - 1; p++)
+                        {
+                            if (details.OuterVariablesUsed[p] == b2)
+                            {
+                                b2 = details.ImplicitParams[p];
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (!found)
+                        {
+                            details.OuterVariablesUsed.Add(b2);
+                            var ufp = new UserFunctionParameter
+                            {
+                                VariableQName = qName,
+                                RequiredType = b2.RequiredType,
+                            };
+                            details.ImplicitParams.Add(ufp);
+                            b2 = ufp;
+                        }
+                    }
+                    return b2;
+                }
+            }
+            var b3 = BindParametersInNestedFunctions(qName, inlineFunctionStack, s);
+            if (b3 is not null)
+            {
+                return b3;
+            }
+        }
+        return null;
+    }
+
+    private static ILocalBinding? FindXPathParameter(StructuredQName qName, List<InlineFunctionDetails> inlineFunctionStack,
+                                                     IStaticContext env)
+    {
+        if (env is Sxpath.IndependentContext ic)
+        {
+            var var = ic.GetExternalVariable(qName);
+            if (var is not null)
+            {
+                var details = inlineFunctionStack[0];
+                var found = false;
+                for (var p = 0; p < details.OuterVariablesUsed.Count; p++)
+                {
+                    if (details.OuterVariablesUsed[p].VariableQName.Equals(qName))
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found)
+                {
+                    details.OuterVariablesUsed.Add(var);
+                    var ufp = new UserFunctionParameter
+                    {
+                        VariableQName = qName,
+                        RequiredType = var.RequiredType,
+                    };
+                    details.ImplicitParams.Add(ufp);
+                }
+                // Now do the same for the inner inline functions, binding to the parameter of
+                // the next containing function.
+                return BindParametersInNestedFunctions(qName, inlineFunctionStack, 0);
+            }
+        }
+        return null;
+    }
+
+    private static ILocalBinding? BindParametersInNestedFunctions(StructuredQName qName,
+                                                                  List<InlineFunctionDetails> inlineFunctionStack, int start)
+    {
+        var details = inlineFunctionStack[start];
+        var parameters = details.ImplicitParams;
+        foreach (var param in parameters)
+        {
+            if (param.VariableQName.Equals(qName))
+            {
+                ILocalBinding b2 = param;
+                for (var bs = start + 1; bs <= inlineFunctionStack.Count - 1; bs++)
+                {
+                    details = inlineFunctionStack[bs];
+                    var found = false;
+                    for (var p = 0; p < details.OuterVariablesUsed.Count - 1; p++)
+                    {
+                        if (details.OuterVariablesUsed[p] == param)
+                        {
+                            b2 = details.ImplicitParams[p];
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found)
+                    {
+                        details.OuterVariablesUsed.Add(param);
+                        var ufp = new UserFunctionParameter
+                        {
+                            VariableQName = qName,
+                            RequiredType = param.RequiredType,
+                        };
+                        details.ImplicitParams.Add(ufp);
+                        b2 = ufp;
+                    }
+                }
+                return b2;
+            }
+        }
+        return null;
+    }
 
     /// <summary>
     /// Reports a call on a function that isn't found: a static error XPST0017, or in
@@ -2566,10 +3238,7 @@ public class XPathParser
     /// <summary>The innermost range variable with a name, or null.</summary>
     /// <param name="qName">The name.</param>
     /// <returns>The variable, or null.</returns>
-    /// <remarks>
-    /// The Java then looks in the scopes outside an inline function; inline functions aren't
-    /// ported yet.
-    /// </remarks>
+    /// <remarks>Then it looks in the scopes outside the inline functions being parsed.</remarks>
     protected ILocalBinding? FindRangeVariable(StructuredQName qName)
     {
         for (var v = _rangeVariables.Count - 1; v >= 0; v--)
@@ -2580,7 +3249,7 @@ public class XPathParser
                 return b;
             }
         }
-        return null;
+        return FindOuterRangeVariable(qName);
     }
 
     /// <summary>Resolves a lexical QName and allocates its fingerprint.</summary>
