@@ -1,0 +1,92 @@
+// Ported from net/sf/saxon/expr/XPathContext.java (in part) (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Om;
+using Saxon.Value;
+
+namespace Saxon.Expr;
+
+/// <summary>
+/// The dynamic context of an evaluation: the focus (context item, position and size), the
+/// local variables, the controller, and the calling context.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A <em>major</em> context (<see cref="XPathContextMajor"/>) is made where a new stack frame
+/// or other state starts, for example for a function call; a <em>minor</em> context
+/// (<see cref="XPathContextMinor"/>) is made where only the focus changes, as in a path
+/// expression.
+/// </para>
+/// <para>
+/// Only what XPath evaluation needs is ported so far. Not yet: parameters, the current mode,
+/// template rule, group, merge group and regex iterators, the current component, output state,
+/// resource resolvers, error reporters, thread managers and the stack of frames for
+/// diagnostics, which come with XQuery and XSLT.
+/// </para>
+/// </remarks>
+public interface IXPathContext
+{
+    /// <summary>A new major context, copying this one's state, with this one as its caller.</summary>
+    XPathContextMajor NewContext();
+
+    /// <summary>A new major context with nothing but the controller.</summary>
+    XPathContextMajor NewCleanContext();
+
+    /// <summary>A new minor context, copying this one's state, with this one as its caller.</summary>
+    XPathContextMinor NewMinorContext();
+
+    /// <summary>The controller, or null.</summary>
+    Controller? Controller { get; }
+
+    /// <summary>The configuration.</summary>
+    Configuration Configuration { get; }
+
+    /// <summary>The name pool.</summary>
+    NamePool NamePool { get; }
+
+    /// <summary>The calling context, or null.</summary>
+    IXPathContext? Caller { get; set; }
+
+    /// <summary>The nearest major context: this one, or a caller.</summary>
+    XPathContextMajor MajorContext { get; }
+
+    /// <summary>Makes an iterator track the focus, and makes it the current iterator.</summary>
+    /// <param name="iter">The iterator.</param>
+    /// <returns>The focus-tracking iterator.</returns>
+    IFocusIterator TrackFocus(ISequenceIterator iter);
+
+    /// <summary>The iterator whose current item is the context item, or null if the focus is absent.</summary>
+    IFocusIterator? CurrentIterator { get; set; }
+
+    /// <summary>The context item, or null if it is absent.</summary>
+    IItem? ContextItem { get; }
+
+    /// <summary>The context size (the value of <c>last()</c>).</summary>
+    /// <exception cref="Trans.XPathException">The focus is absent (XPDY0002).</exception>
+    int GetLast();
+
+    /// <summary>Whether the context position is the last.</summary>
+    /// <exception cref="Trans.XPathException">The focus is absent (XPDY0002).</exception>
+    bool IsAtLast();
+
+    /// <summary>The local variables.</summary>
+    StackFrame StackFrame { get; }
+
+    /// <summary>The value of a local variable.</summary>
+    /// <param name="slotNumber">The variable's slot.</param>
+    ISequence? EvaluateLocalVariable(int slotNumber);
+
+    /// <summary>Sets a local variable (to a repeatable form of the value).</summary>
+    /// <param name="slotNumber">The variable's slot.</param>
+    /// <param name="value">The value.</param>
+    void SetLocalVariable(int slotNumber, ISequence value);
+
+    /// <summary>The current date and time, fixed for the whole evaluation.</summary>
+    DateTimeValue CurrentDateTime { get; }
+
+    /// <summary>The implicit timezone, in minutes.</summary>
+    int ImplicitTimezone { get; }
+}

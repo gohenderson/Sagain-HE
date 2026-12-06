@@ -39,6 +39,9 @@ a test (CLAUDE.md).
 | 20 | `type/gnode/NamedXNodeType.explainMismatch` (and `DocumentNodeType`) | Throws `ClassCastException` for an item that isn't a node | [#10] | No |
 | 21 | `tree/util/Navigator.getPath` | The path of a default namespace node misses a `)` | [#10] | No |
 | 22 | `pattern/PortableNamedXNodeType.getBasicAlphaCode` | Gives "NA" (attribute) for processing-instruction and namespace tests | [#10] | No |
+| 23 | `expr/SlashExpression.getCost` (and `FilterExpression`) | Every path and filter costs at least the maximum | [#12] | No |
+| 24 | `expr/RangeExpression.makeConstantRange` | A big constant range that starts at 0 is empty | [#12] | No |
+| 25 | `expr/parser/XPathParser.makeNestedLocation` | A standalone expression's syntax errors are two lines and one column early | [#12] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -53,6 +56,13 @@ a string where a named element is required, such as
 `ClassCastException` instead of the type error XPTY0004 (with `element()` it gives XPTY0004).
 Bugs 21 and 22 give wrong text rather than wrong results: `Navigator.getPath` is used in
 messages and traces, and the alpha code is Saxon's short written code for a type.
+
+Bugs 23 to 25, found while porting the core of XPath ([#12]), reach users of the Java's XPath
+API. Bug 23 gives every path and filter the maximum cost, so the optimizer can't tell cheap
+predicates from dear ones when it orders them. Bug 24 gives a wrong answer:
+`(0 to 100000000000000000000)[3]` is `()` on the Java, which should stop with XPDY0130 as it
+does when the range is only known at run time. Bug 25 sends a reader to the wrong line: the
+syntax error in `1 +` is reported on line -1.
 
 The `value` and `type` ports ([#5], [#6]) found no bugs: their differences from the Java are all
 deliberate (ARCHITECTURE.md). Comments in the Java that name a Saxon bug number (for example
@@ -279,6 +289,50 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `SequenceTests.BigRangeIteratorResidueIsTheIntegersNotYetRead`.
 - **Reported to Saxonica:** no.
 
+### 23. `SlashExpression.getCost` and `FilterExpression.getCost` cost at least the maximum
+
+- **Java:** `expr/SlashExpression.java`, `getCost()`, lines 545-551;
+  `expr/FilterExpression.java`, `getCost()`, line 537.
+- **What goes wrong:** both end with `Math.max(cost, MAX_COST)`, so a path or filter costs at
+  least `MAX_COST` (1E9) however cheap its parts. The documentation describes a cost estimate
+  for ordering predicates and the other expressions cap their cost with `Math.min`. On the
+  Java `a` costs 1.0E9 and `a/b` 1.000000026E9, so predicates that contain paths all look
+  equally dear.
+- **Confirmed:** on the Java reference build, by printing the costs of parsed expressions.
+- **Port:** `Math.Min`, as the other expressions.
+- **Test:** `XPathTests.APathOrFilterCostsLessThanTheMaximum`.
+- **Reported to Saxonica:** no.
+
+### 24. `RangeExpression.makeConstantRange` makes a big range that starts at 0 empty
+
+- **Java:** `expr/RangeExpression.java`, `makeConstantRange()`, line 148.
+- **What goes wrong:** for bounds too big for a `long`, the test for an empty range is
+  `i0.equals(BigInteger.ZERO) || i0.compareTo(i2) > 0`. The first half, probably left over from
+  an older step variable, makes any such range from 0 empty: `(0 to 100000000000000000000)[3]`
+  gives `()`. The same range built at run time (`(0 to $big)[3]`) stops with XPDY0130, as it
+  should, since it is too long for Saxon.
+- **Confirmed:** on the Java reference build, through the XPath API.
+- **Port:** drops the test for zero, so the range goes on to the XPDY0130 check.
+- **Test:** `XPathTests.AConstantRangeFromZeroIsAsLongAsItSays`.
+- **Reported to Saxonica:** no.
+
+## `net.sf.saxon.expr.parser`
+
+### 25. `XPathParser.makeNestedLocation` reports a standalone expression's syntax errors two lines early
+
+- **Java:** `expr/parser/XPathParser.java`, `makeNestedLocation()`, lines 5947-5956.
+- **What goes wrong:** an expression with no container (the XPath API's default containing
+  location is `Loc.NONE`, line -1) gets a plain `Loc` with lines and columns counted from 1,
+  unless there's nearby text. A syntax error always has nearby text, so its location is a
+  `NestedLocation` in `Loc.NONE`, whose line is -1 plus the 0-based line and whose column is
+  0-based. `1 +` is reported at line -1, and `1 +\n  (2, 3` at line 0, column 8,
+  instead of line 1, column 4 and line 2, column 9.
+- **Confirmed:** on the Java reference build, through the XPath API.
+- **Port:** nests the location in line 1 of the expression and counts columns from 1, so
+  syntax errors and other errors give the same line and column.
+- **Test:** `XPathTests.ASyntaxErrorSaysWhere`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.tree.iter`
 
 ### 18. `ArrayIterator.Of.getResidue` counts the start of a slice twice
@@ -379,3 +433,4 @@ owner of this repository.
 [#7]: https://github.com/gohenderson/Saxon-HE.NET/pull/7
 [#9]: https://github.com/gohenderson/Saxon-HE.NET/pull/9
 [#10]: https://github.com/gohenderson/Saxon-HE.NET/pull/10
+[#12]: https://github.com/gohenderson/Saxon-HE.NET/pull/12

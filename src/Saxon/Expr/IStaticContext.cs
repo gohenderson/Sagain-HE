@@ -1,0 +1,90 @@
+// Ported from net/sf/saxon/expr/StaticContext.java (in part) (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Api;
+using Saxon.Expr.Parser;
+using Saxon.Om;
+using Saxon.Type;
+using Saxon.Value;
+
+namespace Saxon.Expr;
+
+/// <summary>
+/// The static context of an expression: what is known about it when it is compiled, such as
+/// its namespaces, variables, base URI and default collation.
+/// </summary>
+/// <remarks>
+/// Not yet ported: the imported schema, the function library, decimal formats, keys, type
+/// aliases, the optimizer options, prolog namespaces and the early evaluation context; they
+/// come with functions, XQuery and XSLT.
+/// </remarks>
+public interface IStaticContext
+{
+    /// <summary>The configuration.</summary>
+    Configuration Configuration { get; }
+
+    /// <summary>The package the expression belongs to.</summary>
+    PackageData PackageData { get; }
+
+    /// <summary>A dynamic context for evaluating expressions at compile time (constant folding).</summary>
+    IXPathContext MakeEarlyEvaluationContext();
+
+    /// <summary>A retained static context: the parts of this one needed at run time.</summary>
+    RetainedStaticContext MakeRetainedStaticContext();
+
+    /// <summary>Where the expression is: the location of its containing construct.</summary>
+    ILocation ContainingLocation { get; }
+
+    /// <summary>Reports a warning.</summary>
+    /// <param name="message">The message.</param>
+    /// <param name="errorCode">The warning's code, or null.</param>
+    /// <param name="locator">Where, or null.</param>
+    void IssueWarning(string message, string? errorCode, ILocation? locator);
+
+    /// <summary>The system identifier of the module, or null.</summary>
+    string? SystemId { get; }
+
+    /// <summary>The static base URI, or null.</summary>
+    string? StaticBaseUri { get; }
+
+    /// <summary>A reference to a variable declared outside the expression (not a range variable).</summary>
+    /// <param name="qName">The variable's name.</param>
+    /// <exception cref="Trans.XPathException">The variable isn't declared (XPST0008).</exception>
+    Expression BindVariable(StructuredQName qName);
+
+    /// <summary>The default collation's URI.</summary>
+    string DefaultCollationName { get; }
+
+    /// <summary>The default namespace for element names.</summary>
+    NamespaceUri DefaultElementNamespace { get; }
+
+    /// <summary>How unprefixed element names match namespaces.</summary>
+    UnprefixedElementMatchingPolicy UnprefixedElementMatchingPolicy { get; set; }
+
+    /// <summary>The default namespace for function names.</summary>
+    NamespaceUri DefaultFunctionNamespace { get; }
+
+    /// <summary>Whether XPath 1.0 compatibility mode is on.</summary>
+    bool IsInBackwardsCompatibleMode { get; }
+
+    /// <summary>The namespace bindings.</summary>
+    INamespaceResolver NamespaceResolver { get; }
+
+    /// <summary>The required type of the context item.</summary>
+    IItemType RequiredContextItemType { get; }
+
+    /// <summary>The required type of the context value.</summary>
+    SequenceType RequiredContextValueType { get; }
+
+    /// <summary>The XPath version, times ten (for example 31).</summary>
+    int XPathVersion { get; }
+
+    /// <summary>
+    /// The optimizations enabled. (The Java's default method returns the configuration's; .NET
+    /// Framework has no default interface methods, so each implementation does.)
+    /// </summary>
+    Parser.OptimizerOptions OptimizerOptions { get; }
+}

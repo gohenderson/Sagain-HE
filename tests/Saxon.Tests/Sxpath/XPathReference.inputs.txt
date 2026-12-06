@@ -1,0 +1,407 @@
+# Expressions for tools/reference/XPathReference.java and XPathReferenceTests.cs.
+# Variables: $i = 7, $d = 2.5e0, $s = "abc", $u = xs:untypedAtomic("12"), $e = (), $n = the document or ().
+# Literals and sequences
+1
+1.5
+1.5e0
+.5
+1e3
+'abc'
+"a""b"
+'it''s'
+()
+(1, 2, 3)
+((1, 2), (), (3))
+99999999999999999999
+1.000
+0.0e0
+# Variables
+$i
+$d
+$s
+$u
+$e
+$i, $s
+$nope
+# Arithmetic
+1 + 2
+1 - 2
+2 * 3
+7 div 2
+7 idiv 2
+7 mod 2
+-7 mod 2
+7 mod -2
+-7 idiv 2
+1 div 0
+1 idiv 0
+1 mod 0
+1.0 div 0
+1e0 div 0
+-1e0 div 0
+0e0 div 0
+1.5 + 1
+1.5 + 1e0
+1 + 1e0
+$u + 1
+$u * $u
+$i * $d
+$s + 1
+() + 1
+1 + ()
+(1, 2) + 1
+-$i
++$i
+- - 3
+-(1.5)
+-'a'
+9223372036854775807 + 1
+-9223372036854775808 - 1
+3037000500 * 3037000500
+10 div 4
+10 idiv 4.5
+10.5 mod 3
+2e0 * 3
+(1.5 cast as xs:float) + 1
+(1.5 cast as xs:float) + 1e0
+(1 cast as xs:float) div 3
+1 div 3
+2 div 3.0
+1e300 * 1e300
+# Value comparisons
+1 eq 1
+1 eq 1.0
+1 eq 1e0
+1 lt 2
+'a' lt 'b'
+'a' eq 'A'
+$u eq '12'
+$u eq 12
+1 eq 'a'
+() eq 1
+(1, 2) eq 1
+1e0 div 0 eq 1e0 div 0
+0e0 div 0 eq 0e0 div 0
+0e0 div 0 ne 0e0 div 0
+('2020-01-01' cast as xs:date) lt ('2020-01-02' cast as xs:date)
+('2020-01-01' cast as xs:date) eq ('2020-01-01T00:00:00' cast as xs:dateTime)
+('P1Y' cast as xs:duration) eq ('P12M' cast as xs:duration)
+('P1Y' cast as xs:duration) lt ('P12M' cast as xs:duration)
+('P1Y' cast as xs:yearMonthDuration) lt ('P13M' cast as xs:yearMonthDuration)
+('true' cast as xs:boolean) eq ('1' cast as xs:boolean)
+('xs:a' cast as xs:QName) eq ('xs:a' cast as xs:QName)
+('0A' cast as xs:hexBinary) eq ('0a' cast as xs:hexBinary)
+# General comparisons
+1 = 1
+(1, 2) = 2
+(1, 2) = (3, 4)
+(1, 2) != (1, 2)
+() = ()
+() != 1
+$u = 12
+$u = '12'
+$u = 12.0
+$u = $u
+(1, 'a') = 'a'
+1 = 'a'
+(1, 2, 3) < 2
+(1, 2, 3) > (3, 4)
+('a' cast as xs:untypedAtomic) = ('a' cast as xs:untypedAtomic)
+('1e0' cast as xs:untypedAtomic) = 1
+('x' cast as xs:untypedAtomic) = 1
+1 < 2 < 3
+# Logical
+1 and 0
+1 or 0
+'' or ()
+(1, 2) and 1
+'a' and 'b'
+() and (1 div 0)
+1 or (1 div 0)
+(1 div 0) or 1
+0 and (1 div 0)
+('' cast as xs:untypedAtomic) or 0
+1e0 div 0 and 1
+0e0 div 0 or 0
+# Conditionals and quantifiers
+if (1) then 'y' else 'n'
+if (()) then 'y' else 'n'
+if ((1, 2)) then 'y' else 'n'
+some $x in (1, 2, 3) satisfies $x > 2
+every $x in (1, 2, 3) satisfies $x > 2
+every $x in () satisfies $x
+some $x in (1, 2), $y in (2, 3) satisfies $x = $y
+some $x in (1, 'a') satisfies $x = 1
+# for and let
+for $x in (1, 2, 3) return $x * 2
+for $x in (1, 2), $y in (10, 20) return $x + $y
+for $x in () return 1
+let $x := 3 return $x * $x
+let $x := (1, 2), $y := $x return ($y, $x)
+let $x := 1 return let $x := 2 return $x
+for $x in 1 to 3 return for $y in 1 to $x return $y
+let $i := 99 return $i
+# Ranges
+1 to 5
+5 to 1
+3 to 3
+() to 3
+1 to ()
+1.5 to 3
+'1' to 3
+$u to 14
+-2 to 2
+9223372036854775806 to 9223372036854775807
+reverse
+count
+(1 to 3)[2]
+(1 to 10)[. mod 3 = 0]
+# Simple map
+(1, 2, 3) ! (. * 2)
+(1 to 3) ! (. + 10)
+(1 to 3) ! (. - $i)
+'a' ! (., .)
+() ! 1
+(1, 2) ! ()
+# Date, time and duration arithmetic
+('2020-01-31' cast as xs:date) + ('P1M' cast as xs:yearMonthDuration)
+('2020-03-01' cast as xs:date) - ('2020-02-01' cast as xs:date)
+('2020-03-01T10:00:00Z' cast as xs:dateTime) - ('PT90M' cast as xs:dayTimeDuration)
+('10:00:00' cast as xs:time) + ('PT3H' cast as xs:dayTimeDuration)
+('P1Y' cast as xs:yearMonthDuration) * 2.5
+('PT1H' cast as xs:dayTimeDuration) div ('PT20M' cast as xs:dayTimeDuration)
+('P2Y' cast as xs:yearMonthDuration) div 0
+('PT1H' cast as xs:dayTimeDuration) + ('P1M' cast as xs:yearMonthDuration)
+('2020-01-01' cast as xs:date) + 1
+('P1Y' cast as xs:duration) + ('P1Y' cast as xs:duration)
+# Rewrites the optimizer makes
+(1 to 5) ! (. + $i)
+(1 to 5) ! (. - 1)
+(1 to $i) ! (. + 1)
+(1 to 3) ! (. + 1.5)
+(1 to 3) ! (. * 2)
+($i to 9) ! (. + $i)
+for $x in (1 to 3) return ($x, $x)
+let $x := (1 to 3) return $x[2]
+(1, 2, 3)[$i - 5]
+(1, 2, 3)[. > 1][1]
+(5, 6, 7)[position]
+($i, $d)[2]
+# Casts
+'12' cast as xs:integer
+'12.5' cast as xs:decimal
+'1e2' cast as xs:double
+'abc' cast as xs:integer
+'' cast as xs:integer
+() cast as xs:integer
+() cast as xs:integer?
+(1, 2) cast as xs:integer
+12 cast as xs:string
+12.50 cast as xs:string
+1e6 cast as xs:string
+1e-7 cast as xs:string
+0.000001e0 cast as xs:string
+1.5e0 cast as xs:integer
+-0.0e0 cast as xs:string
+('INF' cast as xs:double) cast as xs:integer
+('NaN' cast as xs:double) cast as xs:decimal
+3.7 cast as xs:integer
+-3.7 cast as xs:integer
+'true' cast as xs:boolean
+'0' cast as xs:boolean
+'yes' cast as xs:boolean
+1 cast as xs:boolean
+0e0 cast as xs:boolean
+'2020-02-30' cast as xs:date
+'2020-02-29' cast as xs:date
+'2020-02-29T12:00:00Z' cast as xs:dateTime
+'2020-02-29T24:00:00' cast as xs:dateTime
+('2020-02-29T12:30:00+05:00' cast as xs:dateTime) cast as xs:date
+('2020-02-29T12:30:00+05:00' cast as xs:dateTime) cast as xs:time
+'P1Y2M3DT4H' cast as xs:duration
+'P1Y2M3DT4H' cast as xs:yearMonthDuration
+('P1Y2M3DT4H' cast as xs:duration) cast as xs:dayTimeDuration
+'0A' cast as xs:hexBinary
+'AAEC' cast as xs:base64Binary
+('000102' cast as xs:hexBinary) cast as xs:base64Binary
+'http://a b' cast as xs:anyURI
+'xs:integer' cast as xs:QName
+' 12 ' cast as xs:integer
+'12' cast as xs:byte
+'300' cast as xs:byte
+'-1' cast as xs:nonNegativeInteger
+'a b' cast as xs:NCName
+'abc' cast as xs:token
+' a  b ' cast as xs:normalizedString
+'2020' cast as xs:gYear
+'--12-25' cast as xs:gMonthDay
+1 cast as xs:anyAtomicType
+1 cast as xs:NOTATION
+1 cast as xs:nope
+1 cast as xs:untyped
+$u cast as xs:integer
+('5' cast as xs:integer) + 1
+('1.50' cast as xs:decimal)
+('1e-46' cast as xs:float)
+('-INF' cast as xs:double)
+(12 cast as xs:untypedAtomic)
+# Syntax and static errors
+1 +
+(1, 2
+1 2
+for $x in 1 return
+if (1) then 2
+$
+1 eq 2 eq 3
+1 to 2 to 3
+'abc
+let $x = 1 return $x
+some $x in 1 return $x
+1 instance
+child::
+foo::a
+@
+.. ..
+1 cast as
+- 
+# Node tests with no document
+nodoc
+.
+/
+a
+//a
+.. 
+@a
+# Paths over a document
+doc	<doc><a id="1">one</a><a id="2">two<b/></a><b><a id="3">three</a><c/></b><!--c1--><?pi data?><a/>text</doc>
+.
+/
+/doc
+/doc/a
+/doc/*
+/doc/node()
+/doc/text()
+/doc/comment()
+/doc/processing-instruction()
+/doc/processing-instruction('pi')
+/doc/processing-instruction(pi)
+/doc/processing-instruction('nope')
+//a
+//a/@id
+//@id
+//a[@id = '2']
+//a[2]
+(//a)[2]
+(//a)[1]
+//a[1]
+//a[@id][2]
+//a[. = 'two']
+//*
+//node()
+//text()
+count
+/doc/a/b
+/doc/a/..
+/doc/b/a/../c
+//a/ancestor::*
+//c/preceding::*
+//c/preceding-sibling::*
+//a[@id='1']/following::*
+//a[@id='1']/following-sibling::*
+/doc/b/descendant::*
+/doc/b/descendant-or-self::*
+//a/self::a
+//a/self::b
+//c/ancestor-or-self::node()
+/doc/attribute::*
+//a/attribute::id
+//a/@*
+/doc/a[1]/child::text()
+/descendant::a[2]
+//a/parent::*
+/doc/b/a/parent::b
+//a/namespace::*
+//a/namespace-node()
+/doc/a/string-length
+/doc/element()
+/doc/element(a)
+/doc/element(b)
+/doc/element(*)
+//attribute(id)
+//attribute()
+/document-node()
+/document-node(element(doc))
+/document-node(element(x))
+self::document-node()
+/doc/node()[2]
+/doc/(a, b)
+/doc/(1, 2)
+/doc/(a, 1)
+/doc/a/1
+(1, 2)/a
+/doc/a/@id/..
+/doc/a[@id = (1, 3)]
+/doc/a[@id = 2]
+/doc/a[@id eq '2']
+/doc/a[@id eq 2]
+//a[@id > 1]
+//a[b]
+//a[not]
+//a[c]
+//a[.//b]
+/doc/*[3]
+/doc/*[position]
+//a[1.5]
+//a[0]
+//a[true]
+/doc/a[$i]
+/doc/*[$i - 5]
+# Node-set operators
+//a | //b
+//a union //c
+//a intersect /doc/a
+//a except /doc/a
+/doc/a | /doc/a
+/doc/a except /doc/a
+(//a | //b)/@id
+/doc/* | /doc/text()
+/doc/@* | /doc/node()
+//b | 1
+1 | 2
+() | //c
+//c | ()
+//a intersect ()
+//a except ()
+/doc/a[1] intersect //a
+# Node comparisons
+/doc/a[1] is /doc/a[1]
+/doc/a[1] is /doc/a[2]
+/doc/a[1] << /doc/a[2]
+/doc/a[1] >> /doc/a[2]
+() is /doc/a[1]
+/doc/a is /doc/a[1]
+1 is 1
+# Mixed paths
+/doc/a ! @id
+/doc/a/@id ! (. + 1)
+//a ! (if (@id) then @id else 'none')
+/doc/a[1]/text() = 'one'
+/doc/a = 'two'
+/doc/a/@id = 3
+/doc/a/@id + 1
+/doc/a[1]/@id + 1
+/doc/a[1]/@id * $d
+for $a in //a return $a/@id
+some $a in //a satisfies $a/@id = 3
+/doc/a[1] = /doc/a[1]
+/doc/a[1] eq 'one'
+/doc/a eq 'one'
+//b = ''
+-//a[1]/@id
+/doc/a[@id = 1]/text() cast as xs:string
+/doc/a[@id = 1] cast as xs:string
+/doc/a[@id = 1]/@id cast as xs:integer
+(/doc/a)[3] cast as xs:string?
+$n
+$n/doc/a[1]
+$n//c

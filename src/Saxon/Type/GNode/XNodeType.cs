@@ -35,4 +35,7 @@ public abstract class XNodeType : GNodeType
 
     /// <summary>True: nilled elements match.</summary>
     public override bool IsNillable => true;
+
+    /// <inheritdoc/>
+    public override Coercion.CoercionPlan? GetCoercionPlan(int version) => Coercion.XNodeCoercionPlan.Instance;
 }

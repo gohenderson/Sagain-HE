@@ -4,6 +4,8 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Api;
+using Saxon.Expr;
 using Saxon.Om;
 
 namespace Saxon.Trans;
@@ -16,8 +18,8 @@ namespace Saxon.Trans;
 /// Java's <c>UncheckedXPathException</c>, which wraps an <c>XPathException</c> so it can pass
 /// through methods that can't throw checked exceptions, isn't ported: .NET has no checked
 /// exceptions, so the port throws the <see cref="XPathException"/> itself
-/// (ARCHITECTURE.md, "Differences"). Not yet ported: the location, the dynamic context and
-/// the failing expression (<c>s9api</c>, <c>expr</c>), and <c>makeXPathException</c> and
+/// (ARCHITECTURE.md, "Differences"). JAXP's <c>TransformerException.getLocator()</c> is
+/// <see cref="Location"/>. Not yet ported: <c>makeXPathException</c> and
 /// <c>fromXmlProcessingError</c>.
 /// </remarks>
 public class XPathException : Exception
@@ -50,6 +52,112 @@ public class XPathException : Exception
         SetErrorCode(errorCode);
     }
 
+    /// <summary>An error with a message, an error code, and where it happened.</summary>
+    public XPathException(string message, string? errorCode, ILocation? location)
+        : this(message, errorCode)
+    {
+        SetLocation(location);
+    }
+
+    /// <summary>An error with a message, an error code, and the dynamic context it happened in.</summary>
+    public XPathException(string message, string? errorCode, IXPathContext? context)
+        : this(message, errorCode)
+    {
+        XPathContext = context;
+    }
+
+    /// <summary>Where the error happened, or null if not known (Java <c>getLocator()</c>).</summary>
+    public ILocation? Location { get; private set; }
+
+    /// <summary>The dynamic context the error happened in, or null.</summary>
+    public IXPathContext? XPathContext { get; set; }
+
+    /// <summary>The expression that failed, or null.</summary>
+    public Expression? FailingExpression { get; private set; }
+
+    /// <summary>Sets where the error happened (a saved copy of the location); null is ignored.</summary>
+    public void SetLocation(ILocation? location)
+    {
+        if (location is not null)
+        {
+            Location = location.SaveLocation();
+        }
+    }
+
+    /// <summary>This error, with where it happened.</summary>
+    public XPathException WithLocation(ILocation? location)
+    {
+        SetLocation(location);
+        return this;
+    }
+
+    /// <summary>This error, with the dynamic context it happened in.</summary>
+    public XPathException WithXPathContext(IXPathContext? context)
+    {
+        XPathContext = context;
+        return this;
+    }
+
+    /// <summary>This error, with the expression that failed (and its location, if the error has none).</summary>
+    public XPathException WithFailingExpression(Expression? failingExpression)
+    {
+        if (failingExpression is not null)
+        {
+            FailingExpression = failingExpression;
+            MaybeSetLocation(failingExpression.Location);
+        }
+        return this;
+    }
+
+    /// <summary>This error, with the expression that failed if it hasn't one already.</summary>
+    public XPathException MaybeWithFailingExpression(Expression? failingExpression)
+    {
+        if (failingExpression is not null)
+        {
+            FailingExpression ??= failingExpression;
+            MaybeSetLocation(failingExpression.Location);
+        }
+        return this;
+    }
+
+    /// <summary>
+    /// Sets where the error happened if it isn't known yet, or if only the module is known
+    /// and it's the same module.
+    /// </summary>
+    public void MaybeSetLocation(ILocation? here)
+    {
+        if (here is null)
+        {
+            return;
+        }
+        if (Location is null)
+        {
+            Location = here.SaveLocation();
+        }
+        else if (Location.LineNumber == -1
+                 && !(Location.SystemId is not null && here.SystemId is not null && Location.SystemId != here.SystemId))
+        {
+            Location = here.SaveLocation();
+        }
+    }
+
+    /// <summary>This error, with <see cref="MaybeSetLocation"/> applied.</summary>
+    public XPathException MaybeWithLocation(ILocation? here)
+    {
+        MaybeSetLocation(here);
+        return this;
+    }
+
+    /// <summary>Sets the dynamic context if it isn't known yet.</summary>
+    public void MaybeSetContext(IXPathContext? context) => XPathContext ??= context;
+
+    /// <summary>This error, with <see cref="MaybeSetContext"/> applied.</summary>
+    public XPathException MaybeWithContext(IXPathContext? context)
+    {
+        XPathContext ??= context;
+        return this;
+    }
+
     /// <summary>An error with no message (for .NET's exception conventions).</summary>
     public XPathException()
     {
@@ -66,6 +174,8 @@ public class XPathException : Exception
             IsSyntaxError = IsSyntaxError,
             IsTypeError = IsTypeError,
             HostLanguage = HostLanguage,
+            Location = Location,
+            XPathContext = XPathContext,
         };
 
     /// <summary>Whether this is a static error (found while compiling).</summary>

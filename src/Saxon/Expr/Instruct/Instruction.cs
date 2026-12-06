@@ -1,0 +1,110 @@
+// Ported from net/sf/saxon/expr/instruct/Instruction.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr.Elab;
+using Saxon.Om;
+using Saxon.Str;
+using Saxon.Type;
+
+namespace Saxon.Expr.Instruct;
+
+/// <summary>
+/// The base of XSLT and XQuery instructions, which are usually evaluated in push mode (writing
+/// their result to an output); XPath's comma operator (<see cref="Block"/>) is one too.
+/// </summary>
+/// <remarks>
+/// Ported in part: push evaluation (<c>process</c>), parameter assembly and
+/// <c>getInstructionNameCode</c>-based names aren't ported yet, as push evaluation needs
+/// <c>event</c>. <see cref="Iterate"/> uses the elaborator's pull evaluation.
+/// </remarks>
+public abstract class Instruction : Expression
+{
+    /// <summary>Creates the instruction.</summary>
+    protected Instruction()
+    {
+    }
+
+    /// <inheritdoc/>
+    public override int GetImplementationMethod() => ProcessMethod;
+
+    /// <inheritdoc/>
+    public override bool IsInstruction => true;
+
+    /// <summary>The name code of the instruction (-1 if it isn't a named XSLT instruction).</summary>
+    public virtual int InstructionNameCode => -1;
+
+    /// <inheritdoc/>
+    public override string ExpressionName
+    {
+        get
+        {
+            var code = InstructionNameCode;
+            return code is >= 0 and < 1024 ? StandardNames.GetDisplayName(code) : base.ExpressionName;
+        }
+    }
+
+    /// <inheritdoc/>
+    public override IItemType ItemType => AnyItemType.Instance;
+
+    /// <inheritdoc/>
+    protected override int ComputeCardinality() => StaticProperty.AllowsZeroOrMore;
+
+    /// <inheritdoc/>
+    protected override int ComputeSpecialProperties()
+    {
+        var p = base.ComputeSpecialProperties();
+        if (AlwaysCreatesNewNodes)
+        {
+            p |= StaticProperty.AllNodesNewlyCreated;
+        }
+        return MayCreateNewNodes ? p : p | StaticProperty.NoNodesNewlyCreated;
+    }
+
+    /// <inheritdoc/>
+    public override int NetCost => 20;
+
+    /// <summary>Whether the instruction may create new nodes.</summary>
+    public virtual bool MayCreateNewNodes => false;
+
+    /// <summary>Whether the instruction always creates new nodes.</summary>
+    public virtual bool AlwaysCreatesNewNodes => false;
+
+    /// <summary>Whether any operand may create new nodes.</summary>
+    protected bool SomeOperandCreatesNewNodes()
+    {
+        foreach (var o in Operands())
+        {
+            var props = o.ChildExpression.SpecialProperties;
+            if ((props & StaticProperty.NoNodesNewlyCreated) == 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <inheritdoc/>
+    public override IItem? EvaluateItem(IXPathContext context) => MakeElaborator().ElaborateForItem()(context);
+
+    /// <inheritdoc/>
+    /// <exception cref="InvalidOperationException">The instruction can only be evaluated in push mode (not ported yet).</exception>
+    public override ISequenceIterator Iterate(IXPathContext context)
+    {
+        var elaborator = MakeElaborator();
+        if (elaborator is FallbackElaborator)
+        {
+            throw new InvalidOperationException("No iterate() method available for expression " + ToShortString());
+        }
+        return elaborator.ElaborateForPull()(context);
+    }
+
+    /// <inheritdoc/>
+    public sealed override UnicodeString EvaluateAsString(IXPathContext context)
+    {
+        var item = EvaluateItem(context);
+        return item is null ? EmptyUnicodeString.Instance : item.UnicodeStringValue;
+    }
+}

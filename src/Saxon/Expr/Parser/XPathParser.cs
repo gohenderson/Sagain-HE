@@ -1,0 +1,2341 @@
+// Ported from net/sf/saxon/expr/parser/XPathParser.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Api;
+using Saxon.Expr.Instruct;
+using Saxon.Expr.Sort;
+using Saxon.Om;
+using Saxon.Pattern;
+using Saxon.Pattern.NodeTest;
+using Saxon.Pattern.QName;
+using Saxon.Str;
+using Saxon.Trans;
+using Saxon.Type;
+using Saxon.Type.GNode;
+using Saxon.Value;
+
+namespace Saxon.Expr.Parser;
+
+/// <summary>
+/// The XPath parser: turns the text of an XPath expression into an expression tree, using a
+/// <see cref="Tokenizer"/> for the lexical analysis.
+/// </summary>
+/// <remarks>
+/// <para>Ported so far: the core of XPath 2.0, 3.0 and 3.1, that is literals, variables, the
+/// context item, parentheses, sequences, <c>for</c>, <c>let</c>, <c>some</c>, <c>every</c>,
+/// <c>if</c>, the arithmetic, comparison, logical, range, node-set and simple map operators,
+/// <c>cast as</c> to built-in atomic types, path expressions, axis steps with name and kind
+/// tests, and predicates.</para>
+/// <para>Constructs whose expressions aren't ported yet throw <see cref="NotSupportedException"/>:
+/// function calls, named function references and inline functions, <c>instance of</c>,
+/// <c>treat as</c>, <c>castable as</c>, casts to list and union types, <c>||</c>, maps, arrays,
+/// lookups, arrows, dynamic function calls, and <c>element(N, T)</c> tests with a type. The
+/// XQuery and XSLT pattern subclasses, the accelerator and the code injector aren't ported.</para>
+/// <para>XPath 4.0 syntax needs Saxon-PE, so in Saxon-HE asking for it throws a
+/// <see cref="LicenseException"/>, as the Java does; the 4.0 branches of the parser aren't
+/// ported for that reason.</para>
+/// <para>A reverse-axis step is wrapped in a document-order sort rather than a call on
+/// <c>fn:reverse</c>, until functions are ported. The result is the same: the step's nodes
+/// come from one axis in reverse document order, so reversing them is sorting them.</para>
+/// <para>Warnings are always reported: the configuration's <c>SUPPRESS_XPATH_WARNINGS</c>
+/// feature isn't ported yet.</para>
+/// </remarks>
+public class XPathParser
+{
+    /// <summary>The language being parsed, for diagnostics.</summary>
+    public enum ParsedLanguage
+    {
+        /// <summary>XPath.</summary>
+        XPath,
+
+        /// <summary>An XSLT pattern.</summary>
+        XsltPattern,
+
+        /// <summary>A sequence type.</summary>
+        SequenceType,
+
+        /// <summary>XQuery.</summary>
+        XQuery,
+
+        /// <summary>An extended item type.</summary>
+        ExtendedItemType,
+    }
+
+    private static readonly string[] NotAllowedAsNodeTest = ["array", "enum", "item", "map", "record"];
+
+    private Tokenizer? _t;
+    private IStaticContext _env;
+    private List<ILocalBinding> _rangeVariables = [];
+    private QNameParser? _qNameParser;
+    private Token _previousToken = Token.Unknown;
+    private ILocation _mostRecentLocation = Loc.None;
+
+    /// <summary>Creates a parser.</summary>
+    /// <param name="env">The static context.</param>
+    public XPathParser(IStaticContext env)
+    {
+        _env = env ?? throw new ArgumentNullException(nameof(env));
+    }
+
+    /// <summary>The tokenizer, once parsing has started.</summary>
+    public Tokenizer Tokenizer => _t ?? throw new InvalidOperationException("Parsing hasn't started");
+
+    private Tokenizer T => Tokenizer;
+
+    /// <summary>The static context.</summary>
+    public IStaticContext StaticContext => _env;
+
+    /// <summary>The language being parsed.</summary>
+    protected ParsedLanguage Language { get; set; } = ParsedLanguage.XPath;
+
+    /// <summary>The XPath language level, such as 20, 30 or 31 (XQuery 1.0 is 10).</summary>
+    protected int LanguageVersion { get; set; } = 20;
+
+    /// <summary>Whether XPath 3.1 syntax is allowed.</summary>
+    public bool IsAllowXPath31Syntax => LanguageVersion >= 31;
+
+    /// <summary>Whether XPath 4.0 syntax is allowed (never, in Saxon-HE).</summary>
+    public bool IsAllowXPath40Syntax => LanguageVersion >= 40;
+
+    /// <summary>Whether an expression consisting only of whitespace and comments is allowed, meaning <c>()</c>.</summary>
+    public bool IsAllowAbsentExpression { get; set; }
+
+    /// <summary>The QName parser, made when parsing starts if not set.</summary>
+    public QNameParser? QNameParser
+    {
+        get => _qNameParser;
+        set => _qNameParser = value;
+    }
+
+    private QNameParser QNames => _qNameParser ?? throw new InvalidOperationException("Parsing hasn't started");
+
+    /// <summary>The range variables in scope, innermost last.</summary>
+    public IList<ILocalBinding> RangeVariables
+    {
+        get => _rangeVariables;
+        set => _rangeVariables = new List<ILocalBinding>(value ?? throw new ArgumentNullException(nameof(value)));
+    }
+
+    /// <summary>Reads the next token, reporting a lexical error as a syntax error.</summary>
+    /// <exception cref="XPathException">A lexical error.</exception>
+    public void NextToken()
+    {
+        try
+        {
+            _previousToken = T.CurrentToken;
+            T.Next();
+        }
+        catch (XPathException e)
+        {
+            Grumble(e.Message);
+        }
+    }
+
+    /// <summary>Checks that the current token is the one expected.</summary>
+    /// <param name="token">The expected token.</param>
+    /// <exception cref="XPathException">It isn't.</exception>
+    public void Expect(Token token)
+    {
+        if (T.CurrentToken != token)
+        {
+            Grumble((_previousToken == Token.Unknown ? "" : "After " + _previousToken + " ") +
+                    "expected " + token + ", found " + T.CurrentToken);
+        }
+    }
+
+    /// <summary>Checks the current token and moves past it.</summary>
+    /// <param name="token">The expected token.</param>
+    /// <exception cref="XPathException">It isn't the current token.</exception>
+    public void ReadToken(Token token)
+    {
+        Expect(token);
+        NextToken();
+    }
+
+    /// <summary>The value of the current token, which must be a string literal.</summary>
+    /// <exception cref="XPathException">It isn't a string literal.</exception>
+    public string ExpectStringLiteral()
+    {
+        if (T.CurrentToken is StringLiteralToken s)
+        {
+            return s.Value;
+        }
+        Grumble((_previousToken == Token.Unknown ? "" : "After " + _previousToken + ", ") +
+                "expected string literal, found " + T.CurrentToken);
+        return "";
+    }
+
+    /// <summary>The current token, which must be a name.</summary>
+    /// <exception cref="XPathException">It isn't a name.</exception>
+    public string ExpectName()
+    {
+        if (T.CurrentToken is not NameToken)
+        {
+            Grumble((_previousToken == Token.Unknown ? "" : "After " + _previousToken + ", ") +
+                    "expected a name, found " + T.CurrentToken);
+        }
+        return T.CurrentName();
+    }
+
+    /// <summary>Reads a name and moves past it.</summary>
+    /// <exception cref="XPathException">The current token isn't a name.</exception>
+    public string ReadName()
+    {
+        var name = ExpectName();
+        NextToken();
+        return name;
+    }
+
+    /// <summary>Checks that the current token is a keyword.</summary>
+    /// <param name="keyword">The keyword.</param>
+    /// <exception cref="XPathException">It isn't.</exception>
+    public void ExpectKeyword(string keyword)
+    {
+        if (!IsKeyword(keyword))
+        {
+            Grumble("expected '" + keyword + "', found " + T.CurrentToken);
+        }
+    }
+
+    /// <summary>Checks that the current token is a keyword and moves past it.</summary>
+    /// <param name="keyword">The keyword.</param>
+    /// <exception cref="XPathException">It isn't.</exception>
+    public void ReadKeyword(string keyword)
+    {
+        ExpectKeyword(keyword);
+        NextToken();
+    }
+
+    /// <summary>Reports a syntax error (<c>XPST0003</c>, or <c>XTSE0340</c> in a pattern).</summary>
+    /// <param name="message">The message.</param>
+    /// <exception cref="XPathException">Always.</exception>
+    public void Grumble(string message) =>
+        Grumble(message, Language == ParsedLanguage.XsltPattern ? "XTSE0340" : "XPST0003");
+
+    /// <summary>Reports a static error.</summary>
+    /// <param name="message">The message.</param>
+    /// <param name="errorCode">The error code's local name, in the standard error namespace.</param>
+    /// <exception cref="XPathException">Always.</exception>
+    public void Grumble(string message, string errorCode) =>
+        Grumble(message, new StructuredQName("", NamespaceUri.Err, errorCode), _t is null ? -1 : _t.InputOffset);
+
+    /// <summary>Reports a static error at an offset in the expression.</summary>
+    /// <param name="message">The message.</param>
+    /// <param name="errorCode">The error code's local name, in the standard error namespace.</param>
+    /// <param name="offset">The offset, or -1 for the current token.</param>
+    /// <exception cref="XPathException">Always.</exception>
+    public void Grumble(string message, string errorCode, int offset) =>
+        Grumble(message, new StructuredQName("", NamespaceUri.Err, errorCode), offset);
+
+    /// <summary>Reports a static error.</summary>
+    /// <param name="message">The message.</param>
+    /// <param name="errorCode">The error code, or null for <c>XPST0003</c>.</param>
+    /// <exception cref="XPathException">Always.</exception>
+    protected void Grumble(string message, StructuredQName? errorCode) => Grumble(message, errorCode, -1);
+
+    /// <summary>Reports a static error at an offset in the expression.</summary>
+    /// <param name="message">The message.</param>
+    /// <param name="errorCode">The error code, or null for <c>XPST0003</c>.</param>
+    /// <param name="offset">The offset, or -1 for the current token.</param>
+    /// <exception cref="XPathException">Always.</exception>
+    protected void Grumble(string message, StructuredQName? errorCode, int offset)
+    {
+        errorCode ??= new StructuredQName("err", NamespaceUri.Err, "XPST0003");
+        string? nearbyText = null;
+        var line = -1;
+        var column = -1;
+        if (_t is not null)
+        {
+            nearbyText = _t.RecentText(-1);
+            if (offset == -1)
+            {
+                line = _t.LineNumber;
+                column = _t.ColumnNumber;
+            }
+            else
+            {
+                line = _t.GetLineNumber(offset);
+                column = _t.GetColumnNumber(offset);
+            }
+        }
+        var loc = MakeNestedLocation(_env.ContainingLocation, line, column, nearbyText);
+        var err = new XPathException(message)
+            .WithLocation(loc)
+            .AsStaticError()
+            .WithErrorCode(errorCode);
+        err.IsSyntaxError = errorCode.LocalPart == "XPST0003";
+        err.HostLanguage = LanguageName;
+        throw err;
+    }
+
+    /// <summary>Reports a warning through the static context.</summary>
+    /// <param name="message">The message.</param>
+    /// <param name="errorCode">The warning code.</param>
+    protected void Warning(string message, string errorCode)
+    {
+        if (message is null)
+        {
+            throw new ArgumentNullException(nameof(message));
+        }
+        var s = T.RecentText(-1);
+        var prefix = (message.StartsWith("...", StringComparison.Ordinal) ? "near" : "in") + ' ' + Err.Wrap(s) + ":\n    ";
+        _env.IssueWarning(prefix + message, errorCode, MakeLocation());
+    }
+
+    /// <summary>Sets the language and its version.</summary>
+    /// <param name="language">The language.</param>
+    /// <param name="version">The version, such as 30; 0 means 30, and 305 means 3.0 with XSLT 3.0's extensions.</param>
+    /// <exception cref="ArgumentException">An unsupported version.</exception>
+    /// <exception cref="LicenseException">Version 40, which needs Saxon-PE.</exception>
+    protected void SetLanguage(ParsedLanguage language, int version)
+    {
+        if (version == 0)
+        {
+            version = 30;
+        }
+        if (version == 305)
+        {
+            // The XSLT 3.0 extensions to XPath 3.0 (maps) aren't ported yet.
+            version = 30;
+        }
+        if (version == 40)
+        {
+            _env.Configuration.CheckLicensedFeature(Configuration.LicenseFeature.ProfessionalEdition, "XPath 4.0 Syntax", -1);
+        }
+        switch (language)
+        {
+            case ParsedLanguage.XPath:
+            case ParsedLanguage.XsltPattern:
+            case ParsedLanguage.SequenceType:
+                if (version is not (20 or 30 or 31 or 40))
+                {
+                    throw new ArgumentException("Unsupported language version " + version, nameof(version));
+                }
+                break;
+            case ParsedLanguage.XQuery:
+                if (version is not (10 or 30 or 31 or 40))
+                {
+                    throw new ArgumentException("Unsupported language version " + version, nameof(version));
+                }
+                break;
+            default:
+                throw new ArgumentException("Unknown language " + language, nameof(language));
+        }
+        Language = language;
+        LanguageVersion = version;
+    }
+
+    /// <summary>The language's name, for diagnostics.</summary>
+    protected string LanguageName => Language switch
+    {
+        ParsedLanguage.XsltPattern => "XSLT Pattern",
+        ParsedLanguage.SequenceType => "SequenceType",
+        ParsedLanguage.XQuery => "XQuery",
+        _ => "XPath",
+    };
+
+    /// <summary>The current token as text, for diagnostics.</summary>
+    protected virtual string CurrentTokenDisplay() => T.CurrentToken.ToString();
+
+    /// <summary>Parses an expression.</summary>
+    /// <param name="expression">The text containing the expression.</param>
+    /// <param name="start">The offset where the expression starts.</param>
+    /// <param name="finished">When the expression ends, such as <see cref="Tokenizer.EndOfInput"/>.</param>
+    /// <param name="env">The static context.</param>
+    /// <returns>The expression tree.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public Expression Parse(string expression, int start, Func<Tokenizer, bool> finished, IStaticContext env)
+    {
+        _env = env ?? throw new ArgumentNullException(nameof(env));
+        var languageVersion = env.XPathVersion;
+        if (languageVersion == 20 && Language == ParsedLanguage.XQuery)
+        {
+            languageVersion = 10;
+        }
+        SetLanguage(Language, languageVersion);
+        _t = new Tokenizer
+        {
+            LanguageLevel = env.XPathVersion,
+            // The Java also allows them when the ALLOW_SYNTAX_EXTENSIONS feature is set, which isn't ported.
+            AllowSaxonExtensions = env.XPathVersion == 40,
+        };
+        _t.SetFinishCondition(finished);
+        var offset = _t.CurrentTokenStartOffset;
+        CustomizeTokenizer(_t);
+        try
+        {
+            _t.Tokenize(expression, start, -1);
+        }
+        catch (XPathException err)
+        {
+            Grumble(err.Message);
+        }
+        if (_t.CurrentToken == Token.Eof)
+        {
+            if (IsAllowAbsentExpression)
+            {
+                Expression result = Literal.MakeEmptySequence();
+                result.SetRetainedStaticContext(env.MakeRetainedStaticContext());
+                SetLocation(result);
+                return result;
+            }
+            Grumble("The expression is empty");
+        }
+        var exp = ParseExpression();
+        if (_t.CurrentToken != Token.Eof)
+        {
+            Grumble("Unexpected token " + CurrentTokenDisplay() + ": no further input expected");
+        }
+        SetLocation(exp, offset);
+        exp.SetRetainedStaticContextThoroughly(env.MakeRetainedStaticContext());
+        return exp;
+    }
+
+    /// <summary>Lets a subclass adjust the tokenizer before parsing starts.</summary>
+    /// <param name="t">The tokenizer.</param>
+    protected virtual void CustomizeTokenizer(Tokenizer t)
+    {
+    }
+
+    /// <summary>The offset of the token after the expression, once it's parsed.</summary>
+    public int OffsetAfterParsing => T.CurrentTokenStartOffset;
+
+    /// <summary>Parses an expression: <c>ExprSingle ( ',' ExprSingle )*</c>.</summary>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public Expression ParseExpression()
+    {
+        var offset = T.CurrentTokenStartOffset;
+        _qNameParser ??= new QNameParser(_env.NamespaceResolver)
+            .WithAcceptEQName(LanguageVersion >= 30, LanguageVersion)
+            .WithErrorOnBadSyntax(Language == ParsedLanguage.XsltPattern ? "XTSE0340" : "XPST0003")
+            .WithErrorOnUnresolvedPrefix("XPST0081");
+        var exp = ParseExprSingle();
+        List<Expression>? list = null;
+        while (T.CurrentToken == Token.Comma)
+        {
+            list ??= new List<Expression>(10) { exp };
+            NextToken();
+            var next = ParseExprSingle();
+            SetLocation(next);
+            list.Add(next);
+        }
+        if (list is not null)
+        {
+            exp = Block.MakeBlock(list);
+            SetLocation(exp, offset);
+        }
+        return exp;
+    }
+
+    /// <summary>Parses an <c>ExprSingle</c>: a <c>for</c>, <c>let</c>, quantified or <c>if</c> expression, or an <c>OrExpr</c>.</summary>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public Expression ParseExprSingle()
+    {
+        var peek = T.PeekAhead();
+        if (peek == Token.Eof || peek == Token.Comma || peek == Token.RParen || peek == Token.RSqB)
+        {
+            var tok = T.CurrentToken;
+            if (tok is StringLiteralToken)
+            {
+                return ParseStringLiteral(true);
+            }
+            if (tok is NumericLiteralToken)
+            {
+                return ParseNumericLiteral(true);
+            }
+            if (tok is NameToken)
+            {
+                return ParseBasicStep(true);
+            }
+            if (tok == Token.Dot)
+            {
+                NextToken();
+                Expression cie = new ContextItemExpression();
+                SetLocation(cie);
+                return cie;
+            }
+            if (tok == Token.DotDot)
+            {
+                NextToken();
+                Expression pne = new AxisExpression(AxisInfo.Parent, null);
+                SetLocation(pne);
+                return pne;
+            }
+        }
+        if (T.CurrentToken is NameToken)
+        {
+            var afterName = T.PeekAhead();
+            if (afterName == Token.Dollar)
+            {
+                switch (T.CurrentName())
+                {
+                    case "for":
+                    case "let":
+                        return ParseFLWORExpression();
+                    case "some":
+                    case "every":
+                        return ParseQuantifiedExpression();
+                }
+            }
+            else if (afterName is NameToken)
+            {
+                if (IsKeyword("for"))
+                {
+                    return ParseFLWORExpression();
+                }
+                if (IsKeyword("switch") && IsKeyword(afterName, "case"))
+                {
+                    return ParseSwitchExpression();
+                }
+            }
+            else if (afterName == Token.LCurly)
+            {
+                if (IsKeyword("switch"))
+                {
+                    return ParseSwitchExpression();
+                }
+                if (IsKeyword("try"))
+                {
+                    return ParseTryCatchExpression();
+                }
+            }
+            else if (afterName == Token.LParen)
+            {
+                if (IsKeyword("if"))
+                {
+                    return ParseIfExpression();
+                }
+                if (IsKeyword("switch"))
+                {
+                    return ParseSwitchExpression();
+                }
+                if (IsKeyword("typeswitch"))
+                {
+                    return ParseTypeswitchExpression();
+                }
+            }
+        }
+        return ParseBinaryExpression(ParseUnaryExpression(), 4);
+    }
+
+    /// <summary>Parses binary operators by precedence climbing.</summary>
+    /// <param name="lhs">The left operand, already parsed.</param>
+    /// <param name="minPrecedence">The lowest operator precedence to take.</param>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public Expression ParseBinaryExpression(Expression lhs, int minPrecedence)
+    {
+        while (true)
+        {
+            var op = GetCurrentOperatorSymbol();
+            if (op == OperatorSymbol.NotAnOperator)
+            {
+                break;
+            }
+            var offset = T.CurrentTokenStartOffset;
+            var prec = OperatorInfo.OperatorPrecedence(op);
+            if (prec < minPrecedence)
+            {
+                break;
+            }
+            switch (op)
+            {
+                case OperatorSymbol.InstanceOf:
+                case OperatorSymbol.TreatAs:
+                    throw new NotSupportedException("'" + op.ToDisplayString() + "' isn't ported yet");
+                case OperatorSymbol.CastAs:
+                case OperatorSymbol.CastableAs:
+                    {
+                        NextToken();
+                        NextToken();
+                        var name = ExpectName();
+                        var at = GetSimpleType(name);
+                        NextToken();
+                        if (at == BuiltInAtomicType.AnyAtomic)
+                        {
+                            Grumble("No value is castable to xs:anyAtomicType", "XPST0080");
+                        }
+                        if (at == BuiltInAtomicType.Notation)
+                        {
+                            Grumble("No value is castable to xs:NOTATION", "XPST0080");
+                        }
+                        var allowEmpty = T.CurrentToken == Token.QMark;
+                        if (allowEmpty)
+                        {
+                            NextToken();
+                        }
+                        lhs = MakeSingleTypeExpression(lhs, op, at, allowEmpty);
+                        SetLocation(lhs, offset);
+                        if (GetCurrentOperatorPrecedence() >= prec)
+                        {
+                            Grumble("Left operand of '" + T.CurrentToken + "' needs parentheses");
+                        }
+                        break;
+                    }
+                case OperatorSymbol.FatArrow:
+                case OperatorSymbol.MappingArrow:
+                case OperatorSymbol.MethodCall:
+                    throw new NotSupportedException("Arrow expressions aren't ported yet");
+                default:
+                    {
+                        NextToken();
+                        var rhs = ParseUnaryExpression();
+                        while (true)
+                        {
+                            var op2 = GetCurrentOperatorSymbol();
+                            if (op2 == OperatorSymbol.NotAnOperator)
+                            {
+                                break;
+                            }
+                            var prec2 = OperatorInfo.OperatorPrecedence(op2);
+                            if (prec2 <= prec)
+                            {
+                                break;
+                            }
+                            rhs = ParseBinaryExpression(rhs, prec2);
+                        }
+                        if (GetCurrentOperatorPrecedence() == prec && !AllowMultipleOperators(op))
+                        {
+                            var tok = T.CurrentToken.ToString();
+                            var message = "Left operand of " + tok + " needs parentheses";
+                            if (tok is "<" or ">")
+                            {
+                                message += ". Or perhaps an XQuery element constructor appears where it is not allowed";
+                            }
+                            Grumble(message);
+                        }
+                        lhs = MakeBinaryExpression(lhs, op, rhs);
+                        SetLocation(lhs, offset);
+                        break;
+                    }
+            }
+        }
+        return lhs;
+    }
+
+    private int GetCurrentOperatorPrecedence() => OperatorInfo.OperatorPrecedence(GetCurrentOperatorSymbol());
+
+    private OperatorSymbol GetCurrentOperatorSymbol()
+    {
+        var op = T.CurrentToken.OperatorSymbol;
+        if (LanguageVersion < 40 && T.CurrentToken is NameToken nt &&
+            nt.Value is "precedes" or "follows" or "is-not")
+        {
+            Grumble("Operator '" + T.CurrentToken + "' requires 4.0 to be enabled");
+        }
+        if (op != OperatorSymbol.NotAnOperator)
+        {
+            return op;
+        }
+        if (IsKeywordPair("instance", "of"))
+        {
+            return OperatorSymbol.InstanceOf;
+        }
+        if (IsKeywordPair("cast", "as"))
+        {
+            return OperatorSymbol.CastAs;
+        }
+        if (IsKeywordPair("castable", "as"))
+        {
+            return OperatorSymbol.CastableAs;
+        }
+        if (IsKeywordPair("treat", "as"))
+        {
+            return OperatorSymbol.TreatAs;
+        }
+        return OperatorSymbol.NotAnOperator;
+    }
+
+    private static bool AllowMultipleOperators(OperatorSymbol op) => op switch
+    {
+        OperatorSymbol.FEQ or OperatorSymbol.FNE or OperatorSymbol.FLE or OperatorSymbol.FLT or OperatorSymbol.FGE
+            or OperatorSymbol.FGT or OperatorSymbol.EqualsSymbol or OperatorSymbol.NE or OperatorSymbol.LE
+            or OperatorSymbol.LT or OperatorSymbol.GE or OperatorSymbol.GT or OperatorSymbol.Is or OperatorSymbol.IsNot
+            or OperatorSymbol.Precedes or OperatorSymbol.Follows or OperatorSymbol.PrecedesOrIs
+            or OperatorSymbol.FollowsOrIs or OperatorSymbol.To => false,
+        _ => true,
+    };
+
+    private Expression MakeBinaryExpression(Expression lhs, OperatorSymbol op, Expression rhs)
+    {
+        switch (op)
+        {
+            case OperatorSymbol.Or:
+                return new OrExpression(lhs, rhs);
+            case OperatorSymbol.And:
+                return new AndExpression(lhs, rhs);
+            case OperatorSymbol.FEQ:
+            case OperatorSymbol.FNE:
+            case OperatorSymbol.FLE:
+            case OperatorSymbol.FLT:
+            case OperatorSymbol.FGE:
+            case OperatorSymbol.FGT:
+                return new ValueComparison(lhs, op, rhs);
+            case OperatorSymbol.EqualsSymbol:
+            case OperatorSymbol.NE:
+            case OperatorSymbol.LE:
+            case OperatorSymbol.LT:
+            case OperatorSymbol.GE:
+            case OperatorSymbol.GT:
+                return _env.Configuration.GetTypeChecker(_env.IsInBackwardsCompatibleMode).MakeGeneralComparison(lhs, op, rhs);
+            case OperatorSymbol.Is:
+            case OperatorSymbol.Precedes:
+            case OperatorSymbol.Follows:
+                return new IdentityComparison(lhs, op, rhs);
+            case OperatorSymbol.IsNot:
+            case OperatorSymbol.PrecedesOrIs:
+            case OperatorSymbol.FollowsOrIs:
+                CheckLanguageVersion40();
+                return new IdentityComparison(lhs, op, rhs);
+            case OperatorSymbol.To:
+                return new RangeExpression(lhs, rhs);
+            case OperatorSymbol.Concat:
+                if (LanguageVersion < 30)
+                {
+                    Grumble("Concatenation operator ('||') requires XPath 3.0 to be enabled");
+                }
+                throw new NotSupportedException("The '||' operator needs fn:concat, which isn't ported yet");
+            case OperatorSymbol.Plus:
+            case OperatorSymbol.Minus:
+            case OperatorSymbol.Times:
+            case OperatorSymbol.Div:
+            case OperatorSymbol.IDiv:
+            case OperatorSymbol.Mod:
+                return _env.Configuration.GetTypeChecker(_env.IsInBackwardsCompatibleMode).MakeArithmeticExpression(lhs, op, rhs);
+            case OperatorSymbol.Otherwise:
+                CheckLanguageVersion40("the `otherwise` operator");
+                throw new NotSupportedException("The 'otherwise' operator isn't ported yet");
+            case OperatorSymbol.Union:
+            case OperatorSymbol.Intersect:
+            case OperatorSymbol.Except:
+                return new VennExpression(lhs, op, rhs);
+            case OperatorSymbol.ThinArrow:
+                throw new NotSupportedException("The '->' operator isn't ported yet");
+            default:
+                throw new ArgumentException(op.ToString(), nameof(op));
+        }
+    }
+
+    private CastExpression MakeSingleTypeExpression(Expression lhs, OperatorSymbol op, ICastingTarget type, bool allowEmpty)
+    {
+        if (type is IAtomicType atomic)
+        {
+            switch (op)
+            {
+                case OperatorSymbol.CastableAs:
+                    throw new NotSupportedException("'castable as' isn't ported yet");
+                case OperatorSymbol.CastAs:
+                    return new CastExpression(lhs, atomic, allowEmpty) { IsOperandIsStringLiteral = lhs is StringLiteral };
+                default:
+                    throw new ArgumentException(op.ToString(), nameof(op));
+            }
+        }
+        if (LanguageVersion >= 30)
+        {
+            throw new NotSupportedException("Casting to list and union types isn't ported yet");
+        }
+        throw new XPathException("Casting to list or union types requires XPath 3.0 to be enabled", "XPST0051");
+    }
+
+    /// <summary>Parses a <c>typeswitch</c> expression, which XPath doesn't allow.</summary>
+    /// <returns>Never returns in XPath.</returns>
+    /// <exception cref="XPathException">Always, in XPath.</exception>
+    protected virtual Expression ParseTypeswitchExpression()
+    {
+        Grumble("typeswitch is not allowed in XPath");
+        return new ErrorExpression();
+    }
+
+    /// <summary>Parses a <c>switch</c> expression, which XPath doesn't allow.</summary>
+    /// <returns>Never returns in XPath.</returns>
+    /// <exception cref="XPathException">Always, in XPath.</exception>
+    protected virtual Expression ParseSwitchExpression()
+    {
+        Grumble("switch is not allowed in XPath");
+        return new ErrorExpression();
+    }
+
+    /// <summary>Parses a <c>validate</c> expression, which XPath doesn't allow.</summary>
+    /// <returns>Never returns in XPath.</returns>
+    /// <exception cref="XPathException">Always, in XPath.</exception>
+    protected virtual Expression ParseValidateExpression()
+    {
+        Grumble("validate{} expressions are not allowed in XPath");
+        return new ErrorExpression();
+    }
+
+    /// <summary>Parses an extension expression, which XPath doesn't allow.</summary>
+    /// <returns>Never returns in XPath.</returns>
+    /// <exception cref="XPathException">Always, in XPath.</exception>
+    protected virtual Expression ParseExtensionExpression()
+    {
+        Grumble("extension expressions (#...#) are not allowed in XPath");
+        return new ErrorExpression();
+    }
+
+    /// <summary>Parses a <c>try</c>/<c>catch</c> expression, which XPath doesn't allow.</summary>
+    /// <returns>Never returns in XPath.</returns>
+    /// <exception cref="XPathException">Always, in XPath.</exception>
+    protected virtual Expression ParseTryCatchExpression()
+    {
+        Grumble("try/catch expressions are not allowed in XPath");
+        return new ErrorExpression();
+    }
+
+    /// <summary>Parses a <c>for</c> or <c>let</c> expression.</summary>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected virtual Expression ParseFLWORExpression()
+    {
+        if (IsKeyword("let") && LanguageVersion < 30)
+        {
+            Grumble("'let' is not permitted in XPath 2.0");
+        }
+        return IsKeyword("let") ? ParseLetExpression() : ParseForExpression();
+    }
+
+    // The Java's 4.0 branches (for member/key/value, positional variables, "as" clauses and
+    // chained clauses without "return") aren't ported: XPath 4.0 needs Saxon-PE.
+    private Expression ParseForExpression()
+    {
+        var second = T.PeekAhead();
+        if (IsKeyword(second, "sliding") || IsKeyword(second, "tumbling"))
+        {
+            Grumble("sliding/tumbling windows can only be used in XQuery");
+        }
+        if (IsKeyword(second, "member") || IsKeyword(second, "key") || IsKeyword(second, "value"))
+        {
+            Grumble("'for member/key/value' requires XPath 4.0 to be enabled");
+        }
+        var clauses = 0;
+        ForExpression? first = null;
+        ForExpression? previous = null;
+        do
+        {
+            var offset = T.CurrentTokenStartOffset;
+            var result = new ForExpression();
+            SetLocation(result, offset);
+            NextToken();
+            result.VariableQName = ReadVariableName();
+            ReadKeyword("in");
+            result.RequiredType = SequenceType.SingleItem;
+            result.Sequence = ParseExprSingle();
+            DeclareRangeVariable(result);
+            clauses++;
+            if (previous is null)
+            {
+                first = result;
+            }
+            else
+            {
+                previous.Action = MakeTracer(result, result.VariableQName);
+            }
+            previous = result;
+        }
+        while (T.CurrentToken == Token.Comma);
+        if (!TryKeyword("return"))
+        {
+            Grumble("In 'for' expression, expected ',', 'for', 'let', or 'return', but found " + T.CurrentToken);
+        }
+        previous!.Action = ParseExprSingle();
+        for (var i = 0; i < clauses; i++)
+        {
+            UndeclareRangeVariable();
+        }
+        return MakeTracer(first!, first!.VariableQName);
+    }
+
+    // The Java's 4.0 branches (destructuring, "as" clauses, chained "let" and "for") aren't ported.
+    private Expression ParseLetExpression()
+    {
+        var clauses = 0;
+        Assignation? first = null;
+        Assignation? previous = null;
+        do
+        {
+            var offset = T.CurrentTokenStartOffset;
+            NextToken();
+            ReadToken(Token.Dollar);
+            var name = ReadName();
+            var v = MakeStructuredQName(name, NamespaceUri.Null);
+            var clause = new LetExpression { RequiredType = SequenceType.AnySequence };
+            clauses++;
+            SetLocation(clause, offset);
+            clause.VariableQName = v;
+            ReadToken(Token.ColonEquals);
+            clause.Sequence = ParseExprSingle();
+            DeclareRangeVariable(clause);
+            if (previous is null)
+            {
+                first = clause;
+            }
+            else
+            {
+                previous.Action = clause;
+            }
+            previous = clause;
+        }
+        while (T.CurrentToken == Token.Comma);
+        ReadKeyword("return");
+        previous!.Action = ParseExprSingle();
+        for (var i = 0; i < clauses; i++)
+        {
+            UndeclareRangeVariable();
+        }
+        return MakeTracer(first!, first!.VariableQName);
+    }
+
+    // "as" on a quantified variable is XQuery or 4.0, neither of which is ported.
+    private Expression ParseQuantifiedExpression()
+    {
+        var clauses = 0;
+        var isSome = IsKeyword("some");
+        QuantifiedExpression? first = null;
+        QuantifiedExpression? previous = null;
+        do
+        {
+            var offset = T.CurrentTokenStartOffset;
+            NextToken();
+            var v = ReadVariableName();
+            clauses++;
+            var q = new QuantifiedExpression
+            {
+                VariableQName = v,
+                RequiredType = SequenceType.SingleItem,
+                Operator = isSome ? QuantifiedExpression.Qualifier.Some : QuantifiedExpression.Qualifier.Every,
+            };
+            SetLocation(q, offset);
+            ReadKeyword("in");
+            q.Sequence = ParseExprSingle();
+            DeclareRangeVariable(q);
+            if (previous is not null)
+            {
+                previous.Action = q;
+            }
+            else
+            {
+                first = q;
+            }
+            previous = q;
+        }
+        while (T.CurrentToken == Token.Comma);
+        ReadKeyword("satisfies");
+        previous!.Action = ParseExprSingle();
+        for (var i = 0; i < clauses; i++)
+        {
+            UndeclareRangeVariable();
+        }
+        return MakeTracer(first!, first!.VariableQName);
+    }
+
+    private Expression ParseIfExpression()
+    {
+        var ifoffset = T.CurrentTokenStartOffset;
+        NextToken();
+        ReadToken(Token.LParen);
+        var condition = ParseExpression();
+        ReadToken(Token.RParen);
+        var thenoffset = T.CurrentTokenStartOffset;
+        if (T.CurrentToken == Token.LCurly)
+        {
+            CheckLanguageVersion40("curly braces in an `if` expression");
+        }
+        ReadKeyword("then");
+        var thenExp = MakeTracer(ParseExprSingle(), null);
+        SetLocation(thenExp, thenoffset);
+        var elseoffset = T.CurrentTokenStartOffset;
+        ReadKeyword("else");
+        var elseExp = MakeTracer(ParseExprSingle(), null);
+        SetLocation(elseExp, elseoffset);
+        var ifExp = Choose.MakeConditional(condition, thenExp, elseExp);
+        SetLocation(ifExp, ifoffset);
+        return MakeTracer(ifExp, null);
+    }
+
+    private void CheckAllowedType(BuiltInAtomicType type)
+    {
+        var s = WhyDisallowedType(type);
+        if (s is not null)
+        {
+            Grumble(s, "XPST0080");
+        }
+    }
+
+    /// <summary>Why a built-in type can't be used, or null if it can.</summary>
+    /// <param name="type">The type.</param>
+    /// <returns>The reason, or null.</returns>
+    /// <remarks>
+    /// The Java rejects XSD 1.1 types when the configuration is set to XSD 1.0. The port's
+    /// configuration is always XSD 1.1 (the Java's default), so nothing is rejected.
+    /// </remarks>
+    public static string? WhyDisallowedType(BuiltInAtomicType type)
+    {
+        _ = type;
+        return null;
+    }
+
+    private ICastingTarget GetSimpleType(string qname)
+    {
+        StructuredQName sq;
+        try
+        {
+            sq = QNames.Parse(qname, _env.DefaultElementNamespace);
+        }
+        catch (XPathException e)
+        {
+            Grumble(e.Message, e.ErrorCodeQName);
+            throw;
+        }
+        var uri = sq.NamespaceUri;
+        var local = sq.LocalPart;
+        if (uri.Equals(NamespaceUri.Schema))
+        {
+            var target = SaxonType.GetBuiltInSimpleType(uri, local);
+            if (target is null)
+            {
+                Grumble("Unknown simple type " + qname, LanguageVersion >= 30 ? "XQST0052" : "XPST0051");
+            }
+            else if (target is not ICastingTarget)
+            {
+                Grumble("Unsuitable type for cast: " + target.Description, "XPST0080");
+            }
+            var ct = (ICastingTarget)target!;
+            if (ct is BuiltInAtomicType bat)
+            {
+                CheckAllowedType(bat);
+            }
+            return ct;
+        }
+        // Saxon-HE has no imported schema, so no other type names are known. (The Java also
+        // recognizes .NET external object types here; extension types aren't ported.)
+        Grumble("Unknown simple type " + qname, LanguageVersion >= 30 ? "XQST0052" : "XPST0051");
+        return BuiltInAtomicType.AnyAtomic;
+    }
+
+    private Expression ParseUnaryExpression()
+    {
+        Expression? exp = null;
+        if (T.CurrentToken == Token.Minus)
+        {
+            NextToken();
+            var operand = ParseUnaryExpression();
+            exp = MakeUnaryExpression(OperatorSymbol.Negate, operand);
+        }
+        else if (T.CurrentToken == Token.Plus)
+        {
+            NextToken();
+            var operand = ParseUnaryExpression();
+            exp = MakeUnaryExpression(OperatorSymbol.Plus, operand);
+        }
+        else if (T.CurrentToken is PragmaToken)
+        {
+            exp = ParseExtensionExpression();
+        }
+        else if (IsKeyword("validate"))
+        {
+            var second = T.PeekAhead();
+            if (second == Token.LCurly || IsKeyword(second, "strict") || IsKeyword(second, "lax") || IsKeyword(second, "type"))
+            {
+                exp = ParseValidateExpression();
+            }
+        }
+        exp ??= ParseSimpleMappingExpression();
+        SetLocation(exp);
+        return exp;
+    }
+
+    private Expression MakeUnaryExpression(OperatorSymbol op, Expression operand)
+    {
+        if (Literal.IsAtomic(operand))
+        {
+            var val = (AtomicValue)((Literal)operand).GroundedValue;
+            if (val is NumericValue num)
+            {
+                if (_env.IsInBackwardsCompatibleMode)
+                {
+                    num = new DoubleValue(num.ToDouble());
+                }
+                var value = op == OperatorSymbol.Negate ? num.Negate() : num;
+                return Literal.MakeLiteral(value);
+            }
+        }
+        return _env.Configuration.GetTypeChecker(_env.IsInBackwardsCompatibleMode).MakeArithmeticExpression(
+            Literal.MakeLiteral(Int64Value.Zero), op, operand);
+    }
+
+    /// <summary>Whether the current token can start a relative path.</summary>
+    protected virtual bool AtStartOfRelativePath()
+    {
+        var tok = T.CurrentToken;
+        return tok is NameToken
+               || tok == Token.At
+               || tok == Token.Star
+               || tok == Token.Dot
+               || tok == Token.DotDot
+               || tok == Token.LParen
+               || tok == Token.Dollar
+               || tok == Token.QMark
+               || tok == Token.LSqB
+               || tok == Token.LCurly
+               || tok is PragmaToken
+               || tok is StringLiteralToken
+               || tok is NumericLiteralToken
+               || tok is WildcardToken
+               || tok is StringTemplateToken;
+    }
+
+    /// <summary>Parses a path expression, which may start with <c>/</c> or <c>//</c>.</summary>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected virtual Expression ParsePathExpression()
+    {
+        var offset = T.CurrentTokenStartOffset;
+        if (T.CurrentToken == Token.Slash)
+        {
+            NextToken();
+            var start = new RootExpression();
+            SetLocation(start);
+            if (AtStartOfRelativePath())
+            {
+                var path = ParseRemainingPath(start);
+                SetLocation(path, offset);
+                return path;
+            }
+            return start;
+        }
+        if (T.CurrentToken == Token.SlashSlash)
+        {
+            NextToken();
+            var start2 = new RootExpression();
+            SetLocation(start2, offset);
+            var axisExp = new AxisExpression(AxisInfo.DescendantOrSelf, null);
+            SetLocation(axisExp, offset);
+            var slashExp = ExpressionTool.MakePathExpression(start2, axisExp);
+            SetLocation(slashExp, offset);
+            var exp = ParseRemainingPath(slashExp);
+            SetLocation(exp, offset);
+            return exp;
+        }
+        if (T.CurrentToken is NameToken && T.PeekAhead() != Token.LParen && T.PeekAhead() != Token.Hash)
+        {
+            var name = T.CurrentName();
+            if (name is "true" or "false")
+            {
+                Warning("The expression is looking for a child element named '" + name +
+                        "' - perhaps " + name + "() was intended? To avoid this warning, use child::" +
+                        name + " or ./" + name + ".", "SXWN9040");
+            }
+            else if (T.CurrentToken.OperatorSymbol != OperatorSymbol.NotAnOperator
+                     && Language != ParsedLanguage.XsltPattern
+                     && (offset > 0 || T.PeekAhead() != Token.Eof))
+            {
+                Warning("The keyword '" + name + "' in this context means 'child::" + name +
+                        "'. If this was intended, use 'child::" + name + "' or './" + name + "' to avoid this warning.", "SXWN9040");
+            }
+        }
+        return ParseRelativePath();
+    }
+
+    /// <summary>Parses a simple mapping expression (the <c>!</c> operator).</summary>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected virtual Expression ParseSimpleMappingExpression()
+    {
+        var offset = T.CurrentTokenStartOffset;
+        var exp = ParsePathExpression();
+        while (T.CurrentToken == Token.Bang)
+        {
+            if (LanguageVersion < 30)
+            {
+                Grumble("XPath '!' operator requires XPath 3.0 to be enabled");
+            }
+            NextToken();
+            var next = ParsePathExpression();
+            exp = new ForEach(exp, next);
+            SetLocation(exp, offset);
+        }
+        return exp;
+    }
+
+    /// <summary>Parses a relative path: steps separated by <c>/</c> or <c>//</c>.</summary>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected virtual Expression ParseRelativePath()
+    {
+        var offset = T.CurrentTokenStartOffset;
+        var exp = ParseStepExpression(Language == ParsedLanguage.XsltPattern);
+        while (T.CurrentToken == Token.Slash || T.CurrentToken == Token.SlashSlash)
+        {
+            var op = T.CurrentToken;
+            NextToken();
+            var next = ParseStepExpression(false);
+            if (op == Token.Slash)
+            {
+                exp = new HomogeneityChecker(new SlashExpression(exp, next));
+            }
+            else
+            {
+                // An implicit descendant-or-self::node() step.
+                var ae = new AxisExpression(AxisInfo.DescendantOrSelf, null);
+                SetLocation(ae, offset);
+                var one = ExpressionTool.MakePathExpression(exp, ae);
+                SetLocation(one, offset);
+                exp = ExpressionTool.MakePathExpression(one, next);
+                exp = new HomogeneityChecker(exp);
+            }
+            SetLocation(exp, offset);
+        }
+        return exp;
+    }
+
+    /// <summary>
+    /// Parses the remaining steps of a path that starts with <c>/</c> or <c>//</c>, after the
+    /// token that follows the slash has been read.
+    /// </summary>
+    /// <param name="start">The implicit start: the root, or the root's descendants-or-self.</param>
+    /// <returns>The path expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected virtual Expression ParseRemainingPath(Expression start)
+    {
+        var offset = T.CurrentTokenStartOffset;
+        var exp = start;
+        var op = Token.Slash;
+        while (true)
+        {
+            var next = ParseStepExpression(false);
+            if (op == Token.Slash)
+            {
+                exp = new HomogeneityChecker(new SlashExpression(exp, next));
+            }
+            else if (op == Token.SlashSlash)
+            {
+                var descOrSelf = new AxisExpression(AxisInfo.DescendantOrSelf, null);
+                SetLocation(descOrSelf);
+                var step = ExpressionTool.MakePathExpression(descOrSelf, next);
+                SetLocation(step);
+                exp = ExpressionTool.MakePathExpression(exp, step);
+                exp = new HomogeneityChecker(exp);
+            }
+            else
+            {
+                if (LanguageVersion < 30)
+                {
+                    Grumble("XPath '!' operator requires XPath 3.0 to be enabled");
+                }
+                exp = new ForEach(exp, next);
+            }
+            SetLocation(exp, offset);
+            op = T.CurrentToken;
+            if (op != Token.Slash && op != Token.SlashSlash && op != Token.Bang)
+            {
+                break;
+            }
+            NextToken();
+        }
+        return exp;
+    }
+
+    /// <summary>Parses a step, with any predicates.</summary>
+    /// <param name="firstInPattern">Whether this is the first step of an XSLT pattern.</param>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected virtual Expression ParseStepExpression(bool firstInPattern)
+    {
+        var step = ParseBasicStep(firstInPattern);
+        var isAxisStep = step is AxisExpression;
+        var reverse = isAxisStep && !AxisInfo.IsForwards[((AxisExpression)step).Axis];
+        while (true)
+        {
+            if (T.CurrentToken == Token.LSqB)
+            {
+                step = ParsePredicate(step);
+            }
+            else if (!isAxisStep &&
+                     (T.CurrentToken == Token.LParen || T.CurrentToken == Token.QMark ||
+                      T.CurrentToken == Token.MethodCall || T.CurrentToken == Token.QMarkLSqB))
+            {
+                throw new NotSupportedException("Dynamic function calls and lookups aren't ported yet");
+            }
+            else
+            {
+                break;
+            }
+        }
+        if (reverse)
+        {
+            // The Java calls fn:reverse, which isn't ported yet; for the nodes of one axis step
+            // a document-order sort gives the same result.
+            step = new DocumentSorter(step);
+        }
+        return step;
+    }
+
+    /// <summary>Parses a predicate and applies it to a step.</summary>
+    /// <param name="step">The step.</param>
+    /// <returns>The filter expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected Expression ParsePredicate(Expression step)
+    {
+        NextToken();
+        var predicate = ParsePredicate();
+        if (Literal.IsConstantZero(predicate))
+        {
+            Warning("Positions are numbered from one; the predicate [0] selects nothing", "SXWN9046");
+        }
+        ReadToken(Token.RSqB);
+        step = new FilterExpression(step, predicate);
+        SetLocation(step);
+        return step;
+    }
+
+    /// <summary>Parses the expression inside a predicate.</summary>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected virtual Expression ParsePredicate() => ParseExpression();
+
+    /// <summary>
+    /// Parses a basic step: a literal, variable reference, parenthesized expression, context item,
+    /// or axis step.
+    /// </summary>
+    /// <param name="firstInPattern">Whether this is the first step of an XSLT pattern.</param>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected virtual Expression ParseBasicStep(bool firstInPattern)
+    {
+        var token = T.CurrentToken;
+        if (token is StringLiteralToken)
+        {
+            return ParseStringLiteral(true);
+        }
+        if (token is NumericLiteralToken)
+        {
+            return ParseNumericLiteral(true);
+        }
+        if (token is NameToken)
+        {
+            if (T.PeekAhead() == Token.LParen)
+            {
+                var name = T.CurrentName();
+                switch (name)
+                {
+                    case "namespace-node":
+                        {
+                            if (LanguageVersion < 30)
+                            {
+                                return ParseFunctionCall(name);
+                            }
+                            TestPermittedAxis(AxisInfo.Namespace, "XQST0134");
+                            NextToken();
+                            ReadToken(Token.LParen);
+                            ReadToken(Token.RParen);
+                            var nsExp = new AxisExpression(AxisInfo.Namespace, NodeKindType.Namespace);
+                            SetLocation(nsExp);
+                            return nsExp;
+                        }
+                    case "node":
+                    case "schema-element":
+                    case "processing-instruction":
+                    case "document-node":
+                    case "comment":
+                    case "element":
+                    case "text":
+                        {
+                            var nodeTest = ParseNodeTest(SaxonType.Element);
+                            var defaultAxis = firstInPattern && name == "document-node" ? AxisInfo.Self : AxisInfo.Child;
+                            if (firstInPattern && defaultAxis == AxisInfo.Child && name == "node")
+                            {
+                                nodeTest = MultipleNodeKindTest.ChildNode;
+                            }
+                            var ae = new AxisExpression(defaultAxis, nodeTest);
+                            SetLocation(ae);
+                            return ae;
+                        }
+                    case "jnode":
+                    case "gnode":
+                    case "get":
+                    case "fn":
+                        // All XPath 4.0 constructs (Saxon-PE); in 3.1 they're function names.
+                        return ParseFunctionCall(name);
+                    case "attribute":
+                    case "schema-attribute":
+                        {
+                            var attNodeTest = ParseNodeTest(SaxonType.Attribute);
+                            var ae = new AxisExpression(AxisInfo.Attribute, attNodeTest);
+                            SetLocation(ae);
+                            return ae;
+                        }
+                    case "function":
+                        throw new NotSupportedException("Inline functions aren't ported yet");
+                    default:
+                        return ParseFunctionCall(name);
+                }
+            }
+            if (T.PeekAhead() == Token.LCurly)
+            {
+                var name = T.CurrentName();
+                switch (name)
+                {
+                    case "map":
+                    case "array":
+                        throw new NotSupportedException("Maps and arrays aren't ported yet");
+                    case "function":
+                    case "fn":
+                        throw new NotSupportedException("Focus functions aren't ported yet");
+                    case "ordered":
+                    case "unordered":
+                        {
+                            NextToken();
+                            ReadToken(Token.LCurly);
+                            if (T.CurrentToken == Token.RCurly)
+                            {
+                                NextToken();
+                                return Literal.MakeEmptySequence();
+                            }
+                            var wrapped = ParseExpression();
+                            ReadToken(Token.RCurly);
+                            return wrapped;
+                        }
+                    case "document":
+                    case "element":
+                    case "attribute":
+                    case "namespace":
+                    case "text":
+                    case "comment":
+                    case "processing-instruction":
+                        return ParseComputedNodeConstructor();
+                    default:
+                        Grumble("Unrecognized construct " + name + "{...}");
+                        return new ErrorExpression();
+                }
+            }
+            if (T.PeekAhead() == Token.Hash)
+            {
+                var checkPoint = T.CheckPoint();
+                NextToken();
+                var nextButOne = T.PeekAhead();
+                T.RollbackTo(checkPoint);
+                if (nextButOne is NumericLiteralToken)
+                {
+                    throw new NotSupportedException("Named function references aren't ported yet");
+                }
+                return ParseComputedNodeConstructor();
+            }
+            if (T.PeekAhead() == Token.ColonColon)
+            {
+                int axis;
+                try
+                {
+                    axis = AxisInfo.GetAxisNumber(T.CurrentName());
+                }
+                catch (XPathException err)
+                {
+                    Grumble(err.Message);
+                    axis = AxisInfo.Child;
+                }
+                TestPermittedAxis(axis, "XPST0003");
+                var principalNodeType = AxisInfo.PrincipalNodeType[axis];
+                NextToken();
+                ReadToken(Token.ColonColon);
+                var nodeTest = ParseNodeTest(principalNodeType);
+                var ae = new AxisExpression(axis, nodeTest);
+                SetLocation(ae);
+                return ae;
+            }
+            if (T.PeekAhead() is StringLiteralToken)
+            {
+                var kind = T.CurrentName();
+                if (kind is "element" or "attribute" or "processing-instruction" or "namespace")
+                {
+                    var checkPoint = T.CheckPoint();
+                    NextToken();
+                    var nextButOne = T.PeekAhead();
+                    T.RollbackTo(checkPoint);
+                    if (nextButOne == Token.LCurly)
+                    {
+                        return ParseComputedNodeConstructor();
+                    }
+                }
+            }
+            var resultExpr = new AxisExpression(AxisInfo.Child, ParseNodeTest(SaxonType.Element));
+            SetLocation(resultExpr);
+            return resultExpr;
+        }
+        if (token is WildcardToken wildcard)
+        {
+            var test = GetQNameTestForWildcard(wildcard);
+            var nodeTest = new NamedXNodeType(SaxonType.Element, test, _env.Configuration);
+            var ae = new AxisExpression(AxisInfo.Child, nodeTest);
+            SetLocation(ae);
+            NextToken();
+            return ae;
+        }
+        if (token == Token.Dot)
+        {
+            NextToken();
+            Expression cie = new ContextItemExpression();
+            SetLocation(cie);
+            return cie;
+        }
+        if (token == Token.Dollar)
+        {
+            var offset = T.CurrentTokenStartOffset;
+            var variableName = ParseEQName();
+            return ResolveVariableReference(offset, variableName);
+        }
+        if (token == Token.DotDot)
+        {
+            NextToken();
+            Expression pne = new AxisExpression(AxisInfo.Parent, null);
+            SetLocation(pne);
+            return pne;
+        }
+        if (token == Token.Star)
+        {
+            NextToken();
+            var ae = new AxisExpression(AxisInfo.Child, new NodeTestStar(SaxonType.Element));
+            SetLocation(ae);
+            return ae;
+        }
+        if (token == Token.LParen)
+        {
+            return ParseParenthesizedExpression();
+        }
+        if (token == Token.LSqB)
+        {
+            throw new NotSupportedException("Arrays aren't ported yet");
+        }
+        if (token == Token.QMark)
+        {
+            throw new NotSupportedException("Lookups aren't ported yet");
+        }
+        if (token == Token.At)
+        {
+            NextToken();
+            var nt2 = ParseNodeTest(SaxonType.Attribute);
+            var ae2 = new AxisExpression(AxisInfo.Attribute, nt2);
+            SetLocation(ae2);
+            return ae2;
+        }
+        if (token == Token.LCurly)
+        {
+            Grumble("Unexpected `{` after " + _previousToken);
+            return new ErrorExpression();
+        }
+        if (token == Token.Percent)
+        {
+            throw new NotSupportedException("Inline functions aren't ported yet");
+        }
+        if (token is StringTemplateToken)
+        {
+            CheckLanguageVersion40("a string template");
+        }
+        else if (token is StringConstructorToken)
+        {
+            Grumble("String constructor expressions are allowed only in XQuery, not in XPath");
+        }
+        else if (token is DirectCommentConstructorToken)
+        {
+            RequireXQuery("A comment constructor");
+        }
+        else if (token is DirectProcessingInstructionConstructorToken)
+        {
+            RequireXQuery("A processing instruction constructor");
+        }
+        else if (token is DirectElementConstructorToken)
+        {
+            RequireXQuery("An element constructor");
+        }
+        Grumble("Unexpected token " + CurrentTokenDisplay() + " before " + T.RecentText(T.InputOffset));
+        return new ErrorExpression();
+    }
+
+    /// <summary>Reports that an XQuery construct appears in XPath.</summary>
+    /// <param name="construct">The construct, for the message.</param>
+    /// <exception cref="XPathException">Always, in XPath.</exception>
+    protected virtual void RequireXQuery(string construct) =>
+        Grumble(construct + " is allowed only in XQuery, not in XPath");
+
+    /// <summary>Parses a computed node constructor, which XPath doesn't allow.</summary>
+    /// <returns>Never returns in XPath.</returns>
+    /// <exception cref="XPathException">Always, in XPath.</exception>
+    protected virtual Expression ParseComputedNodeConstructor()
+    {
+        Grumble("Node constructor expressions are allowed only in XQuery, not in XPath");
+        return new ErrorExpression();
+    }
+
+    /// <summary>Parses a static function call.</summary>
+    /// <param name="name">The function's lexical name.</param>
+    /// <returns>Never returns: functions aren't ported yet.</returns>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    protected virtual Expression ParseFunctionCall(string name) =>
+        throw new NotSupportedException("Function calls aren't ported yet (" + name + "())");
+
+    private IQNameTest GetQNameTestForWildcard(WildcardToken token)
+    {
+        var prefix = token.Prefix;
+        var suffix = token.Suffix;
+        if (prefix == "*")
+        {
+            if (!NameChecker.IsValidNCName(suffix))
+            {
+                Grumble("Local name `" + suffix + "` contains invalid characters");
+            }
+            return new LocalQNameTest(suffix);
+        }
+        return MakeNamespaceQNameTest(prefix);
+    }
+
+    /// <summary>Parses a parenthesized expression; <c>()</c> is the empty sequence.</summary>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public Expression ParseParenthesizedExpression()
+    {
+        NextToken();
+        if (T.CurrentToken == Token.RParen)
+        {
+            NextToken();
+            return MakeTracer(Literal.MakeEmptySequence(), null);
+        }
+        var seq = ParseExpression();
+        ReadToken(Token.RParen);
+        return seq;
+    }
+
+    /// <summary>Checks that an axis can be used.</summary>
+    /// <param name="axis">The axis.</param>
+    /// <param name="errorCode">The error code if it can't.</param>
+    /// <exception cref="XPathException">The axis is internal, or needs XPath 4.0.</exception>
+    protected virtual void TestPermittedAxis(int axis, string errorCode)
+    {
+        if (axis == AxisInfo.PrecedingOrAncestor)
+        {
+            Grumble("The preceding-or-ancestor axis is for internal use only", errorCode);
+        }
+        if (LanguageVersion < 40 &&
+            axis is AxisInfo.PrecedingSiblingOrSelf or AxisInfo.FollowingSiblingOrSelf
+                or AxisInfo.FollowingOrSelf or AxisInfo.PrecedingOrSelf)
+        {
+            Grumble("The " + AxisInfo.AxisName[axis] + " axis requires 4.0 to be enabled");
+        }
+    }
+
+    /// <summary>Parses a numeric literal.</summary>
+    /// <param name="traceable">Whether the literal may be traced.</param>
+    /// <returns>The literal.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public Expression ParseNumericLiteral(bool traceable)
+    {
+        var offset = T.CurrentTokenStartOffset;
+        var number = ((NumericLiteralToken)T.CurrentToken).Value;
+        NextToken();
+        var lit = Literal.MakeLiteral(number);
+        SetLocation(lit, offset);
+        return traceable ? MakeTracer(lit, null) : lit;
+    }
+
+    /// <summary>Parses a string literal.</summary>
+    /// <param name="traceable">Whether the literal may be traced.</param>
+    /// <returns>The literal.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected virtual Expression ParseStringLiteral(bool traceable)
+    {
+        var literal = MakeStringLiteral(ExpectStringLiteral(), true);
+        NextToken();
+        return traceable ? MakeTracer(literal, null) : literal;
+    }
+
+    /// <summary>Reads <c>$name</c>, starting at the <c>$</c>, and resolves the name.</summary>
+    /// <returns>The variable's name.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public StructuredQName ParseEQName()
+    {
+        NextToken();
+        var v = ReadName();
+        return MakeStructuredQName(v, NamespaceUri.Null);
+    }
+
+    /// <summary>Makes a reference to a range variable or, failing that, to a variable the static context binds.</summary>
+    /// <param name="offset">Where the reference is, for its location.</param>
+    /// <param name="vtest">The variable's name.</param>
+    /// <returns>The reference.</returns>
+    /// <exception cref="XPathException">The variable isn't declared (<c>XPST0008</c>).</exception>
+    public Expression ResolveVariableReference(int offset, StructuredQName vtest)
+    {
+        var b = FindRangeVariable(vtest);
+        Expression reference;
+        if (b is not null)
+        {
+            reference = new LocalVariableReference(b);
+        }
+        else
+        {
+            // The Java also handles try/catch error variables here, which are XQuery and XSLT only.
+            try
+            {
+                reference = _env.BindVariable(vtest);
+            }
+            catch (XPathException err)
+            {
+                throw err.MaybeWithLocation(MakeLocation(offset));
+            }
+        }
+        SetLocation(reference, offset);
+        return reference;
+    }
+
+    /// <summary>Makes a string literal.</summary>
+    /// <param name="currentTokenValue">The string.</param>
+    /// <param name="unescape">Whether to unescape it (XQuery only).</param>
+    /// <returns>The literal.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected virtual Literal MakeStringLiteral(string currentTokenValue, bool unescape)
+    {
+        var literal = new StringLiteral(currentTokenValue);
+        SetLocation(literal);
+        return literal;
+    }
+
+    /// <summary>Unescapes a string (XQuery only; XPath strings aren't escaped).</summary>
+    /// <param name="token">The string.</param>
+    /// <returns>The unescaped string.</returns>
+    /// <exception cref="XPathException">A bad escape.</exception>
+    protected virtual string Unescape(string token) => token;
+
+    /// <summary>Parses a node test.</summary>
+    /// <param name="nodeKind">The axis's principal node kind.</param>
+    /// <returns>The node test.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected INodeTest ParseNodeTest(int nodeKind)
+    {
+        var tok = T.CurrentToken;
+        if (tok is NameToken nameToken)
+        {
+            if (T.PeekAhead() == Token.LParen)
+            {
+                return ParseKindTest(false);
+            }
+            var test = MakeNameTest(nodeKind, nameToken.Value, nodeKind == SaxonType.Element);
+            NextToken();
+            // In 4.0 an element test becomes a SelectorTest; 4.0 needs Saxon-PE.
+            return new NamedXNodeType(nodeKind, test, _env.Configuration);
+        }
+        if (tok == Token.LParen)
+        {
+            CheckLanguageVersion40("choice item types");
+        }
+        else if (tok == Token.Star)
+        {
+            NextToken();
+            return new NodeTestStar(nodeKind);
+        }
+        else if (tok is WildcardToken wildcard)
+        {
+            NextToken();
+            var test = GetQNameTestForWildcard(wildcard);
+            return new NamedXNodeType(nodeKind, test, _env.Configuration);
+        }
+        Grumble("Unrecognized node test");
+        throw new InvalidOperationException();
+    }
+
+    private GNodeType ParseKindTest(bool expectItemType)
+    {
+        var config = _env.Configuration;
+        var pool = config.NamePool;
+        var kind = ExpectName();
+        if (!expectItemType && Array.BinarySearch(NotAllowedAsNodeTest, kind, StringComparer.Ordinal) >= 0)
+        {
+            Grumble("Item type " + kind + "() cannot be used as a node test (or as an expression)");
+        }
+        switch (kind)
+        {
+            case "item":
+                ExpectEmptyParens();
+                return AnyGNodeType.Instance;
+            case "node":
+                ExpectEmptyParens();
+                return AnyXNodeType.Instance;
+            case "text":
+                ExpectEmptyParens();
+                return NodeKindType.Text;
+            case "comment":
+                ExpectEmptyParens();
+                return NodeKindType.Comment;
+            case "namespace-node":
+                ExpectEmptyParens();
+                return NodeKindType.Namespace;
+            case "document-node":
+                NextToken();
+                ReadToken(Token.LParen);
+                if (T.CurrentToken == Token.RParen)
+                {
+                    NextToken();
+                    return NodeKindType.Document;
+                }
+                if (IsKeyword("element") || IsKeyword("schema-element"))
+                {
+                    var inner = (XNodeType)ParseKindTest(true);
+                    ReadToken(Token.RParen);
+                    return new DocumentNodeType(inner);
+                }
+                Grumble("After 'document-node('", " expected 'element' or 'schema-element'");
+                throw new InvalidOperationException();
+            case "processing-instruction":
+                {
+                    var piNameToken = ReadParenthesizedToken(true);
+                    if (piNameToken is null)
+                    {
+                        return NodeKindType.ProcessingInstruction;
+                    }
+                    StructuredQName? piQName = null;
+                    if (piNameToken is StringLiteralToken s)
+                    {
+                        var piName = Whitespace.Trim(Unescape(s.Value));
+                        if (!NameChecker.IsValidNCName(piName))
+                        {
+                            Grumble("Processing instruction name must be a valid NCName", "XPTY0004");
+                        }
+                        else
+                        {
+                            piQName = new StructuredQName("", NamespaceUri.Null, piName);
+                            pool.AllocateFingerprint(NamespaceUri.Null, piName);
+                        }
+                    }
+                    else if (piNameToken is NameToken n)
+                    {
+                        try
+                        {
+                            var parts = NameChecker.GetQNameParts(n.Value);
+                            if (parts[0].Length == 0)
+                            {
+                                piQName = new StructuredQName("", NamespaceUri.Null, parts[1]);
+                            }
+                            else
+                            {
+                                Grumble("Processing instruction name must not contain a colon");
+                            }
+                        }
+                        catch (QNameException e)
+                        {
+                            Grumble("Invalid processing instruction name. " + e.Message);
+                        }
+                    }
+                    else
+                    {
+                        Grumble("Processing instruction name must be a QName or a string literal");
+                    }
+                    return new NamedXNodeType(SaxonType.ProcessingInstruction, piQName!, config);
+                }
+            case "schema-attribute":
+            case "schema-element":
+                {
+                    // Saxon-HE has no imported schema, so no declaration is ever found.
+                    var name = ReadParenthesizedToken(false);
+                    if (name is not NameToken)
+                    {
+                        Grumble("Expected name after 'schema-attribute('");
+                    }
+                    var isElement = kind == "schema-element";
+                    MakeFingerprint(((NameToken)name!).Value, isElement);
+                    Grumble(isElement
+                            ? "There is no declaration for element " + name + " in an imported schema"
+                            : "There is no declaration for attribute @" + name + " in an imported schema",
+                        "XPST0008");
+                    throw new InvalidOperationException();
+                }
+            case "attribute":
+            case "element":
+                {
+                    var isElementTest = kind == "element";
+                    var nodeKind = isElementTest ? SaxonType.Element : SaxonType.Attribute;
+                    NextToken();
+                    ReadToken(Token.LParen);
+                    if (T.CurrentToken == Token.RParen)
+                    {
+                        NextToken();
+                        return isElementTest ? NodeKindType.Element : NodeKindType.Attribute;
+                    }
+                    var qNameTest2 = ParseNameTestUnion(nodeKind);
+                    if (LanguageVersion < 40)
+                    {
+                        if (qNameTest2 is NamespaceQNameTest or LocalQNameTest)
+                        {
+                            Grumble("Wildcard syntax in item types requires 4.0 to be enabled");
+                        }
+                        else if (qNameTest2 is UnionQNameTest)
+                        {
+                            Grumble("Union syntax in item types requires 4.0 to be enabled");
+                        }
+                    }
+                    if (T.CurrentToken == Token.RParen)
+                    {
+                        NextToken();
+                        return new NamedXNodeType(nodeKind, qNameTest2, config);
+                    }
+                    if (T.CurrentToken == Token.Comma)
+                    {
+                        throw new NotSupportedException("element() and attribute() tests with a type aren't ported yet");
+                    }
+                    Grumble("Expected ')' or ',' in SequenceType");
+                    throw new InvalidOperationException();
+                }
+            case "jnode":
+            case "gnode":
+            case "record":
+            case "array":
+            case "map":
+            case "enum":
+                CheckLanguageVersion40("nodeTest " + kind + "()");
+                throw new InvalidOperationException();
+            default:
+                Grumble("Unknown node kind " + kind);
+                throw new InvalidOperationException();
+        }
+    }
+
+    private void ExpectEmptyParens()
+    {
+        var keyword = T.CurrentToken;
+        NextToken();
+        ReadToken(Token.LParen);
+        if (T.CurrentToken == Token.RParen)
+        {
+            NextToken();
+        }
+        else
+        {
+            Grumble("Expected empty parentheses '()' after '" + keyword + "'");
+        }
+    }
+
+    private Token? ReadParenthesizedToken(bool optional)
+    {
+        var keyword = T.CurrentToken;
+        NextToken();
+        ReadToken(Token.LParen);
+        if (T.CurrentToken == Token.RParen)
+        {
+            if (optional)
+            {
+                NextToken();
+                return null;
+            }
+            Grumble("Expected a name after '" + keyword + "('");
+            return null;
+        }
+        var name = T.CurrentToken;
+        NextToken();
+        ReadToken(Token.RParen);
+        return name;
+    }
+
+    /// <summary>Parses a name test, or a union of name tests separated by <c>|</c>.</summary>
+    /// <param name="nodeKind">The node kind.</param>
+    /// <returns>The name test.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public IQNameTest ParseNameTestUnion(int nodeKind)
+    {
+        var tests = new List<IQNameTest>();
+        var matchesAll = false;
+        while (true)
+        {
+            var tok = T.CurrentToken;
+            if (tok is NameToken)
+            {
+                tests.Add(MakeNameTest(nodeKind, T.CurrentName(), true));
+                NextToken();
+            }
+            else if (tok is WildcardToken wildcard)
+            {
+                NextToken();
+                tests.Add(GetQNameTestForWildcard(wildcard));
+            }
+            else if (tok == Token.Star)
+            {
+                NextToken();
+                matchesAll = true;
+            }
+            else
+            {
+                Grumble("Unrecognized name test at " + T.CurrentToken);
+            }
+            if (T.CurrentToken == Token.VBar)
+            {
+                NextToken();
+            }
+            else
+            {
+                break;
+            }
+        }
+        if (matchesAll)
+        {
+            return AnyQNameTest.Instance;
+        }
+        return tests.Count == 1 ? tests[0] : new UnionQNameTest(tests);
+    }
+
+    /// <summary>Checks that XPath 3.0 syntax is enabled.</summary>
+    /// <exception cref="XPathException">It isn't.</exception>
+    protected void CheckLanguageVersion30()
+    {
+        if (LanguageVersion < 30)
+        {
+            Grumble("To use XPath 3.0 syntax, you must configure the XPath parser to handle it");
+        }
+    }
+
+    /// <summary>Checks that XPath 3.1 syntax is enabled.</summary>
+    /// <exception cref="XPathException">It isn't.</exception>
+    protected void CheckLanguageVersion31()
+    {
+        if (LanguageVersion < 31)
+        {
+            Grumble("The XPath parser is not configured to allow use of XPath 3.1 syntax");
+        }
+    }
+
+    /// <summary>Checks that 4.0 syntax is enabled (never, in Saxon-HE).</summary>
+    /// <exception cref="XPathException">It isn't.</exception>
+    protected void CheckLanguageVersion40()
+    {
+        if (LanguageVersion < 40)
+        {
+            Grumble("The parser is not configured to allow use of " + LanguageName + " 4.0 syntax");
+        }
+    }
+
+    /// <summary>Checks that 4.0 syntax is enabled (never, in Saxon-HE).</summary>
+    /// <param name="feature">The feature that needs it, for the message.</param>
+    /// <exception cref="XPathException">It isn't.</exception>
+    protected void CheckLanguageVersion40(string feature)
+    {
+        if (LanguageVersion < 40)
+        {
+            Grumble("The parser is not configured to allow use of " + LanguageName +
+                    " 4.0 syntax, which is needed when using " + feature);
+        }
+    }
+
+    /// <summary>Declares a range variable, bringing it into scope.</summary>
+    /// <param name="declaration">The variable.</param>
+    public void DeclareRangeVariable(ILocalBinding declaration) => _rangeVariables.Add(declaration);
+
+    /// <summary>Takes the innermost range variable out of scope.</summary>
+    public void UndeclareRangeVariable() => _rangeVariables.RemoveAt(_rangeVariables.Count - 1);
+
+    /// <summary>The innermost range variable with a name, or null.</summary>
+    /// <param name="qName">The name.</param>
+    /// <returns>The variable, or null.</returns>
+    /// <remarks>
+    /// The Java then looks in the scopes outside an inline function; inline functions aren't
+    /// ported yet.
+    /// </remarks>
+    protected ILocalBinding? FindRangeVariable(StructuredQName qName)
+    {
+        for (var v = _rangeVariables.Count - 1; v >= 0; v--)
+        {
+            var b = _rangeVariables[v];
+            if (b.VariableQName.Equals(qName))
+            {
+                return b;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Resolves a lexical QName and allocates its fingerprint.</summary>
+    /// <param name="qname">The lexical QName.</param>
+    /// <param name="useDefault">Whether an unprefixed name is in the default element namespace.</param>
+    /// <returns>The fingerprint.</returns>
+    /// <exception cref="XPathException">A bad name or an undeclared prefix.</exception>
+    public int MakeFingerprint(string qname, bool useDefault)
+    {
+        try
+        {
+            var defaultNS = useDefault ? _env.DefaultElementNamespace : NamespaceUri.Null;
+            var sq = QNames.Parse(qname, defaultNS);
+            return _env.Configuration.NamePool.AllocateFingerprint(sq.NamespaceUri, sq.LocalPart);
+        }
+        catch (XPathException e)
+        {
+            Grumble(e.Message, e.ErrorCodeQName);
+            return -1;
+        }
+    }
+
+    /// <summary>Resolves a lexical QName, letting any error through as it is.</summary>
+    /// <param name="qname">The lexical QName or EQName.</param>
+    /// <param name="defaultUri">The namespace for an unprefixed name.</param>
+    /// <returns>The name.</returns>
+    /// <exception cref="XPathException">A bad name or an undeclared prefix.</exception>
+    public StructuredQName MakeStructuredQNameSilently(string qname, NamespaceUri defaultUri) =>
+        QNames.Parse(qname, defaultUri);
+
+    /// <summary>Resolves a lexical QName, reporting any error as a static error.</summary>
+    /// <param name="qname">The lexical QName or EQName.</param>
+    /// <param name="defaultUri">The namespace for an unprefixed name.</param>
+    /// <returns>The name.</returns>
+    /// <exception cref="XPathException">A bad name or an undeclared prefix.</exception>
+    public StructuredQName MakeStructuredQName(string qname, NamespaceUri defaultUri)
+    {
+        try
+        {
+            return MakeStructuredQNameSilently(qname, defaultUri);
+        }
+        catch (XPathException err)
+        {
+            Grumble(err.Message, err.ErrorCodeQName);
+            throw;
+        }
+    }
+
+    /// <summary>Makes a name test, applying the static context's rule for unprefixed element names.</summary>
+    /// <param name="nodeKind">The node kind.</param>
+    /// <param name="qname">The lexical QName.</param>
+    /// <param name="useDefault">Whether the default element namespace may apply.</param>
+    /// <returns>The name test.</returns>
+    /// <exception cref="XPathException">A bad name or an undeclared prefix.</exception>
+    public IQNameTest MakeNameTest(int nodeKind, string qname, bool useDefault)
+    {
+        if (qname is null)
+        {
+            throw new ArgumentNullException(nameof(qname));
+        }
+        var pool = _env.Configuration.NamePool;
+        var defaultNS = NamespaceUri.Null;
+        var isNCName = !qname.StartsWith("Q{", StringComparison.Ordinal) && qname.IndexOf(':') < 0;
+        if (useDefault && nodeKind == SaxonType.Element && isNCName)
+        {
+            switch (_env.UnprefixedElementMatchingPolicy)
+            {
+                case UnprefixedElementMatchingPolicy.DefaultNamespace:
+                    defaultNS = _env.DefaultElementNamespace;
+                    break;
+                case UnprefixedElementMatchingPolicy.DefaultNamespaceOrNone:
+                    {
+                        defaultNS = _env.DefaultElementNamespace;
+                        var q = MakeStructuredQName(qname, defaultNS);
+                        var fp1 = pool.AllocateFingerprint(q.NamespaceUri, q.LocalPart);
+                        IQNameTest test1 = new SpecificQNameTest(pool, fp1);
+                        var fp2 = pool.AllocateFingerprint(NamespaceUri.Null, q.LocalPart);
+                        IQNameTest test2 = new SpecificQNameTest(pool, fp2);
+                        return new UnionQNameTest(test1, test2);
+                    }
+                case UnprefixedElementMatchingPolicy.AnyNamespace:
+                    if (!NameChecker.IsValidNCName(qname))
+                    {
+                        Grumble("Invalid name '" + qname + "'");
+                    }
+                    return new LocalQNameTest(qname);
+            }
+        }
+        var qName = MakeStructuredQName(qname, defaultNS);
+        return new SpecificQNameTest(qName, pool);
+    }
+
+    /// <summary>Makes a test for names in the namespace bound to a prefix (or given as <c>Q{uri}</c>).</summary>
+    /// <param name="prefix">The prefix, or <c>Q{uri}</c>.</param>
+    /// <returns>The name test.</returns>
+    /// <exception cref="XPathException">An undeclared prefix.</exception>
+    public NamespaceQNameTest MakeNamespaceQNameTest(string prefix)
+    {
+        if (prefix is null)
+        {
+            throw new ArgumentNullException(nameof(prefix));
+        }
+        if (prefix.StartsWith("Q{", StringComparison.Ordinal))
+        {
+            var uri = prefix.Substring(2, prefix.Length - 3);
+            return new NamespaceQNameTest(NamespaceUri.Of(uri));
+        }
+        try
+        {
+            var sq = QNames.Parse(prefix + ":dummy", NamespaceUri.Null);
+            return new NamespaceQNameTest(sq.NamespaceUri);
+        }
+        catch (XPathException err)
+        {
+            Grumble(err.Message, err.ErrorCodeQName);
+            throw;
+        }
+    }
+
+    /// <summary>Sets an expression's location to the current token, unless it has one.</summary>
+    /// <param name="exp">The expression.</param>
+    protected void SetLocation(Expression exp) => SetLocation(exp, T.CurrentTokenStartOffset);
+
+    /// <summary>Sets an expression's location to an offset in the expression, unless it has one.</summary>
+    /// <param name="exp">The expression.</param>
+    /// <param name="offset">The offset.</param>
+    public void SetLocation(Expression? exp, int offset)
+    {
+        if (exp is not null && (exp.Location is null || ReferenceEquals(exp.Location, Loc.None)))
+        {
+            exp.SetLocation(MakeLocation(offset));
+        }
+    }
+
+    /// <summary>The location of an offset in the expression.</summary>
+    /// <param name="offset">The offset.</param>
+    /// <returns>The location.</returns>
+    public ILocation MakeLocation(int offset)
+    {
+        var line = T.GetLineNumber(offset);
+        var column = T.GetColumnNumber(offset);
+        return MakeNestedLocation(_env.ContainingLocation, line, column, null);
+    }
+
+    /// <summary>The location of the current token, reusing the last one made when it's the same.</summary>
+    /// <returns>The location.</returns>
+    public ILocation MakeLocation()
+    {
+        if (T.LineNumber == _mostRecentLocation.LineNumber &&
+            T.ColumnNumber == _mostRecentLocation.ColumnNumber &&
+            string.Equals(_env.SystemId, _mostRecentLocation.SystemId, StringComparison.Ordinal))
+        {
+            return _mostRecentLocation;
+        }
+        _mostRecentLocation = MakeNestedLocation(_env.ContainingLocation, T.LineNumber, T.ColumnNumber, null);
+        return _mostRecentLocation;
+    }
+
+    /// <summary>
+    /// A location within the expression: a plain <see cref="Loc"/> when the expression stands
+    /// alone, otherwise a <see cref="NestedLocation"/> inside its container (such as an XSLT attribute).
+    /// </summary>
+    /// <param name="containingLoc">The location of the expression's container.</param>
+    /// <param name="line">The line within the expression, from 0.</param>
+    /// <param name="column">The column within the expression, from 0.</param>
+    /// <param name="nearbyText">Text near the location, for messages, or null.</param>
+    /// <returns>The location.</returns>
+    /// <remarks>
+    /// An expression that stands alone has no real container. The Java still nests a location
+    /// with nearby text (as a syntax error's has) in that container, whose line is -1, so the
+    /// error is reported two lines too early and one column too early (SAXON-BUGS.md, 25).
+    /// The port nests it in line 1 of the expression instead, and counts columns from 1, as
+    /// it does for a plain <see cref="Loc"/>.
+    /// </remarks>
+    public ILocation MakeNestedLocation(ILocation containingLoc, int line, int column, string? nearbyText)
+    {
+        if (containingLoc is null)
+        {
+            throw new ArgumentNullException(nameof(containingLoc));
+        }
+        var standalone = containingLoc is Loc && containingLoc.LineNumber <= 1 && containingLoc.ColumnNumber == -1;
+        if (standalone && nearbyText is null)
+        {
+            return new Loc(_env.SystemId, line + 1, column + 1);
+        }
+        if (standalone)
+        {
+            return new NestedLocation(new Loc(_env.SystemId, 1, -1), line, column + 1, nearbyText);
+        }
+        return new NestedLocation(containingLoc, line, column, nearbyText);
+    }
+
+    /// <summary>
+    /// Gives an expression the current retained static context. (A subclass can add tracing,
+    /// as the Java's XQuery parser does.)
+    /// </summary>
+    /// <param name="exp">The expression.</param>
+    /// <param name="qName">The name of the variable bound, if any.</param>
+    /// <returns>The expression.</returns>
+    public virtual Expression MakeTracer(Expression exp, StructuredQName? qName)
+    {
+        if (exp is null)
+        {
+            throw new ArgumentNullException(nameof(exp));
+        }
+        exp.SetRetainedStaticContextLocally(_env.MakeRetainedStaticContext());
+        return exp;
+    }
+
+    /// <summary>Whether the current token is a keyword.</summary>
+    /// <param name="s">The keyword.</param>
+    public bool IsKeyword(string s) => IsKeyword(T.CurrentToken, s);
+
+    /// <summary>If the current token is a keyword, moves past it.</summary>
+    /// <param name="s">The keyword.</param>
+    /// <returns>Whether it was.</returns>
+    /// <exception cref="XPathException">A lexical error.</exception>
+    public bool TryKeyword(string s)
+    {
+        var result = IsKeyword(T.CurrentToken, s);
+        if (result)
+        {
+            NextToken();
+        }
+        return result;
+    }
+
+    /// <summary>Whether a token is a keyword.</summary>
+    /// <param name="tok">The token.</param>
+    /// <param name="s">The keyword.</param>
+    public static bool IsKeyword(Token tok, string s) => tok is NameToken n && n.Value == s;
+
+    /// <summary>Whether the current and next tokens are two keywords.</summary>
+    /// <param name="s1">The first keyword.</param>
+    /// <param name="s2">The second keyword.</param>
+    public bool IsKeywordPair(string s1, string s2) => IsKeyword(s1) && IsKeyword(T.PeekAhead(), s2);
+
+    /// <summary>Reads <c>$name</c> and resolves the name.</summary>
+    /// <returns>The variable's name.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected StructuredQName ReadVariableName()
+    {
+        ReadToken(Token.Dollar);
+        var name = ReadName();
+        return MakeStructuredQName(name, NamespaceUri.Null);
+    }
+
+    /// <summary>
+    /// A location inside a container, such as an XPath expression in an XSLT attribute: the line
+    /// is counted from the container's line.
+    /// </summary>
+    public sealed class NestedLocation : ILocation
+    {
+        /// <summary>Creates the location.</summary>
+        /// <param name="containingLocation">The container's location.</param>
+        /// <param name="localLineNumber">The line within the container, from 0.</param>
+        /// <param name="localColumnNumber">The column.</param>
+        /// <param name="nearbyText">Text near the location, for messages, or null.</param>
+        public NestedLocation(ILocation containingLocation, int localLineNumber, int localColumnNumber, string? nearbyText)
+        {
+            ContainingLocation = (containingLocation ?? throw new ArgumentNullException(nameof(containingLocation))).SaveLocation();
+            LocalLineNumber = localLineNumber;
+            ColumnNumber = localColumnNumber;
+            NearbyText = nearbyText;
+        }
+
+        /// <summary>The container's location.</summary>
+        public ILocation ContainingLocation { get; }
+
+        /// <inheritdoc/>
+        public int ColumnNumber { get; }
+
+        /// <inheritdoc/>
+        public string? SystemId => ContainingLocation.SystemId;
+
+        /// <inheritdoc/>
+        public string? PublicId => ContainingLocation.PublicId;
+
+        /// <summary>The line within the container, from 0.</summary>
+        public int LocalLineNumber { get; }
+
+        /// <inheritdoc/>
+        public int LineNumber => ContainingLocation.LineNumber + LocalLineNumber;
+
+        /// <summary>Text near the location, for messages, or null.</summary>
+        public string? NearbyText { get; }
+
+        /// <inheritdoc/>
+        public ILocation SaveLocation() => this;
+    }
+}

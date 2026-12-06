@@ -56,4 +56,21 @@ public interface IItemType
 
     /// <summary>The type in a normal form, where two equivalent types are the same.</summary>
     IItemType NormalizeItemType();
+
+    /// <summary>Whether items of the type can be atomized (Java <c>isAtomizable(TypeHierarchy)</c>).</summary>
+    bool IsAtomizable { get; }
+
+    /// <summary>
+    /// Why an item doesn't match the type, for an error message, or null if there's nothing
+    /// useful to say (Java <c>explainMismatch</c>, which returns an <c>Optional</c>).
+    /// </summary>
+    /// <param name="item">The item that doesn't match.</param>
+    string? ExplainMismatch(IItem item);
+
+    /// <summary>
+    /// The plan for coercing values to this type when it's a required type, or null if no
+    /// coercion is needed.
+    /// </summary>
+    /// <param name="version">The XPath version, such as 31 or 40.</param>
+    Coercion.CoercionPlan? GetCoercionPlan(int version);
 }

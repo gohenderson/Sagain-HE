@@ -238,6 +238,19 @@ public sealed class UType : IEquatable<UType>
         _ => Void,
     };
 
+    /// <summary>The UType of a sequence: the union of its items' UTypes.</summary>
+    /// <param name="sequence">The sequence.</param>
+    public static UType GetUType(IGroundedValue sequence)
+    {
+        var iter = (sequence ?? throw new ArgumentNullException(nameof(sequence))).Iterate();
+        var u = Void;
+        for (var item = iter.Next(); item is not null; item = iter.Next())
+        {
+            u = u.Union(GetUType(item));
+        }
+        return u;
+    }
+
     /// <summary>
     /// The UType of a type code: a node kind (<see cref="SaxonType.Element"/> and so on), or
     /// the fingerprint of a built-in atomic type.
@@ -306,6 +319,71 @@ public sealed class UType : IEquatable<UType>
             }
         }
         return result;
+    }
+
+    /// <summary>The item type for one primitive type (Java <c>toItemType(PrimitiveUType)</c>).</summary>
+    /// <param name="prim">The primitive type.</param>
+    /// <remarks>
+    /// Function and JNode types aren't ported yet, so <see cref="PrimitiveUType.Function"/> and
+    /// <see cref="PrimitiveUType.JNode"/> give <see cref="AnyItemType"/> for now.
+    /// </remarks>
+    public static IItemType ToItemType(PrimitiveUType prim) => prim switch
+    {
+        PrimitiveUType.Document => Saxon.Type.GNode.NodeKindType.Document,
+        PrimitiveUType.Element => Saxon.Type.GNode.NodeKindType.Element,
+        PrimitiveUType.Attribute => Saxon.Type.GNode.NodeKindType.Attribute,
+        PrimitiveUType.Text => Saxon.Type.GNode.NodeKindType.Text,
+        PrimitiveUType.Comment => Saxon.Type.GNode.NodeKindType.Comment,
+        PrimitiveUType.Pi => Saxon.Type.GNode.NodeKindType.ProcessingInstruction,
+        PrimitiveUType.Namespace => Saxon.Type.GNode.NodeKindType.Namespace,
+        PrimitiveUType.String => BuiltInAtomicType.String,
+        PrimitiveUType.Boolean => BuiltInAtomicType.Boolean,
+        PrimitiveUType.Decimal => BuiltInAtomicType.Decimal,
+        PrimitiveUType.Float => BuiltInAtomicType.Float,
+        PrimitiveUType.Double => BuiltInAtomicType.Double,
+        PrimitiveUType.Duration => BuiltInAtomicType.Duration,
+        PrimitiveUType.DateTime => BuiltInAtomicType.DateTime,
+        PrimitiveUType.Time => BuiltInAtomicType.Time,
+        PrimitiveUType.Date => BuiltInAtomicType.Date,
+        PrimitiveUType.GYearMonth => BuiltInAtomicType.GYearMonth,
+        PrimitiveUType.GYear => BuiltInAtomicType.GYear,
+        PrimitiveUType.GMonthDay => BuiltInAtomicType.GMonthDay,
+        PrimitiveUType.GDay => BuiltInAtomicType.GDay,
+        PrimitiveUType.GMonth => BuiltInAtomicType.GMonth,
+        PrimitiveUType.HexBinary => BuiltInAtomicType.HexBinary,
+        PrimitiveUType.Base64Binary => BuiltInAtomicType.Base64Binary,
+        PrimitiveUType.AnyUri => BuiltInAtomicType.AnyUri,
+        PrimitiveUType.QName => BuiltInAtomicType.QName,
+        PrimitiveUType.Notation => BuiltInAtomicType.Notation,
+        PrimitiveUType.UntypedAtomic => BuiltInAtomicType.UntypedAtomic,
+        _ => AnyItemType.Instance,
+    };
+
+    /// <summary>The most specific item type that this UType allows.</summary>
+    /// <remarks>
+    /// In part: Java's <c>NumericType</c> isn't ported yet, so the numeric UType gives a
+    /// <see cref="ChoiceItemType"/> of the three numeric types, like other unions.
+    /// </remarks>
+    public IItemType ToItemType()
+    {
+        var p = Decompose();
+        if (p.Count == 0)
+        {
+            return ErrorType.Instance;
+        }
+        if (p.Count == 1)
+        {
+            return ToItemType(p.First());
+        }
+        if (Equals(XNode))
+        {
+            return Saxon.Type.GNode.AnyXNodeType.Instance;
+        }
+        if (Equals(GNode))
+        {
+            return Saxon.Type.GNode.AnyGNodeType.Instance;
+        }
+        return ChoiceItemType.Of(this);
     }
 
     /// <summary>The UType as Saxon shows it: "U{}" if empty, otherwise its types separated by "|".</summary>

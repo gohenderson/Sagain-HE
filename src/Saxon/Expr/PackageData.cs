@@ -1,0 +1,62 @@
+// Ported from net/sf/saxon/expr/PackageData.java (in part) (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Api;
+using Saxon.Expr.Instruct;
+
+namespace Saxon.Expr;
+
+/// <summary>
+/// What is known about the package (stylesheet package, query module or XPath expression) an
+/// expression belongs to: its host language and version, whether it is schema-aware, and its
+/// global variables.
+/// </summary>
+/// <remarks>
+/// Not yet ported: imported schemas, licensing, decimal formats, keys, accumulators, global
+/// variables and type aliases, which come with XSLT and XQuery.
+/// </remarks>
+public class PackageData
+{
+    /// <summary>
+    /// Package data for a configuration: XPath 3.1 by default (4.0 if the configuration allows
+    /// syntax extensions), with a new global slot manager.
+    /// </summary>
+    /// <param name="config">The configuration.</param>
+    public PackageData(Configuration config)
+    {
+        Configuration = config ?? throw new ArgumentNullException(nameof(config));
+        GlobalSlotManager = new SlotManager();
+        HostLanguageVersion = config.AllowSyntaxExtensions ? 40 : 31;
+        HostLanguage = HostLanguage.XPath;
+    }
+
+    /// <summary>The configuration.</summary>
+    public Configuration Configuration { get; set; }
+
+    /// <summary>The host language.</summary>
+    public HostLanguage HostLanguage { get; private set; }
+
+    /// <summary>The host language's version, times ten (for example 31 for XPath 3.1).</summary>
+    public int HostLanguageVersion { get; private set; }
+
+    /// <summary>Whether the host language is XSLT.</summary>
+    public bool IsXslt => HostLanguage == HostLanguage.Xslt;
+
+    /// <summary>Sets the host language and its version.</summary>
+    /// <param name="hostLanguage">The language.</param>
+    /// <param name="version">Its version, times ten.</param>
+    public void SetHostLanguage(HostLanguage hostLanguage, int version)
+    {
+        HostLanguage = hostLanguage;
+        HostLanguageVersion = version;
+    }
+
+    /// <summary>Whether the package is schema-aware (never, in Saxon-HE).</summary>
+    public bool IsSchemaAware { get; set; }
+
+    /// <summary>The slot manager for global variables, or null.</summary>
+    public SlotManager? GlobalSlotManager { get; set; }
+}
