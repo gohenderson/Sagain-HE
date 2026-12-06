@@ -18,7 +18,7 @@ Ported functionality is checked against the original Java implementation. See [A
 | `src/Saxon/` | The C# port, distributed as the `XsltSharp` package. Targets .NET Framework 4.8 and .NET 6 through 11. |
 | `tests/Saxon.Tests/` | Automated tests (xUnit). |
 | `java/` | Saxon-HE 13.1 Java source, extracted from Saxonica's source archive. See [`java/SOURCE.txt`](java/SOURCE.txt). CI builds this source as the reference implementation. |
-| `tools/` | Development scripts, including `extract-source.sh`, which downloads Saxonica's Saxon-HE 13.1 archives from the [`saxon-he-13.1` release](https://github.com/gohenderson/XsltSharp/releases/tag/saxon-he-13.1) (they are not kept in git), and `reference/`, which contains Java programs used to record reference results for tests. |
+| `tools/` | Development scripts, including `extract-source.sh`, which downloads Saxonica's Saxon-HE 13.1 archives from the [`saxon-he-13.1-archive` release](https://github.com/gohenderson/XsltSharp/releases/tag/saxon-he-13.1-archive) (they are not kept in git), and `reference/`, which contains Java programs used to record reference results for tests. |
 
 This repository is based on the [upstream Saxon-HE repository](https://github.com/Saxonica/Saxon-HE); see [UPSTREAM.md](UPSTREAM.md).
 
