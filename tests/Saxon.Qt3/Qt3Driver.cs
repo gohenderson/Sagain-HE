@@ -263,24 +263,24 @@ internal sealed class Qt3Driver
                 }
                 return (true, "");
             case "any-of":
-            {
-                var reasons = new List<string>();
-                foreach (var a in assertion.Elements())
                 {
-                    var (ok, why) = Check(a, actual, env);
-                    if (ok)
+                    var reasons = new List<string>();
+                    foreach (var a in assertion.Elements())
                     {
-                        return (true, "");
+                        var (ok, why) = Check(a, actual, env);
+                        if (ok)
+                        {
+                            return (true, "");
+                        }
+                        reasons.Add(why);
                     }
-                    reasons.Add(why);
+                    return (false, string.Join("; ", reasons));
                 }
-                return (false, string.Join("; ", reasons));
-            }
             case "not":
-            {
-                var (ok, _) = Check(assertion.Elements().First(), actual, env);
-                return (!ok, ok ? "the negated assertion held" : "");
-            }
+                {
+                    var (ok, _) = Check(assertion.Elements().First(), actual, env);
+                    return (!ok, ok ? "the negated assertion held" : "");
+                }
             default:
                 break;
         }
@@ -301,16 +301,16 @@ internal sealed class Qt3Driver
             case "assert-count":
                 return Expect(items.Count == int.Parse(text.Trim(), CultureInfo.InvariantCulture), kind + " " + text, actual);
             case "assert-string-value":
-            {
-                var got = string.Join(" ", items.Select(i => i.StringValue));
-                var expected = text;
-                if ((string?)assertion.Attribute("normalize-space") is "true" or "1")
                 {
-                    got = NormalizeSpace(got);
-                    expected = NormalizeSpace(expected);
+                    var got = string.Join(" ", items.Select(i => i.StringValue));
+                    var expected = text;
+                    if ((string?)assertion.Attribute("normalize-space") is "true" or "1")
+                    {
+                        got = NormalizeSpace(got);
+                        expected = NormalizeSpace(expected);
+                    }
+                    return Expect(got == expected, "assert-string-value \"" + text + "\"", actual);
                 }
-                return Expect(got == expected, "assert-string-value \"" + text + "\"", actual);
-            }
             case "assert-type":
                 return Expect(Holds(env, "$result instance of " + text, items), "assert-type " + text, actual);
             case "assert":
@@ -321,17 +321,17 @@ internal sealed class Qt3Driver
                     "assert-eq " + text, actual);
             case "assert-deep-eq":
             case "assert-permutation":
-            {
-                var expected = Evaluate(env, text);
-                if (expected.Message is not null)
                 {
-                    throw new DriverException(kind + " whose expected value fails: " + expected.Message);
+                    var expected = Evaluate(env, text);
+                    if (expected.Message is not null)
+                    {
+                        throw new DriverException(kind + " whose expected value fails: " + expected.Message);
+                    }
+                    return Expect(kind == "assert-deep-eq"
+                            ? SameAtomics(env, items, expected.Items)
+                            : SamePermutation(env, items, expected.Items),
+                        kind + " " + text, actual);
                 }
-                return Expect(kind == "assert-deep-eq"
-                        ? SameAtomics(env, items, expected.Items)
-                        : SamePermutation(env, items, expected.Items),
-                    kind + " " + text, actual);
-            }
             default:
                 // assert-xml, serialization-matches and assert-serialization-error need the
                 // serializer, which isn't ported yet.

@@ -66,6 +66,10 @@ Console.WriteLine(string.Format(inv, "{0,-32} {1,7} {2,7} {3,7} {4,8}", "Total",
     Total(Outcome.NotApplicable), Total(Outcome.NotRun)));
 var rate = passed + failed == 0 ? 0 : 100.0 * passed / (passed + failed);
 Console.WriteLine(string.Format(inv, "Pass rate of the tests run: {0:0.0}% ({1} of {2})", rate, passed, passed + failed));
+// Most failures so far are things the port says it hasn't got yet (NotSupportedException).
+var notPorted = results.SelectMany(s => s.Results)
+    .Count(r => r.Outcome == Outcome.Fail && r.Reason.Contains(nameof(NotSupportedException), StringComparison.Ordinal));
+Console.WriteLine(string.Format(inv, "Failures from parts not ported yet: {0} of {1}", notPorted, failed));
 
 if (showFailures)
 {
@@ -107,7 +111,8 @@ if (summaryFile is not null)
     w.WriteLine(string.Format(inv, "| **Total** | **{0}** | **{1}** | **{2}** | **{3}** |", passed, failed,
         Total(Outcome.NotApplicable), Total(Outcome.NotRun)));
     w.WriteLine();
-    w.WriteLine(string.Format(inv, "Pass rate of the tests run: {0:0.0}% ({1} of {2}).", rate, passed, passed + failed));
+    w.WriteLine(string.Format(inv, "Pass rate of the tests run: {0:0.0}% ({1} of {2}). Failures from parts not ported yet: {3} of {4}.",
+        rate, passed, passed + failed, notPorted, failed));
     w.WriteLine();
 }
 return 0;
