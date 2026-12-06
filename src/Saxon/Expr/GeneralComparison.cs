@@ -8,6 +8,7 @@ using Saxon.Api;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
+using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
@@ -23,9 +24,9 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>
 /// <see cref="Optimize"/> works out the comparison cardinality (and inverts a one-to-many
-/// comparison) and rewrites <c>X = (M to N)</c> as an <see cref="IntegerRangeTest"/>. The
-/// rewrite of <c>X &lt; Y</c> to <c>min(X) &lt; max(Y)</c> needs the functions and comes with
-/// them; it gives the same results. Export and streaming aren't ported.
+/// comparison), rewrites <c>X = (M to N)</c> as an <see cref="IntegerRangeTest"/>, and
+/// <c>X &lt; Y</c> as <c>min(X) lt max(Y)</c> where one side is numeric. Export and streaming
+/// aren't ported.
 /// </remarks>
 public abstract class GeneralComparison : BinaryExpression, IComparisonExpression
 {
@@ -293,6 +294,8 @@ public abstract class GeneralComparison : BinaryExpression, IComparisonExpressio
             return Literal.MakeLiteral(EvaluateItem(env.MakeEarlyEvaluationContext())!.Materialize(), this);
         }
 
+        var t0 = LhsExpression.ItemType;
+        var t1 = RhsExpression.ItemType;
         var many0 = Value.Cardinality.AllowsMany(LhsExpression.Cardinality);
         var many1 = Value.Cardinality.AllowsMany(RhsExpression.Cardinality);
         if (many0)
@@ -349,15 +352,84 @@ public abstract class GeneralComparison : BinaryExpression, IComparisonExpressio
             }
         }
 
-        // The Java replaces X < Y by min(X) < max(Y) when one side is numeric; that needs fn:min
-        // and fn:max, and comes with the functions.
+        // If the operator is gt, ge, lt or le, replace X < Y by min(X) < max(Y). Only where at
+        // least one side is known to be numeric: if both could hold untyped atomic values, the
+        // kind of comparison isn't known in advance ((1, U1) < ("fred", U2) compares strings and
+        // numbers). Generally for a many-to-many comparison, since it prevents an early exit
+        // from a many-to-one comparison; but for many-to-one too if the "many" side can be
+        // lifted up the expression tree, or is a range.
+        if (Operator != OperatorSymbol.EqualsSymbol &&
+            Operator != OperatorSymbol.NE &&
+            (CardinalityKind == ComparisonCardinality.ManyToMany ||
+             CardinalityKind == ComparisonCardinality.ManyToOne && (ManyOperandIsLiftable() || ManyOperandIsRangeExpression())) &&
+            (NumericType.IsNumericType(t0) || NumericType.IsNumericType(t1)))
+        {
+            var vc = Operator switch
+            {
+                OperatorSymbol.LT or OperatorSymbol.LE => new ValueComparison(
+                    MakeMinOrMax(visitor, contextInfo, LhsExpression, "min"),
+                    SingletonOperator,
+                    MakeMinOrMax(visitor, contextInfo, RhsExpression, "max")),
+                OperatorSymbol.GT or OperatorSymbol.GE => new ValueComparison(
+                    MakeMinOrMax(visitor, contextInfo, LhsExpression, "max"),
+                    SingletonOperator,
+                    MakeMinOrMax(visitor, contextInfo, RhsExpression, "min")),
+                _ => throw new InvalidOperationException("Unknown operator " + Operator),
+            };
+            vc.ResultWhenEmpty = BooleanValue.False;
+            ExpressionTool.CopyLocationInfo(this, vc);
+            vc.SetRetainedStaticContext(RetainedStaticContext);
+            return vc.TypeCheck(visitor, contextInfo);
+        }
 
         // evaluate the expression now if both arguments are constant
         if (LhsExpression is Literal && RhsExpression is Literal)
         {
             return Literal.MakeLiteral(EvaluateItem(env.MakeEarlyEvaluationContext())!, this);
         }
-        return this;
+
+        // Finally, Saxon-EE's optimizer would use its own algorithm
+        return visitor.ObtainOptimizer().OptimizeGeneralComparison(visitor, this, false, contextInfo);
+    }
+
+    private static Expression MakeMinOrMax(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo, Expression exp, string function)
+    {
+        if (Value.Cardinality.AllowsMany(exp.Cardinality))
+        {
+            var fn = SystemFunction.MakeFunction(function, exp.RetainedStaticContext!, 1);
+            ((Minimax)fn).IgnoreNaN = true;
+            return fn.MakeOptimizedFunctionCall(visitor, contextInfo, exp) ?? fn.MakeFunctionCall(exp);
+        }
+        return exp;
+    }
+
+    private bool ManyOperandIsLiftable()
+    {
+        if (ParentExpression is IContextSwitchingExpression cse && ReferenceEquals(cse.ActionExpression, this))
+        {
+            foreach (var o in Operands())
+            {
+                if (Value.Cardinality.AllowsMany(o.ChildExpression.Cardinality) && ExpressionTool.DependsOnFocus(o.ChildExpression))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private bool ManyOperandIsRangeExpression()
+    {
+        foreach (var o in Operands())
+        {
+            var e = o.ChildExpression;
+            if (Value.Cardinality.AllowsMany(e.Cardinality))
+            {
+                return e is RangeExpression || e is Literal { GroundedValue: IntegerRange };
+            }
+        }
+        return false; // shouldn't reach here
     }
 
     /// <inheritdoc/>

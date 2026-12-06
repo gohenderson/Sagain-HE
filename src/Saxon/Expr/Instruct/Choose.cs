@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
@@ -23,11 +24,8 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>
 /// Not yet ported: push and update evaluation (the elaborator has no <c>elaborateForPush</c> or
 /// <c>elaborateForUpdate</c>), XQuery Update's <c>checkForUpdatingSubexpressions</c>, tail calls,
-/// schema checking of content, export and streaming. Functions and the optimizer aren't ported
-/// yet, so the rewrite of <c>if (E) then true() else false()</c> applies only when E is already a
-/// single boolean (otherwise the Java wraps it in <c>fn:boolean()</c>), <see cref="Optimize"/>
-/// leaves out <c>BooleanFn.rewriteEffectiveBooleanValue</c> and <c>trySwitch</c>, and constant
-/// folding is controlled by the static context's optimizer options. The Java's
+/// schema checking of content, export and streaming. Constant folding is controlled by the
+/// static context's optimizer options. The Java's
 /// <c>XmlProcessingException</c> wrapper for errors isn't needed:
 /// <see cref="ErrorExpression"/> takes the error itself.
 /// </remarks>
@@ -286,7 +284,7 @@ public class Choose : Instruction, IConditionalInstruction
             {
                 return GetCondition(0);
             }
-            // (The Java returns boolean(EXP) here; functions aren't ported yet, so the conditional is kept.)
+            return SystemFunction.MakeCall("boolean", RetainedStaticContext!, GetCondition(0));
         }
         return this;
     }
@@ -424,6 +422,11 @@ public class Choose : Instruction, IConditionalInstruction
         for (var i = 0; i < count; i++)
         {
             _conditionOps[i].Optimize(visitor, contextInfo);
+            var ebv = BooleanFn.RewriteEffectiveBooleanValue(GetCondition(i), visitor, contextInfo);
+            if (ebv is not null && ebv != GetCondition(i))
+            {
+                SetCondition(i, ebv);
+            }
             if (GetCondition(i) is Literal { GroundedValue: not BooleanValue } lit)
             {
                 bool b;
@@ -480,7 +483,8 @@ public class Choose : Instruction, IConditionalInstruction
         }
         if (visitor.StaticContext.OptimizerOptions.IsSet(OptimizerOptions.ConstantFolding))
         {
-            return RemoveRedundantBranches(visitor);
+            var e = RemoveRedundantBranches(visitor);
+            return e is Choose c ? visitor.ObtainOptimizer().TrySwitch(c, visitor) : e;
         }
         return this;
     }

@@ -1,0 +1,125 @@
+// Ported from net/sf/saxon/functions/ContextItemAccessorFunction.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr;
+using Saxon.Om;
+using Saxon.Trans;
+using Saxon.Value;
+
+namespace Saxon.Functions;
+
+/// <summary>
+/// The zero-argument form of a function whose one-argument form takes the context item, such
+/// as <c>name()</c>: a call on it is made a call on the one-argument form with <c>.</c> as the
+/// argument.
+/// </summary>
+/// <remarks>
+/// <c>bindContext</c>, which binds the function to a context as a function item, and XPath
+/// 4.0's parcels aren't ported.
+/// </remarks>
+public class ContextItemAccessorFunction : ContextAccessorFunction
+{
+    /// <summary>The function's result for a context item.</summary>
+    /// <param name="item">The context item.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <exception cref="XPathException">A dynamic error.</exception>
+    public virtual IGroundedValue Evaluate(IItem item, IXPathContext context)
+    {
+        var f = MakeFunction(Details.Name.LocalPart, RetainedStaticContext, 1);
+        return f.Call(context, [item]).Materialize();
+    }
+
+    /// <inheritdoc/>
+    public override ISequence Call(IXPathContext context, ISequence[] arguments)
+    {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        var contextItem = context.ContextItem
+            ?? throw new XPathException("Dynamic call to context-dependent function with no bound context", "XPDY0002");
+        return Evaluate(contextItem, context);
+    }
+
+    /// <inheritdoc/>
+    public override Expression MakeFunctionCall(params Expression[] arguments)
+    {
+        Expression arg = new ContextItemExpression();
+        if (FunctionName.HasUri(NamespaceUri.Saxon))
+        {
+            var entry = Details;
+            return entry.FunctionSet.MakeFunction(entry.Name.LocalPart, 1).MakeFunctionCall(arg);
+        }
+        return MakeCall(FunctionName.LocalPart, RetainedStaticContext, arg);
+    }
+
+    /// <summary>A call on the one-argument form, with <c>.</c> as the argument.</summary>
+    public Expression MakeContextItemExplicit() =>
+        MakeCall(FunctionName.LocalPart, RetainedStaticContext, new ContextItemExpression());
+
+    /// <summary>
+    /// The zero-argument form of a function whose one-argument form takes a string, such as
+    /// <c>string-length()</c>: the argument is <c>string(.)</c>.
+    /// </summary>
+    public class StringAccessor : ContextItemAccessorFunction
+    {
+        /// <inheritdoc/>
+        public override Expression MakeFunctionCall(params Expression[] arguments)
+        {
+            Expression ci = new ContextItemExpression();
+            var sv = MakeCall("string", RetainedStaticContext, ci);
+            return MakeCall(FunctionName.LocalPart, RetainedStaticContext, sv);
+        }
+
+        /// <inheritdoc/>
+        public override IGroundedValue Evaluate(IItem item, IXPathContext context)
+        {
+            if (item is null)
+            {
+                throw new ArgumentNullException(nameof(item));
+            }
+            var f = MakeFunction(Details.Name.LocalPart, RetainedStaticContext, 1);
+            var val = new StringValue(item.UnicodeStringValue);
+            return f.Call(context, [val]).Materialize();
+        }
+    }
+
+    /// <summary>The function <c>number()</c> with no argument: the argument is <c>data(.)</c>.</summary>
+    public class Number_0 : ContextItemAccessorFunction
+    {
+        /// <inheritdoc/>
+        public override Expression MakeFunctionCall(params Expression[] arguments)
+        {
+            Expression ci = new ContextItemExpression();
+            var sv = MakeCall("data", RetainedStaticContext, ci);
+            return MakeCall(FunctionName.LocalPart, RetainedStaticContext, sv);
+        }
+
+        /// <inheritdoc/>
+        public override IGroundedValue Evaluate(IItem item, IXPathContext context)
+        {
+            if (item is null)
+            {
+                throw new ArgumentNullException(nameof(item));
+            }
+            var f = MakeFunction(Details.Name.LocalPart, RetainedStaticContext, 1);
+            var val = item.Atomize();
+            switch (val.Length)
+            {
+                case 0:
+                    return DoubleValue.NaN;
+                case 1:
+                    return f.Call(context, [val.Head()!]).Materialize();
+                default:
+                    var err = new XPathException(
+                        "When number() is called with no arguments, the atomized value of the context node must " +
+                        "not be a sequence of several atomic values", "XPTY0004");
+                    err.IsTypeError = true;
+                    throw err;
+            }
+        }
+    }
+}

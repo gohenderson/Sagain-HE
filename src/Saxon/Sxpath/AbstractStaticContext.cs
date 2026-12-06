@@ -7,6 +7,8 @@
 using Saxon.Api;
 using Saxon.Expr;
 using Saxon.Expr.Parser;
+using Saxon.Functions;
+using Saxon.Functions.Registry;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type;
@@ -21,8 +23,9 @@ namespace Saxon.Sxpath;
 public delegate void WarningHandler(string message, string? errorCode, ILocation? location);
 
 /// <summary>
-/// The parts of a static context that most implementations share. Function libraries, type
-/// aliases (XPath 4.0), decimal formats and keys aren't ported yet.
+/// The parts of a static context that most implementations share. Type aliases (XPath 4.0),
+/// decimal formats and keys aren't ported yet, nor is the configuration's library of
+/// integrated extension functions (the default function library leaves it out).
 /// </summary>
 /// <remarks>
 /// The Java's default warning handler goes to the configuration's error reporter, which isn't
@@ -34,6 +37,7 @@ public abstract class AbstractStaticContext : IStaticContext
     private PackageData? _packageData;
     private string? _baseUri;
     private NamespaceUri _defaultElementNamespace = NamespaceUri.Null;
+    private FunctionLibraryList _libraryList = new();
 
     /// <summary>The XPath language level, such as 31.</summary>
     protected int XPathLanguageLevel { get; set; } = 31;
@@ -49,6 +53,39 @@ public abstract class AbstractStaticContext : IStaticContext
         DefaultCollationName = config.DefaultCollationName;
         WarningHandler = (message, code, locator) =>
             Console.Error.WriteLine("Warning" + (locator is null || locator.LineNumber < 0 ? "" : " on line " + locator.LineNumber) + ": " + message);
+    }
+
+    /// <summary>
+    /// Sets the function library to the standard one for an XPath version: the <c>fn:</c>
+    /// functions, the built-in extension functions (<c>math:</c>) and the constructor functions.
+    /// </summary>
+    /// <param name="version">The XPath version, such as 31.</param>
+    public void SetDefaultFunctionLibrary(int version)
+    {
+        var lib = new FunctionLibraryList();
+        lib.AddFunctionLibrary(Configuration.GetXPathFunctionSet(version));
+        lib.AddFunctionLibrary(Configuration.GetBuiltInExtensionLibraryList(version));
+        lib.AddFunctionLibrary(new ConstructorFunctionLibrary(Configuration));
+        // (The Java adds the configuration's integrated function library, which isn't ported.)
+        SetFunctionLibrary(lib);
+    }
+
+    /// <summary>Adds a function library to the end of the list.</summary>
+    /// <param name="library">The library.</param>
+    protected void AddFunctionLibrary(IFunctionLibrary library) => _libraryList.AddFunctionLibrary(library);
+
+    /// <inheritdoc/>
+    public IFunctionLibrary FunctionLibrary => _libraryList;
+
+    /// <summary>Whether the function library is the default one.</summary>
+    protected bool UsingDefaultFunctionLibrary { get; set; }
+
+    /// <summary>Sets the function library.</summary>
+    /// <param name="lib">The library.</param>
+    public void SetFunctionLibrary(FunctionLibraryList lib)
+    {
+        _libraryList = lib ?? throw new ArgumentNullException(nameof(lib));
+        UsingDefaultFunctionLibrary = false;
     }
 
     /// <inheritdoc/>
@@ -131,6 +168,7 @@ public abstract class AbstractStaticContext : IStaticContext
         {
             PackageData.SetHostLanguage(PackageData.HostLanguage, level);
         }
+        SetDefaultFunctionLibrary(level);
     }
 
     /// <inheritdoc/>

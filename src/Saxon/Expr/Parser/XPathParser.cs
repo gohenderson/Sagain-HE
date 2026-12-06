@@ -4,9 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Text;
 using Saxon.Api;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Sort;
+using Saxon.Functions;
+using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Pattern;
 using Saxon.Pattern.NodeTest;
@@ -28,18 +31,16 @@ namespace Saxon.Expr.Parser;
 /// context item, parentheses, sequences, <c>for</c>, <c>let</c>, <c>some</c>, <c>every</c>,
 /// <c>if</c>, the arithmetic, comparison, logical, range, node-set and simple map operators,
 /// <c>cast as</c> and <c>castable as</c> to built-in atomic types, <c>instance of</c> and
-/// <c>treat as</c>, path expressions, axis steps with name and kind tests, and predicates.</para>
+/// <c>treat as</c>, path expressions, axis steps with name and kind tests, predicates, static
+/// function calls and <c>||</c>.</para>
 /// <para>Constructs whose expressions aren't ported yet throw <see cref="NotSupportedException"/>:
-/// function calls, named function references and inline functions, casts to list and union
-/// types, <c>||</c>, maps, arrays, lookups, arrows, dynamic function calls, and function, map
+/// named function references and inline functions, partial application, casts to list and union
+/// types, maps, arrays, lookups, arrows, dynamic function calls, and function, map
 /// and array types. The
 /// XQuery and XSLT pattern subclasses, the accelerator and the code injector aren't ported.</para>
 /// <para>XPath 4.0 syntax needs Saxon-PE, so in Saxon-HE asking for it throws a
 /// <see cref="LicenseException"/>, as the Java does; the 4.0 branches of the parser aren't
 /// ported for that reason.</para>
-/// <para>A reverse-axis step is wrapped in a document-order sort rather than a call on
-/// <c>fn:reverse</c>, until functions are ported. The result is the same: the step's nodes
-/// come from one axis in reverse document order, so reversing them is sorting them.</para>
 /// <para>Warnings are always reported: the configuration's <c>SUPPRESS_XPATH_WARNINGS</c>
 /// feature isn't ported yet.</para>
 /// </remarks>
@@ -706,7 +707,14 @@ public class XPathParser
                 {
                     Grumble("Concatenation operator ('||') requires XPath 3.0 to be enabled");
                 }
-                throw new NotSupportedException("The '||' operator needs fn:concat, which isn't ported yet");
+                {
+                    // The Java appends to the left operand if it's already a call on the XPath 4.0
+                    // fn:concat (a || b || c); in XPath 3.1 it never is, so concat#2 is always used.
+                    var rsc = new RetainedStaticContext(_env);
+                    var concat = _env.Configuration.GetXPathFunctionSet(_env.XPathVersion).MakeFunction("concat", 2);
+                    concat.RetainedStaticContext = rsc;
+                    return concat.MakeFunctionCall(lhs, rhs);
+                }
             case OperatorSymbol.Plus:
             case OperatorSymbol.Minus:
             case OperatorSymbol.Times:
@@ -1504,9 +1512,11 @@ public class XPathParser
         }
         if (reverse)
         {
-            // The Java calls fn:reverse, which isn't ported yet; for the nodes of one axis step
-            // a document-order sort gives the same result.
-            step = new DocumentSorter(step);
+            // An axis step delivers nodes in axis order, so that positional predicates such as
+            // preceding-sibling::x[1] work; XPath wants them in document order, so the step is
+            // wrapped in reverse(). The call is removed later if the predicate selects one node.
+            var rsc = _env.MakeRetainedStaticContext();
+            step = SystemFunction.MakeCall("reverse", rsc, step);
         }
         return step;
     }
@@ -1805,12 +1815,261 @@ public class XPathParser
         return new ErrorExpression();
     }
 
-    /// <summary>Parses a static function call.</summary>
+    /// <summary>Parses a static function call; the current token is the function name.</summary>
     /// <param name="name">The function's lexical name.</param>
-    /// <returns>Never returns: functions aren't ported yet.</returns>
-    /// <exception cref="NotSupportedException">Always.</exception>
-    protected virtual Expression ParseFunctionCall(string name) =>
-        throw new NotSupportedException("Function calls aren't ported yet (" + name + "())");
+    /// <returns>The function call (or the expression the function library binds it to).</returns>
+    /// <exception cref="XPathException">A syntax or static error, including XPST0017 for an unknown function.</exception>
+    /// <remarks>
+    /// Not ported: the left-hand operand of an arrow, keyword arguments and <c>?</c> placeholders
+    /// (partial application), which come with arrows, XPath 4.0 and function items; XQuery's
+    /// deferred binding; and XSLT patterns' special cases.
+    /// </remarks>
+    protected virtual Expression ParseFunctionCall(string name)
+    {
+        var offset = T.CurrentTokenStartOffset;
+        NextToken();
+        Expect(Token.LParen);
+        var args = new List<Expression>(10);
+
+        StructuredQName? nominalName = null;
+        try
+        {
+            nominalName = QNames.Parse(name, NamespaceUri.Null);
+        }
+        catch (XPathException e)
+        {
+            Grumble(e.Message, e.ErrorCodeQName);
+        }
+
+        NextToken();
+        if (T.CurrentToken != Token.RParen)
+        {
+            while (true)
+            {
+                var peek = T.PeekAhead();
+                if (T.CurrentToken == Token.QMark && (peek == Token.Comma || peek == Token.RParen))
+                {
+                    throw new NotSupportedException("Partial function application isn't ported yet");
+                }
+                var arg = ParseFunctionArgument();
+                CheckAllowedFunctionArgument(arg);
+                args.Add(arg);
+                if (T.CurrentToken == Token.Comma)
+                {
+                    NextToken();
+                }
+                else
+                {
+                    break;
+                }
+            }
+            Expect(Token.RParen);
+        }
+        NextToken();
+
+        var arguments = args.ToArray();
+        var functionQName = ResolveFunctionName(name);
+
+        // The Java checks here for a function disabled in the configuration; disabling
+        // functions isn't ported, so none is.
+        var reasons = new List<string>();
+        var functionName = new SymbolicName.F(functionQName, arguments.Length);
+        var exp = _env.FunctionLibrary.Bind(functionName, arguments, null, _env, reasons)
+                  ?? ReportMissingFunction(offset, functionQName, arguments, reasons)!;
+
+        if (exp is FunctionCall fc)
+        {
+            // Inject any default value expressions
+            for (var i = 0; i < fc.Arity; i++)
+            {
+                if (fc.GetArg(i) is DefaultedArgumentExpression)
+                {
+                    if (fc is SystemFunctionCall sfc)
+                    {
+                        var def = sfc.TargetFunction.Details.GetDefaultValueExpression(i);
+                        fc.SetArg(i, def is null ? Literal.MakeEmptySequence() : def()!);
+                    }
+                    else
+                    {
+                        throw new NotSupportedException();
+                    }
+                }
+                exp.AdoptChildExpression(fc.GetArg(i));
+            }
+        }
+
+        exp.SetRetainedStaticContext(_env.MakeRetainedStaticContext());
+        SetLocation(exp, offset);
+        return MakeTracer(exp, nominalName);
+    }
+
+    /// <summary>Checks an argument of a function call; in XPath, any is allowed.</summary>
+    /// <param name="arg">The argument.</param>
+    /// <exception cref="XPathException">The argument isn't allowed.</exception>
+    protected virtual void CheckAllowedFunctionArgument(Expression arg)
+    {
+    }
+
+    /// <summary>Parses an argument of a function call.</summary>
+    /// <returns>The argument.</returns>
+    /// <exception cref="XPathException">A syntax or static error.</exception>
+    public virtual Expression ParseFunctionArgument() => ParseExprSingle();
+
+    /// <summary>
+    /// Reports a call on a function that isn't found: a static error XPST0017, or in
+    /// backwards-compatible mode an expression that raises XTDE1425 if it's evaluated.
+    /// </summary>
+    /// <param name="offset">Where the call starts.</param>
+    /// <param name="functionName">The function's name.</param>
+    /// <param name="arguments">The arguments.</param>
+    /// <param name="reasons">Why the function libraries didn't bind it.</param>
+    /// <returns>The error expression, in backwards-compatible mode; otherwise it throws.</returns>
+    /// <exception cref="XPathException">XPST0017.</exception>
+    /// <remarks>
+    /// Saxon-HE allows external functions by default (its <c>ALLOW_EXTERNAL_FUNCTIONS</c>
+    /// feature); configuration features aren't ported, so the port always takes that branch.
+    /// </remarks>
+    public Expression? ReportMissingFunction(int offset, StructuredQName functionName, Expression[] arguments, IList<string> reasons)
+    {
+        if (functionName is null)
+        {
+            throw new ArgumentNullException(nameof(functionName));
+        }
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        if (reasons is null)
+        {
+            throw new ArgumentNullException(nameof(reasons));
+        }
+        var sb = new StringBuilder();
+        sb.Append("Cannot find a ").Append(arguments.Length).Append("-argument function named ")
+          .Append(functionName.EQName).Append("()");
+        foreach (var reason in reasons)
+        {
+            sb.Append(". ").Append(reason);
+        }
+        var existsWithDifferentArity = false;
+        for (var i = 0; i < arguments.Length + 5; i++)
+        {
+            if (i != arguments.Length && _env.FunctionLibrary.IsAvailable(new SymbolicName.F(functionName, i), 31))
+            {
+                existsWithDifferentArity = true;
+                break;
+            }
+        }
+        if (existsWithDifferentArity)
+        {
+            sb.Append(". The namespace URI and local name are recognized, but the number of arguments is wrong");
+        }
+        else
+        {
+            var supplementary = GetMissingFunctionExplanation(functionName);
+            if (supplementary is not null)
+            {
+                sb.Append(". ").Append(supplementary);
+            }
+        }
+        if (_env.IsInBackwardsCompatibleMode)
+        {
+            // Treated as a dynamic error, reported only if the call is evaluated.
+            return new ErrorExpression(sb.ToString(), "XTDE1425", false);
+        }
+        Grumble(sb.ToString(), "XPST0017", offset);
+        return null;
+    }
+
+    /// <summary>A suggestion of why a function wasn't found, or null if there's none.</summary>
+    /// <param name="functionName">The function's name.</param>
+    /// <returns>The suggestion, or null.</returns>
+    public static string? GetMissingFunctionExplanation(StructuredQName functionName)
+    {
+        if (functionName is null)
+        {
+            throw new ArgumentNullException(nameof(functionName));
+        }
+        var actualUri = functionName.NamespaceUri.ToString();
+        var similarNamespace = NamespaceConstant.FindSimilarNamespace(actualUri);
+        if (similarNamespace is not null)
+        {
+            if (similarNamespace == actualUri)
+            {
+                switch (similarNamespace)
+                {
+                    case NamespaceConstant.Fn:
+                        return null;
+                    case NamespaceConstant.Saxon:
+                        return "Saxon extension functions are not available under Saxon-HE";
+                    case NamespaceConstant.Xslt:
+                        return functionName.LocalPart == "original"
+                            ? "Function name xsl:original is only available within an overriding function"
+                            : "There are no functions defined in the XSLT namespace";
+                }
+            }
+            else
+            {
+                return "Perhaps the intended namespace was '" + similarNamespace + "'";
+            }
+        }
+        else if (actualUri.Contains("java", StringComparison.Ordinal))
+        {
+            return "Reflexive calls to Java methods are not available under Saxon-HE";
+        }
+        else if (actualUri.StartsWith("clitype:", StringComparison.Ordinal))
+        {
+            return "Reflexive calls to external .NET methods are not available under Saxon-HE";
+        }
+        return null;
+    }
+
+    /// <summary>Resolves a function's lexical name to a QName, using the default function namespace.</summary>
+    /// <param name="name">The lexical QName, or an EQName.</param>
+    /// <returns>The name.</returns>
+    /// <exception cref="XPathException">The name is reserved, isn't a valid QName, or its prefix isn't declared.</exception>
+    protected StructuredQName ResolveFunctionName(string name)
+    {
+        if (IsReservedFunctionName(name, _env.XPathVersion))
+        {
+            Grumble("Function name " + name + " is a reserved name");
+        }
+        StructuredQName? functionName = null;
+        try
+        {
+            functionName = QNames.Parse(name, _env.DefaultFunctionNamespace);
+        }
+        catch (XPathException e)
+        {
+            Grumble(e.Message, e.ErrorCodeQName);
+        }
+        if (functionName!.HasUri(NamespaceUri.Schema) &&
+            SaxonType.GetBuiltInItemType(functionName.NamespaceUri, functionName.LocalPart) is BuiltInAtomicType t)
+        {
+            CheckAllowedType(t);
+        }
+        return functionName;
+    }
+
+    private static readonly string[] ReservedFunctionNames31 =
+    [
+        "array", "attribute", "comment", "document-node", "element", "empty-sequence", "function", "if", "item", "map",
+        "namespace-node", "node", "processing-instruction", "schema-attribute",
+        "schema-element", "switch", "text", "typeswitch",
+    ];
+
+    private static readonly string[] ReservedFunctionNames40 =
+    [
+        "array", "attribute", "comment", "document-node", "element", "enum", "fn", "function", "get", "if", "item",
+        "jnode", "map", "namespace-node", "node", "processing-instruction", "schema-attribute",
+        "schema-element", "switch", "text", "typeswitch",
+    ];
+
+    /// <summary>Whether an unprefixed function name is reserved in XPath 3.1 or 4.0.</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="version">31 for XPath 3.1 (or earlier), 40 for XPath 4.0.</param>
+    /// <returns>Whether the name is reserved.</returns>
+    public static bool IsReservedFunctionName(string name, int version) =>
+        Array.BinarySearch(version >= 40 ? ReservedFunctionNames40 : ReservedFunctionNames31, name, StringComparer.Ordinal) >= 0;
 
     private IQNameTest GetQNameTestForWildcard(WildcardToken token)
     {

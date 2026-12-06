@@ -18,9 +18,7 @@ namespace Saxon.Expr.Parser;
 /// its methods do nothing in Saxon-HE; Saxon-EE's optimizer overrides them.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the rewrite of <c>position() = last()</c> in
-/// <see cref="OptimizeValueComparison"/> (it needs <c>fn:position()</c> and <c>fn:last()</c>,
-/// which come with functions), and the methods only XSLT, XQuery or streaming call
+/// Not yet ported: the methods only XSLT, XQuery or streaming call
 /// (<c>optimizeSaxonStreamFunction</c>, <c>optimizeNodeSetPattern</c>,
 /// <c>prepareForStreaming</c>, <c>evaluateStreamingArgument</c>, <c>tryInlineFunctionCall</c>,
 /// <c>promoteExpressionsToGlobal</c>, <c>makeInversion</c>, <c>makeCopyOperationsExplicit</c>,
@@ -57,8 +55,54 @@ public class Optimizer
     /// <param name="visitor">The expression visitor.</param>
     /// <param name="contextInfo">What is known about the context item.</param>
     /// <returns>The comparison, or an equivalent expression.</returns>
-    public virtual Expression OptimizeValueComparison(ValueComparison vc, ExpressionVisitor visitor, ContextItemStaticInfo contextInfo) =>
-        vc ?? throw new ArgumentNullException(nameof(vc));
+    public virtual Expression OptimizeValueComparison(ValueComparison vc, ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
+    {
+        if (vc is null)
+        {
+            throw new ArgumentNullException(nameof(vc));
+        }
+        var lhs = vc.LhsExpression;
+        var rhs = vc.RhsExpression;
+        var e2 = OptimizePositionVsLast(lhs, rhs, vc.Operator);
+        if (e2 is not null)
+        {
+            Trace("Rewrote position() ~= last()", e2);
+            return e2;
+        }
+        e2 = OptimizePositionVsLast(rhs, lhs, OperatorInfo.Inverse(vc.Operator));
+        if (e2 is not null)
+        {
+            Trace("Rewrote last() ~= position()", e2);
+            return e2;
+        }
+        return vc;
+    }
+
+    // Optimizes [position() = last()] and the like.
+    private static Expression? OptimizePositionVsLast(Expression lhs, Expression rhs, OperatorSymbol op)
+    {
+        if (lhs.IsCallOn<Functions.PositionAndLast.Position>() && rhs.IsCallOn<Functions.PositionAndLast.Last>())
+        {
+            switch (op)
+            {
+                case OperatorSymbol.FEQ:
+                case OperatorSymbol.FGE:
+                    var iletrue = new IsLastExpression(true);
+                    ExpressionTool.CopyLocationInfo(lhs, iletrue);
+                    return iletrue;
+                case OperatorSymbol.FNE:
+                case OperatorSymbol.FLT:
+                    var ilefalse = new IsLastExpression(false);
+                    ExpressionTool.CopyLocationInfo(lhs, ilefalse);
+                    return ilefalse;
+                case OperatorSymbol.FGT:
+                    return Literal.MakeLiteral(BooleanValue.False, lhs);
+                case OperatorSymbol.FLE:
+                    return Literal.MakeLiteral(BooleanValue.True, lhs);
+            }
+        }
+        return null;
+    }
 
     /// <summary>Checks an axis step against the schema: nothing to do in Saxon-HE.</summary>
     /// <param name="expr">The axis step.</param>

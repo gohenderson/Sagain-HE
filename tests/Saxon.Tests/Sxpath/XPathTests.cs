@@ -58,9 +58,11 @@ public class XPathTests
     }
 
     [Theory]
-    [InlineData("true()")]
     [InlineData("1 instance of map(*)")]
-    [InlineData("'a' || 'b'")]
+    [InlineData("sort((3, 1, 2))")]
+    [InlineData("count#1")]
+    [InlineData("substring(?, 2)")]
+    [InlineData("'abc' => upper-case()")]
     [InlineData("map { 1 : 2 }")]
     [InlineData("[1, 2]")]
     [InlineData("1 castable as xs:numeric")]
@@ -251,5 +253,89 @@ public class XPathTests
         ev.StaticContext.WarningHandler = (message, code, location) => warnings.Add(code);
         ev.CreateExpression("@a instance of attribute(a, xs:anyType)");
         Assert.Equal(["SXWN9041"], warnings);
+    }
+
+    // Compiles an expression with $i = 7 and $s = "abc" as variables (not constants, so the
+    // compiler can't work the answer out first), and returns it with a dynamic context.
+    private (XPathExpression Expression, XPathDynamicContext Context) CompileWithVariables(string xpath)
+    {
+        var ev = new XPathEvaluator(_config);
+        var i = ev.StaticContext.DeclareVariable(NamespaceUri.Null, "i");
+        var s = ev.StaticContext.DeclareVariable(NamespaceUri.Null, "s");
+        var xpe = ev.CreateExpression(xpath);
+        var dc = xpe.CreateDynamicContext(null);
+        dc.SetVariable(i, Int64Value.MakeIntegerValue(7));
+        dc.SetVariable(s, new StringValue("abc"));
+        return (xpe, dc);
+    }
+
+    [Theory]
+    [InlineData("subsequence(1 to $i, 2, 2147483647)")]
+    [InlineData("subsequence(1 to $i, 2.0, 3e9)")]
+    [InlineData("subsequence(1 to $i, 2, 2147483648)")]
+    public void ASubsequenceLongerThanAnIntGoesToTheEnd(string xpath)
+    {
+        // SAXON-BUGS.md 26: the Java casts the end position to an int without clamping it, so
+        // these are empty there.
+        var (xpe, dc) = CompileWithVariables(xpath);
+        Assert.Equal(["2", "3", "4", "5", "6", "7"], xpe.Evaluate(dc).Select(it => it.StringValue));
+    }
+
+    [Fact]
+    public void SubstringBeforeAnEmptyStringIsEmptyWhenWantedAsAString()
+    {
+        // SAXON-BUGS.md 27: the Java's elaborateForString (which XSLT and XQuery use, for an
+        // attribute value for example) returns the first argument when the second is empty.
+        var (xpe, dc) = CompileWithVariables("substring-before($s, '')");
+        var call = xpe.InternalExpression;
+        Assert.IsAssignableFrom<SystemFunctionCall>(call);
+        Assert.Equal("", call.MakeElaborator().ElaborateForString(true)(dc.XPathContextObject));
+        var (xpe2, dc2) = CompileWithVariables("substring-before($s, 'c')");
+        Assert.Equal("ab", xpe2.InternalExpression.MakeElaborator().ElaborateForString(true)(dc2.XPathContextObject));
+        Assert.Equal([""], xpe.Evaluate(dc).Select(it => it.StringValue));
+    }
+
+    [Theory]
+    [InlineData(-3, 6, 6)]
+    [InlineData(0, 2, 2)]
+    [InlineData(1, 3, 3)]
+    [InlineData(-5, 100, 10)]
+    [InlineData(-5, -1, 0)]
+    public void ASubsequenceFromBeforeTheStartCountsOnlyItsItems(int min, int max, int expected)
+    {
+        // SAXON-BUGS.md 29: the Java's SubsequenceIterator.getLength counts the positions before
+        // the first item too, so (1 to 10) from -3 to 6 has a length of 10 but six items there.
+        // fn:subsequence and the positional filters never pass a minimum below 1.
+        var iter = SubsequenceIterator.Make(new IntegerRange(1, 1, 10).Iterate(), min, max);
+        Assert.True(SequenceTool.SupportsGetLength(iter));
+        Assert.Equal(expected, ((ILastPositionFinder)iter).GetLength());
+        var count = 0;
+        while (iter.Next() is not null)
+        {
+            count++;
+        }
+        Assert.Equal(expected, count);
+    }
+
+    [Theory]
+    [InlineData("doc('a.xml')")]
+    [InlineData("matches('a', 'a')")]
+    [InlineData("format-number(1, '0')")]
+    [InlineData("trace(1)")]
+    [InlineData("deep-equal(1, 1)")]
+    public void FunctionsNotPortedYetSaySo(string xpath)
+    {
+        var e = Assert.Throws<NotSupportedException>(() => Compile(xpath));
+        Assert.Contains("isn't ported yet", e.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnUnknownFunctionIsAStaticError()
+    {
+        var e = Assert.Throws<XPathException>(() => Compile("nope(1)"));
+        Assert.Equal("XPST0017", e.ErrorCodeQName?.LocalPart);
+        Assert.StartsWith("Cannot find a 1-argument function named Q{http://www.w3.org/2005/xpath-functions}nope()", e.Message, StringComparison.Ordinal);
+        var e2 = Assert.Throws<XPathException>(() => Compile("count()"));
+        Assert.Contains("the number of arguments is wrong", e2.Message, StringComparison.Ordinal);
     }
 }

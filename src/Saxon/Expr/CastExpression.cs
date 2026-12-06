@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
@@ -16,8 +17,8 @@ namespace Saxon.Expr;
 
 /// <summary>A cast: <c>expr cast as type</c>, or a constructor function such as <c>xs:date(...)</c>.</summary>
 /// <remarks>
-/// Function calls aren't ported yet, so <c>Callable.call</c> and the optimizer's rewrites of a
-/// cast of <c>string()</c> are left out. Export isn't ported.
+/// The Java's <c>Callable.call</c> (for calling a constructor function as a function item)
+/// comes with function items. Export isn't ported.
 /// </remarks>
 public class CastExpression : CastingExpression
 {
@@ -107,7 +108,15 @@ public class CastExpression : CastingExpression
         var operand = BaseExpression;
         if (ReferenceEquals(TargetType, BuiltInAtomicType.UntypedAtomic))
         {
-            if (operand is CastExpression ce)
+            if (operand.IsCallOn<String_1>())
+            {
+                var e = ((SystemFunctionCall)operand).GetArg(0);
+                if (e.ItemType is IAtomicType && e.Cardinality == StaticProperty.ExactlyOne)
+                {
+                    return new CastExpression(e, BuiltInAtomicType.UntypedAtomic, AllowsEmpty);
+                }
+            }
+            else if (operand is CastExpression ce)
             {
                 if (ReferenceEquals(ce.TargetType, BuiltInAtomicType.UntypedAtomic))
                 {
@@ -130,6 +139,16 @@ public class CastExpression : CastingExpression
                     var asc = new AtomicSequenceConverter(old.BaseExpression, BuiltInAtomicType.UntypedAtomic);
                     return asc.TypeCheck(visitor, contextInfo).Optimize(visitor, contextInfo);
                 }
+            }
+        }
+        // avoid converting anything to a string and then back again
+        if (operand.IsCallOn<String_1>())
+        {
+            var e = ((SystemFunctionCall)operand).GetArg(0);
+            var et = e.ItemType;
+            if (et is IAtomicType && e.Cardinality == StaticProperty.ExactlyOne && th.IsSubType(et, TargetType))
+            {
+                return e;
             }
         }
         // avoid converting anything to untypedAtomic and then back again

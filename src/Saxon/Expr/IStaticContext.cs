@@ -17,7 +17,7 @@ namespace Saxon.Expr;
 /// its namespaces, variables, base URI and default collation.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the imported schema, the function library, decimal formats, keys, type
+/// Not yet ported: the imported schema, decimal formats, keys, type
 /// aliases, the optimizer options, prolog namespaces and the early evaluation context; they
 /// come with functions, XQuery and XSLT.
 /// </remarks>
@@ -57,6 +57,9 @@ public interface IStaticContext
 
     /// <summary>The default collation's URI.</summary>
     string DefaultCollationName { get; }
+
+    /// <summary>The functions available: the function library that binds function calls.</summary>
+    Functions.IFunctionLibrary FunctionLibrary { get; }
 
     /// <summary>The default namespace for element names.</summary>
     NamespaceUri DefaultElementNamespace { get; }

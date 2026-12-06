@@ -161,6 +161,88 @@ public class Configuration
             ? Expr.Sort.CodepointCollator.Instance
             : null;
 
+    /// <summary>
+    /// The functions in the <c>fn:</c> namespace for XSLT: 20 gives XPath 2.0's, 30, 31 or
+    /// 305 XSLT 3.0's (XPath 3.1's with XSLT's own).
+    /// </summary>
+    /// <param name="version">The version times ten.</param>
+    /// <exception cref="ArgumentException">40 (XSLT 4.0 needs Saxon-PE) or an unknown version.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method, as in the Java, which Saxon-PE overrides.")]
+    public Functions.Registry.BuiltInFunctionSet GetXsltFunctionSet(int version) => version switch
+    {
+        20 => Functions.Registry.XPath20FunctionSet.Instance,
+        30 or 31 or 305 => Functions.Registry.Xslt30FunctionSet.Instance,
+        40 => throw new ArgumentException("XSLT 4.0 requires Saxon-PE or higher", nameof(version)),
+        _ => throw new ArgumentException("Unsupported function library version " + version + " (must be 20|30|31|40)", nameof(version)),
+    };
+
+    /// <summary>The functions in the <c>fn:</c> namespace defined in the F&amp;O specification for an XPath version.</summary>
+    /// <param name="version">The XPath version times ten (20, 30, 31).</param>
+    /// <exception cref="ArgumentException">40, which needs Saxon-PE.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method, as in the Java, which Saxon-PE overrides.")]
+    public Functions.Registry.BuiltInFunctionSet GetXPathFunctionSet(int version) => version switch
+    {
+        20 => Functions.Registry.XPath20FunctionSet.Instance,
+        30 or 305 => Functions.Registry.XPath30FunctionSet.Instance,
+        31 => Functions.Registry.XPath31FunctionSet.Instance,
+        40 => throw new ArgumentException("Version 4.0 requires Saxon-PE or higher", nameof(version)),
+        _ => Functions.Registry.XPath31FunctionSet.Instance,
+    };
+
+    /// <summary>Makes a function in the <c>fn:</c> namespace, or returns null if there's none with that name and arity.</summary>
+    /// <param name="localName">The local name.</param>
+    /// <param name="arity">The number of arguments.</param>
+    /// <param name="languageVersion">The XPath version times ten.</param>
+    /// <exception cref="ArgumentException">Version 40, which needs Saxon-PE.</exception>
+    public Functions.SystemFunction? MakeSystemFunction(string localName, int arity, int languageVersion)
+    {
+        try
+        {
+            return GetXsltFunctionSet(languageVersion <= 31 ? 30 : 40).MakeFunction(localName, arity);
+        }
+        catch (Trans.XPathException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Makes a function in the XPath 4.0 <c>fn:</c> namespace.</summary>
+    /// <param name="localName">The local name.</param>
+    /// <param name="arity">The number of arguments.</param>
+    /// <exception cref="ArgumentException">Always: XPath 4.0 needs Saxon-PE.</exception>
+    public Functions.SystemFunction? MakeSystemFunction40(string localName, int arity) =>
+        MakeSystemFunction(localName, arity, 40);
+
+    private readonly Dictionary<int, Functions.FunctionLibraryList> _builtInExtensionLibraryList = new(4);
+
+    /// <summary>
+    /// The built-in function libraries outside the <c>fn:</c> namespace: in the port so far,
+    /// the <c>math:</c> functions.
+    /// </summary>
+    /// <param name="version">The XPath version times ten.</param>
+    /// <remarks>
+    /// The Java also has the <c>map:</c> and <c>array:</c> functions and EXSLT's <c>exsl:</c>
+    /// functions; they come with the packages they need (maps and arrays, and the rest of XSLT).
+    /// </remarks>
+    public Functions.FunctionLibraryList GetBuiltInExtensionLibraryList(int version)
+    {
+        if (version != 40)
+        {
+            version = 31;
+        }
+        lock (_builtInExtensionLibraryList)
+        {
+            if (!_builtInExtensionLibraryList.TryGetValue(version, out var result))
+            {
+                result = new Functions.FunctionLibraryList();
+                result.AddFunctionLibrary(Functions.Registry.VendorFunctionSetHE.Instance);
+                result.AddFunctionLibrary(Functions.MathFunctionSet.GetInstance(version));
+                _builtInExtensionLibraryList[version] = result;
+            }
+            return result;
+        }
+    }
+
     private Expr.IXPathContext? _conversionContext;
 
     /// <summary>
@@ -177,6 +259,41 @@ public class Configuration
 
     /// <summary>The default collation's URI: the Unicode code point collation unless changed.</summary>
     public string DefaultCollationName { get; set; } = NamespaceConstant.CodepointCollationUri;
+
+    /// <summary>
+    /// Tests whether a code point is a valid XML character: by XML 1.0's rules, since choosing
+    /// XML 1.1 (Java <c>setXMLVersion</c>) isn't ported.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance member, as in the Java, which depends on the configuration's XML version.")]
+    public Func<int, bool> ValidCharacterChecker => Serialize.CharCode.XmlCharacterData.IsValid10;
+
+    private string _defaultLanguage = PlatformDefaultLanguage();
+
+    /// <summary>
+    /// The default language for number and date formatting: unless set, the language of the
+    /// current culture (Java: of the JVM's default locale).
+    /// </summary>
+    /// <exception cref="ArgumentException">The value set isn't a valid <c>xs:language</c>.</exception>
+    public string DefaultLanguage
+    {
+        get => _defaultLanguage;
+        set
+        {
+            if (value is null || StringConverter.StringToLanguage.Instance.Validate(Str.StringView.Of(value).Tidy()) is not null)
+            {
+                throw new ArgumentException("The default language must be a valid language code", nameof(value));
+            }
+            _defaultLanguage = value;
+        }
+    }
+
+    // Java's JavaPlatform.getDefaultLanguage(): Locale.getDefault().getLanguage(). The invariant
+    // culture's "iv" isn't a language, so it gives "en".
+    private static string PlatformDefaultLanguage()
+    {
+        var lang = System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName;
+        return lang == "iv" ? "en" : lang;
+    }
 
     /// <summary>
     /// Whether nodes built with another configuration can be used with this one: they must

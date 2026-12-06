@@ -152,17 +152,15 @@ Bottom-up, so each step can be tested on its own against the Java:
    namespaces, attributes, sequences, iterators, nodes and axes done), `tree` (the tiny
    tree, built from an `XmlReader`: done; the linked tree and the wrappers come later).
 2. XPath: `expr`, `functions`, `sxpath`, `pattern`; the XPath API in `s9api`. The core is
-   done (the tokenizer, the parser for XPath 3.1 without function calls, the expression tree,
-   static checking and evaluation, and `sxpath`), and so are sequence types (`instance of`,
-   `treat as`, `castable as`) and the optimizer's rewrites that don't need functions;
-   the rest comes in this order, one pull request each:
-   1. Functions (`functions`). Check then that `SubsequenceIterator`'s handling of a minimum
-      below 1 (clamped for skipping, kept for `GetLength`, as in the Java) gives what
-      `fn:subsequence` and the positional filters that use it should.
-   2. A driver for the W3C QT3 test suite.
-   3. Higher-order functions, maps and arrays.
-   4. Sorting, collations, sets and patterns.
-   5. The `Saxon.Api` XPath API.
+   done (the tokenizer, the parser for XPath 3.1, the expression tree, static checking and
+   evaluation, and `sxpath`), and so are sequence types (`instance of`, `treat as`,
+   `castable as`), static function calls with the `fn:`, `math:`, `saxon:` and constructor
+   functions that need nothing still to come, and the optimizer's rewrites; the rest comes in
+   this order, one pull request each:
+   1. A driver for the W3C QT3 test suite.
+   2. Higher-order functions, maps and arrays.
+   3. Sorting, collations, sets and patterns.
+   4. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
@@ -634,7 +632,13 @@ hooks do nothing), `LoopLifter`, and the rewrites of `let` (inlining and removin
 (predicate promotion, sorting), unions, intersections and differences on one axis
 (`CombinedNodeTest`, `SingletonIntersectExpression`), filters (subscripts with
 `SubscriptExpression` and `FirstItemExpression`, early evaluation, the item type of
-`[. instance of T]`), and `X = (M to N)` (`IntegerRangeTest`).
+`[. instance of T]`, `boolean()` around a non-numeric predicate, `[last()]` as
+`[empty(following-sibling::X)]` or `LastItemExpression`, `position()` filters as
+`subsequence()` or `remove()`, splitting `[a and b]` when one side is positional, merging
+filters in `|`, `intersect` and `except`), `X = (M to N)` (`IntegerRangeTest`), `X < Y` as
+`min(X) lt max(Y)`, `position() = last()` (`IsLastExpression`), quantifiers as `exists()` or
+`empty()`, effective boolean values (`BooleanFn.rewriteEffectiveBooleanValue`), negation with
+`fn:not` (de Morgan), and casts of `string()`.
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -643,9 +647,6 @@ Shape (idiomatic .NET, same behaviour):
   `Token` constants. `XPathException`'s chained `with…` methods are kept as `With…`.
 - XPath 4.0 needs Saxon-PE: `Configuration.CheckLicensedFeature` always throws a
   `LicenseException`, as Saxon-HE's does, so the parser's 4.0 branches aren't ported.
-- A step on a reverse axis is wrapped in a `DocumentSorter` (which the Java uses for other
-  steps), instead of the Java's call to `fn:reverse`, until functions are ported; the results
-  are the same.
 - `XPathEvaluator` runs the optimizer and loop lifting as the Java does, by the
   configuration's optimizer options. `Configuration.TraceOptimizerDecisions` and
   `Configuration.Logger` stand in for the Java's `Feature.TRACE_OPTIMIZER_DECISIONS` and logger.
@@ -662,14 +663,10 @@ Shape (idiomatic .NET, same behaviour):
 - `NumericType`, until choice types and unions are fully ported, is a choice of the
   numeric types whose name is `xs:numeric`.
 
-Not yet ported (they come in the next pull requests): function calls, including constructor
-functions such as `xs:date('2024-01-01')`, and named function references and inline
-functions; `||`; maps, arrays, lookups and arrows; casts to union and list types; the
-optimizer's rewrites that call functions (`boolean()` around a predicate, `exists()` and
-`empty()` for quantifiers, `[last()]`, `position()` filters as `subsequence()`, `min`/`max`
-for general comparisons, `fn:not` in `except` filters); sorting, collations other than the
-codepoint collation, and patterns. The parser throws `NotSupportedException` for the
-constructs.
+Not yet ported (they come in the next pull requests): named function references, inline
+functions, partial application and dynamic calls; maps, arrays, lookups and arrows; casts and
+constructor functions for union and list types; sorting, collations other than the codepoint
+collation, and patterns. The parser throws `NotSupportedException` for the constructs.
 
 Checked against the Java: `XPathReferenceTests` evaluates each expression of
 `XPathReference.inputs.txt` (with variables and documents) and compares its result, or its
@@ -690,6 +687,10 @@ of the new one, so `let $x := 1 return $x + 1` wasn't folded as the Java folds i
 Java bugs not kept (each has a test in `XPathTests`, and each was checked against the Java
 reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
+- `SubsequenceIterator.getLength` counts the positions before 1 when it's made with a minimum
+  below 1 (it keeps the unclamped minimum); the port clamps it for the length too. Nothing in
+  Saxon makes one: `fn:subsequence` and the positional filters clamp the minimum first, so
+  their results are right either way.
 - `SlashExpression.getCost` and `FilterExpression.getCost` take `Math.max` with the maximum
   cost, so every path and filter costs at least 1E9; the port takes `Math.Min`, as the other
   expressions do.
@@ -697,6 +698,71 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   it starts at 0; the port gives XPDY0130, as for the same range at run time.
 - `XPathParser.makeNestedLocation` reports a syntax error in a standalone expression two
   lines early, with a column counted from 0; the port gives the line and column from 1.
+
+### `net.sf.saxon.functions`: function calls and the built-in functions
+
+Ported: the machinery of static function calls (`FunctionCall`, `StaticFunctionCall`,
+`SystemFunctionCall`, `SystemFunction` and its arity and scalar bases, `FunctionLibrary` as
+`IFunctionLibrary`, `FunctionLibraryList`, `BuiltInFunctionSet` and its entries, the
+collating bases `CollatingFunctionFree` and `CollatingFunctionFixed`, `FoldingFunction`); the
+function sets `XPath20FunctionSet`, `XPath30FunctionSet`, `XPath31FunctionSet`,
+`Xslt30FunctionSet`, `MathFunctionSet` and `VendorFunctionSetHE`; `ConstructorFunctionLibrary`
+(a constructor function is a cast); and the functions themselves: booleans, sequences
+(`count`, `exists`, `empty`, `reverse`, `head`, `tail`, `subsequence`, `insert-before`,
+`remove`, `index-of`, `distinct-values`, the cardinality checks), aggregates (`sum`, `avg`,
+`min`, `max`), numbers, strings (but not regular expressions), URIs, dates and times and their
+components, QNames, nodes (`name`, `local-name`, `root`, `lang`, `id`, `innermost`, …), the
+context and static-context functions, `error`, and `math:`. The parser binds a call through the
+static context's function library (`fn:`, then `math:` and `saxon:`, then constructors), uses
+`concat#2` for `||` and `reverse()` around reverse-axis steps, as the Java does.
+
+A function whose implementation needs something still to come is registered with
+`BuiltInFunctionSet.NotPorted(what)`: compiling a call on it throws `NotSupportedException`
+naming what it waits for (regular expressions, `doc()` and collections, formatting,
+higher-order functions, maps and arrays, sorting, `deep-equal()`'s comparison of maps, arrays
+and functions, `trace()`, environment variables, `path()`, `resolve-uri()`, keys, and so on).
+
+Shape (idiomatic .NET, same behaviour):
+
+- Function items aren't ported yet: a `SystemFunction` is an `AbstractFunction`, which has
+  the function's name, arity and signature and the call, but isn't an `IItem`. So
+  `getFunctionItem`, `bindContext` and `dynamicCall` come later, with higher-order functions.
+- Export and import for SEF files (`exportAttributes`, `importAttributes`) and streaming
+  (`getStreamerName`) aren't ported.
+- `math:` uses `System.Math`, which may differ from `java.lang.Math` in the last bit for some
+  arguments (Java allows its own `Math` that much latitude too). `normalize-unicode()` uses
+  `string.Normalize`, whose Unicode version is the platform's. `encode-for-uri()` and
+  `iri-to-uri()` encode with `Encoding.UTF8`.
+- `upper-case()` and `lower-case()` don't port the Java's `elaborateForString`, which uses
+  Java's locale-sensitive `String.toUpperCase()`; as in Saxonica's .NET build, it goes through
+  the code-point mapping the other paths use.
+- `Configuration.DefaultLanguage` (for `default-language()`) is the current culture's
+  two-letter language, as the Java takes the JVM's default locale. `static-base-uri()` is
+  always the base URI at compile time: relocatable packages come with XSLT.
+- Only the Unicode code point collation exists so far, so any other collation name gives
+  FOCH0002 (the HTML ASCII case-insensitive collation comes with collations).
+
+Java behaviour kept, though it looks odd:
+
+- `||` always makes `concat#2` calls: the Java extends an existing `concat()` only if it is
+  the XPath 4.0 `Concat`, which Saxon-HE never makes.
+- `XPathParser.reportMissingFunction` takes Saxon-HE's default of allowing external
+  functions, so its messages suggest a similar namespace or wrong arity, as the Java's do.
+
+Checked against the Java: the "Functions" and "Function calls in compiled expressions"
+sections of `XPathReference.inputs.txt`, which call every ported function (with empty, wrong,
+and edge-case arguments) and print the optimized trees of the rewrites above.
+
+Java bugs not kept (each has a test in `XPathTests`, and was checked against the Java
+reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `Subsequence_3` casts the last position to an `int` without checking it fits, so
+  `subsequence($s, 2, 2147483647)` is empty; the port stops at `int.MaxValue`.
+- `SubstringBefore`'s `elaborateForString`, which XSLT and XQuery use for attribute values,
+  gives the first argument when the second is empty; the port gives a zero-length string.
+- `CollatingFunctionFree.call` copies one argument too many after a collation argument that
+  isn't last; unreachable in Saxon-HE, where the collation is always last; the port copies
+  the right number.
 
 ### `net.sf.saxon.tree.tiny`: the tiny tree, and what builds it
 

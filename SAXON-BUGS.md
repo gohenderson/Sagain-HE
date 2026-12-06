@@ -42,6 +42,10 @@ a test (CLAUDE.md).
 | 23 | `expr/SlashExpression.getCost` (and `FilterExpression`) | Every path and filter costs at least the maximum | [#12] | No |
 | 24 | `expr/RangeExpression.makeConstantRange` | A big constant range that starts at 0 is empty | [#12] | No |
 | 25 | `expr/parser/XPathParser.makeNestedLocation` | A standalone expression's syntax errors are two lines and one column early | [#12] | No |
+| 26 | `functions/Subsequence_3.subSequence` | A length that ends past `Integer.MAX_VALUE` gives an empty sequence | [#19] | No |
+| 27 | `functions/SubstringBefore.SubstringBeforeFnElaborator.elaborateForString` | `substring-before($s, '')` gives `$s` in XSLT and XQuery string contexts | [#19] | No |
+| 28 | `functions/CollatingFunctionFree.call` | Copies one argument too many after a collation that isn't last (unreachable) | [#19] | No |
+| 29 | `expr/SubsequenceIterator.getLength` | Counts the positions before 1 when the minimum is below 1 | [#19] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -316,6 +320,23 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `XPathTests.AConstantRangeFromZeroIsAsLongAsItSays`.
 - **Reported to Saxonica:** no.
 
+### 29. `SubsequenceIterator.getLength` counts positions before the first item
+
+- **Java:** `expr/SubsequenceIterator.java`, the constructor (line 41) and `getLength()`,
+  lines 150-154.
+- **What goes wrong:** the constructor keeps the minimum as given in `this.min` and clamps only
+  its local copy to 1 for skipping, so `getLength()` computes `min(lastBase, max) - min + 1`
+  with the unclamped minimum: `SubsequenceIterator.make((1 to 10).iterate(), -3, 6)` delivers
+  six items but says its length is 10. No caller in Saxon passes a minimum below 1
+  (`fn:subsequence` clamps it, and the positional filters start at 1 or at a subscript), so
+  XPath results aren't affected; a caller using `last()` over such an iterator would be.
+- **Confirmed:** on the Java reference build, by running `SubsequenceIterator.make` on
+  `IntegerRange(1, 1, 10)` with -3 and 6 (`getLength` 10, six items) and on a three-item
+  `ListIterator` (`getLength` 7, three items).
+- **Port:** clamps the stored minimum too, so the length is the number of items.
+- **Test:** `XPathTests.ASubsequenceFromBeforeTheStartCountsOnlyItsItems`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.expr.parser`
 
 ### 25. `XPathParser.makeNestedLocation` reports a standalone expression's syntax errors two lines early
@@ -408,6 +429,58 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `NodeTests.APortableNodeTestHasTheAlphaCodeOfItsNodeKind`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.functions`
+
+### 26. `Subsequence_3.subSequence` makes a length past `Integer.MAX_VALUE` empty
+
+- **Java:** `functions/Subsequence_3.java`, `subSequence()`, lines 86-91 (integer arguments)
+  and 131-137 (other numbers).
+- **What goes wrong:** the last position, `start + length - 1`, is a `long` (or is
+  `Integer.MAX_VALUE` for a huge double), and is cast to `int` without checking it fits. For
+  integers, `subsequence(1 to $i, 2, 2147483647)` has a last position of 2147483648, which the
+  cast makes negative, so the result is empty instead of `2 to 7`; with 2147483646 it's right.
+  For other numbers, `subsequence(1 to $i, 2.0, 3e9)` is empty too: 3000000001 is below
+  `Long.MAX_VALUE`, so it's cast as well. `fn:subsequence` documents a length beyond the end
+  as reaching the end.
+- **Confirmed:** on the Java reference build, through the XPath API (`$i` = 7).
+- **Port:** takes the last position as at most `int.MaxValue`, so these give `2 to 7`.
+- **Test:** `XPathTests.ASubsequenceLongerThanAnIntGoesToTheEnd`.
+- **Reported to Saxonica:** no.
+
+### 27. `SubstringBefore`'s `elaborateForString` gives the first argument for an empty second
+
+- **Java:** `functions/SubstringBefore.java`, `SubstringBeforeFnElaborator.elaborateForString()`,
+  lines 114-116.
+- **What goes wrong:** when the second argument is empty it returns the first (`return s0;`),
+  where `substring-before()` gives a zero-length string; the lines look copied from
+  `SubstringAfter`, where returning the first argument is right. The other evaluation paths
+  (`elaborateForUnicodeString`, `call`) are correct, and XPath on its own never asks for this
+  one, but XQuery and XSLT do for attribute values: in XQuery, `declare variable $s external
+  := "abc"; <e a="{substring-before($s, "")}"/>` gives `a="abc"` instead of `a=""`.
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query` (the expression
+  above, and the same with a computed attribute, `attribute b {substring-before($s, "")}`).
+- **Port:** returns a zero-length string.
+- **Test:** `XPathTests.SubstringBeforeAnEmptyStringIsEmptyWhenWantedAsAString` (it asks the
+  elaborator directly, since the port's XPath doesn't reach it either).
+- **Reported to Saxonica:** no.
+
+### 28. `CollatingFunctionFree.call` copies one argument too many
+
+- **Java:** `functions/CollatingFunctionFree.java`, `call()`, lines 155-159.
+- **What goes wrong:** when the call is made with the collation named at run time, the
+  arguments after the collation argument `c` are copied with
+  `System.arraycopy(args, c+1, retainedArgs, c, getArity() - c)`, which is one more than there
+  are (`getArity() - c - 1`), so it would throw `ArrayIndexOutOfBoundsException`. The copy is
+  made only if the collation isn't the last argument; `getCollationArgument()` is always
+  `getArity() - 1` in Saxon-HE, and no function overrides it, so the line is never reached.
+- **Confirmed:** by reading: every function made with `CollatingFunctionFree::new` (`compare`,
+  `contains`, `distinct-values`, `ends-with`, `index-of`, `max`, `min`, `starts-with`,
+  `substring-after`, `substring-before`) has its collation last. On the reference build,
+  `contains#3` called through a variable, which takes this path, works.
+- **Port:** copies `Arity - c - 1` arguments.
+- **Test:** none: nothing in Saxon-HE can reach it.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -434,3 +507,4 @@ owner of this repository.
 [#9]: https://github.com/gohenderson/XsltSharp/pull/9
 [#10]: https://github.com/gohenderson/XsltSharp/pull/10
 [#12]: https://github.com/gohenderson/XsltSharp/pull/12
+[#19]: https://github.com/gohenderson/XsltSharp/pull/19

@@ -8,6 +8,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
+using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Pattern;
 using Saxon.Type;
@@ -20,10 +21,7 @@ namespace Saxon.Expr;
 /// <c>A intersect B</c> or <c>A except B</c>.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the optimizer's rewrites that need classes still to come (the
-/// <c>current-group()</c> rewrites and the <c>except</c> filter merge, which needs
-/// <c>fn:not</c>), patterns and export. Without them the expression is evaluated as written,
-/// with the same result.
+/// Not yet ported: the optimizer's <c>current-group()</c> rewrites (XSLT), patterns and export.
 /// </remarks>
 public class VennExpression : BinaryExpression
 {
@@ -293,14 +291,18 @@ public class VennExpression : BinaryExpression
         }
 
         // Two non-positional filters on the same base are merged: A[x] | A[y] becomes A[x or y].
-        // The except case needs fn:not, which isn't ported yet.
-        if (lhs is FilterExpression exp0 && rhs is FilterExpression exp1 && Operator != OperatorSymbol.Except &&
+        if (lhs is FilterExpression exp0 && rhs is FilterExpression exp1 &&
             !exp0.IsPositional(th) && !exp1.IsPositional(th) &&
             exp0.SelectExpression.IsEqual(exp1.SelectExpression))
         {
-            Expression filter = Operator == OperatorSymbol.Union
-                ? new OrExpression(exp0.Filter, exp1.Filter)
-                : new AndExpression(exp0.Filter, exp1.Filter);
+            Expression filter = Operator switch
+            {
+                OperatorSymbol.Union => new OrExpression(exp0.Filter, exp1.Filter),
+                OperatorSymbol.Intersect => new AndExpression(exp0.Filter, exp1.Filter),
+                OperatorSymbol.Except => new AndExpression(exp0.Filter,
+                                                           SystemFunction.MakeCall("not", RetainedStaticContext!, exp1.Filter)),
+                _ => throw new InvalidOperationException("Unknown operator " + Operator),
+            };
             ExpressionTool.CopyLocationInfo(this, filter);
             var f = new FilterExpression(exp0.SelectExpression, filter);
             ExpressionTool.CopyLocationInfo(this, f);

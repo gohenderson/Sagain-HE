@@ -1,0 +1,32 @@
+// Ported from net/sf/saxon/functions/StaticBaseUri.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr;
+using Saxon.Om;
+using Saxon.Value;
+
+namespace Saxon.Functions;
+
+/// <summary>The function <c>fn:static-base-uri()</c>.</summary>
+/// <remarks>
+/// Packages aren't relocatable (Java <c>PackageData.isRelocatable()</c>) until XSLT packages
+/// are ported, so a call is always the literal base URI.
+/// </remarks>
+public class StaticBaseUri : SystemFunction
+{
+    /// <inheritdoc/>
+    public override ISequence Call(IXPathContext context, ISequence[] arguments) => MakeValue();
+
+    /// <inheritdoc/>
+    public override Expression MakeFunctionCall(params Expression[] arguments) => Literal.MakeLiteral(MakeValue());
+
+    // Java: new AnyURIValue(getStaticBaseUriString()), with a null URI giving a null value; here it's the empty sequence.
+    private IGroundedValue MakeValue()
+    {
+        var b = RetainedStaticContext.StaticBaseUriString;
+        return b is null ? EmptySequence.Instance : new AnyUriValue(b);
+    }
+}

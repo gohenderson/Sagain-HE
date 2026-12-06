@@ -24,9 +24,9 @@ namespace Saxon.Expr;
 /// against <c>gnode()*</c> as in the Java, without the conversion. The warning for an array
 /// constructor after <c>/</c> comes with arrays (PR 5).</para>
 /// <para>The XSLT-only rewrites in <see cref="Optimize"/> (<c>key()</c>, <c>copy-of</c> when
-/// streaming), <c>toPattern</c>, export and streaming aren't ported. Functions aren't ported yet,
-/// so the check that keeps a path starting with <c>doc()</c> from having its last predicate moved
-/// outside it isn't either.</para>
+/// streaming), <c>toPattern</c>, export and streaming aren't ported. Nor is the check that keeps
+/// a path starting with <c>doc()</c> or <c>document()</c> from having its last predicate moved
+/// outside it: those functions aren't ported yet.</para>
 /// </remarks>
 public class SlashExpression : BinaryExpression, IContextSwitchingExpression
 {
@@ -264,7 +264,7 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
         if (!_indexingDisabled)
         {
             // (The Java avoids the rewrite if the path starts with doc() or document(), for
-            // streaming reasons; functions aren't ported yet, so no path can.)
+            // streaming reasons; those functions aren't ported yet, so no path can.)
             var lastStep = LastStep;
             if (lastStep is FilterExpression lastFilter && !lastFilter.IsPositional(th))
             {

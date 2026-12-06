@@ -678,3 +678,675 @@ $i = (8 to 2)
 (//a/@id) = (2 to 3)
 (//a/@id) = (5 to 6)
 //a[@id = (2 to 3)]/@id
+# Functions
+nodoc
+true()
+false()
+not(1)
+not(())
+boolean('')
+boolean((1, 2))
+boolean(('a', 'b'))
+exists(())
+exists((1, 2))
+empty($e)
+empty($i)
+count(1 to 10)
+count(())
+count($i)
+true(1)
+nope()
+fn:nope(1)
+xs:nope(1)
+math:nope()
+saxon:nope()
+Q{http://www.w3.org/2005/xpath-functions}count((1, 2))
+fn:count((1, 2))
+count(1, 2)
+substring()
+if(1)
+string(1.5)
+string($u)
+string(())
+string-length('abcde')
+string-length('')
+string-length(())
+string-length('𝄞a')
+data((1, 'a'))
+number('12')
+number('x')
+number(())
+number($u)
+number(true())
+abs(-3)
+abs(-3.5)
+abs(-0e0)
+abs($e)
+abs('a')
+abs($u)
+ceiling(2.1)
+ceiling(-2.1)
+ceiling(2.5e0)
+floor(2.9)
+floor(-2.1e0)
+round(2.5)
+round(-2.5)
+round(2.4999)
+round(-0.5e0)
+round(1.2345, 2)
+round(1234.5, -2)
+round(12, -1)
+round(15, -1)
+round(-15, -1)
+round(1.5e0, 0)
+round(xs:float('2.5'))
+round-half-to-even(2.5)
+round-half-to-even(3.5)
+round-half-to-even(-2.5)
+round-half-to-even(1.2345, 3)
+round-half-to-even(12345, -2)
+round-half-to-even(2.5e0)
+round-half-to-even(xs:float('3.5'), 0)
+sum((1, 2, 3))
+sum(())
+sum((), 'z')
+sum((1.5, 2))
+sum((1, 2.5e0))
+sum(('a', 1))
+sum($u)
+sum((xs:dayTimeDuration('PT1H'), xs:dayTimeDuration('PT30M')))
+sum((xs:yearMonthDuration('P1Y'), xs:dayTimeDuration('PT1H')))
+sum(1 to 100000)
+avg((1, 2, 3, 4))
+avg(())
+avg((1, 2.5e0))
+avg((xs:dayTimeDuration('PT1H'), xs:dayTimeDuration('PT2H')))
+avg(('a', 'b'))
+max((1, 3, 2))
+min((1, 3, 2))
+max(())
+max((1, 2.5e0, 2))
+min(('b', 'a', 'c'))
+max(('a', 1))
+max((1, 0e0 div 0))
+min((xs:date('2020-01-01'), xs:date('2019-01-01')))
+max($u)
+max(('a', 'B'), 'http://www.w3.org/2005/xpath-functions/collation/codepoint')
+max(('a', 'B'), 'http://example.com/nope')
+concat('a', 'b')
+concat('a', 1, (), 2.5)
+concat('a')
+concat(('a', 'b'), 'c')
+'a' || 'b' || 'c'
+1 || 2
+() || ()
+string-join(('a', 'b', 'c'), '-')
+string-join(())
+string-join(('a', 'b'))
+string-join(1 to 3, ', ')
+substring('abcde', 2)
+substring('abcde', 2, 3)
+substring('abcde', 0)
+substring('abcde', 1.5, 2.6)
+substring('abcde', 0, 3)
+substring('abcde', 5, -3)
+substring('abcde', -3, 5)
+substring('abcde', 0e0 div 0, 3)
+substring('abcde', 1, 0e0 div 0)
+substring('abcde', -42, 1e0 div 0)
+substring('abcde', -1e0 div 0, 1e0 div 0)
+substring((), 1)
+substring('𝄞abc', 2, 2)
+substring($s, $i - 6)
+contains('abcde', 'cd')
+contains('abcde', '')
+contains((), 'a')
+contains('abc', 'x')
+starts-with('abcde', 'ab')
+starts-with('abcde', '')
+starts-with('', 'a')
+ends-with('abcde', 'de')
+ends-with('abcde', 'x')
+contains('abc', 'B', 'http://www.w3.org/2005/xpath-functions/collation/codepoint')
+contains('abc', 'B', 'http://example.com/nope')
+substring-before('abcde', 'cd')
+substring-before('abcde', '')
+substring-before('abcde', 'x')
+substring-before((), 'a')
+substring-after('abcde', 'cd')
+substring-after('abcde', '')
+substring-after('abcde', 'x')
+upper-case('abcß')
+lower-case('ABCİ')
+upper-case(())
+normalize-space('  a  b   c ')
+normalize-space(())
+translate('abcdabc', 'abc', 'AB')
+translate('abc', '', 'x')
+translate('𝄞a', '𝄞', 'x')
+string-to-codepoints('a𝄞b')
+string-to-codepoints('')
+codepoints-to-string((97, 119070, 98))
+codepoints-to-string(())
+codepoints-to-string(0)
+codepoints-to-string(55296)
+codepoint-equal('a', 'a')
+codepoint-equal('a', ())
+compare('a', 'b')
+compare('b', 'a')
+compare('a', 'a')
+compare('a', ())
+compare('𝄞', 'ﬀ')
+default-collation()
+reverse((1, 2, 3))
+reverse(())
+head((1, 2, 3))
+head(())
+tail((1, 2, 3))
+tail(1)
+insert-before((1, 2, 3), 2, 'x')
+insert-before((1, 2, 3), 0, 'x')
+insert-before((1, 2, 3), 10, 'x')
+insert-before((), 1, 'x')
+insert-before((1, 2), 1, ())
+remove((1, 2, 3), 2)
+remove((1, 2, 3), 0)
+remove((1, 2, 3), 4)
+remove((), 1)
+subsequence((1, 2, 3, 4, 5), 2)
+subsequence((1, 2, 3, 4, 5), 2, 2)
+subsequence((1, 2, 3, 4, 5), 0)
+subsequence((1, 2, 3, 4, 5), 0, 3)
+subsequence((1, 2, 3, 4, 5), -1, 3)
+subsequence((1, 2, 3, 4, 5), 1.5, 2)
+subsequence((1, 2, 3, 4, 5), 1.4, 2.4)
+subsequence((1, 2, 3, 4, 5), 0e0 div 0)
+subsequence((1, 2, 3, 4, 5), 2, 0e0 div 0)
+subsequence((1, 2, 3, 4, 5), -1e0 div 0, 1e0 div 0)
+subsequence((1, 2, 3, 4, 5), -1e0 div 0, 3)
+subsequence((1, 2, 3, 4, 5), 3, 1e0 div 0)
+subsequence((1, 2, 3, 4, 5), 3, -1)
+subsequence(1 to $i, 2, 2147483646)
+subsequence(1 to $i, -2147483647, 2147483650)
+subsequence(1 to $i, $i - 9, 4)
+subsequence(1 to $i, $i - 9)
+subsequence(1 to $i, $d - 3.5, 3)
+count(subsequence(1 to $i, $i - 9, 4))
+count(subsequence(1 to $i, $i - 9))
+count(subsequence(1 to 10, -3, 6))
+count(subsequence(1 to 10, 0))
+count(subsequence(1 to 10, -5))
+subsequence(1 to $i, -3, 6)[last()]
+subsequence((1 to $i)[. > 2], -3, 6)
+count(subsequence((1 to $i)[. > 2], -3, 6))
+count(subsequence((1 to $i)[. > 2], 0))
+unordered((1, 2))
+index-of((1, 2, 3, 2), 2)
+index-of((1, 2, 3), 'a')
+index-of(('a', 'b', 'a'), 'a')
+index-of((), 1)
+index-of((1, 2.0, 2e0), 2)
+distinct-values((1, 2, 1, 2.0, '1', 'a', 'a'))
+distinct-values(())
+distinct-values((0e0 div 0, 0e0 div 0))
+zero-or-one(())
+zero-or-one(1)
+zero-or-one((1, 2))
+one-or-more(())
+one-or-more((1, 2))
+exactly-one(1)
+exactly-one(())
+exactly-one((1, 2))
+error()
+error(xs:QName('err:FOER0001'))
+error(QName('http://example.com/e', 'my:e'), 'boom')
+error((), 'boom')
+contains-token('a b c', 'b')
+contains-token('a b c', ' b ')
+contains-token('a b c', 'B')
+contains-token((), 'a')
+contains-token('a b', '')
+tokenize('  a  b c ')
+tokenize('')
+xs:integer('12')
+xs:integer('x')
+xs:date('2020-02-29')
+xs:string(1)
+xs:integer(())
+xs:untypedAtomic(1.5)
+xs:anyAtomicType('a')
+xs:NOTATION('a')
+xs:integer(1, 2)
+xs:anySimpleType('a')
+xs:boolean('true')
+xs:dayTimeDuration('PT1H')
+xs:double('INF')
+QName('http://example.com/', 'p:local')
+QName('', 'local')
+QName('', 'p:local')
+QName('http://example.com/', '1x')
+local-name-from-QName(QName('http://example.com/', 'p:local'))
+prefix-from-QName(QName('http://example.com/', 'p:local'))
+namespace-uri-from-QName(QName('http://example.com/', 'p:local'))
+prefix-from-QName(QName('', 'local'))
+year-from-date(xs:date('2020-02-29'))
+month-from-date(xs:date('2020-02-29+05:00'))
+day-from-date(xs:date('2020-02-29'))
+timezone-from-date(xs:date('2020-02-29+05:00'))
+timezone-from-date(xs:date('2020-02-29'))
+hours-from-time(xs:time('13:20:05.5'))
+minutes-from-time(xs:time('13:20:05.5'))
+seconds-from-time(xs:time('13:20:05.5'))
+year-from-dateTime(xs:dateTime('2020-02-29T13:20:05Z'))
+hours-from-dateTime(xs:dateTime('2020-02-29T13:20:05Z'))
+seconds-from-dateTime(xs:dateTime('2020-02-29T13:20:05.25Z'))
+timezone-from-dateTime(xs:dateTime('2020-02-29T13:20:05-08:00'))
+years-from-duration(xs:duration('P1Y2M3DT4H5M6.5S'))
+months-from-duration(xs:duration('P1Y2M3DT4H5M6.5S'))
+days-from-duration(xs:duration('P1Y2M3DT4H5M6.5S'))
+hours-from-duration(xs:duration('P1Y2M3DT4H5M6.5S'))
+minutes-from-duration(xs:duration('-P1Y2M3DT4H5M6.5S'))
+seconds-from-duration(xs:duration('-P1Y2M3DT4H5M6.5S'))
+years-from-duration(xs:dayTimeDuration('PT25H'))
+days-from-duration(xs:dayTimeDuration('PT25H'))
+years-from-duration(())
+dateTime(xs:date('2020-02-29'), xs:time('13:20:05'))
+dateTime(xs:date('2020-02-29Z'), xs:time('13:20:05Z'))
+dateTime(xs:date('2020-02-29Z'), xs:time('13:20:05+01:00'))
+dateTime(xs:date('2020-02-29Z'), xs:time('13:20:05'))
+dateTime((), xs:time('13:20:05'))
+adjust-date-to-timezone(xs:date('2020-02-29+05:00'), xs:dayTimeDuration('-PT5H'))
+adjust-date-to-timezone(xs:date('2020-02-29+05:00'), ())
+adjust-dateTime-to-timezone(xs:dateTime('2020-02-29T01:00:00Z'), xs:dayTimeDuration('PT10H'))
+adjust-dateTime-to-timezone(xs:dateTime('2020-02-29T01:00:00'), xs:dayTimeDuration('PT10H'))
+adjust-time-to-timezone(xs:time('01:00:00-01:00'), xs:dayTimeDuration('PT1H'))
+adjust-time-to-timezone(xs:time('01:00:00'), xs:dayTimeDuration('PT15H'))
+adjust-time-to-timezone(xs:time('01:00:00'), xs:dayTimeDuration('PT1H30S'))
+current-date() = current-date()
+current-dateTime() = current-dateTime()
+current-time() eq current-time()
+implicit-timezone() instance of xs:dayTimeDuration
+encode-for-uri('a b/c?d=é~')
+encode-for-uri(())
+iri-to-uri('http://example.com/a b/é?x=<y>')
+escape-html-uri('http://example.com/a b/é?x=<y>')
+normalize-unicode('é')
+string-to-codepoints(normalize-unicode('é', 'NFD'))
+normalize-unicode('é', 'nope')
+normalize-unicode('ﬀ', 'NFKC')
+normalize-unicode('a', '')
+normalize-unicode('é', ' nfc ')
+normalize-unicode('é', 'FULLY-NORMALIZED')
+static-base-uri()
+math:pi()
+math:sqrt(2)
+math:sqrt(-1)
+math:sqrt(())
+math:exp(1)
+math:exp10(2)
+math:log(0)
+math:log10(1000)
+math:pow(2, 10)
+math:pow(-8, 1e0 div 3)
+math:pow(0, -1)
+math:pow(2, 0.5)
+math:sin(0)
+math:cos(math:pi())
+math:tan(0)
+math:asin(2)
+math:acos(1)
+math:atan(1)
+math:atan2(1, 0)
+math:e()
+math:pi() * 2
+doc	<doc xmlns:p="http://example.com/p" xml:lang="en-GB"><a id="1">one</a><a id="2" xml:id="x2">two<b/></a><b><a id="3">three</a><c/></b><!--c1--><?pi data?><p:a/>text<e xml:lang="fr"/></doc>
+name(/doc/a[1])
+name(/doc/*:a)
+local-name(/doc/*:a)
+namespace-uri(/doc/*:a)
+node-name(/doc/*:a)
+node-name(/doc/comment())
+node-name(/doc/processing-instruction())
+name(/doc/processing-instruction())
+name(/doc/text()[1])
+name(())
+name(/doc/a)
+/doc/a[2]/name()
+/doc/a[1]/@id/name()
+local-name(/doc/a[1]/@id)
+nilled(/doc/a[1])
+nilled(/doc/a[1]/@id)
+has-children(/doc/a[1])
+has-children(/doc/a[1]/@id)
+has-children(/doc/c)
+/doc/b/c/has-children()
+root(/doc/a[1]) is /
+root(())
+/doc/a/root() is /
+count(/doc/a/root())
+/doc/b/a/root()/doc/name()
+generate-id(/doc/a[1]) = generate-id(/doc/a[1])
+generate-id(/doc/a[1]) = generate-id(/doc/a[2])
+generate-id(())
+/doc/b/c/base-uri()
+base-uri(())
+in-scope-prefixes(/doc)
+in-scope-prefixes(/doc/a[1])
+namespace-uri-for-prefix('p', /doc)
+namespace-uri-for-prefix('q', /doc)
+namespace-uri-for-prefix('xml', /doc)
+namespace-uri-for-prefix((), /doc)
+resolve-QName('p:x', /doc)
+resolve-QName('x', /doc)
+resolve-QName('q:x', /doc)
+resolve-QName('1x', /doc)
+resolve-QName((), /doc)
+/doc/a[1]/lang('en')
+/doc/a[1]/lang('EN')
+/doc/a[1]/lang('en-GB')
+/doc/a[1]/lang('fr')
+/doc/e/lang('fr')
+/doc/e/lang('en')
+lang('en', /doc/a[1])
+lang('en', /doc/a[1]/@id)
+lang('en')
+string(/doc/a[1])
+string-length(/doc/a[2])
+data(/doc/a/@id)
+data(/doc)
+sum(/doc/a/@id)
+avg(/doc/a/@id)
+max(/doc/a/@id)
+min(//a/string())
+count(//a)
+count(/doc/node())
+exists(/doc/x)
+empty(/doc/x)
+boolean(/doc/a)
+not(/doc/a)
+//a[last()]/@id
+//a[last() - 1]/@id
+(//a)[last()]/@id
+(//a)[last() - 1]/@id
+/doc/a[position() = 2]/@id
+/doc/a[position() > 1]/@id
+/doc/a[position() < 2]/@id
+(//a)[position() = 2 to 3]/@id
+(//a)[position() > 1 and position() < 3]/@id
+(//a)[position() >= $i - 5]/@id
+(//a)[position() <= $i - 5]/@id
+(//a)[position() > $i - 9]/@id
+(//a)[position() < $i - 9]/@id
+(//a)[position() = $i - 5]/@id
+(//a)[position() != 1]/@id
+/doc/a[@id and b]/@id
+/doc/*[local-name() = 'a']/@id
+/doc/*[name() = 'p:a']/name()
+//b/a[@id]/@id
+/doc/a[exists(b)]/@id
+/doc/a[empty(b)]/@id
+/doc/a[not(b)]/@id
+/doc/a[count(b) = 0]/@id
+/doc/a[count(b) > 0]/@id
+some $x in /doc/a satisfies exists($x/b)
+/doc/a except /doc/a[b]
+/doc/a[1]/following-sibling::a/@id
+/doc/a[2]/preceding-sibling::*/@id
+/doc/a[2]/preceding-sibling::*[1]/@id
+/doc/b/a/ancestor::*[last()]/name()
+/doc/b/a/ancestor::*[1]/name()
+/doc/b/a/ancestor-or-self::*/name()
+(/doc/b/a/ancestor::*)[1]/name()
+/doc/b/c/preceding::*/name()
+/doc/b/c/preceding::a[1]/@id
+/doc/b/c/preceding::a[last()]/@id
+count(/doc/b/c/preceding::node())
+reverse(/doc/a)/@id
+reverse(/doc/a/@id)
+head(/doc/a)/@id
+tail(/doc/a)/@id
+subsequence(/doc/a, 2)/@id
+remove(//a, 2)/@id
+insert-before(/doc/a, 2, /doc/b)/name()
+index-of(/doc/a/@id, 2)
+distinct-values(//a/@id | //a/@xml:id)
+innermost(//*)/name()
+outermost(//*)/name()
+innermost(/doc/a/text())
+outermost(())
+id('x2')/@id
+id('x2 nope x2')/@id
+id(('x2', 'x2'))/@id
+id('x2', /doc/a[1])/@id
+element-with-id('x2')/@id
+id('x2')
+string-join(/doc/a, ',')
+contains(/doc/a[1], 'n')
+upper-case(/doc/a[1])
+concat(/doc/a[1], /doc/a[2])
+/doc/a[1] || /doc/a[2]
+translate(/doc/a[1], 'o', 'O')
+normalize-space(/doc/a[3])
+number(/doc/a[1]/@id) + 1
+/doc/a/number(@id)
+/doc/a/string-length()
+/doc/a/normalize-space()
+/doc/a/string()
+/doc/a/data()
+/doc/a/number()
+/doc/a/position()
+/doc/a/last()
+/doc/a[1]/local-name()
+/doc/a[1]/namespace-uri()
+/doc/*:a/namespace-uri()
+/doc/a[1]/generate-id() = generate-id(/doc/a[1])
+/doc/a[1]/root() is /
+/doc/a[1]/base-uri()
+/doc/a[1]/has-children()
+/doc/a[1]/nilled()
+/doc/a[1]/node-name()
+local-name()
+name()
+string()
+string-length()
+normalize-space()
+number()
+(//a)[position() = $i treat as xs:integer]/@id
+(//a)[position() < ($i treat as xs:integer) - 5]/@id
+(//a)[position() <= ($i treat as xs:integer) - 5]/@id
+(//a)[position() > ($i treat as xs:integer) - 5]/@id
+(//a)[position() >= ($i treat as xs:integer) - 5]/@id
+(//a)[position() != ($i treat as xs:integer) - 5]/@id
+(//a)[position() = 0]/@id
+(//a)[position() != 2]/@id
+(//a)[position() <= 2]/@id
+(//a)[2 < position()]/@id
+(//a)[position() < ($d treat as xs:double)]/@id
+(//a)[position() <= ($d treat as xs:double)]/@id
+(//a)[position() > ($d treat as xs:double)]/@id
+(//a)[position() >= ($d treat as xs:double)]/@id
+(//a)[position() != ($d treat as xs:double)]/@id
+(//a)[position() != ($d treat as xs:double) - 0.5]/@id
+(//a)[position() = ($d treat as xs:double)]/@id
+(//a)[position() > ($e treat as xs:integer?)]/@id
+(//a)[position() = 2 to last()]/@id
+(//a)[position() = ($i treat as xs:integer) - 5 to 5]/@id
+(//a)[position() = last()]/@id
+(//a)[position() != last()]/@id
+(//a)[position() < last()]/@id
+(//a)[position() > last()]/@id
+(//a)[last() = position()]/@id
+(//a)[position() > 1 and @id]/@id
+(//a)[@id and position() > 1]/@id
+/doc/a[b] | /doc/a[@id = 1]
+/doc/a[b] intersect /doc/a[@id]
+/doc/a[b] except /doc/a[@id = 2]
+/doc/a[@id] except /doc/a[b]
+/doc/a[last()]/b
+some $x in /doc/a satisfies true()
+every $x in /doc/a satisfies false()
+every $x in () satisfies false()
+some $x in 3 satisfies $x = 3
+if (/doc/a) then true() else false()
+not(/doc/a and /doc/b)
+not(/doc/a and /doc/x)
+/doc/a/@id < /doc/b/a/@id
+/doc/a/@id > /doc/b/a/@id
+(1, 2, 3) < $i
+(1, 0e0 div 0) < 2
+(0e0 div 0, 3) > 2
+(1 to 5) < /doc/a/@id
+/doc/a[string-length() > (1, 2)]/@id
+/doc/*[(1, 2) = position()]/name()
+count(/doc/a) and $i
+saxon:is-whole-number(2.0)
+saxon:is-whole-number(2.5e0)
+saxon:is-whole-number(())
+saxon:yes-no-boolean(' yes ')
+saxon:yes-no-boolean('maybe')
+saxon:concatenate-sequences((1, 2), (3, 4))
+saxon:has-local-namespaces(/doc)
+saxon:has-local-namespaces(/doc/a[1])
+saxon:has-uniform-namespaces(/doc)
+# Function calls in compiled expressions
+plan	count(1 to 10)
+plan	count($e)
+plan	exists(/doc/a)
+plan	empty(/doc/a)
+plan	boolean(/doc/a)
+plan	not(/doc/a)
+plan	not(not($i))
+plan	string-length($s)
+plan	string($i)
+plan	concat($s, 'x')
+plan	$s || 'x' || $i
+plan	substring($s, 2)
+plan	contains($s, 'b')
+plan	starts-with($s, '')
+plan	upper-case($s)
+plan	sum((1, 2, 3))
+plan	sum($e)
+plan	avg($e)
+plan	max((1, $i))
+plan	reverse((1, 2, 3))
+plan	reverse(reverse(/doc/a))
+plan	head(/doc/a)
+plan	tail(/doc/a)
+plan	subsequence(/doc/a, 2)
+plan	subsequence(/doc/a, 1, 1)
+plan	subsequence(/doc/a, $i, 2)
+plan	remove(/doc/a, 1)
+plan	/doc/a[last()]
+plan	/doc/a[position() = 2]
+plan	/doc/a[position() > 1]
+plan	/doc/a[position() < 3]
+plan	/doc/a[position() = 2 to 3]
+plan	/doc/a[position() > $i]
+plan	/doc/a[position() < $i]
+plan	(1 to 10)[position() >= 3]
+plan	(1 to 10)[position() <= $i]
+plan	/doc/a[@id and b]
+plan	/doc/*[local-name() = 'a']
+plan	//b/a[@id]
+plan	/doc/a[exists(b)]
+plan	/doc/a[empty(b)]
+plan	/doc/a[not(b)]
+plan	/doc/a[count(b) = 0]
+plan	/doc/a[count(b) > 0]
+plan	some $x in /doc/a satisfies exists($x/b)
+plan	/doc/a except /doc/a[b]
+plan	$i = (1, 2, 3)
+plan	/doc/a/@id > 2
+plan	/doc/a/@id = $i
+plan	preceding-sibling::a
+plan	preceding-sibling::a[1]
+plan	ancestor::*[last()]
+plan	/doc/a[1]/preceding::node()
+plan	xs:integer($s)
+plan	xs:integer('12')
+plan	xs:date(())
+plan	true() and $i
+plan	if (exists(/doc/a)) then 1 else 2
+plan	not(empty(/doc/a))
+plan	data(/doc/a)
+plan	string(/doc/a[1])
+plan	number($u)
+plan	round($d)
+plan	abs($i)
+plan	name(/doc/a[1])
+plan	local-name()
+plan	root()
+plan	position()
+plan	last()
+plan	(1 to 10)[last()]
+plan	(1 to 10)[last() - 1]
+plan	(/doc/a)[position() = last()]
+plan	count(/doc/a) = 0
+plan	count(/doc/a) > 0
+plan	count(/doc/a) != 0
+plan	count(/doc/a) >= 1
+plan	count(/doc/a) eq 0
+plan	distinct-values(/doc/a/@id)
+plan	index-of((1, 2), $i)
+plan	string-join(/doc/a, ',')
+plan	lang('en')
+plan	id('x')
+plan	generate-id()
+plan	insert-before(/doc/a, 2, /doc/b)
+plan	codepoints-to-string((97, 98))
+plan	math:sqrt($d)
+plan	math:pi()
+plan	error()
+plan	exactly-one(/doc/a)
+plan	zero-or-one($e)
+plan	/doc/a[position() = $i treat as xs:integer]
+plan	/doc/a[position() < ($i treat as xs:integer)]
+plan	/doc/a[position() <= ($i treat as xs:integer)]
+plan	/doc/a[position() > ($i treat as xs:integer)]
+plan	/doc/a[position() >= ($i treat as xs:integer)]
+plan	/doc/a[position() != ($i treat as xs:integer)]
+plan	/doc/a[position() = 0]
+plan	/doc/a[position() != 2]
+plan	/doc/a[position() <= 2]
+plan	/doc/a[2 < position()]
+plan	/doc/a[position() < ($d treat as xs:double)]
+plan	/doc/a[position() <= ($d treat as xs:double)]
+plan	/doc/a[position() > ($d treat as xs:double)]
+plan	/doc/a[position() >= ($d treat as xs:double)]
+plan	/doc/a[position() != ($d treat as xs:double)]
+plan	/doc/a[position() = ($d treat as xs:double)]
+plan	/doc/a[position() > ($e treat as xs:integer?)]
+plan	/doc/a[position() = 2 to last()]
+plan	/doc/a[position() = ($i treat as xs:integer) to 5]
+plan	/doc/a[position() = last()]
+plan	/doc/a[position() != last()]
+plan	/doc/a[position() < last()]
+plan	/doc/a[position() > last()]
+plan	/doc/a[last() = position()]
+plan	/doc/a[position() > 1 and @id]
+plan	/doc/a[@id and position() > 1]
+plan	/doc/a[b] | /doc/a[@id]
+plan	/doc/a[b] intersect /doc/a[@id]
+plan	/doc/a[b] except /doc/a[@id]
+plan	(1 to 5)[last()]
+plan	(1, 2, 3)[last()]
+plan	/doc/a[last()]/b
+plan	some $x in /doc/a satisfies true()
+plan	every $x in /doc/a satisfies false()
+plan	some $x in () satisfies $x
+plan	some $x in 3 satisfies $x
+plan	some $x in 3 satisfies $x = 3
+plan	if (/doc/a) then true() else false()
+plan	if ($i) then true() else false()
+plan	/doc/a[@id = 1 or @id = 2]
+plan	not(/doc/a and /doc/b)
+plan	not($i = 1 or $i = 2)
+plan	/doc/a/@id < /doc/b/a/@id
+plan	(1, 2, 3) < $i
+plan	(1 to 5) < /doc/a/@id
+plan	/doc/a[string-length() > (1, 2)]
+plan	/doc/*[(1, 2) = position()]
+plan	false() or /doc/a
+plan	/doc/a and true()
+plan	boolean(/doc/a) and boolean(/doc/b)
+plan	count(/doc/a) and $i
