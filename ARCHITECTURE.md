@@ -80,9 +80,11 @@ SDK (`global.json`).
 - **Support:** .NET 6, 7, 8 and 9 are past Microsoft's end of support (8 and 9 ended on
   10 November 2026), but are targeted on purpose; `CheckEolTargetFramework` is off so the SDK
   doesn't warn.
-- **Tests** run on net48 (Windows, its own CI job), net8.0, net9.0, net10.0 and net11.0
-  (`SaxonTestTargets`). xUnit v3 needs .NET 8 or .NET Framework 4.7.2 and later, so the net6.0
-  and net7.0 builds are compiled but not tested; their source is the same as the others'.
+- **Tests** run on every target: net48 (Windows, its own CI job), net6.0, net7.0, net8.0,
+  net9.0, net10.0 and net11.0 (`SaxonTestTargets`). The latest xUnit v3, its Visual Studio
+  runner and `Microsoft.NET.Test.Sdk` need .NET 8, so `Directory.Packages.props` gives net6.0
+  and net7.0 the last versions that support them (xUnit v3 1.1.0, runner 3.0.2, test SDK
+  17.13.0), by a condition on the target framework. The tests' source is the same for all.
 
 ## Strings: code points, not UTF-16
 

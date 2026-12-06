@@ -3,11 +3,12 @@
        analyzers and code style the port keeps to (.editorconfig). -->
   <PropertyGroup>
     <!-- The library's targets: .NET Framework 4.8 and every .NET from 6 to 11 (ARCHITECTURE.md,
-         "Targets"). Tests run on the ones xUnit v3 supports: net48 (Windows only), net8.0 and up.
+         "Targets"). Tests run on all of them: net48 on Windows only, and net6.0 and net7.0 with
+         the older test packages Directory.Packages.props gives them.
          To build fewer, set them in the environment, e.g. SaxonLibraryTargets="net10.0". -->
     <SaxonLibraryTargets Condition="'$(SaxonLibraryTargets)' == ''">net48;net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</SaxonLibraryTargets>
-    <SaxonTestTargets Condition="'$(SaxonTestTargets)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">net48;net8.0;net9.0;net10.0;net11.0</SaxonTestTargets>
-    <SaxonTestTargets Condition="'$(SaxonTestTargets)' == ''">net8.0;net9.0;net10.0;net11.0</SaxonTestTargets>
+    <SaxonTestTargets Condition="'$(SaxonTestTargets)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">net48;net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</SaxonTestTargets>
+    <SaxonTestTargets Condition="'$(SaxonTestTargets)' == ''">net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</SaxonTestTargets>
     <!-- .NET 6 to 9 are past end of support, but targeted on purpose: don't warn (an error here). -->
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <LangVersion>latest</LangVersion>

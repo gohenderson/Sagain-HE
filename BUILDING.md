@@ -3,16 +3,22 @@
 ## The port (C#)
 
 Needs the .NET 11 SDK (`global.json`). It builds every target (`net48`, `net6.0` … `net11.0`:
-ARCHITECTURE.md, "Targets"); running the tests also needs the .NET 8, 9 and 10 runtimes, and
+ARCHITECTURE.md, "Targets"); running the tests also needs the .NET 6, 7, 8, 9 and 10 runtimes, and
 Windows for net48. To build or test fewer targets, set them in the environment, for example
 `SaxonLibraryTargets="net10.0;net11.0" SaxonTestTargets="net11.0"`.
 
 ```sh
 dotnet build Saxon.slnx            # warnings are errors
-dotnet test --solution Saxon.slnx   # Microsoft.Testing.Platform (global.json)
+dotnet test --solution Saxon.slnx   # Microsoft.Testing.Platform (global.json): net8.0 and up
+dotnet tests/Saxon.Tests/bin/Debug/net6.0/Saxon.Tests.dll   # net6.0 and net7.0 (below)
 dotnet format Saxon.slnx --verify-no-changes   # code style (.editorconfig)
 dotnet pack src/Saxon/Saxon.csproj -c Release -o artifacts
 ```
+
+The net6.0 and net7.0 tests use older xUnit packages (the newest need .NET 8;
+`Directory.Packages.props`), whose Microsoft.Testing.Platform the .NET 10 and 11 SDKs'
+`dotnet test` can't talk to, so `dotnet test` leaves them out and they run as programs, as
+above (xUnit's own runner; `-?` lists its options).
 
 ## The Java reference
 

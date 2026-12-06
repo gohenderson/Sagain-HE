@@ -93,13 +93,15 @@ jobs:
         with:
           persist-credentials: false
 
-      # The SDK global.json names (it builds every target), plus the .NET 8, 9 and 10 runtimes
-      # the tests also run on (ARCHITECTURE.md, "Targets").
+      # The SDK global.json names (it builds every target), plus the .NET 6, 7, 8, 9 and 10
+      # runtimes the tests also run on (ARCHITECTURE.md, "Targets").
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
           dotnet-version: |
+            6.0.x
+            7.0.x
             8.0.x
             9.0.x
             10.0.x
@@ -113,10 +115,17 @@ jobs:
       - name: Code style
         run: dotnet format Saxon.slnx --verify-no-changes --no-restore
 
-      # On net8.0, net9.0, net10.0 and net11.0 (net48 is the next job's; net6.0 and net7.0 are
-      # built but xUnit v3 can't run there).
+      # On net8.0 to net11.0 (net48 is the next job's).
       - name: Tests
         run: dotnet test --solution Saxon.slnx --no-build -c Release --report-xunit-trx --results-directory TestResults
+
+      # net6.0 and net7.0 have older xUnit packages (Directory.Packages.props) that "dotnet test"
+      # can't run, so their test programs run directly.
+      - name: Tests (net6.0 and net7.0)
+        run: |
+          for tfm in net6.0 net7.0; do
+            dotnet "tests/Saxon.Tests/bin/Release/$tfm/Saxon.Tests.dll" -noColor -trx "TestResults/Saxon.Tests-$tfm.trx"
+          done
 
       - name: Package (not published)
         run: dotnet pack src/Saxon/Saxon.csproj --no-build -c Release -o artifacts
