@@ -67,6 +67,9 @@ public sealed class SequenceType : IEquatable<SequenceType>
     /// <summary><c>gnode()*</c>.</summary>
     public static SequenceType GNodeSequence => AnyGNodeType.Instance.ZeroOrMore();
 
+    /// <summary><c>gnode()?</c>: an optional node of any kind (Java <c>OPTIONAL_GNODE</c>).</summary>
+    public static SequenceType OptionalGNode => AnyGNodeType.Instance.ZeroOrOne();
+
     /// <summary><c>xs:string*</c>.</summary>
     public static SequenceType StringSequence => BuiltInAtomicType.String.ZeroOrMore();
 
