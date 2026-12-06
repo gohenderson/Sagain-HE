@@ -90,7 +90,27 @@ public sealed class Atomizer : UnaryExpression
                 {
                     return this;
                 }
+                if (i is IFunctionItem function)
+                {
+                    if (function.IsArray)
+                    {
+                        return this;
+                    }
+                    if (function.IsMap)
+                    {
+                        throw new XPathException(ExpandMessage("Cannot atomize a map (" + i.ToShortString() + ")"))
+                            .WithErrorCode("FOTY0013")
+                            .AsTypeError()
+                            .WithLocation(Location);
+                    }
+                    throw new XPathException(ExpandMessage("Cannot atomize a function item"))
+                        .WithErrorCode("FOTY0013")
+                        .AsTypeError()
+                        .WithLocation(Location);
+                }
             }
+            // if all items in the sequence are atomic (they generally will be, since this is
+            // done at compile time), then return the sequence
             return operand.Copy(new RebindingMap());
         }
         BaseExpression = operand;
@@ -123,7 +143,13 @@ public sealed class Atomizer : UnaryExpression
         if (!operandType.IsAtomizable)
         {
             XPathException err;
-            if (operandType is XNodeType && visitor.StaticContext.PackageData.IsSchemaAware)
+            if (operandType is IFunctionItemType)
+            {
+                // (Map types come with maps.)
+                err = new XPathException(ExpandMessage("Cannot atomize a function item"))
+                    .WithErrorCode("FOTY0013");
+            }
+            else if (operandType is XNodeType && visitor.StaticContext.PackageData.IsSchemaAware)
             {
                 err = new XPathException(
                     ExpandMessage("Cannot atomize an element that is defined in the schema to have element-only content"))

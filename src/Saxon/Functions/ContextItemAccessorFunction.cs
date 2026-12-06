@@ -7,6 +7,7 @@
 using Saxon.Expr;
 using Saxon.Om;
 using Saxon.Trans;
+using Saxon.Type;
 using Saxon.Value;
 
 namespace Saxon.Functions;
@@ -33,6 +34,35 @@ public class ContextItemAccessorFunction : ContextAccessorFunction
     }
 
     /// <inheritdoc/>
+    /// <summary>
+    /// The function bound to the context item: a function that returns the value for that item
+    /// (or, with no context item in XPath 3.1, one that raises XPDY0002 when called).
+    /// </summary>
+    /// <param name="context">The dynamic context.</param>
+    public override IFunctionItem BindContext(IXPathContext context)
+    {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        var ci = context.ContextItem;
+        if (ci is null)
+        {
+            if (RetainedStaticContext.PackageData.HostLanguageVersion < 40)
+            {
+                var fit = new SpecificFunctionType([], SequenceType.AnySequence);
+                return new CallableFunction(new SymbolicName.F(FunctionName, 0),
+                    (cxt, args) => throw new XPathException("Context item for " + FunctionName.DisplayName + " is absent", "XPDY0002"),
+                    fit);
+            }
+            throw new XPathException("Context item for " + FunctionName.DisplayName + " is absent", "XPDY0002");
+        }
+        return new ConstantFunction(FunctionName, Evaluate(ci, context), FunctionItemType.ResultType);
+    }
+
+    /// <summary>Calls the function on the context item (it shouldn't be called, but is handled if it is).</summary>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="arguments">The arguments (none).</param>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)
     {
         if (context is null)

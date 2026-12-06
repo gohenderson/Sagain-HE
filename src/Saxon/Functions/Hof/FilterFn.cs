@@ -4,16 +4,59 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Expr;
 using Saxon.Om;
+using Saxon.Trans;
+using Saxon.Tree.Iter;
+using Saxon.Value;
 
 namespace Saxon.Functions.Hof;
 
 /// <summary>
-/// In part: the function <c>fn:filter()</c>. Only its iterator, which <c>fn:remove()</c> uses,
-/// is ported; the function itself comes with higher-order functions.
+/// The function <c>fn:filter()</c>, a standard function in XQuery 3.0; it is extended in 4.0 so
+/// that the callback function also has access to the current position in the sequence.
 /// </summary>
-public static class FilterFn
+public class FilterFn : SystemFunction
 {
+    /// <inheritdoc/>
+    public override ISequence Call(IXPathContext context, ISequence[] arguments)
+    {
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        return SequenceTool.ToLazySequence(
+            EvalFilter((IFunctionItem)arguments[1].Head()!, arguments[0].Iterate(), context));
+    }
+
+    private static ISequenceIterator EvalFilter(IFunctionItem function, ISequenceIterator basis, IXPathContext context)
+    {
+        switch (function.Arity)
+        {
+            case 0:
+                {
+                    var head = (BooleanValue?)DynamicCall(function, context).Head();
+                    return head is not null && head.BoolValue ? basis : EmptyIterator.Instance;
+                }
+            case 1:
+                return ItemMappingIterator.Filter(basis, item =>
+                {
+                    var head = (BooleanValue?)DynamicCall(function, context, item).Head();
+                    return head is not null && head.BoolValue;
+                });
+            case 2:
+                // New in 4.0, position() as a second argument
+                return new PositionalFilterIterator(basis, (item, pos) =>
+                {
+                    var position = Int64Value.MakeIntegerValue(pos);
+                    var head = (BooleanValue?)DynamicCall(function, context, item, position).Head();
+                    return head is not null && head.BoolValue;
+                });
+            default:
+                throw new XPathException("Unsupported arity " + function.Arity + " in fn:filter callback");
+        }
+    }
+
     /// <summary>An iterator over the items of another that satisfy a test of the item and its position.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Keeps the Java's structure: FilterFn.PositionalFilterIterator.")]
     public sealed class PositionalFilterIterator : ISequenceIterator

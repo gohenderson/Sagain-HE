@@ -73,6 +73,27 @@ public sealed class SequenceType : IEquatable<SequenceType>
     /// <summary><c>xs:string*</c>.</summary>
     public static SequenceType StringSequence => BuiltInAtomicType.String.ZeroOrMore();
 
+    /// <summary><c>xs:string</c>.</summary>
+    public static SequenceType SingleString => BuiltInAtomicType.String.One();
+
+    /// <summary><c>xs:string?</c>.</summary>
+    public static SequenceType OptionalString => BuiltInAtomicType.String.ZeroOrOne();
+
+    /// <summary><c>xs:boolean</c>.</summary>
+    public static SequenceType SingleBoolean => BuiltInAtomicType.Boolean.One();
+
+    /// <summary><c>xs:integer</c>.</summary>
+    public static SequenceType SingleInteger => BuiltInAtomicType.Integer.One();
+
+    /// <summary><c>function(*)</c>.</summary>
+    public static SequenceType SingleFunction => AnyFunctionType.Instance.One();
+
+    /// <summary><c>function(*)?</c>.</summary>
+    public static SequenceType OptionalFunctionItem => AnyFunctionType.Instance.ZeroOrOne();
+
+    /// <summary><c>function(*)*</c>.</summary>
+    public static SequenceType FunctionItemSequence => AnyFunctionType.Instance.ZeroOrMore();
+
     /// <summary><c>empty-sequence()</c>.</summary>
     public static SequenceType EmptySequence { get; } = new(ErrorType.Instance, StaticProperty.Empty);
 

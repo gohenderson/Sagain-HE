@@ -7,6 +7,7 @@
 using Saxon.Expr;
 using Saxon.Om;
 using Saxon.Trans;
+using Saxon.Type;
 using Saxon.Value;
 
 namespace Saxon.Functions;
@@ -16,8 +17,34 @@ namespace Saxon.Functions;
 /// Binding the context for a function item (Java <c>bindContext</c>) isn't ported, nor is
 /// XPath 4.0's <c>Parcel</c> as a context item.
 /// </remarks>
-public class Lang : SystemFunction
+public class Lang : SystemFunction, IContextAccessorFunction
 {
+    /// <summary>Whether the function reads the context node (the one-argument form).</summary>
+    public bool DependsOnContext => Arity == 1;
+
+    /// <summary>The one-argument form bound to the context node, as a function item.</summary>
+    /// <param name="context">The dynamic context.</param>
+    public IFunctionItem BindContext(IXPathContext context)
+    {
+        if (Arity == 2)
+        {
+            return this;
+        }
+        Func<IXPathContext, ISequence[], ISequence> body;
+        try
+        {
+            var target = GetAndCheckContextItem(context);
+            body = (cxt, args) => BooleanValue.Get(IsLang(args[0].Head()!.StringValue, target));
+        }
+        catch (XPathException e)
+        {
+            // Test function-lookup-275. Don't throw the error unless and until the function is called.
+            body = (cxt, args) => throw e;
+        }
+        return new CallableFunction(new SymbolicName.F(FunctionName, 1), body,
+                                    new SpecificFunctionType(SequenceType.OptionalString, SequenceType.SingleBoolean));
+    }
+
     /// <summary>Whether a node is in a language, by its <c>xml:lang</c> or its nearest ancestor's.</summary>
     /// <param name="arglang">The language.</param>
     /// <param name="target">The node.</param>

@@ -14,7 +14,6 @@ namespace Saxon.Expr;
 /// Applies a function to each item of a sequence, giving one item or none for each: a simpler
 /// and faster <see cref="MappingIterator"/>.
 /// </summary>
-/// <remarks>The Java's <c>filter</c> factory (with <c>ItemFilter</c>) isn't ported yet.</remarks>
 public class ItemMappingIterator : ILookaheadIterator, ILastPositionFinder
 {
     private readonly ISequenceIterator _base;
@@ -44,6 +43,21 @@ public class ItemMappingIterator : ILookaheadIterator, ILastPositionFinder
     /// <param name="mappingExpression">The mapping function.</param>
     public static ItemMappingIterator Map(ISequenceIterator @base, ItemMappingFunction mappingExpression) =>
         new(@base, mappingExpression);
+
+    /// <summary>
+    /// Creates an iterator over the items of a sequence that satisfy a predicate (Java <c>filter</c>;
+    /// the Java's <c>ItemFilter</c> interface is a <see cref="Func{T, TResult}"/> here).
+    /// </summary>
+    /// <param name="base">The input sequence.</param>
+    /// <param name="filterExpression">The predicate.</param>
+    public static ItemMappingIterator Filter(ISequenceIterator @base, Func<IItem, bool> filterExpression)
+    {
+        if (filterExpression is null)
+        {
+            throw new ArgumentNullException(nameof(filterExpression));
+        }
+        return new(@base, item => filterExpression(item) ? item : null);
+    }
 
     /// <summary>Whether every item maps to exactly one item.</summary>
     public bool IsOneToOne { get; set; }

@@ -18,13 +18,16 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:concat()</c> of XPath 3.1, which takes two or more single values.</summary>
 /// <remarks>
-/// Pushing the result to an outputter (Java <c>PushableFunction.process</c>) and the function
-/// item type (Java <c>getFunctionItemType</c>) aren't ported.
+/// Pushing the result to an outputter (Java <c>PushableFunction.process</c>) isn't ported.
 /// </remarks>
 public class Concat31 : SystemFunction
 {
     /// <inheritdoc/>
     protected override ISequence? ResultIfEmpty(int arg) => null;
+
+    /// <inheritdoc/>
+    public override IFunctionItemType FunctionItemType =>
+        new SpecificFunctionType(Enumerable.Repeat(SequenceType.OptionalAtomic, Arity).ToArray(), SequenceType.SingleString);
 
     /// <inheritdoc/>
     /// <remarks>Warns about concatenating booleans, which may have been meant as <c>or</c>.</remarks>

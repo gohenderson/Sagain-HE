@@ -159,7 +159,7 @@ Bottom-up, so each step can be tested on its own against the Java:
    this order, one pull request each:
    1. A driver for the W3C QT3 test suite (a first one runs the XPath 3.1 tests: TESTING.md,
       "Conformance").
-   2. Higher-order functions, maps and arrays.
+   2. Higher-order functions (function items: done), maps and arrays.
    3. Sorting, collations, sets and patterns.
    4. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
@@ -622,7 +622,13 @@ evaluators (`expr.elab`), the static and dynamic contexts (`StaticContext` as
 `IStaticContext`, `RetainedStaticContext`, `XPathContextMajor` and `Minor`, `StackFrame`,
 `SlotManager`), `TypeChecker`, `ExpressionVisitor`, the comparers of `expr.sort` that
 comparisons and document order need, the coercion plans of `type.coercion`, `SequenceType`,
-the closures of `value`, and `sxpath`'s `XPathEvaluator`, `XPathExpression`,
+the closures of `value`, function items (inline functions with their closures over outer
+variables, named function references `f#N`, dynamic calls, partial application with `?`,
+arrows `=>`, function types `function(*)` and `function(T) as U` with their subsumption and
+coercion: `UserFunction`, `UserFunctionParameter`, a minimal `Actor`, `DynamicFunctionCall`,
+`PlaceHolder`, and `functions.hof`'s `FunctionLiteral`, `DynamicPartialApply`,
+`CurriedFunction`, `CoercedFunction`, `UserFunctionReference`, `AtomicConstructorFunction`),
+and `sxpath`'s `XPathEvaluator`, `XPathExpression`,
 `IndependentContext`, `AbstractStaticContext`, `XPathVariable` and `XPathDynamicContext`.
 `Configuration` gains the licensing check, the default collation and `isCompatible`;
 `Controller` is started with what evaluation needs.
@@ -656,16 +662,24 @@ Shape (idiomatic .NET, same behaviour):
 - The parser finds `xs:numeric` (`NumericType`) and `xs:error` (`ErrorType`) by name;
   `BuiltInType` doesn't register `xs:error`. `xs:anyType` and `xs:untyped` are registered, so
   `element(N, xs:untyped)` and `attribute(N, xs:anyType)` work as in the Java.
-- Map, array and function item types, and `%` annotations, throw `NotSupportedException`
-  until those are ported; so do casts to `xs:numeric`, `xs:NMTOKENS`, `xs:IDREFS` and
+- Map and array item types throw `NotSupportedException` until those are ported; so do casts to `xs:numeric`, `xs:NMTOKENS`, `xs:IDREFS` and
   `xs:ENTITIES`.
 - Without an error reporter yet, `AbstractStaticContext`'s warnings go to a `WarningHandler`
   delegate, which writes to `Console.Error` by default.
 - `NumericType`, until choice types and unions are fully ported, is a choice of the
   numeric types whose name is `xs:numeric`.
 
-Not yet ported (they come in the next pull requests): named function references, inline
-functions, partial application and dynamic calls; maps, arrays, lookups and arrows; casts and
+- Function items: `IFunctionItem` is Java's `FunctionItem` interface; `AbstractFunction`
+  implements it. XSLT's parts of user functions (components, visibility, streamability,
+  memo functions, tail calls, `xsl:function` attributes) and the SEF export of function items
+  aren't ported. `DynamicFunctionCall`'s rewrite of a call on a map or array to `map:get` or
+  `array:get` comes with maps and arrays.
+- `XPathEvaluator` builds the executable's run-time function library (for `function-lookup()`)
+  as the Java does, without the integrated and extension function libraries, which aren't
+  ported; `RetainedStaticContext.Reinstate` doesn't copy the decimal formats or the imported
+  schema, which aren't ported either.
+
+Not yet ported (they come in the next pull requests): maps, arrays and lookups; casts and
 constructor functions for union and list types; sorting, collations other than the codepoint
 collation, and patterns. The parser throws `NotSupportedException` for the constructs.
 
@@ -677,6 +691,10 @@ both by iterating and by evaluating. A `plan` line compares the optimized expres
 
 Java behaviour kept, though it looks odd:
 
+- `XPathParser.findOuterXPathRangeVariable` and `bindParametersInNestedFunctions` look for an
+  outer variable among the variables a nested inline function already uses with
+  `p < outerVariablesUsed.size() - 1`, so they never look at the last one; it is captured
+  again as a new implicit parameter, which gives the same result.
 - `InstanceOfExpression`'s operand role is always "inspect": the Java picks "absorb" for a
   document-node test, but the base constructor reads the role before the field is set.
 - `CastableExpression` never folds a literal at compile time (`'12' castable as xs:integer`
@@ -713,21 +731,28 @@ function sets `XPath20FunctionSet`, `XPath30FunctionSet`, `XPath31FunctionSet`,
 `remove`, `index-of`, `distinct-values`, the cardinality checks), aggregates (`sum`, `avg`,
 `min`, `max`), numbers, strings (but not regular expressions), URIs, dates and times and their
 components, QNames, nodes (`name`, `local-name`, `root`, `lang`, `id`, `innermost`, …), the
-context and static-context functions, `error`, and `math:`. The parser binds a call through the
+context and static-context functions, `error`, `math:`, and the higher-order functions
+(`for-each`, `filter`, `fold-left`, `fold-right`, `for-each-pair`, `function-lookup`,
+`function-name`, `function-arity`). The parser binds a call through the
 static context's function library (`fn:`, then `math:` and `saxon:`, then constructors), uses
 `concat#2` for `||` and `reverse()` around reverse-axis steps, as the Java does.
 
 A function whose implementation needs something still to come is registered with
 `BuiltInFunctionSet.NotPorted(what)`: compiling a call on it throws `NotSupportedException`
 naming what it waits for (regular expressions, `doc()` and collections, formatting,
-higher-order functions, maps and arrays, sorting, `deep-equal()`'s comparison of maps, arrays
+maps and arrays, sorting, `deep-equal()`'s comparison of maps, arrays
 and functions, `trace()`, environment variables, `path()`, `resolve-uri()`, keys, and so on).
 
 Shape (idiomatic .NET, same behaviour):
 
-- Function items aren't ported yet: a `SystemFunction` is an `AbstractFunction`, which has
-  the function's name, arity and signature and the call, but isn't an `IItem`. So
-  `getFunctionItem`, `bindContext` and `dynamicCall` come later, with higher-order functions.
+- A `SystemFunction` is a function item (`AbstractFunction`), so `count#1` is the function
+  itself, as in the Java. The context-dependent functions (`ContextAccessorFunction`, and
+  `lang`, `id` and their kin, which implement `IContextAccessorFunction`) bind the dynamic
+  context with `BindContext` when they are made into function items.
+- `fn:for-each-pair` maps pairs of items held in arrays: the Java wraps each pair in an
+  `ObjectValue` item (not ported) for a `MappingIterator`.
+- `function-lookup()` doesn't port the Java's handling of stylesheet packages (XSLT) or the
+  configuration's disabled functions (not ported).
 - Export and import for SEF files (`exportAttributes`, `importAttributes`) and streaming
   (`getStreamerName`) aren't ported.
 - `math:` uses `System.Math`, which may differ from `java.lang.Math` in the last bit for some

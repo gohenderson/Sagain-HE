@@ -26,9 +26,8 @@ namespace Saxon.Functions.Registry;
 /// </para>
 /// <para>
 /// Not ported: the options of a function's options map (<c>OptionsParameter</c>,
-/// <c>setOptionDetails</c>), which come with maps; record types (<c>field</c>), an XPath 4.0
-/// feature; and <c>getFunctionItem</c>, which makes function items (they come with
-/// higher-order functions).
+/// <c>setOptionDetails</c>), which come with maps; and record types (<c>field</c>), an XPath 4.0
+/// feature.
 /// </para>
 /// </remarks>
 public abstract class BuiltInFunctionSet : IFunctionLibrary
@@ -292,6 +291,34 @@ public abstract class BuiltInFunctionSet : IFunctionLibrary
         }
         return result;
     }
+    /// <inheritdoc/>
+    public IFunctionItem? GetFunctionItem(SymbolicName.F functionName, IStaticContext staticContext)
+    {
+        if (functionName is null)
+        {
+            throw new ArgumentNullException(nameof(functionName));
+        }
+        if (staticContext is null)
+        {
+            throw new ArgumentNullException(nameof(staticContext));
+        }
+        var qName = functionName.ComponentName;
+        var arity = functionName.Arity;
+        if (qName.HasUri(Namespace) && GetFunctionDetails(qName.LocalPart, arity) is not null)
+        {
+            var rsc = staticContext.MakeRetainedStaticContext();
+            var fn = MakeFunction(qName.LocalPart, arity);
+            if (staticContext.XPathVersion < 40 && fn is Concat31 && arity < 2)
+            {
+                // concat() is treated specially before 4.0.
+                return null;
+            }
+            fn.RetainedStaticContext = rsc;
+            return fn;
+        }
+        return null;
+    }
+
 
     /// <summary>Makes a function of this set.</summary>
     /// <param name="name">The local name.</param>

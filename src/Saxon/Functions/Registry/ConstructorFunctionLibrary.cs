@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr;
+using Saxon.Functions.Hof;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type;
@@ -18,8 +19,7 @@ namespace Saxon.Functions.Registry;
 /// <remarks>
 /// Not ported: constructor functions for list and union types (<c>xs:NMTOKENS</c>,
 /// <c>xs:numeric</c>, …), which come with casting to them; XPath 4.0's zero-argument form;
-/// constructor functions as function items (<c>getFunctionItem</c>); and constructor functions
-/// for schema types, since Saxon-HE imports no schema.
+/// and constructor functions for schema types, since Saxon-HE imports no schema.
 /// </remarks>
 public sealed class ConstructorFunctionLibrary : IFunctionLibrary
 {
@@ -137,6 +137,72 @@ public sealed class ConstructorFunctionLibrary : IFunctionLibrary
         {
             reasons.Add("Abstract type used in constructor function: {" + uri + '}' + localName);
             return null;
+        }
+        throw new NotSupportedException("Constructor functions for list and union types aren't ported yet");
+    }
+
+    /// <inheritdoc/>
+    public IFunctionItem? GetFunctionItem(SymbolicName.F functionName, IStaticContext staticContext)
+    {
+        if (functionName is null)
+        {
+            throw new ArgumentNullException(nameof(functionName));
+        }
+        if (staticContext is null)
+        {
+            throw new ArgumentNullException(nameof(staticContext));
+        }
+        var arity = functionName.Arity;
+        if (arity > 1)
+        {
+            return null;
+        }
+        if (arity == 0 && staticContext.PackageData.HostLanguageVersion < 40)
+        {
+            return null;
+        }
+        var uri = functionName.ComponentName.NamespaceUri;
+        if (uri.Equals(NamespaceUri.Anonymous))
+        {
+            return null;
+        }
+        // Saxon-HE imports no schema, so only the built-in types have constructors.
+        var type = uri.Equals(NamespaceUri.Schema) ? SaxonType.GetBuiltInSimpleType(uri, functionName.ComponentName.LocalPart) : null;
+        if (type is null)
+        {
+            return null;
+        }
+        if (arity == 0)
+        {
+            // XPath 4.0 (Saxon-PE).
+            return null;
+        }
+        var resolver = type.IsNamespaceSensitive ? staticContext.NamespaceResolver : null;
+        return MakeConstructorFunction(type, resolver);
+    }
+
+    /// <summary>A constructor function for a simple type, or null for an abstract type or a namespace-sensitive one without a resolver.</summary>
+    /// <param name="type">The type.</param>
+    /// <param name="resolver">The namespace resolver, for a namespace-sensitive type; or null.</param>
+    /// <exception cref="NotSupportedException">A list or union type (not ported yet).</exception>
+    public static IFunctionItem? MakeConstructorFunction(ISimpleType type, INamespaceResolver? resolver)
+    {
+        if (type is null)
+        {
+            throw new ArgumentNullException(nameof(type));
+        }
+        if (ReferenceEquals(type, AnySimpleType.Instance) || ReferenceEquals(type, BuiltInAtomicType.AnyAtomic) ||
+            ReferenceEquals(type, BuiltInAtomicType.Notation))
+        {
+            return null;
+        }
+        if (resolver is null && type.IsNamespaceSensitive)
+        {
+            return null;
+        }
+        if (type is IAtomicType atomic)
+        {
+            return new AtomicConstructorFunction(atomic, resolver);
         }
         throw new NotSupportedException("Constructor functions for list and union types aren't ported yet");
     }

@@ -64,6 +64,20 @@ public class FunctionLibraryList : IFunctionLibrary
     }
 
     /// <inheritdoc/>
+    public IFunctionItem? GetFunctionItem(SymbolicName.F functionName, IStaticContext staticContext)
+    {
+        foreach (var lib in LibraryList)
+        {
+            var fi = lib.GetFunctionItem(functionName, staticContext);
+            if (fi is not null)
+            {
+                return fi;
+            }
+        }
+        return null;
+    }
+
+    /// <inheritdoc/>
     public IFunctionLibrary Copy()
     {
         var fll = new FunctionLibraryList();

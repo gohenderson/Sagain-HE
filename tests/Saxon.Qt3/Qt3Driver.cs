@@ -213,6 +213,11 @@ internal sealed class Qt3Driver
         {
             return new TestResult(name, Outcome.NotRun, e.Message);
         }
+        catch (XPathException e)
+        {
+            // Checking the result failed, as asking for the string value of a function does.
+            return new TestResult(name, Outcome.Fail, "checking the result: " + e.Message);
+        }
     }
 
     // Compiles and runs the test, giving its items or the error code (or the exception, when
@@ -422,7 +427,7 @@ internal sealed class Qt3Driver
             }
             var shown = string.Join(", ", Items.Take(5).Select(i => i is AtomicValue a
                 ? a.StringValue + " as " + a.ItemType
-                : i.GetType().Name + " " + i.StringValue));
+                : i is IFunctionItem f ? f.Description : i.GetType().Name + " " + i.StringValue));
             return "(" + shown + (Items.Count > 5 ? ", …" : "") + ")";
         }
     }

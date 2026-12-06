@@ -41,6 +41,9 @@ public class Executable
     /// <summary>The packages added.</summary>
     public IEnumerable<PackageData> Packages => _packages;
 
+    /// <summary>The library containing all the functions available at run time (for <c>function-lookup()</c>, for example).</summary>
+    public Functions.FunctionLibraryList? FunctionLibrary { get; set; }
+
     /// <summary>The host language.</summary>
     public HostLanguage HostLanguage { get; set; }
 
