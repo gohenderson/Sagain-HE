@@ -28,7 +28,7 @@ namespace Saxon.Expr;
 /// (<c>InstanceOfExpression</c>) come with those expressions. <c>toPattern</c>, export and
 /// streaming aren't ported.</para>
 /// <para>The Java's <see cref="Cost"/> takes the larger of the cost and
-/// <see cref="Expression.MaxCost"/>; the port takes the smaller (SAXON-BUGS.md).</para>
+/// <see cref="Expression.MaxCost"/>; the port takes the smaller (SAXON-BUGS.md, 23).</para>
 /// </remarks>
 public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpression
 {

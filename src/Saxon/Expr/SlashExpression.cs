@@ -315,7 +315,7 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
     /// <inheritdoc/>
     /// <remarks>
     /// The Java takes the larger of the cost and <see cref="Expression.MaxCost"/>, so every path
-    /// costs at least that; the port takes the smaller (SAXON-BUGS.md).
+    /// costs at least that; the port takes the smaller (SAXON-BUGS.md, 23).
     /// </remarks>
     public override double Cost
     {

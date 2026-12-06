@@ -44,6 +44,8 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
     tests/Saxon.Tests/Om/NodeReference.inputs.txt > tests/Saxon.Tests/Om/NodeReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/TinyTreeReference.java \
     tests/Saxon.Tests/Tree/TinyTreeReference.inputs.txt > tests/Saxon.Tests/Tree/TinyTreeReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/XPathReference.java \
+    tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt > tests/Saxon.Tests/Sxpath/XPathReference.expected.txt
 ```
 
 ## A new Saxon-HE release

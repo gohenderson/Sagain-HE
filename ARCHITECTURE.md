@@ -149,7 +149,11 @@ Bottom-up, so each step can be tested on its own against the Java:
    between them done, except casting to union types), `om` (the node and sequence model: names,
    namespaces, attributes, sequences, iterators, nodes and axes done), `tree` (the tiny
    tree, built from an `XmlReader`: done; the linked tree and the wrappers come later).
-2. XPath: `expr`, `functions`, `sxpath`, `pattern`; the XPath API in `s9api`.
+2. XPath: `expr`, `functions`, `sxpath`, `pattern`; the XPath API in `s9api`. The core is
+   done (the tokenizer, the parser for XPath 3.1 without function calls, the expression tree,
+   static checking and evaluation, and `sxpath`); types such as `instance of`, the optimizer's
+   rewrites, functions, higher-order functions, maps and arrays, sorting and collations,
+   patterns and the `Saxon.Api` XPath API come next, in that order.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
@@ -484,10 +488,8 @@ Not yet ported (they need packages that come later): `GroundedValue.containsNode
 `FocusTrackingIterator.getSiblingPosition` (nodes); `Item.isStreamed` (streaming isn't in
 Saxon-HE) and `getLabel` (`ma`); `MemoSequence.setLearningEvaluator` (`expr`);
 `AtomizingIterator.setRoleDiagnostic` (`expr.parser.RoleDiagnostic`); `ArrayIterator.OfNodes`,
-`HomogeneityCheckerIterator`, `AdjacentTextNodeMergingIterator`, `NodeWrappingAxisIterator`
-and the other node iterators; `TextLinesIterator`, `UnparsedTextIterator` and
-`SequenceIteratorOverJavaIterator`; closures (`value.Closure`, `MemoClosure`,
-`SingletonClosure`), so `SequenceTool.isUnrepeatable` knows only `LazySequence`; the rest of
+`AdjacentTextNodeMergingIterator`, `NodeWrappingAxisIterator` and the other node iterators;
+`TextLinesIterator`, `UnparsedTextIterator` and `SequenceIteratorOverJavaIterator`; the rest of
 `SequenceTool` and `ExpressionTool` (see their doc comments).
 
 Java bugs not kept (each has a test in `SequenceTests`, and each was checked against the Java
@@ -597,6 +599,65 @@ program checks Saxon's tiny tree gives the same answers):
   prints its class name, and the reference checks skip it.
 - `UType.toString` lists primitive types in an order that changes from run to run in the Java
   (a `HashSet`); the reference checks sort them.
+
+### `net.sf.saxon.expr`, `expr.parser` and `sxpath`: the core of XPath
+
+Ported: the tokenizer (`Tokenizer`, `Token`), the XPath parser (`XPathParser`) for XPath 3.1
+except the constructs listed below, the expression classes it builds (literals, variables,
+the context item and root, axis steps and paths, filters, `for`, `let`, `some` and `every`,
+`if`, ranges, arithmetic, `and` and `or`, value, general and node comparisons, unions,
+intersections and differences, casts, and the checkers and converters that type checking
+adds: atomizers, cardinality, item and homogeneity checkers, untyped and atomic converters,
+document sorters), `Expression`, `Operand` and the elaborators that turn a tree into
+evaluators (`expr.elab`), the static and dynamic contexts (`StaticContext` as
+`IStaticContext`, `RetainedStaticContext`, `XPathContextMajor` and `Minor`, `StackFrame`,
+`SlotManager`), `TypeChecker`, `ExpressionVisitor`, the comparers of `expr.sort` that
+comparisons and document order need, the coercion plans of `type.coercion`, `SequenceType`,
+the closures of `value`, and `sxpath`'s `XPathEvaluator`, `XPathExpression`,
+`IndependentContext`, `AbstractStaticContext`, `XPathVariable` and `XPathDynamicContext`.
+`Configuration` gains the licensing check, the default collation and `isCompatible`;
+`Controller` is started with what evaluation needs.
+
+Shape (idiomatic .NET, same behaviour):
+
+- The parser and expressions keep the Java's method names as .NET names (`typeCheck` →
+  `TypeCheck`, `getItemType()` → `ItemType`), and the tokenizer's token numbers are the
+  `Token` constants. `XPathException`'s chained `with…` methods are kept as `With…`.
+- XPath 4.0 needs Saxon-PE: `Configuration.CheckLicensedFeature` always throws a
+  `LicenseException`, as Saxon-HE's does, so the parser's 4.0 branches aren't ported.
+- A step on a reverse axis is wrapped in a `DocumentSorter` (which the Java uses for other
+  steps), instead of the Java's call to `fn:reverse`, until functions are ported; the results
+  are the same.
+- `XPathEvaluator` doesn't do loop lifting (an optimizer rewrite that comes with the
+  optimizer).
+- Without an error reporter yet, `AbstractStaticContext`'s warnings go to a `WarningHandler`
+  delegate, which writes to `Console.Error` by default.
+- `NumericType`, until choice types and unions are fully ported, is a choice of the
+  numeric types whose name is `xs:numeric`.
+
+Not yet ported (they come in the next pull requests): function calls, including constructor
+functions such as `xs:date('2024-01-01')`, and named function references and inline
+functions; `instance of`, `treat as` and `castable as`; `||`; maps, arrays, lookups and
+arrows; `element(N, T)` tests with a type; casts to union and list types; the optimizer's
+rewrites beyond those in `ForEach`, `FilterExpression` and `SlashExpression`; sorting,
+collations other than the codepoint collation, and patterns. The parser throws
+`NotSupportedException` for the constructs.
+
+Checked against the Java: `XPathReferenceTests` evaluates each expression of
+`XPathReference.inputs.txt` (with variables and documents) and compares its result, or its
+error code and message, with what Saxon's Java XPath API gives (`tools/reference/XPathReference.java`),
+both by iterating and by evaluating.
+
+Java bugs not kept (each has a test in `XPathTests`, and each was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `SlashExpression.getCost` and `FilterExpression.getCost` take `Math.max` with the maximum
+  cost, so every path and filter costs at least 1E9; the port takes `Math.Min`, as the other
+  expressions do.
+- `RangeExpression.makeConstantRange` makes a constant range too big for a `long` empty when
+  it starts at 0; the port gives XPDY0130, as for the same range at run time.
+- `XPathParser.makeNestedLocation` reports a syntax error in a standalone expression two
+  lines early, with a column counted from 0; the port gives the line and column from 1.
 
 ### `net.sf.saxon.tree.tiny`: the tiny tree, and what builds it
 
