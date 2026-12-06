@@ -219,6 +219,20 @@ public class XPathTests
     }
 
     [Fact]
+    public void TheOptimizerMakesSubscriptsAndRangeTests()
+    {
+        // Checked against the Java's plans in XPathReference.inputs.txt; these check the classes.
+        Assert.IsType<FirstItemExpression>(Compile("(//a)[1]").InternalExpression);
+        Assert.IsType<SubscriptExpression>(Compile("(//a)[2]").InternalExpression);
+        var range = Assert.IsType<IntegerRangeTest>(Compile("//a/@id = (2 to 3)").InternalExpression);
+        Assert.IsType<Literal>(range.Min);
+        var doc = Doc("<r><a id='1'/><a id='2.0'/><a id='x'/></r>");
+        Assert.Equal("true", Run("/r/a[2]/@id = (2 to 3)", doc).Single().StringValue);
+        var e = Assert.Throws<XPathException>(() => Run("/r/a[3]/@id = (2 to 3)", doc));
+        Assert.Equal("FORG0001", e.ErrorCodeQName?.LocalPart);
+    }
+
+    [Fact]
     public void TreatAsFailsWithXpdy0050()
     {
         var doc = Doc("<r><a/><a/></r>");

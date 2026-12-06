@@ -628,3 +628,26 @@ plan	//a[$i treat as xs:integer]	let $Q{http://saxon.sf.net/generated-variable}v
 (//a)[3]/@id	[/doc/b[1]/a[1]/@id]	=
 (//a)[9]	[]	=
 //a[1]/@id	[/doc/a[1]/@id /doc/b[1]/a[1]/@id]	=
+plan	$i = (1 to 10)	(coercer{xs:anyAtomicType*}($i)) = (1 to 10)
+plan	(1 to 10) = $i	(coercer{xs:anyAtomicType*}($i)) = (1 to 10)
+plan	$i = (1 to ($i treat as xs:integer))	(coercer{xs:anyAtomicType*}($i)) = (1 to ((exactly-one($i)) treat as xs:integer))
+plan	3 = (1 to 5)	true
+plan	(1 to 5) = 7	false
+plan	$i = (5 to 1)	false
+$i = (1 to 10)	[xs:boolean(true)]	=
+$i = (8 to 10)	[xs:boolean(false)]	=
+$d = (1 to 10)	[xs:boolean(false)]	=
+($d treat as xs:double) + 0.5 = (1 to 10)	[xs:boolean(true)]	=
+$u = (1 to 20)	[xs:boolean(true)]	=
+$u = (13 to 20)	[xs:boolean(false)]	=
+$s = (1 to 10)	!XPTY0004 Cannot compare value of type string to xs:integer	=
+$e = (1 to 10)	[xs:boolean(false)]	=
+(1.0, 2.5) = (2 to 3)	[xs:boolean(false)]	=
+(1.5, 3.0e0) = (2 to 3)	[xs:boolean(true)]	=
+$i = (1 to $e)	[xs:boolean(false)]	=
+$i = (8 to 2)	[xs:boolean(false)]	=
+(1 to 3) = (3 to 5)	[xs:boolean(true)]	=
+(1 to 3) = (4 to 5)	[xs:boolean(false)]	=
+(//a/@id) = (2 to 3)	[xs:boolean(true)]	=
+(//a/@id) = (5 to 6)	[xs:boolean(false)]	=
+//a[@id = (2 to 3)]/@id	[/doc/a[2]/@id /doc/b[1]/a[1]/@id]	=

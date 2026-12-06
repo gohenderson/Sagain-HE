@@ -22,10 +22,10 @@ namespace Saxon.Expr;
 /// <c>&gt;=</c>, which compares every pair of items from two sequences.
 /// </summary>
 /// <remarks>
-/// The optimizer isn't ported yet, so <see cref="Optimize"/> works out the comparison
-/// cardinality (and inverts a one-to-many comparison) but leaves out the rewrites to an
-/// <c>IntegerRangeTest</c> and to <c>min</c>/<c>max</c>, which give the same results. Export and
-/// streaming aren't ported.
+/// <see cref="Optimize"/> works out the comparison cardinality (and inverts a one-to-many
+/// comparison) and rewrites <c>X = (M to N)</c> as an <see cref="IntegerRangeTest"/>. The
+/// rewrite of <c>X &lt; Y</c> to <c>min(X) &lt; max(Y)</c> needs the functions and comes with
+/// them; it gives the same results. Export and streaming aren't ported.
 /// </remarks>
 public abstract class GeneralComparison : BinaryExpression, IComparisonExpression
 {
@@ -313,7 +313,44 @@ public abstract class GeneralComparison : BinaryExpression, IComparisonExpressio
             CardinalityKind = ComparisonCardinality.OneToOne;
         }
 
-        // (The optimizer's rewrites to IntegerRangeTest and to min/max aren't ported yet.)
+        // look for (N to M = I)
+        if (Operator == OperatorSymbol.EqualsSymbol)
+        {
+            // First a variable range...
+            if (LhsExpression is RangeExpression lr)
+            {
+                var ir = new IntegerRangeTest(RhsExpression, lr.StartExpression, lr.EndExpression);
+                ExpressionTool.CopyLocationInfo(this, ir);
+                return ir;
+            }
+            if (RhsExpression is RangeExpression rr)
+            {
+                var ir = new IntegerRangeTest(LhsExpression, rr.StartExpression, rr.EndExpression);
+                ExpressionTool.CopyLocationInfo(this, ir);
+                return ir;
+            }
+
+            // Now a fixed range...
+            if (LhsExpression is Literal { GroundedValue: IntegerRange { Step: 1 } range0 })
+            {
+                var ir = new IntegerRangeTest(RhsExpression,
+                    Literal.MakeLiteral(Int64Value.MakeIntegerValue(range0.Start), this),
+                    Literal.MakeLiteral(Int64Value.MakeIntegerValue(range0.End), this));
+                ExpressionTool.CopyLocationInfo(this, ir);
+                return ir;
+            }
+            if (RhsExpression is Literal { GroundedValue: IntegerRange { Step: 1 } range1 })
+            {
+                var ir = new IntegerRangeTest(LhsExpression,
+                    Literal.MakeLiteral(Int64Value.MakeIntegerValue(range1.Start), this),
+                    Literal.MakeLiteral(Int64Value.MakeIntegerValue(range1.End), this));
+                ExpressionTool.CopyLocationInfo(this, ir);
+                return ir;
+            }
+        }
+
+        // The Java replaces X < Y by min(X) < max(Y) when one side is numeric; that needs fn:min
+        // and fn:max, and comes with the functions.
 
         // evaluate the expression now if both arguments are constant
         if (LhsExpression is Literal && RhsExpression is Literal)

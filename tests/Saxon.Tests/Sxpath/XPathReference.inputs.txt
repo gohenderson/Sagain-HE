@@ -655,3 +655,26 @@ plan	//a[$i treat as xs:integer]
 (//a)[3]/@id
 (//a)[9]
 //a[1]/@id
+plan	$i = (1 to 10)
+plan	(1 to 10) = $i
+plan	$i = (1 to ($i treat as xs:integer))
+plan	3 = (1 to 5)
+plan	(1 to 5) = 7
+plan	$i = (5 to 1)
+$i = (1 to 10)
+$i = (8 to 10)
+$d = (1 to 10)
+($d treat as xs:double) + 0.5 = (1 to 10)
+$u = (1 to 20)
+$u = (13 to 20)
+$s = (1 to 10)
+$e = (1 to 10)
+(1.0, 2.5) = (2 to 3)
+(1.5, 3.0e0) = (2 to 3)
+$i = (1 to $e)
+$i = (8 to 2)
+(1 to 3) = (3 to 5)
+(1 to 3) = (4 to 5)
+(//a/@id) = (2 to 3)
+(//a/@id) = (5 to 6)
+//a[@id = (2 to 3)]/@id
