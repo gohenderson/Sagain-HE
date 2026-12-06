@@ -3371,8 +3371,9 @@ public class XPathParser
                 {
                     if (allStringKeys)
                     {
-                        // (As in the Java, the number of entries is passed where the builder takes the XPath version.)
-                        var mapBuilder = new StringMapBuilder(operands.Count);
+                        // The Java passes only the number of entries, where this constructor takes the
+                        // XPath version, so a map of 40 or more entries gets 4.0 key rules (SAXON-BUGS.md, bug 31).
+                        var mapBuilder = new StringMapBuilder(operands.Count, LanguageVersion);
                         foreach (var expression in operands)
                         {
                             var operand = (FunctionCall)expression;

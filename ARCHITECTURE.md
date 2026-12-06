@@ -159,13 +159,13 @@ Bottom-up, so each step can be tested on its own against the Java:
    this order, one pull request each:
    1. A driver for the W3C QT3 test suite (a first one runs the XPath 3.1 tests: TESTING.md,
       "Conformance").
-   2. Higher-order functions (function items: done), maps and arrays.
+   2. Higher-order functions (function items: done), maps (done) and arrays.
    3. Sorting, collations, sets and patterns.
    4. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
-6. Regular expressions (`regex`), `ma` (maps and arrays), the command line (`Transform`, `Query`).
+6. Regular expressions (`regex`), the rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
 ## Differences
 
@@ -740,7 +740,7 @@ static context's function library (`fn:`, then `math:` and `saxon:`, then constr
 A function whose implementation needs something still to come is registered with
 `BuiltInFunctionSet.NotPorted(what)`: compiling a call on it throws `NotSupportedException`
 naming what it waits for (regular expressions, `doc()` and collections, formatting,
-maps and arrays, sorting, `deep-equal()`'s comparison of maps, arrays
+arrays, sorting, `deep-equal()`'s comparison of maps, arrays
 and functions, `trace()`, environment variables, `path()`, `resolve-uri()`, keys, and so on).
 
 Shape (idiomatic .NET, same behaviour):
@@ -789,6 +789,64 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
 - `CollatingFunctionFree.call` copies one argument too many after a collation argument that
   isn't last; unreachable in Saxon-HE, where the collation is always last; the port copies
   the right number.
+
+### `net.sf.saxon.ma.map` and `ma.trie`: maps
+
+Ported: `MapItem` and its kinds (`EmptyMap`, `SingleEntryMap`, `AbstractFixedMap`,
+`FixedMap`, `FixedMapWithStringKeys`, `ExtensibleMap`, `DeltaMap`, with `MapWithTypeCache`,
+`RemovalsList` and `ReplacementsList`), the builders `GeneralMapBuilder` and
+`StringMapBuilder`, `MapType` (`map(*)`, `map(K, V)`), `KeyValuePair`, and `MapFunctionSet`
+(`map:merge`, `map:put`, `map:contains`, `map:get`, `map:remove`, `map:keys`, `map:size`,
+`map:entry`, `map:for-each`); `ma.trie` (`ImmutableHashTrieMap`, `ImmutableMap` as
+`IImmutableMap`, `ImmutableList`, `TrieKVP` as `TrieKvp`); and, with them, the parser's map
+constructors and `map(...)` types, `OptionsParameter` (the options maps of `map:merge`), a
+dynamic call on one map rewritten as `map:get` (`DynamicFunctionCall`), and map types in
+`instance of`, `treat as`, function coercion and type relationships.
+
+Not yet: `map:find` (it returns an array; registered as not ported), the lookup operator `?`,
+and XPath 4.0's records and shaped maps (`RecordType`, `ShapedMap`, `SparseShapedMap`,
+`Shape`, `LookupPlan`, `RangeKey`, `MapUntypedContains`), which Saxon-HE doesn't make for
+XPath 3.1. `deep-equal()` on maps comes with arrays.
+
+Shape (idiomatic .NET, same behaviour):
+
+- `ma.trie` is ported as the Java's hash trie. Saxonica's .NET build swaps in
+  `System.Collections.Immutable`'s `ImmutableDictionary` (the `CSharpReplaceBody` hints in
+  `ExtensibleMap`, `RemovalsList` and `ReplacementsList`), a NuGet package on .NET Framework
+  4.8; the trie needs no
+  package and keeps the Java's behaviour (it compares keys with `EqualityComparer<T>.Default`,
+  which calls the keys' `Equals`, as the Java's `equals`). `IImmutableMap.TryGetValue`
+  replaces a `get` that returns null.
+- `MapOrArray` holds the item plumbing a map (and later an array) shares as a function item:
+  the Java gets most of it from default methods on `Item` and `Function`.
+- `EnumerationUnionType` is ported only as far as `map:merge`'s `duplicates` option needs (an
+  item type that matches its strings, and its coercion plan); `enum(...)` types in the
+  parser come with XPath 4.0.
+- `MapFunctionSet.OnDuplicatesAction` is a delegate, for the Java's one-method interface.
+
+Java behaviour kept, though it looks odd:
+
+- `map:for-each` passes three arguments to its callback (the key, the value, and the
+  entry's position, which XPath 4.0 adds), as the Java does; a two-argument callback, coerced
+  to the function type, takes the first two.
+- `XQDY0137`'s message for a duplicate key in a constructor of literal keys has a stray `+`
+  ("Duplicate key + "a" in map constructor"), as the Java's.
+
+Checked against the Java: the "Maps" sections of `XPathReference.inputs.txt` (constructors,
+types, every `map:` function with its errors and options, a map called as a function, and the
+compiled form of a constructor).
+
+Java bugs not kept (each has a test in `XPathTests`, and each was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `RemovalsList.add` counts a position that is already in the list, so removing a key twice
+  from a map shrinks `map:size` twice; the port adds a position once.
+- `XPathParser.parseMapConstructor` passes the number of entries where `StringMapBuilder`
+  takes the spec version, so a literal map of 40 or more string keys follows XPath 4.0's key
+  rules (`xs:hexBinary` and `xs:base64Binary` keys with the same bytes become one); the port
+  passes both.
+- `MapMerge`'s elaborator merges with XPath 4.0's key rules when called with one argument;
+  the port uses the function's version, as its `call()` does.
 
 ### `net.sf.saxon.tree.tiny`: the tiny tree, and what builds it
 

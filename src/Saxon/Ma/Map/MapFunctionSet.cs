@@ -302,6 +302,9 @@ public sealed class MapFunctionSet : BuiltInFunctionSet
         /// <param name="version">The XPath version, such as 31.</param>
         public MapMerge(int version) => _version = version;
 
+        /// <summary>The XPath version the function follows, such as 31.</summary>
+        internal int Version => _version;
+
         /// <summary>The result item type: from the maps' type, where known.</summary>
         /// <param name="args">The arguments.</param>
         public override IItemType GetResultItemType(Expression[] args)
@@ -445,8 +448,10 @@ public sealed class MapFunctionSet : BuiltInFunctionSet
                     };
                 }
                 OnDuplicatesAction useFirst = (x, y, cxt) => x;
-                // (As in the Java, the merged map follows XPath 4.0's rules for keys.)
-                return cxt => MergeMaps(input(cxt), cxt, useFirst, 40);
+                // The Java passes 40 here, so a map merged in XPath 3.1 followed 4.0's rules for
+                // keys; the port passes the function's version, as call() does (SAXON-BUGS.md, bug 32).
+                var version1 = ((MapMerge)fnc.TargetFunction).Version;
+                return cxt => MergeMaps(input(cxt), cxt, useFirst, version1);
             }
         }
     }

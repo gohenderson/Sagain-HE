@@ -10,7 +10,31 @@ using Saxon.Value;
 namespace Saxon.Ma.Map;
 
 /// <summary>A key and the corresponding value held in a map.</summary>
-/// <param name="Key">The key.</param>
-/// <param name="Value">The value.</param>
+/// <remarks>A class rather than a record (the Java's is a record), which .NET Framework 4.8 can't compile; equal when the keys and values are.</remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Justification = "Keeps the Java's name.")]
-public sealed record KeyValuePair(AtomicValue Key, IGroundedValue Value);
+public sealed class KeyValuePair : IEquatable<KeyValuePair>
+{
+    /// <summary>Creates the pair.</summary>
+    /// <param name="key">The key.</param>
+    /// <param name="value">The value.</param>
+    public KeyValuePair(AtomicValue key, IGroundedValue value)
+    {
+        Key = key;
+        Value = value;
+    }
+
+    /// <summary>The key.</summary>
+    public AtomicValue Key { get; }
+
+    /// <summary>The value.</summary>
+    public IGroundedValue Value { get; }
+
+    /// <inheritdoc/>
+    public bool Equals(KeyValuePair? other) => other is not null && Equals(Key, other.Key) && Equals(Value, other.Value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => Equals(obj as KeyValuePair);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => (31 * (Key?.GetHashCode() ?? 0)) + (Value?.GetHashCode() ?? 0);
+}

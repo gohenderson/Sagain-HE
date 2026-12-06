@@ -46,6 +46,9 @@ a test (CLAUDE.md).
 | 27 | `functions/SubstringBefore.SubstringBeforeFnElaborator.elaborateForString` | `substring-before($s, '')` gives `$s` in XSLT and XQuery string contexts | [#19] | No |
 | 28 | `functions/CollatingFunctionFree.call` | Copies one argument too many after a collation that isn't last (unreachable) | [#19] | No |
 | 29 | `expr/SubsequenceIterator.getLength` | Counts the positions before 1 when the minimum is below 1 | [#19] | No |
+| 30 | `ma/map/RemovalsList.add` | Counts a position again, so removing a key twice shrinks a map twice | [#22] | No |
+| 31 | `expr/parser/XPathParser.parseMapConstructor` | A literal map of 40 or more string keys gets XPath 4.0's key rules | [#22] | No |
+| 32 | `ma/map/MapFunctionSet.MapMerge.MapMergeElaborator` | `map:merge#1` gives the merged map XPath 4.0's key rules | [#22] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -67,6 +70,12 @@ predicates from dear ones when it orders them. Bug 24 gives a wrong answer:
 `(0 to 100000000000000000000)[3]` is `()` on the Java, which should stop with XPDY0130 as it
 does when the range is only known at run time. Bug 25 sends a reader to the wrong line: the
 syntax error in `1 +` is reported on line -1.
+
+Bugs 30 to 32, found while porting maps ([#22]), give wrong answers in XPath 3.1. Bug 30
+makes `map:size` wrong once a key is removed from a map it was already removed from, as when
+a query removes a list of keys that may hold one twice. Bugs 31 and 32 matter only for maps whose keys include both
+`xs:hexBinary` and `xs:base64Binary` values with the same bytes: XPath 3.1 keeps them apart
+and XPath 4.0 makes them one key.
 
 The `value` and `type` ports ([#5], [#6]) found no bugs: their differences from the Java are all
 deliberate (ARCHITECTURE.md). Comments in the Java that name a Saxon bug number (for example
@@ -354,6 +363,22 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `XPathTests.ASyntaxErrorSaysWhere`.
 - **Reported to Saxonica:** no.
 
+### 31. `XPathParser.parseMapConstructor` gives a big literal map XPath 4.0's key rules
+
+- **Java:** `expr/parser/XPathParser.java`, `parseMapConstructor()`, line 4406.
+- **What goes wrong:** a map constructor whose keys and values are all literal strings and
+  constants is built at compile time with `new StringMapBuilder(operands.size())`. That
+  constructor's one argument is the spec version, not the size (the two-argument one takes
+  both), so a map of 40 or more entries is made as an XPath 4.0 map, whatever the language
+  version. Keys put in it later follow 4.0's rules: with 40 string keys, adding
+  `xs:hexBinary('0A')` and `xs:base64Binary('Cg==')` gives 41 entries, not 42 (with 39 keys
+  it gives 41, rightly).
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query`, for 39, 40 and 100
+  keys.
+- **Port:** passes the number of entries and the language version.
+- **Test:** `XPathTests.AMapLiteralKeepsXPath31KeyRulesWhateverItsSize`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.tree.iter`
 
 ### 18. `ArrayIterator.Of.getResidue` counts the start of a slice twice
@@ -481,6 +506,41 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** none: nothing in Saxon-HE can reach it.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.ma.map`
+
+### 30. `RemovalsList.add` counts a position that is already removed
+
+- **Java:** `ma/map/RemovalsList.java`, `add()`, lines 35-37; called from
+  `ExtensibleMap.remove()` (line 247) and `DeltaMap.remove()` (line 150).
+- **What goes wrong:** `add` puts the position in its trie and adds 1 to its count whether or
+  not the position is already there. Neither caller checks: the removed key's position is
+  still in the map's index (or the fixed map underneath), so removing the same key again adds
+  it again, and `size()` (the number of entries less the count) drops by one more each time.
+  `map:size(map:remove(map:remove(map { 'a' : 1, 'b' : 2, 'c' : 3 }, 'a'), 'a'))` gives 1, not
+  2; the same after a `map:put` (a `DeltaMap`) gives 2 for 3, and on a map from `map:merge`
+  (an `ExtensibleMap`) of ten entries 8 for 9. The count is also what decides when
+  `ExtensibleMap` rebuilds itself.
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query` (the three maps above).
+- **Port:** `Add` gives the same list back for a position already in it.
+- **Test:** `XPathTests.RemovingAKeyTwiceRemovesItOnce`.
+- **Reported to Saxonica:** no.
+
+### 32. `MapFunctionSet.MapMerge`'s elaborator merges with XPath 4.0's key rules
+
+- **Java:** `ma/map/MapFunctionSet.java`, `MapMerge.MapMergeElaborator.elaborateForItem()`,
+  line 890.
+- **What goes wrong:** for `map:merge` with one argument, the elaborated code calls
+  `mergeMaps(maps, cxt, action, 40)`, so the merged map compares keys by XPath 4.0's rules
+  even in XPath 3.1, where the function's own `call()` passes the function set's version
+  (31). In 4.0, `xs:hexBinary('0A')` and `xs:base64Binary('Cg==')` are the same key; in 3.1
+  they are two. `map:size(map:put(map:put(map:merge((map { 'a' : 1 }, map { 'b' : 2 })),
+  xs:hexBinary('0A'), 1), xs:base64Binary('Cg=='), 2))` gives 3, not 4.
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query`; the same `map:put`s
+  on a map from a map constructor give 2 different keys.
+- **Port:** passes the function's version, as `call()` does.
+- **Test:** `XPathTests.AMergedMapKeepsXPath31KeyRules`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -508,3 +568,4 @@ owner of this repository.
 [#10]: https://github.com/gohenderson/XsltSharp/pull/10
 [#12]: https://github.com/gohenderson/XsltSharp/pull/12
 [#19]: https://github.com/gohenderson/XsltSharp/pull/19
+[#22]: https://github.com/gohenderson/XsltSharp/pull/22

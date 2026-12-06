@@ -10,8 +10,9 @@ namespace Saxon.Ma.Map;
 
 /// <summary>An immutable set of the positions removed from a map.</summary>
 /// <remarks>
-/// As in the Java, <see cref="Add"/> counts a position that is already there again, so
-/// <see cref="Size"/> is the number of additions less the number of removals.
+/// <see cref="Add"/> leaves the list as it is for a position already there, so
+/// <see cref="Size"/> is the number of positions in it. The Java counts such a position again,
+/// so removing a key twice from a map shrinks it twice (SAXON-BUGS.md, bug 30).
 /// </remarks>
 public sealed class RemovalsList
 {
@@ -28,13 +29,13 @@ public sealed class RemovalsList
 
     /// <summary>A list with a position added.</summary>
     /// <param name="value">The position.</param>
-    public RemovalsList Add(int value) => new(_removals.Put(value, value), Size + 1);
+    public RemovalsList Add(int value) => Contains(value) ? this : new(_removals.Put(value, value), Size + 1);
 
     /// <summary>Whether a position is in the list.</summary>
     /// <param name="value">The position.</param>
     public bool Contains(int value) => _removals.TryGetValue(value, out _);
 
-    /// <summary>The number of positions added (see the remarks).</summary>
+    /// <summary>The number of positions in the list.</summary>
     public int Size { get; }
 
     /// <summary>A list without a position.</summary>

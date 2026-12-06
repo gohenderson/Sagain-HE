@@ -48,6 +48,42 @@ public class XPathTests
         Assert.Equal(["0", "1"], Run("0 to 1").Select(i => i.StringValue));
     }
 
+    private const string MapNs = "Q{http://www.w3.org/2005/xpath-functions/map}";
+
+    [Theory]
+    [InlineData("map { 'a' : 1, 'b' : 2, 'c' : 3 }", "2")]
+    [InlineData("map:put(map { 'a' : 1, 'b' : 2, 'c' : 3 }, 'd', 4)", "3")]
+    [InlineData("map:merge((1 to 10) ! map { . : . })", "9")]
+    public void RemovingAKeyTwiceRemovesItOnce(string map, string size)
+    {
+        // SAXON-BUGS.md 30: the Java's RemovalsList counts the second removal too, giving 1, 2 and 8.
+        var m = map.Replace("map:", MapNs);
+        var result = Run($"let $m := {MapNs}remove({m}, ({m} => {MapNs}keys())[1]) return {MapNs}size({MapNs}remove($m, ({m} => {MapNs}keys())[1]))");
+        Assert.Equal([size], result.Select(i => i.StringValue));
+    }
+
+    [Theory]
+    [InlineData(39)]
+    [InlineData(40)]
+    [InlineData(100)]
+    public void AMapLiteralKeepsXPath31KeyRulesWhateverItsSize(int entries)
+    {
+        // SAXON-BUGS.md 31: the Java gives a literal map of 40 or more string keys XPath 4.0's
+        // rules, so xs:hexBinary('0A') and xs:base64Binary('Cg==') became the same key.
+        var literal = "map { " + string.Join(", ", Enumerable.Range(1, entries).Select(i => $"'k{i}' : {i}")) + " }";
+        var result = Run($"{MapNs}size({MapNs}put({MapNs}put({literal}, xs:hexBinary('0A'), 1), xs:base64Binary('Cg=='), 2))");
+        Assert.Equal([(entries + 2).ToString(System.Globalization.CultureInfo.InvariantCulture)], result.Select(i => i.StringValue));
+    }
+
+    [Fact]
+    public void AMergedMapKeepsXPath31KeyRules()
+    {
+        // SAXON-BUGS.md 32: the Java's elaborated map:merge#1 gives the merged map XPath 4.0's
+        // rules, so xs:hexBinary('0A') and xs:base64Binary('Cg==') became the same key (3, not 4).
+        var result = Run($"{MapNs}size({MapNs}put({MapNs}put({MapNs}merge((map {{ 'a' : 1 }}, map {{ 'b' : 2 }})), xs:hexBinary('0A'), 1), xs:base64Binary('Cg=='), 2))");
+        Assert.Equal(["4"], result.Select(i => i.StringValue));
+    }
+
     [Fact]
     public void XPathFourNeedsSaxonPE()
     {

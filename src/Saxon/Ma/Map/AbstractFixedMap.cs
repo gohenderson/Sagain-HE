@@ -23,7 +23,7 @@ public abstract class AbstractFixedMap : MapWithTypeCache
 
     /// <summary>The values, in order.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1819:Properties should not return arrays", Justification = "Shared with the subclasses, as the Java's protected field.")]
-    protected IGroundedValue[] Values { get; init; } = [];
+    protected IGroundedValue[] Values { get; set; } = [];
 
     /// <summary>The index from keys (as map keys) to positions, or null until it is built.</summary>
     protected Dictionary<IAtomicMatchKey, int>? Index { get; set; }
