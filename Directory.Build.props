@@ -19,11 +19,11 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
-    <Authors>Saxon-HE.NET contributors; Saxonica Limited (the Java original)</Authors>
-    <Copyright>Copyright (c) Saxonica Limited and the Saxon-HE.NET contributors</Copyright>
+    <Authors>XsltSharp contributors; Saxonica Limited (the Java original)</Authors>
+    <Copyright>Copyright (c) Saxonica Limited and the XsltSharp contributors</Copyright>
     <PackageLicenseExpression>MPL-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/gohenderson/Saxon-HE.NET</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/gohenderson/Saxon-HE.NET</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/gohenderson/XsltSharp</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/gohenderson/XsltSharp</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

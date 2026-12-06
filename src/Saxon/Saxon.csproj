@@ -4,10 +4,10 @@
     <TargetFrameworks>$(SaxonLibraryTargets)</TargetFrameworks>
     <RootNamespace>Saxon</RootNamespace>
     <AssemblyName>Saxon</AssemblyName>
-    <PackageId>SaxonHE.Net</PackageId>
+    <PackageId>XsltSharp</PackageId>
     <Version>13.1.0-alpha.0</Version>
     <Description>A transparent, idiomatic C# port of Saxon-HE 13.1 (XSLT 3.0, XQuery 3.1, XPath 3.1), traceable file by file to Saxonica's published Java source. Not affiliated with Saxonica.</Description>
-    <PackageTags>xslt;xquery;xpath;xml;saxon</PackageTags>
+    <PackageTags>xslt;xquery;xpath;xml;saxon;xsltsharp</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
