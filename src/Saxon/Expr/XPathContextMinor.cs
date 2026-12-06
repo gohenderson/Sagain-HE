@@ -1,0 +1,190 @@
+// Ported from net/sf/saxon/expr/XPathContextMinor.java (in part) (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Om;
+using Saxon.Trans;
+using Saxon.Tree.Iter;
+using Saxon.Value;
+
+namespace Saxon.Expr;
+
+/// <summary>
+/// A dynamic context made where only the focus changes; the rest of the state is its major
+/// context's. See <see cref="IXPathContext"/>.
+/// </summary>
+public class XPathContextMinor : IXPathContext
+{
+    private Controller? controller;
+    private IFocusIterator? currentIterator;
+    private int? last;
+
+    /// <summary>An empty minor context, for subclasses.</summary>
+    protected XPathContextMinor()
+    {
+    }
+
+    /// <summary>The cached context size, or null if not known yet.</summary>
+    protected int? Last
+    {
+        get => last;
+        set => last = value;
+    }
+
+    /// <summary>The cached context size, for <see cref="XPathContextMajor.NewContext(XPathContextMinor)"/>.</summary>
+    internal int? CachedLast => last;
+
+    private StackFrame _stackFrame = StackFrame.Empty;
+
+    /// <inheritdoc/>
+    public virtual XPathContextMajor NewContext() => XPathContextMajor.NewContext(this);
+
+    /// <inheritdoc/>
+    public virtual XPathContextMinor NewMinorContext() => new()
+    {
+        controller = controller,
+        Caller = this,
+        currentIterator = currentIterator,
+        last = last,
+        _stackFrame = _stackFrame,
+    };
+
+    /// <inheritdoc/>
+    public IXPathContext? Caller { get; set; }
+
+    /// <inheritdoc/>
+    public XPathContextMajor NewCleanContext()
+    {
+        var c = new XPathContextMajor(Controller ?? throw new InvalidOperationException("No controller"));
+        c.Caller = this;
+        return c;
+    }
+
+    /// <inheritdoc/>
+    public Controller? Controller
+    {
+        get => controller;
+        protected set => controller = value;
+    }
+
+    /// <inheritdoc/>
+    public Configuration Configuration =>
+        (controller ?? throw new InvalidOperationException("No controller")).Configuration;
+
+    /// <inheritdoc/>
+    public NamePool NamePool => Configuration.NamePool;
+
+    /// <inheritdoc/>
+    public XPathContextMajor MajorContext
+    {
+        get
+        {
+            IXPathContext? c = this;
+            while (c is not null and not XPathContextMajor)
+            {
+                c = c.Caller;
+            }
+            return (XPathContextMajor?)c ?? throw new InvalidOperationException("No major context");
+        }
+    }
+
+    /// <inheritdoc/>
+    public IFocusIterator? CurrentIterator
+    {
+        get => currentIterator;
+        set
+        {
+            currentIterator = value;
+            last = null;
+        }
+    }
+
+    /// <inheritdoc/>
+    public IFocusIterator TrackFocus(ISequenceIterator iter)
+    {
+        var fit = (controller ?? throw new InvalidOperationException("No controller")).MakeFocusTracker(iter, false);
+        CurrentIterator = fit;
+        return fit;
+    }
+
+    /// <inheritdoc/>
+    public IItem? ContextItem => currentIterator?.Current;
+
+    /// <inheritdoc/>
+    public int GetLast()
+    {
+        if (currentIterator is null)
+        {
+            throw new XPathException("The context item is absent, so last() is undefined")
+                .WithXPathContext(this)
+                .WithErrorCode("XPDY0002");
+        }
+        if (last is { } l)
+        {
+            return l;
+        }
+        var length = currentIterator.GetLength();
+        last = length;
+        return length;
+    }
+
+    /// <inheritdoc/>
+    public bool IsAtLast()
+    {
+        if (currentIterator is null)
+        {
+            throw new XPathException("Cannot evaluate position()=last() because there is no context item", "XPDY0002");
+        }
+        if (currentIterator is ILookaheadIterator { SupportsHasNext: true } la)
+        {
+            return !la.HasNext;
+        }
+        return currentIterator.Position == GetLast();
+    }
+
+    /// <inheritdoc/>
+    public StackFrame StackFrame
+    {
+        get => _stackFrame;
+        protected set => _stackFrame = value;
+    }
+
+    /// <summary>Replaces the immutable empty stack frame with a mutable one.</summary>
+    public void MakeStackFrameMutable()
+    {
+        if (ReferenceEquals(_stackFrame, StackFrame.Empty))
+        {
+            _stackFrame = new StackFrame(null, []);
+        }
+    }
+
+    /// <inheritdoc/>
+    public ISequence? EvaluateLocalVariable(int slotNumber) => _stackFrame.Slots[slotNumber];
+
+    /// <inheritdoc/>
+    public void SetLocalVariable(int slotNumber, ISequence value)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+        value = value.MakeRepeatable();
+        if (slotNumber < 0 || slotNumber >= _stackFrame.Slots.Length)
+        {
+            throw new InvalidOperationException(slotNumber == -999
+                ? "Internal error: Cannot set local variable: no slot allocated"
+                : "Internal error: Cannot set local variable (slot " + slotNumber + " of " + _stackFrame.Slots.Length + ")");
+        }
+        _stackFrame.Slots[slotNumber] = value;
+    }
+
+    /// <inheritdoc/>
+    public DateTimeValue CurrentDateTime =>
+        (controller ?? throw new NoDynamicContextException("No controller")).CurrentDateTime;
+
+    /// <inheritdoc/>
+    public int ImplicitTimezone =>
+        (controller ?? throw new NoDynamicContextException("No controller")).ImplicitTimezone;
+}

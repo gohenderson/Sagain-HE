@@ -10,6 +10,7 @@ using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Tree.Tiny;
 using Saxon.Tree.Util;
+using Saxon.Type;
 
 namespace Saxon;
 
@@ -29,6 +30,59 @@ public class Configuration
 {
     /// <summary>The name pool this configuration's documents, queries and stylesheets share.</summary>
     public NamePool NamePool { get; } = new();
+
+    private TypeHierarchy? typeHierarchy;
+
+    /// <summary>
+    /// Whether Saxon's syntax extensions, and XPath 4.0, are allowed (Feature.ALLOW_SYNTAX_EXTENSIONS);
+    /// false by default.
+    /// </summary>
+    public bool AllowSyntaxExtensions { get; set; }
+
+    /// <summary>
+    /// Whether an expression that can only succeed if a value is empty is allowed in XPath 4.0
+    /// (with a warning) rather than a static type error (Java <c>Feature.ALLOW_IMPLAUSIBLE_EXPRESSIONS</c>);
+    /// false by default.
+    /// </summary>
+    public bool AllowImplausibleExpressions { get; set; }
+
+    private Expr.Parser.OptimizerOptions _optimizerOptions = Expr.Parser.OptimizerOptions.FullHeOptimization;
+
+    /// <summary>
+    /// The optimizations in use: those set, as far as Saxon-HE allows (Java
+    /// <c>getOptimizerOptions</c> and the <c>OPTIMIZATION_LEVEL</c> feature).
+    /// </summary>
+    public Expr.Parser.OptimizerOptions OptimizerOptions
+    {
+        get => _optimizerOptions.Intersect(Expr.Parser.OptimizerOptions.FullHeOptimization);
+        set => _optimizerOptions = (value ?? throw new ArgumentNullException(nameof(value)))
+            .Intersect(Expr.Parser.OptimizerOptions.FullHeOptimization);
+    }
+
+    private readonly Expr.Parser.TypeChecker typeChecker = new();
+
+    /// <summary>The type checker.</summary>
+    /// <param name="backwardsCompatible">Whether XPath 1.0 compatibility mode is on.</param>
+    /// <exception cref="NotSupportedException">XPath 1.0 compatibility mode, which isn't ported yet.</exception>
+    public Expr.Parser.TypeChecker GetTypeChecker(bool backwardsCompatible) =>
+        backwardsCompatible
+            ? throw new NotSupportedException("XPath 1.0 compatibility mode isn't ported yet")
+            : typeChecker;
+
+    /// <summary>Static information about a context item of a known type, which must be present.</summary>
+    /// <param name="itemType">The type.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method, as in the Java, where a schema-aware configuration gives more.")]
+    public Expr.Parser.ContextItemStaticInfo MakeContextItemStaticInfo(IItemType itemType) => new(itemType);
+
+    /// <summary>Static information about a context item of a known type.</summary>
+    /// <param name="itemType">The type.</param>
+    /// <param name="status">Whether it must be present.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method, as in the Java, where a schema-aware configuration gives more.")]
+    public Expr.Parser.ContextItemStaticInfo MakeContextItemStaticInfo(IItemType itemType, Expr.Parser.Optionality status) =>
+        new(itemType, status);
+
+    /// <summary>The type hierarchy, which answers how item types relate (Java <c>getTypeHierarchy()</c>).</summary>
+    public TypeHierarchy TypeHierarchy => typeHierarchy ??= new TypeHierarchy(this);
 
     /// <summary>The allocator of document numbers, so each tree gets a different one.</summary>
     public DocumentNumberAllocator DocumentNumberAllocator { get; } = new();

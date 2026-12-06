@@ -1,8 +1,10 @@
-// Ported from net/sf/saxon/type/Subsumption.java (schemaTypeRelationship and inverseRelationship) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/type/Subsumption.java (in part) (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Om;
 
 namespace Saxon.Type;
 
@@ -10,8 +12,11 @@ namespace Saxon.Type;
 /// How types relate: whether one subsumes another. (Java <c>Subsumption</c>.)
 /// </summary>
 /// <remarks>
-/// Only <see cref="SchemaTypeRelationship"/> and <see cref="InverseRelationship"/> are ported
-/// so far; the relationships between item types and sequence types need <c>TypeHierarchy</c>.
+/// Ported so far: the relationships of schema types, of sequence types, and of item types
+/// whose genre is any item, atomic, or XNode. Not yet: maps, arrays, functions, JNodes,
+/// external objects, enumeration types and union types (which come with the
+/// packages that have them), and <c>schema-element()</c>/<c>schema-attribute()</c> tests
+/// (schema-aware, so not in HE).
 /// For two plain types, the Java's <c>schemaTypeRelationship</c> asks the type hierarchy;
 /// here it follows the base types, which gives the same answer for the atomic types ported so
 /// far (union types come later).
@@ -71,6 +76,433 @@ public static class Subsumption
         }
         return Affinity.Disjoint;
     }
+
+    /// <summary>How item type <paramref name="t1"/> relates to <paramref name="t2"/> (uncached; see <see cref="TypeHierarchy.Relationship"/>).</summary>
+    /// <param name="t1">One type.</param>
+    /// <param name="t2">The other.</param>
+    public static Affinity ComputeRelationship(IItemType t1, IItemType t2)
+    {
+        if (t1 is null)
+        {
+            throw new ArgumentNullException(nameof(t1));
+        }
+        if (t2 is null)
+        {
+            throw new ArgumentNullException(nameof(t2));
+        }
+        if (ReferenceEquals(t1, t2))
+        {
+            return Affinity.SameType;
+        }
+        if (t1 is ChoiceItemType || t2 is ChoiceItemType)
+        {
+            var c1 = ChoiceItemType.AsChoice(t1.NormalizeItemType()).Expand();
+            var c2 = ChoiceItemType.AsChoice(t2.NormalizeItemType()).Expand();
+            return ChoiceItemRelationship(c1, c2);
+        }
+        if (ReferenceEquals(t2, ErrorType.Instance))
+        {
+            return Affinity.Subsumes;
+        }
+        return t1.Genre switch
+        {
+            Genre.Any => RelationshipFromAny(t1, t2),
+            Genre.XNode => RelationshipFromXNode((GNode.XNodeType)t1, t2),
+            Genre.Atomic => RelationshipFromAtomic((IPlainType)t1, t2),
+            _ => throw new NotSupportedException("Type relationships for " + t1.Genre + " types are not ported yet"),
+        };
+    }
+
+    private static Affinity RelationshipFromAny(IItemType t1, IItemType t2)
+    {
+        if (ReferenceEquals(t1, AnyItemType.Instance))
+        {
+            return Affinity.Subsumes;
+        }
+        if (t1 is GNode.AnyGNodeType)
+        {
+            return t2 is GNode.GNodeType ? Affinity.Subsumes : Affinity.Disjoint;
+        }
+        if (ReferenceEquals(t1, ErrorType.Instance))
+        {
+            return Affinity.SubsumedBy;
+        }
+        throw new ArgumentException("Unsupported item type: " + t1);
+    }
+
+    private static Affinity RelationshipFromAtomic(IPlainType p1, IItemType t2)
+    {
+        if (p1 is IAtomicType a1)
+        {
+            if (ReferenceEquals(t2, BuiltInAtomicType.AnyAtomic) || ReferenceEquals(t2, AnyItemType.Instance))
+            {
+                return Affinity.SubsumedBy;
+            }
+            if (ReferenceEquals(a1, BuiltInAtomicType.AnyAtomic))
+            {
+                return t2 is IAtomicType ? Affinity.Subsumes : Affinity.Disjoint;
+            }
+            if (t2 is IAtomicType a2)
+            {
+                if (a1.Fingerprint == a2.Fingerprint)
+                {
+                    return Affinity.SameType;
+                }
+                // For built-in types the alphacode captures the hierarchy: AD = decimal,
+                // ADI = integer, ADIL = long.
+                if (a1 is BuiltInAtomicType && a2 is BuiltInAtomicType)
+                {
+                    var alpha1 = a1.BasicAlphaCode;
+                    var alpha2 = a2.BasicAlphaCode;
+                    if (alpha1.StartsWith(alpha2, StringComparison.Ordinal))
+                    {
+                        return Affinity.SubsumedBy;
+                    }
+                    if (alpha2.StartsWith(alpha1, StringComparison.Ordinal))
+                    {
+                        return Affinity.Subsumes;
+                    }
+                    return Affinity.Disjoint;
+                }
+                if (DerivesFrom(a2, a1))
+                {
+                    return Affinity.Subsumes;
+                }
+                if (DerivesFrom(a1, a2))
+                {
+                    return Affinity.SubsumedBy;
+                }
+                return Affinity.Disjoint;
+            }
+            if (t2.IsPlainType)
+            {
+                return InverseRelationship(ComputeRelationship(t2, p1));
+            }
+            return Affinity.Disjoint;
+        }
+        throw new NotSupportedException("Relationships of union types are not ported yet");
+    }
+
+    private static Affinity RelationshipFromXNode(GNode.XNodeType n1, IItemType t2)
+    {
+        var t1 = n1.NormalizeItemType();
+        if (t1 is ChoiceItemType)
+        {
+            return ComputeRelationship(t1, t2);
+        }
+        if (ReferenceEquals(t2, GNode.AnyXNodeType.Instance) || t2 is GNode.AnyGNodeType || ReferenceEquals(t2, AnyItemType.Instance))
+        {
+            return Affinity.SubsumedBy;
+        }
+        if (t2 is GNode.XNodeType n2)
+        {
+            // First the node kinds allowed.
+            Affinity nodeKindRelationship;
+            var m1 = n1.UType;
+            var m2 = n2.UType;
+            if (!m1.Overlaps(m2))
+            {
+                return Affinity.Disjoint;
+            }
+            if (m1.Equals(m2))
+            {
+                nodeKindRelationship = Affinity.SameType;
+            }
+            else if (m2.Subsumes(m1))
+            {
+                nodeKindRelationship = Affinity.SubsumedBy;
+            }
+            else if (m1.Subsumes(m2))
+            {
+                nodeKindRelationship = Affinity.Subsumes;
+            }
+            else
+            {
+                return Affinity.Overlaps;
+            }
+
+            // Then the node names allowed (Saxon bug 3713).
+            var nodeNameRelationship = NameTestRelationship(n1.AllowedNodeNames, n2.AllowedNodeNames);
+            if (nodeNameRelationship is Affinity.Disjoint or Affinity.Overlaps)
+            {
+                return nodeNameRelationship;
+            }
+
+            // Then the content types allowed.
+            var contentRelationship = ComputeContentRelationship(n1, n2);
+
+            if (nodeKindRelationship == Affinity.SameType &&
+                nodeNameRelationship == Affinity.SameType &&
+                contentRelationship == Affinity.SameType)
+            {
+                return Affinity.SameType;
+            }
+            if (nodeKindRelationship is Affinity.SameType or Affinity.Subsumes &&
+                nodeNameRelationship is Affinity.SameType or Affinity.Subsumes &&
+                contentRelationship is Affinity.SameType or Affinity.Subsumes)
+            {
+                return Affinity.Subsumes;
+            }
+            if (nodeKindRelationship is Affinity.SameType or Affinity.SubsumedBy &&
+                nodeNameRelationship is Affinity.SameType or Affinity.SubsumedBy &&
+                contentRelationship is Affinity.SameType or Affinity.SubsumedBy)
+            {
+                return Affinity.SubsumedBy;
+            }
+            return contentRelationship == Affinity.Disjoint ? Affinity.Disjoint : Affinity.Overlaps;
+        }
+        return Affinity.Disjoint;
+    }
+
+    /// <summary>
+    /// How two choice types relate (Saxon issue 1395): <see cref="Affinity.SameType"/> if every
+    /// member of each is the same as or subsumed by a member of the other, and so on.
+    /// </summary>
+    /// <param name="c1">One choice, expanded.</param>
+    /// <param name="c2">The other, expanded.</param>
+    public static Affinity ChoiceItemRelationship(ChoiceItemType c1, ChoiceItemType c2)
+    {
+        if (c1 is null)
+        {
+            throw new ArgumentNullException(nameof(c1));
+        }
+        if (c2 is null)
+        {
+            throw new ArgumentNullException(nameof(c2));
+        }
+        var m1 = c1.MemberTypes;
+        var m2 = c2.MemberTypes;
+        var affinities = new Affinity[m1.Count, m2.Count];
+        var allDisjoint = true;
+        for (var i = 0; i < m1.Count; i++)
+        {
+            for (var j = 0; j < m2.Count; j++)
+            {
+                affinities[i, j] = ComputeRelationship(m1[i], m2[j]);
+                if (affinities[i, j] != Affinity.Disjoint)
+                {
+                    allDisjoint = false;
+                }
+            }
+        }
+        if (allDisjoint)
+        {
+            return Affinity.Disjoint;
+        }
+
+        // Every member on the left is the same as or subsumed by a member on the right.
+        var allSup = true;
+        for (var i = 0; i < m1.Count && allSup; i++)
+        {
+            var found = false;
+            for (var j = 0; j < m2.Count; j++)
+            {
+                if (affinities[i, j] is Affinity.SameType or Affinity.SubsumedBy)
+                {
+                    found = true;
+                    break;
+                }
+            }
+            allSup = found;
+        }
+
+        // Every member on the right is the same as or subsumed by a member on the left.
+        var allSub = true;
+        for (var j = 0; j < m2.Count && allSub; j++)
+        {
+            var found = false;
+            for (var i = 0; i < m1.Count; i++)
+            {
+                if (affinities[i, j] is Affinity.SameType or Affinity.Subsumes)
+                {
+                    found = true;
+                    break;
+                }
+            }
+            allSub = found;
+        }
+
+        if (allSub && allSup)
+        {
+            return Affinity.SameType;
+        }
+        if (allSub)
+        {
+            return Affinity.Subsumes;
+        }
+        return allSup ? Affinity.SubsumedBy : Affinity.Overlaps;
+    }
+
+    /// <summary>Whether atomic type <paramref name="t1"/> is or derives from <paramref name="t2"/>.</summary>
+    /// <param name="t1">The supposed subtype.</param>
+    /// <param name="t2">The supposed supertype.</param>
+    public static bool DerivesFrom(IAtomicType t1, IAtomicType t2)
+    {
+        if (t1 is null)
+        {
+            throw new ArgumentNullException(nameof(t1));
+        }
+        if (t2 is null)
+        {
+            throw new ArgumentNullException(nameof(t2));
+        }
+        ISchemaType? t = t1;
+        do
+        {
+            if (t.Fingerprint == t2.Fingerprint)
+            {
+                return true;
+            }
+            t = t.BaseType;
+        }
+        while (t is IAtomicType);
+        return false;
+    }
+
+    private static Affinity NameTestRelationship(Pattern.QName.IQNameTest? t1, Pattern.QName.IQNameTest? t2) =>
+        t1 is null || t2 is null ? Affinity.SameType : t1.Relationship(t2);
+
+    /// <summary>Combines two relationships, such as those of node kinds and of names.</summary>
+    /// <param name="rel1">The first relationship.</param>
+    /// <param name="rel2">The second relationship.</param>
+    public static Affinity CombineRelationships(Affinity rel1, Affinity rel2)
+    {
+        if (rel1 == Affinity.SameType && rel2 == Affinity.SameType)
+        {
+            return Affinity.SameType;
+        }
+        if (rel1 is Affinity.SameType or Affinity.Subsumes && rel2 is Affinity.SameType or Affinity.Subsumes)
+        {
+            return Affinity.Subsumes;
+        }
+        if (rel1 is Affinity.SameType or Affinity.SubsumedBy && rel2 is Affinity.SameType or Affinity.SubsumedBy)
+        {
+            return Affinity.SubsumedBy;
+        }
+        return rel1 == Affinity.Disjoint || rel2 == Affinity.Disjoint ? Affinity.Disjoint : Affinity.Overlaps;
+    }
+
+    /// <summary>
+    /// How the content types two node types allow relate, as for <c>attribute(*, xs:integer)</c>
+    /// and <c>attribute(*, xs:string)</c>, taking nillability into account.
+    /// </summary>
+    /// <param name="t1">The first type.</param>
+    /// <param name="t2">The second type.</param>
+    public static Affinity ComputeContentRelationship(GNode.XNodeType t1, GNode.XNodeType t2)
+    {
+        if (t1 is null)
+        {
+            throw new ArgumentNullException(nameof(t1));
+        }
+        if (t2 is null)
+        {
+            throw new ArgumentNullException(nameof(t2));
+        }
+        Affinity contentRelationship;
+        if (t1 is GNode.DocumentNodeType d1)
+        {
+            contentRelationship = t2 is GNode.DocumentNodeType d2
+                ? ComputeRelationship(d1.ElementTest, d2.ElementTest)
+                : Affinity.SubsumedBy;
+        }
+        else if (t2 is GNode.DocumentNodeType)
+        {
+            contentRelationship = Affinity.Subsumes;
+        }
+        else
+        {
+            contentRelationship = SchemaTypeRelationship(t1.ContentType, t2.ContentType);
+        }
+
+        // Nillability matters even without a schema: element(e) and element(e, xs:anyType)
+        // differ (XSLT 3.0 test higher-order-functions-034).
+        var nillable1 = t1.IsNillable;
+        var nillable2 = t2.IsNillable;
+        if (nillable1 != nillable2)
+        {
+            switch (contentRelationship)
+            {
+                case Affinity.Subsumes:
+                    if (nillable2)
+                    {
+                        contentRelationship = Affinity.Overlaps;
+                    }
+                    break;
+                case Affinity.SubsumedBy:
+                    if (nillable1)
+                    {
+                        contentRelationship = Affinity.Overlaps;
+                    }
+                    break;
+                case Affinity.SameType:
+                    contentRelationship = nillable1 ? Affinity.Subsumes : Affinity.SubsumedBy;
+                    break;
+            }
+        }
+        return contentRelationship;
+    }
+
+    /// <summary>How sequence type <paramref name="s1"/> relates to <paramref name="s2"/>.</summary>
+    /// <param name="s1">One sequence type.</param>
+    /// <param name="s2">The other.</param>
+    public static Affinity SequenceTypeRelationship(Value.SequenceType s1, Value.SequenceType s2)
+    {
+        if (s1 is null)
+        {
+            throw new ArgumentNullException(nameof(s1));
+        }
+        if (s2 is null)
+        {
+            throw new ArgumentNullException(nameof(s2));
+        }
+        var c1 = s1.Cardinality;
+        var c2 = s2.Cardinality;
+        Affinity cardRel;
+        if (c1 == c2)
+        {
+            cardRel = Affinity.SameType;
+        }
+        else if (Value.Cardinality.Subsumes(c1, c2))
+        {
+            cardRel = Affinity.Subsumes;
+        }
+        else if (Value.Cardinality.Subsumes(c2, c1))
+        {
+            cardRel = Affinity.SubsumedBy;
+        }
+        else if (c1 == Expr.StaticProperty.Empty && !Value.Cardinality.AllowsZero(c2))
+        {
+            return Affinity.Disjoint;
+        }
+        else if (c2 == Expr.StaticProperty.Empty && !Value.Cardinality.AllowsZero(c1))
+        {
+            return Affinity.Disjoint;
+        }
+        else
+        {
+            cardRel = Affinity.Overlaps;
+        }
+        var e1 = IsEmptySequenceType(s1);
+        var e2 = IsEmptySequenceType(s2);
+        if (e1 || e2)
+        {
+            return e1 && e2 ? Affinity.SameType : cardRel;
+        }
+        var itemRel = ComputeRelationship(s1.PrimaryType, s2.PrimaryType);
+        if (itemRel == Affinity.Disjoint)
+        {
+            return Affinity.Disjoint;
+        }
+        if (cardRel == Affinity.SameType || cardRel == itemRel)
+        {
+            return itemRel;
+        }
+        return itemRel == Affinity.SameType ? cardRel : Affinity.Overlaps;
+    }
+
+    private static bool IsEmptySequenceType(Value.SequenceType s) =>
+        ReferenceEquals(s, Value.SequenceType.EmptySequence)
+        || (ReferenceEquals(s.PrimaryType, ErrorType.Instance) && Value.Cardinality.AllowsZero(s.Cardinality));
 
     /// <summary>The relationship the other way round: <see cref="Affinity.Subsumes"/> for <see cref="Affinity.SubsumedBy"/> and so on.</summary>
     /// <param name="relation">The relationship.</param>

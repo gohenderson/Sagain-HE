@@ -18,9 +18,10 @@ namespace Saxon.Type;
 /// <remarks>
 /// Node kind codes are DOM's; the codes for built-in atomic types are fingerprints from
 /// <see cref="StandardNames"/>. Not yet ported: <c>XNODE_TYPE</c>, <c>ITEM_TYPE</c>,
-/// <c>getItemType</c>, <c>getCommonSuperType</c>, <c>isNodeType</c> and <c>unlabelItem</c>, which
-/// need node, function and sequence types; <see cref="DisplayTypeName"/> handles atomic
-/// values only so far.
+/// <c>isNodeType</c> and <c>unlabelItem</c>; <see cref="GetItemType"/> and
+/// <see cref="GetCommonSuperType(IItemType, IItemType, TypeHierarchy)"/> handle atomic values and
+/// nodes so far (not maps, arrays, functions, JNodes or external objects);
+/// <see cref="DisplayTypeName"/> handles atomic values only so far.
 /// </remarks>
 public static class SaxonType
 {
@@ -288,5 +289,222 @@ public static class SaxonType
         }
         return !(t1.Equals(BuiltInAtomicType.AnyAtomic) || t2.Equals(BuiltInAtomicType.AnyAtomic))
                && IsGenerallyComparable(t1, t2, ordered);
+    }
+
+    /// <summary>The item type of an item (as specific as is cheap to work out).</summary>
+    /// <param name="item">The item, or null (giving <c>item()</c>).</param>
+    /// <param name="th">The type hierarchy, or null to use the node's configuration's.</param>
+    /// <exception cref="NotSupportedException">The item is a map, array, function, JNode or external object (not ported yet).</exception>
+    public static IItemType GetItemType(IItem? item, TypeHierarchy? th)
+    {
+        switch (item)
+        {
+            case null:
+                return AnyItemType.Instance;
+            case AtomicValue atomic:
+                return atomic.ItemType;
+            case INodeInfo node:
+                switch (node.NodeKind)
+                {
+                    case Document:
+                        // Whether the document is well-formed, and if so what the element's type is.
+                        IItemType? elementType = null;
+                        foreach (var n in node.Children())
+                        {
+                            var kind = n.NodeKind;
+                            if (kind == Text)
+                            {
+                                elementType = null;
+                                break;
+                            }
+                            if (kind == Element)
+                            {
+                                if (elementType is not null)
+                                {
+                                    elementType = null;
+                                    break;
+                                }
+                                elementType = GetItemType(n, th);
+                            }
+                        }
+                        return elementType is null
+                            ? Saxon.Type.GNode.NodeKindType.Document
+                            : new Saxon.Type.GNode.DocumentNodeType((Saxon.Type.GNode.XNodeType)elementType);
+                    case Element:
+                    {
+                        var config = node.Configuration;
+                        return new Saxon.Type.GNode.NamedXNodeType(Element,
+                            new Pattern.QName.SpecificQNameTest(node.QName, config.NamePool),
+                            node.SchemaType ?? Untyped.Instance, true, config);
+                    }
+                    case Attribute:
+                    {
+                        var config = node.Configuration;
+                        return new Saxon.Type.GNode.NamedXNodeType(Attribute,
+                            new Pattern.QName.SpecificQNameTest(node.QName, config.NamePool),
+                            node.SchemaType ?? BuiltInAtomicType.UntypedAtomic, true, config);
+                    }
+                    case Text:
+                        return Saxon.Type.GNode.NodeKindType.Text;
+                    case Comment:
+                        return Saxon.Type.GNode.NodeKindType.Comment;
+                    case ProcessingInstruction:
+                        return Saxon.Type.GNode.NodeKindType.ProcessingInstruction;
+                    case Namespace:
+                        return Saxon.Type.GNode.NodeKindType.Namespace;
+                    default:
+                        throw new ArgumentException("Unknown node kind " + node.NodeKind);
+                }
+            default:
+                throw new NotSupportedException("Item type of " + item.Genre + " items isn't ported yet");
+        }
+    }
+
+    /// <summary>The item type of a sequence: the common supertype of its items' types (Java <c>SequenceTool.getItemType</c>).</summary>
+    /// <param name="sequence">The sequence.</param>
+    /// <param name="th">The type hierarchy.</param>
+    public static IItemType GetItemType(ISequence sequence, TypeHierarchy th)
+    {
+        switch (sequence)
+        {
+            case IItem item:
+                return GetItemType(item, th);
+            case IntegerRange:
+                return BuiltInAtomicType.Integer;
+            case IGroundedValue grounded:
+            {
+                IItemType? type = null;
+                foreach (var item in grounded.Items())
+                {
+                    type = type is null ? GetItemType(item, th) : GetCommonSuperType(type, GetItemType(item, th), th);
+                    if (ReferenceEquals(type, AnyItemType.Instance))
+                    {
+                        break;
+                    }
+                }
+                return type ?? ErrorType.Instance;
+            }
+            default:
+                return AnyItemType.Instance;
+        }
+    }
+
+    /// <summary>The most specific type that is a supertype of both types.</summary>
+    /// <param name="t1">One type.</param>
+    /// <param name="t2">The other.</param>
+    /// <param name="th">The type hierarchy.</param>
+    /// <remarks>Maps and external object types aren't ported yet.</remarks>
+    public static IItemType GetCommonSuperType(IItemType t1, IItemType t2, TypeHierarchy th)
+    {
+        if (t1 is null)
+        {
+            throw new ArgumentNullException(nameof(t1));
+        }
+        if (t2 is null)
+        {
+            throw new ArgumentNullException(nameof(t2));
+        }
+        if (th is null)
+        {
+            throw new ArgumentNullException(nameof(th));
+        }
+        if (ReferenceEquals(t1, t2))
+        {
+            return t1;
+        }
+        if (t1 is ErrorType)
+        {
+            return t2;
+        }
+        if (t2 is ErrorType)
+        {
+            return t1;
+        }
+        var r = th.Relationship(t1, t2);
+        return r switch
+        {
+            Affinity.SameType => t1,
+            Affinity.SubsumedBy => t2,
+            Affinity.Subsumes => t1,
+            _ => t1.UType.Union(t2.UType).ToItemType(),
+        };
+    }
+
+    /// <summary>
+    /// A supertype of both types, worked out without a type hierarchy (so less precise than
+    /// <see cref="GetCommonSuperType(IItemType, IItemType, TypeHierarchy)"/>).
+    /// </summary>
+    /// <param name="t1">One type.</param>
+    /// <param name="t2">The other.</param>
+    /// <remarks>
+    /// In part: map, array, numeric and external object types aren't ported yet, so where the Java
+    /// gives <c>map(*)</c>, <c>array(*)</c> or <c>xs:numeric</c> this gives the primitive type or
+    /// <c>xs:anyAtomicType</c>.
+    /// </remarks>
+    public static IItemType GetCommonSuperType(IItemType t1, IItemType t2)
+    {
+        if (t1 is null)
+        {
+            throw new ArgumentNullException(nameof(t1));
+        }
+        if (t2 is null)
+        {
+            throw new ArgumentNullException(nameof(t2));
+        }
+        if (ReferenceEquals(t1, t2))
+        {
+            return t1;
+        }
+        if (t1 is ErrorType)
+        {
+            return t2;
+        }
+        if (t2 is ErrorType)
+        {
+            return t1;
+        }
+        if (ReferenceEquals(t1, AnyItemType.Instance) || ReferenceEquals(t2, AnyItemType.Instance))
+        {
+            return AnyItemType.Instance;
+        }
+        var p1 = t1.PrimitiveItemType;
+        var p2 = t2.PrimitiveItemType;
+        if (ReferenceEquals(p1, p2))
+        {
+            return p1;
+        }
+        if ((ReferenceEquals(p1, BuiltInAtomicType.Decimal) && ReferenceEquals(p2, BuiltInAtomicType.Integer)) ||
+            (ReferenceEquals(p2, BuiltInAtomicType.Decimal) && ReferenceEquals(p1, BuiltInAtomicType.Integer)))
+        {
+            return BuiltInAtomicType.Decimal;
+        }
+        if (t1.IsAtomicType && t2.IsAtomicType)
+        {
+            return BuiltInAtomicType.AnyAtomic;
+        }
+        if (t1 is Pattern.NodeTest.INodeTest && t2 is Pattern.NodeTest.INodeTest)
+        {
+            return Saxon.Type.GNode.AnyXNodeType.Instance;
+        }
+        return AnyItemType.Instance;
+    }
+
+    /// <summary>A sequence type that is a supertype of both types.</summary>
+    /// <param name="t1">One type.</param>
+    /// <param name="t2">The other.</param>
+    public static SequenceType GetCommonSuperType(SequenceType t1, SequenceType t2)
+    {
+        if (t1 is null)
+        {
+            throw new ArgumentNullException(nameof(t1));
+        }
+        if (t2 is null)
+        {
+            throw new ArgumentNullException(nameof(t2));
+        }
+        return t1.Equals(t2)
+            ? t1
+            : SequenceType.MakeSequenceType(GetCommonSuperType(t1.PrimaryType, t2.PrimaryType),
+                                            Cardinality.Union(t1.Cardinality, t2.Cardinality));
     }
 }

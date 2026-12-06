@@ -15,13 +15,27 @@ namespace Saxon.Type.GNode;
 /// (Java <c>GNodeType</c>.)
 /// </summary>
 /// <remarks>
-/// Not ported yet: the cached sequence types (<c>one()</c> and friends, <c>SequenceType</c>),
+/// Not ported yet:
 /// <c>getCoercionPlan</c> (<c>type.coercion</c>) and <c>asChoiceItemType</c>.
 /// <c>isAtomizable(TypeHierarchy)</c> is the property <see cref="IsAtomizable"/>, and
 /// <see cref="ExplainMismatch"/> takes no <c>TypeHierarchy</c> (see <see cref="INodeTest"/>).
 /// </remarks>
-public abstract class GNodeType : IItemType, INodeTest
+public abstract class GNodeType : IItemTypeWithSequenceTypeCache, INodeTest
 {
+    private SequenceTypeCache? sequenceTypes;
+
+    /// <inheritdoc/>
+    public Value.SequenceType One() => (sequenceTypes ??= new SequenceTypeCache(this)).One;
+
+    /// <inheritdoc/>
+    public Value.SequenceType ZeroOrOne() => (sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrOne;
+
+    /// <inheritdoc/>
+    public Value.SequenceType OneOrMore() => (sequenceTypes ??= new SequenceTypeCache(this)).OneOrMore;
+
+    /// <inheritdoc/>
+    public Value.SequenceType ZeroOrMore() => (sequenceTypes ??= new SequenceTypeCache(this)).ZeroOrMore;
+
     /// <summary><see cref="Om.Genre.Any"/> (the node types for XML nodes say <see cref="Om.Genre.XNode"/>).</summary>
     public virtual Genre Genre => Genre.Any;
 
@@ -60,6 +74,9 @@ public abstract class GNodeType : IItemType, INodeTest
     /// <summary>Null: no reason given.</summary>
     /// <param name="item">The item.</param>
     public virtual string? ExplainMismatch(IItem item) => null;
+
+    /// <inheritdoc/>
+    public virtual Coercion.CoercionPlan? GetCoercionPlan(int version) => null;
 
     /// <summary>The test on names: <see cref="AnyQNameTest"/> unless the test says otherwise.</summary>
     public virtual IQNameTest QNameTest => AnyQNameTest.Instance;
