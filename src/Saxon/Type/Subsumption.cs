@@ -13,7 +13,7 @@ namespace Saxon.Type;
 /// </summary>
 /// <remarks>
 /// Ported so far: the relationships of schema types, of sequence types, and of item types
-/// whose genre is any item, atomic, or XNode. Not yet: maps, arrays, functions, JNodes,
+/// whose genre is any item, atomic, XNode, function or map. Not yet: arrays, record types, JNodes,
 /// external objects, enumeration types and union types (which come with the
 /// packages that have them), and <c>schema-element()</c>/<c>schema-attribute()</c> tests
 /// (schema-aware, so not in HE).
@@ -109,9 +109,41 @@ public static class Subsumption
             Genre.Any => RelationshipFromAny(t1, t2),
             Genre.XNode => RelationshipFromXNode((GNode.XNodeType)t1, t2),
             Genre.Atomic => RelationshipFromAtomic((IPlainType)t1, t2),
+            Genre.Map => RelationshipFromMap((IFunctionItemType)t1, t2),
             Genre.Function => RelationshipFromFunction((IFunctionItemType)t1, t2),
             _ => throw new NotSupportedException("Type relationships for " + t1.Genre + " types are not ported yet"),
         };
+    }
+
+    private static Affinity RelationshipFromMap(IFunctionItemType f1, IItemType t2)
+    {
+        if (ReferenceEquals(t2, AnyItemType.Instance) || ReferenceEquals(t2, Ma.Map.MapType.AnyMapType) ||
+            ReferenceEquals(t2, AnyFunctionType.Instance))
+        {
+            return Affinity.SubsumedBy;
+        }
+        if (ReferenceEquals(t2, Ma.Map.MapType.EmptyMapType))
+        {
+            return Affinity.Subsumes;
+        }
+        if (f1 is Ma.Map.MapType m1 && t2 is Ma.Map.MapType m2)
+        {
+            var keyRel = ComputeRelationship(m1.KeyType, m2.KeyType);
+            var valueRel = SequenceTypeRelationship(m1.ValueType, m2.ValueType);
+            var rel = CombineRelationships(keyRel, valueRel);
+            if (rel is Affinity.SameType or Affinity.Subsumes or Affinity.SubsumedBy)
+            {
+                return rel;
+            }
+            // For other relationships, it's more complex because of the need to compare as function type,
+            // so just fall through
+        }
+        if (t2 is IFunctionItemType f2)
+        {
+            // (In the Java this includes the case where f1 is a record type, which isn't ported.)
+            return f1.Relationship(f2);
+        }
+        return Affinity.Disjoint;
     }
 
     private static Affinity RelationshipFromFunction(IFunctionItemType f1, IItemType t2)
