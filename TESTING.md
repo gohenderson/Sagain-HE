@@ -3,7 +3,8 @@
 ## In CI (every pull request)
 
 - **Build** (`.github/workflows/build.yml`):
-  - *Java reference*: checks `java/` is exactly Saxonica's zip (`tools/extract-source.sh`),
+  - *Java reference*: checks `java/` is exactly Saxonica's zip (`tools/extract-source.sh`), and
+    the zip is byte for byte the one in Saxonica's repository (`tools/verify-upstream.sh`),
     compiles Saxon-HE 13.1 with Maven, runs a smoke test (an XQuery through the Java), and
     checks the committed reference answers are still what the Java says (below).
   - *.NET build and tests*: builds every target with warnings as errors, checks code style
@@ -120,5 +121,5 @@ regenerate the answers (BUILDING.md).
 Once XPath runs, the W3C test suites decide what "done" means:
 [QT3](https://github.com/w3c/qt3tests) for XPath and XQuery, and the
 [XSLT 3.0 test suite](https://github.com/w3c/xslt30-test). Saxonica's test drivers are in
-`13/resources/saxon-resources-13.zip` (`drivers/java`); the port gets a C# driver, and CI
+`saxon-resources-13.zip` (`drivers/java`), an asset of the `saxon-he-13.1` release; the port gets a C# driver, and CI
 records the pass rate against the Java reference's on the same catalogue.

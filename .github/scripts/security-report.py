@@ -58,7 +58,7 @@ if m:
     minors = [int(x.group(1)) for f in files if (x := re.fullmatch(rf"saxon{major}-(\d+)source\.zip", f.get("name", "")))]
     if minors and max(minors) > minor:
         sections.append(f"## Newer Saxon-HE source\n\nSaxonica has published Saxon-HE {major}.{max(minors)}; java/ is {major}.{minor}. "
-                        "Sync the fork, run `tools/extract-source.sh` for the new version, and port the differences.")
+                        "Publish its zips as a saxon-he release (BUILDING.md), run `tools/extract-source.sh` for the new version, and port the differences.")
 
 if sections:
     print("This week's security report found something to look at.\n\n" + "\n\n".join(sections))
