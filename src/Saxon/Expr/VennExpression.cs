@@ -9,6 +9,7 @@ using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
 using Saxon.Om;
+using Saxon.Pattern;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -19,13 +20,12 @@ namespace Saxon.Expr;
 /// <c>A intersect B</c> or <c>A except B</c>.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the optimizer's rewrites that need classes still to come (merging two axis
-/// steps into one with a combined node test, <c>SingletonIntersectExpression</c>, the
+/// Not yet ported: the optimizer's rewrites that need classes still to come (the
 /// <c>current-group()</c> rewrites and the <c>except</c> filter merge, which needs
 /// <c>fn:not</c>), patterns and export. Without them the expression is evaluated as written,
 /// with the same result.
 /// </remarks>
-public sealed class VennExpression : BinaryExpression
+public class VennExpression : BinaryExpression
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="p1">The left-hand operand.</param>
@@ -267,12 +267,17 @@ public sealed class VennExpression : BinaryExpression
                 break;
         }
 
-        // Two steps on the same axis with the same node test: (a | a) is a, (a except a) is empty.
-        // The Java merges different node tests into a CombinedNodeTest, which isn't ported yet.
-        if (lhs is AxisExpression a1 && rhs is AxisExpression a2 && a1.Axis == a2.Axis &&
-            Equals(a1.NodeTest, a2.NodeTest))
+        // If both are axis expressions on the same axis, merge them
+        // ie. rewrite (axis::test1 | axis::test2) as axis::(test1 | test2)
+        if (lhs is AxisExpression a1 && rhs is AxisExpression a2 && a1.Axis == a2.Axis)
         {
-            return Operator == OperatorSymbol.Except ? Literal.MakeEmptySequence() : a1;
+            if (Equals(a1.NodeTest, a2.NodeTest))
+            {
+                return Operator == OperatorSymbol.Except ? Literal.MakeEmptySequence() : a1;
+            }
+            var ax = new AxisExpression(a1.Axis, new CombinedNodeTest(a1.NodeTest!, Operator, a2.NodeTest!));
+            ExpressionTool.CopyLocationInfo(this, ax);
+            return ax;
         }
 
         // Paths starting the same way are merged: (/X | /Y) becomes /(X | Y). Only for union,
@@ -316,7 +321,15 @@ public sealed class VennExpression : BinaryExpression
             }
         }
 
-        // The Java's SingletonIntersectExpression rewrite isn't ported yet.
+        // Convert (A intersect B) to use a serial search where one operand is a singleton
+        if (Operator == OperatorSymbol.Intersect && !Value.Cardinality.AllowsMany(lhs.Cardinality))
+        {
+            return new SingletonIntersectExpression(lhs, Operator, rhs.Unordered(false, false));
+        }
+        if (Operator == OperatorSymbol.Intersect && !Value.Cardinality.AllowsMany(rhs.Cardinality))
+        {
+            return new SingletonIntersectExpression(rhs, Operator, lhs.Unordered(false, false));
+        }
 
         if (OperandsAreDisjoint(th))
         {

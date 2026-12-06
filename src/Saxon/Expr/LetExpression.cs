@@ -19,8 +19,7 @@ namespace Saxon.Expr;
 /// this; the parser makes a chain of these for a <c>let</c> with several variables.)
 /// </summary>
 /// <remarks>
-/// <para>Not yet ported: <see cref="Optimize"/> (it optimizes the children only, as the
-/// optimizer isn't ported yet: no variable inlining or elimination), push and update evaluation,
+/// <para>Not yet ported: push and update evaluation,
 /// <c>checkPermittedContents</c>, <c>markTailFunctionCalls</c>, <c>gatherProperties</c> and
 /// export.</para>
 /// <para>The Java sets the "temporary output state" around evaluating the variable, for XSLT's
@@ -137,19 +136,207 @@ public class LetExpression : Assignation
         return this;
     }
 
-    /// <summary>Optimizes the sequence and the action (the Java's variable inlining and elimination aren't ported yet).</summary>
+    /// <summary>
+    /// Optimizes the expression: removes the variable if it isn't used, inlines it if it's a
+    /// constant or used once outside a loop, and optimizes the sequence and the action.
+    /// </summary>
     /// <param name="visitor">The expression visitor.</param>
     /// <param name="contextInfo">What is known about the context item.</param>
     public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
     {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+        var opt = visitor.ObtainOptimizer();
+
+        // if this is a construct of the form "let $j := EXP return $j" replace it with EXP
+        // Remarkably, people do write this, and it can also be produced by previous rewrites
+        // Note that type checks will already have been added to the sequence expression
+        if (Action is VariableReference avr && ReferenceEquals(avr.Binding, this) &&
+            !ExpressionTool.ChangesXsltContext(Sequence))
+        {
+            SequenceOp.Optimize(visitor, contextInfo);
+            opt.Trace("Eliminated trivial variable " + VariableName, Sequence);
+            return Sequence;
+        }
+
+        if (Sequence is Literal && opt.IsOptionSet(OptimizerOptions.InlineVariables))
+        {
+            // inline the variable: replace all references by the constant value
+            // This relies on the fact that optimizing the action part will cause any references to be inlined
+            opt.Trace("Inlined constant variable " + VariableName, Sequence);
+            ReplaceVariable(Sequence);
+            return Action.Optimize(visitor, contextInfo);
+        }
+
+        // (The Java also turns an XSLT <xsl:variable> holding only text into one with a select
+        // attribute; XSLT's DocumentInstr isn't ported.)
+
+        // If the initializing expression has (potential) side-effects, prevent optimizations such as elimination
+        // of unused variables
         if (Sequence.HasSpecialProperty(StaticProperty.HasSideEffects))
         {
             _needsEagerEvaluation = true;
         }
+
+        // Removal of redundant variables, and inlining of variables that are only used once, depends on accurate
+        // knowledge of all references to the variable. The problem is that obtaining this knowledge can be expensive:
+        // see bug 2707. On the other hand, failing to do these optimizations is not fatal. So the general approach
+        // is that we limit the time spent discovering the information, and we don't do the optimization unless
+        // it is safe.
+
+        // Typically on entry to optimize(), the typeCheck() method has already been called, and this has set up
+        // a list of references. First we examine this list of references and remove any that are "dead", that is
+        // they no longer have this LetExpression as an ancestor in the expression tree. This function also checks
+        // whether any of these references are known to be in a loop, and returns true if so.
         HasLoopingReference |= RemoveDeadReferences();
-        SequenceOp.Optimize(visitor, contextInfo);
-        ActionOp.Optimize(visitor, contextInfo);
+
+        if (!_needsEagerEvaluation)
+        {
+            // If there are less than two references, and none is in a loop, then there is potential
+            // for optimization. But we now need to be absolutely sure that we have an accurate list
+            // of references.
+            var considerRemoval = (ReferenceList is { Count: < 2 } || Sequence is VariableReference) &&
+                                  !IsIndexedVariable && !HasLoopingReference && !_needsEagerEvaluation;
+            if (considerRemoval)
+            {
+                VerifyReferences();
+                // At this point the list of references is either accurate, or null
+                considerRemoval = ReferenceList is not null;
+            }
+            var references = ReferenceList;
+
+            if (considerRemoval && references!.Count == 0)
+            {
+                // variable is not used - no need to evaluate it
+                ActionOp.Optimize(visitor, contextInfo);
+                opt.Trace("Eliminated unused variable " + VariableName, Action);
+                return Action;
+            }
+
+            // Don't inline context-dependent variables in a streamable template. See strmode011.
+            // The reason for this is that a variable <xsl:variable><xsl:copy-of select="."/></xsl:variable>
+            // can be evaluated in streaming mode, but an arbitrary expression using copy() inline can't (e.g.
+            // if it appears in a path expression or as an operand of an arithmetic expression)
+            if (considerRemoval && references!.Count == 1 && ExpressionTool.DependsOnFocus(Sequence))
+            {
+                if (visitor.IsOptimizeForStreaming)
+                {
+                    considerRemoval = false;
+                }
+                // Disallow inlining if the focus of the variable reference differs from the containing binding.
+                Expression child = references[0];
+                var parent = child.ParentExpression;
+                while (parent is not null && parent != this)
+                {
+                    var operand = ExpressionTool.FindOperand(parent, child)!;
+                    if (!operand.HasSameFocus)
+                    {
+                        considerRemoval = false;
+                        break;
+                    }
+                    child = parent;
+                    parent = child.ParentExpression;
+                }
+            }
+
+            if (considerRemoval && references!.Count == 1)
+            {
+                if (ExpressionTool.ChangesXsltContext(Sequence))
+                {
+                    // Don't inline variables whose initializer might contain a call to xsl:result-document
+                    considerRemoval = false;
+                }
+                else if ((Sequence.Dependencies & StaticProperty.DependsOnCurrentGroup) != 0)
+                {
+                    // Don't inline variables that depend on current-group() or current-grouping-key()
+                    considerRemoval = false;
+                }
+                else if (references[0].IsInLoop)
+                {
+                    // Don't inline variables where the variable reference is evaluated repeatedly
+                    considerRemoval = false;
+                }
+            }
+
+            if (considerRemoval && (references!.Count == 1 || Sequence is Literal || Sequence is VariableReference) &&
+                opt.IsOptionSet(OptimizerOptions.InlineVariables))
+            {
+                InlineReferences();
+                opt.Trace("Inlined references to $" + VariableName, Action);
+                ReferenceList = null;
+                return Action.Optimize(visitor, contextInfo);
+            }
+        }
+
+        var tries = 0;
+        while (tries++ < 5)
+        {
+            var seq0 = Sequence;
+            SequenceOp.Optimize(visitor, contextInfo);
+            if (Sequence is Literal && !IsIndexedVariable && opt.IsOptionSet(OptimizerOptions.InlineVariables))
+            {
+                return Optimize(visitor, contextInfo);
+            }
+            if (seq0 == Sequence)
+            {
+                break;
+            }
+        }
+
+        tries = 0;
+        while (tries++ < 5)
+        {
+            var act0 = Action;
+            ActionOp.Optimize(visitor, contextInfo);
+            if (act0 == Action)
+            {
+                break;
+            }
+            if (!IsIndexedVariable && !_needsEagerEvaluation)
+            {
+                VerifyReferences();
+                var references = ReferenceList;
+                if (references is { Count: < 2 })
+                {
+                    if (references.Count == 0)
+                    {
+                        // We may have removed references to the variable; try again at eliminating this expression.
+                        HasLoopingReference = false;
+                        return Optimize(visitor, contextInfo);
+                    }
+                    // there is one remaining reference; try again at inlining if it's not in a loop
+                    if (!references[0].IsInLoop)
+                    {
+                        return Optimize(visitor, contextInfo);
+                    }
+                }
+            }
+        }
+
+        // Don't use lazy evaluation for a variable that is referenced inside the "try" part of a contained try catch (XSLT3 test try-031)
         return this;
+    }
+
+    private void InlineReferences()
+    {
+        // Note that the list of references might include references that are no longer reachable on the tree.
+        // We therefore take no action if (a) the parent of the reference is null, or (b) the reference is
+        // not found among the children of its parent.
+        foreach (var reference in ReferenceList!)
+        {
+            var parent = reference.ParentExpression;
+            if (parent is not null)
+            {
+                var o = ExpressionTool.FindOperand(parent, reference);
+                if (o is not null)
+                {
+                    o.ChildExpression = Sequence.Copy(new RebindingMap());
+                }
+                ExpressionTool.ResetStaticProperties(parent);
+            }
+        }
     }
 
     /// <summary>Chooses how the variable is evaluated: eagerly, lazily, or by learning which is better.</summary>

@@ -31,7 +31,7 @@ namespace Saxon.Expr.Instruct;
 /// <c>XmlProcessingException</c> wrapper for errors isn't needed:
 /// <see cref="ErrorExpression"/> takes the error itself.
 /// </remarks>
-public class Choose : Instruction
+public class Choose : Instruction, IConditionalInstruction
 {
     private readonly Operand[] _conditionOps;
     private readonly Operand[] _actionOps;

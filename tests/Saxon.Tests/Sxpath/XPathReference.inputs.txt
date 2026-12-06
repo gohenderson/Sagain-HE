@@ -545,3 +545,86 @@ $n instance of element()
 /doc/a[@id = 2]/@id castable as xs:integer
 /doc/a[. instance of element(a, xs:untyped)]
 /doc/*[@id castable as xs:integer]
+# Compiled expressions: what type checking and the optimizer make of them
+plan	1 + 2
+plan	$i + 1
+plan	let $x := 1 return $x + 1
+plan	let $x := $i return $x
+plan	let $x := $i return $x + 1
+plan	let $x := $i return ($x, $x)
+plan	let $x := 5 return 3
+plan	let $x := $i * 2 return for $y in 1 to 3 return $x + $y
+plan	let $x := $i, $y := $x + 1 return $y * 2
+plan	let $x := /doc/a return $x[1]
+plan	let $x := . return $x
+plan	for $x in (1, 2, 3) return $x + 1
+plan	for $x in $i return $x
+plan	some $x in (1, 2) satisfies $x = 2
+plan	1 instance of xs:integer
+plan	$i instance of xs:integer
+plan	$i treat as xs:integer
+plan	$s castable as xs:integer
+plan	'1' castable as xs:integer
+plan	/doc/a[@id = 1]
+plan	//a
+plan	/doc/a/b
+plan	(/doc/a)[1]
+plan	/doc/a[. instance of element(a)]
+plan	if ($i) then 1 else 2
+plan	$i = 1
+plan	$i eq 1
+plan	$i < 3 or $i > 5
+plan	(1 to 5)[. > 2]
+plan	$s cast as xs:integer
+plan	//a/b
+plan	/doc//a/text()
+plan	for $x in /doc/a return $x/b
+plan	for $x in /doc/a return $x/@id
+plan	for $x in /doc/a return ($x/b, $x/c)
+plan	for $x in /doc/a return if ($i = 1) then $x else ()
+plan	for $x in /doc/a return if ($i = 1 and $x/@id = 1) then $x else ()
+plan	for $x in /doc/a return if ($x/@id = 1) then $x else ()
+plan	for $x in /doc return $x/a
+plan	for $x in 1 return $x + $i
+plan	let $x := $i + 1 return for $y in /doc/a return ($y, $x)
+plan	let $x := /doc/a return ($x, $x)
+plan	let $x := (1, 2) return $x[2]
+plan	let $x := $i return let $y := $x return $y
+plan	some $x in /doc/a satisfies $x/@id = 2
+plan	/doc/a[@id = 1][1]
+plan	/doc/a[1][@id = 1]
+plan	/doc/a/@id[. = 1]
+plan	/doc/a[@id = $i]
+plan	. instance of element()
+plan	. treat as element()
+plan	/doc/a treat as element(a)+
+plan	(/doc/a, /doc/b)
+plan	/doc/a | /doc/b
+plan	/doc/(a | b)
+doc	<doc><a/></doc>
+/doc/a/(.. | parent::doc)
+/doc/a/(parent::doc | ..)
+/doc/a/(.. except parent::doc)
+/doc/a/(.. | ..)
+doc	<doc><a id="1">one</a><a id="2">two<b/></a><b><a id="3">three</a><c/></b><!--c1--><?pi data?><a/>text</doc>
+/doc/(a | b)
+/doc/(a intersect b)
+/doc/(a except b)
+/doc/(node() except a)
+/doc/(* intersect a)
+/doc/(@* | node())
+/doc/(text() | comment())
+plan	/doc/(a intersect *)
+plan	/doc/(* except a)
+plan	/doc/(@* | node())
+/doc/a[1] intersect /doc/a
+/doc/a intersect /doc/a[2]
+/doc/b intersect /doc/a
+/doc/a[3] intersect //a
+if (/doc/a[1] intersect /doc/a) then 1 else 0
+plan	/doc/a[1] intersect /doc/a
+plan	/doc/a intersect /doc/a[2]
+plan	/doc/a intersect /doc/b
+plan	. intersect /doc/a
+plan	/doc/a intersect .
+/doc/a[. intersect /doc/a[2]]
