@@ -4,7 +4,7 @@
 #
 # The zips are Saxonica's, as published in their Saxon-HE repository
 # (https://github.com/Saxonica/Saxon-HE). They are not kept in git: each version is a release
-# of this repository, tagged saxon-he-MAJOR.MINOR, and this script downloads its zips into
+# of this repository, tagged saxon-he-MAJOR.MINOR-archive, and this script downloads its zips into
 # .saxon/ (git-ignored) the first time. The source zip holds the preprocessed Java source of
 # SaxonJ-HE; the Java zip holds the release's own libraries. java/SOURCE.txt records which zips
 # and their SHA-256, so anyone can check that java/ is exactly what Saxonica published.
@@ -14,14 +14,14 @@ version="${1:?usage: tools/extract-source.sh MAJOR.MINOR (e.g. 13.1)}"
 major="${version%%.*}"
 minor="${version#*.}"
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-release="https://github.com/gohenderson/XsltSharp/releases/download/saxon-he-$version"
+release="https://github.com/gohenderson/XsltSharp/releases/download/saxon-he-$version-archive"
 cache="$repo/.saxon/$version"
 src_name="saxon${major}-${minor}source.zip"
 java_name="SaxonHE${major}-${minor}J.zip"
 mkdir -p "$cache"
 for name in "$src_name" "$java_name"; do
   if [ ! -f "$cache/$name" ]; then
-    echo "Downloading $name from the saxon-he-$version release" >&2
+    echo "Downloading $name from the saxon-he-$version-archive release" >&2
     curl -fsSL --retry 3 -o "$cache/$name.part" "$release/$name" \
       || { rm -f "$cache/$name.part"; echo "No $name in $release" >&2; exit 1; }
     mv "$cache/$name.part" "$cache/$name"
@@ -50,9 +50,9 @@ other_files=$(find "$out/src/main/resources" -type f | wc -l | tr -d ' ')
 {
   echo "Saxon-HE $version, extracted by tools/extract-source.sh"
   echo
-  echo "source: $src_name (release saxon-he-$version)"
+  echo "source: $src_name (release saxon-he-$version-archive)"
   echo "sha256: $(sha256sum "$src_zip" | cut -d' ' -f1)"
-  echo "java:   $java_name (release saxon-he-$version)"
+  echo "java:   $java_name (release saxon-he-$version-archive)"
   echo "sha256: $(sha256sum "$java_zip" | cut -d' ' -f1)"
   echo
   echo "upstream: https://github.com/Saxonica/Saxon-HE/tree/$upstream/$major"

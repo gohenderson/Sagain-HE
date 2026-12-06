@@ -53,7 +53,7 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
 When Saxonica publishes a new Saxon-HE (the weekly Security report says so):
 
 1. Download its zips from [Saxonica's Saxon-HE repository](https://github.com/Saxonica/Saxon-HE)
-   and publish them as a release of this repository tagged `saxon-he-13.2` (say): the source
+   and publish them as a release of this repository tagged `saxon-he-13.2-archive` (say; the `-archive` suffix is what `tools/extract-source.sh` downloads from): the source
    zip (`saxon13-2source.zip`), the Java zip (`SaxonHE13-2J.zip`) and, when it changed, the
    resources zip. Binaries stay out of git history.
 2. On a new branch, add the version and the Saxonica commit that published its zips to
