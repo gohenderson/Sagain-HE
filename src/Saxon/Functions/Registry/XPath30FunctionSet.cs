@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr;
+using Saxon.Functions.Hof;
 using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
@@ -47,15 +48,38 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
 
         Register("environment-variable", 1, NotPorted("the environment variable resolver"));
 
-        Register("filter", 2, NotPorted("higher-order functions"));
+        var predicate = new SpecificFunctionType([SequenceType.SingleItem], SequenceType.SingleBoolean);
 
-        Register("fold-left", 3, NotPorted("higher-order functions"));
+        Register("filter", 2, e => e.Populate(() => new FilterFn(), AnyItemType.Instance, Star, AsArg0 | Late)
+                .Arg(0, AnyItemType.Instance, Star | Tra, Empty)
+                .Arg(1, predicate, One, null));
 
-        Register("fold-right", 3, NotPorted("higher-order functions"));
+        var foldLeftArg = new SpecificFunctionType([SequenceType.AnySequence, SequenceType.SingleItem], SequenceType.AnySequence);
 
-        Register("for-each", 2, NotPorted("higher-order functions"));
+        Register("fold-left", 3, e => e.Populate(() => new FoldLeftFn(), AnyItemType.Instance, Star, Late)
+                .Arg(0, AnyItemType.Instance, Star, null)
+                .Arg(1, AnyItemType.Instance, Star, null)
+                .Arg(2, foldLeftArg, One, null));
 
-        Register("for-each-pair", 3, NotPorted("higher-order functions"));
+        var foldRightArg = new SpecificFunctionType([SequenceType.SingleItem, SequenceType.AnySequence], SequenceType.AnySequence);
+
+        Register("fold-right", 3, e => e.Populate(() => new FoldRightFn(), AnyItemType.Instance, Star, Late)
+                .Arg(0, AnyItemType.Instance, Star, null)
+                .Arg(1, AnyItemType.Instance, Star, null)
+                .Arg(2, foldRightArg, One, null));
+
+        var forEachArg = new SpecificFunctionType([SequenceType.SingleItem], SequenceType.AnySequence);
+
+        Register("for-each", 2, e => e.Populate(() => new ForEachFn(), AnyItemType.Instance, Star, Late)
+                .Arg(0, AnyItemType.Instance, Star, Empty)
+                .Arg(1, forEachArg, One, null));
+
+        var forEachPairArg = new SpecificFunctionType([SequenceType.SingleItem, SequenceType.SingleItem], SequenceType.AnySequence);
+
+        Register("for-each-pair", 3, e => e.Populate(() => new ForEachPairFn(), AnyItemType.Instance, Star, Late)
+                .Arg(0, AnyItemType.Instance, Star, Empty)
+                .Arg(1, AnyItemType.Instance, Star, Empty)
+                .Arg(2, forEachPairArg, One, null));
 
         Register("format-date", 2, NotPorted("date formatting"));
 
@@ -77,11 +101,15 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
 
         Register("format-time", 5, NotPorted("date formatting"));
 
-        Register("function-arity", 1, NotPorted("function items"));
+        Register("function-arity", 1, e => e.Populate(() => new FunctionArity(), BuiltInAtomicType.Integer, One, 0)
+                .Arg(0, AnyFunctionType.Instance, One, null));
 
-        Register("function-lookup", 2, NotPorted("function items"));
+        Register("function-lookup", 2, e => e.Populate(() => new FunctionLookup(), AnyFunctionType.Instance, Opt, Focus | DependsOnStaticContext | Late)
+                .Arg(0, BuiltInAtomicType.QName, One, null)
+                .Arg(1, BuiltInAtomicType.Integer, One, null));
 
-        Register("function-name", 1, NotPorted("function items"));
+        Register("function-name", 1, e => e.Populate(() => new FunctionName(), BuiltInAtomicType.QName, Opt, 0)
+                .Arg(0, AnyFunctionType.Instance, One, null));
 
         Register("generate-id", 0, e => e.Populate(() => new ContextItemAccessorFunction(), BuiltInAtomicType.String, One, CItem | Late));
 

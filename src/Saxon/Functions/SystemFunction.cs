@@ -396,6 +396,15 @@ public abstract class SystemFunction : AbstractFunction
     /// <inheritdoc/>
     public override string ToShortString() => FunctionName.DisplayName + '#' + Arity;
 
+    /// <summary>Makes a dynamic call to a supplied argument function (a convenience for implementations).</summary>
+    /// <param name="f">The function.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="args">The actual arguments.</param>
+    /// <returns>The result of the call.</returns>
+    /// <exception cref="XPathException">A dynamic error within the function.</exception>
+    public static ISequence DynamicCall(IFunctionItem f, IXPathContext context, params ISequence[] args) =>
+        (f ?? throw new ArgumentNullException(nameof(f))).Call(context, args);
+
     /// <inheritdoc/>
     public override string ToString() => FunctionName.DisplayName + '#' + Arity;
 

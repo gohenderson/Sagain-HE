@@ -8,6 +8,8 @@ using Saxon.Api;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
+using Saxon.Functions;
+using Saxon.Functions.Registry;
 using Saxon.Trans;
 
 namespace Saxon.Sxpath;
@@ -46,6 +48,23 @@ public class XPathEvaluator
         exec.TopLevelPackage = pack;
         exec.IsSchemaAware = pack.IsSchemaAware;
         exec.HostLanguage = HostLanguage.XPath;
+        var version = pack.HostLanguageVersion;
+
+        // Make the function library that's available at run-time (e.g. for function-lookup()).
+        // This includes all user-defined functions regardless of which module they are in
+        var userlib = exec.FunctionLibrary;
+        var lib = new FunctionLibraryList();
+        lib.AddFunctionLibrary(config.GetXPathFunctionSet(version));
+        lib.AddFunctionLibrary(config.GetBuiltInExtensionLibraryList(version));
+        lib.AddFunctionLibrary(new ConstructorFunctionLibrary(config));
+        // (The Java adds the configuration's integrated function library and extension binders,
+        // which aren't ported.)
+        if (userlib is not null)
+        {
+            lib.AddFunctionLibrary(userlib);
+        }
+        exec.FunctionLibrary = lib;
+
         var exp = ExpressionTool.Make(expression, StaticContext, 0, Tokenizer.EndOfInput);
         var rsc = StaticContext.MakeRetainedStaticContext();
         exp.SetRetainedStaticContext(rsc);

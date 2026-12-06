@@ -149,4 +149,23 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
         && StaticBaseUriString == other.StaticBaseUriString
         && DefaultCollationName == other.DefaultCollationName
         && _namespaces.Equals(other._namespaces);
+
+    /// <summary>
+    /// Makes a static context with the same settings as this, so that an expression can be compiled
+    /// at run time (by <c>function-lookup()</c>, for example).
+    /// </summary>
+    /// <remarks>
+    /// The Java also copies the decimal format manager and the imported schema, which aren't ported.
+    /// </remarks>
+    public Sxpath.IndependentContext Reinstate()
+    {
+        var ic = new Sxpath.IndependentContext(Configuration)
+        {
+            DefaultCollationName = DefaultCollationName,
+            BaseUri = StaticBaseUriString,
+            PackageData = PackageData,
+        };
+        ic.SetNamespaceResolver(this);
+        return ic;
+    }
 }
