@@ -166,9 +166,12 @@ Bottom-up, so each step can be tested on its own against the Java:
       that failed.
    4. Sorting, collations, sets and patterns; `fn:deep-equal()` first (done), because it was
       the largest cause of QT3 failures and the driver's `assert-deep-eq` needs it, then
-      `fn:sort` and `array:sort` (done) and collations (done). Still to come: XSLT's and
-      XQuery's sorting (`SortExpression`), and patterns.
-   5. The `Saxon.Api` XPath API.
+      `fn:sort` and `array:sort` (done) and collations (done). XSLT's and XQuery's sorting
+      (`SortExpression`) and patterns move later, as QT3's XPath tests can't reach them.
+   5. Formatting, the largest groups of QT3 failures left: `format-number` (done), then
+      `format-integer` and the numberers, then `format-date`, `format-time` and
+      `format-dateTime`, then JSON (`parse-json`, `json-to-xml`, `xml-to-json`).
+   6. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
@@ -693,8 +696,8 @@ Shape (idiomatic .NET, same behaviour):
   `array:get` comes with maps and arrays.
 - `XPathEvaluator` builds the executable's run-time function library (for `function-lookup()`)
   as the Java does, without the integrated and extension function libraries, which aren't
-  ported; `RetainedStaticContext.Reinstate` doesn't copy the decimal formats or the imported
-  schema, which aren't ported either.
+  ported; `RetainedStaticContext.Reinstate` doesn't copy the imported schema, which isn't
+  ported either.
 
 Not yet ported (they come in the next pull requests): maps, arrays and lookups; casts and
 constructor functions for union and list types; XSLT's and XQuery's sorting (`SortExpression`
@@ -753,7 +756,9 @@ context and static-context functions, `error`, `math:`, and the higher-order fun
 (`for-each`, `filter`, `fold-left`, `fold-right`, `for-each-pair`, `function-lookup`,
 `function-name`, `function-arity`, `apply`), `sort` (`hof.Sort`, with the stable sort of
 `SortBy` that `array:sort` shares; `SortBy` is XPath 4.0's `sort-by`, which Saxon-HE doesn't
-register for 3.1) and `deep-equal` (`DeepEqual20`, which calls
+register for 3.1), `format-number` (with `trans.DecimalSymbols` and `DecimalFormatManager`,
+which the static context, `PackageData` and `RetainedStaticContext` carry as in the Java; an
+XPath API user declares decimal formats on `IndependentContext.DecimalFormatManager`) and `deep-equal` (`DeepEqual20`, which calls
 `DeepEqual` with the XPath 3.1 rules; `DeepEqual` also has XPath 4.0's options, and
 `FunctionItem.deepEqual40` compares maps, arrays and function items). The parser binds a call through the
 static context's function library (`fn:`, then `math:` and `saxon:`, then constructors), uses
@@ -800,6 +805,11 @@ Shape (idiomatic .NET, same behaviour):
   wrapper uses it. Nor are XPath 4.0's JNodes and external objects (`ObjectValue`). The
   `debug` option's explanations go to the standard error stream, as the default warning
   handler's do, since the configuration's error reporter isn't ported.
+- `format-number` ports the Java's own `adjustToDecimal` and `SubPicture`, not the
+  replacements its `@CSharpReplaceBody` annotations name for Saxonica's .NET build, so doubles
+  are formatted as the Java formats them. `DecimalSymbols.Property` is the top-level enum
+  `DecimalProperty`, as a nested type named `Property` clashes with a keyword in other .NET
+  languages. `DecimalSymbols.export` (for SEF files) isn't ported.
 
 Java behaviour kept, though it looks odd:
 
@@ -824,6 +834,9 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
   the right number.
 - `DeepEqual.deepEqual` names the first attribute twice in the reason it gives when two
   attributes' names differ; the port names both.
+- `DecimalSymbols.setDualProperty` (under `net.sf.saxon.trans`) checks the language level against 4 instead of 40, so
+  XQuery 3.1 and XSLT 3.0 accept XPath 4.0's `marker:rendition` values for the separators,
+  percent and per-mille; the port allows them from 4.0 only.
 - `DeepEqual.hash` and `nodeHashCode`, which group items for XPath 4.0's unordered
   comparisons, give different hash codes to some items that are deep-equal (under a
   collation, a normalization form or the implicit timezone), so the comparison misses them;

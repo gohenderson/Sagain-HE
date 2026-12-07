@@ -10,8 +10,10 @@
 
 using System.Globalization;
 using System.Xml.Linq;
+using Saxon.Api;
 using Saxon.Expr.Sort;
 using Saxon.Om;
+using Saxon.Str;
 using Saxon.Sxpath;
 using Saxon.Trans;
 using Saxon.Value;
@@ -443,6 +445,7 @@ internal sealed class TestEnvironment
     private readonly List<(XPathVariable Var, IList<IItem> Value)> _bound = [];
     private string _baseUri = "";
     private string? _defaultCollation;
+    private readonly List<XElement> _decimalFormats = [];
 
     private TestEnvironment(Configuration config) => _config = config;
 
@@ -479,6 +482,9 @@ internal sealed class TestEnvironment
                     break;
                 case "collation":
                     e.AddCollation(child);
+                    break;
+                case "decimal-format":
+                    e._decimalFormats.Add(child);
                     break;
                 default:
                     throw new DriverException("environment with " + child.Name.LocalName);
@@ -593,12 +599,46 @@ internal sealed class TestEnvironment
         {
             ic.DefaultCollationName = _defaultCollation;
         }
+        if (_decimalFormats.Count > 0)
+        {
+            // As XQuery's "declare decimal-format": an error in the declarations is the test's result.
+            var dfm = new DecimalFormatManager(HostLanguage.XPath, 31);
+            foreach (var df in _decimalFormats)
+            {
+                var name = (string?)df.Attribute("name");
+                var symbols = name is null
+                    ? dfm.DefaultDecimalFormat
+                    : dfm.ObtainNamedDecimalFormat(DecimalFormatName(df, name));
+                foreach (var attribute in df.Attributes())
+                {
+                    if (attribute.Name.LocalName != "name" && attribute.Name.Namespace == XNamespace.None)
+                    {
+                        symbols.SetProperty(attribute.Name.LocalName, StringView.Of(attribute.Value), 0);
+                    }
+                }
+            }
+            dfm.CheckConsistency();
+            ic.DecimalFormatManager = dfm;
+        }
         _bound.Clear();
         foreach (var (name, value) in _variables)
         {
             _bound.Add((ic.DeclareVariable(NamespaceUri.Null, name), value));
         }
         return evaluator;
+    }
+
+    // A decimal format's name, whose prefix is declared on the catalogue's element.
+    private static StructuredQName DecimalFormatName(XElement df, string name)
+    {
+        var colon = name.IndexOf(':', StringComparison.Ordinal);
+        if (colon < 0)
+        {
+            return new StructuredQName("", NamespaceUri.Null, name);
+        }
+        var prefix = name[..colon];
+        var uri = df.GetNamespaceOfPrefix(prefix) ?? throw new DriverException("decimal format with an undeclared prefix");
+        return new StructuredQName(prefix, NamespaceUri.Of(uri.NamespaceName), name[(colon + 1)..]);
     }
 
     /// <summary>Gives the variables declared by the last <see cref="MakeEvaluator"/> their values.</summary>

@@ -98,6 +98,25 @@ public abstract class AbstractStaticContext : IStaticContext
         set => _packageData = value;
     }
 
+    /// <summary>
+    /// The decimal formats that <c>format-number()</c> can name: the package's, made (with
+    /// XPath's error codes) when first asked for.
+    /// </summary>
+    public Trans.DecimalFormatManager DecimalFormatManager
+    {
+        get
+        {
+            var manager = PackageData.DecimalFormatManagerOrNull;
+            if (manager is null)
+            {
+                manager = new Trans.DecimalFormatManager(Api.HostLanguage.XPath, XPathLanguageLevel);
+                PackageData.DecimalFormatManager = manager;
+            }
+            return manager;
+        }
+        set => PackageData.DecimalFormatManager = value;
+    }
+
     /// <summary>Whether the context is schema-aware (never, in Saxon-HE).</summary>
     public bool IsSchemaAware
     {
