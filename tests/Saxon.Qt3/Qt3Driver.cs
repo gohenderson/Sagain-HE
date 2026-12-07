@@ -10,6 +10,7 @@
 
 using System.Globalization;
 using System.Xml.Linq;
+using Saxon.Expr.Sort;
 using Saxon.Om;
 using Saxon.Sxpath;
 using Saxon.Trans;
@@ -441,6 +442,7 @@ internal sealed class TestEnvironment
     private readonly List<(string Name, IList<IItem> Value)> _variables = [];
     private readonly List<(XPathVariable Var, IList<IItem> Value)> _bound = [];
     private string _baseUri = "";
+    private string? _defaultCollation;
 
     private TestEnvironment(Configuration config) => _config = config;
 
@@ -474,6 +476,9 @@ internal sealed class TestEnvironment
                     break;
                 case "param":
                     e.AddParam(child);
+                    break;
+                case "collation":
+                    e.AddCollation(child);
                     break;
                 default:
                     throw new DriverException("environment with " + child.Name.LocalName);
@@ -524,6 +529,27 @@ internal sealed class TestEnvironment
         }
     }
 
+    // The catalogue's own case-blind collation, which the tests use with ASCII letters.
+    private const string CaseBlind = "http://www.w3.org/2010/09/qt-fots-catalog/collation/caseblind";
+
+    private void AddCollation(XElement collation)
+    {
+        var uri = (string)collation.Attribute("uri")!;
+        if (uri == CaseBlind)
+        {
+            _config.RegisterCollation(uri, new CompareInfoCollator(
+                uri, CultureInfo.InvariantCulture.CompareInfo, CollationStrength.Secondary));
+        }
+        if (_config.GetCollation(uri) is null)
+        {
+            throw new DriverException("environment with an unknown collation");
+        }
+        if ((string?)collation.Attribute("default") == "true")
+        {
+            _defaultCollation = uri;
+        }
+    }
+
     private void AddParam(XElement param)
     {
         var name = (string)param.Attribute("name")!;
@@ -563,6 +589,10 @@ internal sealed class TestEnvironment
             ic.DeclareNamespace(prefix, uri);
         }
         ic.BaseUri = _baseUri;
+        if (_defaultCollation is not null)
+        {
+            ic.DefaultCollationName = _defaultCollation;
+        }
         _bound.Clear();
         foreach (var (name, value) in _variables)
         {

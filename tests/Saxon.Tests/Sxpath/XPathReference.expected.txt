@@ -2080,3 +2080,76 @@ sort(//a/@id ! string(.), (), function($a) { - xs:integer($a) })	[xs:string(3) x
 Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort(array{//a}, (), function($a) { string($a) }), function($m) { string-join($m ! string(), '|') })?*	[xs:string() xs:string(one) xs:string(three) xs:string(two)]	=
 plan	sort((3, 1, 2))	sort((3, 1, 2))
 plan	sort($s, ())	sort($s, ())
+compare('abc', 'ABC', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:integer(0)]	=
+compare('abc', 'ABD', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:integer(-1)]	=
+compare('Ä', 'ä', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:integer(-1)]	=
+compare('[', 'a', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:integer(1)]	=
+compare('Z', 'a', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:integer(1)]	=
+contains('xABCy', 'abc', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:boolean(true)]	=
+starts-with('ABCy', 'abc', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:boolean(true)]	=
+ends-with('xABC', 'abc', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:boolean(true)]	=
+starts-with('a', 'abc', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:boolean(false)]	=
+substring-before('xxABCyy', 'abc', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:string(xx)]	=
+substring-after('xxABCyy', 'abc', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:string(yy)]	=
+substring-after('xxABCyy', 'q', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:string()]	=
+string(collation-key('abc', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive'))	[xs:string(AABBAABCAABD)]	=
+deep-equal('ABC', 'abc', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:boolean(true)]	=
+deep-equal(('a', 'B'), ('A', 'b'), 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:boolean(true)]	=
+distinct-values(('a', 'A', 'b'), 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:string(a) xs:string(b)]	=
+index-of(('a', 'A', 'b'), 'a', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:integer(1) xs:integer(2)]	=
+max(('a', 'B', 'c'), 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:string(c)]	=
+min(('a', 'B', 'c'), 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:string(a)]	=
+sort(('b', 'C', 'a'), 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')	[xs:string(a) xs:string(b) xs:string(C)]	=
+compare('ÄBC', 'äbc', 'http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive')	[xs:integer(0)]	=
+compare('ß', 'SS', 'http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive')	[xs:integer(1)]	=
+compare('abc', 'abd', 'http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive')	[xs:integer(-1)]	=
+contains('xÄBCy', 'äbc', 'http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive')	[xs:boolean(true)]	=
+ends-with('xÄBC', 'äbc', 'http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive')	[xs:boolean(true)]	=
+starts-with('ÄBC', 'äb', 'http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive')	[xs:boolean(true)]	=
+substring-before('xxÄBCyy', 'äbc', 'http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive')	[xs:string(xx)]	=
+substring-after('xxÄBCyy', 'äbc', 'http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive')	[xs:string(yy)]	=
+string(collation-key('abc', 'http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive'))	[xs:string(AABhAABiAABj)]	=
+deep-equal('ÄBC', 'äbc', 'http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive')	[xs:boolean(true)]	=
+distinct-values(('ä', 'Ä', 'b'), 'http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive')	[xs:string(ä) xs:string(b)]	=
+string(collation-key('a1', 'http://saxon.sf.net/collation/alphaNumeric?base=http://www.w3.org/2005/xpath-functions/collation/codepoint'))	[xs:string(AABhAAEB)]	=
+sort(('a10', 'a9', 'a1'), 'http://saxon.sf.net/collation/alphaNumeric?base=http://www.w3.org/2005/xpath-functions/collation/codepoint')	[xs:string(a1) xs:string(a9) xs:string(a10)]	=
+compare('a10', 'a9', 'http://saxon.sf.net/collation/alphaNumeric?base=http://www.w3.org/2005/xpath-functions/collation/codepoint')	[xs:integer(1)]	=
+compare('a10', 'a9', 'http://saxon.sf.net/collation?alphanumeric=codepoint')	[xs:integer(1)]	=
+compare('abc', 'ABC', 'http://www.w3.org/2013/collation/UCA?strength=primary')	[xs:integer(0)]	=
+compare('abc', 'ABC', 'http://www.w3.org/2013/collation/UCA?strength=secondary')	[xs:integer(0)]	=
+compare('abc', 'ábc', 'http://www.w3.org/2013/collation/UCA?strength=secondary')	[xs:integer(-1)]	=
+compare('abc', 'ábc', 'http://www.w3.org/2013/collation/UCA?strength=1')	[xs:integer(0)]	=
+compare('abc', 'abd', 'http://www.w3.org/2013/collation/UCA')	[xs:integer(-1)]	=
+compare('a', 'b', 'http://www.w3.org/2013/collation/UCA?lang=en')	[xs:integer(-1)]	=
+compare('a', 'B', 'http://www.w3.org/2013/collation/UCA?lang=en')	[xs:integer(-1)]	=
+compare('a', 'b', 'http://www.w3.org/2013/collation/UCA?fallback=no')	!FOCH0002 Error in UCA Collation URI http://www.w3.org/2013/collation/UCA?fallback=no: fallback=no is not supported in Saxon-HE	=
+compare('a', 'b', 'http://www.w3.org/2013/collation/UCA?fallback=maybe')	!FOCH0002 Error in UCA Collation URI http://www.w3.org/2013/collation/UCA?fallback=maybe: value of fallback must be yes|no	=
+compare('a', 'b', 'http://www.w3.org/2013/collation/UCA?fallback=no;nonsense=1')	!FOCH0002 Error in UCA Collation URI http://www.w3.org/2013/collation/UCA?fallback=no;nonsense=1: unknown parameter:nonsense 	=
+compare('a', 'b', 'http://www.w3.org/2013/collation/UCA?lang=x_y')	!FOCH0002 Error in UCA Collation URI http://www.w3.org/2013/collation/UCA?lang=x_y: value of lang must be a valid language code	=
+compare('a', 'b', 'http://www.w3.org/2013/collation/UCA?nonsense=1')	[xs:integer(-1)]	=
+compare('a10', 'a9', 'http://www.w3.org/2013/collation/UCA?numeric=yes')	[xs:integer(1)]	=
+contains('xABCy', 'abc', 'http://www.w3.org/2013/collation/UCA?strength=primary')	[xs:boolean(true)]	=
+starts-with('ABCy', 'abc', 'http://www.w3.org/2013/collation/UCA?strength=primary')	[xs:boolean(true)]	=
+ends-with('xABC', 'abc', 'http://www.w3.org/2013/collation/UCA?strength=primary')	[xs:boolean(true)]	=
+substring-before('xxABCyy', 'abc', 'http://www.w3.org/2013/collation/UCA?strength=primary')	[xs:string(xx)]	=
+substring-after('xxABCyy', 'abc', 'http://www.w3.org/2013/collation/UCA?strength=primary')	[xs:string(yy)]	=
+substring-after('xxABCyy', 'q', 'http://www.w3.org/2013/collation/UCA?strength=primary')	[xs:string()]	=
+deep-equal('ABC', 'abc', 'http://www.w3.org/2013/collation/UCA?strength=primary')	[xs:boolean(true)]	=
+distinct-values(('a', 'A', 'b'), 'http://www.w3.org/2013/collation/UCA?strength=primary')	[xs:string(a) xs:string(b)]	=
+sort(('b', 'C', 'a'), 'http://www.w3.org/2013/collation/UCA?lang=en')	[xs:string(a) xs:string(b) xs:string(C)]	=
+collation-key('abc', 'http://www.w3.org/2013/collation/UCA?strength=primary') eq collation-key('ABC', 'http://www.w3.org/2013/collation/UCA?strength=primary')	[xs:boolean(true)]	=
+collation-key('abc', 'http://www.w3.org/2013/collation/UCA?strength=tertiary') eq collation-key('ABC', 'http://www.w3.org/2013/collation/UCA?strength=tertiary')	[xs:boolean(false)]	=
+compare('abc', 'ABC', 'http://saxon.sf.net/collation?ignore-case=yes')	[xs:integer(0)]	=
+compare('abc', 'ábc', 'http://saxon.sf.net/collation?ignore-modifiers=yes')	[xs:integer(0)]	=
+compare('abc', 'ABC', 'http://saxon.sf.net/collation?strength=tertiary')	[xs:integer(-1)]	=
+compare('abc', 'ABC', 'http://saxon.sf.net/collation?strength=wrong')	! strength must be primary, secondary, tertiary, or identical	=
+compare('abc', 'ABC', 'http://saxon.sf.net/collation?ignore-case=maybe')	! ignore-case must be yes or no	=
+compare('a', 'A', 'http://saxon.sf.net/collation?case-order=upper-first')	[xs:integer(1)]	=
+compare('a', 'A', 'http://saxon.sf.net/collation?case-order=lower-first')	[xs:integer(-1)]	=
+compare('a', 'A', 'http://saxon.sf.net/collation?case-order=sideways')	! case-order must be lower-first, upper-first, or #default	=
+compare('a', 'b', 'http://saxon.sf.net/collation?alphanumeric=maybe')	! alphanumeric must be yes, no, or codepoint	=
+compare('a10', 'a9', 'http://saxon.sf.net/collation?alphanumeric=yes')	[xs:integer(1)]	=
+compare('a', 'b', 'http://saxon.sf.net/collation?decomposition=odd')	! decomposition must be none, standard, or full	=
+compare('a', 'b', 'http://saxon.sf.net/collation')	[xs:integer(-1)]	=
+compare('a', 'b', 'http://saxon.sf.net/collation?lang=en;strength=primary')	[xs:integer(-1)]	=
+contains('xABCy', 'abc', 'http://saxon.sf.net/collation?strength=primary')	[xs:boolean(true)]	=

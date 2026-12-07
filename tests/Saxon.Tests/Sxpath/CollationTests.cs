@@ -1,0 +1,146 @@
+// New in the port: tests of the collations that the reference answers (XPathReferenceTests)
+// can't show: the Java bugs the port doesn't keep, and what .NET's orderings do in place of
+// java.text's.
+
+using Saxon.Expr.Sort;
+using Saxon.Lib;
+using Saxon.Om;
+using Saxon.Str;
+using Saxon.Sxpath;
+using Saxon.Trans;
+
+namespace Saxon.Tests.Sxpath;
+
+public class CollationTests
+{
+    private const string Html = "http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive";
+    private const string Unicode = "http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive";
+    private const string Uca = "http://www.w3.org/2013/collation/UCA";
+
+    private readonly Configuration _config = new();
+
+    private IList<IItem> Run(string xpath)
+    {
+        var xpe = new XPathEvaluator(_config).CreateExpression(xpath);
+        return xpe.Evaluate(xpe.CreateDynamicContext(null));
+    }
+
+    // Adds a collation argument to a call.
+    private static string WithCollation(string call, string collation) =>
+        call.Substring(0, call.Length - 1) + $", '{collation}')";
+
+    private string Value(string xpath) => string.Join(" ", Run(xpath).Select(i => i.StringValue));
+
+    [Theory]
+    [InlineData(Html)]
+    [InlineData(Unicode)]
+    public void EndsWithALongerStringIsFalse(string collation)
+    {
+        // SAXON-BUGS.md 44: the Java looks for the suffix at a negative offset, which throws
+        // IndexOutOfBoundsException.
+        Assert.Equal("false", Value($"ends-with('a', 'abc', '{collation}')"));
+        Assert.Equal("true", Value($"ends-with('xABC', 'abc', '{collation}')"));
+    }
+
+    [Theory]
+    [InlineData("substring-after('İxyz', 'x')", "yz")]
+    [InlineData("substring-before('İxyz', 'y')", "İx")]
+    [InlineData("substring-after('xİyz', 'İ')", "yz")]
+    [InlineData("ends-with('xİ', 'i̇')", "true")]
+    public void SubstringsAreTakenFromTheRightPlaceWhenLowerCaseIsLonger(string call, string expected)
+    {
+        // SAXON-BUGS.md 45: İ (U+0130) is two characters in lower case, and the Java uses the
+        // offsets in the lower-case string as offsets in the original, giving "z" and "İxy".
+        Assert.Equal(expected, Value(WithCollation(call, Unicode)));
+    }
+
+    [Fact]
+    public void AnAlphanumericCollationOverAnUnknownCollationIsUnknown()
+    {
+        // SAXON-BUGS.md 46: the Java makes an AlphanumericCollator over a null base collation,
+        // which throws NullPointerException when used.
+        var e = Assert.Throws<XPathException>(() =>
+            Run("compare('a', 'b', 'http://saxon.sf.net/collation/alphaNumeric?base=http://example.com/none')"));
+        Assert.Equal("FOCH0002", e.ErrorCodeQName?.LocalPart);
+        Assert.Null(_config.GetCollation(AlphanumericCollator.Prefix + "http://example.com/none"));
+    }
+
+    [Theory]
+    [InlineData("compare('a', 'B')", "-1")]
+    [InlineData("compare('B', 'a')", "1")]
+    [InlineData("compare('abc', 'ABC')", "-1")]
+    [InlineData("sort(('b', 'C', 'a', 'B'))", "a b B C")]
+    public void TheUcaCollationOrdersAsTheCultureDoes(string call, string expected) =>
+        Assert.Equal(expected, Value(WithCollation(call, Uca)));
+
+    [Theory]
+    [InlineData("?lang=sv", "z", "ö", -1)]
+    [InlineData("?lang=de", "z", "ö", 1)]
+    [InlineData("?strength=identical", "a", "a", 0)]
+    [InlineData("?strength=primary", "resume", "résumé", 0)]
+    [InlineData("?strength=secondary", "resume", "résumé", -1)]
+    [InlineData("?strength=secondary", "RÉSUMÉ", "résumé", 0)]
+    [InlineData("?strength=tertiary", "RÉSUMÉ", "résumé", 1)]
+    public void TheUcaParametersChooseTheOrdering(string query, string a, string b, int expected)
+    {
+        var collator = _config.GetCollation(Uca + query)!;
+        Assert.Equal(expected, Math.Sign(collator.CompareStrings(StringView.Of(a), StringView.Of(b))));
+        var keyOrder = ((CollationMatchKey)collator.GetCollationKey(StringView.Of(a)))
+            .CompareTo((CollationMatchKey)collator.GetCollationKey(StringView.Of(b)));
+        Assert.Equal(expected, Math.Sign(keyOrder));
+    }
+
+    [Fact]
+    public void SubstringsMatchAfterCharactersOutsideTheBmp()
+    {
+        var c = (ISubstringMatcher)_config.GetCollation(Uca + "?strength=primary")!;
+        var s = StringView.Of("\U0001F600xABCy");
+        Assert.Equal("\U0001F600x", c.SubstringBefore(s, StringView.Of("abc")).ToString());
+        Assert.Equal("y", c.SubstringAfter(s, StringView.Of("abc")).ToString());
+        Assert.True(c.Contains(s, StringView.Of("ABC")));
+        Assert.False(c.Contains(s, StringView.Of("abd")));
+    }
+
+    [Fact]
+    public void UpperOrLowerCaseFirstBreaksTies()
+    {
+        var upper = _config.GetCollation("http://saxon.sf.net/collation?case-order=upper-first")!;
+        var lower = _config.GetCollation("http://saxon.sf.net/collation?case-order=lower-first")!;
+        Assert.IsType<CaseFirstCollator>(upper);
+        Assert.True(upper.CompareStrings(StringView.Of("Ab"), StringView.Of("ab")) < 0);
+        Assert.True(lower.CompareStrings(StringView.Of("Ab"), StringView.Of("ab")) > 0);
+        Assert.True(lower.CompareStrings(StringView.Of("a"), StringView.Of("b")) < 0);
+    }
+
+    [Fact]
+    public void ARegisteredCollationIsFoundBeforeTheResolver()
+    {
+        const string uri = "http://example.com/my-collation";
+        Assert.Null(_config.GetCollation(uri));
+        _config.RegisterCollation(uri, Html5CaseBlindCollator.Instance);
+        Assert.Equal("0", Value($"compare('abc', 'ABC', '{uri}')"));
+    }
+
+    [Fact]
+    public void AResolverCanAddCollations()
+    {
+        _config.CollationUriResolver = new FixedResolver();
+        Assert.Equal("0", Value("compare('abc', 'ABC', 'http://example.com/any')"));
+        Assert.Same(CodepointCollator.Instance, _config.GetCollation(NamespaceConstant.CodepointCollationUri));
+    }
+
+    [Theory]
+    [InlineData("http://saxon.sf.net/collation?class=com.example.C", "Failed to load collation class com.example.C")]
+    [InlineData("http://saxon.sf.net/collation?rules=a%3Cb", "Invalid collation rules")]
+    public void JavaOnlyCollationParametersAreErrors(string uri, string message)
+    {
+        var e = Assert.Throws<XPathException>(() => _config.GetCollation(uri));
+        Assert.StartsWith(message, e.Message, StringComparison.Ordinal);
+    }
+
+    private sealed class FixedResolver : ICollationUriResolver
+    {
+        public IStringCollator? Resolve(string collationUri, Configuration config) =>
+            UnicodeCaseBlindCollator.Instance;
+    }
+}

@@ -8,6 +8,7 @@ using System.Xml;
 using Saxon.Event;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trans;
 using Saxon.Tree.Tiny;
 using Saxon.Tree.Util;
 using Saxon.Type;
@@ -156,17 +157,56 @@ public class Configuration
     public Expr.Parser.ContextItemStaticInfo MakeContextItemStaticInfo(IItemType itemType, Expr.Parser.Optionality status) =>
         new(itemType, status);
 
+    private readonly Dictionary<string, IStringCollator> _collationMap = new(StringComparer.Ordinal);
+
     /// <summary>
-    /// In part: the collation with a given URI, or null if it isn't known. Only the Unicode
-    /// code point collation is available so far (null also means it): the others come with
-    /// collations.
+    /// The resolver for collation URIs that aren't built in or registered (by default
+    /// <see cref="StandardCollationUriResolver"/>).
     /// </summary>
-    /// <param name="collationName">The collation URI.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method, as in the Java, which looks in the configuration's collation map.")]
-    public IStringCollator? GetCollation(string? collationName) =>
-        collationName is null || collationName == NamespaceConstant.CodepointCollationUri
-            ? Expr.Sort.CodepointCollator.Instance
-            : null;
+    public ICollationUriResolver CollationUriResolver { get; set; } = StandardCollationUriResolver.Instance;
+
+    /// <summary>Registers a collation under a URI, ahead of <see cref="CollationUriResolver"/>.</summary>
+    /// <param name="collationUri">The absolute collation URI.</param>
+    /// <param name="collator">The collation.</param>
+    public void RegisterCollation(string collationUri, IStringCollator collator)
+    {
+        if (collationUri is null)
+        {
+            throw new ArgumentNullException(nameof(collationUri));
+        }
+        _collationMap[collationUri] = collator ?? throw new ArgumentNullException(nameof(collator));
+    }
+
+    /// <summary>
+    /// The collation with a given URI, or null if it isn't known: the built-in collations, then
+    /// those registered with <see cref="RegisterCollation"/>, then <see cref="CollationUriResolver"/>'s.
+    /// </summary>
+    /// <param name="collationName">The absolute collation URI (null means the code point collation).</param>
+    /// <exception cref="XPathException">The URI is recognized but its parameters are wrong.</exception>
+    public IStringCollator? GetCollation(string? collationName)
+    {
+        if (collationName is null || collationName == NamespaceConstant.CodepointCollationUri)
+        {
+            return Expr.Sort.CodepointCollator.Instance;
+        }
+        if (collationName == NamespaceConstant.Html5CaseBlindCollationUri)
+        {
+            return Expr.Sort.Html5CaseBlindCollator.Instance;
+        }
+        if (collationName == NamespaceConstant.UnicodeCaseBlindCollationUri)
+        {
+            return Expr.Sort.UnicodeCaseBlindCollator.Instance;
+        }
+        if (collationName.StartsWith(Expr.Sort.AlphanumericCollator.Prefix, StringComparison.Ordinal))
+        {
+            // SAXON-BUGS.md 46: the Java makes a collation over null when the base is unknown.
+            var baseCollator = GetCollation(collationName.Substring(Expr.Sort.AlphanumericCollator.Prefix.Length));
+            return baseCollator is null ? null : new Expr.Sort.AlphanumericCollator(baseCollator);
+        }
+        return _collationMap.TryGetValue(collationName, out var collator)
+            ? collator
+            : CollationUriResolver.Resolve(collationName, this);
+    }
 
     /// <summary>XSD 1.0 (for <see cref="XsdVersion"/>).</summary>
     public const int Xsd10 = 10;

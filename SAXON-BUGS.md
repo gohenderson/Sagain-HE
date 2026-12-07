@@ -60,6 +60,9 @@ a test (CLAUDE.md).
 | 41 | `regex/OpCharClass.display` | Writes every range from the second range's points, and closes with `[` | [#24] | No |
 | 42 | `functions/DeepEqual.deepEqual(NodeInfo, …)` | Names the first attribute twice when two attributes' names differ | [#26] | No |
 | 43 | `functions/DeepEqual.hash`, `nodeHashCode` | Unordered comparisons miss items that are deep-equal under a collation, normalization or timezone | [#26] | No |
+| 44 | `expr/sort/HTML5CaseBlindCollator.endsWith`, `UnicodeCaseBlindCollator.endsWith` | Throw `IndexOutOfBoundsException` when the suffix is longer than the string | [#28] | No |
+| 45 | `expr/sort/UnicodeCaseBlindCollator.substringBefore`, `substringAfter` | Cut the string in the wrong place after a character whose lower case is longer | [#28] | No |
+| 46 | `Configuration.getCollation` | An alphanumeric collation over an unknown collation throws `NullPointerException` when used | [#28] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -722,6 +725,53 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `IntSetTests.OpCharClassDisplaysEachRange`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.expr.sort`
+
+### 44. The case-blind collations' `endsWith` throws when the suffix is longer
+
+- **Java:** `expr/sort/HTML5CaseBlindCollator.java`, `endsWith`, line 138, and
+  `expr/sort/UnicodeCaseBlindCollator.java`, `endsWith`, line 107.
+- **What goes wrong:** both call `normalize(s1).hasSubstring(normalize(s2), s1.length() -
+  s2.length())`, and `hasSubstring` throws when the offset is negative. So
+  `ends-with('a', 'abc', $collation)` with either collation fails with
+  `IndexOutOfBoundsException` instead of giving false. (The Unicode one also uses the original
+  lengths as offsets into the lower-cased strings, which can differ: see 45.)
+- **Confirmed:** on the Java reference build, by the reference tool (both throw).
+- **Port:** false when the suffix is longer; the Unicode collation compares the lower-cased
+  strings' own lengths.
+- **Test:** `CollationTests.EndsWithALongerStringIsFalse`.
+- **Reported to Saxonica:** no.
+
+### 45. `UnicodeCaseBlindCollator`'s substrings are cut in the wrong place
+
+- **Java:** `expr/sort/UnicodeCaseBlindCollator.java`, `substringAfter`, lines 134-140, and
+  `substringBefore`, lines 152-158.
+- **What goes wrong:** they find the match in the lower-cased strings and cut the original
+  string at that offset (and, for `substringAfter`, the original second string's length on
+  from it). A character whose lower case is longer, such as İ (U+0130, which lower-cases to
+  i and U+0307), shifts the offsets: `substring-after('İxyz', 'x', $unicode)` gives "z" and
+  `substring-before('İxyz', 'y', $unicode)` gives "İxy", where they should give "yz" and "İx".
+- **Confirmed:** on the Java reference build, by the reference tool.
+- **Port:** maps the match's start and end in the lower-cased string back to positions in the
+  original.
+- **Test:** `CollationTests.SubstringsAreTakenFromTheRightPlaceWhenLowerCaseIsLonger`.
+- **Reported to Saxonica:** no.
+
+## `net.sf.saxon`
+
+### 46. An alphanumeric collation over an unknown collation fails with NullPointerException
+
+- **Java:** `Configuration.java`, `getCollation(String)`, lines 1681-1683.
+- **What goes wrong:** for `http://saxon.sf.net/collation/alphaNumeric?base=<uri>` it returns
+  `new AlphanumericCollator(getCollation(<uri>))` without checking the base collation was
+  found, so an unknown base gives a collation over null, and
+  `compare('a', 'b', 'http://saxon.sf.net/collation/alphaNumeric?base=http://example.com/none')`
+  fails with `NullPointerException` instead of FOCH0002.
+- **Confirmed:** on the Java reference build, by the reference tool.
+- **Port:** the URI is unknown (null), so the caller reports FOCH0002.
+- **Test:** `CollationTests.AnAlphanumericCollationOverAnUnknownCollationIsUnknown`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -753,3 +803,4 @@ owner of this repository.
 [#23]: https://github.com/gohenderson/XsltSharp/pull/23
 [#24]: https://github.com/gohenderson/XsltSharp/pull/24
 [#26]: https://github.com/gohenderson/XsltSharp/pull/26
+[#28]: https://github.com/gohenderson/XsltSharp/pull/28

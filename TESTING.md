@@ -121,7 +121,8 @@ so the expected answers are always the Java's own.
   `array(...)` types, every ported `array:` function, an array called as a function), lookups
   (`?`), `fn:apply`, the regex functions (`matches`, `replace`, `tokenize`,
   `analyze-string`), `sort` and `array:sort` (keys, collations, NaN, values that can't be
-  compared, stability, more than 32 items), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
+  compared, stability, more than 32 items), collations (HTML and Unicode case-insensitive,
+  alphanumeric, `collation-key`, and UCA and Saxon collation URIs with each parameter), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
   and function items, every ported
   function with ordinary, empty, wrong and edge-case arguments, the
   optimizer's rewrites of function calls, variables of several types, and syntax, static and
@@ -159,10 +160,11 @@ XPath API (`Saxon.Sxpath`) and counts, for each test set:
 - *N/A*: the test case's dependencies leave it out of Saxon-HE's XPath 3.1 (XQuery only,
   XPath 4.0, schema awareness and other features HE hasn't got, XML 1.1, and for now the
   dependencies the driver doesn't check, such as languages and calendars);
-- *not run*: the driver can't set up its environment (schemas, decimal formats, collations,
+- *not run*: the driver can't set up its environment (schemas, decimal formats,
   resources, collections, documents for `fn:doc`) or check its assertion (`assert-xml` and the
   serialization ones) yet. It lists why, most common first. `assert-deep-eq` uses the port's
-  `fn:deep-equal`.
+  `fn:deep-equal`. An environment's collations are the port's; the catalogue's own
+  `…/collation/caseblind` is registered as a secondary-strength collation, which ignores case.
 
 It also says how many failures come from parts the port hasn't got yet (they throw
 `NotSupportedException`). CI's *QT3 conformance* job runs the whole catalogue at a fixed QT3

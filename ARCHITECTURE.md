@@ -165,7 +165,9 @@ Bottom-up, so each step can be tested on its own against the Java:
       here from step 6 because these four functions were about two fifths of the QT3 tests
       that failed.
    4. Sorting, collations, sets and patterns; `fn:deep-equal()` first (done), because it was
-      the largest cause of QT3 failures and the driver's `assert-deep-eq` needs it.
+      the largest cause of QT3 failures and the driver's `assert-deep-eq` needs it, then
+      `fn:sort` and `array:sort` (done) and collations (done). Still to come: XSLT's and
+      XQuery's sorting (`SortExpression`), and patterns.
    5. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
@@ -696,7 +698,7 @@ Shape (idiomatic .NET, same behaviour):
 
 Not yet ported (they come in the next pull requests): maps, arrays and lookups; casts and
 constructor functions for union and list types; XSLT's and XQuery's sorting (`SortExpression`
-and its sort keys), collations other than the codepoint collation, and patterns. The parser throws `NotSupportedException` for the constructs.
+and its sort keys), and patterns. The parser throws `NotSupportedException` for the constructs.
 
 Checked against the Java: `XPathReferenceTests` evaluates each expression of
 `XPathReference.inputs.txt` (with variables and documents) and compares its result, or its
@@ -788,8 +790,6 @@ Shape (idiomatic .NET, same behaviour):
 - `Configuration.DefaultLanguage` (for `default-language()`) is the current culture's
   two-letter language, as the Java takes the JVM's default locale. `static-base-uri()` is
   always the base URI at compile time: relocatable packages come with XSLT.
-- Only the Unicode code point collation exists so far, so any other collation name gives
-  FOCH0002 (the HTML ASCII case-insensitive collation comes with collations).
 - `sort()` and `array:sort()` sort with a stable sort of the port's own (`SortBy`), as the
   Java's `List.sort` (TimSort) is stable and .NET's `List.Sort` isn't. For fewer than 32
   items it makes TimSort's comparisons in TimSort's order (the run at the start, then binary
@@ -832,6 +832,56 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
   as `map:get` or `array:get` on the constructor's first member however many it has, so extra
   arguments are dropped instead of raising FOAP0001; the port rewrites only a constructor of
   one member.
+
+### `net.sf.saxon.expr.sort` and `lib`: collations
+
+`Configuration.GetCollation` finds collations as the Java's `getCollation` does: the code
+point, HTML ASCII case-insensitive and Unicode case-insensitive collations, Saxon's
+`alphaNumeric?base=` collations, then those registered with `RegisterCollation`, then the
+`CollationUriResolver` (by default `StandardCollationUriResolver`, for Saxon's
+`http://saxon.sf.net/collation?…` URIs and the UCA URIs
+`http://www.w3.org/2013/collation/UCA?…`). `fn:collation-key` is ported with them.
+
+Differences:
+
+- The Java builds Saxon's and the UCA collations on `java.text.RuleBasedCollator`; .NET has
+  no such class, so they use a culture's `CompareInfo` (`CompareInfoCollator`, standing for
+  `SimpleCollation` and `RuleBasedSubstringMatcher`; `UcaCollator` for
+  `UcaCollatorUsingJava`). That is ICU's ordering on .NET 5 and later and Windows NLS on .NET
+  Framework, so strings can sort differently from the Java's in places (punctuation,
+  ignorable characters, some scripts), and collation keys have different bytes. The
+  strengths map to `CompareOptions`: primary ignores case, accents, kana type and width;
+  secondary ignores case, kana type and width; tertiary is `None`; identical is `None` with
+  ties broken by code point. With no `lang`, the ordering is the invariant culture's, where
+  the Java takes the JVM's default locale; an unknown language also falls back to it, as
+  Java's falls back to the root locale.
+- Substring matching (`contains` and the rest) uses `CompareInfo.IndexOf`, `IsPrefix` and
+  `IsSuffix` instead of walking collation elements; at identical strength it is ordinal.
+  Offsets are converted to code points, which the Java doesn't do (it uses a `String`'s
+  offsets as code point offsets).
+- Saxon's collation URIs: `class` (a Java class) and `rules` (`RuleBasedCollator` rules) are
+  errors, and `decomposition` is checked but has no effect (.NET's orderings normalize).
+  The UCA URIs take `fallback`, `lang`, `strength` and `numeric`, and accept and ignore the
+  other parameters, as the Java does.
+- `CollationMatchKey` holds a sort key's bytes rather than a `java.text.CollationKey`.
+
+Checked against the Java: the "Collations" section of `XPathReference.inputs.txt`, which
+calls each string function with the HTML and Unicode case-insensitive collations, the
+alphanumeric collations, and UCA and Saxon collation URIs with each parameter and wrong
+values; `CollationTests` checks what the reference answers can't (the cultures' orderings).
+
+Java bugs not kept (each has a test in `CollationTests`, and each was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `HTML5CaseBlindCollator.endsWith` and `UnicodeCaseBlindCollator.endsWith` look for the
+  suffix at a negative offset when it is longer than the string, which throws
+  `IndexOutOfBoundsException`; the port gives false.
+- `UnicodeCaseBlindCollator.substringBefore` and `substringAfter` use offsets in the
+  lower-cased string as offsets in the original, which are wrong after a character whose lower
+  case is longer (İ); the port maps them back to the original.
+- `Configuration.getCollation` makes an alphanumeric collation over an unknown base collation
+  as a collation over null, which throws `NullPointerException` when used; the port treats the
+  URI as unknown (FOCH0002).
 
 ### `net.sf.saxon.ma.map` and `ma.trie`: maps
 

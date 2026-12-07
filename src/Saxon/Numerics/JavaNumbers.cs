@@ -599,6 +599,17 @@ public static class JavaNumbers
     }
 
     /// <summary>
+    /// Java's <c>BigInteger.toByteArray()</c>: the two's-complement value, big-endian, in the
+    /// fewest bytes that hold it with its sign bit.
+    /// </summary>
+    public static byte[] ToByteArray(BigInteger value)
+    {
+        var bytes = value.ToByteArray(); // little-endian, the fewest bytes
+        Array.Reverse(bytes);
+        return bytes;
+    }
+
+    /// <summary>
     /// Java's <c>BigInteger.longValue()</c>: the low 64 bits, so a value too big for a long wraps
     /// rather than failing as .NET's conversion does.
     /// </summary>
