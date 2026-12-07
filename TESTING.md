@@ -102,6 +102,14 @@ so the expected answers are always the Java's own.
   documents avoid what an `XmlReader` can't report (ARCHITECTURE.md). `TinyTreeReferenceTests`
   checks the port against it; `TinyTreeTests` covers the loader's settings, security, errors,
   line numbers, the condensed builder and the builder monitor.
+- Regular expressions (`regex`): `tools/reference/RegexReference.java`, with
+  `tests/Saxon.Tests/Regex/RegexReference.inputs.txt` (about 3,000 regular expressions, each
+  with flags and an input: every construct, quantifier, back-reference, flag, escape, Unicode
+  category and block, case-blind matching, XPath 4.0's additions, and syntax errors; most come
+  from a fixed-seed generator, the rest are chosen) and `RegexReference.expected.txt` (for each,
+  what Saxon's Java engine gives for `matches`, `containsMatch`, `tokenize`, `replace` and
+  `analyze-string`, or the error code and message). `RegexReferenceTests` checks the port
+  against it; `IntSetTests` covers the bug fixes in the integer sets and the engine.
 - XPath (`expr`, `expr.parser`, `sxpath`, `functions`, `ma`): `tools/reference/XPathReference.java`,
   with `tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt` (about 1,800 XPath expressions:
   literals and numbers, arithmetic, comparisons of every kind, casts, ranges, `for`, `let`,

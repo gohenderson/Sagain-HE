@@ -16,6 +16,13 @@
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <InternalsVisibleTo Include="Saxon.Tests" />
   </ItemGroup>
+  <!-- Saxon's Unicode data for regular expressions (categories, case variants, blocks), from the
+       Java source's resources: embedded as they are. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/categories.xml" LogicalName="Saxon.Data.categories.xml" Link="Data/categories.xml" />
+    <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/casevariants.xml" LogicalName="Saxon.Data.casevariants.xml" Link="Data/casevariants.xml" />
+    <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/unicodeBlocks.xml" LogicalName="Saxon.Data.unicodeBlocks.xml" Link="Data/unicodeBlocks.xml" />
+  </ItemGroup>
   <!-- .NET Framework 4.8 only: Span<T> and ReadOnlySpan<T>, which .NET 6 and later have built in
        (ARCHITECTURE.md, "Targets"). -->
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">

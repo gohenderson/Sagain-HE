@@ -168,6 +168,55 @@ public class Configuration
             ? Expr.Sort.CodepointCollator.Instance
             : null;
 
+    /// <summary>XSD 1.0 (for <see cref="XsdVersion"/>).</summary>
+    public const int Xsd10 = 10;
+
+    /// <summary>XSD 1.1 (for <see cref="XsdVersion"/>).</summary>
+    public const int Xsd11 = 11;
+
+    /// <summary>
+    /// The version of XML Schema whose rules apply, <see cref="Xsd10"/> or <see cref="Xsd11"/>
+    /// (Java <c>getXsdVersion()</c>, Feature.XSD_VERSION); XSD 1.1 by default. Regular
+    /// expressions follow XSD 1.1's syntax when it is 1.1.
+    /// </summary>
+    public int XsdVersion { get; set; } = Xsd11;
+
+    /// <summary>
+    /// How many times a regular expression may backtrack before matching fails with an error,
+    /// or -1 for no limit (Feature.REGEX_BACKTRACKING_LIMIT); 10,000,000 by default.
+    /// </summary>
+    public int RegexBacktrackingLimit { get; set; } = 10000000;
+
+    /// <summary>
+    /// Compiles a regular expression with its flags, for a language such as <c>"XP31"</c> or
+    /// <c>"XP31/XSD11"</c>, adding any warnings to a list if one is given. (The Java asks the
+    /// platform, <c>JavaPlatform.compileRegularExpression</c>, which is ported here.)
+    /// </summary>
+    /// <exception cref="Trans.XPathException">The flags (FORX0001) or the regular expression (FORX0002) are invalid.</exception>
+    /// <exception cref="NotSupportedException">
+    /// The flags ask for the platform's own regular expressions (<c>!</c>, or <c>j</c> after a
+    /// semicolon), which the Java gives with <c>java.util.regex</c>: not ported.
+    /// </exception>
+    public Regex.IRegularExpression CompileRegularExpression(Str.UnicodeString regex, string flags, string hostLanguage, IList<string>? warnings)
+    {
+        if (flags is null)
+        {
+            throw new ArgumentNullException(nameof(flags));
+        }
+        // "!" is a flag (undocumented) asking for the platform's own regex syntax
+        if (flags.IndexOf('!') >= 0)
+        {
+            throw new NotSupportedException("The platform's own regular expressions (flag '!') aren't ported");
+        }
+        // implementation-defined flags follow a semicolon in the flags string
+        var semi = flags.IndexOf(';');
+        if (semi >= 0 && flags.IndexOf('j', semi) >= 0)
+        {
+            throw new NotSupportedException("The platform's own regular expressions (flag ';j') aren't ported");
+        }
+        return new Regex.ARegularExpression(regex, flags, hostLanguage, warnings, this);
+    }
+
     /// <summary>
     /// The functions in the <c>fn:</c> namespace for XSLT: 20 gives XPath 2.0's, 30, 31 or
     /// 305 XSLT 3.0's (XPath 3.1's with XSLT's own).

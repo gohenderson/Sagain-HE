@@ -160,12 +160,16 @@ Bottom-up, so each step can be tested on its own against the Java:
    1. A driver for the W3C QT3 test suite (a first one runs the XPath 3.1 tests: TESTING.md,
       "Conformance").
    2. Higher-order functions (function items: done), maps and arrays (done).
-   3. Sorting, collations, sets and patterns.
-   4. The `Saxon.Api` XPath API.
+   3. Regular expressions (`regex`, and the integer sets of `z` it uses): the engine is
+      done, then `fn:matches`, `fn:replace`, `fn:tokenize` and `fn:analyze-string`. Moved
+      here from step 6 because these four functions were about two fifths of the QT3 tests
+      that failed.
+   4. Sorting, collations, sets and patterns.
+   5. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
-6. Regular expressions (`regex`), the rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
+6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
 ## Differences
 
@@ -904,6 +908,70 @@ compiled forms of constructors, lookups and the `map:get`/`array:get` rewrites).
 Java bugs not kept: `ApplyFn.makeOptimizedFunctionCall` (under `net.sf.saxon.functions`) and
 `Subsumption.relationshipFromArray` (under `net.sf.saxon.type`); details in
 [SAXON-BUGS.md](SAXON-BUGS.md), bugs 33 and 34.
+
+### `net.sf.saxon.z` and `net.sf.saxon.regex`: integer sets and regular expressions
+
+Ported: the integer sets and predicates the regex engine uses (`IntSet` and its empty,
+universal, singleton, block, range, array, hash and complement sets; `IntPredicateProxy` and
+its set, value, union, except and lambda predicates; the int iterators), and all of the
+regex engine: `RECompiler`, `REProgram`, `REMatcher`, the `Op*` operations, `REFlags`,
+character classes (`net.sf.saxon.regex.charclass`), Unicode categories, blocks and case
+variants, and `ARegularExpression` with its iterators for `matches`, `replace`, `tokenize`
+(both XPath 3.1's and 4.0's) and `analyze-string`. `Configuration.CompileRegularExpression`
+is the way in, as in the Java. The Unicode data files (`categories.xml`, `unicodeBlocks.xml`,
+`casevariants.xml`) are embedded from `java/src/main/resources` unchanged and read with
+`XmlReader`.
+
+Shape (idiomatic .NET, same behaviour):
+
+- `IntIterator` is `IIntIterator` (`HasNext`/`Next`), kept rather than `IEnumerable<int>`:
+  the engine's iterators do their work in `HasNext`, and backtracking depends on when.
+  `IntSet.iterator()` is `IEnumerable<int> Members()`.
+- `IntSet.equals(IntSet)` is `SetEquals`; `Equals(object)` is reference equality, as the
+  sets are mutable.
+- `IntHashMap` and `IntToIntHashMap` are `Dictionary<int, …>`; a missing key in the
+  engine's nesting table counts as `int.MaxValue`, as `IntToIntHashMap`'s default does.
+- The engine (compiler, program, matcher, operations) is `internal`; `IRegularExpression`,
+  `ARegularExpression`, `IRegexIterator`, `IRegexMatchHandler`, `REFlags`,
+  `RESyntaxException` and the character classes are public.
+- An error the Java throws as `UncheckedXPathException` (wrapping an `XPathException`)
+  throws the `XPathException`.
+- The flags `!` and `;j`, which ask the Java for `java.util.regex`, throw
+  `NotSupportedException`: Saxon's own engine is the one the port has.
+- The Java catches `StackOverflowError` while matching and reports SXRE0001; .NET can't catch
+  a stack overflow, so the port doesn't. The backtracking limit
+  (`Configuration.RegexBacktrackingLimit`) is there as in the Java.
+- `Capture` isn't used anywhere in the Java and isn't ported.
+
+Java behaviour kept, though it looks odd (the reference answers depend on it):
+
+- `RECompiler` checks whether an escape's predicate is an `IntValuePredicate` or an
+  `IntSingletonSet` before merging it into a literal; neither is ever true for what it is
+  given, so each such escape stays its own `OpCharClass`.
+- `OpSequence.optimize` optimizes every operation but the last.
+- `REProgram` decides what it can about the start of a match from the operation before it is
+  optimized.
+
+Checked against the Java: `RegexReferenceTests` compiles 3,001 regular expressions (every
+construct, flag, escape, category and block, and every error) with the Java and the port, and
+compares `matches`, `tokenize`, `replace` and `analyze-string` on an input for each
+(TESTING.md).
+
+Java bugs not kept (each has a test in `IntSetTests`, and each was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `IntArraySet.add` and `remove` copy one element too many, so they throw unless the value is
+  the last; the port copies the right number.
+- `IntRangeSet` miscounts its size after `addRange` puts a range before or between others,
+  in its copy constructor and after `clear`; the port keeps the count.
+- `IntBlockSet.size` is one short; the port counts both ends.
+- `IntComplementSet.add` gives false when it adds the value and true when it doesn't, and
+  `containsAll` of the universal set is true exactly when it shouldn't be; the port gives the
+  right answers.
+- `UnicodeBlocks` writes "Loading" and a block's name to standard error for every block; the
+  port writes nothing.
+- `OpCharClass.display` writes every range from the second range's points and ends with `[`;
+  the port writes each range and ends with `]`.
 
 ### `net.sf.saxon.tree.tiny`: the tiny tree, and what builds it
 

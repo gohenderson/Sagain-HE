@@ -1,0 +1,3003 @@
+# Regular expressions for tools/reference/RegexReference.java and RegexReferenceTests.cs.
+# pattern<TAB>flags<TAB>input[<TAB>replacement[<TAB>language]]; \t \n \r \\ and \u{hex} are escapes.
+# Literals, dot and simple classes against many inputs
+a		
+a		a
+a		abc
+a		aaa
+a		abcabc
+a		xaybz
+a		Hello World
+a		a\nb\nc
+a		aBc
+a		123-456
+a		foo bar  baz
+a		\u{1d11e}x\u{1d11e}
+a		\u{e9}t\u{e9}
+abc		
+abc		a
+abc		abc
+abc		aaa
+abc		abcabc
+abc		xaybz
+abc		Hello World
+abc		a\nb\nc
+abc		aBc
+abc		123-456
+abc		foo bar  baz
+abc		\u{1d11e}x\u{1d11e}
+abc		\u{e9}t\u{e9}
+b		
+b		a
+b		abc
+b		aaa
+b		abcabc
+b		xaybz
+b		Hello World
+b		a\nb\nc
+b		aBc
+b		123-456
+b		foo bar  baz
+b		\u{1d11e}x\u{1d11e}
+b		\u{e9}t\u{e9}
+x		
+x		a
+x		abc
+x		aaa
+x		abcabc
+x		xaybz
+x		Hello World
+x		a\nb\nc
+x		aBc
+x		123-456
+x		foo bar  baz
+x		\u{1d11e}x\u{1d11e}
+x		\u{e9}t\u{e9}
+.		
+.		a
+.		abc
+.		aaa
+.		abcabc
+.		xaybz
+.		Hello World
+.		a\nb\nc
+.		aBc
+.		123-456
+.		foo bar  baz
+.		\u{1d11e}x\u{1d11e}
+.		\u{e9}t\u{e9}
+a.c		
+a.c		a
+a.c		abc
+a.c		aaa
+a.c		abcabc
+a.c		xaybz
+a.c		Hello World
+a.c		a\nb\nc
+a.c		aBc
+a.c		123-456
+a.c		foo bar  baz
+a.c		\u{1d11e}x\u{1d11e}
+a.c		\u{e9}t\u{e9}
+[abc]		
+[abc]		a
+[abc]		abc
+[abc]		aaa
+[abc]		abcabc
+[abc]		xaybz
+[abc]		Hello World
+[abc]		a\nb\nc
+[abc]		aBc
+[abc]		123-456
+[abc]		foo bar  baz
+[abc]		\u{1d11e}x\u{1d11e}
+[abc]		\u{e9}t\u{e9}
+[^abc]		
+[^abc]		a
+[^abc]		abc
+[^abc]		aaa
+[^abc]		abcabc
+[^abc]		xaybz
+[^abc]		Hello World
+[^abc]		a\nb\nc
+[^abc]		aBc
+[^abc]		123-456
+[^abc]		foo bar  baz
+[^abc]		\u{1d11e}x\u{1d11e}
+[^abc]		\u{e9}t\u{e9}
+[a-c]		
+[a-c]		a
+[a-c]		abc
+[a-c]		aaa
+[a-c]		abcabc
+[a-c]		xaybz
+[a-c]		Hello World
+[a-c]		a\nb\nc
+[a-c]		aBc
+[a-c]		123-456
+[a-c]		foo bar  baz
+[a-c]		\u{1d11e}x\u{1d11e}
+[a-c]		\u{e9}t\u{e9}
+[a-cx-z]		
+[a-cx-z]		a
+[a-cx-z]		abc
+[a-cx-z]		aaa
+[a-cx-z]		abcabc
+[a-cx-z]		xaybz
+[a-cx-z]		Hello World
+[a-cx-z]		a\nb\nc
+[a-cx-z]		aBc
+[a-cx-z]		123-456
+[a-cx-z]		foo bar  baz
+[a-cx-z]		\u{1d11e}x\u{1d11e}
+[a-cx-z]		\u{e9}t\u{e9}
+\d		
+\d		a
+\d		abc
+\d		aaa
+\d		abcabc
+\d		xaybz
+\d		Hello World
+\d		a\nb\nc
+\d		aBc
+\d		123-456
+\d		foo bar  baz
+\d		\u{1d11e}x\u{1d11e}
+\d		\u{e9}t\u{e9}
+\D		
+\D		a
+\D		abc
+\D		aaa
+\D		abcabc
+\D		xaybz
+\D		Hello World
+\D		a\nb\nc
+\D		aBc
+\D		123-456
+\D		foo bar  baz
+\D		\u{1d11e}x\u{1d11e}
+\D		\u{e9}t\u{e9}
+\s		
+\s		a
+\s		abc
+\s		aaa
+\s		abcabc
+\s		xaybz
+\s		Hello World
+\s		a\nb\nc
+\s		aBc
+\s		123-456
+\s		foo bar  baz
+\s		\u{1d11e}x\u{1d11e}
+\s		\u{e9}t\u{e9}
+\S		
+\S		a
+\S		abc
+\S		aaa
+\S		abcabc
+\S		xaybz
+\S		Hello World
+\S		a\nb\nc
+\S		aBc
+\S		123-456
+\S		foo bar  baz
+\S		\u{1d11e}x\u{1d11e}
+\S		\u{e9}t\u{e9}
+\w		
+\w		a
+\w		abc
+\w		aaa
+\w		abcabc
+\w		xaybz
+\w		Hello World
+\w		a\nb\nc
+\w		aBc
+\w		123-456
+\w		foo bar  baz
+\w		\u{1d11e}x\u{1d11e}
+\w		\u{e9}t\u{e9}
+\W		
+\W		a
+\W		abc
+\W		aaa
+\W		abcabc
+\W		xaybz
+\W		Hello World
+\W		a\nb\nc
+\W		aBc
+\W		123-456
+\W		foo bar  baz
+\W		\u{1d11e}x\u{1d11e}
+\W		\u{e9}t\u{e9}
+\i		
+\i		a
+\i		abc
+\i		aaa
+\i		abcabc
+\i		xaybz
+\i		Hello World
+\i		a\nb\nc
+\i		aBc
+\i		123-456
+\i		foo bar  baz
+\i		\u{1d11e}x\u{1d11e}
+\i		\u{e9}t\u{e9}
+\c		
+\c		a
+\c		abc
+\c		aaa
+\c		abcabc
+\c		xaybz
+\c		Hello World
+\c		a\nb\nc
+\c		aBc
+\c		123-456
+\c		foo bar  baz
+\c		\u{1d11e}x\u{1d11e}
+\c		\u{e9}t\u{e9}
+\I		
+\I		a
+\I		abc
+\I		aaa
+\I		abcabc
+\I		xaybz
+\I		Hello World
+\I		a\nb\nc
+\I		aBc
+\I		123-456
+\I		foo bar  baz
+\I		\u{1d11e}x\u{1d11e}
+\I		\u{e9}t\u{e9}
+\C		
+\C		a
+\C		abc
+\C		aaa
+\C		abcabc
+\C		xaybz
+\C		Hello World
+\C		a\nb\nc
+\C		aBc
+\C		123-456
+\C		foo bar  baz
+\C		\u{1d11e}x\u{1d11e}
+\C		\u{e9}t\u{e9}
+a*		
+a*		a
+a*		abc
+a*		aaa
+a*		abcabc
+a*		xaybz
+a*		Hello World
+a*		a\nb\nc
+a*		aBc
+a*		123-456
+a*		foo bar  baz
+a*		\u{1d11e}x\u{1d11e}
+a*		\u{e9}t\u{e9}
+a+		
+a+		a
+a+		abc
+a+		aaa
+a+		abcabc
+a+		xaybz
+a+		Hello World
+a+		a\nb\nc
+a+		aBc
+a+		123-456
+a+		foo bar  baz
+a+		\u{1d11e}x\u{1d11e}
+a+		\u{e9}t\u{e9}
+a?		
+a?		a
+a?		abc
+a?		aaa
+a?		abcabc
+a?		xaybz
+a?		Hello World
+a?		a\nb\nc
+a?		aBc
+a?		123-456
+a?		foo bar  baz
+a?		\u{1d11e}x\u{1d11e}
+a?		\u{e9}t\u{e9}
+a{2}		
+a{2}		a
+a{2}		abc
+a{2}		aaa
+a{2}		abcabc
+a{2}		xaybz
+a{2}		Hello World
+a{2}		a\nb\nc
+a{2}		aBc
+a{2}		123-456
+a{2}		foo bar  baz
+a{2}		\u{1d11e}x\u{1d11e}
+a{2}		\u{e9}t\u{e9}
+a{2,}		
+a{2,}		a
+a{2,}		abc
+a{2,}		aaa
+a{2,}		abcabc
+a{2,}		xaybz
+a{2,}		Hello World
+a{2,}		a\nb\nc
+a{2,}		aBc
+a{2,}		123-456
+a{2,}		foo bar  baz
+a{2,}		\u{1d11e}x\u{1d11e}
+a{2,}		\u{e9}t\u{e9}
+a{1,2}		
+a{1,2}		a
+a{1,2}		abc
+a{1,2}		aaa
+a{1,2}		abcabc
+a{1,2}		xaybz
+a{1,2}		Hello World
+a{1,2}		a\nb\nc
+a{1,2}		aBc
+a{1,2}		123-456
+a{1,2}		foo bar  baz
+a{1,2}		\u{1d11e}x\u{1d11e}
+a{1,2}		\u{e9}t\u{e9}
+a*?		
+a*?		a
+a*?		abc
+a*?		aaa
+a*?		abcabc
+a*?		xaybz
+a*?		Hello World
+a*?		a\nb\nc
+a*?		aBc
+a*?		123-456
+a*?		foo bar  baz
+a*?		\u{1d11e}x\u{1d11e}
+a*?		\u{e9}t\u{e9}
+a+?		
+a+?		a
+a+?		abc
+a+?		aaa
+a+?		abcabc
+a+?		xaybz
+a+?		Hello World
+a+?		a\nb\nc
+a+?		aBc
+a+?		123-456
+a+?		foo bar  baz
+a+?		\u{1d11e}x\u{1d11e}
+a+?		\u{e9}t\u{e9}
+a??		
+a??		a
+a??		abc
+a??		aaa
+a??		abcabc
+a??		xaybz
+a??		Hello World
+a??		a\nb\nc
+a??		aBc
+a??		123-456
+a??		foo bar  baz
+a??		\u{1d11e}x\u{1d11e}
+a??		\u{e9}t\u{e9}
+a{1,2}?		
+a{1,2}?		a
+a{1,2}?		abc
+a{1,2}?		aaa
+a{1,2}?		abcabc
+a{1,2}?		xaybz
+a{1,2}?		Hello World
+a{1,2}?		a\nb\nc
+a{1,2}?		aBc
+a{1,2}?		123-456
+a{1,2}?		foo bar  baz
+a{1,2}?		\u{1d11e}x\u{1d11e}
+a{1,2}?		\u{e9}t\u{e9}
+(a)		
+(a)		a
+(a)		abc
+(a)		aaa
+(a)		abcabc
+(a)		xaybz
+(a)		Hello World
+(a)		a\nb\nc
+(a)		aBc
+(a)		123-456
+(a)		foo bar  baz
+(a)		\u{1d11e}x\u{1d11e}
+(a)		\u{e9}t\u{e9}
+(a)(b)?		
+(a)(b)?		a
+(a)(b)?		abc
+(a)(b)?		aaa
+(a)(b)?		abcabc
+(a)(b)?		xaybz
+(a)(b)?		Hello World
+(a)(b)?		a\nb\nc
+(a)(b)?		aBc
+(a)(b)?		123-456
+(a)(b)?		foo bar  baz
+(a)(b)?		\u{1d11e}x\u{1d11e}
+(a)(b)?		\u{e9}t\u{e9}
+(a|b)+		
+(a|b)+		a
+(a|b)+		abc
+(a|b)+		aaa
+(a|b)+		abcabc
+(a|b)+		xaybz
+(a|b)+		Hello World
+(a|b)+		a\nb\nc
+(a|b)+		aBc
+(a|b)+		123-456
+(a|b)+		foo bar  baz
+(a|b)+		\u{1d11e}x\u{1d11e}
+(a|b)+		\u{e9}t\u{e9}
+(ab)*		
+(ab)*		a
+(ab)*		abc
+(ab)*		aaa
+(ab)*		abcabc
+(ab)*		xaybz
+(ab)*		Hello World
+(ab)*		a\nb\nc
+(ab)*		aBc
+(ab)*		123-456
+(ab)*		foo bar  baz
+(ab)*		\u{1d11e}x\u{1d11e}
+(ab)*		\u{e9}t\u{e9}
+a|b|c		
+a|b|c		a
+a|b|c		abc
+a|b|c		aaa
+a|b|c		abcabc
+a|b|c		xaybz
+a|b|c		Hello World
+a|b|c		a\nb\nc
+a|b|c		aBc
+a|b|c		123-456
+a|b|c		foo bar  baz
+a|b|c		\u{1d11e}x\u{1d11e}
+a|b|c		\u{e9}t\u{e9}
+ab|ac		
+ab|ac		a
+ab|ac		abc
+ab|ac		aaa
+ab|ac		abcabc
+ab|ac		xaybz
+ab|ac		Hello World
+ab|ac		a\nb\nc
+ab|ac		aBc
+ab|ac		123-456
+ab|ac		foo bar  baz
+ab|ac		\u{1d11e}x\u{1d11e}
+ab|ac		\u{e9}t\u{e9}
+(a|ab)(c|bcd)		
+(a|ab)(c|bcd)		a
+(a|ab)(c|bcd)		abc
+(a|ab)(c|bcd)		aaa
+(a|ab)(c|bcd)		abcabc
+(a|ab)(c|bcd)		xaybz
+(a|ab)(c|bcd)		Hello World
+(a|ab)(c|bcd)		a\nb\nc
+(a|ab)(c|bcd)		aBc
+(a|ab)(c|bcd)		123-456
+(a|ab)(c|bcd)		foo bar  baz
+(a|ab)(c|bcd)		\u{1d11e}x\u{1d11e}
+(a|ab)(c|bcd)		\u{e9}t\u{e9}
+^a		
+^a		a
+^a		abc
+^a		aaa
+^a		abcabc
+^a		xaybz
+^a		Hello World
+^a		a\nb\nc
+^a		aBc
+^a		123-456
+^a		foo bar  baz
+^a		\u{1d11e}x\u{1d11e}
+^a		\u{e9}t\u{e9}
+a$		
+a$		a
+a$		abc
+a$		aaa
+a$		abcabc
+a$		xaybz
+a$		Hello World
+a$		a\nb\nc
+a$		aBc
+a$		123-456
+a$		foo bar  baz
+a$		\u{1d11e}x\u{1d11e}
+a$		\u{e9}t\u{e9}
+^$		
+^$		a
+^$		abc
+^$		aaa
+^$		abcabc
+^$		xaybz
+^$		Hello World
+^$		a\nb\nc
+^$		aBc
+^$		123-456
+^$		foo bar  baz
+^$		\u{1d11e}x\u{1d11e}
+^$		\u{e9}t\u{e9}
+^.*$		
+^.*$		a
+^.*$		abc
+^.*$		aaa
+^.*$		abcabc
+^.*$		xaybz
+^.*$		Hello World
+^.*$		a\nb\nc
+^.*$		aBc
+^.*$		123-456
+^.*$		foo bar  baz
+^.*$		\u{1d11e}x\u{1d11e}
+^.*$		\u{e9}t\u{e9}
+\w+		
+\w+		a
+\w+		abc
+\w+		aaa
+\w+		abcabc
+\w+		xaybz
+\w+		Hello World
+\w+		a\nb\nc
+\w+		aBc
+\w+		123-456
+\w+		foo bar  baz
+\w+		\u{1d11e}x\u{1d11e}
+\w+		\u{e9}t\u{e9}
+\s+		
+\s+		a
+\s+		abc
+\s+		aaa
+\s+		abcabc
+\s+		xaybz
+\s+		Hello World
+\s+		a\nb\nc
+\s+		aBc
+\s+		123-456
+\s+		foo bar  baz
+\s+		\u{1d11e}x\u{1d11e}
+\s+		\u{e9}t\u{e9}
+[0-9]+		
+[0-9]+		a
+[0-9]+		abc
+[0-9]+		aaa
+[0-9]+		abcabc
+[0-9]+		xaybz
+[0-9]+		Hello World
+[0-9]+		a\nb\nc
+[0-9]+		aBc
+[0-9]+		123-456
+[0-9]+		foo bar  baz
+[0-9]+		\u{1d11e}x\u{1d11e}
+[0-9]+		\u{e9}t\u{e9}
+o		
+o		a
+o		abc
+o		aaa
+o		abcabc
+o		xaybz
+o		Hello World
+o		a\nb\nc
+o		aBc
+o		123-456
+o		foo bar  baz
+o		\u{1d11e}x\u{1d11e}
+o		\u{e9}t\u{e9}
+l+		
+l+		a
+l+		abc
+l+		aaa
+l+		abcabc
+l+		xaybz
+l+		Hello World
+l+		a\nb\nc
+l+		aBc
+l+		123-456
+l+		foo bar  baz
+l+		\u{1d11e}x\u{1d11e}
+l+		\u{e9}t\u{e9}
+(l)(o)		
+(l)(o)		a
+(l)(o)		abc
+(l)(o)		aaa
+(l)(o)		abcabc
+(l)(o)		xaybz
+(l)(o)		Hello World
+(l)(o)		a\nb\nc
+(l)(o)		aBc
+(l)(o)		123-456
+(l)(o)		foo bar  baz
+(l)(o)		\u{1d11e}x\u{1d11e}
+(l)(o)		\u{e9}t\u{e9}
+\p{Lu}		
+\p{Lu}		a
+\p{Lu}		abc
+\p{Lu}		aaa
+\p{Lu}		abcabc
+\p{Lu}		xaybz
+\p{Lu}		Hello World
+\p{Lu}		a\nb\nc
+\p{Lu}		aBc
+\p{Lu}		123-456
+\p{Lu}		foo bar  baz
+\p{Lu}		\u{1d11e}x\u{1d11e}
+\p{Lu}		\u{e9}t\u{e9}
+\p{L}+		
+\p{L}+		a
+\p{L}+		abc
+\p{L}+		aaa
+\p{L}+		abcabc
+\p{L}+		xaybz
+\p{L}+		Hello World
+\p{L}+		a\nb\nc
+\p{L}+		aBc
+\p{L}+		123-456
+\p{L}+		foo bar  baz
+\p{L}+		\u{1d11e}x\u{1d11e}
+\p{L}+		\u{e9}t\u{e9}
+\P{L}		
+\P{L}		a
+\P{L}		abc
+\P{L}		aaa
+\P{L}		abcabc
+\P{L}		xaybz
+\P{L}		Hello World
+\P{L}		a\nb\nc
+\P{L}		aBc
+\P{L}		123-456
+\P{L}		foo bar  baz
+\P{L}		\u{1d11e}x\u{1d11e}
+\P{L}		\u{e9}t\u{e9}
+\p{IsBasicLatin}+		
+\p{IsBasicLatin}+		a
+\p{IsBasicLatin}+		abc
+\p{IsBasicLatin}+		aaa
+\p{IsBasicLatin}+		abcabc
+\p{IsBasicLatin}+		xaybz
+\p{IsBasicLatin}+		Hello World
+\p{IsBasicLatin}+		a\nb\nc
+\p{IsBasicLatin}+		aBc
+\p{IsBasicLatin}+		123-456
+\p{IsBasicLatin}+		foo bar  baz
+\p{IsBasicLatin}+		\u{1d11e}x\u{1d11e}
+\p{IsBasicLatin}+		\u{e9}t\u{e9}
+\p{Nd}		
+\p{Nd}		a
+\p{Nd}		abc
+\p{Nd}		aaa
+\p{Nd}		abcabc
+\p{Nd}		xaybz
+\p{Nd}		Hello World
+\p{Nd}		a\nb\nc
+\p{Nd}		aBc
+\p{Nd}		123-456
+\p{Nd}		foo bar  baz
+\p{Nd}		\u{1d11e}x\u{1d11e}
+\p{Nd}		\u{e9}t\u{e9}
+\u{1d11e}		
+\u{1d11e}		a
+\u{1d11e}		abc
+\u{1d11e}		aaa
+\u{1d11e}		abcabc
+\u{1d11e}		xaybz
+\u{1d11e}		Hello World
+\u{1d11e}		a\nb\nc
+\u{1d11e}		aBc
+\u{1d11e}		123-456
+\u{1d11e}		foo bar  baz
+\u{1d11e}		\u{1d11e}x\u{1d11e}
+\u{1d11e}		\u{e9}t\u{e9}
+[\u{1d11e}-\u{1d120}]		
+[\u{1d11e}-\u{1d120}]		a
+[\u{1d11e}-\u{1d120}]		abc
+[\u{1d11e}-\u{1d120}]		aaa
+[\u{1d11e}-\u{1d120}]		abcabc
+[\u{1d11e}-\u{1d120}]		xaybz
+[\u{1d11e}-\u{1d120}]		Hello World
+[\u{1d11e}-\u{1d120}]		a\nb\nc
+[\u{1d11e}-\u{1d120}]		aBc
+[\u{1d11e}-\u{1d120}]		123-456
+[\u{1d11e}-\u{1d120}]		foo bar  baz
+[\u{1d11e}-\u{1d120}]		\u{1d11e}x\u{1d11e}
+[\u{1d11e}-\u{1d120}]		\u{e9}t\u{e9}
+\u{e9}		
+\u{e9}		a
+\u{e9}		abc
+\u{e9}		aaa
+\u{e9}		abcabc
+\u{e9}		xaybz
+\u{e9}		Hello World
+\u{e9}		a\nb\nc
+\u{e9}		aBc
+\u{e9}		123-456
+\u{e9}		foo bar  baz
+\u{e9}		\u{1d11e}x\u{1d11e}
+\u{e9}		\u{e9}t\u{e9}
+# Flags
+abc	i	abc
+abc	i	ABC
+abc	i	aBc
+abc	i	k
+abc	i	K
+abc	i	\u{212a}
+abc	i	\u{df}
+abc	i	SS
+abc	i	i
+abc	i	I
+abc	i	\u{130}\u{131}
+abc	i	aA
+abc	i	Aa
+ABC	i	abc
+ABC	i	ABC
+ABC	i	aBc
+ABC	i	k
+ABC	i	K
+ABC	i	\u{212a}
+ABC	i	\u{df}
+ABC	i	SS
+ABC	i	i
+ABC	i	I
+ABC	i	\u{130}\u{131}
+ABC	i	aA
+ABC	i	Aa
+[a-z]+	i	abc
+[a-z]+	i	ABC
+[a-z]+	i	aBc
+[a-z]+	i	k
+[a-z]+	i	K
+[a-z]+	i	\u{212a}
+[a-z]+	i	\u{df}
+[a-z]+	i	SS
+[a-z]+	i	i
+[a-z]+	i	I
+[a-z]+	i	\u{130}\u{131}
+[a-z]+	i	aA
+[a-z]+	i	Aa
+[A-Z]+	i	abc
+[A-Z]+	i	ABC
+[A-Z]+	i	aBc
+[A-Z]+	i	k
+[A-Z]+	i	K
+[A-Z]+	i	\u{212a}
+[A-Z]+	i	\u{df}
+[A-Z]+	i	SS
+[A-Z]+	i	i
+[A-Z]+	i	I
+[A-Z]+	i	\u{130}\u{131}
+[A-Z]+	i	aA
+[A-Z]+	i	Aa
+k	i	abc
+k	i	ABC
+k	i	aBc
+k	i	k
+k	i	K
+k	i	\u{212a}
+k	i	\u{df}
+k	i	SS
+k	i	i
+k	i	I
+k	i	\u{130}\u{131}
+k	i	aA
+k	i	Aa
+K	i	abc
+K	i	ABC
+K	i	aBc
+K	i	k
+K	i	K
+K	i	\u{212a}
+K	i	\u{df}
+K	i	SS
+K	i	i
+K	i	I
+K	i	\u{130}\u{131}
+K	i	aA
+K	i	Aa
+\u{212a}	i	abc
+\u{212a}	i	ABC
+\u{212a}	i	aBc
+\u{212a}	i	k
+\u{212a}	i	K
+\u{212a}	i	\u{212a}
+\u{212a}	i	\u{df}
+\u{212a}	i	SS
+\u{212a}	i	i
+\u{212a}	i	I
+\u{212a}	i	\u{130}\u{131}
+\u{212a}	i	aA
+\u{212a}	i	Aa
+\u{df}	i	abc
+\u{df}	i	ABC
+\u{df}	i	aBc
+\u{df}	i	k
+\u{df}	i	K
+\u{df}	i	\u{212a}
+\u{df}	i	\u{df}
+\u{df}	i	SS
+\u{df}	i	i
+\u{df}	i	I
+\u{df}	i	\u{130}\u{131}
+\u{df}	i	aA
+\u{df}	i	Aa
+\u{130}	i	abc
+\u{130}	i	ABC
+\u{130}	i	aBc
+\u{130}	i	k
+\u{130}	i	K
+\u{130}	i	\u{212a}
+\u{130}	i	\u{df}
+\u{130}	i	SS
+\u{130}	i	i
+\u{130}	i	I
+\u{130}	i	\u{130}\u{131}
+\u{130}	i	aA
+\u{130}	i	Aa
+i	i	abc
+i	i	ABC
+i	i	aBc
+i	i	k
+i	i	K
+i	i	\u{212a}
+i	i	\u{df}
+i	i	SS
+i	i	i
+i	i	I
+i	i	\u{130}\u{131}
+i	i	aA
+i	i	Aa
+I	i	abc
+I	i	ABC
+I	i	aBc
+I	i	k
+I	i	K
+I	i	\u{212a}
+I	i	\u{df}
+I	i	SS
+I	i	i
+I	i	I
+I	i	\u{130}\u{131}
+I	i	aA
+I	i	Aa
+\p{Lu}	i	abc
+\p{Lu}	i	ABC
+\p{Lu}	i	aBc
+\p{Lu}	i	k
+\p{Lu}	i	K
+\p{Lu}	i	\u{212a}
+\p{Lu}	i	\u{df}
+\p{Lu}	i	SS
+\p{Lu}	i	i
+\p{Lu}	i	I
+\p{Lu}	i	\u{130}\u{131}
+\p{Lu}	i	aA
+\p{Lu}	i	Aa
+[^a]	i	abc
+[^a]	i	ABC
+[^a]	i	aBc
+[^a]	i	k
+[^a]	i	K
+[^a]	i	\u{212a}
+[^a]	i	\u{df}
+[^a]	i	SS
+[^a]	i	i
+[^a]	i	I
+[^a]	i	\u{130}\u{131}
+[^a]	i	aA
+[^a]	i	Aa
+(a)\1	i	abc
+(a)\1	i	ABC
+(a)\1	i	aBc
+(a)\1	i	k
+(a)\1	i	K
+(a)\1	i	\u{212a}
+(a)\1	i	\u{df}
+(a)\1	i	SS
+(a)\1	i	i
+(a)\1	i	I
+(a)\1	i	\u{130}\u{131}
+(a)\1	i	aA
+(a)\1	i	Aa
+^a	m	a\nb
+^a		a\nb
+^a	m	b\na\n
+^a		b\na\n
+^a	m	a\r\nb
+^a		a\r\nb
+^a	m	\n
+^a		\n
+^a	m	
+^a		
+^a	m	abc
+^a		abc
+a$	m	a\nb
+a$		a\nb
+a$	m	b\na\n
+a$		b\na\n
+a$	m	a\r\nb
+a$		a\r\nb
+a$	m	\n
+a$		\n
+a$	m	
+a$		
+a$	m	abc
+a$		abc
+^b$	m	a\nb
+^b$		a\nb
+^b$	m	b\na\n
+^b$		b\na\n
+^b$	m	a\r\nb
+^b$		a\r\nb
+^b$	m	\n
+^b$		\n
+^b$	m	
+^b$		
+^b$	m	abc
+^b$		abc
+^	m	a\nb
+^		a\nb
+^	m	b\na\n
+^		b\na\n
+^	m	a\r\nb
+^		a\r\nb
+^	m	\n
+^		\n
+^	m	
+^		
+^	m	abc
+^		abc
+$	m	a\nb
+$		a\nb
+$	m	b\na\n
+$		b\na\n
+$	m	a\r\nb
+$		a\r\nb
+$	m	\n
+$		\n
+$	m	
+$		
+$	m	abc
+$		abc
+^.	m	a\nb
+^.		a\nb
+^.	m	b\na\n
+^.		b\na\n
+^.	m	a\r\nb
+^.		a\r\nb
+^.	m	\n
+^.		\n
+^.	m	
+^.		
+^.	m	abc
+^.		abc
+.$	m	a\nb
+.$		a\nb
+.$	m	b\na\n
+.$		b\na\n
+.$	m	a\r\nb
+.$		a\r\nb
+.$	m	\n
+.$		\n
+.$	m	
+.$		
+.$	m	abc
+.$		abc
+^\w+$	m	a\nb
+^\w+$		a\nb
+^\w+$	m	b\na\n
+^\w+$		b\na\n
+^\w+$	m	a\r\nb
+^\w+$		a\r\nb
+^\w+$	m	\n
+^\w+$		\n
+^\w+$	m	
+^\w+$		
+^\w+$	m	abc
+^\w+$		abc
+.	s	a\nb
+.		a\nb
+.	s	a\rb
+.		a\rb
+.	s	ab
+.		ab
+.	s	\n
+.		\n
+a.b	s	a\nb
+a.b		a\nb
+a.b	s	a\rb
+a.b		a\rb
+a.b	s	ab
+a.b		ab
+a.b	s	\n
+a.b		\n
+.*	s	a\nb
+.*		a\nb
+.*	s	a\rb
+.*		a\rb
+.*	s	ab
+.*		ab
+.*	s	\n
+.*		\n
+.+	s	a\nb
+.+		a\nb
+.+	s	a\rb
+.+		a\rb
+.+	s	ab
+.+		ab
+.+	s	\n
+.+		\n
+a b c	x	abc
+a b c	x	a b
+a b c	x	aaa
+a b c	x	 
+a b c	x	a\tb
+a\ b	x	abc
+a\ b	x	a b
+a\ b	x	aaa
+a\ b	x	 
+a\ b	x	a\tb
+[a b]+	x	abc
+[a b]+	x	a b
+[a b]+	x	aaa
+[a b]+	x	 
+[a b]+	x	a\tb
+a # comment	x	abc
+a # comment	x	a b
+a # comment	x	aaa
+a # comment	x	 
+a # comment	x	a\tb
+ ( a ) + 	x	abc
+ ( a ) + 	x	a b
+ ( a ) + 	x	aaa
+ ( a ) + 	x	 
+ ( a ) + 	x	a\tb
+\s	x	abc
+\s	x	a b
+\s	x	aaa
+\s	x	 
+\s	x	a\tb
+a\tb	x	abc
+a\tb	x	a b
+a\tb	x	aaa
+a\tb	x	 
+a\tb	x	a\tb
+.	q	a.c	$0
+.	qi	A.C
+.	q	abc	$0
+.	qi	ABC
+.	q	[a]	$0
+.	qi	[A]
+.	q	$0	$0
+.	qi	$0
+.	q	\d	$0
+.	qi	\D
+.	q	aaa	$0
+.	qi	AAA
+.	q	(a)	$0
+.	qi	(A)
+a.c	q	a.c	$0
+a.c	qi	A.C
+a.c	q	abc	$0
+a.c	qi	ABC
+a.c	q	[a]	$0
+a.c	qi	[A]
+a.c	q	$0	$0
+a.c	qi	$0
+a.c	q	\d	$0
+a.c	qi	\D
+a.c	q	aaa	$0
+a.c	qi	AAA
+a.c	q	(a)	$0
+a.c	qi	(A)
+[a]	q	a.c	$0
+[a]	qi	A.C
+[a]	q	abc	$0
+[a]	qi	ABC
+[a]	q	[a]	$0
+[a]	qi	[A]
+[a]	q	$0	$0
+[a]	qi	$0
+[a]	q	\d	$0
+[a]	qi	\D
+[a]	q	aaa	$0
+[a]	qi	AAA
+[a]	q	(a)	$0
+[a]	qi	(A)
+$0	q	a.c	$0
+$0	qi	A.C
+$0	q	abc	$0
+$0	qi	ABC
+$0	q	[a]	$0
+$0	qi	[A]
+$0	q	$0	$0
+$0	qi	$0
+$0	q	\d	$0
+$0	qi	\D
+$0	q	aaa	$0
+$0	qi	AAA
+$0	q	(a)	$0
+$0	qi	(A)
+\d	q	a.c	$0
+\d	qi	A.C
+\d	q	abc	$0
+\d	qi	ABC
+\d	q	[a]	$0
+\d	qi	[A]
+\d	q	$0	$0
+\d	qi	$0
+\d	q	\d	$0
+\d	qi	\D
+\d	q	aaa	$0
+\d	qi	AAA
+\d	q	(a)	$0
+\d	qi	(A)
+a*	q	a.c	$0
+a*	qi	A.C
+a*	q	abc	$0
+a*	qi	ABC
+a*	q	[a]	$0
+a*	qi	[A]
+a*	q	$0	$0
+a*	qi	$0
+a*	q	\d	$0
+a*	qi	\D
+a*	q	aaa	$0
+a*	qi	AAA
+a*	q	(a)	$0
+a*	qi	(A)
+(a)	q	a.c	$0
+(a)	qi	A.C
+(a)	q	abc	$0
+(a)	qi	ABC
+(a)	q	[a]	$0
+(a)	qi	[A]
+(a)	q	$0	$0
+(a)	qi	$0
+(a)	q	\d	$0
+(a)	qi	\D
+(a)	q	aaa	$0
+(a)	qi	AAA
+(a)	q	(a)	$0
+(a)	qi	(A)
+abc	smix	a B c
+abc	z	abc
+abc	iq;	ABC
+abc	;g	abc
+abc	c	abc
+abc	c	abc		XP40
+# Groups, back-references and nesting
+(a)(b)(c)		abc
+(a)(b)(c)		aabb
+(a)(b)(c)		abab
+(a)(b)(c)		aa
+(a)(b)(c)		ab
+(a)(b)(c)		ba
+(a)(b)(c)		abcdefghijjk
+(a)(b)(c)		abcdefghijka0
+(a)(b)(c)		a0
+(a)(b)(c)		y
+(a)(b)(c)		xy
+(a)(b)(c)		aaaa
+(a)(b)(c)		abcabc
+(a)(b)(c)		
+((a)(b))		abc
+((a)(b))		aabb
+((a)(b))		abab
+((a)(b))		aa
+((a)(b))		ab
+((a)(b))		ba
+((a)(b))		abcdefghijjk
+((a)(b))		abcdefghijka0
+((a)(b))		a0
+((a)(b))		y
+((a)(b))		xy
+((a)(b))		aaaa
+((a)(b))		abcabc
+((a)(b))		
+(a(b(c)))		abc
+(a(b(c)))		aabb
+(a(b(c)))		abab
+(a(b(c)))		aa
+(a(b(c)))		ab
+(a(b(c)))		ba
+(a(b(c)))		abcdefghijjk
+(a(b(c)))		abcdefghijka0
+(a(b(c)))		a0
+(a(b(c)))		y
+(a(b(c)))		xy
+(a(b(c)))		aaaa
+(a(b(c)))		abcabc
+(a(b(c)))		
+(a)|(b)		abc
+(a)|(b)		aabb
+(a)|(b)		abab
+(a)|(b)		aa
+(a)|(b)		ab
+(a)|(b)		ba
+(a)|(b)		abcdefghijjk
+(a)|(b)		abcdefghijka0
+(a)|(b)		a0
+(a)|(b)		y
+(a)|(b)		xy
+(a)|(b)		aaaa
+(a)|(b)		abcabc
+(a)|(b)		
+(a)?(b)		abc
+(a)?(b)		aabb
+(a)?(b)		abab
+(a)?(b)		aa
+(a)?(b)		ab
+(a)?(b)		ba
+(a)?(b)		abcdefghijjk
+(a)?(b)		abcdefghijka0
+(a)?(b)		a0
+(a)?(b)		y
+(a)?(b)		xy
+(a)?(b)		aaaa
+(a)?(b)		abcabc
+(a)?(b)		
+(a*)(b*)		abc
+(a*)(b*)		aabb
+(a*)(b*)		abab
+(a*)(b*)		aa
+(a*)(b*)		ab
+(a*)(b*)		ba
+(a*)(b*)		abcdefghijjk
+(a*)(b*)		abcdefghijka0
+(a*)(b*)		a0
+(a*)(b*)		y
+(a*)(b*)		xy
+(a*)(b*)		aaaa
+(a*)(b*)		abcabc
+(a*)(b*)		
+(a*)*		abc
+(a*)*		aabb
+(a*)*		abab
+(a*)*		aa
+(a*)*		ab
+(a*)*		ba
+(a*)*		abcdefghijjk
+(a*)*		abcdefghijka0
+(a*)*		a0
+(a*)*		y
+(a*)*		xy
+(a*)*		aaaa
+(a*)*		abcabc
+(a*)*		
+(a?)+		abc
+(a?)+		aabb
+(a?)+		abab
+(a?)+		aa
+(a?)+		ab
+(a?)+		ba
+(a?)+		abcdefghijjk
+(a?)+		abcdefghijka0
+(a?)+		a0
+(a?)+		y
+(a?)+		xy
+(a?)+		aaaa
+(a?)+		abcabc
+(a?)+		
+(a|)+		abc
+(a|)+		aabb
+(a|)+		abab
+(a|)+		aa
+(a|)+		ab
+(a|)+		ba
+(a|)+		abcdefghijjk
+(a|)+		abcdefghijka0
+(a|)+		a0
+(a|)+		y
+(a|)+		xy
+(a|)+		aaaa
+(a|)+		abcabc
+(a|)+		
+()		abc
+()		aabb
+()		abab
+()		aa
+()		ab
+()		ba
+()		abcdefghijjk
+()		abcdefghijka0
+()		a0
+()		y
+()		xy
+()		aaaa
+()		abcabc
+()		
+(())		abc
+(())		aabb
+(())		abab
+(())		aa
+(())		ab
+(())		ba
+(())		abcdefghijjk
+(())		abcdefghijka0
+(())		a0
+(())		y
+(())		xy
+(())		aaaa
+(())		abcabc
+(())		
+(a)\1		abc
+(a)\1		aabb
+(a)\1		abab
+(a)\1		aa
+(a)\1		ab
+(a)\1		ba
+(a)\1		abcdefghijjk
+(a)\1		abcdefghijka0
+(a)\1		a0
+(a)\1		y
+(a)\1		xy
+(a)\1		aaaa
+(a)\1		abcabc
+(a)\1		
+(a)(b)\2\1		abc
+(a)(b)\2\1		aabb
+(a)(b)\2\1		abab
+(a)(b)\2\1		aa
+(a)(b)\2\1		ab
+(a)(b)\2\1		ba
+(a)(b)\2\1		abcdefghijjk
+(a)(b)\2\1		abcdefghijka0
+(a)(b)\2\1		a0
+(a)(b)\2\1		y
+(a)(b)\2\1		xy
+(a)(b)\2\1		aaaa
+(a)(b)\2\1		abcabc
+(a)(b)\2\1		
+(a*)\1		abc
+(a*)\1		aabb
+(a*)\1		abab
+(a*)\1		aa
+(a*)\1		ab
+(a*)\1		ba
+(a*)\1		abcdefghijjk
+(a*)\1		abcdefghijka0
+(a*)\1		a0
+(a*)\1		y
+(a*)\1		xy
+(a*)\1		aaaa
+(a*)\1		abcabc
+(a*)\1		
+(.)\1		abc
+(.)\1		aabb
+(.)\1		abab
+(.)\1		aa
+(.)\1		ab
+(.)\1		ba
+(.)\1		abcdefghijjk
+(.)\1		abcdefghijka0
+(.)\1		a0
+(.)\1		y
+(.)\1		xy
+(.)\1		aaaa
+(.)\1		abcabc
+(.)\1		
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		abc
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		aabb
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		abab
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		aa
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		ab
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		ba
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		abcdefghijjk
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		abcdefghijka0
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		a0
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		y
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		xy
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		aaaa
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		abcabc
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10		
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		abc
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		aabb
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		abab
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		aa
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		ab
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		ba
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		abcdefghijjk
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		abcdefghijka0
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		a0
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		y
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		xy
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		aaaa
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		abcabc
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\11		
+(a)\10		abc
+(a)\10		aabb
+(a)\10		abab
+(a)\10		aa
+(a)\10		ab
+(a)\10		ba
+(a)\10		abcdefghijjk
+(a)\10		abcdefghijka0
+(a)\10		a0
+(a)\10		y
+(a)\10		xy
+(a)\10		aaaa
+(a)\10		abcabc
+(a)\10		
+(?:a)(b)		abc
+(?:a)(b)		aabb
+(?:a)(b)		abab
+(?:a)(b)		aa
+(?:a)(b)		ab
+(?:a)(b)		ba
+(?:a)(b)		abcdefghijjk
+(?:a)(b)		abcdefghijka0
+(?:a)(b)		a0
+(?:a)(b)		y
+(?:a)(b)		xy
+(?:a)(b)		aaaa
+(?:a)(b)		abcabc
+(?:a)(b)		
+(?:a|b)+		abc
+(?:a|b)+		aabb
+(?:a|b)+		abab
+(?:a|b)+		aa
+(?:a|b)+		ab
+(?:a|b)+		ba
+(?:a|b)+		abcdefghijjk
+(?:a|b)+		abcdefghijka0
+(?:a|b)+		a0
+(?:a|b)+		y
+(?:a|b)+		xy
+(?:a|b)+		aaaa
+(?:a|b)+		abcabc
+(?:a|b)+		
+(?:)		abc
+(?:)		aabb
+(?:)		abab
+(?:)		aa
+(?:)		ab
+(?:)		ba
+(?:)		abcdefghijjk
+(?:)		abcdefghijka0
+(?:)		a0
+(?:)		y
+(?:)		xy
+(?:)		aaaa
+(?:)		abcabc
+(?:)		
+(a(?:b)c)		abc
+(a(?:b)c)		aabb
+(a(?:b)c)		abab
+(a(?:b)c)		aa
+(a(?:b)c)		ab
+(a(?:b)c)		ba
+(a(?:b)c)		abcdefghijjk
+(a(?:b)c)		abcdefghijka0
+(a(?:b)c)		a0
+(a(?:b)c)		y
+(a(?:b)c)		xy
+(a(?:b)c)		aaaa
+(a(?:b)c)		abcabc
+(a(?:b)c)		
+((a)|(b))+		abc
+((a)|(b))+		aabb
+((a)|(b))+		abab
+((a)|(b))+		aa
+((a)|(b))+		ab
+((a)|(b))+		ba
+((a)|(b))+		abcdefghijjk
+((a)|(b))+		abcdefghijka0
+((a)|(b))+		a0
+((a)|(b))+		y
+((a)|(b))+		xy
+((a)|(b))+		aaaa
+((a)|(b))+		abcabc
+((a)|(b))+		
+(a)|b		abc
+(a)|b		aabb
+(a)|b		abab
+(a)|b		aa
+(a)|b		ab
+(a)|b		ba
+(a)|b		abcdefghijjk
+(a)|b		abcdefghijka0
+(a)|b		a0
+(a)|b		y
+(a)|b		xy
+(a)|b		aaaa
+(a)|b		abcabc
+(a)|b		
+a(b)?c		abc
+a(b)?c		aabb
+a(b)?c		abab
+a(b)?c		aa
+a(b)?c		ab
+a(b)?c		ba
+a(b)?c		abcdefghijjk
+a(b)?c		abcdefghijka0
+a(b)?c		a0
+a(b)?c		y
+a(b)?c		xy
+a(b)?c		aaaa
+a(b)?c		abcabc
+a(b)?c		
+(a(b)?)+		abc
+(a(b)?)+		aabb
+(a(b)?)+		abab
+(a(b)?)+		aa
+(a(b)?)+		ab
+(a(b)?)+		ba
+(a(b)?)+		abcdefghijjk
+(a(b)?)+		abcdefghijka0
+(a(b)?)+		a0
+(a(b)?)+		y
+(a(b)?)+		xy
+(a(b)?)+		aaaa
+(a(b)?)+		abcabc
+(a(b)?)+		
+(x)?y		abc
+(x)?y		aabb
+(x)?y		abab
+(x)?y		aa
+(x)?y		ab
+(x)?y		ba
+(x)?y		abcdefghijjk
+(x)?y		abcdefghijka0
+(x)?y		a0
+(x)?y		y
+(x)?y		xy
+(x)?y		aaaa
+(x)?y		abcabc
+(x)?y		
+# Replacement strings
+a		banana	o
+a	q	banana	o
+a		banana	$0$0
+a	q	banana	$0$0
+(a)(n)		banana	$2$1
+(a)(n)	q	banana	$2$1
+(a)		banana	\$
+(a)	q	banana	\$
+(a)		banana	\\
+(a)	q	banana	\\
+a		banana	\x
+a	q	banana	\x
+a		banana	$
+a	q	banana	$
+a		banana	x$
+a	q	banana	x$
+(a)		banana	$2
+(a)	q	banana	$2
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)		abcdefghijk	$11-$10-$1-$12
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)	q	abcdefghijk	$11-$10-$1-$12
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)		abcdefghijk	$111
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)	q	abcdefghijk	$111
+(b)?a		ba a	[$1]
+(b)?a	q	ba a	[$1]
+x*		abc	-
+x*	q	abc	-
+a*		baaac	-
+a*	q	baaac	-
+		abc	-
+	q	abc	-
+^		abc	-
+^	q	abc	-
+$		abc	-
+$	q	abc	-
+\b		abc	-
+\b	q	abc	-
+a|		abc	-
+a|	q	abc	-
+(a)|b		ab	[$1]
+(a)|b	q	ab	[$1]
+[aeiou]		education	$0$0
+[aeiou]	q	education	$0$0
+\s+		a  b \t c	 
+\s+	q	a  b \t c	 
+(\w+) (\w+)		hello world	$2 $1
+(\w+) (\w+)	q	hello world	$2 $1
+# Anchors, empty matches and analysis
+		
+		a
+		ab
+		ba
+		aab
+		bab
+		a b
+^		
+^		a
+^		ab
+^		ba
+^		aab
+^		bab
+^		a b
+$		
+$		a
+$		ab
+$		ba
+$		aab
+$		bab
+$		a b
+^$		
+^$		a
+^$		ab
+^$		ba
+^$		aab
+^$		bab
+^$		a b
+a*		
+a*		a
+a*		ab
+a*		ba
+a*		aab
+a*		bab
+a*		a b
+x*		
+x*		a
+x*		ab
+x*		ba
+x*		aab
+x*		bab
+x*		a b
+b*		
+b*		a
+b*		ab
+b*		ba
+b*		aab
+b*		bab
+b*		a b
+a?		
+a?		a
+a?		ab
+a?		ba
+a?		aab
+a?		bab
+a?		a b
+(a)?		
+(a)?		a
+(a)?		ab
+(a)?		ba
+(a)?		aab
+(a)?		bab
+(a)?		a b
+(a*)		
+(a*)		a
+(a*)		ab
+(a*)		ba
+(a*)		aab
+(a*)		bab
+(a*)		a b
+(a|b)*		
+(a|b)*		a
+(a|b)*		ab
+(a|b)*		ba
+(a|b)*		aab
+(a|b)*		bab
+(a|b)*		a b
+\s*		
+\s*		a
+\s*		ab
+\s*		ba
+\s*		aab
+\s*		bab
+\s*		a b
+(a)|(b)|		
+(a)|(b)|		a
+(a)|(b)|		ab
+(a)|(b)|		ba
+(a)|(b)|		aab
+(a)|(b)|		bab
+(a)|(b)|		a b
+a*?		
+a*?		a
+a*?		ab
+a*?		ba
+a*?		aab
+a*?		bab
+a*?		a b
+(x?)*		
+(x?)*		a
+(x?)*		ab
+(x?)*		ba
+(x?)*		aab
+(x?)*		bab
+(x?)*		a b
+((a)|b)*		
+((a)|b)*		a
+((a)|b)*		ab
+((a)|b)*		ba
+((a)|b)*		aab
+((a)|b)*		bab
+((a)|b)*		a b
+# Character class syntax: ranges, escapes, subtraction and hyphens
+[a-z-[aeiou]]		abc
+[a-z-[aeiou]]		e
+[a-z-[aeiou]]		q
+[a-z-[aeiou]]		-
+[a-z-[aeiou]]		z
+[a-z-[aeiou]]		5
+[a-z-[aeiou]]		A
+[a-z-[aeiou]]		[
+[a-z-[aeiou]]		]
+[a-z-[aeiou]]		^
+[a-z-[aeiou]]		\n
+[a-z-[aeiou]]		\\
+[a-z-[aeiou]]		.
+[a-z-[aeiou]]		$
+[a-z-[aeiou]]		*
+[a-z-[aeiou]]		{
+[a-z-[aeiou]]		\u{1d11e}
+[a-z-[aeiou]]		\u{3b1}
+[a-z-[aeiou]]		&
+[a-z-[aeiou-[e]]]		abc
+[a-z-[aeiou-[e]]]		e
+[a-z-[aeiou-[e]]]		q
+[a-z-[aeiou-[e]]]		-
+[a-z-[aeiou-[e]]]		z
+[a-z-[aeiou-[e]]]		5
+[a-z-[aeiou-[e]]]		A
+[a-z-[aeiou-[e]]]		[
+[a-z-[aeiou-[e]]]		]
+[a-z-[aeiou-[e]]]		^
+[a-z-[aeiou-[e]]]		\n
+[a-z-[aeiou-[e]]]		\\
+[a-z-[aeiou-[e]]]		.
+[a-z-[aeiou-[e]]]		$
+[a-z-[aeiou-[e]]]		*
+[a-z-[aeiou-[e]]]		{
+[a-z-[aeiou-[e]]]		\u{1d11e}
+[a-z-[aeiou-[e]]]		\u{3b1}
+[a-z-[aeiou-[e]]]		&
+[\w-[\d]]		abc
+[\w-[\d]]		e
+[\w-[\d]]		q
+[\w-[\d]]		-
+[\w-[\d]]		z
+[\w-[\d]]		5
+[\w-[\d]]		A
+[\w-[\d]]		[
+[\w-[\d]]		]
+[\w-[\d]]		^
+[\w-[\d]]		\n
+[\w-[\d]]		\\
+[\w-[\d]]		.
+[\w-[\d]]		$
+[\w-[\d]]		*
+[\w-[\d]]		{
+[\w-[\d]]		\u{1d11e}
+[\w-[\d]]		\u{3b1}
+[\w-[\d]]		&
+[^a-z-[q]]		abc
+[^a-z-[q]]		e
+[^a-z-[q]]		q
+[^a-z-[q]]		-
+[^a-z-[q]]		z
+[^a-z-[q]]		5
+[^a-z-[q]]		A
+[^a-z-[q]]		[
+[^a-z-[q]]		]
+[^a-z-[q]]		^
+[^a-z-[q]]		\n
+[^a-z-[q]]		\\
+[^a-z-[q]]		.
+[^a-z-[q]]		$
+[^a-z-[q]]		*
+[^a-z-[q]]		{
+[^a-z-[q]]		\u{1d11e}
+[^a-z-[q]]		\u{3b1}
+[^a-z-[q]]		&
+[a\-z]		abc
+[a\-z]		e
+[a\-z]		q
+[a\-z]		-
+[a\-z]		z
+[a\-z]		5
+[a\-z]		A
+[a\-z]		[
+[a\-z]		]
+[a\-z]		^
+[a\-z]		\n
+[a\-z]		\\
+[a\-z]		.
+[a\-z]		$
+[a\-z]		*
+[a\-z]		{
+[a\-z]		\u{1d11e}
+[a\-z]		\u{3b1}
+[a\-z]		&
+[-a]		abc
+[-a]		e
+[-a]		q
+[-a]		-
+[-a]		z
+[-a]		5
+[-a]		A
+[-a]		[
+[-a]		]
+[-a]		^
+[-a]		\n
+[-a]		\\
+[-a]		.
+[-a]		$
+[-a]		*
+[-a]		{
+[-a]		\u{1d11e}
+[-a]		\u{3b1}
+[-a]		&
+[a-]		abc
+[a-]		e
+[a-]		q
+[a-]		-
+[a-]		z
+[a-]		5
+[a-]		A
+[a-]		[
+[a-]		]
+[a-]		^
+[a-]		\n
+[a-]		\\
+[a-]		.
+[a-]		$
+[a-]		*
+[a-]		{
+[a-]		\u{1d11e}
+[a-]		\u{3b1}
+[a-]		&
+[a-c-e]		abc
+[a-c-e]		e
+[a-c-e]		q
+[a-c-e]		-
+[a-c-e]		z
+[a-c-e]		5
+[a-c-e]		A
+[a-c-e]		[
+[a-c-e]		]
+[a-c-e]		^
+[a-c-e]		\n
+[a-c-e]		\\
+[a-c-e]		.
+[a-c-e]		$
+[a-c-e]		*
+[a-c-e]		{
+[a-c-e]		\u{1d11e}
+[a-c-e]		\u{3b1}
+[a-c-e]		&
+[--a]		abc
+[--a]		e
+[--a]		q
+[--a]		-
+[--a]		z
+[--a]		5
+[--a]		A
+[--a]		[
+[--a]		]
+[--a]		^
+[--a]		\n
+[--a]		\\
+[--a]		.
+[--a]		$
+[--a]		*
+[--a]		{
+[--a]		\u{1d11e}
+[--a]		\u{3b1}
+[--a]		&
+[a--]		abc
+[a--]		e
+[a--]		q
+[a--]		-
+[a--]		z
+[a--]		5
+[a--]		A
+[a--]		[
+[a--]		]
+[a--]		^
+[a--]		\n
+[a--]		\\
+[a--]		.
+[a--]		$
+[a--]		*
+[a--]		{
+[a--]		\u{1d11e}
+[a--]		\u{3b1}
+[a--]		&
+[\[\]]		abc
+[\[\]]		e
+[\[\]]		q
+[\[\]]		-
+[\[\]]		z
+[\[\]]		5
+[\[\]]		A
+[\[\]]		[
+[\[\]]		]
+[\[\]]		^
+[\[\]]		\n
+[\[\]]		\\
+[\[\]]		.
+[\[\]]		$
+[\[\]]		*
+[\[\]]		{
+[\[\]]		\u{1d11e}
+[\[\]]		\u{3b1}
+[\[\]]		&
+[\^]		abc
+[\^]		e
+[\^]		q
+[\^]		-
+[\^]		z
+[\^]		5
+[\^]		A
+[\^]		[
+[\^]		]
+[\^]		^
+[\^]		\n
+[\^]		\\
+[\^]		.
+[\^]		$
+[\^]		*
+[\^]		{
+[\^]		\u{1d11e}
+[\^]		\u{3b1}
+[\^]		&
+[\d\s]		abc
+[\d\s]		e
+[\d\s]		q
+[\d\s]		-
+[\d\s]		z
+[\d\s]		5
+[\d\s]		A
+[\d\s]		[
+[\d\s]		]
+[\d\s]		^
+[\d\s]		\n
+[\d\s]		\\
+[\d\s]		.
+[\d\s]		$
+[\d\s]		*
+[\d\s]		{
+[\d\s]		\u{1d11e}
+[\d\s]		\u{3b1}
+[\d\s]		&
+[\p{Lu}\d]		abc
+[\p{Lu}\d]		e
+[\p{Lu}\d]		q
+[\p{Lu}\d]		-
+[\p{Lu}\d]		z
+[\p{Lu}\d]		5
+[\p{Lu}\d]		A
+[\p{Lu}\d]		[
+[\p{Lu}\d]		]
+[\p{Lu}\d]		^
+[\p{Lu}\d]		\n
+[\p{Lu}\d]		\\
+[\p{Lu}\d]		.
+[\p{Lu}\d]		$
+[\p{Lu}\d]		*
+[\p{Lu}\d]		{
+[\p{Lu}\d]		\u{1d11e}
+[\p{Lu}\d]		\u{3b1}
+[\p{Lu}\d]		&
+[^\p{Lu}]		abc
+[^\p{Lu}]		e
+[^\p{Lu}]		q
+[^\p{Lu}]		-
+[^\p{Lu}]		z
+[^\p{Lu}]		5
+[^\p{Lu}]		A
+[^\p{Lu}]		[
+[^\p{Lu}]		]
+[^\p{Lu}]		^
+[^\p{Lu}]		\n
+[^\p{Lu}]		\\
+[^\p{Lu}]		.
+[^\p{Lu}]		$
+[^\p{Lu}]		*
+[^\p{Lu}]		{
+[^\p{Lu}]		\u{1d11e}
+[^\p{Lu}]		\u{3b1}
+[^\p{Lu}]		&
+[\P{L}]		abc
+[\P{L}]		e
+[\P{L}]		q
+[\P{L}]		-
+[\P{L}]		z
+[\P{L}]		5
+[\P{L}]		A
+[\P{L}]		[
+[\P{L}]		]
+[\P{L}]		^
+[\P{L}]		\n
+[\P{L}]		\\
+[\P{L}]		.
+[\P{L}]		$
+[\P{L}]		*
+[\P{L}]		{
+[\P{L}]		\u{1d11e}
+[\P{L}]		\u{3b1}
+[\P{L}]		&
+[a-z&&[b]]		abc
+[a-z&&[b]]		e
+[a-z&&[b]]		q
+[a-z&&[b]]		-
+[a-z&&[b]]		z
+[a-z&&[b]]		5
+[a-z&&[b]]		A
+[a-z&&[b]]		[
+[a-z&&[b]]		]
+[a-z&&[b]]		^
+[a-z&&[b]]		\n
+[a-z&&[b]]		\\
+[a-z&&[b]]		.
+[a-z&&[b]]		$
+[a-z&&[b]]		*
+[a-z&&[b]]		{
+[a-z&&[b]]		\u{1d11e}
+[a-z&&[b]]		\u{3b1}
+[a-z&&[b]]		&
+[\n\t]		abc
+[\n\t]		e
+[\n\t]		q
+[\n\t]		-
+[\n\t]		z
+[\n\t]		5
+[\n\t]		A
+[\n\t]		[
+[\n\t]		]
+[\n\t]		^
+[\n\t]		\n
+[\n\t]		\\
+[\n\t]		.
+[\n\t]		$
+[\n\t]		*
+[\n\t]		{
+[\n\t]		\u{1d11e}
+[\n\t]		\u{3b1}
+[\n\t]		&
+[\\]		abc
+[\\]		e
+[\\]		q
+[\\]		-
+[\\]		z
+[\\]		5
+[\\]		A
+[\\]		[
+[\\]		]
+[\\]		^
+[\\]		\n
+[\\]		\\
+[\\]		.
+[\\]		$
+[\\]		*
+[\\]		{
+[\\]		\u{1d11e}
+[\\]		\u{3b1}
+[\\]		&
+[.]		abc
+[.]		e
+[.]		q
+[.]		-
+[.]		z
+[.]		5
+[.]		A
+[.]		[
+[.]		]
+[.]		^
+[.]		\n
+[.]		\\
+[.]		.
+[.]		$
+[.]		*
+[.]		{
+[.]		\u{1d11e}
+[.]		\u{3b1}
+[.]		&
+[$]		abc
+[$]		e
+[$]		q
+[$]		-
+[$]		z
+[$]		5
+[$]		A
+[$]		[
+[$]		]
+[$]		^
+[$]		\n
+[$]		\\
+[$]		.
+[$]		$
+[$]		*
+[$]		{
+[$]		\u{1d11e}
+[$]		\u{3b1}
+[$]		&
+[\$]		abc
+[\$]		e
+[\$]		q
+[\$]		-
+[\$]		z
+[\$]		5
+[\$]		A
+[\$]		[
+[\$]		]
+[\$]		^
+[\$]		\n
+[\$]		\\
+[\$]		.
+[\$]		$
+[\$]		*
+[\$]		{
+[\$]		\u{1d11e}
+[\$]		\u{3b1}
+[\$]		&
+[*+?]		abc
+[*+?]		e
+[*+?]		q
+[*+?]		-
+[*+?]		z
+[*+?]		5
+[*+?]		A
+[*+?]		[
+[*+?]		]
+[*+?]		^
+[*+?]		\n
+[*+?]		\\
+[*+?]		.
+[*+?]		$
+[*+?]		*
+[*+?]		{
+[*+?]		\u{1d11e}
+[*+?]		\u{3b1}
+[*+?]		&
+[{}]		abc
+[{}]		e
+[{}]		q
+[{}]		-
+[{}]		z
+[{}]		5
+[{}]		A
+[{}]		[
+[{}]		]
+[{}]		^
+[{}]		\n
+[{}]		\\
+[{}]		.
+[{}]		$
+[{}]		*
+[{}]		{
+[{}]		\u{1d11e}
+[{}]		\u{3b1}
+[{}]		&
+[a^]		abc
+[a^]		e
+[a^]		q
+[a^]		-
+[a^]		z
+[a^]		5
+[a^]		A
+[a^]		[
+[a^]		]
+[a^]		^
+[a^]		\n
+[a^]		\\
+[a^]		.
+[a^]		$
+[a^]		*
+[a^]		{
+[a^]		\u{1d11e}
+[a^]		\u{3b1}
+[a^]		&
+[\u{1d11e}a]		abc
+[\u{1d11e}a]		e
+[\u{1d11e}a]		q
+[\u{1d11e}a]		-
+[\u{1d11e}a]		z
+[\u{1d11e}a]		5
+[\u{1d11e}a]		A
+[\u{1d11e}a]		[
+[\u{1d11e}a]		]
+[\u{1d11e}a]		^
+[\u{1d11e}a]		\n
+[\u{1d11e}a]		\\
+[\u{1d11e}a]		.
+[\u{1d11e}a]		$
+[\u{1d11e}a]		*
+[\u{1d11e}a]		{
+[\u{1d11e}a]		\u{1d11e}
+[\u{1d11e}a]		\u{3b1}
+[\u{1d11e}a]		&
+[^\u{1d11e}]		abc
+[^\u{1d11e}]		e
+[^\u{1d11e}]		q
+[^\u{1d11e}]		-
+[^\u{1d11e}]		z
+[^\u{1d11e}]		5
+[^\u{1d11e}]		A
+[^\u{1d11e}]		[
+[^\u{1d11e}]		]
+[^\u{1d11e}]		^
+[^\u{1d11e}]		\n
+[^\u{1d11e}]		\\
+[^\u{1d11e}]		.
+[^\u{1d11e}]		$
+[^\u{1d11e}]		*
+[^\u{1d11e}]		{
+[^\u{1d11e}]		\u{1d11e}
+[^\u{1d11e}]		\u{3b1}
+[^\u{1d11e}]		&
+[\p{IsBasicLatin}-[a-z]]		abc
+[\p{IsBasicLatin}-[a-z]]		e
+[\p{IsBasicLatin}-[a-z]]		q
+[\p{IsBasicLatin}-[a-z]]		-
+[\p{IsBasicLatin}-[a-z]]		z
+[\p{IsBasicLatin}-[a-z]]		5
+[\p{IsBasicLatin}-[a-z]]		A
+[\p{IsBasicLatin}-[a-z]]		[
+[\p{IsBasicLatin}-[a-z]]		]
+[\p{IsBasicLatin}-[a-z]]		^
+[\p{IsBasicLatin}-[a-z]]		\n
+[\p{IsBasicLatin}-[a-z]]		\\
+[\p{IsBasicLatin}-[a-z]]		.
+[\p{IsBasicLatin}-[a-z]]		$
+[\p{IsBasicLatin}-[a-z]]		*
+[\p{IsBasicLatin}-[a-z]]		{
+[\p{IsBasicLatin}-[a-z]]		\u{1d11e}
+[\p{IsBasicLatin}-[a-z]]		\u{3b1}
+[\p{IsBasicLatin}-[a-z]]		&
+[\p{IsGreek}]		abc
+[\p{IsGreek}]		e
+[\p{IsGreek}]		q
+[\p{IsGreek}]		-
+[\p{IsGreek}]		z
+[\p{IsGreek}]		5
+[\p{IsGreek}]		A
+[\p{IsGreek}]		[
+[\p{IsGreek}]		]
+[\p{IsGreek}]		^
+[\p{IsGreek}]		\n
+[\p{IsGreek}]		\\
+[\p{IsGreek}]		.
+[\p{IsGreek}]		$
+[\p{IsGreek}]		*
+[\p{IsGreek}]		{
+[\p{IsGreek}]		\u{1d11e}
+[\p{IsGreek}]		\u{3b1}
+[\p{IsGreek}]		&
+[\p{IsGreekandCoptic}]		abc
+[\p{IsGreekandCoptic}]		e
+[\p{IsGreekandCoptic}]		q
+[\p{IsGreekandCoptic}]		-
+[\p{IsGreekandCoptic}]		z
+[\p{IsGreekandCoptic}]		5
+[\p{IsGreekandCoptic}]		A
+[\p{IsGreekandCoptic}]		[
+[\p{IsGreekandCoptic}]		]
+[\p{IsGreekandCoptic}]		^
+[\p{IsGreekandCoptic}]		\n
+[\p{IsGreekandCoptic}]		\\
+[\p{IsGreekandCoptic}]		.
+[\p{IsGreekandCoptic}]		$
+[\p{IsGreekandCoptic}]		*
+[\p{IsGreekandCoptic}]		{
+[\p{IsGreekandCoptic}]		\u{1d11e}
+[\p{IsGreekandCoptic}]		\u{3b1}
+[\p{IsGreekandCoptic}]		&
+\p{IsGreek_and_Coptic}		abc
+\p{IsGreek_and_Coptic}		e
+\p{IsGreek_and_Coptic}		q
+\p{IsGreek_and_Coptic}		-
+\p{IsGreek_and_Coptic}		z
+\p{IsGreek_and_Coptic}		5
+\p{IsGreek_and_Coptic}		A
+\p{IsGreek_and_Coptic}		[
+\p{IsGreek_and_Coptic}		]
+\p{IsGreek_and_Coptic}		^
+\p{IsGreek_and_Coptic}		\n
+\p{IsGreek_and_Coptic}		\\
+\p{IsGreek_and_Coptic}		.
+\p{IsGreek_and_Coptic}		$
+\p{IsGreek_and_Coptic}		*
+\p{IsGreek_and_Coptic}		{
+\p{IsGreek_and_Coptic}		\u{1d11e}
+\p{IsGreek_and_Coptic}		\u{3b1}
+\p{IsGreek_and_Coptic}		&
+\p{Is Greek}		abc
+\p{Is Greek}		e
+\p{Is Greek}		q
+\p{Is Greek}		-
+\p{Is Greek}		z
+\p{Is Greek}		5
+\p{Is Greek}		A
+\p{Is Greek}		[
+\p{Is Greek}		]
+\p{Is Greek}		^
+\p{Is Greek}		\n
+\p{Is Greek}		\\
+\p{Is Greek}		.
+\p{Is Greek}		$
+\p{Is Greek}		*
+\p{Is Greek}		{
+\p{Is Greek}		\u{1d11e}
+\p{Is Greek}		\u{3b1}
+\p{Is Greek}		&
+# Categories
+\p{L}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{L}+		aA5 _
+\p{Lu}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Lu}+		aA5 _
+\p{Ll}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Ll}+		aA5 _
+\p{Lt}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Lt}+		aA5 _
+\p{Lm}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Lm}+		aA5 _
+\p{Lo}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Lo}+		aA5 _
+\p{M}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{M}+		aA5 _
+\p{Mn}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Mn}+		aA5 _
+\p{Mc}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Mc}+		aA5 _
+\p{Me}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Me}+		aA5 _
+\p{N}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{N}+		aA5 _
+\p{Nd}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Nd}+		aA5 _
+\p{Nl}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Nl}+		aA5 _
+\p{No}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{No}+		aA5 _
+\p{P}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{P}+		aA5 _
+\p{Pc}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Pc}+		aA5 _
+\p{Pd}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Pd}+		aA5 _
+\p{Ps}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Ps}+		aA5 _
+\p{Pe}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Pe}+		aA5 _
+\p{Pi}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Pi}+		aA5 _
+\p{Pf}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Pf}+		aA5 _
+\p{Po}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Po}+		aA5 _
+\p{S}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{S}+		aA5 _
+\p{Sm}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Sm}+		aA5 _
+\p{Sc}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Sc}+		aA5 _
+\p{Sk}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Sk}+		aA5 _
+\p{So}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{So}+		aA5 _
+\p{Z}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Z}+		aA5 _
+\p{Zs}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Zs}+		aA5 _
+\p{Zl}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Zl}+		aA5 _
+\p{Zp}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Zp}+		aA5 _
+\p{C}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{C}+		aA5 _
+\p{Cc}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Cc}+		aA5 _
+\p{Cf}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Cf}+		aA5 _
+\p{Co}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Co}+		aA5 _
+\p{Cn}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Cn}+		aA5 _
+\p{Cs}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Cs}+		aA5 _
+\p{Xx}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{Xx}+		aA5 _
+\p{LL}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{LL}+		aA5 _
+\p{IsNothing}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{IsNothing}+		aA5 _
+\p{IsBasicLatin}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{IsBasicLatin}+		aA5 _
+\p{IsLatin-1Supplement}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{IsLatin-1Supplement}+		aA5 _
+\p{IsCJKUnifiedIdeographs}+		aA\u{1c5}\u{2b0}\u{5d0}\u{300}\u{903}\u{20dd}5\u{2160}\u{b2}_-()\u{ab}\u{bb}!+$^\u{a9} \u{2028}\u{2029}\u{1}\u{ad}\u{e000}\u{378}\u{4e00}
+\P{IsCJKUnifiedIdeographs}+		aA5 _
+\p{IsNothing}	;k	abc
+\p{IsNothing}		abc		XSD11
+# Syntax errors
+(		abc
+(		abc		XP40
+)		abc
+)		abc		XP40
+a)		abc
+a)		abc		XP40
+(a		abc
+(a		abc		XP40
+[		abc
+[		abc		XP40
+]		abc
+]		abc		XP40
+[a		abc
+[a		abc		XP40
+[]		abc
+[]		abc		XP40
+[^]		abc
+[^]		abc		XP40
+a**		abc
+a**		abc		XP40
+a{		abc
+a{		abc		XP40
+a{1		abc
+a{1		abc		XP40
+a{1,		abc
+a{1,		abc		XP40
+a{2,1}		abc
+a{2,1}		abc		XP40
+a{x}		abc
+a{x}		abc		XP40
+{1}		abc
+{1}		abc		XP40
+*a		abc
+*a		abc		XP40
++		abc
++		abc		XP40
+?		abc
+?		abc		XP40
+a{1}{2}		abc
+a{1}{2}		abc		XP40
+\		abc
+\		abc		XP40
+a\		abc
+a\		abc		XP40
+\x		abc
+\x		abc		XP40
+\0		abc
+\0		abc		XP40
+\1		abc
+\1		abc		XP40
+(a)\2		abc
+(a)\2		abc		XP40
+(a\1)		abc
+(a\1)		abc		XP40
+\p		abc
+\p		abc		XP40
+\p{		abc
+\p{		abc		XP40
+\p{L		abc
+\p{L		abc		XP40
+\p{Foo}		abc
+\p{Foo}		abc		XP40
+\pL		abc
+\pL		abc		XP40
+[a-\d]		abc
+[a-\d]		abc		XP40
+[z-a]		abc
+[z-a]		abc		XP40
+[a-z-[b]x]		abc
+[a-z-[b]x]		abc		XP40
+[a--b]		abc
+[a--b]		abc		XP40
+[-[a]]		abc
+[-[a]]		abc		XP40
+[^-[a]]		abc
+[^-[a]]		abc		XP40
+[[a]]		abc
+[[a]]		abc		XP40
+a}		abc
+a}		abc		XP40
+(?		abc
+(?		abc		XP40
+(?x)		abc
+(?x)		abc		XP40
+(?=a)		abc
+(?=a)		abc		XP40
+(?!a)		abc
+(?!a)		abc		XP40
+(?<=a)		abc
+(?<=a)		abc		XP40
+(?<!a)		abc
+(?<!a)		abc		XP40
+(*positive_lookahead:a)		abc
+(*positive_lookahead:a)		abc		XP40
+(*foo:a)		abc
+(*foo:a)		abc		XP40
+\b		abc
+\b		abc		XP40
+\B		abc
+\B		abc		XP40
+a{99999999999}		abc
+a{99999999999}		abc		XP40
+a{1,99999999999}		abc
+a{1,99999999999}		abc		XP40
+\#		abc
+\#		abc		XP40
+x{0}		abc
+x{0}		abc		XP40
+x{0,0}		abc
+x{0,0}		abc		XP40
+(?:		abc
+(?:		abc		XP40
+[a-]b-]		abc
+[a-]b-]		abc		XP40
+[\b]		abc
+[\b]		abc		XP40
+[\1]		abc
+[\1]		abc		XP40
+[a-\p{L}]		abc
+[a-\p{L}]		abc		XP40
+\$		a$b		XSD10
+\$		a$b		XSD11
+\$		a$b		XP20
+a$b		a$b		XSD10
+a$b		a$b		XSD11
+a$b		a$b		XP20
+^a		a$b		XSD10
+^a		a$b		XSD11
+^a		a$b		XP20
+(?:a)		a$b		XSD10
+(?:a)		a$b		XSD11
+(?:a)		a$b		XP20
+a*?		a$b		XSD10
+a*?		a$b		XSD11
+a*?		a$b		XP20
+[a-c-e]		a$b		XSD10
+[a-c-e]		a$b		XSD11
+[a-c-e]		a$b		XP20
+[a-z-[b]]		a$b		XSD10
+[a-z-[b]]		a$b		XSD11
+[a-z-[b]]		a$b		XP20
+a	q	a		XP20
+a	y	a
+a	I	a
+# XPath 4.0 extensions (lookaround, word boundaries)
+a(?=b)		ab		XP40
+a(?=b)		ac		XP40
+a(?=b)		cb		XP40
+a(?=b)		abe		XP40
+a(?=b)		cde		XP40
+a(?=b)		aab		XP40
+a(?=b)		foo bar foo		XP40
+a(?=b)		food		XP40
+a(?=b)		xyz		XP40
+a(?=b)		add		XP40
+a(?=b)		bcd		XP40
+a(?!b)		ab		XP40
+a(?!b)		ac		XP40
+a(?!b)		cb		XP40
+a(?!b)		abe		XP40
+a(?!b)		cde		XP40
+a(?!b)		aab		XP40
+a(?!b)		foo bar foo		XP40
+a(?!b)		food		XP40
+a(?!b)		xyz		XP40
+a(?!b)		add		XP40
+a(?!b)		bcd		XP40
+(?<=a)b		ab		XP40
+(?<=a)b		ac		XP40
+(?<=a)b		cb		XP40
+(?<=a)b		abe		XP40
+(?<=a)b		cde		XP40
+(?<=a)b		aab		XP40
+(?<=a)b		foo bar foo		XP40
+(?<=a)b		food		XP40
+(?<=a)b		xyz		XP40
+(?<=a)b		add		XP40
+(?<=a)b		bcd		XP40
+(?<!a)b		ab		XP40
+(?<!a)b		ac		XP40
+(?<!a)b		cb		XP40
+(?<!a)b		abe		XP40
+(?<!a)b		cde		XP40
+(?<!a)b		aab		XP40
+(?<!a)b		foo bar foo		XP40
+(?<!a)b		food		XP40
+(?<!a)b		xyz		XP40
+(?<!a)b		add		XP40
+(?<!a)b		bcd		XP40
+(?<=ab|cd)e		ab		XP40
+(?<=ab|cd)e		ac		XP40
+(?<=ab|cd)e		cb		XP40
+(?<=ab|cd)e		abe		XP40
+(?<=ab|cd)e		cde		XP40
+(?<=ab|cd)e		aab		XP40
+(?<=ab|cd)e		foo bar foo		XP40
+(?<=ab|cd)e		food		XP40
+(?<=ab|cd)e		xyz		XP40
+(?<=ab|cd)e		add		XP40
+(?<=ab|cd)e		bcd		XP40
+(?<=a+)b		ab		XP40
+(?<=a+)b		ac		XP40
+(?<=a+)b		cb		XP40
+(?<=a+)b		abe		XP40
+(?<=a+)b		cde		XP40
+(?<=a+)b		aab		XP40
+(?<=a+)b		foo bar foo		XP40
+(?<=a+)b		food		XP40
+(?<=a+)b		xyz		XP40
+(?<=a+)b		add		XP40
+(?<=a+)b		bcd		XP40
+(?<=(a))b		ab		XP40
+(?<=(a))b		ac		XP40
+(?<=(a))b		cb		XP40
+(?<=(a))b		abe		XP40
+(?<=(a))b		cde		XP40
+(?<=(a))b		aab		XP40
+(?<=(a))b		foo bar foo		XP40
+(?<=(a))b		food		XP40
+(?<=(a))b		xyz		XP40
+(?<=(a))b		add		XP40
+(?<=(a))b		bcd		XP40
+a(?=(b))		ab		XP40
+a(?=(b))		ac		XP40
+a(?=(b))		cb		XP40
+a(?=(b))		abe		XP40
+a(?=(b))		cde		XP40
+a(?=(b))		aab		XP40
+a(?=(b))		foo bar foo		XP40
+a(?=(b))		food		XP40
+a(?=(b))		xyz		XP40
+a(?=(b))		add		XP40
+a(?=(b))		bcd		XP40
+(a)(?=(b))b		ab		XP40
+(a)(?=(b))b		ac		XP40
+(a)(?=(b))b		cb		XP40
+(a)(?=(b))b		abe		XP40
+(a)(?=(b))b		cde		XP40
+(a)(?=(b))b		aab		XP40
+(a)(?=(b))b		foo bar foo		XP40
+(a)(?=(b))b		food		XP40
+(a)(?=(b))b		xyz		XP40
+(a)(?=(b))b		add		XP40
+(a)(?=(b))b		bcd		XP40
+\bfoo\b		ab		XP40
+\bfoo\b		ac		XP40
+\bfoo\b		cb		XP40
+\bfoo\b		abe		XP40
+\bfoo\b		cde		XP40
+\bfoo\b		aab		XP40
+\bfoo\b		foo bar foo		XP40
+\bfoo\b		food		XP40
+\bfoo\b		xyz		XP40
+\bfoo\b		add		XP40
+\bfoo\b		bcd		XP40
+\Bo		ab		XP40
+\Bo		ac		XP40
+\Bo		cb		XP40
+\Bo		abe		XP40
+\Bo		cde		XP40
+\Bo		aab		XP40
+\Bo		foo bar foo		XP40
+\Bo		food		XP40
+\Bo		xyz		XP40
+\Bo		add		XP40
+\Bo		bcd		XP40
+\b		ab		XP40
+\b		ac		XP40
+\b		cb		XP40
+\b		abe		XP40
+\b		cde		XP40
+\b		aab		XP40
+\b		foo bar foo		XP40
+\b		food		XP40
+\b		xyz		XP40
+\b		add		XP40
+\b		bcd		XP40
+a(*positive_lookahead:b)		ab		XP40
+a(*positive_lookahead:b)		ac		XP40
+a(*positive_lookahead:b)		cb		XP40
+a(*positive_lookahead:b)		abe		XP40
+a(*positive_lookahead:b)		cde		XP40
+a(*positive_lookahead:b)		aab		XP40
+a(*positive_lookahead:b)		foo bar foo		XP40
+a(*positive_lookahead:b)		food		XP40
+a(*positive_lookahead:b)		xyz		XP40
+a(*positive_lookahead:b)		add		XP40
+a(*positive_lookahead:b)		bcd		XP40
+(*negative_lookbehind:a)b		ab		XP40
+(*negative_lookbehind:a)b		ac		XP40
+(*negative_lookbehind:a)b		cb		XP40
+(*negative_lookbehind:a)b		abe		XP40
+(*negative_lookbehind:a)b		cde		XP40
+(*negative_lookbehind:a)b		aab		XP40
+(*negative_lookbehind:a)b		foo bar foo		XP40
+(*negative_lookbehind:a)b		food		XP40
+(*negative_lookbehind:a)b		xyz		XP40
+(*negative_lookbehind:a)b		add		XP40
+(*negative_lookbehind:a)b		bcd		XP40
+(?=a)*		ab		XP40
+(?=a)*		ac		XP40
+(?=a)*		cb		XP40
+(?=a)*		abe		XP40
+(?=a)*		cde		XP40
+(?=a)*		aab		XP40
+(?=a)*		foo bar foo		XP40
+(?=a)*		food		XP40
+(?=a)*		xyz		XP40
+(?=a)*		add		XP40
+(?=a)*		bcd		XP40
+\b+		ab		XP40
+\b+		ac		XP40
+\b+		cb		XP40
+\b+		abe		XP40
+\b+		cde		XP40
+\b+		aab		XP40
+\b+		foo bar foo		XP40
+\b+		food		XP40
+\b+		xyz		XP40
+\b+		add		XP40
+\b+		bcd		XP40
+(?<=a|bc)d		ab		XP40
+(?<=a|bc)d		ac		XP40
+(?<=a|bc)d		cb		XP40
+(?<=a|bc)d		abe		XP40
+(?<=a|bc)d		cde		XP40
+(?<=a|bc)d		aab		XP40
+(?<=a|bc)d		foo bar foo		XP40
+(?<=a|bc)d		food		XP40
+(?<=a|bc)d		xyz		XP40
+(?<=a|bc)d		add		XP40
+(?<=a|bc)d		bcd		XP40
+x(?=(y)(z))		ab		XP40
+x(?=(y)(z))		ac		XP40
+x(?=(y)(z))		cb		XP40
+x(?=(y)(z))		abe		XP40
+x(?=(y)(z))		cde		XP40
+x(?=(y)(z))		aab		XP40
+x(?=(y)(z))		foo bar foo		XP40
+x(?=(y)(z))		food		XP40
+x(?=(y)(z))		xyz		XP40
+x(?=(y)(z))		add		XP40
+x(?=(y)(z))		bcd		XP40
+# Backtracking and repetition shapes
+(a|ab)*c		abababc
+(a|ab)*c		aaab
+(a|ab)*c		aaa
+(a|ab)*c		ababab
+(a|ab)*c		xxxxxxxxy
+(a|ab)*c		aabbc
+(a|ab)*c		123-456
+(a|ab)*c		123-123
+(a|ab)*c		bba
+(a|ab)*c		b
+(a|ab)*c		
+(a*)*b		abababc
+(a*)*b		aaab
+(a*)*b		aaa
+(a*)*b		ababab
+(a*)*b		xxxxxxxxy
+(a*)*b		aabbc
+(a*)*b		123-456
+(a*)*b		123-123
+(a*)*b		bba
+(a*)*b		b
+(a*)*b		
+(a+)+b		abababc
+(a+)+b		aaab
+(a+)+b		aaa
+(a+)+b		ababab
+(a+)+b		xxxxxxxxy
+(a+)+b		aabbc
+(a+)+b		123-456
+(a+)+b		123-123
+(a+)+b		bba
+(a+)+b		b
+(a+)+b		
+(a|b|ab)*c		abababc
+(a|b|ab)*c		aaab
+(a|b|ab)*c		aaa
+(a|b|ab)*c		ababab
+(a|b|ab)*c		xxxxxxxxy
+(a|b|ab)*c		aabbc
+(a|b|ab)*c		123-456
+(a|b|ab)*c		123-123
+(a|b|ab)*c		bba
+(a|b|ab)*c		b
+(a|b|ab)*c		
+(x+x+)+y		abababc
+(x+x+)+y		aaab
+(x+x+)+y		aaa
+(x+x+)+y		ababab
+(x+x+)+y		xxxxxxxxy
+(x+x+)+y		aabbc
+(x+x+)+y		123-456
+(x+x+)+y		123-123
+(x+x+)+y		bba
+(x+x+)+y		b
+(x+x+)+y		
+a{2,3}?b		abababc
+a{2,3}?b		aaab
+a{2,3}?b		aaa
+a{2,3}?b		ababab
+a{2,3}?b		xxxxxxxxy
+a{2,3}?b		aabbc
+a{2,3}?b		123-456
+a{2,3}?b		123-123
+a{2,3}?b		bba
+a{2,3}?b		b
+a{2,3}?b		
+(ab){2,3}		abababc
+(ab){2,3}		aaab
+(ab){2,3}		aaa
+(ab){2,3}		ababab
+(ab){2,3}		xxxxxxxxy
+(ab){2,3}		aabbc
+(ab){2,3}		123-456
+(ab){2,3}		123-123
+(ab){2,3}		bba
+(ab){2,3}		b
+(ab){2,3}		
+(ab){2,3}?		abababc
+(ab){2,3}?		aaab
+(ab){2,3}?		aaa
+(ab){2,3}?		ababab
+(ab){2,3}?		xxxxxxxxy
+(ab){2,3}?		aabbc
+(ab){2,3}?		123-456
+(ab){2,3}?		123-123
+(ab){2,3}?		bba
+(ab){2,3}?		b
+(ab){2,3}?		
+(a|b){3}		abababc
+(a|b){3}		aaab
+(a|b){3}		aaa
+(a|b){3}		ababab
+(a|b){3}		xxxxxxxxy
+(a|b){3}		aabbc
+(a|b){3}		123-456
+(a|b){3}		123-123
+(a|b){3}		bba
+(a|b){3}		b
+(a|b){3}		
+[ab]{2,}?c		abababc
+[ab]{2,}?c		aaab
+[ab]{2,}?c		aaa
+[ab]{2,}?c		ababab
+[ab]{2,}?c		xxxxxxxxy
+[ab]{2,}?c		aabbc
+[ab]{2,}?c		123-456
+[ab]{2,}?c		123-123
+[ab]{2,}?c		bba
+[ab]{2,}?c		b
+[ab]{2,}?c		
+(a{2})*		abababc
+(a{2})*		aaab
+(a{2})*		aaa
+(a{2})*		ababab
+(a{2})*		xxxxxxxxy
+(a{2})*		aabbc
+(a{2})*		123-456
+(a{2})*		123-123
+(a{2})*		bba
+(a{2})*		b
+(a{2})*		
+a{0}		abababc
+a{0}		aaab
+a{0}		aaa
+a{0}		ababab
+a{0}		xxxxxxxxy
+a{0}		aabbc
+a{0}		123-456
+a{0}		123-123
+a{0}		bba
+a{0}		b
+a{0}		
+a{0,1}		abababc
+a{0,1}		aaab
+a{0,1}		aaa
+a{0,1}		ababab
+a{0,1}		xxxxxxxxy
+a{0,1}		aabbc
+a{0,1}		123-456
+a{0,1}		123-123
+a{0,1}		bba
+a{0,1}		b
+a{0,1}		
+(a){0}b		abababc
+(a){0}b		aaab
+(a){0}b		aaa
+(a){0}b		ababab
+(a){0}b		xxxxxxxxy
+(a){0}b		aabbc
+(a){0}b		123-456
+(a){0}b		123-123
+(a){0}b		bba
+(a){0}b		b
+(a){0}b		
+(a?){3}		abababc
+(a?){3}		aaab
+(a?){3}		aaa
+(a?){3}		ababab
+(a?){3}		xxxxxxxxy
+(a?){3}		aabbc
+(a?){3}		123-456
+(a?){3}		123-123
+(a?){3}		bba
+(a?){3}		b
+(a?){3}		
+(a?){3}?		abababc
+(a?){3}?		aaab
+(a?){3}?		aaa
+(a?){3}?		ababab
+(a?){3}?		xxxxxxxxy
+(a?){3}?		aabbc
+(a?){3}?		123-456
+(a?){3}?		123-123
+(a?){3}?		bba
+(a?){3}?		b
+(a?){3}?		
+.*a.*		abababc
+.*a.*		aaab
+.*a.*		aaa
+.*a.*		ababab
+.*a.*		xxxxxxxxy
+.*a.*		aabbc
+.*a.*		123-456
+.*a.*		123-123
+.*a.*		bba
+.*a.*		b
+.*a.*		
+.*?a		abababc
+.*?a		aaab
+.*?a		aaa
+.*?a		ababab
+.*?a		xxxxxxxxy
+.*?a		aabbc
+.*?a		123-456
+.*?a		123-123
+.*?a		bba
+.*?a		b
+.*?a		
+(.*)(.*)		abababc
+(.*)(.*)		aaab
+(.*)(.*)		aaa
+(.*)(.*)		ababab
+(.*)(.*)		xxxxxxxxy
+(.*)(.*)		aabbc
+(.*)(.*)		123-456
+(.*)(.*)		123-123
+(.*)(.*)		bba
+(.*)(.*)		b
+(.*)(.*)		
+(.*?)(.*)		abababc
+(.*?)(.*)		aaab
+(.*?)(.*)		aaa
+(.*?)(.*)		ababab
+(.*?)(.*)		xxxxxxxxy
+(.*?)(.*)		aabbc
+(.*?)(.*)		123-456
+(.*?)(.*)		123-123
+(.*?)(.*)		bba
+(.*?)(.*)		b
+(.*?)(.*)		
+(\w+)\s(\w+)		abababc
+(\w+)\s(\w+)		aaab
+(\w+)\s(\w+)		aaa
+(\w+)\s(\w+)		ababab
+(\w+)\s(\w+)		xxxxxxxxy
+(\w+)\s(\w+)		aabbc
+(\w+)\s(\w+)		123-456
+(\w+)\s(\w+)		123-123
+(\w+)\s(\w+)		bba
+(\w+)\s(\w+)		b
+(\w+)\s(\w+)		
+\d{3}-\d{3}		abababc
+\d{3}-\d{3}		aaab
+\d{3}-\d{3}		aaa
+\d{3}-\d{3}		ababab
+\d{3}-\d{3}		xxxxxxxxy
+\d{3}-\d{3}		aabbc
+\d{3}-\d{3}		123-456
+\d{3}-\d{3}		123-123
+\d{3}-\d{3}		bba
+\d{3}-\d{3}		b
+\d{3}-\d{3}		
+(\d+)-\1		abababc
+(\d+)-\1		aaab
+(\d+)-\1		aaa
+(\d+)-\1		ababab
+(\d+)-\1		xxxxxxxxy
+(\d+)-\1		aabbc
+(\d+)-\1		123-456
+(\d+)-\1		123-123
+(\d+)-\1		bba
+(\d+)-\1		b
+(\d+)-\1		
