@@ -159,7 +159,7 @@ Bottom-up, so each step can be tested on its own against the Java:
    this order, one pull request each:
    1. A driver for the W3C QT3 test suite (a first one runs the XPath 3.1 tests: TESTING.md,
       "Conformance").
-   2. Higher-order functions (function items: done), maps (done) and arrays.
+   2. Higher-order functions (function items: done), maps and arrays (done).
    3. Sorting, collations, sets and patterns.
    4. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
@@ -342,6 +342,13 @@ the Java):
   the low 64 bits.
 - `Int64Value.Round` takes the absolute value of `long.MinValue` as `long.MinValue`, as Java's
   `Math.abs` does.
+
+Java bugs not kept (each has a test in `XPathTests`, and was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `Subsumption.relationshipFromArray` takes two array types whose member types are disjoint
+  to be disjoint, though both hold the empty array; the port gives `Overlaps`, as
+  `ArrayItemType.relationship` does.
 
 ### `net.sf.saxon.om`: names, namespaces and attributes
 
@@ -733,7 +740,7 @@ function sets `XPath20FunctionSet`, `XPath30FunctionSet`, `XPath31FunctionSet`,
 components, QNames, nodes (`name`, `local-name`, `root`, `lang`, `id`, `innermost`, …), the
 context and static-context functions, `error`, `math:`, and the higher-order functions
 (`for-each`, `filter`, `fold-left`, `fold-right`, `for-each-pair`, `function-lookup`,
-`function-name`, `function-arity`). The parser binds a call through the
+`function-name`, `function-arity`, `apply`). The parser binds a call through the
 static context's function library (`fn:`, then `math:` and `saxon:`, then constructors), uses
 `concat#2` for `||` and `reverse()` around reverse-axis steps, as the Java does.
 
@@ -789,6 +796,10 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
 - `CollatingFunctionFree.call` copies one argument too many after a collation argument that
   isn't last; unreachable in Saxon-HE, where the collation is always last; the port copies
   the right number.
+- `ApplyFn.makeOptimizedFunctionCall` rewrites `apply($map, [...])` and `apply($array, [...])`
+  as `map:get` or `array:get` on the constructor's first member however many it has, so extra
+  arguments are dropped instead of raising FOAP0001; the port rewrites only a constructor of
+  one member.
 
 ### `net.sf.saxon.ma.map` and `ma.trie`: maps
 
@@ -797,16 +808,15 @@ Ported: `MapItem` and its kinds (`EmptyMap`, `SingleEntryMap`, `AbstractFixedMap
 `RemovalsList` and `ReplacementsList`), the builders `GeneralMapBuilder` and
 `StringMapBuilder`, `MapType` (`map(*)`, `map(K, V)`), `KeyValuePair`, and `MapFunctionSet`
 (`map:merge`, `map:put`, `map:contains`, `map:get`, `map:remove`, `map:keys`, `map:size`,
-`map:entry`, `map:for-each`); `ma.trie` (`ImmutableHashTrieMap`, `ImmutableMap` as
+`map:entry`, `map:for-each`, and `map:find`, which came with arrays); `ma.trie` (`ImmutableHashTrieMap`, `ImmutableMap` as
 `IImmutableMap`, `ImmutableList`, `TrieKVP` as `TrieKvp`); and, with them, the parser's map
 constructors and `map(...)` types, `OptionsParameter` (the options maps of `map:merge`), a
 dynamic call on one map rewritten as `map:get` (`DynamicFunctionCall`), and map types in
 `instance of`, `treat as`, function coercion and type relationships.
 
-Not yet: `map:find` (it returns an array; registered as not ported), the lookup operator `?`,
-and XPath 4.0's records and shaped maps (`RecordType`, `ShapedMap`, `SparseShapedMap`,
+Not yet: XPath 4.0's records and shaped maps (`RecordType`, `ShapedMap`, `SparseShapedMap`,
 `Shape`, `LookupPlan`, `RangeKey`, `MapUntypedContains`), which Saxon-HE doesn't make for
-XPath 3.1. `deep-equal()` on maps comes with arrays.
+XPath 3.1. `deep-equal()` on maps comes in its own pull request (see arrays, below).
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -847,6 +857,53 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   passes both.
 - `MapMerge`'s elaborator merges with XPath 4.0's key rules when called with one argument;
   the port uses the function's version, as its `call()` does.
+
+### `net.sf.saxon.ma.arrays`, and lookups: arrays
+
+Ported: `ArrayItem` and its kinds (`AbstractArrayItem`, `SimpleArrayItem`,
+`ImmutableArrayItem`), `ArrayItemType` (`array(*)`, `array(T)`), `SquareArrayConstructor`
+(`[a, b]`), `ArrayFunctionSet` (`array:append`, `filter`, `flatten`, `fold-left`,
+`fold-right`, `for-each`, `for-each-pair`, `get`, `head`, `insert-before`, `join`, `put`,
+`remove`, `reverse`, `size`, `subarray`, `tail`, and the internal `_to-sequence` and
+`_from-sequence`, which `array { E }` calls); the lookup operator (`LookupExpression` for
+`E?K` and `?K`, `LookupAllExpression` for `E?*` and `?*`, and `Configuration.MakeLookupExpression`);
+`expr.elab.Pingable` as `IPingable`; `fn:apply` and `map:find`; and, with them, the parser's
+array constructors, `array(...)` types and lookups, a dynamic call on one array rewritten as
+`array:get`, and array types in `instance of`, `treat as`, function coercion, atomization and
+type relationships.
+
+Not yet: `array:sort` (registered as not ported: it comes with sorting, as `fn:sort` does),
+`deep-equal()` on arrays and maps (its own pull request: it needs the comparison of nodes too),
+and XPath 4.0's array functions, parcels and `for member`.
+
+Shape (idiomatic .NET, same behaviour):
+
+- `ArrayItem.RemoveSeveral` takes an `ISet<int>` (a `HashSet<int>` from `array:remove`) for the
+  Java's `IntSet`; `z.IntHashSet` isn't needed for anything else yet.
+- `SimpleArrayItem.SubArray` copies the members where the Java takes a `subList` view; the
+  members are never changed, so readers can't tell.
+- `StringArrayItem` isn't ported: nothing in Saxon-HE makes one.
+- `ArrayItemType`'s XPath 4.0 coercion plan (`ArrayCoercionPlan`) isn't ported, nor are the
+  4.0 signatures of the array functions (callbacks that take a position).
+- `LookupAllExpression` returns the members of arrays and the values of maps directly; the Java
+  makes an XPath 4.0 entry (a shaped map) for each and then takes its value, with the same
+  result.
+- Lookups on external objects (Saxon-PE) aren't ported; as in Saxonica's .NET build, the left
+  operand of `?` must be maps or arrays.
+- `?type(T)` parses as `?*`, as Saxon-HE's `ParserExtension.lookupStar` makes it.
+- The stand-in for `xs:numeric` (union types aren't ported yet) coerces with
+  `UnionCoercionPlan`, as the Java's `NumericType` (a `LocalUnionType`) does, so an argument
+  that is neither numeric nor untyped fails with the same message ("does not match any
+  alternative of the union type xs:numeric").
+
+Checked against the Java: the "Arrays" and "Lookups" sections of `XPathReference.inputs.txt`
+(constructors, types, every `array:` function with its errors, arrays called as functions,
+lookups of every kind on maps, arrays and mixed sequences, `map:find`, `fn:apply`, and the
+compiled forms of constructors, lookups and the `map:get`/`array:get` rewrites).
+
+Java bugs not kept: `ApplyFn.makeOptimizedFunctionCall` (under `net.sf.saxon.functions`) and
+`Subsumption.relationshipFromArray` (under `net.sf.saxon.type`); details in
+[SAXON-BUGS.md](SAXON-BUGS.md), bugs 33 and 34.
 
 ### `net.sf.saxon.tree.tiny`: the tiny tree, and what builds it
 

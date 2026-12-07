@@ -380,15 +380,51 @@ internal sealed class Qt3Driver
         a is AtomicValue && b is AtomicValue &&
         HoldsFor(env, "$a eq $b or ($a ne $a and $b ne $b)", ("a", [a]), ("b", [b]));
 
+    // Two sequences are deep-equal item by item: atomic values as SameAtomic, and maps and
+    // arrays entry by entry and member by member, as fn:deep-equal compares them.
     private static bool SameAtomics(TestEnvironment env, IList<IItem> actual, IList<IItem> expected)
     {
-        if (actual.Any(i => i is not AtomicValue) || expected.Any(i => i is not AtomicValue))
+        if (actual.Concat(expected).Any(i => !IsComparable(i)))
         {
-            // Nodes, maps and functions need fn:deep-equal, which isn't ported yet.
-            throw new DriverException("assert-deep-eq on non-atomic items");
+            // Nodes and functions need fn:deep-equal, which isn't ported yet.
+            throw new DriverException("assert-deep-eq on nodes or functions");
         }
-        return actual.Count == expected.Count && actual.Zip(expected).All(p => SameAtomic(env, p.First, p.Second));
+        return SameItems(env, actual, expected);
     }
+
+    private static bool IsComparable(IItem item) => item switch
+    {
+        AtomicValue => true,
+        Saxon.Ma.Map.MapItem map => map.KeyValuePairs().All(kvp => SequenceItems(kvp.Value).All(IsComparable)),
+        Saxon.Ma.Arrays.ArrayItem array => array.Members().All(m => SequenceItems(m).All(IsComparable)),
+        _ => false,
+    };
+
+    private static List<IItem> SequenceItems(IGroundedValue value)
+    {
+        var items = new List<IItem>();
+        var iter = value.Iterate();
+        for (var item = iter.Next(); item is not null; item = iter.Next())
+        {
+            items.Add(item);
+        }
+        return items;
+    }
+
+    private static bool SameItems(TestEnvironment env, IList<IItem> actual, IList<IItem> expected) =>
+        actual.Count == expected.Count && actual.Zip(expected).All(p => SameItem(env, p.First, p.Second));
+
+    private static bool SameItem(TestEnvironment env, IItem a, IItem b) => (a, b) switch
+    {
+        (AtomicValue, AtomicValue) => SameAtomic(env, a, b),
+        (Saxon.Ma.Map.MapItem m1, Saxon.Ma.Map.MapItem m2) =>
+            m1.Size == m2.Size && m1.KeyValuePairs().All(kvp =>
+                m2.Get(kvp.Key) is { } v2 && SameItems(env, SequenceItems(kvp.Value), SequenceItems(v2))),
+        (Saxon.Ma.Arrays.ArrayItem a1, Saxon.Ma.Arrays.ArrayItem a2) =>
+            a1.ArrayLength == a2.ArrayLength && a1.Members().Zip(a2.Members())
+                .All(p => SameItems(env, SequenceItems(p.First), SequenceItems(p.Second))),
+        _ => false,
+    };
 
     private static bool SamePermutation(TestEnvironment env, IList<IItem> actual, IList<IItem> expected)
     {
