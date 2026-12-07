@@ -166,9 +166,12 @@ Bottom-up, so each step can be tested on its own against the Java:
       that failed.
    4. Sorting, collations, sets and patterns; `fn:deep-equal()` first (done), because it was
       the largest cause of QT3 failures and the driver's `assert-deep-eq` needs it, then
-      `fn:sort` and `array:sort` (done) and collations (done). Still to come: XSLT's and
-      XQuery's sorting (`SortExpression`), and patterns.
-   5. The `Saxon.Api` XPath API.
+      `fn:sort` and `array:sort` (done) and collations (done). XSLT's and XQuery's sorting
+      (`SortExpression`) and patterns move later, as QT3's XPath tests can't reach them.
+   5. Formatting, the largest groups of QT3 failures left: `format-number` (done), then
+      `format-integer` and the numberers, then `format-date`, `format-time` and
+      `format-dateTime`, then JSON (`parse-json`, `json-to-xml`, `xml-to-json`).
+   6. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
