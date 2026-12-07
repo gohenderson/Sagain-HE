@@ -84,6 +84,31 @@ public class XPathTests
         Assert.Equal(["4"], result.Select(i => i.StringValue));
     }
 
+    [Theory]
+    [InlineData("for $i in (1, 3) return apply(map { 1 : 2 }, [$i, 3])")]
+    [InlineData("for $i in (1, 3) return apply([7, 8, 9], [$i, 3])")]
+    public void ApplyWithTooManyArgumentsFailsWhenTheArrayIsBuiltAtRunTime(string xpath)
+    {
+        // SAXON-BUGS.md 33: the Java rewrites these as map:get or array:get on the first member,
+        // giving 2 (and 7 9) instead of FOAP0001.
+        var e = Assert.Throws<XPathException>(() => Run(xpath));
+        Assert.Equal("FOAP0001", e.ErrorCodeQName?.LocalPart);
+        Assert.Equal(["2", "4"], Run("for $i in (1, 3) return apply(map { 1 : 2, 3 : 4 }, [$i])").Select(i => i.StringValue));
+    }
+
+    [Fact]
+    public void AnEmptyArrayIsAnInstanceOfEveryArrayType()
+    {
+        // SAXON-BUGS.md 34: the Java takes array(xs:string) and array(xs:integer) to be disjoint,
+        // so it folds the first to false and the treat as to an error (XPDY0050).
+        const string f = "let $f := function() as array(xs:string) { [] } return ";
+        Assert.Equal(["true"], Run(f + "$f() instance of array(xs:integer)").Select(i => i.StringValue));
+        Assert.Equal(["0"], Run(f + "Q{http://www.w3.org/2005/xpath-functions/array}size($f() treat as array(xs:integer))").Select(i => i.StringValue));
+        Assert.Equal(["false"], Run("let $f := function() as array(xs:string) { ['a'] } return $f() instance of array(xs:integer)").Select(i => i.StringValue));
+        var e = Assert.Throws<XPathException>(() => Run("[1, 2] treat as array(xs:string)"));
+        Assert.Equal("XPDY0050", e.ErrorCodeQName?.LocalPart);
+    }
+
     [Fact]
     public void XPathFourNeedsSaxonPE()
     {
@@ -94,12 +119,9 @@ public class XPathTests
     }
 
     [Theory]
-    [InlineData("1 instance of array(*)")]
     [InlineData("sort((3, 1, 2))")]
-    [InlineData("map { 1 : 2 }?1")]
-    [InlineData("(1, 2)?*")]
-    [InlineData("Q{http://www.w3.org/2005/xpath-functions/map}find(map { }, 1)")]
-    [InlineData("[1, 2]")]
+    [InlineData("Q{http://www.w3.org/2005/xpath-functions/array}sort([3, 1, 2])")]
+    [InlineData("deep-equal([1], [1])")]
     [InlineData("1 castable as xs:numeric")]
     public void WhatIsNotPortedYetSaysSo(string xpath) =>
         Assert.Throws<NotSupportedException>(() => Compile(xpath));

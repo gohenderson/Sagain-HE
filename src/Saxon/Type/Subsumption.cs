@@ -156,7 +156,11 @@ public static class Subsumption
         }
         if (t2 is Ma.Arrays.ArrayItemType a2)
         {
-            return SequenceTypeRelationship(a1.MemberType, a2.MemberType);
+            // Array types are never disjoint, because the empty array is an instance of every
+            // array type (as ArrayItemType.Relationship says, after Saxon bug 3720). The Java
+            // returns the member types' relationship as it is (SAXON-BUGS.md, bug 34).
+            var rel = SequenceTypeRelationship(a1.MemberType, a2.MemberType);
+            return rel == Affinity.Disjoint ? Affinity.Overlaps : rel;
         }
         if (t2 is IFunctionItemType f2)
         {

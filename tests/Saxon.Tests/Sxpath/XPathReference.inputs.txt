@@ -1601,3 +1601,246 @@ map { 1 : 2 } instance of map(item(), item())
 map { 1 : 2 } instance of map(xs:integer+, item())
 plan	map { 1 : 2 }
 plan	map { $i : 2 }
+# Arrays: constructors (Q{http://www.w3.org/2005/xpath-functions/array} and map: functions are written with Q{...}, as above)
+[]
+[1, 2, 3]
+[(), (1, 2), 'a']
+array { }
+array { 1, 2, 3 }
+array { (), (1, 2) }
+array { $i }
+[$i, $i + 1]
+[[1, 2], [3]]
+Q{http://www.w3.org/2005/xpath-functions/array}size([])
+Q{http://www.w3.org/2005/xpath-functions/array}size([1, (2, 3), ()])
+Q{http://www.w3.org/2005/xpath-functions/array}size(array { 1 to 10 })
+Q{http://www.w3.org/2005/xpath-functions/array}size(array { () })
+[1, 2, ]
+[1 2]
+[1, 2](1)
+[1, 2](2)
+[1, 2](3)
+[1, 2](0)
+[1, 2](-1)
+[1, (2, 3)](2)
+[1, 2]('a')
+[1, 2](1.0)
+[1, 2](xs:untypedAtomic('1'))
+[1, 2](())
+[1, 2]((1, 2))
+let $a := [10, 20, 30] return $a(2)
+let $a := [10, 20, 30] return $a($i - 5)
+let $a := [10, 20, 30] return $a('x')
+[1, 2](1, 2)
+count([1, 2, 3])
+count([])
+data([1, (2, 3), ['a', 'b']])
+data([])
+[1, 2] = 2
+[1, 2] = 3
+[xs:untypedAtomic('1')] = 1
+sum([1, 2, 3])
+string([1])
+string-join([1, 2], '-')
+boolean([1])
+not([])
+[1] + 1
+[1, 2] + 1
+[] + 1
+for-each((1, 2), [10, 20])
+filter((1, 2), [true(), false()])
+function-arity([])
+function-name([])
+# Arrays: types
+[] instance of array(*)
+[1] instance of array(*)
+1 instance of array(*)
+map { } instance of array(*)
+[] instance of map(*)
+[1, 2] instance of array(xs:integer)
+[1, 'a'] instance of array(xs:integer)
+[1, (2, 3)] instance of array(xs:integer)
+[1, (2, 3)] instance of array(xs:integer+)
+[1, ()] instance of array(xs:integer?)
+[] instance of array(xs:string)
+[1, 2] instance of array(xs:decimal)
+[1, 2] instance of array(xs:double)
+[[1], [2]] instance of array(array(xs:integer))
+[1] instance of function(*)
+[1] instance of function(xs:integer) as item()*
+[1] instance of function(xs:anyAtomicType) as item()*
+[1] instance of function(xs:integer) as xs:integer
+[1] instance of function(xs:integer) as xs:string
+[1] instance of function(xs:integer, xs:integer) as item()*
+[1] instance of function(xs:positiveInteger) as xs:integer
+([1], [2]) instance of array(*)+
+[1, 2] treat as array(*)
+Q{http://www.w3.org/2005/xpath-functions/array}size([1] treat as array(xs:integer))
+array(*)
+[] instance of array(xs:integer, xs:integer)
+[] instance of array()
+# Arrays: functions
+Q{http://www.w3.org/2005/xpath-functions/array}append([1], 2)
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}append([1], (2, 3)))
+Q{http://www.w3.org/2005/xpath-functions/array}append([1], (2, 3))(2)
+Q{http://www.w3.org/2005/xpath-functions/array}append([], ())(1)
+Q{http://www.w3.org/2005/xpath-functions/array}get([1, 2], 2)
+Q{http://www.w3.org/2005/xpath-functions/array}get([1, 2], 3)
+Q{http://www.w3.org/2005/xpath-functions/array}get([1, 2], 0)
+Q{http://www.w3.org/2005/xpath-functions/array}get([], 1)
+Q{http://www.w3.org/2005/xpath-functions/array}head([1, 2])
+Q{http://www.w3.org/2005/xpath-functions/array}head([(1, 2), 3])
+Q{http://www.w3.org/2005/xpath-functions/array}head([])
+Q{http://www.w3.org/2005/xpath-functions/array}tail([1, 2, 3])(1)
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}tail([1]))
+Q{http://www.w3.org/2005/xpath-functions/array}tail([])
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}insert-before([1, 2], 1, 0))
+Q{http://www.w3.org/2005/xpath-functions/array}insert-before([1, 2], 1, 0)(1)
+Q{http://www.w3.org/2005/xpath-functions/array}insert-before([1, 2], 3, 9)(3)
+Q{http://www.w3.org/2005/xpath-functions/array}insert-before([1, 2], 4, 9)
+Q{http://www.w3.org/2005/xpath-functions/array}insert-before([1, 2], 0, 9)
+Q{http://www.w3.org/2005/xpath-functions/array}put([1, 2], 1, 'x')(1)
+Q{http://www.w3.org/2005/xpath-functions/array}put([1, 2], 2, ())(2)
+Q{http://www.w3.org/2005/xpath-functions/array}put([1, 2], 3, 'x')
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], 2))
+Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], 2)(2)
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], (1, 3)))
+Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], (1, 3))(1)
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], ()))
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], (2, 2)))
+Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], 4)
+Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], 0)
+Q{http://www.w3.org/2005/xpath-functions/array}reverse([1, 2, 3])(1)
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}reverse([]))
+Q{http://www.w3.org/2005/xpath-functions/array}reverse([(1, 2), 3])(2)
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2))
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2)(1)
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2, 2))
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2, 2)(2)
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 5))
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 5, 0))
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 6)
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 0)
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2, -1)
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2, 4)
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 1, ())
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}join(()))
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}join(([1], [2, 3], [])))
+Q{http://www.w3.org/2005/xpath-functions/array}join(([1], [2, 3]))(3)
+Q{http://www.w3.org/2005/xpath-functions/array}join((1, 2))
+Q{http://www.w3.org/2005/xpath-functions/array}flatten([1, [2, (3, [4])], ()])
+Q{http://www.w3.org/2005/xpath-functions/array}flatten((1, [2], [[3]]))
+Q{http://www.w3.org/2005/xpath-functions/array}flatten(())
+Q{http://www.w3.org/2005/xpath-functions/array}flatten(map { 1 : 2 })
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}for-each([1, 2, 3], function($x) { $x * 2 }))
+Q{http://www.w3.org/2005/xpath-functions/array}for-each([1, 2, 3], function($x) { $x * 2 })(3)
+Q{http://www.w3.org/2005/xpath-functions/array}for-each([1, 2], function($x) { ($x, $x) })(2)
+Q{http://www.w3.org/2005/xpath-functions/array}for-each([1, 2], function($x, $y) { $x })
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}filter([1, 2, 3, 4], function($x) { $x mod 2 = 0 }))
+Q{http://www.w3.org/2005/xpath-functions/array}filter([1, 2, 3, 4], function($x) { $x mod 2 = 0 })(2)
+Q{http://www.w3.org/2005/xpath-functions/array}filter([1, 2], function($x) { 1 })
+Q{http://www.w3.org/2005/xpath-functions/array}filter([1, 2], function($x) { () })
+Q{http://www.w3.org/2005/xpath-functions/array}fold-left([1, 2, 3], 0, function($a, $b) { $a + $b })
+Q{http://www.w3.org/2005/xpath-functions/array}fold-left([1, 2, 3], (), function($a, $b) { ($b, $a) })
+Q{http://www.w3.org/2005/xpath-functions/array}fold-right([1, 2, 3], (), function($a, $b) { ($b, $a) })
+Q{http://www.w3.org/2005/xpath-functions/array}fold-left([], 'z', function($a, $b) { $a })
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}for-each-pair([1, 2, 3], [4, 5], function($a, $b) { $a + $b }))
+Q{http://www.w3.org/2005/xpath-functions/array}for-each-pair([1, 2, 3], [4, 5], function($a, $b) { $a + $b })(2)
+Q{http://www.w3.org/2005/xpath-functions/array}for-each-pair([1], [2], concat#2)(1)
+Q{http://www.w3.org/2005/xpath-functions/array}size(fold-left(1 to 1000, [], Q{http://www.w3.org/2005/xpath-functions/array}append#2))
+fold-left(1 to 1000, [], Q{http://www.w3.org/2005/xpath-functions/array}append#2)(777)
+sum(Q{http://www.w3.org/2005/xpath-functions/array}flatten(fold-left(1 to 100, [], function($a, $i) { Q{http://www.w3.org/2005/xpath-functions/array}insert-before($a, 1, $i) })))
+fold-left(1 to 100, [], function($a, $i) { Q{http://www.w3.org/2005/xpath-functions/array}insert-before($a, 1, $i) })(1)
+Q{http://www.w3.org/2005/xpath-functions/array}size(fold-left(1 to 50, array { 1 to 100 }, function($a, $i) { Q{http://www.w3.org/2005/xpath-functions/array}remove($a, 1) }))
+fold-left(1 to 50, array { 1 to 100 }, function($a, $i) { Q{http://www.w3.org/2005/xpath-functions/array}remove($a, 1) })(1)
+fold-left(1 to 100, array { 1 to 100 }, function($a, $i) { Q{http://www.w3.org/2005/xpath-functions/array}put($a, $i, $i * 10) })(100)
+Q{http://www.w3.org/2005/xpath-functions/array}size#1 instance of function(array(*)) as xs:integer
+# Lookups
+[1, 2, 3]?2
+[1, 2, 3]?*
+[1, (2, 3)]?*
+[]?*
+[1, 2, 3]?(2, 3)
+[1, 2, 3]?(())
+[1, 2, 3]?4
+[1, 2, 3]?0
+[1, 2, 3]?('a')
+[1, 2, 3]?x
+map { 'a' : 1, 'b' : 2 }?a
+map { 'a' : 1, 'b' : 2 }?c
+map { 'a' : 1, 'b' : 2 }?('a', 'b')
+sum(map { 'a' : 1, 'b' : 2 }?*)
+map { 1 : 'x' }?1
+map { 1 : 'x' }?(1.0)
+map { }?*
+map { 'a' : (1, 2) }?a
+map { 'a' : map { 'b' : 3 } }?a?b
+[[1, 2], [3, 4]]?2?1
+[map { 'a' : 1 }, map { 'a' : 2 }]?*?a
+(map { 'a' : 1 }, map { 'a' : 2 })?a
+([1, 2], [3, 4])?2
+([1, 2], map { 2 : 'm' })?2
+([1, 2], map { 2 : 'm' })?*
+(1, 2)?*
+1?a
+()?a
+()?*
+let $m := map { 'a' : 1 } return $m?a
+let $a := [5, 6] return $a?($i - 6)
+let $x := ([1], map { 1 : 2 }) return $x?1
+let $x := ([1], 3) return $x?1
+let $x := (map { 'a' : 1 }, [1]) return $x?a
+let $x := ([1, 2], [3]) return $x?2
+map { 'a' : 1 }?1.5
+[1]?1.0
+[1]?1e0
+[1]?0x1
+map { 'type' : 1 }?type
+[1, 2, 3]?type(xs:integer)
+for $m in (map { 'a' : 1 }, map { 'a' : 2 }) return $m?a
+[1, 2, 3] ! ?2
+map { 'a' : 5 } ! ?a
+(map { 'a' : 5 }, map { 'a' : 6 }) ! ?a
+[1, 2] ! ?*
+?a
+[1, 2]?
+[1, 2]?"a"
+[1, 2]?$i
+plan	[1, 2, 3]
+plan	[$i, 2]
+plan	array { $i }
+plan	[$i, 2]?*
+plan	map { 'a' : $i }?a
+plan	[$i]?1
+plan	let $a := [$i, 2] return $a(1)
+plan	let $m := map { 'a' : $i } return $m('a')
+# Arrays: Q{http://www.w3.org/2005/xpath-functions/map}find and fn:apply
+Q{http://www.w3.org/2005/xpath-functions/map}find((), 'a')
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/map}find(map { 'a' : 1 }, 'a'))
+Q{http://www.w3.org/2005/xpath-functions/map}find(map { 'a' : 1 }, 'a')(1)
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/map}find([map { 'a' : 1 }, map { 'b' : map { 'a' : 2 } }], 'a'))
+Q{http://www.w3.org/2005/xpath-functions/map}find([map { 'a' : 1 }, map { 'b' : map { 'a' : 2 } }], 'a')(2)
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/map}find((1, 'a', [2]), 'a'))
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/map}find(map { 'a' : map { 'a' : 3 } }, 'a'))
+Q{http://www.w3.org/2005/xpath-functions/map}find(map { 1 : 'x' }, 1.0)(1)
+Q{http://www.w3.org/2005/xpath-functions/map}find(map { 'a' : 1 }, ())
+apply(concat#3, ['a', 'b', 'c'])
+apply(sum#1, [(1, 2, 3)])
+apply(function($x) { $x * 2 }, [21])
+apply(function() { 42 }, [])
+apply(concat#2, ['a'])
+apply(concat#2, ['a', 'b', 'c'])
+apply(map { 1 : 'one' }, [1])
+apply([10, 20], [2])
+apply([10, 20], [3])
+apply(function($x as xs:integer) { $x }, ['a'])
+apply(function($x as xs:integer) { $x }, [xs:untypedAtomic('7')])
+apply(abs#1, ['a'])
+apply(1, [1])
+apply(abs#1, 1)
+apply(substring#2, ['abcd', 2])
+let $f := concat#2 return apply($f, ['x', 'y'])
+for $i in (1, 2) return apply(map { 1 : 'a', 2 : 'b' }, [$i])
+for $i in (1, 2) return apply([7, 8], [$i])
+plan	apply(map { 1 : 'a' }, [$i])
+plan	apply(concat#2, ['a', $s])

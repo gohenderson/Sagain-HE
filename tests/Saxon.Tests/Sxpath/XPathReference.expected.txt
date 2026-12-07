@@ -1563,3 +1563,241 @@ map { 1 : 2 } instance of map(item(), item())	!XPST0003 Key type of a map must b
 map { 1 : 2 } instance of map(xs:integer+, item())	!XPST0003 After `xs:integer` expected ,, found +	=
 plan	map { 1 : 2 }	{1: 2}
 plan	map { $i : 2 }	Q{http://www.w3.org/2005/xpath-functions/map}merge(Q{http://www.w3.org/2005/xpath-functions/map}entry(coercer{xs:anyAtomicType}($i), 2), {"duplicates": function anon, QName("http://saxon.sf.net/", "allow-streaming"): false()})
+[]	[SimpleArrayItem]	=
+[1, 2, 3]	[SimpleArrayItem]	=
+[(), (1, 2), 'a']	[SimpleArrayItem]	=
+array { }	[SimpleArrayItem]	=
+array { 1, 2, 3 }	[SimpleArrayItem]	=
+array { (), (1, 2) }	[SimpleArrayItem]	=
+array { $i }	[SimpleArrayItem]	=
+[$i, $i + 1]	[SimpleArrayItem]	=
+[[1, 2], [3]]	[SimpleArrayItem]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size([])	[xs:integer(0)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size([1, (2, 3), ()])	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(array { 1 to 10 })	[xs:integer(10)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(array { () })	[xs:integer(0)]	=
+[1, 2, ]	!XPST0003 Comma is not allowed after final member in array constructor	=
+[1 2]	!XPST0003 Expected ',' or ']', found 2	=
+[1, 2](1)	[xs:integer(1)]	=
+[1, 2](2)	[xs:integer(2)]	=
+[1, 2](3)	!FOAY0001 Array subscript 3 exceeds limit (2)	=
+[1, 2](0)	!FOAY0001 Array subscript 0 is out of range	=
+[1, 2](-1)	!FOAY0001 Array subscript -1 is out of range	=
+[1, (2, 3)](2)	[xs:integer(2) xs:integer(3)]	=
+[1, 2]('a')	!XPTY0004 The required item type of the subscript supplied when calling an array as a function is xs:integer. The supplied value is of type xs:string	=
+[1, 2](1.0)	!XPTY0004 Failed to convert the subscript supplied when calling an array as a function: Cannot convert 1 to xs:integer	=
+[1, 2](xs:untypedAtomic('1'))	[xs:integer(1)]	=
+[1, 2](())	!XPTY0004 An empty sequence is not allowed as the subscript supplied when calling an array as a function	=
+[1, 2]((1, 2))	!XPTY0004 The subscript supplied when calling an array as a function must contain exactly one item(s)	=
+let $a := [10, 20, 30] return $a(2)	[xs:integer(20)]	=
+let $a := [10, 20, 30] return $a($i - 5)	[xs:integer(20)]	=
+let $a := [10, 20, 30] return $a('x')	!XPTY0004 The required item type of the subscript supplied when calling an array as a function is xs:integer. The supplied value is of type xs:string	=
+[1, 2](1, 2)	!XPTY0004 Number of arguments required for dynamic call to array is 1; number supplied = 2	=
+count([1, 2, 3])	[xs:integer(1)]	=
+count([])	[xs:integer(1)]	=
+data([1, (2, 3), ['a', 'b']])	[xs:integer(1) xs:integer(2) xs:integer(3) xs:string(a) xs:string(b)]	=
+data([])	[]	=
+[1, 2] = 2	[xs:boolean(true)]	=
+[1, 2] = 3	[xs:boolean(false)]	=
+[xs:untypedAtomic('1')] = 1	[xs:boolean(true)]	=
+sum([1, 2, 3])	[xs:integer(6)]	=
+string([1])	!FOTY0014 An array has no string value	=
+string-join([1, 2], '-')	[xs:string(1-2)]	=
+boolean([1])	!FORG0006 Effective boolean value is defined only for sequences containing booleans, strings, numbers, URIs, or nodes. The supplied expression `[1, ] delivers items of type array(xs:integer)	=
+not([])	!FORG0006 Effective boolean value is defined only for sequences containing booleans, strings, numbers, URIs, or nodes. The supplied expression `[] delivers items of type array(xs:error)	=
+[1] + 1	[xs:integer(2)]	=
+[1, 2] + 1	!XPTY0004 A sequence of more than one item { (1, 2) } is not allowed as the first operand of '+'	=
+[] + 1	[]	=
+for-each((1, 2), [10, 20])	[xs:integer(10) xs:integer(20)]	=
+filter((1, 2), [true(), false()])	[xs:integer(1)]	=
+function-arity([])	[xs:integer(1)]	=
+function-name([])	[]	=
+[] instance of array(*)	[xs:boolean(true)]	=
+[1] instance of array(*)	[xs:boolean(true)]	=
+1 instance of array(*)	[xs:boolean(false)]	=
+map { } instance of array(*)	[xs:boolean(false)]	=
+[] instance of map(*)	[xs:boolean(false)]	=
+[1, 2] instance of array(xs:integer)	[xs:boolean(true)]	=
+[1, 'a'] instance of array(xs:integer)	[xs:boolean(false)]	=
+[1, (2, 3)] instance of array(xs:integer)	[xs:boolean(false)]	=
+[1, (2, 3)] instance of array(xs:integer+)	[xs:boolean(true)]	=
+[1, ()] instance of array(xs:integer?)	[xs:boolean(true)]	=
+[] instance of array(xs:string)	[xs:boolean(true)]	=
+[1, 2] instance of array(xs:decimal)	[xs:boolean(true)]	=
+[1, 2] instance of array(xs:double)	[xs:boolean(false)]	=
+[[1], [2]] instance of array(array(xs:integer))	[xs:boolean(true)]	=
+[1] instance of function(*)	[xs:boolean(true)]	=
+[1] instance of function(xs:integer) as item()*	[xs:boolean(true)]	=
+[1] instance of function(xs:anyAtomicType) as item()*	[xs:boolean(false)]	=
+[1] instance of function(xs:integer) as xs:integer	[xs:boolean(true)]	=
+[1] instance of function(xs:integer) as xs:string	[xs:boolean(false)]	=
+[1] instance of function(xs:integer, xs:integer) as item()*	[xs:boolean(false)]	=
+[1] instance of function(xs:positiveInteger) as xs:integer	[xs:boolean(true)]	=
+([1], [2]) instance of array(*)+	[xs:boolean(true)]	=
+[1, 2] treat as array(*)	[SimpleArrayItem]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size([1] treat as array(xs:integer))	[xs:integer(1)]	=
+array(*)	!XPST0003 Function name array is a reserved name	=
+[] instance of array(xs:integer, xs:integer)	!XPST0003 After `xs:integer` expected ), found ,	=
+[] instance of array()	!XPST0003 Expected type name in ItemType, found )	=
+Q{http://www.w3.org/2005/xpath-functions/array}append([1], 2)	[ImmutableArrayItem]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}append([1], (2, 3)))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}append([1], (2, 3))(2)	[xs:integer(2) xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}append([], ())(1)	[]	=
+Q{http://www.w3.org/2005/xpath-functions/array}get([1, 2], 2)	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}get([1, 2], 3)	!FOAY0001 Array subscript 3 exceeds limit (2)	=
+Q{http://www.w3.org/2005/xpath-functions/array}get([1, 2], 0)	!FOAY0001 Array subscript 0 is out of range	=
+Q{http://www.w3.org/2005/xpath-functions/array}get([], 1)	!FOAY0001 Array subscript 1 exceeds limit (0)	=
+Q{http://www.w3.org/2005/xpath-functions/array}head([1, 2])	[xs:integer(1)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}head([(1, 2), 3])	[xs:integer(1) xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}head([])	!FOAY0001 Argument to array:head is an empty array	=
+Q{http://www.w3.org/2005/xpath-functions/array}tail([1, 2, 3])(1)	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}tail([1]))	[xs:integer(0)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}tail([])	!FOAY0001 Argument to array:tail is an empty array	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}insert-before([1, 2], 1, 0))	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}insert-before([1, 2], 1, 0)(1)	[xs:integer(0)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}insert-before([1, 2], 3, 9)(3)	[xs:integer(9)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}insert-before([1, 2], 4, 9)	!FOAY0001 Array subscript 4 exceeds limit (3)	=
+Q{http://www.w3.org/2005/xpath-functions/array}insert-before([1, 2], 0, 9)	!FOAY0001 Array subscript 0 is out of range	=
+Q{http://www.w3.org/2005/xpath-functions/array}put([1, 2], 1, 'x')(1)	[xs:string(x)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}put([1, 2], 2, ())(2)	[]	=
+Q{http://www.w3.org/2005/xpath-functions/array}put([1, 2], 3, 'x')	!FOAY0001 Array subscript 3 exceeds limit (2)	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], 2))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], 2)(2)	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], (1, 3)))	[xs:integer(1)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], (1, 3))(1)	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], ()))	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], (2, 2)))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], 4)	!FOAY0001 Array subscript 4 exceeds limit (3)	=
+Q{http://www.w3.org/2005/xpath-functions/array}remove([1, 2, 3], 0)	!FOAY0001 Array subscript 0 is out of range	=
+Q{http://www.w3.org/2005/xpath-functions/array}reverse([1, 2, 3])(1)	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}reverse([]))	[xs:integer(0)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}reverse([(1, 2), 3])(2)	[xs:integer(1) xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2))	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2)(1)	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2, 2))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2, 2)(2)	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 5))	[xs:integer(0)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 5, 0))	[xs:integer(0)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 6)	!FOAY0001 Array subscript 6 exceeds limit (5)	=
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 0)	!FOAY0001 Array subscript 0 is out of range	=
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2, -1)	!FOAY0002 Specified length of subarray is less than zero	=
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 2, 4)	!FOAY0001 Specified length of subarray is too great for start position given	=
+Q{http://www.w3.org/2005/xpath-functions/array}subarray([1, 2, 3, 4], 1, ())	!XPTY0004 An empty sequence is not allowed as the third argument of array:subarray()	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}join(()))	[xs:integer(0)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}join(([1], [2, 3], [])))	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}join(([1], [2, 3]))(3)	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}join((1, 2))	!XPTY0004 The required item type of the first argument of array:join() is array(*)	=
+Q{http://www.w3.org/2005/xpath-functions/array}flatten([1, [2, (3, [4])], ()])	[xs:integer(1) xs:integer(2) xs:integer(3) xs:integer(4)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}flatten((1, [2], [[3]]))	[xs:integer(1) xs:integer(2) xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}flatten(())	[]	=
+Q{http://www.w3.org/2005/xpath-functions/array}flatten(map { 1 : 2 })	[SingleEntryMap]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}for-each([1, 2, 3], function($x) { $x * 2 }))	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}for-each([1, 2, 3], function($x) { $x * 2 })(3)	[xs:integer(6)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}for-each([1, 2], function($x) { ($x, $x) })(2)	[xs:integer(2) xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}for-each([1, 2], function($x, $y) { $x })	!XPTY0004 The supplied function (function($x, $y){$x}) has 2 parameters - expected a function with one parameter	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}filter([1, 2, 3, 4], function($x) { $x mod 2 = 0 }))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}filter([1, 2, 3, 4], function($x) { $x mod 2 = 0 })(2)	[xs:integer(4)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}filter([1, 2], function($x) { 1 })	!XPTY0004 Failed to convert the result of a call to function($x){1} (used where the required type is (function(item()*) as xs:boolean)): Cannot convert 1 to xs:boolean	=
+Q{http://www.w3.org/2005/xpath-functions/array}filter([1, 2], function($x) { () })	!XPTY0004 An empty sequence is not allowed as the result of a call to function($x){()} (used where the required type is (function(item()*) as xs:boolean))	=
+Q{http://www.w3.org/2005/xpath-functions/array}fold-left([1, 2, 3], 0, function($a, $b) { $a + $b })	[xs:integer(6)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}fold-left([1, 2, 3], (), function($a, $b) { ($b, $a) })	[xs:integer(3) xs:integer(2) xs:integer(1)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}fold-right([1, 2, 3], (), function($a, $b) { ($b, $a) })	[xs:integer(3) xs:integer(2) xs:integer(1)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}fold-left([], 'z', function($a, $b) { $a })	[xs:string(z)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/array}for-each-pair([1, 2, 3], [4, 5], function($a, $b) { $a + $b }))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}for-each-pair([1, 2, 3], [4, 5], function($a, $b) { $a + $b })(2)	[xs:integer(7)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}for-each-pair([1], [2], concat#2)(1)	[xs:string(12)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(fold-left(1 to 1000, [], Q{http://www.w3.org/2005/xpath-functions/array}append#2))	[xs:integer(1000)]	=
+fold-left(1 to 1000, [], Q{http://www.w3.org/2005/xpath-functions/array}append#2)(777)	[xs:integer(777)]	=
+sum(Q{http://www.w3.org/2005/xpath-functions/array}flatten(fold-left(1 to 100, [], function($a, $i) { Q{http://www.w3.org/2005/xpath-functions/array}insert-before($a, 1, $i) })))	[xs:integer(5050)]	=
+fold-left(1 to 100, [], function($a, $i) { Q{http://www.w3.org/2005/xpath-functions/array}insert-before($a, 1, $i) })(1)	[xs:integer(100)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(fold-left(1 to 50, array { 1 to 100 }, function($a, $i) { Q{http://www.w3.org/2005/xpath-functions/array}remove($a, 1) }))	[xs:integer(50)]	=
+fold-left(1 to 50, array { 1 to 100 }, function($a, $i) { Q{http://www.w3.org/2005/xpath-functions/array}remove($a, 1) })(1)	[xs:integer(51)]	=
+fold-left(1 to 100, array { 1 to 100 }, function($a, $i) { Q{http://www.w3.org/2005/xpath-functions/array}put($a, $i, $i * 10) })(100)	[xs:integer(1000)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size#1 instance of function(array(*)) as xs:integer	[xs:boolean(true)]	=
+[1, 2, 3]?2	[xs:integer(2)]	=
+[1, 2, 3]?*	[xs:integer(1) xs:integer(2) xs:integer(3)]	=
+[1, (2, 3)]?*	[xs:integer(1) xs:integer(2) xs:integer(3)]	=
+[]?*	[]	=
+[1, 2, 3]?(2, 3)	[xs:integer(2) xs:integer(3)]	=
+[1, 2, 3]?(())	[]	=
+[1, 2, 3]?4	!FOAY0001 Array subscript 4 exceeds limit (3)	=
+[1, 2, 3]?0	!FOAY0001 Array subscript 0 is out of range	=
+[1, 2, 3]?('a')	!XPTY0004 The required item type of the second operand of '?' is xs:integer. The supplied value is of type xs:string	=
+[1, 2, 3]?x	!XPTY0004 The required item type of the second operand of '?' is xs:integer. The supplied value is of type xs:string	=
+map { 'a' : 1, 'b' : 2 }?a	[xs:integer(1)]	=
+map { 'a' : 1, 'b' : 2 }?c	[]	=
+map { 'a' : 1, 'b' : 2 }?('a', 'b')	[xs:integer(1) xs:integer(2)]	=
+sum(map { 'a' : 1, 'b' : 2 }?*)	[xs:integer(3)]	=
+map { 1 : 'x' }?1	[xs:string(x)]	=
+map { 1 : 'x' }?(1.0)	[xs:string(x)]	=
+map { }?*	[]	=
+map { 'a' : (1, 2) }?a	[xs:integer(1) xs:integer(2)]	=
+map { 'a' : map { 'b' : 3 } }?a?b	[xs:integer(3)]	=
+[[1, 2], [3, 4]]?2?1	[xs:integer(3)]	=
+[map { 'a' : 1 }, map { 'a' : 2 }]?*?a	[xs:integer(1) xs:integer(2)]	=
+(map { 'a' : 1 }, map { 'a' : 2 })?a	[xs:integer(1) xs:integer(2)]	=
+([1, 2], [3, 4])?2	[xs:integer(2) xs:integer(4)]	=
+([1, 2], map { 2 : 'm' })?2	[xs:integer(2) xs:string(m)]	=
+([1, 2], map { 2 : 'm' })?*	[xs:integer(1) xs:integer(2) xs:string(m)]	=
+(1, 2)?*	!XPTY0004 The left-hand operand of '?' must be a map or an array; the supplied expression is of type xs:integer	=
+1?a	!XPTY0004 Failed to convert the first operand of '?': Cannot convert 1 to map(*)	=
+()?a	[]	=
+()?*	[]	=
+let $m := map { 'a' : 1 } return $m?a	[xs:integer(1)]	=
+let $a := [5, 6] return $a?($i - 6)	[xs:integer(5)]	=
+let $x := ([1], map { 1 : 2 }) return $x?1	[xs:integer(1) xs:integer(2)]	=
+let $x := ([1], 3) return $x?1	!XPTY0004 Failed to convert the first operand of '?': Cannot convert 3 to map(*)	=
+let $x := (map { 'a' : 1 }, [1]) return $x?a	[xs:integer(1)]	=
+let $x := ([1, 2], [3]) return $x?2	!FOAY0001 Array subscript 2 exceeds limit (1)	=
+map { 'a' : 1 }?1.5	!XPST0003 Number following '?' must be an integer	=
+[1]?1.0	!XPST0003 Number following '?' must be an integer	=
+[1]?1e0	!XPST0003 Number following '?' must be an integer	=
+[1]?0x1	!XPST0003 Separator needed after numeric literal	=
+map { 'type' : 1 }?type	[xs:integer(1)]	=
+[1, 2, 3]?type(xs:integer)	[xs:integer(1) xs:integer(2) xs:integer(3)]	=
+for $m in (map { 'a' : 1 }, map { 'a' : 2 }) return $m?a	[xs:integer(1) xs:integer(2)]	=
+[1, 2, 3] ! ?2	[xs:integer(2)]	=
+map { 'a' : 5 } ! ?a	[xs:integer(5)]	=
+(map { 'a' : 5 }, map { 'a' : 6 }) ! ?a	[xs:integer(5) xs:integer(6)]	=
+[1, 2] ! ?*	[xs:integer(1) xs:integer(2)]	=
+?a	!XPTY0004 Failed to convert the first operand of '?': Cannot convert doc() to map(*)	=
+[1, 2]?	!XPST0003 Unexpected <eof> after '?'	=
+[1, 2]?"a"	!XPST0003 The parser is not configured to allow use of XPath 4.0 syntax, which is needed when using a string literal after `?`	=
+[1, 2]?$i	!XPST0003 The parser is not configured to allow use of XPath 4.0 syntax, which is needed when using a variable reference directly after `?`	=
+plan	[1, 2, 3]	[1, 2, 3]
+plan	[$i, 2]	[$i, 2]
+plan	array { $i }	Q{http://www.w3.org/2005/xpath-functions/array}_from-sequence($i)
+plan	[$i, 2]?*	sequence($i, 2)
+plan	map { 'a' : $i }?a	(Q{http://www.w3.org/2005/xpath-functions/map}merge(Q{http://www.w3.org/2005/xpath-functions/map}entry(a, $i), {"duplicates": function anon, QName("http://saxon.sf.net/", "allow-streaming"): false()}))?a
+plan	[$i]?1	([$i])?1
+plan	let $a := [$i, 2] return $a(1)	let $a := [$i, 2] return (Q{http://www.w3.org/2005/xpath-functions/array}get($a, 1))
+plan	let $m := map { 'a' : $i } return $m('a')	let $m := Q{http://www.w3.org/2005/xpath-functions/map}merge(Q{http://www.w3.org/2005/xpath-functions/map}entry(a, $i), {"duplicates": function anon, QName("http://saxon.sf.net/", "allow-streaming"): false()}) return (Q{http://www.w3.org/2005/xpath-functions/map}get($m, a))
+Q{http://www.w3.org/2005/xpath-functions/map}find((), 'a')	[SimpleArrayItem]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/map}find(map { 'a' : 1 }, 'a'))	[xs:integer(1)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}find(map { 'a' : 1 }, 'a')(1)	[xs:integer(1)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/map}find([map { 'a' : 1 }, map { 'b' : map { 'a' : 2 } }], 'a'))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}find([map { 'a' : 1 }, map { 'b' : map { 'a' : 2 } }], 'a')(2)	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/map}find((1, 'a', [2]), 'a'))	[xs:integer(0)]	=
+Q{http://www.w3.org/2005/xpath-functions/array}size(Q{http://www.w3.org/2005/xpath-functions/map}find(map { 'a' : map { 'a' : 3 } }, 'a'))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}find(map { 1 : 'x' }, 1.0)(1)	[xs:string(x)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}find(map { 'a' : 1 }, ())	!XPTY0004 An empty sequence is not allowed as the second argument of map:find()	=
+apply(concat#3, ['a', 'b', 'c'])	[xs:string(abc)]	=
+apply(sum#1, [(1, 2, 3)])	[xs:integer(6)]	=
+apply(function($x) { $x * 2 }, [21])	[xs:integer(42)]	=
+apply(function() { 42 }, [])	[xs:integer(42)]	=
+apply(concat#2, ['a'])	!FOAP0001 Number of arguments required for dynamic call to fn:concat is 2; number supplied = 1	=
+apply(concat#2, ['a', 'b', 'c'])	!FOAP0001 Number of arguments required for dynamic call to fn:concat is 2; number supplied = 3	=
+apply(map { 1 : 'one' }, [1])	[xs:string(one)]	=
+apply([10, 20], [2])	[xs:integer(20)]	=
+apply([10, 20], [3])	!FOAY0001 Array subscript 3 exceeds limit (2)	=
+apply(function($x as xs:integer) { $x }, ['a'])	!XPTY0004 Failed to convert the second argument of fn:apply(): Cannot convert "a" to xs:integer	=
+apply(function($x as xs:integer) { $x }, [xs:untypedAtomic('7')])	[xs:integer(7)]	=
+apply(abs#1, ['a'])	!XPTY0004 The second argument of fn:apply() does not match any alternative of the union type xs:numeric	=
+apply(1, [1])	!XPTY0004 The required item type of the first argument of fn:apply() is function(*)	=
+apply(abs#1, 1)	!XPTY0004 The required item type of the second argument of fn:apply() is array(*)	=
+apply(substring#2, ['abcd', 2])	[xs:string(bcd)]	=
+let $f := concat#2 return apply($f, ['x', 'y'])	[xs:string(xy)]	=
+for $i in (1, 2) return apply(map { 1 : 'a', 2 : 'b' }, [$i])	[xs:string(a) xs:string(b)]	=
+for $i in (1, 2) return apply([7, 8], [$i])	[xs:integer(7) xs:integer(8)]	=
+plan	apply(map { 1 : 'a' }, [$i])	Q{http://www.w3.org/2005/xpath-functions/map}get({1: a}, coercer{xs:anyAtomicType}($i))
+plan	apply(concat#2, ['a', $s])	apply(fn:concat#2, [a, $s])

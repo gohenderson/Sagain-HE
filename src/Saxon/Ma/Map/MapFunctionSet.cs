@@ -122,7 +122,9 @@ public sealed class MapFunctionSet : BuiltInFunctionSet
             .Arg(0, BuiltInAtomicType.AnyAtomic, One | Abs, null)
             .Arg(1, AnyItemType.Instance, Star | Nav, null));
 
-        Register("find", 2, NotPorted("arrays"));
+        Register("find", 2, e => e.Populate(() => new MapFind(), Arrays.ArrayItemType.AnyArrayType, One, 0)
+            .Arg(0, AnyItemType.Instance, Star | Ins, null)
+            .Arg(1, BuiltInAtomicType.AnyAtomic, One | Abs, null));
 
         var actionType31 = new SpecificFunctionType(
             [SequenceType.SingleAtomic, SequenceType.AnySequence], SequenceType.AnySequence);
@@ -193,6 +195,43 @@ public sealed class MapFunctionSet : BuiltInFunctionSet
             }
             return value;
         }
+    }
+
+    /// <summary><c>map:find($input, $key)</c>: the values for a key in all the maps found in a sequence, searching arrays and map values too.</summary>
+    public sealed class MapFind : SystemFunction
+    {
+        /// <inheritdoc/>
+        public override ISequence Call(IXPathContext context, ISequence[] arguments)
+        {
+            var result = new List<IGroundedValue>();
+            var key = (AtomicValue)arguments![1].Head()!;
+            ProcessSequence(arguments[0], key, result);
+            return new Arrays.SimpleArrayItem(result);
+        }
+
+        private static void ProcessSequence(ISequence input, AtomicValue key, List<IGroundedValue> result) =>
+            SequenceTool.Supply(input.Iterate(), item =>
+            {
+                if (item is Arrays.ArrayItem array)
+                {
+                    foreach (var sequence in array.Members())
+                    {
+                        ProcessSequence(sequence, key, result);
+                    }
+                }
+                else if (item is MapItem map)
+                {
+                    var value = map.Get(key);
+                    if (value is not null)
+                    {
+                        result.Add(value);
+                    }
+                    foreach (var entry in map.KeyValuePairs())
+                    {
+                        ProcessSequence(entry.Value, key, result);
+                    }
+                }
+            });
     }
 
     /// <summary><c>map:entry($key, $value)</c>.</summary>
