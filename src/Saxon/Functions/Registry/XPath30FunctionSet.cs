@@ -6,6 +6,8 @@
 
 using Saxon.Expr;
 using Saxon.Functions.Hof;
+using Saxon.Om;
+using Saxon.Pattern;
 using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
@@ -27,9 +29,17 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
     {
         ImportFunctionSet(XPath20FunctionSet.Instance);
 
-        Register("analyze-string", 2, NotPorted("regular expressions"));
+        Register("analyze-string", 2, e => e.Populate(() => new RegexFunctionSansFlags(), NodeKindType.Element, One, Late | New)
+                .Arg(0, BuiltInAtomicType.String, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
-        Register("analyze-string", 3, NotPorted("regular expressions"));
+        IItemType analyzeStringReturnType =
+            new PortableNamedXNodeType(SaxonType.Element, new StructuredQName("", NamespaceUri.Fn, "analyze-string-result"));
+
+        Register("analyze-string", 3, e => e.Populate(() => new AnalyzeStringFn(), analyzeStringReturnType, One, Late | New)
+                .Arg(0, BuiltInAtomicType.String, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null)
+                .Arg(2, BuiltInAtomicType.String, Opt, null));
 
         Register("apply", 2, e => e.Populate(() => new ApplyFn(), AnyItemType.Instance, Star, Late)
             .Arg(0, AnyFunctionType.Instance, One, null)

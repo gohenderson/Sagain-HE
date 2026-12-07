@@ -376,7 +376,6 @@ public class XPathTests
 
     [Theory]
     [InlineData("doc('a.xml')")]
-    [InlineData("matches('a', 'a')")]
     [InlineData("format-number(1, '0')")]
     [InlineData("trace(1)")]
     [InlineData("deep-equal(1, 1)")]
