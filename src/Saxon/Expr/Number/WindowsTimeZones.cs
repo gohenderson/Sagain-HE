@@ -10,25 +10,6 @@ namespace Saxon.Expr.Number;
 
 internal static class WindowsTimeZones
 {
-    private static readonly Dictionary<string, string> WindowsIdForIana = Build();
-
-    /// <summary>The Windows name of an IANA timezone name, or null if there's none.</summary>
-    public static string? WindowsId(string ianaId) =>
-        WindowsIdForIana.TryGetValue(ianaId, out var id) ? id : null;
-
-    private static Dictionary<string, string> Build()
-    {
-        var map = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var entry in IanaIdsForWindowsId)
-        {
-            foreach (var iana in entry.Value.Split(' '))
-            {
-                map[iana] = entry.Key;
-            }
-        }
-        return map;
-    }
-
     private static readonly Dictionary<string, string> IanaIdsForWindowsId = new(StringComparer.Ordinal)
     {
         ["AUS Central Standard Time"] = "Australia/Darwin Australia/North",
@@ -171,5 +152,25 @@ internal static class WindowsTimeZones
         ["Yakutsk Standard Time"] = "Asia/Khandyga Asia/Yakutsk",
         ["Yukon Standard Time"] = "America/Dawson America/Whitehorse Canada/Yukon",
     };
+
+    // After the table, which static initialization reads in order.
+    private static readonly Dictionary<string, string> WindowsIdForIana = Build();
+
+    /// <summary>The Windows name of an IANA timezone name, or null if there's none.</summary>
+    public static string? WindowsId(string ianaId) =>
+        WindowsIdForIana.TryGetValue(ianaId, out var id) ? id : null;
+
+    private static Dictionary<string, string> Build()
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var entry in IanaIdsForWindowsId)
+        {
+            foreach (var iana in entry.Value.Split(' '))
+            {
+                map[iana] = entry.Key;
+            }
+        }
+        return map;
+    }
 }
 #endif
