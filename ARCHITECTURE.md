@@ -160,8 +160,8 @@ Bottom-up, so each step can be tested on its own against the Java:
    1. A driver for the W3C QT3 test suite (a first one runs the XPath 3.1 tests: TESTING.md,
       "Conformance").
    2. Higher-order functions (function items: done), maps and arrays (done).
-   3. Regular expressions (`regex`, and the integer sets of `z` it uses): the engine is
-      done, then `fn:matches`, `fn:replace`, `fn:tokenize` and `fn:analyze-string`. Moved
+   3. Regular expressions (`regex`, and the integer sets of `z` it uses), and
+      `fn:matches`, `fn:replace`, `fn:tokenize` and `fn:analyze-string` (done). Moved
       here from step 6 because these four functions were about two fifths of the QT3 tests
       that failed.
    4. Sorting, collations, sets and patterns.
@@ -740,7 +740,8 @@ function sets `XPath20FunctionSet`, `XPath30FunctionSet`, `XPath31FunctionSet`,
 (a constructor function is a cast); and the functions themselves: booleans, sequences
 (`count`, `exists`, `empty`, `reverse`, `head`, `tail`, `subsequence`, `insert-before`,
 `remove`, `index-of`, `distinct-values`, the cardinality checks), aggregates (`sum`, `avg`,
-`min`, `max`), numbers, strings (but not regular expressions), URIs, dates and times and their
+`min`, `max`), numbers, strings (with regular expressions: `matches`, `replace`, `tokenize`,
+`analyze-string`), URIs, dates and times and their
 components, QNames, nodes (`name`, `local-name`, `root`, `lang`, `id`, `innermost`, …), the
 context and static-context functions, `error`, `math:`, and the higher-order functions
 (`for-each`, `filter`, `fold-left`, `fold-right`, `for-each-pair`, `function-lookup`,
@@ -750,7 +751,7 @@ static context's function library (`fn:`, then `math:` and `saxon:`, then constr
 
 A function whose implementation needs something still to come is registered with
 `BuiltInFunctionSet.NotPorted(what)`: compiling a call on it throws `NotSupportedException`
-naming what it waits for (regular expressions, `doc()` and collections, formatting,
+naming what it waits for (`doc()` and collections, formatting,
 arrays, sorting, `deep-equal()`'s comparison of maps, arrays
 and functions, `trace()`, environment variables, `path()`, `resolve-uri()`, keys, and so on).
 
@@ -762,6 +763,10 @@ Shape (idiomatic .NET, same behaviour):
   context with `BindContext` when they are made into function items.
 - `fn:for-each-pair` maps pairs of items held in arrays: the Java wraps each pair in an
   `ObjectValue` item (not ported) for a `MappingIterator`.
+- `fn:analyze-string()` builds its result with a `TinyBuilder`, giving it the events the
+  Java's `ComplexContentOutputter` (not ported yet) would pass on: the same tree. The
+  regex functions (`RegexFunction` and its subclasses) are otherwise as in the Java, compiling
+  the expression once when the pattern and flags are literals.
 - `function-lookup()` doesn't port the Java's handling of stylesheet packages (XSLT) or the
   configuration's disabled functions (not ported).
 - Export and import for SEF files (`exportAttributes`, `importAttributes`) and streaming

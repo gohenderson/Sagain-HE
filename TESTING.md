@@ -111,7 +111,7 @@ so the expected answers are always the Java's own.
   `analyze-string`, or the error code and message). `RegexReferenceTests` checks the port
   against it; `IntSetTests` covers the bug fixes in the integer sets and the engine.
 - XPath (`expr`, `expr.parser`, `sxpath`, `functions`, `ma`): `tools/reference/XPathReference.java`,
-  with `tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt` (about 1,800 XPath expressions:
+  with `tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt` (about 1,900 XPath expressions:
   literals and numbers, arithmetic, comparisons of every kind, casts, ranges, `for`, `let`,
   `some`, `every` and `if`, paths, axes, filters, unions, intersections and differences over a
   small document, `instance of`, `treat as` and `castable as` with every kind of sequence
@@ -119,7 +119,8 @@ so the expected answers are always the Java's own.
   application, arrows, function types) and the higher-order functions, maps (constructors,
   `map(...)` types, every `map:` function, a map called as a function), arrays (constructors,
   `array(...)` types, every ported `array:` function, an array called as a function), lookups
-  (`?`), `fn:apply`, every ported
+  (`?`), `fn:apply`, the regex functions (`matches`, `replace`, `tokenize`,
+  `analyze-string`), every ported
   function with ordinary, empty, wrong and edge-case arguments, the
   optimizer's rewrites of function calls, variables of several types, and syntax, static and
   dynamic errors; a line

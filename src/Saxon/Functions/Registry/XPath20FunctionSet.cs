@@ -13,7 +13,7 @@ namespace Saxon.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions of XPath 2.0.</summary>
 /// <remarks>
-/// The functions that need what isn't ported yet (regular expressions, <c>doc()</c>,
+/// The functions that need what isn't ported yet (<c>doc()</c>,
 /// collections, and <c>deep-equal()</c>'s comparison of maps, arrays and function items) are
 /// registered as <see cref="BuiltInFunctionSet.NotPorted"/>.
 /// </remarks>
@@ -252,9 +252,14 @@ public sealed class XPath20FunctionSet : BuiltInFunctionSet
         Register("lower-case", 1, e => e.Populate(() => new LowerCase(), BuiltInAtomicType.String, One, 0)
                 .Arg(0, BuiltInAtomicType.String, Opt, StringValue.EmptyString));
 
-        Register("matches", 2, NotPorted("regular expressions"));
+        Register("matches", 2, e => e.Populate(() => new RegexFunctionSansFlags(), BuiltInAtomicType.Boolean, One, 0)
+                .Arg(0, BuiltInAtomicType.String, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
-        Register("matches", 3, NotPorted("regular expressions"));
+        Register("matches", 3, e => e.Populate(() => new Matches(), BuiltInAtomicType.Boolean, One, 0)
+                .Arg(0, BuiltInAtomicType.String, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null)
+                .Arg(2, BuiltInAtomicType.String, One, null));
 
         Register("max", 1, e => e.Populate(() => new Minimax.Max(), BuiltInAtomicType.AnyAtomic, Opt, DColl | Uo | Card0)
                 .Arg(0, BuiltInAtomicType.AnyAtomic, Star, Empty));
@@ -353,9 +358,16 @@ public sealed class XPath20FunctionSet : BuiltInFunctionSet
                 .Arg(0, AnyItemType.Instance, Star | Tra, Empty)
                 .Arg(1, BuiltInAtomicType.Integer, One, null));
 
-        Register("replace", 3, NotPorted("regular expressions"));
+        Register("replace", 3, e => e.Populate(() => new RegexFunctionSansFlags(), BuiltInAtomicType.String, One, 0)
+                .Arg(0, BuiltInAtomicType.String, Opt, StringValue.EmptyString)
+                .Arg(1, BuiltInAtomicType.String, One, null)
+                .Arg(2, BuiltInAtomicType.String, One, null));
 
-        Register("replace", 4, NotPorted("regular expressions"));
+        Register("replace", 4, e => e.Populate(Replace.Make20, BuiltInAtomicType.String, One, 0)
+                .Arg(0, BuiltInAtomicType.String, Opt, StringValue.EmptyString)
+                .Arg(1, BuiltInAtomicType.String, One, null)
+                .Arg(2, BuiltInAtomicType.String, One, null)
+                .Arg(3, BuiltInAtomicType.String, One, null));
 
         Register("resolve-QName", 2, e => e.Populate(() => new ResolveQName(), BuiltInAtomicType.QName, Opt, Card0)
                 .Arg(0, BuiltInAtomicType.String, Opt, Empty)
@@ -474,9 +486,14 @@ public sealed class XPath20FunctionSet : BuiltInFunctionSet
                                                           BuiltInAtomicType.DayTimeDuration, Opt, 0)
                 .Arg(0, BuiltInAtomicType.Time, Opt, Empty));
 
-        Register("tokenize", 2, NotPorted("regular expressions"));
+        Register("tokenize", 2, e => e.Populate(() => new RegexFunctionSansFlags(), BuiltInAtomicType.String, Star, 0)
+                .Arg(0, BuiltInAtomicType.String, Opt, Empty)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
-        Register("tokenize", 3, NotPorted("regular expressions"));
+        Register("tokenize", 3, e => e.Populate(() => new Tokenize_3(), BuiltInAtomicType.String, Star, 0)
+                .Arg(0, BuiltInAtomicType.String, Opt, Empty)
+                .Arg(1, BuiltInAtomicType.String, One, null)
+                .Arg(2, BuiltInAtomicType.String, One, null));
 
         Register("trace", 2, NotPorted("the trace listener and logger"));
 
