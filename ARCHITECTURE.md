@@ -170,7 +170,7 @@ Bottom-up, so each step can be tested on its own against the Java:
       (`SortExpression`) and patterns move later, as QT3's XPath tests can't reach them.
    5. Formatting, the largest groups of QT3 failures left: `format-number` (done), then
       `format-integer` and the numberers (done), then `format-date`, `format-time` and
-      `format-dateTime`, then JSON (`parse-json`, `json-to-xml`, `xml-to-json`).
+      `format-dateTime` (done), then JSON (`parse-json`, `json-to-xml`, `xml-to-json`).
    6. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
@@ -759,7 +759,8 @@ context and static-context functions, `error`, `math:`, and the higher-order fun
 register for 3.1), `format-number` (with `trans.DecimalSymbols` and `DecimalFormatManager`,
 which the static context, `PackageData` and `RetainedStaticContext` carry as in the Java; an
 XPath API user declares decimal formats on `IndependentContext.DecimalFormatManager`),
-`format-integer` (with the numberers of `expr.number`) and `deep-equal` (`DeepEqual20`, which calls
+`format-integer` (with the numberers of `expr.number`), `format-date`, `format-time` and
+`format-dateTime` (`FormatDate`) and `deep-equal` (`DeepEqual20`, which calls
 `DeepEqual` with the XPath 3.1 rules; `DeepEqual` also has XPath 4.0's options, and
 `FunctionItem.deepEqual40` compares maps, arrays and function items). The parser binds a call through the
 static context's function library (`fn:`, then `math:` and `saxon:`, then constructors), uses
@@ -815,6 +816,11 @@ Shape (idiomatic .NET, same behaviour):
   regular expressions use), where the Java asks `Character.getType`; both follow the Unicode
   database, though their versions can differ. It matches XPath 4.0's radix pictures with a
   .NET regular expression instead of Java's `String.matches`.
+- `FormatDate` tests a timezone picture's digits with `Categories` (`\p{Nd}`), where the Java
+  asks `Character.getType`. Java's `TimeZone.getTimeZone(place)` is
+  `NamedTimeZone.GetNamedTimeZone`, falling back to UTC for a name it doesn't know, as the
+  Java's does. `Configuration.DefaultCountry` is the current culture's region, or "US" for
+  the invariant culture, as the JVM takes en-US when the platform names no locale.
 
 Java behaviour kept, though it looks odd:
 
@@ -852,6 +858,14 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
 - `FormatInteger.makeOptimizedFunctionCall` casts a literal language to `StringLiteral`, so
   `format-integer(12, 'w', ())` throws `ClassCastException`; the port uses the default
   language (test in `FormatIntegerTests`).
+- `FormatDate.formatTimeZone` passes the picture to `getNamedTimeZone` without the width it
+  reads there, so `[ZN,6]` never gives the IANA name; the port passes the width (test in
+  `FormatDateTests`).
+- `FormatDate.formatNumber` gives an empty string for `N`, `n` or `Nn` on a component with no
+  names, such as `[DN]`, where it means to fall back to digits; the port gives the digits
+  (test in `FormatDateTests`).
+- `FormatDate.formatTimeZone` throws `IndexOutOfBoundsException` for `[Zt]` when the
+  timezone isn't zero; the port gives the default, "00:00" (test in `FormatDateTests`).
 - `ApplyFn.makeOptimizedFunctionCall` rewrites `apply($map, [...])` and `apply($array, [...])`
   as `map:get` or `array:get` on the constructor's first member however many it has, so extra
   arguments are dropped instead of raising FOAP0001; the port rewrites only a constructor of
@@ -863,8 +877,9 @@ Ported: `Numberer` as `Lib.INumberer`, `AbstractNumberer`, `Numberer_en` as `Num
 only numberer in Saxon-HE), `LocalizerFactory` (on `Configuration.LocalizerFactory`, null by
 default, as in Saxon-HE), `Configuration.MakeNumberer`, `Alphanumeric` (its tables of digit
 families and alphanumeric ranges, generated from the Java's), and the group formatters
-`NumericGroupFormatter`, `RegularGroupFormatter` and `IrregularGroupFormatter`. They serve
-`format-integer` now and the date formatting and `xsl:number` to come.
+`NumericGroupFormatter`, `RegularGroupFormatter` and `IrregularGroupFormatter`, and
+`NamedTimeZone`. They serve `format-integer` and the date formatting now, and `xsl:number`
+to come.
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -872,6 +887,12 @@ Shape (idiomatic .NET, same behaviour):
   `String.toUpperCase()` and `toLowerCase()` use the JVM's default locale, so the result
   doesn't depend on the machine (in Saxon's English words the two agree).
 - `INumberer.DefaultedLocale` is a `CultureInfo`, for Java's `Locale`.
+- `NamedTimeZone` uses `TimeZoneInfo` and the platform's timezone database for Java's
+  `ZoneId` and the JVM's own database, so summer time and old offsets follow the platform.
+  .NET Framework knows only Windows timezone names, so there the IANA names go through
+  `WindowsTimeZones`, a table of their Windows names generated from CLDR's `windowsZones`
+  (new in the port); Windows keeps less history than the IANA database. A moment outside
+  the years 1 to 9999 is taken as the nearest one inside them (`DateTimeOffset`'s range).
 - `NumberFormatter` (`xsl:number`'s formatter, which comes with XSLT) is ported only in part,
   as a static class with the test for letters and digits that `format-integer` uses.
 
@@ -879,9 +900,14 @@ Checked against the Java: the "format-integer" section of `XPathReference.inputs
 (decimal-digit pictures and grouping in several digit families, ordinals, words, letters,
 Roman numerals, other numbering sequences, languages and the errors).
 
-Java bugs not kept (each has a test in `FormatIntegerTests`, and each was checked against the
-Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+Java bugs not kept (each has a test in `FormatIntegerTests` or `FormatDateTests`, and each was
+checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
+- `NamedTimeZone.getTimeZoneNameForDate` and `getOlsonTimeZoneName` throw
+  `ZoneRulesException` for a timezone name they don't know, and the table of each
+  country's timezones has names that aren't timezones (such as "Pacific/Aukland"); the port
+  gives the numeric timezone for an unknown name and passes over the table's bad names
+  (test in `FormatDateTests`).
 - `Alphanumeric.zeroDigits` has 0x107ce, 0x107d8, 0x107e2, 0x107ec and 0x107f6 for the
   mathematical digit families, which start at 0x1d7ce, so pictures in those digits aren't
   decimal-digit pictures; the port has the right code points.

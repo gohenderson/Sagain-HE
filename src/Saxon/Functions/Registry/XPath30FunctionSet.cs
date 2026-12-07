@@ -94,13 +94,27 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
                 .Arg(1, AnyItemType.Instance, Star, Empty)
                 .Arg(2, forEachPairArg, One, null));
 
-        Register("format-date", 2, NotPorted("date formatting"));
+        Register("format-date", 2, e => e.Populate(() => new FormatDate(), BuiltInAtomicType.String, Opt, Card0)
+                .Arg(0, BuiltInAtomicType.Date, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
-        Register("format-date", 5, NotPorted("date formatting"));
+        Register("format-date", 5, e => e.Populate(() => new FormatDate(), BuiltInAtomicType.String, Opt, Card0)
+                .Arg(0, BuiltInAtomicType.Date, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null)
+                .Arg(2, BuiltInAtomicType.String, Opt, null)
+                .Arg(3, BuiltInAtomicType.String, Opt, null)
+                .Arg(4, BuiltInAtomicType.String, Opt, null));
 
-        Register("format-dateTime", 2, NotPorted("date formatting"));
+        Register("format-dateTime", 2, e => e.Populate(() => new FormatDate(), BuiltInAtomicType.String, Opt, Card0)
+                .Arg(0, BuiltInAtomicType.DateTime, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
-        Register("format-dateTime", 5, NotPorted("date formatting"));
+        Register("format-dateTime", 5, e => e.Populate(() => new FormatDate(), BuiltInAtomicType.String, Opt, Card0)
+                .Arg(0, BuiltInAtomicType.DateTime, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null)
+                .Arg(2, BuiltInAtomicType.String, Opt, null)
+                .Arg(3, BuiltInAtomicType.String, Opt, null)
+                .Arg(4, BuiltInAtomicType.String, Opt, null));
 
         Register("format-integer", 2, e => e.Populate(() => new FormatInteger(), BuiltInAtomicType.String, One, 0)
                 .Arg(0, BuiltInAtomicType.Integer, Opt, null)
@@ -120,9 +134,16 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
                 .Arg(1, BuiltInAtomicType.String, One, null)
                 .Arg(2, BuiltInAtomicType.String, Opt, null));
 
-        Register("format-time", 2, NotPorted("date formatting"));
+        Register("format-time", 2, e => e.Populate(() => new FormatDate(), BuiltInAtomicType.String, Opt, Card0)
+                .Arg(0, BuiltInAtomicType.Time, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
-        Register("format-time", 5, NotPorted("date formatting"));
+        Register("format-time", 5, e => e.Populate(() => new FormatDate(), BuiltInAtomicType.String, Opt, Card0)
+                .Arg(0, BuiltInAtomicType.Time, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null)
+                .Arg(2, BuiltInAtomicType.String, Opt, null)
+                .Arg(3, BuiltInAtomicType.String, Opt, null)
+                .Arg(4, BuiltInAtomicType.String, Opt, null));
 
         Register("function-arity", 1, e => e.Populate(() => new FunctionArity(), BuiltInAtomicType.Integer, One, 0)
                 .Arg(0, AnyFunctionType.Instance, One, null));

@@ -67,6 +67,10 @@ a test (CLAUDE.md).
 | 48 | `expr/number/Alphanumeric.zeroDigits` | Has the wrong zero digits for the five mathematical digit families | [#31] | No |
 | 49 | `functions/FormatInteger.makeFormatter` | Formats only the low 64 bits of an integer beyond a `long` | [#31] | No |
 | 50 | `functions/FormatInteger.makeOptimizedFunctionCall` | Throws `ClassCastException` when the language is a literal empty sequence | [#31] | No |
+| 51 | `functions/FormatDate.formatTimeZone` | Drops the width before `getNamedTimeZone` reads it, so `[ZN,6]` never gives the IANA name | [#32] | No |
+| 52 | `expr/number/NamedTimeZone` | Throws for a timezone name it doesn't know, and its table has names that aren't timezones | [#32] | No |
+| 53 | `functions/FormatDate.formatNumber` | Gives an empty string for a name presentation of a component that has no names, such as `[DN]` | [#32] | No |
+| 54 | `functions/FormatDate.formatTimeZone` | Throws `IndexOutOfBoundsException` for `[Zt]` when the timezone isn't zero | [#32] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -636,6 +640,47 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `FormatIntegerTests.AnEmptyLanguageLiteralMeansTheDefaultLanguage`.
 - **Reported to Saxonica:** no.
 
+### 51. `FormatDate.formatTimeZone` drops the width that `getNamedTimeZone` reads
+
+- **Java:** `functions/FormatDate.java`, `formatTimeZone()`, line 773, and
+  `getNamedTimeZone()`, line 783.
+- **What goes wrong:** `formatTimeZone` takes the width modifier off the picture, then passes
+  the picture without it to `getNamedTimeZone`, which looks in it for the width: a minimum
+  width over 5 is meant to give the IANA name (`NamedTimeZone.getOlsonTimeZoneName`). The
+  comma is never there, so `[ZN,6]` gives the short name as `[ZN]` does:
+  `format-dateTime(xs:dateTime('2024-07-05T14:05:09-04:00'), '[ZN,6]', 'en', (), 'us')` gives
+  "EDT" instead of "America/New_York*".
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query`.
+- **Port:** passes the picture with its width modifier.
+- **Test:** `FormatDateTests.AWideTimezoneNameIsTheIanaName`.
+- **Reported to Saxonica:** no.
+
+### 53. `FormatDate.formatNumber` gives an empty name for a component with no names
+
+- **Java:** `functions/FormatDate.java`, `formatNumber()`, lines 584 and 591.
+- **What goes wrong:** for the presentation `N`, `n` or `Nn` of a component other than the
+  month, the day of the week and the half-day, the method sets the picture to `1`, meaning
+  to fall back to digits (as the specification asks when there are no names), but then
+  returns the name, which is still empty. So
+  `format-date(xs:date('2024-03-05'), '[DN] [Yn]')` gives " " instead of "5 2024".
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query`.
+- **Port:** formats the number with the picture `1`.
+- **Test:** `FormatDateTests.AComponentWithNoNamesIsANumber`.
+- **Reported to Saxonica:** no.
+
+### 54. `FormatDate.formatTimeZone` throws for `[Zt]`
+
+- **Java:** `functions/FormatDate.java`, `formatTimeZone()`, lines 709 and 772.
+- **What goes wrong:** the picture `t` (Z for a zero timezone, otherwise the default) is
+  empty once the `t` is taken off, and the default ("00:00") was given only to a picture
+  that was empty to start with. A picture with no digits and other than `Z` then reaches
+  `format.codePointAt(0)`, which throws: `format-time(xs:time('14:05:09-05:00'), '[Zt]')`
+  fails with `IndexOutOfBoundsException` instead of giving "-05:00".
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query`.
+- **Port:** uses "00:00" when the picture is empty without its `t`.
+- **Test:** `FormatDateTests.ZForZeroWithNoPictureIsTheDefault`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.ma.map`
 
 ### 30. `RemovalsList.add` counts a position that is already removed
@@ -823,6 +868,27 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `FormatIntegerTests.MathematicalDigitsAreADigitFamily`.
 - **Reported to Saxonica:** no.
 
+### 52. `NamedTimeZone` throws for timezone names it doesn't know
+
+- **Java:** `expr/number/NamedTimeZone.java`, `getTimeZoneNameForDate()` (line 326) and
+  `getOlsonTimeZoneName()` (lines 425 and 429), and the table of each country's timezones
+  (lines 129, 140 and 232).
+- **What goes wrong:** the methods call `ZoneId.of`, which throws for a name it doesn't know,
+  where the rest of the class (`olsonZoneOrUtc`, `getNamedTimeZone`) checks first. So
+  `format-dateTime(xs:dateTime('2024-01-15T10:00:00-05:00'), '[ZN]', 'en', (), 'Europe/Foo')`
+  fails with `ZoneRulesException` instead of giving a numeric timezone. And eleven of the
+  table's names aren't known to the JVM's timezone database: some are misspelt or aren't IANA
+  names ("Gaborone", "America/Cuba", "Pacific/Aukland", "Asia/Abu_Dhabi", "Asia/Hanoi",
+  "America/Stanley", "America/Quito", "Europe/Liechtenstein", "Africa/Rabat"), and some
+  ("Europe/Tirana", "Africa/Lilongwe") depend on the database's version. The IANA name for
+  those countries would throw too (it can't be reached in the Java: bug 51).
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query` for the first; the
+  table's names by calling `ZoneId.of` on each.
+- **Port:** gives the numeric timezone for an unknown name, and passes over the table's names
+  that aren't timezones (the table is kept as it is).
+- **Test:** `FormatDateTests.UnknownTimezoneNamesGiveTheOffset`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.trans`
 
 ### 47. `DecimalSymbols.setDualProperty` allows 4.0's marker and rendition in 3.1
@@ -874,3 +940,4 @@ owner of this repository.
 [#28]: https://github.com/gohenderson/XsltSharp/pull/28
 [#30]: https://github.com/gohenderson/XsltSharp/pull/30
 [#31]: https://github.com/gohenderson/XsltSharp/pull/31
+[#32]: https://github.com/gohenderson/XsltSharp/pull/32
