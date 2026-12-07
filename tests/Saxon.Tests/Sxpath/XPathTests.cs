@@ -119,11 +119,21 @@ public class XPathTests
     }
 
     [Theory]
-    [InlineData("sort((3, 1, 2))")]
-    [InlineData("Q{http://www.w3.org/2005/xpath-functions/array}sort([3, 1, 2])")]
     [InlineData("1 castable as xs:numeric")]
     public void WhatIsNotPortedYetSaysSo(string xpath) =>
         Assert.Throws<NotSupportedException>(() => Compile(xpath));
+
+    [Theory]
+    [InlineData("sort((xs:untypedAtomic('10'), 9))")]
+    [InlineData("sort((1, 2), (), function($x) { if ($x = 1) then 'a' else 1 })")]
+    public void SortingValuesThatCantBeComparedIsATypeError(string xpath)
+    {
+        // The reference answers leave these out: the Java's message names a Java object by its
+        // identity hash code (StringValue$StringXPathComparable@...), which differs on each run.
+        var e = Assert.Throws<XPathException>(() => Run(xpath));
+        Assert.Equal("XPTY0004", e.ErrorCodeQName?.LocalPart);
+        Assert.StartsWith("Non-comparable types found while sorting: Cannot compare xs:integer to ", e.Message, StringComparison.Ordinal);
+    }
 
     [Fact]
     public void WarningsGoToTheWarningHandler()

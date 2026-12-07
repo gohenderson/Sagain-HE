@@ -79,6 +79,25 @@ public class IntSetTests
         Assert.False(new IntComplementSet(IntHashSet.Of(1)).ContainsAll(IntUniversalSet.Instance));
     }
 
+    // Bug 41: the Java gives "[m-pm-p[".
+    [Fact]
+    public void OpCharClassDisplaysEachRange()
+    {
+        var op = new OpCharClass(new IntSetPredicate(new IntRangeSet(['a', 'm'], ['c', 'p'])));
+        Assert.Equal("[a-cm-p]", op.Display());
+    }
+}
+
+// Bug 40's test replaces the standard error stream, which is global: it runs on its own, so that
+// warnings from tests running alongside don't land in what it captures.
+[CollectionDefinition(nameof(StandardErrorTests), DisableParallelization = true)]
+public class StandardErrorDefinition
+{
+}
+
+[Collection(nameof(StandardErrorTests))]
+public class StandardErrorTests
+{
     // Bug 40: the Java writes "Loading <block>" to standard error 331 times.
     [Fact]
     public void UnicodeBlocksWritesNothingToStandardError()
@@ -97,13 +116,5 @@ public class IntSetTests
             Console.SetError(saved);
         }
         Assert.Equal("", captured.ToString());
-    }
-
-    // Bug 41: the Java gives "[m-pm-p[".
-    [Fact]
-    public void OpCharClassDisplaysEachRange()
-    {
-        var op = new OpCharClass(new IntSetPredicate(new IntRangeSet(['a', 'm'], ['c', 'p'])));
-        Assert.Equal("[a-cm-p]", op.Display());
     }
 }

@@ -706,7 +706,7 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   whatever program uses Saxon. It looks like a debugging line left in.
 - **Confirmed:** on the Java reference build: `RegexReference` writes the 331 lines.
 - **Port:** writes nothing.
-- **Test:** `IntSetTests.UnicodeBlocksWritesNothingToStandardError`.
+- **Test:** `StandardErrorTests.UnicodeBlocksWritesNothingToStandardError` (in `IntSetTests.cs`).
 - **Reported to Saxonica:** no.
 
 ### 41. `OpCharClass.display` writes the wrong ranges

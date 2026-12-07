@@ -16,8 +16,9 @@ namespace Saxon.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions XPath 3.0 adds to XPath 2.0's.</summary>
 /// <remarks>
-/// The functions that need what isn't ported yet (higher-order functions, regular
-/// expressions, formatting, parsing and serializing XML, resources and sorting) are
+/// The functions that need what isn't ported yet (formatting, parsing and serializing XML,
+/// resources, collections, the document pool, environment variables, and <c>path()</c>'s
+/// XPath 4.0 options) are
 /// registered as <see cref="BuiltInFunctionSet.NotPorted"/>.
 /// </remarks>
 public sealed class XPath30FunctionSet : BuiltInFunctionSet
@@ -167,7 +168,8 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
 
         Register("serialize", 1, NotPorted("serialization"));
 
-        Register("sort", 1, NotPorted("sorting"));
+        Register("sort", 1, e => e.Populate(() => new Hof.Sort(), AnyItemType.Instance, Star, 0)
+                .Arg(0, AnyItemType.Instance, Star, null));
 
         Register("string-join", 1, e => e.Populate(() => new StringJoin(), BuiltInAtomicType.String, One, 0)
                 .Arg(0, BuiltInAtomicType.AnyAtomic, Star, StringValue.EmptyString));
