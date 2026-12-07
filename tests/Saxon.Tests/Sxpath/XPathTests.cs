@@ -385,7 +385,7 @@ public class XPathTests
 
     [Theory]
     [InlineData("doc('a.xml')")]
-    [InlineData("format-number(1, '0')")]
+    [InlineData("format-integer(1, '0')")]
     [InlineData("trace(1)")]
     public void FunctionsNotPortedYetSaySo(string xpath)
     {

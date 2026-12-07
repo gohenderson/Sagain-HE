@@ -399,6 +399,20 @@ public sealed class BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
         return new BigDecimal(DivideAndRound(UnscaledValue, BigInteger.Pow(Ten, Scale - newScale), mode), newScale);
     }
 
+    /// <summary>
+    /// The value divided by 10^n (Java <c>movePointLeft</c>): the scale grows by n, and a negative
+    /// scale becomes zero.
+    /// </summary>
+    public BigDecimal MovePointLeft(int n)
+    {
+        if (n == 0)
+        {
+            return this;
+        }
+        var result = new BigDecimal(UnscaledValue, checked(Scale + n));
+        return result.Scale < 0 ? result.SetScale(0, RoundingMode.Unnecessary) : result;
+    }
+
     /// <summary>The value times 10^n, by changing only the scale (Java <c>scaleByPowerOfTen</c>).</summary>
     public BigDecimal ScaleByPowerOfTen(int n) => new(UnscaledValue, checked(Scale - n));
 

@@ -15,7 +15,7 @@ namespace Saxon.Expr;
 /// global variables.
 /// </summary>
 /// <remarks>
-/// Not yet ported: imported schemas, licensing, decimal formats, keys, accumulators, global
+/// Not yet ported: imported schemas, licensing, keys, accumulators, global
 /// variables and type aliases, which come with XSLT and XQuery.
 /// </remarks>
 public class PackageData
@@ -56,6 +56,18 @@ public class PackageData
 
     /// <summary>Whether the package is schema-aware (never, in Saxon-HE).</summary>
     public bool IsSchemaAware { get; set; }
+
+    private Trans.DecimalFormatManager? _decimalFormatManager;
+
+    /// <summary>The decimal formats, made with the host language's defaults when first asked for.</summary>
+    public Trans.DecimalFormatManager DecimalFormatManager
+    {
+        get => _decimalFormatManager ??= new Trans.DecimalFormatManager(HostLanguage, HostLanguageVersion);
+        set => _decimalFormatManager = value;
+    }
+
+    /// <summary>The decimal formats if any have been made or set, otherwise null.</summary>
+    internal Trans.DecimalFormatManager? DecimalFormatManagerOrNull => _decimalFormatManager;
 
     /// <summary>The slot manager for global variables, or null.</summary>
     public SlotManager? GlobalSlotManager { get; set; }

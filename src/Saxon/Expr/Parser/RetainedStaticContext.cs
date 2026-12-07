@@ -57,7 +57,11 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
         _defaultElementNamespace = sc.DefaultElementNamespace;
         IsBackwardsCompatibility = sc.IsInBackwardsCompatibleMode;
         _namespaces = sc.NamespaceResolver;
+        DecimalFormatManager = sc.DecimalFormatManager;
     }
+
+    /// <summary>The decimal formats that <c>format-number()</c> can name, or null.</summary>
+    public Trans.DecimalFormatManager? DecimalFormatManager { get; set; }
 
     /// <summary>The configuration.</summary>
     public Configuration Configuration { get; }
@@ -155,7 +159,7 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
     /// at run time (by <c>function-lookup()</c>, for example).
     /// </summary>
     /// <remarks>
-    /// The Java also copies the decimal format manager and the imported schema, which aren't ported.
+    /// The Java also copies the imported schema, which isn't ported.
     /// </remarks>
     public Sxpath.IndependentContext Reinstate()
     {
@@ -165,6 +169,10 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
             BaseUri = StaticBaseUriString,
             PackageData = PackageData,
         };
+        if (DecimalFormatManager is not null)
+        {
+            ic.DecimalFormatManager = DecimalFormatManager;
+        }
         ic.SetNamespaceResolver(this);
         return ic;
     }

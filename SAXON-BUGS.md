@@ -63,6 +63,7 @@ a test (CLAUDE.md).
 | 44 | `expr/sort/HTML5CaseBlindCollator.endsWith`, `UnicodeCaseBlindCollator.endsWith` | Throw `IndexOutOfBoundsException` when the suffix is longer than the string | [#28] | No |
 | 45 | `expr/sort/UnicodeCaseBlindCollator.substringBefore`, `substringAfter` | Cut the string in the wrong place after a character whose lower case is longer | [#28] | No |
 | 46 | `Configuration.getCollation` | An alphanumeric collation over an unknown collation throws `NullPointerException` when used | [#28] | No |
+| 47 | `trans/DecimalSymbols.setDualProperty` | Allows XPath 4.0's `marker:rendition` values in XQuery 3.1 and XSLT 3.0 | [#29] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -772,6 +773,23 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `CollationTests.AnAlphanumericCollationOverAnUnknownCollationIsUnknown`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.trans`
+
+### 47. `DecimalSymbols.setDualProperty` allows 4.0's marker and rendition in 3.1
+
+- **Java:** `trans/DecimalSymbols.java`, `setDualProperty`, line 294.
+- **What goes wrong:** XPath 4.0 lets the decimal separator, grouping separator, exponent
+  separator, percent and per-mille be given as `marker:rendition` (the character in the
+  picture, then the string in the result). The method means to allow that only from 4.0, but
+  it tests `languageLevel < 4`, and the level is the version times ten (30, 31, 40), so the
+  test is never true. So XQuery 3.1's `declare decimal-format local:f decimal-separator="_:x"`
+  is accepted, and `format-number(1.5, '0_0', 'local:f')` gives "1x5", where 3.1 requires
+  XQST0097 (or XTSE0020 in XSLT 3.0) because the value isn't a single character.
+- **Confirmed:** on the Java reference build, by running that query with `xquery version "3.1"`.
+- **Port:** tests `languageLevel < 40`, so 3.1 gives the error and 4.0 accepts the value.
+- **Test:** `FormatNumberTests.AMarkerAndRenditionNeedXPath40`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -804,3 +822,4 @@ owner of this repository.
 [#24]: https://github.com/gohenderson/XsltSharp/pull/24
 [#26]: https://github.com/gohenderson/XsltSharp/pull/26
 [#28]: https://github.com/gohenderson/XsltSharp/pull/28
+[#29]: https://github.com/gohenderson/XsltSharp/pull/29

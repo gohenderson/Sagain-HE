@@ -29,6 +29,9 @@ public interface IStaticContext
     /// <summary>The package the expression belongs to.</summary>
     PackageData PackageData { get; }
 
+    /// <summary>The decimal formats that <c>format-number()</c> can name.</summary>
+    Trans.DecimalFormatManager DecimalFormatManager { get; }
+
     /// <summary>A dynamic context for evaluating expressions at compile time (constant folding).</summary>
     IXPathContext MakeEarlyEvaluationContext();
 
