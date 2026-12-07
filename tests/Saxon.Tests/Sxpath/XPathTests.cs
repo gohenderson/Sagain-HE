@@ -385,7 +385,7 @@ public class XPathTests
 
     [Theory]
     [InlineData("doc('a.xml')")]
-    [InlineData("format-date(current-date(), '[D]')")]
+    [InlineData("serialize(1)")]
     [InlineData("trace(1)")]
     public void FunctionsNotPortedYetSaySo(string xpath)
     {

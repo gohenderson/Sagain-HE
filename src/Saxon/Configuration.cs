@@ -414,6 +414,32 @@ public class Configuration
         }
     }
 
+    /// <summary>
+    /// The default country for date formatting: unless set, the country of the current culture
+    /// (Java: of the JVM's default locale), or "US" for the invariant culture, as the JVM
+    /// takes en-US where the platform names no locale.
+    /// </summary>
+    public string DefaultCountry { get; set; } = PlatformDefaultCountry();
+
+    // Java's JavaPlatform.getDefaultCountry(): Locale.getDefault().getCountry().
+    private static string PlatformDefaultCountry()
+    {
+        var name = System.Globalization.CultureInfo.CurrentCulture.Name;
+        if (name.Length == 0)
+        {
+            return "US";
+        }
+        try
+        {
+            return new System.Globalization.RegionInfo(name).TwoLetterISORegionName;
+        }
+        catch (ArgumentException)
+        {
+            // A neutral culture, such as "fr", names no country.
+            return "";
+        }
+    }
+
     // Java's JavaPlatform.getDefaultLanguage(): Locale.getDefault().getLanguage(). The invariant
     // culture's "iv" isn't a language, so it gives "en".
     private static string PlatformDefaultLanguage()
