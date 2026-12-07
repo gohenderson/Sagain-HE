@@ -275,6 +275,16 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator
     /// <inheritdoc/>
     public bool IsTrustedResultType => false;
 
+    /// <summary>
+    /// Whether the other item is this same function. (Unlike other function items, the Java
+    /// doesn't raise FOTY0015 here before XPath 4.0; <c>deepEquals</c> does.)
+    /// </summary>
+    /// <param name="other">The other function item.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="options">The settings of the comparison.</param>
+    public bool DeepEqual40(IFunctionItem other, IXPathContext context, DeepEqual.DeepEqualOptions options) =>
+        ReferenceEquals(this, other);
+
     /// <inheritdoc/>
     public bool IsMap => false;
 

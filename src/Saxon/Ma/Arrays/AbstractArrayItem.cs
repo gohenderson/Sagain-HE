@@ -16,8 +16,7 @@ namespace Saxon.Ma.Arrays;
 
 /// <summary>The common implementation of the kinds of array.</summary>
 /// <remarks>
-/// Not ported yet: <c>deepEquals</c> and <c>deepEqual40</c> (they come with
-/// <c>deep-equal()</c>), <c>getAnnotations</c> (XQuery) and <c>export</c> (SEF files).
+/// Not ported: <c>deepEquals</c> (see <see cref="IFunctionItem"/>), <c>getAnnotations</c> (XQuery) and <c>export</c> (SEF files).
 /// </remarks>
 public abstract class AbstractArrayItem : ArrayItem
 {
@@ -81,6 +80,30 @@ public abstract class AbstractArrayItem : ArrayItem
 
     /// <inheritdoc/>
     public override bool IsTrustedResultType => false;
+
+    /// <summary>Whether the other item is an array of the same length whose members are deep-equal to these, in order.</summary>
+    /// <param name="other">The other function item.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="options">The settings of the comparison.</param>
+    public override bool DeepEqual40(IFunctionItem other, IXPathContext context, Functions.DeepEqual.DeepEqualOptions options)
+    {
+        if (other is ArrayItem that)
+        {
+            if (ArrayLength != that.ArrayLength)
+            {
+                return false;
+            }
+            for (var i = 0; i < ArrayLength; i++)
+            {
+                if (!Functions.DeepEqual.DeepEqualSequences(Get(i).Iterate(), that.Get(i).Iterate(), context, options))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
 
     /// <inheritdoc/>
     public override string ToString()

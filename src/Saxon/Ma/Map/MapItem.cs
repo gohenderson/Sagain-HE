@@ -24,8 +24,7 @@ namespace Saxon.Ma.Map;
 /// item of arity one, from a key to its value.
 /// </summary>
 /// <remarks>
-/// Not ported yet: <c>deepEquals</c> and <c>deepEqual40</c> (they come with <c>deep-equal()</c>),
-/// <c>getWithPlan</c> (unused in the Java), <c>getAnnotations</c> (XQuery) and <c>export</c>
+/// Not ported: <c>deepEquals</c> (see <see cref="IFunctionItem"/>), <c>getWithPlan</c> (unused in the Java), <c>getAnnotations</c> (XQuery) and <c>export</c>
 /// (SEF files).
 /// </remarks>
 public abstract class MapItem : MapOrArray
@@ -384,6 +383,58 @@ public abstract class MapItem : MapOrArray
 
     /// <inheritdoc/>
     public override bool IsTrustedResultType => true;
+
+    /// <summary>
+    /// Whether the other item is a map with the same keys, each with a deep-equal value; with
+    /// the <c>map-order</c> option, the entries must also be in the same order.
+    /// </summary>
+    /// <param name="other">The other function item.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="options">The settings of the comparison.</param>
+    public override bool DeepEqual40(IFunctionItem other, IXPathContext context, Functions.DeepEqual.DeepEqualOptions options)
+    {
+        if (options is null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+        if (other is MapItem otherMap && otherMap.Size == Size)
+        {
+            if (options.MapOrderSignificant)
+            {
+                var specVersion = SpecVersion;
+                using var it1 = KeyValuePairs().GetEnumerator();
+                using var it2 = otherMap.KeyValuePairs().GetEnumerator();
+                while (it1.MoveNext() && it2.MoveNext())
+                {
+                    var kvp1 = it1.Current;
+                    var kvp2 = it2.Current;
+                    if (!Equals(kvp1.Key.AsMapKey(specVersion), kvp2.Key.AsMapKey(specVersion)))
+                    {
+                        return false;
+                    }
+                    if (!Functions.DeepEqual.DeepEqualSequences(kvp1.Value.Iterate(), kvp2.Value.Iterate(), context, options))
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            foreach (var kvp in KeyValuePairs())
+            {
+                var otherValue = otherMap.Get(kvp.Key);
+                if (otherValue is null)
+                {
+                    return false;
+                }
+                if (!Functions.DeepEqual.DeepEqualSequences(otherValue.Iterate(), kvp.Value.Iterate(), context, options))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
 
     /// <summary>An iterator over the keys of a sequence of entries.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Keeps the Java's structure: MapItem.KeyIterator.")]

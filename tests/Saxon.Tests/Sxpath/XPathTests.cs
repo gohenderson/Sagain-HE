@@ -121,7 +121,6 @@ public class XPathTests
     [Theory]
     [InlineData("sort((3, 1, 2))")]
     [InlineData("Q{http://www.w3.org/2005/xpath-functions/array}sort([3, 1, 2])")]
-    [InlineData("deep-equal([1], [1])")]
     [InlineData("1 castable as xs:numeric")]
     public void WhatIsNotPortedYetSaysSo(string xpath) =>
         Assert.Throws<NotSupportedException>(() => Compile(xpath));
@@ -378,7 +377,6 @@ public class XPathTests
     [InlineData("doc('a.xml')")]
     [InlineData("format-number(1, '0')")]
     [InlineData("trace(1)")]
-    [InlineData("deep-equal(1, 1)")]
     public void FunctionsNotPortedYetSaySo(string xpath)
     {
         var e = Assert.Throws<NotSupportedException>(() => Compile(xpath));

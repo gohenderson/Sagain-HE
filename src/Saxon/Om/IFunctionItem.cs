@@ -11,8 +11,9 @@ namespace Saxon.Om;
 
 /// <summary>A function item: an item that can be called (and the base of maps and arrays).</summary>
 /// <remarks>
-/// Not ported: <c>deepEquals</c> (it comes with <c>deep-equal()</c>), <c>getAnnotations</c> (XPath has no function annotations; XQuery's come with
-/// XQuery), <c>deepEqual40</c> (XPath 4.0) and <c>export</c> (SEF files).
+/// Not ported: <c>deepEquals</c> (Saxon's own deep equality, <c>SaxonDeepEqual</c>, which only
+/// the DOM wrapper uses), <c>getAnnotations</c> (XPath has no function annotations; XQuery's
+/// come with XQuery) and <c>export</c> (SEF files).
 /// </remarks>
 public interface IFunctionItem : IItem, ICallable
 {
@@ -47,4 +48,14 @@ public interface IFunctionItem : IItem, ICallable
 
     /// <summary>Whether the result is known to match the declared result type, so needn't be checked.</summary>
     bool IsTrustedResultType { get; }
+
+    /// <summary>
+    /// Whether this function item is deep-equal to another, under the rules of
+    /// <c>deep-equal()</c> (Java <c>deepEqual40</c>, which serves every version).
+    /// </summary>
+    /// <param name="other">The other function item.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="options">The settings of the comparison.</param>
+    /// <exception cref="Trans.XPathException">The items can't be compared (FOTY0015 for functions before XPath 4.0).</exception>
+    bool DeepEqual40(IFunctionItem other, Expr.IXPathContext context, Functions.DeepEqual.DeepEqualOptions options);
 }

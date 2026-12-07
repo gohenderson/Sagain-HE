@@ -120,7 +120,8 @@ so the expected answers are always the Java's own.
   `map(...)` types, every `map:` function, a map called as a function), arrays (constructors,
   `array(...)` types, every ported `array:` function, an array called as a function), lookups
   (`?`), `fn:apply`, the regex functions (`matches`, `replace`, `tokenize`,
-  `analyze-string`), every ported
+  `analyze-string`), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
+  and function items, every ported
   function with ordinary, empty, wrong and edge-case arguments, the
   optimizer's rewrites of function calls, variables of several types, and syntax, static and
   dynamic errors; a line
@@ -129,7 +130,9 @@ so the expected answers are always the Java's own.
   its `toString()` shows it, so that the optimizer's rewrites are compared too) and
   `XPathReference.expected.txt` (for each expression, what Saxon's Java XPath API gives by
   iterating and by evaluating: each item's type and value, or a node's path, or the error code
-  and message). `XPathReferenceTests` checks the port against it; `XPathTests` covers the
+  and message). `XPathReferenceTests` checks the port against it; `DeepEqualTests` checks XPath 4.0's
+  `deep-equal` options, which XPath 3.1 can't reach, against answers from the Java's
+  `DeepEqual` called directly; `XPathTests` covers the
   bug fixes, the license check, warnings, error locations, the API, what isn't ported yet, and
   which classes the optimizer chooses. The program prints UTF-8 whatever the platform's
   default.
@@ -157,9 +160,8 @@ XPath API (`Saxon.Sxpath`) and counts, for each test set:
   dependencies the driver doesn't check, such as languages and calendars);
 - *not run*: the driver can't set up its environment (schemas, decimal formats, collations,
   resources, collections, documents for `fn:doc`) or check its assertion (`assert-xml` and the
-  serialization ones, `assert-deep-eq` on nodes or functions) yet. It lists why, most common
-  first. Until `fn:deep-equal` is ported, `assert-deep-eq` compares atomic values with `eq`
-  (NaN equal to NaN), and maps and arrays entry by entry and member by member.
+  serialization ones) yet. It lists why, most common first. `assert-deep-eq` uses the port's
+  `fn:deep-equal`.
 
 It also says how many failures come from parts the port hasn't got yet (they throw
 `NotSupportedException`). CI's *QT3 conformance* job runs the whole catalogue at a fixed QT3
