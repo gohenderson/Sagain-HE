@@ -7,6 +7,9 @@
 using System.Text;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Functions;
+using Saxon.Functions.Registry;
+using Saxon.Ma.Map;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
@@ -18,8 +21,8 @@ namespace Saxon.Expr;
 
 /// <summary>A dynamic function call, <c>$f(args)</c>: a call on a function item computed at run time.</summary>
 /// <remarks>
-/// Calls on a map or an array with one argument become calls on <c>map:get</c> or
-/// <c>array:get</c>; that comes with maps and arrays. The Java resets the current output URI
+/// A call on a map with one argument becomes a call on <c>map:get</c>; the same for arrays
+/// (<c>array:get</c>) comes with arrays. The Java resets the current output URI
 /// and regex iterator for an XPath 3.1 call, which XSLT has; and <c>export</c> (SEF files)
 /// isn't ported.
 /// </remarks>
@@ -56,10 +59,15 @@ public class DynamicFunctionCall : Expression
     {
         get
         {
+            // Item type of the result is the same as that of the supplied function
             var fnType = _targetFunction.ChildExpression.ItemType;
-            return fnType is SpecificFunctionType or IFunctionItemType { IsMapType: true } or IFunctionItemType { IsArrayType: true }
-                ? ((IFunctionItemType)fnType).ResultType.PrimaryType
-                : AnyItemType.Instance;
+            return fnType switch
+            {
+                MapType mt => mt.ValueType.PrimaryType,
+                IFunctionItemType { IsArrayType: true } at => at.ResultType.PrimaryType,
+                SpecificFunctionType sft => sft.ResultType.PrimaryType,
+                _ => AnyItemType.Instance,
+            };
         }
     }
 
@@ -67,7 +75,12 @@ public class DynamicFunctionCall : Expression
     protected override int ComputeCardinality()
     {
         var fnType = _targetFunction.ChildExpression.ItemType;
-        return fnType is IFunctionItemType fit ? fit.ResultType.Cardinality : StaticProperty.AllowsZeroOrMore;
+        return fnType switch
+        {
+            MapType mt => Value.Cardinality.Union(mt.ValueType.Cardinality, StaticProperty.AllowsZero),
+            IFunctionItemType fit => fit.ResultType.Cardinality,
+            _ => StaticProperty.AllowsZeroOrMore,
+        };
     }
 
     /// <summary>The number of arguments.</summary>
@@ -89,13 +102,37 @@ public class DynamicFunctionCall : Expression
             new(RoleDiagnostic.DynamicFunction, _targetFunction.ChildExpression.ToShortString(), 0);
         var required = visitor.StaticContext.XPathVersion >= 40 ? SequenceType.FunctionItemSequence : SequenceType.SingleFunction;
         _targetFunction.ChildExpression = tc.StaticTypeCheck(_targetFunction.ChildExpression, required, RoleSupplier0, visitor);
-        return MakeGetCallIfMapOrArray(visitor, contextInfo) ?? this;
+        if (Arity == 1)
+        {
+            var target = _targetFunction.ChildExpression;
+            if (target.Cardinality == StaticProperty.AllowsOne && target.ItemType is MapType)
+            {
+                // Convert $map($key) to map:get($map, $key)
+                // This improves streamability analysis - see accumulator-053
+                return MakeGetCall(visitor, MapFunctionSet.GetInstance(31), contextInfo);
+            }
+            // Arrays ($array($key) to array:get) come with arrays.
+        }
+        return this;
     }
 
-    /// <summary>A call on <c>map:get</c> or <c>array:get</c> when the target is known to be one map or array (with maps and arrays).</summary>
+    /// <summary>Creates a call on <c>map:get</c> (or, with arrays, <c>array:get</c>) when the function is known to be a map or array.</summary>
     /// <param name="visitor">The expression visitor.</param>
+    /// <param name="fnSet">The map or array function set.</param>
     /// <param name="contextInfo">The static context item type.</param>
-    protected virtual Expression? MakeGetCallIfMapOrArray(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo) => null;
+    /// <returns>The <c>get</c> call.</returns>
+    private Expression MakeGetCall(ExpressionVisitor visitor, BuiltInFunctionSet fnSet, ContextItemStaticInfo contextInfo)
+    {
+        var target = _targetFunction.ChildExpression;
+        var key = _suppliedArguments[0].ChildExpression;
+        var getter = (SystemFunctionCall)fnSet.MakeFunction("get", 2).MakeFunctionCall(target, key);
+        getter.SetRetainedStaticContext(visitor.StaticContext.MakeRetainedStaticContext());
+        // Use custom diagnostics for type errors on the argument of the call (bug 4772)
+        var tc = visitor.Configuration.GetTypeChecker(visitor.StaticContext.IsInBackwardsCompatibleMode);
+        static RoleDiagnostic Role() => new(RoleDiagnostic.Misc, "key value supplied when calling a map as a function", 0);
+        getter.SetArg(1, tc.StaticTypeCheck(key, SequenceType.SingleAtomic, Role, visitor));
+        return getter.TypeCheck(visitor, contextInfo);
+    }
 
     /// <inheritdoc/>
     public override ISequenceIterator Iterate(IXPathContext context) => MakeElaborator().ElaborateForPull()(context);

@@ -12,6 +12,7 @@ using Saxon.Functions;
 using Saxon.Functions.Hof;
 using Saxon.Functions.Registry;
 using Saxon.Lib;
+using Saxon.Ma.Map;
 using Saxon.Om;
 using Saxon.Pattern;
 using Saxon.Pattern.NodeTest;
@@ -96,6 +97,9 @@ public class XPathParser
 
     /// <summary>The XPath language level, such as 20, 30 or 31 (XQuery 1.0 is 10).</summary>
     protected int LanguageVersion { get; set; } = 20;
+
+    // Whether XSLT 3.0's extensions to XPath 3.0 (maps) are allowed (version 305).
+    private bool _allowXPath30XsltExtensions;
 
     /// <summary>Whether XPath 3.1 syntax is allowed.</summary>
     public bool IsAllowXPath31Syntax => LanguageVersion >= 31;
@@ -301,8 +305,8 @@ public class XPathParser
         }
         if (version == 305)
         {
-            // The XSLT 3.0 extensions to XPath 3.0 (maps) aren't ported yet.
             version = 30;
+            _allowXPath30XsltExtensions = true;
         }
         if (version == 40)
         {
@@ -1216,7 +1220,7 @@ public class XPathParser
                 CheckLanguageVersion40("jnode() item type");
                 throw new InvalidOperationException();
             case "map":
-                throw new NotSupportedException("Map types aren't ported yet");
+                return ParseMapItemType();
             case "array":
                 throw new NotSupportedException("Array types aren't ported yet");
             case "fn":
@@ -1695,8 +1699,11 @@ public class XPathParser
                 switch (name)
                 {
                     case "map":
+                        NextToken();
+                        Expect(Token.LCurly);
+                        return ParseMapConstructor();
                     case "array":
-                        throw new NotSupportedException("Maps and arrays aren't ported yet");
+                        throw new NotSupportedException("Arrays aren't ported yet");
                     case "function":
                     case "fn":
                         throw new NotSupportedException("Focus functions aren't ported yet");
@@ -3194,6 +3201,224 @@ public class XPathParser
         {
             Grumble("To use XPath 3.0 syntax, you must configure the XPath parser to handle it");
         }
+    }
+
+    /// <summary>Checks that the map syntax (XPath 3.1, or XSLT 3.0's extensions to XPath 3.0) is enabled.</summary>
+    /// <exception cref="XPathException">It isn't.</exception>
+    protected void CheckMapExtensions()
+    {
+        if (!(LanguageVersion >= 31 || _allowXPath30XsltExtensions))
+        {
+            Grumble("The XPath parser is not configured to allow use of the map syntax from XSLT 3.0 or XPath 3.1");
+        }
+    }
+
+    /// <summary>Checks that Saxon's syntax extensions are enabled (only with 4.0, so never in Saxon-HE).</summary>
+    /// <param name="construct">The construct, for the message.</param>
+    /// <exception cref="XPathException">They aren't.</exception>
+    public void CheckSyntaxExtensions(string construct)
+    {
+        if (LanguageVersion < 40)
+        {
+            Grumble("Saxon XPath syntax extensions have not been enabled: " + construct + " is not allowed");
+        }
+    }
+
+    /// <summary>
+    /// Parses a map type, <c>map(*)</c> or <c>map(K, V)</c>; the current token is the keyword
+    /// <c>map</c>.
+    /// </summary>
+    /// <exception cref="XPathException">A syntax error, or the map syntax isn't enabled.</exception>
+    protected IItemType ParseMapItemType()
+    {
+        CheckMapExtensions();
+        NextToken();
+        ReadToken(Token.LParen);
+        if (T.CurrentToken == Token.Star)
+        {
+            // Allow both to be safe
+            NextToken();
+            ReadToken(Token.RParen);
+            return MapType.AnyMapType;
+        }
+        var keyType = ParseItemType();
+        ReadToken(Token.Comma);
+        var valueType = ParseSequenceType();
+        ReadToken(Token.RParen);
+        if (keyType is not IPlainType plainKeyType)
+        {
+            Grumble("Key type of a map must be an atomic or pure union type: found " + keyType);
+            return null!;
+        }
+        return new MapType(plainKeyType, valueType);
+    }
+
+    /// <summary>
+    /// Parses a map constructor, <c>map { K : V, ... }</c>; the current token is the left curly
+    /// bracket. Constant maps are built now; otherwise the entries are <c>map:entry</c> calls,
+    /// merged with <c>map:merge</c> (rejecting duplicate keys, XQDY0137).
+    /// </summary>
+    /// <exception cref="XPathException">A syntax error, or a duplicate constant key.</exception>
+    protected Expression ParseMapConstructor()
+    {
+        CheckMapExtensions();
+
+        // have read the "map {" or bare "{"
+        var offset = T.CurrentTokenStartOffset;
+        var operands = new List<Expression>();
+        var allLiteralKeys = true;
+        var allStringKeys = true;
+        var allLiteralValues = true;
+        NextToken();
+        if (T.CurrentToken != Token.RCurly)
+        {
+            var seq = 0;
+            while (true)
+            {
+                seq++;
+                var key = ParseExprSingle();
+                if (!(key is Literal { GroundedValue: AtomicValue }))
+                {
+                    allLiteralKeys = false;
+                }
+                if (key is not StringLiteral)
+                {
+                    allStringKeys = false;
+                }
+                if (T.CurrentToken == Token.ColonEquals)
+                {
+                    Grumble("The ':=' notation is no longer accepted in map expressions: use ':' instead");
+                }
+                if (T.CurrentToken == Token.Colon)
+                {
+                    NextToken();
+                    var value = ParseExprSingle();
+                    operands.Add(MapFunctionSet.GetInstance(LanguageVersion).MakeFunction("entry", 2).MakeFunctionCall(key, value));
+                    if (value is not Literal)
+                    {
+                        allLiteralValues = false;
+                    }
+                }
+                else
+                {
+                    CheckSyntaxExtensions("nested expressions in map constructors");
+                    allLiteralKeys = false;
+                    allLiteralValues = false;
+                    allStringKeys = false;
+                    var finalSeq = seq;
+                    RoleDiagnostic Role() => new(RoleDiagnostic.MapConstructor, "", finalSeq);
+                    key = new ItemChecker(key, MapType.AnyMapType, Role);
+                    operands.Add(key);
+                }
+                if (T.CurrentToken == Token.RCurly)
+                {
+                    break;
+                }
+                ReadToken(Token.Comma);
+                if (T.CurrentToken == Token.RCurly)
+                {
+                    Grumble("Comma is not allowed after final entry in map constructor");
+                }
+            }
+        }
+        NextToken();
+
+        Expression result;
+        switch (operands.Count)
+        {
+            case 0:
+                result = Literal.MakeLiteral(EmptyMap.GetInstance(LanguageVersion));
+                break;
+            case 1:
+                if (allLiteralKeys && allLiteralValues)
+                {
+                    var operand = (FunctionCall)operands[0];
+                    var key = (Literal)operand.GetArguments()[0];
+                    var value = (Literal)operand.GetArguments()[1];
+                    var sem = new SingleEntryMap((AtomicValue)key.GroundedValue, value.GroundedValue, LanguageVersion);
+                    result = Literal.MakeLiteral(sem);
+                }
+                else
+                {
+                    var optionsBuilder = AbstractFixedMap.GetBuilder(LanguageVersion);
+                    optionsBuilder.Put(new StringValue("duplicates"), MapItem.MapConstructorDuplicatesAction);
+                    optionsBuilder.Put(new QNameValue("", NamespaceUri.Saxon, "allow-streaming"), BooleanValue.False);
+                    var optionsMap = optionsBuilder.GetCompletedMap();
+                    result = MapFunctionSet.GetInstance(LanguageVersion).MakeFunction("merge", 2)
+                        .MakeFunctionCall(operands[0], Literal.MakeLiteral(optionsMap));
+                    result.SetRetainedStaticContext(_env.MakeRetainedStaticContext());
+                }
+                break;
+            default:
+                // Check for duplicates now, among key values that are statically known
+                var matchKeys = new HashSet<IAtomicMatchKey>();
+                foreach (var operand in operands)
+                {
+                    if (operand.IsCallOn<MapFunctionSet.MapEntry>() &&
+                        ((FunctionCall)operand).GetArg(0) is Literal keyLiteral)
+                    {
+                        var keyValue = (AtomicValue)keyLiteral.GroundedValue;
+                        var key = keyValue.AsMapKey(LanguageVersion)!;
+                        if (!matchKeys.Add(key))
+                        {
+                            Grumble("Duplicate key + " + Err.Depict(keyValue) + " in map constructor", "XQDY0137");
+                            return null!;
+                        }
+                    }
+                }
+
+                if (allLiteralKeys && allLiteralValues)
+                {
+                    if (allStringKeys)
+                    {
+                        // The Java passes only the number of entries, where this constructor takes the
+                        // XPath version, so a map of 40 or more entries gets 4.0 key rules (SAXON-BUGS.md, bug 31).
+                        var mapBuilder = new StringMapBuilder(operands.Count, LanguageVersion);
+                        foreach (var expression in operands)
+                        {
+                            var operand = (FunctionCall)expression;
+                            var keyExp = (StringLiteral)operand.GetArguments()[0];
+                            var valueExp = (Literal)operand.GetArguments()[1];
+                            mapBuilder.Put(keyExp.UnicodeString, valueExp.GroundedValue);
+                        }
+                        result = Literal.MakeLiteral(mapBuilder.GetCompletedMap());
+                    }
+                    else
+                    {
+                        var builder = AbstractFixedMap.GetBuilder(LanguageVersion);
+                        foreach (var expression in operands)
+                        {
+                            var operand = (FunctionCall)expression;
+                            var keyExp = (Literal)operand.GetArguments()[0];
+                            var valueExp = (Literal)operand.GetArguments()[1];
+                            builder.Put((AtomicValue)keyExp.GroundedValue, valueExp.GroundedValue);
+                        }
+                        result = Literal.MakeLiteral(builder.GetCompletedMap());
+                    }
+                }
+                else
+                {
+                    var block = new Block(operands.ToArray());
+                    MapItem optionsMap;
+                    if (allLiteralKeys)
+                    {
+                        optionsMap = EmptyMap.GetInstance(LanguageVersion);
+                    }
+                    else
+                    {
+                        var optionsBuilder = AbstractFixedMap.GetBuilder(LanguageVersion);
+                        optionsBuilder.Put(new StringValue("duplicates"), MapItem.MapConstructorDuplicatesAction);
+                        optionsBuilder.Put(new QNameValue("", NamespaceUri.Saxon, "allow-streaming"), BooleanValue.True);
+                        optionsMap = optionsBuilder.GetCompletedMap();
+                    }
+                    result = MapFunctionSet.GetInstance(LanguageVersion).MakeFunction("merge", 2)
+                        .MakeFunctionCall(block, Literal.MakeLiteral(optionsMap));
+                    result.SetRetainedStaticContext(_env.MakeRetainedStaticContext());
+                }
+                break;
+        }
+        SetLocation(result, offset);
+        return result;
     }
 
     /// <summary>Checks that XPath 3.1 syntax is enabled.</summary>

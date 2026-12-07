@@ -294,7 +294,7 @@ public static class SaxonType
     /// <summary>The item type of an item (as specific as is cheap to work out).</summary>
     /// <param name="item">The item, or null (giving <c>item()</c>).</param>
     /// <param name="th">The type hierarchy, or null to use the node's configuration's.</param>
-    /// <exception cref="NotSupportedException">The item is a map, array, function, JNode or external object (not ported yet).</exception>
+    /// <exception cref="NotSupportedException">The item is an array, JNode or external object (not ported yet).</exception>
     public static IItemType GetItemType(IItem? item, TypeHierarchy? th)
     {
         switch (item)
@@ -355,6 +355,8 @@ public static class SaxonType
                     default:
                         throw new ArgumentException("Unknown node kind " + node.NodeKind);
                 }
+            case Ma.Map.MapItem map:
+                return th is null ? Ma.Map.MapType.AnyMapType : map.GetItemType(th);
             case IFunctionItem function:
                 return function.FunctionItemType;
             default:

@@ -24,12 +24,20 @@ public interface IAtomicMatchKey
 /// <summary>Helpers for <see cref="IAtomicMatchKey"/>. New in the port, for Java's default method.</summary>
 public static class AtomicMatchKeys
 {
-    /// <summary>A 64-bit hash code: the 32-bit hash code in both halves (Java's default <c>longHashCode()</c>).</summary>
+    /// <summary>
+    /// A 64-bit hash code: a Unicode string's own <see cref="Str.UnicodeString.LongHashCode"/>
+    /// (which overrides the Java's default), otherwise the 32-bit hash code in both halves (Java's
+    /// default <c>longHashCode()</c>).
+    /// </summary>
     public static long LongHashCode(IAtomicMatchKey key)
     {
         if (key is null)
         {
             throw new ArgumentNullException(nameof(key));
+        }
+        if (key is Str.UnicodeString us)
+        {
+            return us.LongHashCode();
         }
         long hash = key.GetHashCode();
         return (hash << 32) | hash;

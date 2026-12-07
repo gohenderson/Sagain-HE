@@ -25,9 +25,7 @@ namespace Saxon.Functions.Registry;
 /// <see cref="NotSupportedException"/> when a call on it is compiled.
 /// </para>
 /// <para>
-/// Not ported: the options of a function's options map (<c>OptionsParameter</c>,
-/// <c>setOptionDetails</c>), which come with maps; and record types (<c>field</c>), an XPath 4.0
-/// feature.
+/// Not ported: record types (<c>field</c>), an XPath 4.0 feature.
 /// </para>
 /// </remarks>
 public abstract class BuiltInFunctionSet : IFunctionLibrary
@@ -479,6 +477,18 @@ public abstract class BuiltInFunctionSet : IFunctionLibrary
         public ISequence?[] ResultIfEmpty { get; private set; } = [];
 
         private Dictionary<int, Func<Expression?>>? _defaultValueExpressions;
+
+        /// <summary>The options a function's options map may have, or null (Java <c>optionDetails</c>).</summary>
+        public OptionsParameter? OptionDetails { get; private set; }
+
+        /// <summary>Sets the options a function's options map may have.</summary>
+        /// <param name="details">The options.</param>
+        /// <returns>This entry.</returns>
+        public Entry SetOptionDetails(OptionsParameter details)
+        {
+            OptionDetails = details;
+            return this;
+        }
 
         /// <summary>The function's properties: <see cref="AsArg0"/>, <see cref="Late"/> and so on.</summary>
         public int Properties { get; private set; }

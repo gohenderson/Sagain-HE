@@ -1428,3 +1428,138 @@ let $f := name#0 return /doc/a/$f()	[xs:string() xs:string()]	=
 plan	count#1((1, 2))	DynamicFunctionCall(fn:count#1, (1, 2))
 plan	'abc' => upper-case()	upper-case(abc)
 plan	substring(?, 2)	fn:substring#2(PlaceHolder, 2)
+map { }	[EmptyMap]	=
+map { 1 : 2 }	[SingleEntryMap]	=
+map { 'a' : 1, 'b' : 2 }	[FixedMapWithStringKeys]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(map { })	[xs:integer(0)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(map { 1 : 2, 3 : 4 })	[xs:integer(2)]	=
+map { 'a' : 1, 'a' : 2 }	!XQDY0137 Duplicate key + "a" in map constructor	=
+map { 1 : 1, 1.0 : 2 }	!XQDY0137 Duplicate key + 1 in map constructor	=
+map { 1 : 1, 1e0 : 2 }	!XQDY0137 Duplicate key + 1 in map constructor	=
+map { xs:untypedAtomic('a') : 1, 'a' : 2 }	!XQDY0137 Duplicate key "a" in map. First value: 1; second value: 2	=
+map { $s : 1 }('abc')	[xs:integer(1)]	=
+map { 'a' : (1, 2) }('a')	[xs:integer(1) xs:integer(2)]	=
+map { 'a' : () }('a')	[]	=
+map { 'a' : 1 }('b')	[]	=
+map { () : 1 }	!XPTY0004 An empty sequence is not allowed as the first argument of map:entry()	=
+map { (1, 2) : 1 }	!XPTY0004 The first argument of map:entry() must contain exactly one item(s)	=
+map { /doc/a[1] : 1 }(xs:untypedAtomic('1'))	[]	=
+map { 'a' : 1, 'b' : 2 }('b')	[xs:integer(2)]	=
+map { 1 : 'x' }(1.0)	[xs:string(x)]	=
+map { 1 : 'x' }(1e0)	[xs:string(x)]	=
+map { xs:double('NaN') : 1 }(xs:double('NaN'))	[xs:integer(1)]	=
+map { xs:float('NaN') : 1 }(xs:double('NaN'))	[xs:integer(1)]	=
+map { 0 : 1 }(-0e0)	[xs:integer(1)]	=
+map { xs:date('2020-01-01') : 1 }(xs:date('2020-01-01Z'))	[]	=
+map { xs:date('2020-01-01Z') : 1 }(xs:date('2020-01-01Z'))	[xs:integer(1)]	=
+map { 'a' : 1 }(())	!XPTY0004 An empty sequence is not allowed as the key value supplied when calling a map as a function	=
+map { 'a' : 1 }((1, 2))	!XPTY0004 The key value supplied when calling a map as a function must contain exactly one item(s)	=
+map { 'a' : 1 }(/doc/a)	!XPTY0004 A sequence of more than one item { (u"one", u"two") } is not allowed as the key value supplied when calling a map as a function	=
+let $m := map { 'a' : 1 } return $m('a')	[xs:integer(1)]	=
+let $m := map { 'a' : 1 } return $m(xs:untypedAtomic('a'))	[xs:integer(1)]	=
+let $m := map { 'a' : 1 } return $m(map { })	!FOTY0013 The required item type of the key value supplied when calling a map as a function is xs:anyAtomicType. The supplied value is a map	=
+map { 1 : 2 }(1, 2)	!XPTY0004 Number of arguments required for dynamic call to {1:2} is 1; number supplied = 2	=
+count(map { 1 : 2 })	[xs:integer(1)]	=
+data(map { 1 : 2 })	!FOTY0013 Cannot atomize a map ({1:2})	=
+string(map { 1 : 2 })	!FOTY0014 A map has no string value	=
+boolean(map { 1 : 2 })	!FORG0006 Effective boolean value is defined only for sequences containing booleans, strings, numbers, URIs, or nodes. The supplied expression `{1:2} delivers items of type map(xs:integer, xs:integer)	=
+map { 1 : 2 } = 2	!FOTY0013 The required item type of the first operand of '=' is xs:anyAtomicType. The supplied value is a map	=
+map { 1 : 2 } eq 2	!FOTY0013 The required item type of the first operand of 'eq' is xs:anyAtomicType. The supplied value is a map	=
+let $m := map { 1 : 2 } return $m eq 2	!FOTY0013 The required item type of the first operand of 'eq' is xs:anyAtomicType. The supplied value is a map	=
+(map { 1 : 2 }, 3)[1] = 2	!FOTY0013 Failed to atomize the first operand of '=': Cannot atomize a map ({1:2})	=
+map { } instance of map(*)	[xs:boolean(true)]	=
+map { 1 : 2 } instance of map(*)	[xs:boolean(true)]	=
+1 instance of map(*)	[xs:boolean(false)]	=
+map { 1 : 2 } instance of map(xs:integer, xs:integer)	[xs:boolean(true)]	=
+map { 1 : 2 } instance of map(xs:string, xs:integer)	[xs:boolean(false)]	=
+map { 1 : 2 } instance of map(xs:integer, xs:string)	[xs:boolean(false)]	=
+map { 1 : (2, 3) } instance of map(xs:integer, xs:integer)	[xs:boolean(false)]	=
+map { 1 : (2, 3) } instance of map(xs:integer, xs:integer+)	[xs:boolean(true)]	=
+map { 1 : () } instance of map(xs:integer, xs:integer?)	[xs:boolean(true)]	=
+map { } instance of map(xs:string, xs:string)	[xs:boolean(true)]	=
+map { 1 : 2 } instance of map(xs:anyAtomicType, item()*)	[xs:boolean(true)]	=
+map { 1 : 2 } instance of function(*)	[xs:boolean(true)]	=
+map { 1 : 2 } instance of function(xs:anyAtomicType) as item()*	[xs:boolean(true)]	=
+map { 1 : 2 } instance of function(xs:integer) as xs:integer?	[xs:boolean(true)]	=
+map { 1 : 2 } instance of function(xs:string) as item()*	[xs:boolean(true)]	=
+map { 1 : 2 } instance of function(xs:anyAtomicType, xs:anyAtomicType) as item()*	[xs:boolean(false)]	=
+map { 1 : 2 } instance of map(xs:decimal, xs:decimal)	[xs:boolean(true)]	=
+map { 1 : 2 } instance of map(xs:double, item()*)	[xs:boolean(false)]	=
+map { 'a' : 1 } instance of map(xs:untypedAtomic, item()*)	[xs:boolean(false)]	=
+map { 'a' : map { 'b' : 1 } } instance of map(xs:string, map(xs:string, xs:integer))	[xs:boolean(true)]	=
+(map { 1 : 2 }, map { 3 : 4 }) instance of map(*)+	[xs:boolean(true)]	=
+map { 1 : 2 } treat as map(*)	[SingleEntryMap]	=
+map { 1 : 2 } treat as map(xs:string, item()*)	!XPDY0050 The required item type of the value in 'treat as' expression is map(xs:string, item()*); the supplied value {1:2} does not match. The map contains a key (1) of type xs:integer that is not an instance of the required type xs:string	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(map { 1 : 2 } treat as map(*))	[xs:integer(1)]	=
+for-each((1, 2), map { 1 : 'a', 2 : 'b' })	[xs:string(a) xs:string(b)]	=
+filter((1, 2, 3), map { 1 : true(), 2 : false(), 3 : true() })	[xs:integer(1) xs:integer(3)]	=
+function-arity(map { })	[xs:integer(1)]	=
+function-name(map { })	[]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size#1 instance of function(map(*)) as xs:integer	[xs:boolean(true)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}merge(()))	[xs:integer(0)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 2 }, map { 3 : 4 })))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 'a' }, map { 1 : 'b' }))(1)	[xs:string(a)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 'a' }, map { 1 : 'b' }), map { 'duplicates' : 'use-first' })(1)	[xs:string(a)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 'a' }, map { 1 : 'b' }), map { 'duplicates' : 'use-last' })(1)	[xs:string(b)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 'a' }, map { 1 : 'b' }), map { 'duplicates' : 'combine' })(1)	[xs:string(a) xs:string(b)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 'a' }, map { 1 : 'b' }), map { 'duplicates' : 'reject' })	!FOJS0003 Duplicate key 1 in map. First value: "a"; second value: "b"	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 'a' }, map { 1 : 'b' }), map { 'duplicates' : 'use-any' })(1)	[xs:string(a)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 'a' }, map { 1 : 'b' }), map { 'duplicates' : 'other' })	!XPTY0004 Failed to convert the value of the duplicates option: Cannot convert "other" to (function(item()*, item()*) as item()*)	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 'a' }, map { 1 : 'b' }), map { 'duplicates' : 1 })	!XPTY0004 Failed to convert the value of the duplicates option: Cannot convert 1 to (function(item()*, item()*) as item()*)	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 'a' }, map { 2 : 'b' }), map { })(2)	[xs:string(b)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 'a' }, map { 2 : 'b' }), map { 'other' : 1 })(2)	[xs:string(b)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge(1)	!XPTY0004 The required item type of the first argument of map:merge() is map(*)	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((map { 1 : 2 }, 3))	!XPTY0004 The required item type of the first argument of map:merge() is map(*)	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}merge((1 to 100) ! map { . : . }))	[xs:integer(100)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}merge((1 to 100) ! map { . mod 10 : . }, map { 'duplicates' : 'combine' })(3)	[xs:integer(3) xs:integer(13) xs:integer(23) xs:integer(33) xs:integer(43) xs:integer(53) xs:integer(63) xs:integer(73) xs:integer(83) xs:integer(93)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}contains(map { 1 : 2 }, 1)	[xs:boolean(true)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}contains(map { 1 : 2 }, 2)	[xs:boolean(false)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}contains(map { 1 : 2 }, 1.0)	[xs:boolean(true)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}contains(map { 'a' : 2 }, xs:untypedAtomic('a'))	[xs:boolean(true)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}contains(map { }, ())	!XPTY0004 An empty sequence is not allowed as the second argument of map:contains()	=
+Q{http://www.w3.org/2005/xpath-functions/map}get(map { 1 : 2 }, 1)	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}get(map { 1 : 2 }, 2)	[]	=
+Q{http://www.w3.org/2005/xpath-functions/map}get(map { 1 : (2, 3) }, 1)	[xs:integer(2) xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}keys(map { 1 : 2 })	[xs:integer(1)]	=
+sum(Q{http://www.w3.org/2005/xpath-functions/map}keys(map { 1 : 2, 3 : 4, 5 : 6 }))	[xs:integer(9)]	=
+sum(Q{http://www.w3.org/2005/xpath-functions/map}keys(Q{http://www.w3.org/2005/xpath-functions/map}remove(map { 1 : 2, 3 : 4, 5 : 6 }, 3)))	[xs:integer(6)]	=
+sum(Q{http://www.w3.org/2005/xpath-functions/map}keys(Q{http://www.w3.org/2005/xpath-functions/map}remove(map { 1 : 2, 3 : 4, 5 : 6 }, (1, 5))))	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}remove(map { 1 : 2 }, 7))	[xs:integer(1)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}remove(map { }, 7))	[xs:integer(0)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}put(map { 1 : 2 }, 1, 3)(1)	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}put(map { 1 : 2 }, 3, 4)(3)	[xs:integer(4)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}put(map { 1 : 2 }, 3, 4))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}put(map { 1 : 2 }, 1.0, 4))	[xs:integer(1)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}put(map { 1 : 2 }, 1.0, 4)(1)	[xs:integer(4)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}put(Q{http://www.w3.org/2005/xpath-functions/map}put(Q{http://www.w3.org/2005/xpath-functions/map}put(map { }, 'a', 1), 'b', 2), 'a', 3))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}put(Q{http://www.w3.org/2005/xpath-functions/map}put(Q{http://www.w3.org/2005/xpath-functions/map}put(map { }, 'a', 1), 'b', 2), 'a', 3)('a')	[xs:integer(3)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(fold-left(1 to 1000, map { }, function($m, $i) { Q{http://www.w3.org/2005/xpath-functions/map}put($m, $i, $i * 2) }))	[xs:integer(1000)]	=
+fold-left(1 to 1000, map { }, function($m, $i) { Q{http://www.w3.org/2005/xpath-functions/map}put($m, $i, $i * 2) })(500)	[xs:integer(1000)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(fold-left(1 to 500, fold-left(1 to 1000, map { }, function($m, $i) { Q{http://www.w3.org/2005/xpath-functions/map}put($m, $i, $i) }), Q{http://www.w3.org/2005/xpath-functions/map}remove#2))	[xs:integer(500)]	=
+sum(Q{http://www.w3.org/2005/xpath-functions/map}keys(fold-left(1 to 500, fold-left(1 to 1000, map { }, function($m, $i) { Q{http://www.w3.org/2005/xpath-functions/map}put($m, $i, $i) }), Q{http://www.w3.org/2005/xpath-functions/map}remove#2)))	[xs:integer(375250)]	=
+fold-left(1 to 500, fold-left(1 to 1000, map { }, function($m, $i) { Q{http://www.w3.org/2005/xpath-functions/map}put($m, $i, $i) }), Q{http://www.w3.org/2005/xpath-functions/map}remove#2)(700)	[xs:integer(700)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}entry(1, 2))	[xs:integer(1)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}entry(1, 2)(1)	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}entry((), 2)	!XPTY0004 An empty sequence is not allowed as the first argument of map:entry()	=
+Q{http://www.w3.org/2005/xpath-functions/map}entry(1, (2, 3))(1)	[xs:integer(2) xs:integer(3)]	=
+sum(Q{http://www.w3.org/2005/xpath-functions/map}for-each(map { 1 : 2, 3 : 4 }, function($k, $v) { $k + $v }))	[xs:integer(10)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}for-each(map { }, function($k, $v) { $k })	[]	=
+Q{http://www.w3.org/2005/xpath-functions/map}for-each(map { 1 : 2 }, function($k) { $k })	!XPTY0004 The supplied function (function($k){$k}) has one parameter - expected a function with 2 parameters	=
+Q{http://www.w3.org/2005/xpath-functions/map}for-each(map { 1 : 2 }, concat#2)	[xs:string(12)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}for-each(map { 1 : 2 }, 3)	!XPTY0004 The required item type of the second argument of map:for-each() is (function(xs:anyAtomicType, item()*) as item()*)	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(map { 1 : 2, 'a' : 3, xs:date('2020-01-01') : 4, true() : 5 })	[xs:integer(4)]	=
+map { 1 : 2, 'a' : 3, xs:date('2020-01-01') : 4, true() : 5 }(true())	[xs:integer(5)]	=
+map { 1 : 2 }(Q{http://www.w3.org/2005/xpath-functions/map}keys(map { 1 : 2 }))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}put(Q{http://www.w3.org/2005/xpath-functions/map}put(map { 'k1':1,'k2':2,'k3':3,'k4':4,'k5':5,'k6':6,'k7':7,'k8':8,'k9':9,'k10':10,'k11':11,'k12':12,'k13':13,'k14':14,'k15':15,'k16':16,'k17':17,'k18':18,'k19':19,'k20':20,'k21':21,'k22':22,'k23':23,'k24':24,'k25':25,'k26':26,'k27':27,'k28':28,'k29':29,'k30':30,'k31':31,'k32':32,'k33':33,'k34':34,'k35':35,'k36':36,'k37':37,'k38':38,'k39':39 }, xs:hexBinary('0A'), 1), xs:base64Binary('Cg=='), 2))	[xs:integer(41)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}put(map { xs:hexBinary('0A') : 1 }, xs:base64Binary('Cg=='), 2))	[xs:integer(2)]	=
+map{1:2}(1)	[xs:integer(2)]	=
+map {1 : 2}(1)	[xs:integer(2)]	=
+map { 'a' : 1, }	!XPST0003 Comma is not allowed after final entry in map constructor	=
+map { 'a' }	!XPST0003 Saxon XPath syntax extensions have not been enabled: nested expressions in map constructors is not allowed	=
+map { 'a' : 1 'b' : 2 }	!XPST0003 After 1 expected ,, found "b"	=
+map(*)	!XPST0003 Function name map is a reserved name	=
+map { 1 : 2 } instance of map(xs:integer)	!XPST0003 After `xs:integer` expected ,, found )	=
+map { 1 : 2 } instance of map(item(), item())	!XPST0003 Key type of a map must be an atomic or pure union type: found item()	=
+map { 1 : 2 } instance of map(xs:integer+, item())	!XPST0003 After `xs:integer` expected ,, found +	=
+plan	map { 1 : 2 }	{1: 2}
+plan	map { $i : 2 }	Q{http://www.w3.org/2005/xpath-functions/map}merge(Q{http://www.w3.org/2005/xpath-functions/map}entry(coercer{xs:anyAtomicType}($i), 2), {"duplicates": function anon, QName("http://saxon.sf.net/", "allow-streaming"): false()})
