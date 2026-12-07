@@ -64,6 +64,9 @@ a test (CLAUDE.md).
 | 45 | `expr/sort/UnicodeCaseBlindCollator.substringBefore`, `substringAfter` | Cut the string in the wrong place after a character whose lower case is longer | [#28] | No |
 | 46 | `Configuration.getCollation` | An alphanumeric collation over an unknown collation throws `NullPointerException` when used | [#28] | No |
 | 47 | `trans/DecimalSymbols.setDualProperty` | Allows XPath 4.0's `marker:rendition` values in XQuery 3.1 and XSLT 3.0 | [#30] | No |
+| 48 | `expr/number/Alphanumeric.zeroDigits` | Has the wrong zero digits for the five mathematical digit families | [#31] | No |
+| 49 | `functions/FormatInteger.makeFormatter` | Formats only the low 64 bits of an integer beyond a `long` | [#31] | No |
+| 50 | `functions/FormatInteger.makeOptimizedFunctionCall` | Throws `ClassCastException` when the language is a literal empty sequence | [#31] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -603,6 +606,36 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `DeepEqualTests.AnUnorderedComparisonFindsItemsThatAreDeepEqual`.
 - **Reported to Saxonica:** no.
 
+### 49. `FormatInteger.makeFormatter` formats only the low 64 bits of a big integer
+
+- **Java:** `functions/FormatInteger.java`, the formatters made by `makeFormatter()`, lines 204
+  and 216.
+- **What goes wrong:** both formatters pass `num.abs().longValue()` to the numberer, and
+  `longValue()` keeps only the low 64 bits of an integer that doesn't fit in a `long`. So
+  `format-integer(99999999999999999999, '1')` gives "7766279631452241919", and an integer whose
+  low 64 bits have the top bit set comes out negative.
+- **Confirmed:** on the Java reference build, by the reference answers for
+  `format-integer(99999999999999999999, '1')` and `'#,##0'`.
+- **Port:** formats such an integer's digits from its `BigInteger`, in the picture's digit
+  family and grouping, with the ordinal suffix taken from its last two digits; a picture that
+  isn't digits gives the integer in ASCII digits, as the numberer does for numbers out of its
+  range.
+- **Test:** `FormatIntegerTests.IntegersBeyondALongKeepTheirDigits`.
+- **Reported to Saxonica:** no.
+
+### 50. `FormatInteger.makeOptimizedFunctionCall` throws for a literal empty language
+
+- **Java:** `functions/FormatInteger.java`, `makeOptimizedFunctionCall()`, line 69.
+- **What goes wrong:** when the picture and the language are literals, the method casts the
+  language to `StringLiteral`. The language is `xs:string?`, so it can be the empty sequence,
+  which is a plain `Literal`: `format-integer(12, 'w', ())` fails while compiling with
+  `ClassCastException` instead of using the default language and giving "twelve". So does an
+  argument that the optimizer folds to `()`.
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query`.
+- **Port:** uses the default language when the literal isn't a string.
+- **Test:** `FormatIntegerTests.AnEmptyLanguageLiteralMeansTheDefaultLanguage`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.ma.map`
 
 ### 30. `RemovalsList.add` counts a position that is already removed
@@ -773,6 +806,23 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `CollationTests.AnAlphanumericCollationOverAnUnknownCollationIsUnknown`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.expr.number`
+
+### 48. `Alphanumeric.zeroDigits` has the wrong zero digits for the mathematical digits
+
+- **Java:** `expr/number/Alphanumeric.java`, `zeroDigits`, line 25, used by `getDigitValue()`
+  (line 268) and `getDigitFamily()` (line 289).
+- **What goes wrong:** the table of the zero digits of the decimal digit families ends with
+  0x107ce, 0x107d8, 0x107e2, 0x107ec and 0x107f6, which aren't digits (they're unassigned or
+  Linear A). The five mathematical digit families (bold, double-struck, sans-serif, sans-serif
+  bold and monospace) start at 0x1d7ce, 0x1d7d8, 0x1d7e2, 0x1d7ec and 0x1d7f6. So those digits
+  aren't seen as decimal digits: `format-integer(25, '𝟎')` gives "25" and
+  `format-integer(25, '𝟎𝟎𝟎')` gives "025", where they should be "𝟐𝟓" and "𝟎𝟐𝟓".
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query` and a UTF-8 query file.
+- **Port:** has 0x1d7ce, 0x1d7d8, 0x1d7e2, 0x1d7ec and 0x1d7f6.
+- **Test:** `FormatIntegerTests.MathematicalDigitsAreADigitFamily`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.trans`
 
 ### 47. `DecimalSymbols.setDualProperty` allows 4.0's marker and rendition in 3.1
@@ -823,3 +873,4 @@ owner of this repository.
 [#26]: https://github.com/gohenderson/XsltSharp/pull/26
 [#28]: https://github.com/gohenderson/XsltSharp/pull/28
 [#30]: https://github.com/gohenderson/XsltSharp/pull/30
+[#31]: https://github.com/gohenderson/XsltSharp/pull/31

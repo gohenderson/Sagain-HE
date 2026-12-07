@@ -124,7 +124,9 @@ so the expected answers are always the Java's own.
   compared, stability, more than 32 items), collations (HTML and Unicode case-insensitive,
   alphanumeric, `collation-key`, and UCA and Saxon collation URIs with each parameter),
   `format-number` (every kind of picture and picture error, numeric types, rounding, NaN and
-  infinity, and decimal format names), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
+  infinity, and decimal format names), `format-integer` (decimal-digit pictures and grouping
+  in several digit families, ordinals, words, letters, Roman numerals, other numbering
+  sequences, languages and the picture errors), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
   and function items, every ported
   function with ordinary, empty, wrong and edge-case arguments, the
   optimizer's rewrites of function calls, variables of several types, and syntax, static and
@@ -136,7 +138,8 @@ so the expected answers are always the Java's own.
   iterating and by evaluating: each item's type and value, or a node's path, or the error code
   and message). `XPathReferenceTests` checks the port against it; `DeepEqualTests` checks XPath 4.0's
   `deep-equal` options, which XPath 3.1 can't reach, against answers from the Java's
-  `DeepEqual` called directly; `XPathTests` covers the
+  `DeepEqual` called directly; `FormatNumberTests` and `FormatIntegerTests` cover decimal
+formats and the formatting bug fixes; `XPathTests` covers the
   bug fixes, the license check, warnings, error locations, the API, what isn't ported yet, and
   which classes the optimizer chooses. The program prints UTF-8 whatever the platform's
   default.

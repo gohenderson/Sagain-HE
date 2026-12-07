@@ -364,6 +364,36 @@ public class Configuration
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance member, as in the Java, which depends on the configuration's XML version.")]
     public Func<int, bool> ValidCharacterChecker => Serialize.CharCode.XmlCharacterData.IsValid10;
 
+    /// <summary>
+    /// The factory for numberers in languages other than English, or null (the default) to use
+    /// only English.
+    /// </summary>
+    public LocalizerFactory? LocalizerFactory { get; set; }
+
+    /// <summary>
+    /// A numberer for a language and country: the localizer factory's, or the English one if
+    /// there's no factory or it has none for the language.
+    /// </summary>
+    /// <param name="language">The language, or null.</param>
+    /// <param name="country">The country, or null.</param>
+    public INumberer MakeNumberer(string? language, string? country)
+    {
+        if (LocalizerFactory is null)
+        {
+            var numberer = new Expr.Number.NumbererEn();
+            if (language is not null)
+            {
+                numberer.Language = language;
+            }
+            if (country is not null)
+            {
+                numberer.Country = country;
+            }
+            return numberer;
+        }
+        return LocalizerFactory.GetNumberer(language, country) ?? new Expr.Number.NumbererEn();
+    }
+
     private string _defaultLanguage = PlatformDefaultLanguage();
 
     /// <summary>

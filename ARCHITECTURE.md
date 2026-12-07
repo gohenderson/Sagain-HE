@@ -169,7 +169,7 @@ Bottom-up, so each step can be tested on its own against the Java:
       `fn:sort` and `array:sort` (done) and collations (done). XSLT's and XQuery's sorting
       (`SortExpression`) and patterns move later, as QT3's XPath tests can't reach them.
    5. Formatting, the largest groups of QT3 failures left: `format-number` (done), then
-      `format-integer` and the numberers, then `format-date`, `format-time` and
+      `format-integer` and the numberers (done), then `format-date`, `format-time` and
       `format-dateTime`, then JSON (`parse-json`, `json-to-xml`, `xml-to-json`).
    6. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
@@ -758,7 +758,8 @@ context and static-context functions, `error`, `math:`, and the higher-order fun
 `SortBy` that `array:sort` shares; `SortBy` is XPath 4.0's `sort-by`, which Saxon-HE doesn't
 register for 3.1), `format-number` (with `trans.DecimalSymbols` and `DecimalFormatManager`,
 which the static context, `PackageData` and `RetainedStaticContext` carry as in the Java; an
-XPath API user declares decimal formats on `IndependentContext.DecimalFormatManager`) and `deep-equal` (`DeepEqual20`, which calls
+XPath API user declares decimal formats on `IndependentContext.DecimalFormatManager`),
+`format-integer` (with the numberers of `expr.number`) and `deep-equal` (`DeepEqual20`, which calls
 `DeepEqual` with the XPath 3.1 rules; `DeepEqual` also has XPath 4.0's options, and
 `FunctionItem.deepEqual40` compares maps, arrays and function items). The parser binds a call through the
 static context's function library (`fn:`, then `math:` and `saxon:`, then constructors), uses
@@ -810,6 +811,10 @@ Shape (idiomatic .NET, same behaviour):
   are formatted as the Java formats them. `DecimalSymbols.Property` is the top-level enum
   `DecimalProperty`, as a nested type named `Property` clashes with a keyword in other .NET
   languages. `DecimalSymbols.export` (for SEF files) isn't ported.
+- `format-integer` tests a picture's characters with `Categories` (the Unicode categories the
+  regular expressions use), where the Java asks `Character.getType`; both follow the Unicode
+  database, though their versions can differ. It matches XPath 4.0's radix pictures with a
+  .NET regular expression instead of Java's `String.matches`.
 
 Java behaviour kept, though it looks odd:
 
@@ -841,10 +846,45 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
   comparisons, give different hash codes to some items that are deep-equal (under a
   collation, a normalization form or the implicit timezone), so the comparison misses them;
   the port's hash codes leave out what the options can make equal.
+- `FormatInteger`'s formatters pass the numberer `num.abs().longValue()`, so an integer
+  beyond a `long` is formatted from its low 64 bits; the port keeps all its digits (test in
+  `FormatIntegerTests`).
+- `FormatInteger.makeOptimizedFunctionCall` casts a literal language to `StringLiteral`, so
+  `format-integer(12, 'w', ())` throws `ClassCastException`; the port uses the default
+  language (test in `FormatIntegerTests`).
 - `ApplyFn.makeOptimizedFunctionCall` rewrites `apply($map, [...])` and `apply($array, [...])`
   as `map:get` or `array:get` on the constructor's first member however many it has, so extra
   arguments are dropped instead of raising FOAP0001; the port rewrites only a constructor of
   one member.
+
+### `net.sf.saxon.expr.number` and `lib.Numberer`: numberers
+
+Ported: `Numberer` as `Lib.INumberer`, `AbstractNumberer`, `Numberer_en` as `NumbererEn` (the
+only numberer in Saxon-HE), `LocalizerFactory` (on `Configuration.LocalizerFactory`, null by
+default, as in Saxon-HE), `Configuration.MakeNumberer`, `Alphanumeric` (its tables of digit
+families and alphanumeric ranges, generated from the Java's), and the group formatters
+`NumericGroupFormatter`, `RegularGroupFormatter` and `IrregularGroupFormatter`. They serve
+`format-integer` now and the date formatting and `xsl:number` to come.
+
+Shape (idiomatic .NET, same behaviour):
+
+- `AbstractNumberer` changes case with the invariant culture, where Java's
+  `String.toUpperCase()` and `toLowerCase()` use the JVM's default locale, so the result
+  doesn't depend on the machine (in Saxon's English words the two agree).
+- `INumberer.DefaultedLocale` is a `CultureInfo`, for Java's `Locale`.
+- `NumberFormatter` (`xsl:number`'s formatter, which comes with XSLT) is ported only in part,
+  as a static class with the test for letters and digits that `format-integer` uses.
+
+Checked against the Java: the "format-integer" section of `XPathReference.inputs.txt`
+(decimal-digit pictures and grouping in several digit families, ordinals, words, letters,
+Roman numerals, other numbering sequences, languages and the errors).
+
+Java bugs not kept (each has a test in `FormatIntegerTests`, and each was checked against the
+Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `Alphanumeric.zeroDigits` has 0x107ce, 0x107d8, 0x107e2, 0x107ec and 0x107f6 for the
+  mathematical digit families, which start at 0x1d7ce, so pictures in those digits aren't
+  decimal-digit pictures; the port has the right code points.
 
 ### `net.sf.saxon.expr.sort` and `lib`: collations
 
