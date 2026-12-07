@@ -63,7 +63,7 @@ a test (CLAUDE.md).
 | 44 | `expr/sort/HTML5CaseBlindCollator.endsWith`, `UnicodeCaseBlindCollator.endsWith` | Throw `IndexOutOfBoundsException` when the suffix is longer than the string | [#28] | No |
 | 45 | `expr/sort/UnicodeCaseBlindCollator.substringBefore`, `substringAfter` | Cut the string in the wrong place after a character whose lower case is longer | [#28] | No |
 | 46 | `Configuration.getCollation` | An alphanumeric collation over an unknown collation throws `NullPointerException` when used | [#28] | No |
-| 47 | `trans/DecimalSymbols.setDualProperty` | Allows XPath 4.0's `marker:rendition` values in XQuery 3.1 and XSLT 3.0 | [#29] | No |
+| 47 | `trans/DecimalSymbols.setDualProperty` | Allows XPath 4.0's `marker:rendition` values in XQuery 3.1 and XSLT 3.0 | [#30] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -822,4 +822,4 @@ owner of this repository.
 [#24]: https://github.com/gohenderson/XsltSharp/pull/24
 [#26]: https://github.com/gohenderson/XsltSharp/pull/26
 [#28]: https://github.com/gohenderson/XsltSharp/pull/28
-[#29]: https://github.com/gohenderson/XsltSharp/pull/29
+[#30]: https://github.com/gohenderson/XsltSharp/pull/30
