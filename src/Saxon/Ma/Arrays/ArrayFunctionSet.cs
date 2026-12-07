@@ -18,8 +18,7 @@ namespace Saxon.Ma.Arrays;
 
 /// <summary>The functions in the <c>array:</c> namespace defined in XPath 3.1.</summary>
 /// <remarks>
-/// <c>array:sort</c> is registered as not ported: it comes with sorting, as <c>fn:sort</c>
-/// does. Not ported: XPath 4.0's signatures (callbacks that take a position, with
+/// Not ported: XPath 4.0's signatures (callbacks that take a position, with
 /// <c>withAcceptReducedArity</c>, and an optional length for <c>array:subarray</c>), which
 /// Saxon-HE never uses; the 4.0 functions <c>array:empty</c> and <c>array:foot</c>, which
 /// the Java defines but doesn't register; and <c>arrayMembers</c> (XPath 4.0's
@@ -101,9 +100,19 @@ public sealed class ArrayFunctionSet : BuiltInFunctionSet
         Register("size", 1, e => e.Populate(() => new ArraySize(), BuiltInAtomicType.Integer, One, 0)
             .Arg(0, ArrayItemType.AnyArrayType, One | Ins, null));
 
-        Register("sort", 1, NotPorted("sorting"));
-        Register("sort", 2, NotPorted("sorting"));
-        Register("sort", 3, NotPorted("sorting"));
+        var sortFunctionType = new SpecificFunctionType([SequenceType.AnySequence], SequenceType.AtomicSequence);
+
+        Register("sort", 1, e => e.Populate(() => new ArraySort(), ArrayItemType.AnyArrayType, One, 0)
+            .Arg(0, ArrayItemType.AnyArrayType, One | Ins, null));
+
+        Register("sort", 2, e => e.Populate(() => new ArraySort(), ArrayItemType.AnyArrayType, One, 0)
+            .Arg(0, ArrayItemType.AnyArrayType, One | Ins, null)
+            .Arg(1, BuiltInAtomicType.String, Opt | Abs, null));
+
+        Register("sort", 3, e => e.Populate(() => new ArraySort(), ArrayItemType.AnyArrayType, One, 0)
+            .Arg(0, ArrayItemType.AnyArrayType, One | Ins, null)
+            .Arg(1, BuiltInAtomicType.String, Opt | Abs, null)
+            .Arg(2, sortFunctionType, One | Ins, null));
 
         Register("subarray", 2, e => e.Populate(() => new ArraySubarray(), ArrayItemType.AnyArrayType, One, 0)
             .Arg(0, ArrayItemType.AnyArrayType, One | Ins, null)

@@ -14,7 +14,7 @@ namespace Saxon.Functions.Registry;
 /// <summary>The signatures, and implementations, of the functions of XPath 3.1 (without the higher-order function feature's).</summary>
 /// <remarks>
 /// The functions that need what isn't ported yet (maps, arrays and JSON, collations other
-/// than the code point collation, copying trees, parsing and serializing XML, sorting, XQuery
+/// than the code point collation, copying trees, parsing and serializing XML, XQuery
 /// and XSLT) are registered as <see cref="BuiltInFunctionSet.NotPorted"/>.
 /// </remarks>
 public sealed class XPath31FunctionSet : BuiltInFunctionSet
@@ -101,11 +101,19 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
 
         Register("snapshot", 1, NotPorted("copying trees"));
 
-        Register("sort", 1, NotPorted("sorting"));
+        Register("sort", 1, e => e.Populate(() => new Hof.Sort(), AnyItemType.Instance, Star, 0)
+                .Arg(0, AnyItemType.Instance, Star, null));
 
-        Register("sort", 2, NotPorted("sorting"));
+        Register("sort", 2, e => e.Populate(() => new Hof.Sort(), AnyItemType.Instance, Star, 0)
+                .Arg(0, AnyItemType.Instance, Star, null)
+                .Arg(1, BuiltInAtomicType.String, Opt, null));
 
-        Register("sort", 3, NotPorted("sorting"));
+        var sortKeyType = new SpecificFunctionType([SequenceType.SingleItem], SequenceType.AtomicSequence);
+
+        Register("sort", 3, e => e.Populate(() => new Hof.Sort(), AnyItemType.Instance, Star, 0)
+                .Arg(0, AnyItemType.Instance, Star, null)
+                .Arg(1, BuiltInAtomicType.String, Opt, null)
+                .Arg(2, sortKeyType, One, null));
 
         Register("string-join", 1, e => e.Populate(() => new StringJoin(), BuiltInAtomicType.String, One, 0)
                 .Arg(0, BuiltInAtomicType.AnyAtomic, Star, StringValue.EmptyString));

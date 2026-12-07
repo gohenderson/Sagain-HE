@@ -120,7 +120,8 @@ so the expected answers are always the Java's own.
   `map(...)` types, every `map:` function, a map called as a function), arrays (constructors,
   `array(...)` types, every ported `array:` function, an array called as a function), lookups
   (`?`), `fn:apply`, the regex functions (`matches`, `replace`, `tokenize`,
-  `analyze-string`), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
+  `analyze-string`), `sort` and `array:sort` (keys, collations, NaN, values that can't be
+  compared, stability, more than 32 items), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
   and function items, every ported
   function with ordinary, empty, wrong and edge-case arguments, the
   optimizer's rewrites of function calls, variables of several types, and syntax, static and

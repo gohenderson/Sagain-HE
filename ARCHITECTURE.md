@@ -293,7 +293,7 @@ Shape (idiomatic .NET, same behaviour):
   properties. Java's `java.math.BigDecimal` is `Saxon.Numerics.BigDecimal` ("Numbers" above).
 - `BuiltInAtomicType`'s `getName()` is an explicit implementation of `ISchemaType.Name`,
   because the field `BuiltInAtomicType.Name` (xs:Name) has that name.
-- `ToUpper`/`ToLower`, `FloatingPointConverter`, `Calculator` and `AtomicSortComparer` are
+- `ToUpper`/`ToLower`, `FloatingPointConverter` and `Calculator` are
   static classes while only their static members are ported.
 - `UType` is a class with value equality: the Java compares UTypes with `==` in a few places,
   which is identity there. `UType.Decompose()` returns a `SortedSet` (Java's `HashSet` order
@@ -635,7 +635,8 @@ document sorters), `Expression`, `Operand` and the elaborators that turn a tree 
 evaluators (`expr.elab`), the static and dynamic contexts (`StaticContext` as
 `IStaticContext`, `RetainedStaticContext`, `XPathContextMajor` and `Minor`, `StackFrame`,
 `SlotManager`), `TypeChecker`, `ExpressionVisitor`, the comparers of `expr.sort` that
-comparisons and document order need, the coercion plans of `type.coercion`, `SequenceType`,
+comparisons, document order and sorting need (with `AtomicSortComparer`,
+`DecimalSortComparer` and `DoubleSortComparer`), the coercion plans of `type.coercion`, `SequenceType`,
 the closures of `value`, function items (inline functions with their closures over outer
 variables, named function references `f#N`, dynamic calls, partial application with `?`,
 arrows `=>`, function types `function(*)` and `function(T) as U` with their subsumption and
@@ -694,8 +695,8 @@ Shape (idiomatic .NET, same behaviour):
   schema, which aren't ported either.
 
 Not yet ported (they come in the next pull requests): maps, arrays and lookups; casts and
-constructor functions for union and list types; sorting, collations other than the codepoint
-collation, and patterns. The parser throws `NotSupportedException` for the constructs.
+constructor functions for union and list types; XSLT's and XQuery's sorting (`SortExpression`
+and its sort keys), collations other than the codepoint collation, and patterns. The parser throws `NotSupportedException` for the constructs.
 
 Checked against the Java: `XPathReferenceTests` evaluates each expression of
 `XPathReference.inputs.txt` (with variables and documents) and compares its result, or its
@@ -748,7 +749,9 @@ function sets `XPath20FunctionSet`, `XPath30FunctionSet`, `XPath31FunctionSet`,
 components, QNames, nodes (`name`, `local-name`, `root`, `lang`, `id`, `innermost`, …), the
 context and static-context functions, `error`, `math:`, and the higher-order functions
 (`for-each`, `filter`, `fold-left`, `fold-right`, `for-each-pair`, `function-lookup`,
-`function-name`, `function-arity`, `apply`) and `deep-equal` (`DeepEqual20`, which calls
+`function-name`, `function-arity`, `apply`), `sort` (`hof.Sort`, with the stable sort of
+`SortBy` that `array:sort` shares; `SortBy` is XPath 4.0's `sort-by`, which Saxon-HE doesn't
+register for 3.1) and `deep-equal` (`DeepEqual20`, which calls
 `DeepEqual` with the XPath 3.1 rules; `DeepEqual` also has XPath 4.0's options, and
 `FunctionItem.deepEqual40` compares maps, arrays and function items). The parser binds a call through the
 static context's function library (`fn:`, then `math:` and `saxon:`, then constructors), uses
@@ -757,7 +760,7 @@ static context's function library (`fn:`, then `math:` and `saxon:`, then constr
 A function whose implementation needs something still to come is registered with
 `BuiltInFunctionSet.NotPorted(what)`: compiling a call on it throws `NotSupportedException`
 naming what it waits for (`doc()` and collections, formatting,
-arrays, sorting, `trace()`, environment variables, `path()`, `resolve-uri()`, keys, and so on).
+`trace()`, environment variables, `path()`, `resolve-uri()`, keys, and so on).
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -787,6 +790,11 @@ Shape (idiomatic .NET, same behaviour):
   always the base URI at compile time: relocatable packages come with XSLT.
 - Only the Unicode code point collation exists so far, so any other collation name gives
   FOCH0002 (the HTML ASCII case-insensitive collation comes with collations).
+- `sort()` and `array:sort()` sort with a stable sort of the port's own (`SortBy`), as the
+  Java's `List.sort` (TimSort) is stable and .NET's `List.Sort` isn't. For fewer than 32
+  items it makes TimSort's comparisons in TimSort's order (the run at the start, then binary
+  insertion), so values that can't be compared fail with the Java's message; longer inputs
+  are merge-sorted, which gives the same order whenever the comparisons are consistent.
 - `deep-equal()`: the Java's `SaxonDeepEqual` (Saxon's own flags-driven deep equality, and
   the `deepEquals` method of function items that goes with it) isn't ported: only the DOM
   wrapper uses it. Nor are XPath 4.0's JNodes and external objects (`ObjectValue`). The
@@ -896,8 +904,10 @@ array constructors, `array(...)` types and lookups, a dynamic call on one array 
 `array:get`, and array types in `instance of`, `treat as`, function coercion, atomization and
 type relationships.
 
-Not yet: `array:sort` (registered as not ported: it comes with sorting, as `fn:sort` does),
-and XPath 4.0's array functions, parcels and `for member`.
+`array:sort` (`ArraySort`) sorts the array's members directly: the Java sorts its parcels
+(XPath 4.0's wrapped sequences, not ported) and unwraps them, which gives the same result.
+
+Not yet: XPath 4.0's array functions, parcels and `for member`.
 
 Shape (idiomatic .NET, same behaviour):
 

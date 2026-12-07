@@ -2059,3 +2059,78 @@ deep-equal(/r/e[1], /r/e[2], 'http://www.w3.org/2005/xpath-functions/collation/c
 nodoc
 plan	deep-equal($s, 'abc')
 plan	deep-equal($s, 'abc', 'http://www.w3.org/2005/xpath-functions/collation/codepoint')
+# Sorting: fn:sort and array:sort
+nodoc
+sort(())
+sort((3, 1, 2))
+sort((3, 1.5, 2e0, xs:float(0.5)))
+sort(('b', 'a', 'C', 'c', 'B'))
+sort(('b', 'a'), ())
+sort(('b', 'a'), 'http://www.w3.org/2005/xpath-functions/collation/codepoint')
+sort(('b', 'a'), 'http://example.com/no-such-collation')
+sort((xs:double('NaN'), 1, xs:double('NaN'), -1))
+sort((xs:float('NaN'), 2, 1))
+sort((1, 'a'))
+sort(('a', xs:untypedAtomic('b'), xs:anyURI('c')))
+sort((xs:untypedAtomic('10'), xs:untypedAtomic('9')))
+sort((true(), false(), true()))
+sort((xs:date('2020-01-02'), xs:date('2020-01-01'), xs:date('2019-12-31Z')))
+sort((xs:time('12:00:00'), xs:time('11:00:00Z')))
+sort((xs:dayTimeDuration('PT2H'), xs:dayTimeDuration('PT1H')))
+sort((xs:duration('P1Y'), xs:duration('P1M')))
+sort((xs:yearMonthDuration('P1Y'), xs:dayTimeDuration('PT1H')))
+sort((QName('u', 'b'), QName('u', 'a')))
+sort((xs:hexBinary('0B'), xs:hexBinary('0A')))
+sort((xs:gYear('2020'), xs:gYear('2019')))
+sort((1, 2), (), 1)
+sort((-3, 1, -2), (), abs#1)
+sort((-3, 1, -2), (), function($x) { -$x })
+sort(('apple', 'pie', 'a'), (), string-length#1)
+sort(('apple', 'pie', 'a', 'be'), (), function($x) { string-length($x) mod 2 })
+sort((1, 2, 3, 4, 5, 6), (), function($x) { $x mod 3 })
+sort((3, 1, 2), (), function($x) { () })
+sort(((1, 2), (2, 1)), (), function($x) { $x })
+sort((5, 4, 3), (), function($x) { ($x mod 2, $x) })
+sort(('a1', 'a', 'b'), (), function($x) { string-to-codepoints($x) })
+sort((1, 2), (), function($x) { error() })
+sort(map{1: 2})
+sort([3, 1, 2])
+sort((abs#1))
+sort((1, 2), (), function($x) { [$x] })
+sort#1((2, 1))
+sort#3((2, 1), (), function($x) { -$x })
+for-each((1, 2), sort#1)
+count(sort(1 to 1000))
+sort(reverse(1 to 40))[1]
+sort(1 to 100, (), function($x) { $x mod 3 })
+sort((1 to 50) ! ((. * 37) mod 101))
+sort((1 to 60) ! ((. * 37) mod 11), (), function($x) { -$x })
+sort((1 to 40) ! string((. * 7) mod 13))
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort([]), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort([3, 1, 2]), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort([(3, 4), 1, (), 2]), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort([(1, 2), (1, 1), 1, (1, 2, 0)]), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort(['b', 'a', 'B'], 'http://www.w3.org/2005/xpath-functions/collation/codepoint'), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort(['b', 'a'], ()), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort(['b', 'a'], 'http://example.com/no-such-collation'), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort([-3, 1, -2], (), abs#1), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort([(3, 1), (1, 2), (2, 0)], (), function($m) { sum($m) }), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort([(3, 1), (1, 2), (2, 0)], (), function($m) { count($m) }), function($m) { string-join($m ! string(), '|') })?*
+(Q{http://www.w3.org/2005/xpath-functions/array}sort([[2], [1]]))?*?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort([1, 'a']), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort([xs:double('NaN'), 0, -1]), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort([1, 2], (), function($m) { map{} }), function($m) { string-join($m ! string(), '|') })?*
+Q{http://www.w3.org/2005/xpath-functions/array}sort(([2, 1], [4, 3]))
+Q{http://www.w3.org/2005/xpath-functions/array}sort(())
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort#1([2, 1]), function($m) { string-join($m ! string(), '|') })?*
+doc	<doc><a id="1">one</a><a id="2">two<b/></a><b><a id="3">three</a><c/></b><!--c1--><?pi data?><a/>text</doc>
+sort(//a)
+sort(//a, (), function($a) { $a/@id })
+sort(//a, (), function($a) { -$a/@id })
+sort(//a, (), function($a) { -number($a/@id) })
+sort(//a, (), function($a) { string($a) })
+sort(//a/@id ! string(.), (), function($a) { - xs:integer($a) })
+Q{http://www.w3.org/2005/xpath-functions/array}for-each(Q{http://www.w3.org/2005/xpath-functions/array}sort(array{//a}, (), function($a) { string($a) }), function($m) { string-join($m ! string(), '|') })?*
+nodoc
+plan	sort((3, 1, 2))
+plan	sort($s, ())
