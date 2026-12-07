@@ -102,9 +102,14 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
 
         Register("format-dateTime", 5, NotPorted("date formatting"));
 
-        Register("format-integer", 2, NotPorted("number formatting"));
+        Register("format-integer", 2, e => e.Populate(() => new FormatInteger(), BuiltInAtomicType.String, One, 0)
+                .Arg(0, BuiltInAtomicType.Integer, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
-        Register("format-integer", 3, NotPorted("number formatting"));
+        Register("format-integer", 3, e => e.Populate(() => new FormatInteger(), BuiltInAtomicType.String, One, 0)
+                .Arg(0, BuiltInAtomicType.Integer, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null)
+                .Arg(2, BuiltInAtomicType.String, Opt, null));
 
         Register("format-number", 2, e => e.Populate(() => new FormatNumber(), BuiltInAtomicType.String, One, Late)
                 .Arg(0, NumericType.Instance, Opt, null)
