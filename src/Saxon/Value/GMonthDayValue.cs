@@ -17,7 +17,7 @@ namespace Saxon.Value;
 /// <summary>An xs:gMonthDay value: a month and day, such as <c>--12-25</c>, and an optional timezone.</summary>
 public sealed class GMonthDayValue : GDateValue
 {
-    private static readonly Regex Pattern = new(@"\A(?:--([0-9][0-9]-[0-9][0-9])(Z|[+-][0-9][0-9]:[0-9][0-9])?)\z", RegexOptions.CultureInvariant);
+    private static readonly System.Text.RegularExpressions.Regex Pattern = new(@"\A(?:--([0-9][0-9]-[0-9][0-9])(Z|[+-][0-9][0-9]:[0-9][0-9])?)\z", RegexOptions.CultureInvariant);
 
     /// <summary>A gMonthDay with a timezone in minutes, or <see cref="CalendarValue.NoTimezone"/>.</summary>
     public GMonthDayValue(int month, int day, int tz)

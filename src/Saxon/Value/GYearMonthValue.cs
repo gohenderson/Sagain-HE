@@ -17,7 +17,7 @@ namespace Saxon.Value;
 /// <summary>An xs:gYearMonth value: a year and month, such as <c>2026-12</c>, and an optional timezone.</summary>
 public sealed class GYearMonthValue : GDateValue
 {
-    private static readonly Regex Pattern = new(@"\A(?:(-?[0-9]+-[0-9][0-9])(Z|[+-][0-9][0-9]:[0-9][0-9])?)\z", RegexOptions.CultureInvariant);
+    private static readonly System.Text.RegularExpressions.Regex Pattern = new(@"\A(?:(-?[0-9]+-[0-9][0-9])(Z|[+-][0-9][0-9]:[0-9][0-9])?)\z", RegexOptions.CultureInvariant);
 
     /// <summary>A gYearMonth with a timezone in minutes, or <see cref="CalendarValue.NoTimezone"/>.</summary>
     public GYearMonthValue(int year, int month, int tzMinutes)

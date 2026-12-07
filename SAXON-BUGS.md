@@ -51,6 +51,13 @@ a test (CLAUDE.md).
 | 32 | `ma/map/MapFunctionSet.MapMerge.MapMergeElaborator` | `map:merge#1` gives the merged map XPath 4.0's key rules | [#22] | No |
 | 33 | `functions/ApplyFn.makeOptimizedFunctionCall` | `apply($map, [$k, ...])` drops all but the first argument | [#23] | No |
 | 34 | `type/Subsumption.relationshipFromArray` | Takes two array types to be disjoint, though both hold the empty array | [#23] | No |
+| 35 | `z/IntArraySet.add`, `remove` | Copy the wrong number of elements, so adding or removing anything but the last value throws | [#24] | No |
+| 36 | `z/IntRangeSet.addRange`, constructor, `clear` | Miscount the set's size | [#24] | No |
+| 37 | `z/IntBlockSet.size` | One short: a block of one value is empty | [#24] | No |
+| 38 | `z/IntComplementSet.add` | Says it added nothing when it did, and the reverse | [#24] | No |
+| 39 | `z/IntComplementSet.containsAll` | Has the universal set the wrong way round | [#24] | No |
+| 40 | `regex/UnicodeBlocks.readBlocks` | Writes "Loading" and a block's name to standard error for each block | [#24] | No |
+| 41 | `regex/OpCharClass.display` | Writes every range from the second range's points, and closes with `[` | [#24] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -84,6 +91,15 @@ Bugs 33 and 34, found while porting arrays ([#23]), give wrong answers too. Bug 
 array of arguments is built at run time: `for $i in (1, 3) return apply(map { 1 : 2 }, [$i, 3])`
 gives 2 instead of FOAP0001. Bug 34 makes Saxon decide at compile time that a value of type
 `array(xs:string)` can never be an `array(xs:integer)`, which is wrong for the empty array.
+
+Bugs 35 to 41, found while porting regular expressions ([#24]), don't reach Saxon's results.
+Bugs 35 to 39 are in the integer sets of `net.sf.saxon.z`, in methods the regex engine and the
+rest of Saxon happen not to call with the input that shows them (it builds its sets once and
+asks only whether they hold a value); they matter to code that uses these classes directly.
+Bug 40 is a debugging line left in: the first regular expression that names a Unicode block,
+such as `\p{IsBasicLatin}`, makes the Java write 331 lines to standard error. Bug 41 is in a
+method that writes an operation for tracing, and is reached only by an operation the compiler
+doesn't make.
 
 The `value` and `type` ports ([#5], [#6]) found no bugs: their differences from the Java are all
 deliberate (ARCHITECTURE.md). Comments in the Java that name a Saxon bug number (for example
@@ -584,6 +600,94 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `XPathTests.AMergedMapKeepsXPath31KeyRules`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.z`
+
+### 35. `IntArraySet.add` and `remove` copy the wrong number of elements
+
+- **Java:** `z/IntArraySet.java`, `remove()`, line 133, and `add()`, line 166.
+- **What goes wrong:** `remove` copies `contents.length - pos` elements after the removed one
+  into an array one shorter, one too many; `add` copies `newArray.length - pos` elements from
+  the old array, which is one shorter, again one too many. Both throw
+  `ArrayIndexOutOfBoundsException` unless the value is the last: adding 2 to {1, 3}, or removing
+  2 from {1, 2, 3}.
+- **Confirmed:** on the Java reference build, by calling the methods.
+- **Port:** copies `contents.Length - pos - 1` and `contents.Length - pos` elements.
+- **Test:** `IntSetTests.IntArraySetAddsAndRemovesInTheMiddle`.
+- **Reported to Saxonica:** no.
+
+### 36. `IntRangeSet` miscounts its size
+
+- **Java:** `z/IntRangeSet.java`, `addRange()`, lines 334-376; the copy constructor, lines
+  54-61; `clear()`, lines 87-92.
+- **What goes wrong:** `addRange` adds to `count` when the range goes after the last one, but
+  not when it goes before the first or between two; the copy constructor doesn't copy `count`;
+  and `clear` doesn't reset it. `size()` and `isEmpty()` read `count`: adding 10-20 then 1-5
+  gives size 11, not 16; adding 1-5, 30-40 and 10-20 gives 16, not 27; a copy of that has size
+  0, so it says it's empty.
+- **Confirmed:** on the Java reference build, by calling the methods.
+- **Port:** counts the range in each case, copies the count, and resets it.
+- **Test:** `IntSetTests.IntRangeSetCountsWhatItHolds`.
+- **Reported to Saxonica:** no.
+
+### 37. `IntBlockSet.size` is one short
+
+- **Java:** `z/IntBlockSet.java`, `size()`, lines 53-55.
+- **What goes wrong:** the block holds `startPoint` to `endPoint`, both included, but `size()`
+  is `endPoint - startPoint`, so a block of one value (5 to 5) has size 0 and `isEmpty()` says
+  true, though `contains(5)` is true.
+- **Confirmed:** on the Java reference build, by calling the methods.
+- **Port:** `Size` is `EndPoint - StartPoint + 1`.
+- **Test:** `IntSetTests.IntBlockSetSizeCountsBothEnds`.
+- **Reported to Saxonica:** no.
+
+### 38. `IntComplementSet.add` gives the wrong answer
+
+- **Java:** `z/IntComplementSet.java`, `add()`, lines 65-71.
+- **What goes wrong:** `add` should give true if the value wasn't there and now is. It gives
+  `contains(value)` from before the change: false when it adds the value, true when the value
+  was already there. Adding 3 to the complement of {3} gives false, and the set then holds 3.
+- **Confirmed:** on the Java reference build, by calling the method.
+- **Port:** gives true when it adds the value.
+- **Test:** `IntSetTests.IntComplementSetAddSaysWhetherItAdded`.
+- **Reported to Saxonica:** no.
+
+### 39. `IntComplementSet.containsAll` has the universal set the wrong way round
+
+- **Java:** `z/IntComplementSet.java`, `containsAll()`, line 106.
+- **What goes wrong:** the complement of a set holds every integer only if the set is empty,
+  but the Java gives `!exclusions.isEmpty()`: the complement of nothing doesn't contain the
+  universal set, and the complement of {1} does.
+- **Confirmed:** on the Java reference build, by calling the method.
+- **Port:** gives `Exclusions.IsEmpty`.
+- **Test:** `IntSetTests.IntComplementSetOfNothingContainsEverything`.
+- **Reported to Saxonica:** no.
+
+## `net.sf.saxon.regex`
+
+### 40. `UnicodeBlocks.readBlocks` writes to standard error
+
+- **Java:** `regex/UnicodeBlocks.java`, `readBlocks()`, line 109.
+- **What goes wrong:** `System.err.println("Loading " + blockName)` for each block, the first
+  time any regular expression names a block (`\p{IsGreek}`): 331 lines on the standard error of
+  whatever program uses Saxon. It looks like a debugging line left in.
+- **Confirmed:** on the Java reference build: `RegexReference` writes the 331 lines.
+- **Port:** writes nothing.
+- **Test:** `IntSetTests.UnicodeBlocksWritesNothingToStandardError`.
+- **Reported to Saxonica:** no.
+
+### 41. `OpCharClass.display` writes the wrong ranges
+
+- **Java:** `regex/OpCharClass.java`, `display()`, lines 84-89.
+- **What goes wrong:** for a set of ranges it writes `getStartPoints()[1]` and
+  `getEndPoints()[1]` for every range instead of range `i`,
+  and ends with `[` instead of `]`: the ranges a-c and m-p give `[m-pm-p[`. `display` is used
+  for traces of a compiled expression; the compiler builds character classes, not the
+  `IntSetPredicate` this branch needs, so Saxon itself doesn't reach it.
+- **Confirmed:** on the Java reference build, by calling the method through reflection.
+- **Port:** writes each range's own points and ends with `]`: `[a-cm-p]`.
+- **Test:** `IntSetTests.OpCharClassDisplaysEachRange`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -613,3 +717,4 @@ owner of this repository.
 [#19]: https://github.com/gohenderson/XsltSharp/pull/19
 [#22]: https://github.com/gohenderson/XsltSharp/pull/22
 [#23]: https://github.com/gohenderson/XsltSharp/pull/23
+[#24]: https://github.com/gohenderson/XsltSharp/pull/24
