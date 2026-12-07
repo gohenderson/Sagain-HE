@@ -49,6 +49,8 @@ a test (CLAUDE.md).
 | 30 | `ma/map/RemovalsList.add` | Counts a position again, so removing a key twice shrinks a map twice | [#22] | No |
 | 31 | `expr/parser/XPathParser.parseMapConstructor` | A literal map of 40 or more string keys gets XPath 4.0's key rules | [#22] | No |
 | 32 | `ma/map/MapFunctionSet.MapMerge.MapMergeElaborator` | `map:merge#1` gives the merged map XPath 4.0's key rules | [#22] | No |
+| 33 | `functions/ApplyFn.makeOptimizedFunctionCall` | `apply($map, [$k, ...])` drops all but the first argument | [#23] | No |
+| 34 | `type/Subsumption.relationshipFromArray` | Takes two array types to be disjoint, though both hold the empty array | [#23] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -76,6 +78,12 @@ makes `map:size` wrong once a key is removed from a map it was already removed f
 a query removes a list of keys that may hold one twice. Bugs 31 and 32 matter only for maps whose keys include both
 `xs:hexBinary` and `xs:base64Binary` values with the same bytes: XPath 3.1 keeps them apart
 and XPath 4.0 makes them one key.
+
+Bugs 33 and 34, found while porting arrays ([#23]), give wrong answers too. Bug 33 makes
+`fn:apply` on a map or an array succeed when it is given too many arguments, as long as the
+array of arguments is built at run time: `for $i in (1, 3) return apply(map { 1 : 2 }, [$i, 3])`
+gives 2 instead of FOAP0001. Bug 34 makes Saxon decide at compile time that a value of type
+`array(xs:string)` can never be an `array(xs:integer)`, which is wrong for the empty array.
 
 The `value` and `type` ports ([#5], [#6]) found no bugs: their differences from the Java are all
 deliberate (ARCHITECTURE.md). Comments in the Java that name a Saxon bug number (for example
@@ -427,6 +435,23 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   `NodeTests.ADocumentNodeTestExplainsWhyAStringDoesNotMatch`.
 - **Reported to Saxonica:** no.
 
+### 34. `Subsumption.relationshipFromArray` takes two array types to be disjoint
+
+- **Java:** `type/Subsumption.java`, `relationshipFromArray()`, line 164.
+- **What goes wrong:** for two array types it returns the relationship of their member
+  types as it is, so `array(xs:string)` and `array(xs:integer)` are `DISJOINT`. Every array
+  type holds the empty array, so two array types always overlap, as
+  `ArrayItemType.relationship` says (citing Saxon bug 3720). `instance of` and `treat as`
+  trust the disjointness at compile time:
+  `let $f := function() as array(xs:string) { [] } return $f() instance of array(xs:integer)`
+  gives false, and the same with `treat as` fails with XPDY0050.
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query`.
+- **Port:** gives `Overlaps` where the member types are disjoint, as `ArrayItemType.Relationship`
+  does. A literal array whose members don't match (`[1, 2] treat as array(xs:string)`) still
+  fails with XPDY0050, at run time instead of at compile time, so the message differs.
+- **Test:** `XPathTests.AnEmptyArrayIsAnInstanceOfEveryArrayType`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.tree.util`
 
 ### 21. `Navigator.getPath` writes a broken path for a default namespace node
@@ -506,6 +531,24 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** none: nothing in Saxon-HE can reach it.
 - **Reported to Saxonica:** no.
 
+### 33. `ApplyFn.makeOptimizedFunctionCall` drops all but the first argument for a map or an array
+
+- **Java:** `functions/ApplyFn.java`, `makeOptimizedFunctionCall()` and `makeGetCall()`,
+  lines 75 and 91.
+- **What goes wrong:** when the first argument is known to be a map or an array and the
+  second is a square array constructor, the call is rewritten as `map:get` or `array:get` on
+  the constructor's first member, whatever the number of members. A map or an array takes one
+  argument, so with two or more members the call should fail with FOAP0001 (and with none it
+  would fail in the optimizer). A constructor of literals is folded to a value first, so only
+  a constructor computed at run time shows it:
+  `for $i in (1, 3) return apply(map { 1 : 2 }, [$i, 3])` gives 2, and
+  `for $i in (1, 3) return apply([7, 8, 9], [$i, 3])` gives 7 9.
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query`; with literal members
+  (`apply(map { 1 : 2 }, [1, 2])`) it gives FOAP0001.
+- **Port:** rewrites only a constructor with one member.
+- **Test:** `XPathTests.ApplyWithTooManyArgumentsFailsWhenTheArrayIsBuiltAtRunTime`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.ma.map`
 
 ### 30. `RemovalsList.add` counts a position that is already removed
@@ -569,3 +612,4 @@ owner of this repository.
 [#12]: https://github.com/gohenderson/XsltSharp/pull/12
 [#19]: https://github.com/gohenderson/XsltSharp/pull/19
 [#22]: https://github.com/gohenderson/XsltSharp/pull/22
+[#23]: https://github.com/gohenderson/XsltSharp/pull/23

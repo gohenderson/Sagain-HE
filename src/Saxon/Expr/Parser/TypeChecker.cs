@@ -112,8 +112,7 @@ public class TypeChecker
                 }
                 var errorCode = roleSupplier().ErrorCode;
                 var suppliedItemType = supplied.ItemType;
-                // (Array types, which are excluded here, come with arrays.)
-                if (suppliedItemType is IFunctionItemType && reqItemType.IsAtomicType)
+                if (suppliedItemType is IFunctionItemType and not Ma.Arrays.ArrayItemType && reqItemType.IsAtomicType)
                 {
                     errorCode = "FOTY0013";
                 }

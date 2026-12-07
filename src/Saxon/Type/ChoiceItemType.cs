@@ -314,7 +314,7 @@ public class ChoiceItemType : IItemType
 
     /// <inheritdoc/>
     /// <remarks>As in the Java, the 4.0 plan whatever the version.</remarks>
-    public Coercion.CoercionPlan? GetCoercionPlan(int version) => Coercion.ChoiceCoercionPlan.Instance40;
+    public virtual Coercion.CoercionPlan? GetCoercionPlan(int version) => Coercion.ChoiceCoercionPlan.Instance40;
 
     private static readonly IItemType[] AtomicMembers =
     {

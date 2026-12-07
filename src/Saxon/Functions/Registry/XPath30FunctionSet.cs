@@ -31,7 +31,9 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
 
         Register("analyze-string", 3, NotPorted("regular expressions"));
 
-        Register("apply", 2, NotPorted("higher-order functions and arrays"));
+        Register("apply", 2, e => e.Populate(() => new ApplyFn(), AnyItemType.Instance, Star, Late)
+            .Arg(0, AnyFunctionType.Instance, One, null)
+            .Arg(1, Ma.Arrays.ArrayItemType.AnyArrayType, One, null));
 
         Register("available-environment-variables", 0, NotPorted("the environment variable resolver"));
 

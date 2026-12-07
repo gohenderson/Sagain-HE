@@ -12,6 +12,7 @@ using Saxon.Functions;
 using Saxon.Functions.Hof;
 using Saxon.Functions.Registry;
 using Saxon.Lib;
+using Saxon.Ma.Arrays;
 using Saxon.Ma.Map;
 using Saxon.Om;
 using Saxon.Pattern;
@@ -1222,7 +1223,7 @@ public class XPathParser
             case "map":
                 return ParseMapItemType();
             case "array":
-                throw new NotSupportedException("Array types aren't ported yet");
+                return ParseArrayItemType();
             case "fn":
                 CheckLanguageVersion40();
                 throw new InvalidOperationException();
@@ -1571,11 +1572,20 @@ public class XPathParser
                 step = ParseDynamicFunctionCall(step, null);
                 SetLocation(step);
             }
-            else if (!isAxisStep &&
-                     (T.CurrentToken == Token.QMark || T.CurrentToken == Token.MethodCall ||
-                      T.CurrentToken == Token.QMarkLSqB))
+            else if (!isAxisStep && T.CurrentToken == Token.QMark)
             {
-                throw new NotSupportedException("Lookups aren't ported yet");
+                step = ParseLookup(step);
+                SetLocation(step);
+            }
+            else if (!isAxisStep && T.CurrentToken == Token.MethodCall)
+            {
+                // Method calls (?>) are XPath 4.0.
+                CheckLanguageVersion40("method calls ( ?> operator )");
+                throw new InvalidOperationException();
+            }
+            else if (!isAxisStep && T.CurrentToken == Token.QMarkLSqB)
+            {
+                Grumble("The `?[...]` syntax to filter maps and arrays has been dropped from the draft 4.0 specifications");
             }
             else
             {
@@ -1703,7 +1713,9 @@ public class XPathParser
                         Expect(Token.LCurly);
                         return ParseMapConstructor();
                     case "array":
-                        throw new NotSupportedException("Arrays aren't ported yet");
+                        NextToken();
+                        Expect(Token.LCurly);
+                        return ParseArrayCurlyConstructor();
                     case "function":
                     case "fn":
                         throw new NotSupportedException("Focus functions aren't ported yet");
@@ -1828,11 +1840,11 @@ public class XPathParser
         }
         if (token == Token.LSqB)
         {
-            throw new NotSupportedException("Arrays aren't ported yet");
+            return ParseArraySquareConstructor();
         }
         if (token == Token.QMark)
         {
-            throw new NotSupportedException("Lookups aren't ported yet");
+            return ParseLookup(new ContextItemExpression());
         }
         if (token == Token.At)
         {
@@ -3223,6 +3235,185 @@ public class XPathParser
             Grumble("Saxon XPath syntax extensions have not been enabled: " + construct + " is not allowed");
         }
     }
+
+    /// <summary>Parses an array type, <c>array(*)</c> or <c>array(T)</c>.</summary>
+    /// <returns>The array type.</returns>
+    protected IItemType ParseArrayItemType()
+    {
+        CheckLanguageVersion31();
+        NextToken();
+        ReadToken(Token.LParen);
+        if (T.CurrentToken == Token.Star)
+        {
+            NextToken();
+            ReadToken(Token.RParen);
+            return ArrayItemType.AnyArrayType;
+        }
+        var memberType = ParseSequenceType();
+        ReadToken(Token.RParen);
+        return new ArrayItemType(memberType);
+    }
+
+    /// <summary>Parses a square array constructor, <c>[a, b, c]</c>, with the current token the <c>[</c>.</summary>
+    /// <returns>The constructor.</returns>
+    protected Expression ParseArraySquareConstructor()
+    {
+        CheckLanguageVersion31();
+        var offset = T.CurrentTokenStartOffset;
+        var members = new List<Expression>();
+        NextToken();
+        if (T.CurrentToken == Token.RSqB)
+        {
+            NextToken();
+            var arrayBlock = new SquareArrayConstructor(members);
+            arrayBlock.SetLocation(MakeLocation(offset));
+            SetLocation(arrayBlock, offset);
+            return arrayBlock;
+        }
+        while (true)
+        {
+            var member = ParseExprSingle();
+            members.Add(member);
+            if (T.CurrentToken == Token.Comma)
+            {
+                NextToken();
+                if (T.CurrentToken == Token.RSqB)
+                {
+                    Grumble("Comma is not allowed after final member in array constructor");
+                }
+                continue;
+            }
+            if (T.CurrentToken == Token.RSqB)
+            {
+                NextToken();
+                break;
+            }
+            Grumble("Expected ',' or ']', " + "found " + T.CurrentToken);
+            return new ErrorExpression();
+        }
+        var block = new SquareArrayConstructor(members);
+        block.SetLocation(MakeLocation(offset));
+        return block;
+    }
+
+    /// <summary>Parses a curly array constructor, <c>array { E }</c>, with the current token the <c>{</c>.</summary>
+    /// <returns>The constructor: a call on <c>array:_from-sequence</c>.</returns>
+    protected Expression ParseArrayCurlyConstructor()
+    {
+        CheckLanguageVersion31();
+        var offset = T.CurrentTokenStartOffset;
+        NextToken();
+        if (T.CurrentToken == Token.RCurly)
+        {
+            NextToken();
+            return Literal.MakeLiteral(SimpleArrayItem.EmptyArray);
+        }
+        var body = ParseExpression();
+        ReadToken(Token.RCurly);
+        var sf = ArrayFunctionSet.GetInstance(40).MakeFunction("_from-sequence", 1);
+        var result = sf.MakeFunctionCall(body);
+        SetLocation(result, offset);
+        return result;
+    }
+
+    /// <summary>Parses a lookup, <c>?K</c>, with the current token the <c>?</c>.</summary>
+    /// <param name="lhs">The maps or arrays (the context item for a unary lookup).</param>
+    /// <returns>The lookup expression.</returns>
+    /// <remarks>
+    /// As in the Java, the XPath 4.0 forms (a string literal, a variable, <c>.</c> or a QName
+    /// literal after <c>?</c>) are refused in XPath 3.1, and <c>?type(T)</c> is <c>?*</c> (in
+    /// Saxon-HE, the Java's <c>ParserExtension.lookupStar</c> ignores the type).
+    /// </remarks>
+    protected Expression ParseLookup(Expression lhs)
+    {
+        CheckLanguageVersion31();
+        var offset = T.CurrentTokenStartOffset;
+        NextToken();
+        var token = T.CurrentToken;
+        Expression result;
+        if (token is NameToken)
+        {
+            var name = T.CurrentName();
+            if (!NameChecker.IsValidNCName(name))
+            {
+                Grumble("The name following '?' must be a valid NCName");
+            }
+            NextToken();
+            if (name == "type" && T.CurrentToken == Token.LParen)
+            {
+                // TODO (Saxonica): syntax dropped?
+                NextToken();
+                ParseSequenceType();
+                Expect(Token.RParen);
+                NextToken();
+                // Saxon-HE's ParserExtension.lookupStar ignores the type.
+                result = new LookupAllExpression(lhs);
+            }
+            else
+            {
+                result = _env.Configuration.MakeLookupExpression(lhs, new StringLiteral(name), LanguageVersion >= 40);
+            }
+        }
+        else if (token is NumericLiteralToken numeric)
+        {
+            var number = numeric.Value;
+            if (LanguageVersion < 40)
+            {
+                if (number is not IntegerValue)
+                {
+                    Grumble("Number following '?' must be an integer");
+                }
+                if (numeric.Radix != 10)
+                {
+                    Grumble("Number following '?' must be a decimal integer");
+                }
+            }
+            NextToken();
+            result = MakeLookupExpression(lhs, Literal.MakeLiteral(number));
+        }
+        else if (token == Token.Hash)
+        {
+            CheckLanguageVersion40("a QName literal after `?`");
+            throw new InvalidOperationException();
+        }
+        else if (token == Token.Star)
+        {
+            NextToken();
+            result = new LookupAllExpression(lhs);
+        }
+        else if (token == Token.LParen)
+        {
+            result = MakeLookupExpression(lhs, ParseParenthesizedExpression());
+        }
+        else if (token is StringLiteralToken)
+        {
+            CheckLanguageVersion40("a string literal after `?`");
+            throw new InvalidOperationException();
+        }
+        else if (token == Token.Dollar)
+        {
+            CheckLanguageVersion40("a variable reference directly after `?`");
+            throw new InvalidOperationException();
+        }
+        else if (token == Token.Dot)
+        {
+            CheckLanguageVersion40("`.` after `?`");
+            throw new InvalidOperationException();
+        }
+        else
+        {
+            Grumble("Unexpected " + token + " after '?'");
+            throw new InvalidOperationException();
+        }
+        SetLocation(result, offset);
+        return result;
+    }
+
+    /// <summary>Makes a lookup expression, through the configuration.</summary>
+    /// <param name="lhs">The maps or arrays.</param>
+    /// <param name="rhs">The keys.</param>
+    protected Expression MakeLookupExpression(Expression lhs, Expression rhs) =>
+        _env.Configuration.MakeLookupExpression(lhs, rhs, LanguageVersion >= 40);
 
     /// <summary>
     /// Parses a map type, <c>map(*)</c> or <c>map(K, V)</c>; the current token is the keyword

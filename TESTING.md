@@ -102,14 +102,16 @@ so the expected answers are always the Java's own.
   documents avoid what an `XmlReader` can't report (ARCHITECTURE.md). `TinyTreeReferenceTests`
   checks the port against it; `TinyTreeTests` covers the loader's settings, security, errors,
   line numbers, the condensed builder and the builder monitor.
-- XPath (`expr`, `expr.parser`, `sxpath`, `functions`, `ma.map`): `tools/reference/XPathReference.java`,
-  with `tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt` (about 1,550 XPath expressions:
+- XPath (`expr`, `expr.parser`, `sxpath`, `functions`, `ma`): `tools/reference/XPathReference.java`,
+  with `tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt` (about 1,800 XPath expressions:
   literals and numbers, arithmetic, comparisons of every kind, casts, ranges, `for`, `let`,
   `some`, `every` and `if`, paths, axes, filters, unions, intersections and differences over a
   small document, `instance of`, `treat as` and `castable as` with every kind of sequence
   type, function items (inline functions and closures, `f#N`, dynamic calls, partial
   application, arrows, function types) and the higher-order functions, maps (constructors,
-  `map(...)` types, every `map:` function, a map called as a function), every ported
+  `map(...)` types, every `map:` function, a map called as a function), arrays (constructors,
+  `array(...)` types, every ported `array:` function, an array called as a function), lookups
+  (`?`), `fn:apply`, every ported
   function with ordinary, empty, wrong and edge-case arguments, the
   optimizer's rewrites of function calls, variables of several types, and syntax, static and
   dynamic errors; a line
@@ -146,7 +148,9 @@ XPath API (`Saxon.Sxpath`) and counts, for each test set:
   dependencies the driver doesn't check, such as languages and calendars);
 - *not run*: the driver can't set up its environment (schemas, decimal formats, collations,
   resources, collections, documents for `fn:doc`) or check its assertion (`assert-xml` and the
-  serialization ones, `assert-deep-eq` on nodes) yet. It lists why, most common first.
+  serialization ones, `assert-deep-eq` on nodes or functions) yet. It lists why, most common
+  first. Until `fn:deep-equal` is ported, `assert-deep-eq` compares atomic values with `eq`
+  (NaN equal to NaN), and maps and arrays entry by entry and member by member.
 
 It also says how many failures come from parts the port hasn't got yet (they throw
 `NotSupportedException`). CI's *QT3 conformance* job runs the whole catalogue at a fixed QT3

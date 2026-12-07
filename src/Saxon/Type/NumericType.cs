@@ -31,6 +31,9 @@ public static class NumericType
         }
 
         public override string ToString() => "xs:numeric";
+
+        // As the Java's NumericType, a LocalUnionType.
+        public override Coercion.CoercionPlan? GetCoercionPlan(int version) => Coercion.UnionCoercionPlan.GetInstance(version);
     }
 
     /// <summary>

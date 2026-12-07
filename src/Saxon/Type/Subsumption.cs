@@ -13,7 +13,7 @@ namespace Saxon.Type;
 /// </summary>
 /// <remarks>
 /// Ported so far: the relationships of schema types, of sequence types, and of item types
-/// whose genre is any item, atomic, XNode, function or map. Not yet: arrays, record types, JNodes,
+/// whose genre is any item, atomic, XNode, function, map or array. Not yet: record types, JNodes,
 /// external objects, enumeration types and union types (which come with the
 /// packages that have them), and <c>schema-element()</c>/<c>schema-attribute()</c> tests
 /// (schema-aware, so not in HE).
@@ -110,6 +110,7 @@ public static class Subsumption
             Genre.XNode => RelationshipFromXNode((GNode.XNodeType)t1, t2),
             Genre.Atomic => RelationshipFromAtomic((IPlainType)t1, t2),
             Genre.Map => RelationshipFromMap((IFunctionItemType)t1, t2),
+            Genre.Array => RelationshipFromArray((Ma.Arrays.ArrayItemType)t1, t2),
             Genre.Function => RelationshipFromFunction((IFunctionItemType)t1, t2),
             _ => throw new NotSupportedException("Type relationships for " + t1.Genre + " types are not ported yet"),
         };
@@ -142,6 +143,28 @@ public static class Subsumption
         {
             // (In the Java this includes the case where f1 is a record type, which isn't ported.)
             return f1.Relationship(f2);
+        }
+        return Affinity.Disjoint;
+    }
+
+    private static Affinity RelationshipFromArray(Ma.Arrays.ArrayItemType a1, IItemType t2)
+    {
+        if (ReferenceEquals(t2, AnyItemType.Instance) || ReferenceEquals(t2, Ma.Arrays.ArrayItemType.AnyArrayType) ||
+            ReferenceEquals(t2, AnyFunctionType.Instance))
+        {
+            return Affinity.SubsumedBy;
+        }
+        if (t2 is Ma.Arrays.ArrayItemType a2)
+        {
+            // Array types are never disjoint, because the empty array is an instance of every
+            // array type (as ArrayItemType.Relationship says, after Saxon bug 3720). The Java
+            // returns the member types' relationship as it is (SAXON-BUGS.md, bug 34).
+            var rel = SequenceTypeRelationship(a1.MemberType, a2.MemberType);
+            return rel == Affinity.Disjoint ? Affinity.Overlaps : rel;
+        }
+        if (t2 is IFunctionItemType f2)
+        {
+            return a1.Relationship(f2);
         }
         return Affinity.Disjoint;
     }
