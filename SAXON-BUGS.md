@@ -58,6 +58,8 @@ a test (CLAUDE.md).
 | 39 | `z/IntComplementSet.containsAll` | Has the universal set the wrong way round | [#24] | No |
 | 40 | `regex/UnicodeBlocks.readBlocks` | Writes "Loading" and a block's name to standard error for each block | [#24] | No |
 | 41 | `regex/OpCharClass.display` | Writes every range from the second range's points, and closes with `[` | [#24] | No |
+| 42 | `functions/DeepEqual.deepEqual(NodeInfo, …)` | Names the first attribute twice when two attributes' names differ | [#26] | No |
+| 43 | `functions/DeepEqual.hash`, `nodeHashCode` | Unordered comparisons miss items that are deep-equal under a collation, normalization or timezone | [#26] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -565,6 +567,38 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `XPathTests.ApplyWithTooManyArgumentsFailsWhenTheArrayIsBuiltAtRunTime`.
 - **Reported to Saxonica:** no.
 
+### 42. `DeepEqual.deepEqual` names the first attribute twice
+
+- **Java:** `functions/DeepEqual.java`, `deepEqual(NodeInfo, NodeInfo, XPathContext, DeepEqualOptions)`, lines 778-780.
+- **What goes wrong:** when two attribute nodes have different names, the reason it gives (and
+  reports with the `debug` option) is built from `n1`'s name on both sides: comparing `@x`
+  with `@y` gives "attribute names differ: Q{}x != Q{}x". Only the explanation is wrong; the
+  answer (not deep-equal) is right.
+- **Confirmed:** on the Java reference build, by calling the method on two attributes.
+- **Port:** names `n2`'s attribute second: "attribute names differ: Q{}x != Q{}y".
+- **Test:** `DeepEqualTests.TwoAttributesWithDifferentNamesAreNamedInTheReason`.
+- **Reported to Saxonica:** no.
+
+### 43. `DeepEqual`'s unordered comparisons miss items that are deep-equal
+
+- **Java:** `functions/DeepEqual.java`, `hash`, line 329, and `nodeHashCode`, line 952.
+- **What goes wrong:** with XPath 4.0's `ordered: false()` option (and for the children of
+  `unordered-elements`), items are grouped in buckets by a hash code and compared only within
+  a bucket, so items that are deep-equal must hash the same. They don't always: an atomic
+  value hashes by its map key, which ignores the collation, `normalization-form`,
+  `whitespace: normalize` and the implicit timezone that the comparison uses; a node hashes
+  its string value too. So `('a', 'b')` and `('B', 'A')` aren't deep-equal under the HTML
+  case-blind collation unordered, though `('a', 'b')` and `('A', 'B')` are ordered; and under
+  NFC, `(e + U+0301, 'x')` and `('x', é)`, or two elements whose children are deep-equal in
+  another order, aren't deep-equal unordered. Saxon-HE's XPath 3.1 can't set these options.
+- **Confirmed:** on the Java reference build, by calling `DeepEqualOptions` and `deepEqual`
+  with these options.
+- **Port:** an atomic value hashes by its map key only when the map key agrees with the
+  comparison (the codepoint collation and no normalization, and not a date or time); the rest
+  share a bucket. A node's hash leaves out its string value.
+- **Test:** `DeepEqualTests.AnUnorderedComparisonFindsItemsThatAreDeepEqual`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.ma.map`
 
 ### 30. `RemovalsList.add` counts a position that is already removed
@@ -718,3 +752,4 @@ owner of this repository.
 [#22]: https://github.com/gohenderson/XsltSharp/pull/22
 [#23]: https://github.com/gohenderson/XsltSharp/pull/23
 [#24]: https://github.com/gohenderson/XsltSharp/pull/24
+[#26]: https://github.com/gohenderson/XsltSharp/pull/26

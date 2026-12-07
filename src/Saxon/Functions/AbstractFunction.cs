@@ -17,8 +17,8 @@ namespace Saxon.Functions;
 
 /// <summary>The base class of function items: what every function has, and what it can't do as an item.</summary>
 /// <remarks>
-/// Not ported: <c>getAnnotations</c> (XPath has no annotations), <c>deepEqual40</c> (XPath
-/// 4.0) and <c>export</c> (SEF files). <see cref="ArgumentTypes"/> and
+/// Not ported: <c>getAnnotations</c> (XPath has no annotations), <c>deepEquals</c> (see
+/// <see cref="IFunctionItem"/>) and <c>export</c> (SEF files). <see cref="ArgumentTypes"/> and
 /// <see cref="ResultType"/> are the signature, which <see cref="FunctionItemType"/> describes
 /// as a type.
 /// </remarks>
@@ -74,6 +74,20 @@ public abstract class AbstractFunction : IFunctionItem
 
     /// <inheritdoc/>
     public virtual bool IsTrustedResultType => false;
+
+    /// <summary>Before XPath 4.0, throws FOTY0015; in 4.0, whether the two are the same function.</summary>
+    /// <param name="other">The other function item.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="options">The settings of the comparison.</param>
+    /// <exception cref="XPathException">Before XPath 4.0 (FOTY0015).</exception>
+    public virtual bool DeepEqual40(IFunctionItem other, IXPathContext context, DeepEqual.DeepEqualOptions options)
+    {
+        if ((options ?? throw new ArgumentNullException(nameof(options))).Version < 40)
+        {
+            throw new XPathException("Cannot compare function items using deep-equal()", "FOTY0015");
+        }
+        return Equals(other);
+    }
 
     /// <inheritdoc/>
     public abstract ISequence Call(IXPathContext context, ISequence[] arguments);

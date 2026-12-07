@@ -14,11 +14,10 @@ namespace Saxon.Type;
 /// The type xs:untyped: the type annotation of every element in a document that hasn't been schema-validated. (Java <c>Untyped</c>.)
 /// </summary>
 /// <remarks>
-/// Only its <see cref="ISchemaType"/> side is ported so far. The <c>ComplexType</c> side
-/// (content model, attribute uses, simple content) comes with schema support; its variety is
-/// mixed content, which is all the node tests need to know.
+/// Of its <c>ComplexType</c> side, only the variety (mixed content) and simple content (none)
+/// are ported so far; the content model and attribute uses come with schema support.
 /// </remarks>
-public sealed class Untyped : ISchemaType
+public sealed class Untyped : IComplexType
 {
     private Untyped()
     {
@@ -66,6 +65,12 @@ public sealed class Untyped : ISchemaType
 
     /// <summary>False.</summary>
     public bool IsSimpleType => false;
+
+    /// <summary><see cref="ComplexVariety.Mixed"/>.</summary>
+    public ComplexVariety Variety => ComplexVariety.Mixed;
+
+    /// <summary>False.</summary>
+    public bool IsSimpleContent => false;
 
     /// <summary>False.</summary>
     public bool IsAtomicType => false;

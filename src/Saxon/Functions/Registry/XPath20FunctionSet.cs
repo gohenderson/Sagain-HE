@@ -13,8 +13,7 @@ namespace Saxon.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions of XPath 2.0.</summary>
 /// <remarks>
-/// The functions that need what isn't ported yet (<c>doc()</c>,
-/// collections, and <c>deep-equal()</c>'s comparison of maps, arrays and function items) are
+/// The functions that need what isn't ported yet (<c>doc()</c> and collections) are
 /// registered as <see cref="BuiltInFunctionSet.NotPorted"/>.
 /// </remarks>
 public sealed class XPath20FunctionSet : BuiltInFunctionSet
@@ -121,7 +120,11 @@ public sealed class XPath20FunctionSet : BuiltInFunctionSet
         Register("days-from-duration", 1, e => e.Populate(() => new AccessorFn.DaysFromDuration(), BuiltInAtomicType.Integer, Opt, Card0)
                 .Arg(0, BuiltInAtomicType.Duration, Opt, Empty));
 
-        Register("deep-equal", 2, 4, NotPorted("the comparison of maps, arrays and function items"));
+        Register("deep-equal", 2, 4, e => e.Populate(() => new DeepEqual20(), BuiltInAtomicType.Boolean, One, Base)
+                .Arg(0, AnyItemType.Instance, Star | Abs, null)
+                .Arg(1, AnyItemType.Instance, Star | Abs, null)
+                .Arg(2, BuiltInAtomicType.String, Opt | Abs, null)
+                .Arg(3, Ma.Map.MapType.AnyMapType, Opt | Abs, null)); // 4th arg not allowed in 2.0/3.1, but we reject it at runtime
 
         Register("default-collation", 0, e => e.Populate(() => new StaticContextAccessor.DefaultCollation(), BuiltInAtomicType.String, One, DColl));
 

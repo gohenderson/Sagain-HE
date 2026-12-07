@@ -164,7 +164,8 @@ Bottom-up, so each step can be tested on its own against the Java:
       `fn:matches`, `fn:replace`, `fn:tokenize` and `fn:analyze-string` (done). Moved
       here from step 6 because these four functions were about two fifths of the QT3 tests
       that failed.
-   4. Sorting, collations, sets and patterns.
+   4. Sorting, collations, sets and patterns; `fn:deep-equal()` first (done), because it was
+      the largest cause of QT3 failures and the driver's `assert-deep-eq` needs it.
    5. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
@@ -555,8 +556,10 @@ of other packages they need: the node tests, which Saxon 13 keeps in `type.gnode
 `AnyQNameTest`, `NoQNameTest`, `LocalQNameTest`, `NamespaceQNameTest`, `SpecificQNameTest`
 and `PortableQNameTest`); `tree.util.Navigator` (the axis iterators every tree model can
 build from parent and children, document order, paths and simple numbering) and
-`DocumentNumberAllocator`; `tree.NamespaceNode`; `tree.wrapper.SiblingCountingNode`;
-`tree.iter.IncrementalIterator`; `type`'s `AnyType`, `Untyped` (their schema-type side),
+`DocumentNumberAllocator`; `tree.NamespaceNode`; `tree.util.Orphan` (a parentless node, which
+`deep-equal()` makes; its `MutableNodeInfo` side comes with the mutable trees); `tree.wrapper.SiblingCountingNode`;
+`tree.iter.IncrementalIterator`; `type`'s `AnyType`, `Untyped` (their schema-type side, and
+of `ComplexType` only the variety and `isSimpleContent`, as `IComplexType`),
 `Affinity` and the schema-type part of `TypeHierarchy` (`Subsumption`); and the node cases
 of `trans.Err.depict`. `Configuration` is started as a partial class with only what nodes
 need (the name pool, document numbers, `isStreamedNode`).
@@ -745,15 +748,16 @@ function sets `XPath20FunctionSet`, `XPath30FunctionSet`, `XPath31FunctionSet`,
 components, QNames, nodes (`name`, `local-name`, `root`, `lang`, `id`, `innermost`, …), the
 context and static-context functions, `error`, `math:`, and the higher-order functions
 (`for-each`, `filter`, `fold-left`, `fold-right`, `for-each-pair`, `function-lookup`,
-`function-name`, `function-arity`, `apply`). The parser binds a call through the
+`function-name`, `function-arity`, `apply`) and `deep-equal` (`DeepEqual20`, which calls
+`DeepEqual` with the XPath 3.1 rules; `DeepEqual` also has XPath 4.0's options, and
+`FunctionItem.deepEqual40` compares maps, arrays and function items). The parser binds a call through the
 static context's function library (`fn:`, then `math:` and `saxon:`, then constructors), uses
 `concat#2` for `||` and `reverse()` around reverse-axis steps, as the Java does.
 
 A function whose implementation needs something still to come is registered with
 `BuiltInFunctionSet.NotPorted(what)`: compiling a call on it throws `NotSupportedException`
 naming what it waits for (`doc()` and collections, formatting,
-arrays, sorting, `deep-equal()`'s comparison of maps, arrays
-and functions, `trace()`, environment variables, `path()`, `resolve-uri()`, keys, and so on).
+arrays, sorting, `trace()`, environment variables, `path()`, `resolve-uri()`, keys, and so on).
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -783,6 +787,11 @@ Shape (idiomatic .NET, same behaviour):
   always the base URI at compile time: relocatable packages come with XSLT.
 - Only the Unicode code point collation exists so far, so any other collation name gives
   FOCH0002 (the HTML ASCII case-insensitive collation comes with collations).
+- `deep-equal()`: the Java's `SaxonDeepEqual` (Saxon's own flags-driven deep equality, and
+  the `deepEquals` method of function items that goes with it) isn't ported: only the DOM
+  wrapper uses it. Nor are XPath 4.0's JNodes and external objects (`ObjectValue`). The
+  `debug` option's explanations go to the standard error stream, as the default warning
+  handler's do, since the configuration's error reporter isn't ported.
 
 Java behaviour kept, though it looks odd:
 
@@ -795,7 +804,7 @@ Checked against the Java: the "Functions" and "Function calls in compiled expres
 sections of `XPathReference.inputs.txt`, which call every ported function (with empty, wrong,
 and edge-case arguments) and print the optimized trees of the rewrites above.
 
-Java bugs not kept (each has a test in `XPathTests`, and was checked against the Java
+Java bugs not kept (each has a test in `XPathTests` or `DeepEqualTests`, and was checked against the Java
 reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 - `Subsequence_3` casts the last position to an `int` without checking it fits, so
@@ -805,6 +814,12 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
 - `CollatingFunctionFree.call` copies one argument too many after a collation argument that
   isn't last; unreachable in Saxon-HE, where the collation is always last; the port copies
   the right number.
+- `DeepEqual.deepEqual` names the first attribute twice in the reason it gives when two
+  attributes' names differ; the port names both.
+- `DeepEqual.hash` and `nodeHashCode`, which group items for XPath 4.0's unordered
+  comparisons, give different hash codes to some items that are deep-equal (under a
+  collation, a normalization form or the implicit timezone), so the comparison misses them;
+  the port's hash codes leave out what the options can make equal.
 - `ApplyFn.makeOptimizedFunctionCall` rewrites `apply($map, [...])` and `apply($array, [...])`
   as `map:get` or `array:get` on the constructor's first member however many it has, so extra
   arguments are dropped instead of raising FOAP0001; the port rewrites only a constructor of
@@ -825,7 +840,7 @@ dynamic call on one map rewritten as `map:get` (`DynamicFunctionCall`), and map 
 
 Not yet: XPath 4.0's records and shaped maps (`RecordType`, `ShapedMap`, `SparseShapedMap`,
 `Shape`, `LookupPlan`, `RangeKey`, `MapUntypedContains`), which Saxon-HE doesn't make for
-XPath 3.1. `deep-equal()` on maps comes in its own pull request (see arrays, below).
+XPath 3.1.
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -882,7 +897,6 @@ array constructors, `array(...)` types and lookups, a dynamic call on one array 
 type relationships.
 
 Not yet: `array:sort` (registered as not ported: it comes with sorting, as `fn:sort` does),
-`deep-equal()` on arrays and maps (its own pull request: it needs the comparison of nodes too),
 and XPath 4.0's array functions, parcels and `for member`.
 
 Shape (idiomatic .NET, same behaviour):

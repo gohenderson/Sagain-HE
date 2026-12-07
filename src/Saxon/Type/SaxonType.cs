@@ -20,8 +20,7 @@ namespace Saxon.Type;
 /// <see cref="StandardNames"/>. Not yet ported: <c>XNODE_TYPE</c>, <c>ITEM_TYPE</c>,
 /// <c>isNodeType</c> and <c>unlabelItem</c>; <see cref="GetItemType(IItem, TypeHierarchy)"/> and
 /// <see cref="GetCommonSuperType(IItemType, IItemType, TypeHierarchy)"/> handle atomic values and
-/// nodes so far (not maps, arrays, functions, JNodes or external objects);
-/// <see cref="DisplayTypeName"/> handles atomic values only so far.
+/// nodes so far (not maps, arrays, functions, JNodes or external objects).
 /// </remarks>
 public static class SaxonType
 {
@@ -74,16 +73,52 @@ public static class SaxonType
     public const short Function = 99;
 
     /// <summary>The type of an item, for error messages.</summary>
-    /// <remarks>Only atomic values are ported yet; any other item gives its .NET type name.</remarks>
+    /// <remarks>External objects aren't ported; any item the Java doesn't name gives its .NET type name.</remarks>
     public static string DisplayTypeName(IItem item)
     {
         if (item is null)
         {
             throw new ArgumentNullException(nameof(item));
         }
+        if (item is INodeInfo node)
+        {
+            switch (node.NodeKind)
+            {
+                case Document:
+                    return "document-node()";
+                case Element:
+                    {
+                        var annotation = node.SchemaType!;
+                        return annotation.IsAnonymousType
+                            ? "element(" + node.DisplayName + ")"
+                            : "element(" + node.DisplayName + ", " + annotation.DisplayName + ")";
+                    }
+                case Attribute:
+                    {
+                        var annotation2 = node.SchemaType!;
+                        return annotation2.IsAnonymousType
+                            ? "attribute(" + node.DisplayName + ")"
+                            : "attribute(" + node.DisplayName + ", " + annotation2.DisplayName + ")";
+                    }
+                case Text:
+                    return "text()";
+                case Comment:
+                    return "comment()";
+                case ProcessingInstruction:
+                    return "processing-instruction()";
+                case Namespace:
+                    return "namespace()";
+                default:
+                    return "";
+            }
+        }
         if (item is AtomicValue av)
         {
             return av.ItemType.ToString()!;
+        }
+        if (item is IFunctionItem)
+        {
+            return "function(*)";
         }
         return item.GetType().ToString();
     }

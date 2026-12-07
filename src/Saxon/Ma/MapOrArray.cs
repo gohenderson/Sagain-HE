@@ -55,6 +55,9 @@ public abstract class MapOrArray : IFunctionItem
     public abstract bool IsTrustedResultType { get; }
 
     /// <inheritdoc/>
+    public abstract bool DeepEqual40(IFunctionItem other, IXPathContext context, Functions.DeepEqual.DeepEqualOptions options);
+
+    /// <inheritdoc/>
     public abstract ISequence Call(IXPathContext context, ISequence[] arguments);
 
     /// <inheritdoc/>
