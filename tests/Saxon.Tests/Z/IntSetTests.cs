@@ -91,7 +91,7 @@ public class IntSetTests
 // Bug 40's test replaces the standard error stream, which is global: it runs on its own, so that
 // warnings from tests running alongside don't land in what it captures.
 [CollectionDefinition(nameof(StandardErrorTests), DisableParallelization = true)]
-public class StandardErrorCollection
+public class StandardErrorDefinition
 {
 }
 
