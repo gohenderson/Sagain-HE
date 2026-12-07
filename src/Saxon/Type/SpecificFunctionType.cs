@@ -297,7 +297,30 @@ public class SpecificFunctionType : AnyFunctionType
             }
             return false;
         }
-        // (Arrays come with arrays.)
+        if (item is Ma.Arrays.ArrayItem array)
+        {
+            // Bug 2938: Essentially a array is an instance of function(X) as Y
+            // if (a) X is a subtype of xs:integer, and (b) all the values in the array are instances of Y
+            if (Arity == 1 &&
+                _argTypes[0].Cardinality == StaticProperty.ExactlyOne &&
+                _argTypes[0].PrimaryType.IsPlainType)
+            {
+                var rel = Subsumption.ComputeRelationship(_argTypes[0].PrimaryType, BuiltInAtomicType.Integer);
+                if (!(rel is Affinity.SameType or Affinity.SubsumedBy))
+                {
+                    return false;
+                }
+                foreach (var member in array.Members())
+                {
+                    if (!_resultType.Matches(member))
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            return false;
+        }
         var affinity = Subsumption.ComputeRelationship(f.FunctionItemType, this);
         return affinity is Affinity.SameType or Affinity.SubsumedBy;
     }

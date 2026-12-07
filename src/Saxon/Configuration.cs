@@ -129,6 +129,13 @@ public class Configuration
 
     private readonly Expr.Parser.TypeChecker _typeChecker = new();
 
+    /// <summary>Makes a lookup expression, <c>lhs?rhs</c>.</summary>
+    /// <param name="lhs">The maps or arrays.</param>
+    /// <param name="rhs">The keys.</param>
+    /// <param name="allow40">Whether XPath 4.0 is allowed (not used by Saxon-HE).</param>
+    public virtual Expr.Expression MakeLookupExpression(Expr.Expression lhs, Expr.Expression rhs, bool allow40) =>
+        new Expr.LookupExpression(lhs, rhs);
+
     /// <summary>The type checker.</summary>
     /// <param name="backwardsCompatible">Whether XPath 1.0 compatibility mode is on.</param>
     /// <exception cref="NotSupportedException">XPath 1.0 compatibility mode, which isn't ported yet.</exception>
@@ -217,12 +224,11 @@ public class Configuration
 
     /// <summary>
     /// The built-in function libraries outside the <c>fn:</c> namespace: in the port so far,
-    /// the <c>saxon:</c>, <c>math:</c> and <c>map:</c> functions.
+    /// the <c>saxon:</c>, <c>math:</c>, <c>map:</c> and <c>array:</c> functions.
     /// </summary>
     /// <param name="version">The XPath version times ten.</param>
     /// <remarks>
-    /// The Java also has the <c>array:</c> functions and EXSLT's <c>exsl:</c> functions; they
-    /// come with the packages they need (arrays, and the rest of XSLT).
+    /// The Java also has EXSLT's <c>exsl:</c> functions; they come with the rest of XSLT.
     /// </remarks>
     public Functions.FunctionLibraryList GetBuiltInExtensionLibraryList(int version)
     {
@@ -238,6 +244,7 @@ public class Configuration
                 result.AddFunctionLibrary(Functions.Registry.VendorFunctionSetHE.Instance);
                 result.AddFunctionLibrary(Functions.MathFunctionSet.GetInstance(version));
                 result.AddFunctionLibrary(Ma.Map.MapFunctionSet.GetInstance(version));
+                result.AddFunctionLibrary(Ma.Arrays.ArrayFunctionSet.GetInstance(version));
                 _builtInExtensionLibraryList[version] = result;
             }
             return result;

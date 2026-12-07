@@ -9,6 +9,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Functions.Registry;
+using Saxon.Ma.Arrays;
 using Saxon.Ma.Map;
 using Saxon.Om;
 using Saxon.Trans;
@@ -21,8 +22,8 @@ namespace Saxon.Expr;
 
 /// <summary>A dynamic function call, <c>$f(args)</c>: a call on a function item computed at run time.</summary>
 /// <remarks>
-/// A call on a map with one argument becomes a call on <c>map:get</c>; the same for arrays
-/// (<c>array:get</c>) comes with arrays. The Java resets the current output URI
+/// A call on a map or an array with one argument becomes a call on <c>map:get</c> or
+/// <c>array:get</c>. The Java resets the current output URI
 /// and regex iterator for an XPath 3.1 call, which XSLT has; and <c>export</c> (SEF files)
 /// isn't ported.
 /// </remarks>
@@ -64,7 +65,7 @@ public class DynamicFunctionCall : Expression
             return fnType switch
             {
                 MapType mt => mt.ValueType.PrimaryType,
-                IFunctionItemType { IsArrayType: true } at => at.ResultType.PrimaryType,
+                ArrayItemType at => at.MemberType.PrimaryType,
                 SpecificFunctionType sft => sft.ResultType.PrimaryType,
                 _ => AnyItemType.Instance,
             };
@@ -78,6 +79,7 @@ public class DynamicFunctionCall : Expression
         return fnType switch
         {
             MapType mt => Value.Cardinality.Union(mt.ValueType.Cardinality, StaticProperty.AllowsZero),
+            ArrayItemType at => at.MemberType.Cardinality,
             IFunctionItemType fit => fit.ResultType.Cardinality,
             _ => StaticProperty.AllowsZeroOrMore,
         };
@@ -105,18 +107,25 @@ public class DynamicFunctionCall : Expression
         if (Arity == 1)
         {
             var target = _targetFunction.ChildExpression;
-            if (target.Cardinality == StaticProperty.AllowsOne && target.ItemType is MapType)
+            if (target.Cardinality == StaticProperty.AllowsOne)
             {
-                // Convert $map($key) to map:get($map, $key)
-                // This improves streamability analysis - see accumulator-053
-                return MakeGetCall(visitor, MapFunctionSet.GetInstance(31), contextInfo);
+                if (target.ItemType is MapType)
+                {
+                    // Convert $map($key) to map:get($map, $key)
+                    // This improves streamability analysis - see accumulator-053
+                    return MakeGetCall(visitor, MapFunctionSet.GetInstance(31), contextInfo);
+                }
+                if (target.ItemType is ArrayItemType)
+                {
+                    // Convert $array($key) to array:get($array, $key)
+                    return MakeGetCall(visitor, ArrayFunctionSet.GetInstance(31), contextInfo);
+                }
             }
-            // Arrays ($array($key) to array:get) come with arrays.
         }
         return this;
     }
 
-    /// <summary>Creates a call on <c>map:get</c> (or, with arrays, <c>array:get</c>) when the function is known to be a map or array.</summary>
+    /// <summary>Creates a call on <c>map:get</c> or <c>array:get</c> when the function is known to be a map or array.</summary>
     /// <param name="visitor">The expression visitor.</param>
     /// <param name="fnSet">The map or array function set.</param>
     /// <param name="contextInfo">The static context item type.</param>
@@ -129,8 +138,16 @@ public class DynamicFunctionCall : Expression
         getter.SetRetainedStaticContext(visitor.StaticContext.MakeRetainedStaticContext());
         // Use custom diagnostics for type errors on the argument of the call (bug 4772)
         var tc = visitor.Configuration.GetTypeChecker(visitor.StaticContext.IsInBackwardsCompatibleMode);
-        static RoleDiagnostic Role() => new(RoleDiagnostic.Misc, "key value supplied when calling a map as a function", 0);
-        getter.SetArg(1, tc.StaticTypeCheck(key, SequenceType.SingleAtomic, Role, visitor));
+        if (ReferenceEquals(fnSet, MapFunctionSet.GetInstance(31)))
+        {
+            static RoleDiagnostic Role() => new(RoleDiagnostic.Misc, "key value supplied when calling a map as a function", 0);
+            getter.SetArg(1, tc.StaticTypeCheck(key, SequenceType.SingleAtomic, Role, visitor));
+        }
+        else
+        {
+            static RoleDiagnostic Role() => new(RoleDiagnostic.Misc, "subscript supplied when calling an array as a function", 0);
+            getter.SetArg(1, tc.StaticTypeCheck(key, SequenceType.SingleInteger, Role, visitor));
+        }
         return getter.TypeCheck(visitor, contextInfo);
     }
 

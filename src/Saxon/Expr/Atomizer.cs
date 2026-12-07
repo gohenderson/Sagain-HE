@@ -145,8 +145,8 @@ public sealed class Atomizer : UnaryExpression
             XPathException err;
             if (operandType is IFunctionItemType)
             {
-                // (Map types come with maps.)
-                err = new XPathException(ExpandMessage("Cannot atomize a function item"))
+                var thing = operandType is Ma.Map.MapType ? "map" : "function item";
+                err = new XPathException(ExpandMessage("Cannot atomize a " + thing))
                     .WithErrorCode("FOTY0013");
             }
             else if (operandType is XNodeType && visitor.StaticContext.PackageData.IsSchemaAware)
