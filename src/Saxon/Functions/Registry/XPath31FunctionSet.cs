@@ -27,9 +27,12 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
         ImportFunctionSet(XPath20FunctionSet.Instance);
         ImportFunctionSet(XPath30FunctionSet.Instance);
 
-        Register("collation-key", 1, NotPorted("collations"));
+        Register("collation-key", 1, e => e.Populate(() => new CollationKeyFn(), BuiltInAtomicType.Base64Binary, One, DColl)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
-        Register("collation-key", 2, NotPorted("collations"));
+        Register("collation-key", 2, e => e.Populate(() => new CollatingFunctionFree(), BuiltInAtomicType.Base64Binary, One, DColl)
+                .Arg(0, BuiltInAtomicType.String, One, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
         Register("contains-token", 2, e => e.Populate(() => new ContainsToken(), BuiltInAtomicType.Boolean, One, DColl)
                 .Arg(0, BuiltInAtomicType.String, Star, null)
