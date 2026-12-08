@@ -55,6 +55,45 @@ public class XQueryTests
     }
 
     [Fact]
+    public void ARelativeOrderByCollationWithNoBaseUriIsUnknown()
+    {
+        // SAXON-BUGS.md 66: the Java throws NullPointerException resolving the name against
+        // the absent static base URI.
+        var e = Assert.Throws<XPathException>(() =>
+            Run(Context(), "for $x in (3, 1, 2) order by $x collation \"foo\" return $x"));
+        Assert.Equal("XQST0076", e.ErrorCodeQName?.LocalPart);
+    }
+
+    [Fact]
+    public void AWindowClauseAfterClausesWithNoTuplesGivesNone()
+    {
+        // SAXON-BUGS.md 67: the Java reads a base iterator it never made, and throws
+        // NullPointerException.
+        var items = Run(Context(),
+            "for $x in (1 to 3)[. > 5] for tumbling window $w in 1 to 3 start when true() return count($w)");
+        Assert.Empty(items);
+    }
+
+    [Fact]
+    public void EveryWindowIsCheckedAgainstTheWindowVariablesType()
+    {
+        // SAXON-BUGS.md 68: the Java gives out the last window, ('a'), unchecked, as it ends in
+        // the same step as the window before it.
+        var e = Assert.Throws<XPathException>(() =>
+            Run(Context(), "for tumbling window $w as xs:integer in (1, 'a') start when true() return $w"));
+        Assert.Equal("XPTY0004", e.ErrorCodeQName?.LocalPart);
+    }
+
+    [Fact]
+    public void GroupsComeInTheOrderOfTheirFirstTuples()
+    {
+        // ARCHITECTURE.md, "Differences": the order of groups is implementation-dependent; the
+        // Java's is its HashMap's, the port's the order in which each group's first tuple comes.
+        var items = Run(Context(), "for $x in (3, 1, 3, 2, 1) group by $x return $x");
+        Assert.Equal(["3", "1", "2"], items.Select(i => i.StringValue.ToString()));
+    }
+
+    [Fact]
     public void AStaticErrorIsThrownWithItsOwnMessage()
     {
         // The Java reports it to the error reporter and then throws "One or more static errors
