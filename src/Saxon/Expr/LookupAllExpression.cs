@@ -25,7 +25,7 @@ namespace Saxon.Expr;
 /// then takes its value; the port goes straight to the members and values, which gives the same
 /// items in the same order. A literal result is made with <c>Literal.MakeLiteral</c>, which
 /// makes a string a <c>StringLiteral</c> (the Java's <c>new Literal</c> doesn't); they evaluate
-/// the same. Not ported: record types (XPath 4.0) and <c>export</c> (SEF files).
+/// the same. Not ported: <c>export</c> (SEF files).
 /// </remarks>
 public class LookupAllExpression : UnaryExpression
 {
@@ -57,7 +57,7 @@ public class LookupAllExpression : UnaryExpression
         Operand.TypeCheck(visitor, contextInfo);
         var containerType = BaseExpression.ItemType;
         var isArrayLookup = containerType is ArrayItemType;
-        var isMapLookup = containerType is MapType;
+        var isMapLookup = containerType is MapType or RecordType;
         // (The Java tests against ArrayItemType.INSTANCE, which is AnyFunctionType's function(*).)
         if (!isArrayLookup && !isMapLookup &&
             th.Relationship(containerType, MapType.AnyMapType) == Affinity.Disjoint &&

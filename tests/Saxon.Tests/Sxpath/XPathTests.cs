@@ -450,7 +450,7 @@ public class XPathTests
     }
 
     [Theory]
-    [InlineData("random-number-generator()")]
+    [InlineData("path()")]
     public void FunctionsNotPortedYetSaySo(string xpath)
     {
         var e = Assert.Throws<NotSupportedException>(() => Compile(xpath));

@@ -754,7 +754,7 @@ function sets `XPath20FunctionSet`, `XPath30FunctionSet`, `XPath31FunctionSet`,
 components, QNames, nodes (`name`, `local-name`, `root`, `lang`, `id`, `innermost`, …), the
 context and static-context functions, `error`, `math:`, and the higher-order functions
 (`for-each`, `filter`, `fold-left`, `fold-right`, `for-each-pair`, `function-lookup`,
-`function-name`, `function-arity`, `apply`), `sort` (`hof.Sort`, with the stable sort of
+`function-name`, `function-arity`, `apply`, `random-number-generator`), `sort` (`hof.Sort`, with the stable sort of
 `SortBy` that `array:sort` shares; `SortBy` is XPath 4.0's `sort-by`, which Saxon-HE doesn't
 register for 3.1), `format-number` (with `trans.DecimalSymbols` and `DecimalFormatManager`,
 which the static context, `PackageData` and `RetainedStaticContext` carry as in the Java; an
@@ -1183,9 +1183,16 @@ constructors and `map(...)` types, `OptionsParameter` (the options maps of `map:
 dynamic call on one map rewritten as `map:get` (`DynamicFunctionCall`), and map types in
 `instance of`, `treat as`, function coercion and type relationships.
 
-Not yet: XPath 4.0's records and shaped maps (`RecordType`, `ShapedMap`, `SparseShapedMap`,
-`Shape`, `LookupPlan`, `RangeKey`, `MapUntypedContains`), which Saxon-HE doesn't make for
-XPath 3.1.
+Then, for `fn:random-number-generator` (whose result is a record): `RecordType` (in part),
+`Shape`, `ShapedMap`, `type.coercion.RecordCoercionPlan`, `functions.SimpleLazyFunction`
+and `SimpleUnaryFunction`, with record types in `MapType`'s equality and relationships and in
+`LookupAllExpression`. The generator's numbers are `java.util.Random`'s, through
+`Numerics.JavaRandom` (new in the port: the same 48-bit generator, so a seed gives the Java's
+numbers).
+
+Not yet: the rest of XPath 4.0's records (the parser's `record(...)` types, named records
+such as `RecordType.SCHEMA_TYPE_RECORD`, records in `AlphaCode`), `SparseShapedMap`,
+`LookupPlan`, `RangeKey` and `MapUntypedContains`.
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -1202,6 +1209,13 @@ Shape (idiomatic .NET, same behaviour):
   item type that matches its strings, and its coercion plan); `enum(...)` types in the
   parser come with XPath 4.0.
 - `MapFunctionSet.OnDuplicatesAction` is a delegate, for the Java's one-method interface.
+- `RecordType` keeps its field types in a `Dictionary`; where the Java's answer depends on the
+  order of its `HashMap` (the first field `explainMismatch` reports, and the result type),
+  the port visits the fields in that order (`RecordType.FieldsInJavaHashOrder`). Where the
+  Java's `getPrimitiveItemType` and `getAtomizedItemType` return null, the port gives the
+  record type itself and `xs:anyAtomicType`, as map types do. `ShapedMap.getWithPlan` (lookup
+  plans) isn't ported, as for `MapItem`. `SimpleLazyFunction` and `SimpleUnaryFunction` take
+  .NET delegates for the Java's one-method interfaces.
 
 Java behaviour kept, though it looks odd:
 
@@ -1210,10 +1224,20 @@ Java behaviour kept, though it looks odd:
   to the function type, takes the first two.
 - `XQDY0137`'s message for a duplicate key in a constructor of literal keys has a stray `+`
   ("Duplicate key + "a" in map constructor"), as the Java's.
+- `fn:random-number-generator()?next` is not an instance of
+  `function() as map(xs:string, item())`, as QT3 expects (`fn-random-number-generator-35`
+  to `-37`): its declared result is an extensible record, which only overlaps that map type.
+  The Java gives `false` too.
+- `RecordCoercionPlan` keeps only a record's declared fields, and gives its
+  `StringMapBuilder` the map's size where it takes an XPath version, as the Java does (no
+  XPath 3.1 value shows either).
 
 Checked against the Java: the "Maps" sections of `XPathReference.inputs.txt` (constructors,
 types, every `map:` function with its errors and options, a map called as a function, and the
-compiled form of a constructor).
+compiled form of a constructor), the reference answers of `fn:random-number-generator` (its
+numbers, permutations and types), and `RecordTypeTests` (record types' display, relationships
+and messages, shaped maps, and `JavaRandom`), checked with the Java's `RecordType`,
+`RandomNumberGenerator` and `java.util.Random`.
 
 Java bugs not kept (each has a test in `XPathTests`, and each was checked against the Java
 reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
