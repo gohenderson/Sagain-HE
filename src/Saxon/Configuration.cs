@@ -478,6 +478,26 @@ public class Configuration
     public IEnvironmentVariableResolver EnvironmentVariableResolver { get; set; } = new StandardEnvironmentVariableResolver();
 
     /// <summary>
+    /// The resolver asked first for resources (documents, text files, …), or null. When it's
+    /// null, or gives null, the <see cref="DirectResourceResolver"/> reads the resource. In the
+    /// Java the default is a <c>CatalogResourceResolver</c> with no catalogs (XML catalogs
+    /// aren't ported), which gives null for everything.
+    /// </summary>
+    public IResourceResolver? ResourceResolver { get; set; }
+
+    /// <summary>
+    /// What reads the text of <c>unparsed-text()</c> and its relatives, unless a controller
+    /// is given another; a <see cref="StandardUnparsedTextResolver"/> unless set.
+    /// </summary>
+    public IUnparsedTextUriResolver UnparsedTextUriResolver
+    {
+        get => _unparsedTextUriResolver;
+        set => _unparsedTextUriResolver = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    private IUnparsedTextUriResolver _unparsedTextUriResolver = new StandardUnparsedTextResolver();
+
+    /// <summary>
     /// Whether calls out of XPath are allowed (Java <c>Feature.ALLOW_EXTERNAL_FUNCTIONS</c>): when
     /// false, no environment variables are visible. True by default.
     /// </summary>

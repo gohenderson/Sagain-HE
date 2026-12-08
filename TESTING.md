@@ -146,7 +146,9 @@ so the expected answers are always the Java's own.
   and message). `XPathReferenceTests` checks the port against it; `DeepEqualTests` checks XPath 4.0's
   `deep-equal` options, which XPath 3.1 can't reach, against answers from the Java's
   `DeepEqual` called directly; `FormatNumberTests`, `FormatIntegerTests` and `FormatDateTests`
-cover decimal formats and the formatting bug fixes; `TraceAndEnvironmentTests` checks
+cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads files in
+  several encodings and checks the results and errors (checked against the Java's `Query`
+  on the same bytes), the Java bugs, and resolvers; `TraceAndEnvironmentTests` checks
   `fn:trace`'s lines (checked against the Java's `Query`) and the environment variable functions
   with a resolver of its own; `XPathTests` covers the
   bug fixes, the license check, warnings, error locations, the API, what isn't ported yet, and
@@ -174,9 +176,11 @@ XPath API (`Saxon.Sxpath`) and counts, for each test set:
 - *N/A*: the test case's dependencies leave it out of Saxon-HE's XPath 3.1 (XQuery only,
   XPath 4.0, schema awareness and other features HE hasn't got, XML 1.1, and for now the
   dependencies the driver doesn't check, such as languages and calendars);
-- *not run*: the driver can't set up its environment (schemas, resources, collections,
-  documents for `fn:doc`) or check its assertion (`assert-xml` and the
-  serialization ones) yet. It lists why, most common first. `assert-deep-eq` uses the port's
+- *not run*: the driver can't set up its environment (schemas, collections, documents for
+  `fn:doc`) or check its assertion (`assert-xml` and the serialization ones) yet. It lists
+  why, most common first. An environment's resources (for `unparsed-text()` and `json-doc()`)
+  are given by an `IResourceResolver` that maps each resource's URI, relative to the
+  environment's file, to its file. `assert-deep-eq` uses the port's
   `fn:deep-equal`. An environment's collations are the port's; the catalogue's own
   `…/collation/caseblind` is registered as a secondary-strength collation, which ignores case.
   An environment's decimal formats are declared on the static context, as XQuery's

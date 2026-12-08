@@ -68,6 +68,7 @@ internal sealed class Qt3Driver
     {
         EnvironmentVariableResolver = new FixedEnvironmentVariables(),
         Logger = new SilentLogger(),
+        ResourceResolver = new SuiteResources(),
     };
 
     public Qt3Driver(string suite)
@@ -452,6 +453,7 @@ internal sealed class TestEnvironment
     private readonly List<(XPathVariable Var, IList<IItem> Value)> _bound = [];
     private string _baseUri = "";
     private string? _defaultCollation;
+    private readonly Dictionary<string, string> _resources = [];
     private readonly List<XElement> _decimalFormats = [];
 
     private TestEnvironment(Configuration config) => _config = config;
@@ -492,6 +494,12 @@ internal sealed class TestEnvironment
                     break;
                 case "decimal-format":
                     e._decimalFormats.Add(child);
+                    break;
+                case "resource":
+                    // A resource read by its URI (unparsed-text and its relatives): the file it is
+                    // A relative URI is relative to the environment's file.
+                    var resourceUri = new Uri(new Uri(Path.Combine(dir, "x")), (string)child.Attribute("uri")!).AbsoluteUri;
+                    e._resources[resourceUri] = Path.Combine(dir, (string)child.Attribute("file")!);
                     break;
                 default:
                     throw new DriverException("environment with " + child.Name.LocalName);
@@ -588,6 +596,7 @@ internal sealed class TestEnvironment
     /// <summary>An evaluator with this environment's namespaces, base URI and variables declared.</summary>
     public XPathEvaluator MakeEvaluator()
     {
+        ((SuiteResources)_config.ResourceResolver!).Files = _resources;
         var evaluator = new XPathEvaluator(_config);
         var ic = evaluator.StaticContext;
         ic.WarningHandler = (message, code, location) => { };
@@ -671,6 +680,31 @@ internal sealed class FixedEnvironmentVariables : IEnvironmentVariableResolver
     public ISet<string> GetAvailableEnvironmentVariables() => new HashSet<string>(Variables.Keys);
 
     public string? GetEnvironmentVariable(string name) => Variables.TryGetValue(name, out var v) ? v : null;
+}
+
+/// <summary>
+/// The resources of the current test's environment, which are read by URI (as
+/// <c>unparsed-text()</c> does) from the suite's files.
+/// </summary>
+internal sealed class SuiteResources : IResourceResolver
+{
+    /// <summary>The current environment's resources: each URI's file.</summary>
+    public IReadOnlyDictionary<string, string> Files { get; set; } = new Dictionary<string, string>();
+
+    public Source? Resolve(ResourceRequest request)
+    {
+        // Saxon writes file:/a/b where System.Uri writes file:///a/b.
+        var key = request.Uri;
+        if (key is not null && key.StartsWith("file:/", StringComparison.Ordinal) && !key.StartsWith("file://", StringComparison.Ordinal))
+        {
+            key = "file://" + key.Substring(5);
+        }
+        if (key is null || !Files.TryGetValue(key, out var file))
+        {
+            return null;
+        }
+        return new StreamSource(File.OpenRead(file), request.Uri);
+    }
 }
 
 /// <summary>A logger that drops every message.</summary>

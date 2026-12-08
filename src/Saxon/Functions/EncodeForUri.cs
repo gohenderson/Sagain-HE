@@ -8,13 +8,13 @@ using System.Text;
 using Saxon.Expr;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trans;
 using Saxon.Value;
 
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:encode-for-uri()</c>.</summary>
 /// <remarks>
-/// <c>checkPercentEncoding</c>, which only the resource resolvers use, comes with them.
 /// Java's <c>UTF8CharacterSet.encode</c> is <see cref="Encoding.UTF8"/>.
 /// </remarks>
 public class EncodeForUri : ScalarSystemFunction
@@ -80,5 +80,75 @@ public class EncodeForUri : ScalarSystemFunction
             tb = tb.Append('%').Append(Hex[v / 16]).Append(Hex[v % 16]);
         }
         return tb;
+    }
+
+    // The length of a UTF-8 byte sequence, by its first byte's high nibble (-1: not a first byte).
+    private static readonly int[] Utf8RepresentationLength = [1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, 2, 2, 3, 4];
+
+    /// <summary>
+    /// Checks that each %-escape in a URI is two hex digits, and that each run of them is a
+    /// well-formed UTF-8 sequence by its first bits.
+    /// </summary>
+    /// <param name="uri">The URI.</param>
+    /// <exception cref="XPathException">It isn't.</exception>
+    public static void CheckPercentEncoding(string uri)
+    {
+        if (uri is null)
+        {
+            throw new ArgumentNullException(nameof(uri));
+        }
+        const string hexDigits = "0123456789abcdefABCDEF";
+        int HexValue(char c)
+        {
+            var h = hexDigits.IndexOf(c);
+            return h > 15 ? h - 6 : h;
+        }
+        for (var i = 0; i < uri.Length;)
+        {
+            var c = uri[i];
+            if (c != '%')
+            {
+                i++;
+                continue;
+            }
+            if (i + 2 >= uri.Length)
+            {
+                throw new XPathException("% sign in URI must be followed by two hex digits" + Err.Wrap(uri));
+            }
+            var h1 = HexValue(uri[i + 1]);
+            var h2 = HexValue(uri[i + 2]);
+            if (h1 < 0 || h2 < 0)
+            {
+                throw new XPathException("% sign in URI must be followed by two hex digits" + Err.Wrap(uri));
+            }
+            var expectedOctets = Utf8RepresentationLength[h1];
+            if (expectedOctets == -1)
+            {
+                throw new XPathException("First %-encoded octet in URI is not valid as the start of a UTF-8 " +
+                    "character: first two bits must not be '10'" + Err.Wrap(uri));
+            }
+            i += 3;
+            for (var q = 1; q < expectedOctets; q++)
+            {
+                // As in the Java, "%C3%A" at the end reads past it (unreachable from the
+                // functions, whose URIs have well-formed escapes)
+                if (i + 2 > uri.Length || uri[i] != '%')
+                {
+                    throw new XPathException("Incomplete %-encoded UTF-8 octet sequence in URI " + Err.Wrap(uri));
+                }
+                h1 = HexValue(uri[i + 1]);
+                h2 = HexValue(uri[i + 2]);
+                if (h1 < 0 || h2 < 0)
+                {
+                    throw new XPathException("Invalid %-encoded UTF-8 octet sequence in URI" + Err.Wrap(uri));
+                }
+                if (Utf8RepresentationLength[h1] != -1)
+                {
+                    throw new XPathException("In a URI, a %-encoded UTF-8 octet after the first " +
+                        "must have '10' as the first two bits" + Err.Wrap(uri));
+                }
+                i += 3;
+            }
+        }
     }
 }

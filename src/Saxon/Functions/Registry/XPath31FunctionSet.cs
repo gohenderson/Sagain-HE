@@ -74,9 +74,13 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
                         Star, 0)
                 .Arg(0, AnyXNodeType.Instance, Star | Nav, null));
 
-        Register("json-doc", 1, NotPorted("resource resolvers"));
+        Register("json-doc", 1, e => e.Populate(() => new JsonDoc(), AnyItemType.Instance, Opt, Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, null));
 
-        Register("json-doc", 2, NotPorted("resource resolvers"));
+        Register("json-doc", 2, e => e.Populate(() => new JsonDoc(), AnyItemType.Instance, Opt, Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, null)
+                .Arg(1, MapType.AnyMapType, One, null)
+                .SetOptionDetails(ParseJsonFn.MakeOptionsParameter(31)));
 
         Register("json-to-xml", 1, e => e.Populate(() => new JsonToXmlFn(), AnyItemType.Instance, Opt, Late | New)
                 .Arg(0, BuiltInAtomicType.String, Opt, null));

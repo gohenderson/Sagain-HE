@@ -209,17 +209,26 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
         Register("tail", 1, e => e.Populate(() => new TailFn(), AnyItemType.Instance, Star, AsArg0 | Filter)
                 .Arg(0, AnyItemType.Instance, Star | Tra, null));
 
-        Register("unparsed-text", 1, NotPorted("resource resolvers"));
+        Register("unparsed-text", 1, e => e.Populate(() => new UnparsedText(), BuiltInAtomicType.String, Opt, Base | Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, null));
 
-        Register("unparsed-text", 2, NotPorted("resource resolvers"));
+        Register("unparsed-text", 2, e => e.Populate(() => new UnparsedText(), BuiltInAtomicType.String, Opt, Base | Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
-        Register("unparsed-text-available", 1, NotPorted("resource resolvers"));
+        Register("unparsed-text-available", 1, e => e.Populate(() => new UnparsedTextAvailable(), BuiltInAtomicType.Boolean, One, Base | Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, BooleanValue.False));
 
-        Register("unparsed-text-available", 2, NotPorted("resource resolvers"));
+        Register("unparsed-text-available", 2, e => e.Populate(() => new UnparsedTextAvailable(), BuiltInAtomicType.Boolean, One, Base | Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, BooleanValue.False)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
-        Register("unparsed-text-lines", 1, NotPorted("resource resolvers"));
+        Register("unparsed-text-lines", 1, e => e.Populate(() => new UnparsedTextLines(), BuiltInAtomicType.String, Star, Base | Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, null));
 
-        Register("unparsed-text-lines", 2, NotPorted("resource resolvers"));
+        Register("unparsed-text-lines", 2, e => e.Populate(() => new UnparsedTextLines(), BuiltInAtomicType.String, Star, Base | Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
         Register("uri-collection", 0, NotPorted("collections"));
 
