@@ -28,12 +28,12 @@ namespace Saxon.Query;
 /// <remarks>
 /// <para>
 /// Ported so far: the version and module declarations, the prolog's setters, namespace,
-/// variable, context item, function and option declarations, annotations, and XQuery's string
-/// literals (with entity and character references). Static errors are thrown at once: the
+/// variable, context item, function and option declarations, annotations, XQuery's string
+/// literals (with entity and character references), and FLWOR expressions. Static errors are thrown at once: the
 /// Java reports each to the error reporter, which this port hasn't got, then throws it.
 /// </para>
 /// <para>
-/// Not ported yet: FLWOR expressions beyond XPath's <c>for</c> and <c>let</c>,
+/// Not ported yet: XQuery 4.0's FLWOR clauses and Saxon's <c>trace</c> clause,
 /// <c>typeswitch</c>, <c>switch</c>, <c>validate</c>, extension expressions, <c>try</c>/<c>catch</c>,
 /// node constructors, string constructors, module imports (parsed, but not applied) and
 /// library modules. Not ported: schema imports (Saxon-EE, so XQST0009), XQuery Update, memo
@@ -1745,6 +1745,652 @@ public class XQueryParser : XPathParser
             }
             return char.ConvertFromUtf32(value);
         }
+    }
+
+    /// <summary>
+    /// Parses a FLWOR expression: <c>for</c>, <c>let</c>, <c>window</c>, <c>count</c>,
+    /// <c>group by</c>, <c>where</c> and <c>order by</c> clauses, then <c>return</c>.
+    /// </summary>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    /// <remarks>
+    /// The Java's 4.0 clauses (<c>for member/key/value</c>, <c>while</c>, destructuring
+    /// <c>let</c>) and Saxon's <c>trace</c> clause aren't ported yet.
+    /// </remarks>
+    protected override Expression ParseFLWORExpression()
+    {
+        var flwor = new Expr.Flwor.FlworExpression();
+        var exprOffset = Tokenizer.CurrentTokenStartOffset;
+        var clauseList = new List<Expr.Flwor.Clause>(4);
+        while (true)
+        {
+            var offset = Tokenizer.CurrentTokenStartOffset;
+            if (IsKeyword("for"))
+            {
+                var second = Tokenizer.PeekAhead();
+                if (IsKeyword(second, "tumbling") || IsKeyword(second, "sliding"))
+                {
+                    ParseWindowClause(flwor, clauseList);
+                }
+                else
+                {
+                    if (IsKeyword(second, "member") || IsKeyword(second, "key") || IsKeyword(second, "value"))
+                    {
+                        if (LanguageVersion < 40)
+                        {
+                            Grumble("The 'for member/key/value' clause requires XQuery 4.0 to be enabled");
+                        }
+                        throw new NotSupportedException("The 'for member/key/value' clause isn't ported yet");
+                    }
+                    ParseForClause(flwor, clauseList);
+                }
+            }
+            else if (IsKeyword("let"))
+            {
+                ParseLetClause(flwor, clauseList);
+            }
+            else if (TryKeyword("count"))
+            {
+                ParseCountClause(clauseList);
+            }
+            else if (TryKeywordPair("group", "by"))
+            {
+                ParseGroupByClause(flwor, clauseList);
+            }
+            else if (TryKeyword("where"))
+            {
+                var condition = ParseExprSingle();
+                var clause = new Expr.Flwor.WhereClause(flwor, condition);
+                SetLocation(clause, Tokenizer.CurrentTokenStartOffset);
+                clause.IsRepeated = ContainsLoopingClause(clauseList);
+                clauseList.Add(clause);
+            }
+            else if (IsKeyword("while"))
+            {
+                if (LanguageVersion < 40)
+                {
+                    Grumble("The 'while' clause requires XQuery 4.0 to be enabled");
+                }
+                throw new NotSupportedException("The 'while' clause isn't ported yet");
+            }
+            else if (IsKeyword("trace"))
+            {
+                throw new NotSupportedException("Saxon's 'trace' clause isn't ported");
+            }
+            else if (IsKeyword("stable") || IsKeyword("order"))
+            {
+                // "stable" is read and ignored: Saxon's ordering is always stable.
+                if (IsKeyword("stable"))
+                {
+                    NextToken();
+                    if (!IsKeyword("order"))
+                    {
+                        Grumble("'stable' must be followed by 'order by'");
+                    }
+                }
+                var tupleExpression = new Expr.Flwor.TupleExpression();
+                var vars = new List<LocalVariableReference>();
+                foreach (var c in clauseList)
+                {
+                    foreach (var b in c.RangeVariables)
+                    {
+                        vars.Add(new LocalVariableReference(b));
+                    }
+                }
+                tupleExpression.SetVariables(vars);
+                NextToken();
+                if (!IsKeyword("by"))
+                {
+                    Grumble("'order' must be followed by 'by'");
+                }
+                NextToken();
+                var sortSpecList = ParseSortDefinition();
+                var keys = new Expr.Sort.SortKeyDefinition[sortSpecList.Count];
+                for (var i = 0; i < keys.Length; i++)
+                {
+                    var spec = sortSpecList[i];
+                    var key = new Expr.Sort.SortKeyDefinition(LanguageVersion);
+                    key.SetSortKey(spec.SortKey, false);
+                    key.Order = new StringLiteral(spec.Ascending ? "ascending" : "descending");
+                    key.EmptyLeast = spec.EmptyLeast;
+                    if (spec.Collation is not null)
+                    {
+                        var comparator = StaticContext.Configuration.GetCollation(spec.Collation);
+                        if (comparator is null)
+                        {
+                            Grumble("Unknown collation '" + spec.Collation + '\'', "XQST0076");
+                        }
+                        key.Collation = comparator;
+                    }
+                    keys[i] = key;
+                }
+                var orderBy = new Expr.Flwor.OrderByClause(flwor, keys, tupleExpression)
+                {
+                    IsRepeated = ContainsLoopingClause(clauseList),
+                };
+                clauseList.Add(orderBy);
+            }
+            else
+            {
+                break;
+            }
+            SetLocation(clauseList[clauseList.Count - 1], offset);
+        }
+
+        var returnOffset = Tokenizer.CurrentTokenStartOffset;
+        ReadKeyword("return");
+        var returnExpression = ParseExprSingle();
+        SetLocation(returnExpression, returnOffset);
+        returnExpression = MakeTracer(returnExpression, null);
+
+        for (var i = clauseList.Count - 1; i >= 0; i--)
+        {
+            for (var n = 0; n < clauseList[i].RangeVariables.Length; n++)
+            {
+                UndeclareRangeVariable();
+            }
+        }
+
+        flwor.Init(clauseList, returnExpression);
+        SetLocation(flwor, exprOffset);
+        return flwor;
+    }
+
+    /// <summary>Whether any of the clauses can give more than one tuple.</summary>
+    /// <param name="clauseList">The clauses.</param>
+    protected static bool ContainsLoopingClause(List<Expr.Flwor.Clause> clauseList) =>
+        clauseList is not null && clauseList.Exists(Expr.Flwor.FlworExpression.IsLoopingClause);
+
+    // ForClause ::= "for" ForBinding ("," ForBinding)*
+    // ForBinding ::= "$" VarName TypeDeclaration? ("allowing" "empty")? PositionalVar? "in" ExprSingle
+    private void ParseForClause(Expr.Flwor.FlworExpression flwor, List<Expr.Flwor.Clause> clauseList)
+    {
+        var first = true;
+        do
+        {
+            NextToken();
+            if (IsKeyword("member") || IsKeyword("key") || IsKeyword("value"))
+            {
+                if (LanguageVersion < 40)
+                {
+                    Grumble("The 'for member/key/value' syntax requires XQuery 4.0 to be enabled");
+                }
+                throw new NotSupportedException("The 'for member/key/value' clause isn't ported yet");
+            }
+
+            var offset = Tokenizer.CurrentTokenStartOffset;
+            var clause = new Expr.Flwor.ForClause
+            {
+                IsRepeated = !first || ContainsLoopingClause(clauseList),
+            };
+            first = false;
+            SetLocation(clause, offset);
+            clauseList.Add(clause);
+
+            var varQName = ReadVariableName();
+            var iterandType = SequenceType.SingleItem;
+
+            var explicitType = false;
+            if (IsKeyword("as"))
+            {
+                explicitType = true;
+                NextToken();
+                iterandType = ParseSequenceType();
+            }
+
+            var allowingEmpty = false;
+            if (IsKeyword("allowing"))
+            {
+                allowingEmpty = true;
+                clause.IsAllowingEmpty = true;
+                if (!explicitType)
+                {
+                    iterandType = SequenceType.OptionalItem;
+                }
+                NextToken();
+                if (!IsKeyword("empty"))
+                {
+                    Grumble("After 'allowing', expected 'empty'");
+                }
+                NextToken();
+            }
+
+            if (explicitType && !allowingEmpty && iterandType.Cardinality != StaticProperty.ExactlyOne)
+            {
+                Warning("Occurrence indicator on singleton range variable has no effect", "SXWN9039");
+                iterandType = SequenceType.MakeSequenceType(iterandType.PrimaryType, StaticProperty.ExactlyOne);
+            }
+
+            var binding = new Expr.Flwor.LocalVariableBinding(varQName, iterandType);
+            clause.RangeVariable = binding;
+
+            if (IsKeyword("at"))
+            {
+                NextToken();
+                var posQName = ReadVariableName();
+                if (posQName.Equals(varQName))
+                {
+                    Grumble("The two variables declared in a single 'for' clause must have different names", "XQST0089");
+                }
+                var positionVarType = allowingEmpty
+                    ? BuiltInAtomicType.NonNegativeInteger.One()
+                    : BuiltInAtomicType.PositiveInteger.One();
+                clause.PositionVariable = new Expr.Flwor.LocalVariableBinding(posQName, positionVarType);
+            }
+            ReadKeyword("in");
+            var collection = ParseExprSingle();
+            clause.InitSequence(flwor, collection);
+            DeclareRangeVariable(binding);
+            if (clause.PositionVariable is { } pos)
+            {
+                DeclareRangeVariable(pos);
+            }
+            if (allowingEmpty)
+            {
+                CheckForClauseAllowingEmpty(clause);
+            }
+        }
+        while (Tokenizer.CurrentToken == Token.Comma);
+    }
+
+    private void CheckForClauseAllowingEmpty(Expr.Flwor.ForClause clause)
+    {
+        if (LanguageVersion < 30)
+        {
+            Grumble("The 'allowing empty' option requires XQuery 3.0");
+        }
+        var type = clause.RangeVariable.RequiredType;
+        if (!Value.Cardinality.AllowsZero(type.Cardinality))
+        {
+            Warning("When 'allowing empty' is specified, the occurrence indicator on the range variable type should be '?'", "SXWN9039");
+        }
+    }
+
+    // LetClause ::= "let" "$" VarName TypeDeclaration? ":=" ExprSingle ("," "$" VarName TypeDeclaration? ":=" ExprSingle)*
+    private void ParseLetClause(Expr.Flwor.FlworExpression flwor, List<Expr.Flwor.Clause> clauseList)
+    {
+        do
+        {
+            var clause = new Expr.Flwor.LetClause();
+            SetLocation(clause, Tokenizer.CurrentTokenStartOffset);
+            clause.IsRepeated = ContainsLoopingClause(clauseList);
+            clauseList.Add(clause);
+            NextToken();
+            ReadToken(Token.Dollar);
+
+            if (LanguageVersion >= 40 && Tokenizer.CurrentToken is var tok &&
+                (tok == Token.LParen || tok == Token.LSqB || tok == Token.LCurly))
+            {
+                throw new NotSupportedException("Destructuring 'let' clauses aren't ported yet");
+            }
+            var name = ReadName();
+            var varQName = MakeStructuredQName(name, NamespaceUri.Null);
+            var requiredType = ReadOptionalAsClause(SequenceType.AnySequence);
+
+            var v = new Expr.Flwor.LocalVariableBinding(varQName, requiredType);
+            ReadToken(Token.ColonEquals);
+            clause.InitSequence(flwor, ParseExprSingle());
+            clause.RangeVariable = v;
+            DeclareRangeVariable(v);
+        }
+        while (Tokenizer.CurrentToken == Token.Comma);
+    }
+
+    private void ParseCountClause(List<Expr.Flwor.Clause> clauseList)
+    {
+        var clause = new Expr.Flwor.CountClause();
+        SetLocation(clause, Tokenizer.CurrentTokenStartOffset);
+        clause.IsRepeated = ContainsLoopingClause(clauseList);
+        clauseList.Add(clause);
+        var varQName = ReadVariableName();
+        var v = new Expr.Flwor.LocalVariableBinding(varQName, SequenceType.AnySequence);
+        clause.RangeVariable = v;
+        DeclareRangeVariable(v);
+    }
+
+    private void ParseGroupByClause(Expr.Flwor.FlworExpression flwor, List<Expr.Flwor.Clause> clauseList)
+    {
+        var clause = new Expr.Flwor.GroupByClause(StaticContext.Configuration);
+        SetLocation(clause, Tokenizer.CurrentTokenStartOffset);
+        clause.IsRepeated = ContainsLoopingClause(clauseList);
+        var variableNames = new List<StructuredQName>();
+        var collations = new List<string>();
+        while (true)
+        {
+            var type = SequenceType.AnySequence;
+            var varQName = ReadVariableName();
+            if (IsKeyword("as"))
+            {
+                NextToken();
+                type = ParseSequenceType();
+                if (Tokenizer.CurrentToken != Token.ColonEquals)
+                {
+                    Grumble("In group by, if the type is declared then it must be followed by ':= value'");
+                }
+            }
+            if (Tokenizer.CurrentToken == Token.ColonEquals)
+            {
+                // As in the Java, the location set here is the group by clause's (it already has one).
+                var letClause = new Expr.Flwor.LetClause();
+                SetLocation(clause, Tokenizer.CurrentTokenStartOffset);
+                clauseList.Add(letClause);
+                NextToken();
+
+                var v = new Expr.Flwor.LocalVariableBinding(varQName, type);
+                var value = ParseExprSingle();
+                var atomizedValue = Atomizer.MakeAtomizer(value, () => new RoleDiagnostic(RoleDiagnostic.Misc, "grouping key", 0));
+                letClause.InitSequence(flwor, atomizedValue);
+                letClause.RangeVariable = v;
+                DeclareRangeVariable(v);
+            }
+            variableNames.Add(varQName);
+            if (IsKeyword("collation"))
+            {
+                NextToken();
+                collations.Add(ExpectStringLiteral());
+                NextToken();
+            }
+            else
+            {
+                collations.Add(StaticContext.DefaultCollationName);
+            }
+            if (Tokenizer.CurrentToken == Token.Comma)
+            {
+                NextToken();
+            }
+            else
+            {
+                break;
+            }
+        }
+        // Each grouping variable is both a reference (to a variable of the stream before the
+        // grouping) and a declaration (of a variable of the stream after it).
+        var groupingTupleExpr = new Expr.Flwor.TupleExpression();
+        var retainedTupleExpr = new Expr.Flwor.TupleExpression();
+        var groupingRefs = new List<LocalVariableReference>();
+        var retainedRefs = new List<LocalVariableReference>();
+        var groupedBindings = new List<Expr.Flwor.LocalVariableBinding>();
+        foreach (var q in variableNames)
+        {
+            if (!LocateDeclaration(clauseList, groupingRefs, groupedBindings, q))
+            {
+                Grumble("The grouping variable " + q.DisplayName + " must be the name of a variable bound earlier in the FLWOR expression",
+                    "XQST0094");
+            }
+        }
+        groupingTupleExpr.SetVariables(groupingRefs);
+        clause.InitGroupingTupleExpression(flwor, groupingTupleExpr);
+
+        var ungroupedBindings = new List<Expr.Flwor.LocalVariableBinding>();
+        for (var i = clauseList.Count - 1; i >= 0; i--)
+        {
+            foreach (var b in clauseList[i].RangeVariables)
+            {
+                if (!groupedBindings.Contains(b))
+                {
+                    ungroupedBindings.Add(b);
+                    retainedRefs.Add(new LocalVariableReference(b));
+                }
+            }
+        }
+
+        retainedTupleExpr.SetVariables(retainedRefs);
+        clause.InitRetainedTupleExpression(flwor, retainedTupleExpr);
+
+        var bindings = new Expr.Flwor.LocalVariableBinding[groupedBindings.Count + ungroupedBindings.Count];
+        var k = 0;
+        foreach (var b in groupedBindings)
+        {
+            bindings[k++] = new Expr.Flwor.LocalVariableBinding(b.VariableQName, b.RequiredType);
+        }
+        foreach (var b in ungroupedBindings)
+        {
+            var itemType = b.RequiredType.PrimaryType;
+            bindings[k++] = new Expr.Flwor.LocalVariableBinding(b.VariableQName, SequenceType.MakeSequenceType(itemType, StaticProperty.AllowsZeroOrMore));
+        }
+
+        for (var z = groupedBindings.Count; z < bindings.Length; z++)
+        {
+            DeclareRangeVariable(bindings[z]);
+        }
+        for (var z = 0; z < groupedBindings.Count; z++)
+        {
+            DeclareRangeVariable(bindings[z]);
+        }
+
+        clause.SetVariableBindings(bindings);
+        var stringCollators = new IStringCollator[collations.Count];
+        for (var i = 0; i < collations.Count; i++)
+        {
+            stringCollators[i] = StaticContext.Configuration.GetCollation(collations[i])!;
+        }
+        clause.SetStringCollators(stringCollators);
+        clauseList.Add(clause);
+    }
+
+    private static bool LocateDeclaration(List<Expr.Flwor.Clause> clauseList, List<LocalVariableReference> groupingRefs,
+        List<Expr.Flwor.LocalVariableBinding> groupedBindings, StructuredQName q)
+    {
+        for (var i = clauseList.Count - 1; i >= 0; i--)
+        {
+            foreach (var b in clauseList[i].RangeVariables)
+            {
+                if (q.Equals(b.VariableQName))
+                {
+                    groupedBindings.Add(b);
+                    groupingRefs.Add(new LocalVariableReference(b));
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void ParseWindowClause(Expr.Flwor.FlworExpression flwor, List<Expr.Flwor.Clause> clauseList)
+    {
+        var clause = new Expr.Flwor.WindowClause();
+        SetLocation(clause, Tokenizer.CurrentTokenStartOffset);
+        clause.IsRepeated = ContainsLoopingClause(clauseList);
+        NextToken();
+        clause.IsSlidingWindow = IsKeyword("sliding");
+        NextToken();
+        if (!IsKeyword("window"))
+        {
+            Grumble("after 'sliding' or 'tumbling', expected 'window', but found " + CurrentTokenDisplay());
+        }
+        NextToken();
+        var windowVarName = ReadVariableName();
+        var windowType = ReadOptionalAsClause(SequenceType.AnySequence);
+
+        var windowVar = new Expr.Flwor.LocalVariableBinding(windowVarName, windowType);
+        clause.SetVariableBinding(Expr.Flwor.WindowClause.WindowVar, windowVar);
+
+        // The items of the input needn't all be of the window's item type (test case SlidingWindowExpr507).
+        var windowItemTypeMandatory = SequenceType.SingleItem;
+        var windowItemTypeOptional = SequenceType.OptionalItem;
+
+        ReadKeyword("in");
+        clause.InitSequence(flwor, ParseExprSingle());
+        if (IsKeyword("start"))
+        {
+            NextToken();
+            ParseWindowVariables(clause, Expr.Flwor.WindowClause.StartItem, windowItemTypeMandatory, windowItemTypeOptional);
+            if (IsKeyword("when"))
+            {
+                NextToken();
+                clause.InitStartCondition(flwor, ParseExprSingle());
+            }
+            else if (LanguageVersion >= 40)
+            {
+                clause.InitStartCondition(flwor, Literal.MakeLiteral(BooleanValue.True, flwor));
+            }
+            else
+            {
+                Grumble("Expected 'when' condition for window start, but found " + CurrentTokenDisplay());
+            }
+        }
+        else if (LanguageVersion >= 40)
+        {
+            clause.InitStartCondition(flwor, Literal.MakeLiteral(BooleanValue.True, flwor));
+        }
+        else
+        {
+            Grumble("in window clause, expected 'start', but found " + CurrentTokenDisplay());
+        }
+        if (IsKeyword("only"))
+        {
+            clause.IsIncludeUnclosedWindows = false;
+            NextToken();
+        }
+        if (IsKeyword("end"))
+        {
+            NextToken();
+            ParseWindowVariables(clause, Expr.Flwor.WindowClause.EndItem, windowItemTypeMandatory, windowItemTypeOptional);
+            if (IsKeyword("when"))
+            {
+                NextToken();
+                clause.InitEndCondition(flwor, ParseExprSingle());
+            }
+            else if (LanguageVersion >= 40)
+            {
+                clause.InitEndCondition(flwor, Literal.MakeLiteral(BooleanValue.True, flwor));
+            }
+            else
+            {
+                Grumble("Expected 'when' condition for window end, but found " + CurrentTokenDisplay());
+            }
+        }
+        else if (clause.IsSlidingWindow)
+        {
+            Grumble("A sliding window requires an end condition");
+        }
+        DeclareRangeVariable(windowVar);
+        clauseList.Add(clause);
+    }
+
+    // Reads the variables of a window's start or end: "$item", "at $pos", "previous $p" and
+    // "next $n", each optional. The roles follow the item's: item, position, previous, next.
+    private void ParseWindowVariables(Expr.Flwor.WindowClause clause, int itemRole, SequenceType mandatory, SequenceType optional)
+    {
+        if (Tokenizer.CurrentToken == Token.Dollar)
+        {
+            var itemVar = new Expr.Flwor.LocalVariableBinding(ReadVariableName(), mandatory);
+            clause.SetVariableBinding(itemRole, itemVar);
+            DeclareRangeVariable(itemVar);
+        }
+        if (IsKeyword("at"))
+        {
+            NextToken();
+            var positionVar = new Expr.Flwor.LocalVariableBinding(ReadVariableName(), BuiltInAtomicType.Integer.One());
+            clause.SetVariableBinding(itemRole + 1, positionVar);
+            DeclareRangeVariable(positionVar);
+        }
+        if (IsKeyword("previous"))
+        {
+            NextToken();
+            var previousVar = new Expr.Flwor.LocalVariableBinding(ReadVariableName(), optional);
+            clause.SetVariableBinding(itemRole + 2, previousVar);
+            DeclareRangeVariable(previousVar);
+        }
+        if (IsKeyword("next"))
+        {
+            NextToken();
+            var nextVar = new Expr.Flwor.LocalVariableBinding(ReadVariableName(), optional);
+            clause.SetVariableBinding(itemRole + 3, nextVar);
+            DeclareRangeVariable(nextVar);
+        }
+    }
+
+    private List<SortSpec> ParseSortDefinition()
+    {
+        var sortSpecList = new List<SortSpec>(5);
+        while (true)
+        {
+            var sortSpec = new SortSpec(ParseExprSingle())
+            {
+                Ascending = true,
+                EmptyLeast = Module.IsEmptyLeast,
+                Collation = StaticContext.DefaultCollationName,
+            };
+            if (IsKeyword("ascending"))
+            {
+                NextToken();
+            }
+            else if (IsKeyword("descending"))
+            {
+                sortSpec.Ascending = false;
+                NextToken();
+            }
+            if (IsKeyword("empty"))
+            {
+                NextToken();
+                if (IsKeyword("greatest"))
+                {
+                    sortSpec.EmptyLeast = false;
+                    NextToken();
+                }
+                else if (IsKeyword("least"))
+                {
+                    sortSpec.EmptyLeast = true;
+                    NextToken();
+                }
+                else
+                {
+                    Grumble("'empty' must be followed by 'greatest' or 'least'");
+                }
+            }
+            if (IsKeyword("collation"))
+            {
+                sortSpec.Collation = ReadCollationName();
+            }
+            sortSpecList.Add(sortSpec);
+            if (Tokenizer.CurrentToken == Token.Comma)
+            {
+                NextToken();
+            }
+            else
+            {
+                break;
+            }
+        }
+        return sortSpecList;
+    }
+
+    /// <summary>Reads <c>collation "uri"</c>'s URI, resolving it against the static base URI.</summary>
+    /// <returns>The collation name.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    protected string ReadCollationName()
+    {
+        NextToken();
+        var collationName = UriLiteral(ExpectStringLiteral());
+        try
+        {
+            var collationUri = new JavaUri(collationName);
+            // The Java throws NullPointerException when there's no static base URI; the port
+            // leaves the name unresolved, so it isn't a known collation (SAXON-BUGS.md, 66).
+            if (!collationUri.IsAbsolute && StaticContext.StaticBaseUri is { } baseUri)
+            {
+                collationName = new JavaUri(baseUri).Resolve(collationUri).ToString();
+            }
+        }
+        catch (FormatException)
+        {
+            Grumble("Collation name '" + collationName + "' is not a valid URI", "XQST0046");
+            collationName = NamespaceConstant.CodepointCollationUri;
+        }
+        NextToken();
+        return collationName;
+    }
+
+    private sealed class SortSpec(Expression sortKey)
+    {
+        public Expression SortKey { get; } = sortKey;
+
+        public bool Ascending { get; set; }
+
+        public bool EmptyLeast { get; set; }
+
+        public string? Collation { get; set; }
     }
 
     /// <inheritdoc/>

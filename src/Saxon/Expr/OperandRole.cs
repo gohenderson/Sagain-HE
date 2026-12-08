@@ -44,6 +44,8 @@ public sealed class OperandRole
     public static readonly OperandRole ConstrainedSingleAtomic = new(ConstrainedClass, OperandUsage.Absorption, SequenceType.SingleAtomic);
     public static readonly OperandRole ConstrainedAtomicSequence = new(ConstrainedClass, OperandUsage.Absorption, SequenceType.AtomicSequence);
     public static readonly OperandRole NewFocusAtomic = new(UsesNewFocus | HigherOrder, OperandUsage.Absorption, SequenceType.AtomicSequence);
+    public static readonly OperandRole FlworTupleConstrained = new(HigherOrder | ConstrainedClass, OperandUsage.Navigation,
+        SequenceType.AnySequence, expr => expr is Flwor.TupleExpression);
 #pragma warning restore CS1591
 
     /// <summary>A role.</summary>

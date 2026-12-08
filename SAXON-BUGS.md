@@ -82,6 +82,9 @@ a test (CLAUDE.md).
 | 63 | `serialize/XHTMLURIEscaper.startElement` | The xhtml method chooses URI attributes with the html method's case-blind, namespace-blind test | [#47] | No |
 | 64 | `query/StaticQueryContext.declareGlobalVariable` | A value that isn't atomic or empty makes every query compiled with the context throw `NullPointerException` | [#49] | No |
 | 65 | `query/XQueryParser.processPreamble` | A relative default collation with no static base URI throws `NullPointerException` | [#49] | No |
+| 66 | `query/XQueryParser.readCollationName` | A relative collation in `order by` with no static base URI throws `NullPointerException` | [#50] | No |
+| 67 | `expr/flwor/WindowClausePull.nextTuple` | A window clause after clauses that give no tuples throws `NullPointerException` | [#50] | No |
+| 68 | `expr/flwor/WindowClausePull.nextTuple` | A window that ends in the same step as an earlier one isn't checked against the window variable's type | [#50] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1067,6 +1070,37 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   answers in comments (and out of the reference answers).
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.expr.flwor`
+
+### 67. `WindowClausePull.nextTuple` reads a base iterator it never made
+
+- **Java:** `expr/flwor/WindowClausePull.java`, `nextTuple()`, lines 64-86.
+- **What goes wrong:** on the first call, `baseIterator` is null and `finished` false. When the
+  clauses before the window clause give no tuples, `source.nextTuple` is false, so no iterator
+  is made, and the loop `while (!finished)` calls `baseIterator.next()` on null.
+- **Confirmed:** on the Java reference build: `for $x in (1 to 3)[. > 5] for tumbling window
+  $w in 1 to 3 start when true() return count($w)` throws `NullPointerException`.
+- **Port:** gives no tuples when there is no base iterator, so the query gives `()`.
+- **Test:** `XQueryTests.AWindowClauseAfterClausesWithNoTuplesGivesNone`.
+- **Reported to Saxonica:** no.
+
+### 68. `WindowClausePull.nextTuple` gives out some windows unchecked
+
+- **Java:** `expr/flwor/WindowClausePull.java`, `nextTuple()`, lines 98-146 and 155-161.
+- **What goes wrong:** a window's items are checked against the window variable's type
+  (`WindowClause.checkWindowContents`) only when the window is passed to `despatch`, which
+  happens when it ends and no other window is waiting to be given out in that step. A window
+  that ends in the same step as an earlier one, or that the loop at the end gives out, isn't
+  checked. `for tumbling window $w as xs:integer in (1, 'a') start when true() return $w`
+  closes the window `(1)` and the window `('a')` in the same step, and gives `1, "a"`
+  instead of XPTY0004.
+- **Confirmed:** on the Java reference build: that query gives `1 a`; with `('a', 1)` it
+  gives XPTY0004 for the first window, as it should.
+- **Port:** checks any window that hasn't been checked before giving it out
+  (`WindowClausePull.ProcessWindow`), so the query gives XPTY0004.
+- **Test:** `XQueryTests.EveryWindowIsCheckedAgainstTheWindowVariablesType`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.query`
 
 ### 64. `StaticQueryContext.declareGlobalVariable` gives a node value no static context
@@ -1098,6 +1132,20 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Port:** leaves the name unresolved when there's no base URI, so it isn't a recognized
   collation: XQST0038.
 - **Test:** `XQueryTests.ARelativeDefaultCollationWithNoBaseUriIsNotRecognized`.
+- **Reported to Saxonica:** no.
+
+### 66. `XQueryParser.readCollationName` resolves a relative collation against a missing base URI
+
+- **Java:** `query/XQueryParser.java`, `readCollationName()`, lines 2958-2975.
+- **What goes wrong:** as in bug 65, `order by $x collation "foo"` resolves the relative name
+  with `new URI(env.getStaticBaseURI())`, which throws `NullPointerException` when the query
+  has no static base URI.
+- **Confirmed:** on the Java reference build, with a `StaticQueryContext` that has no base URI:
+  `for $x in (3, 1, 2) order by $x collation "foo" return $x` throws `NullPointerException`;
+  with an absolute unknown name it gives XQST0076.
+- **Port:** leaves the name unresolved when there's no base URI, so it is an unknown
+  collation: XQST0076.
+- **Test:** `XQueryTests.ARelativeOrderByCollationWithNoBaseUriIsUnknown`.
 - **Reported to Saxonica:** no.
 
 ## Adding a bug
@@ -1142,3 +1190,4 @@ owner of this repository.
 [#46]: https://github.com/gohenderson/XsltSharp/pull/46
 [#47]: https://github.com/gohenderson/XsltSharp/pull/47
 [#49]: https://github.com/gohenderson/XsltSharp/pull/49
+[#50]: https://github.com/gohenderson/XsltSharp/pull/50

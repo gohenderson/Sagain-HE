@@ -46,6 +46,9 @@ public sealed class Operand : IEnumerable<Operand>
     /// <summary>The parent expression.</summary>
     public Expression ParentExpression { get; }
 
+    /// <summary>The child expression, or null while it hasn't been set (the Java's getter gives null).</summary>
+    public Expression? ChildExpressionOrNull => _childExpression;
+
     /// <summary>
     /// The child expression. Setting it makes the parent adopt the new child and forget its
     /// static properties.

@@ -254,7 +254,7 @@ public abstract class Expression : IIdentityComparable
             _retainedStaticContext = rsc;
             foreach (var o in Operands())
             {
-                var child = o?.ChildExpression;
+                var child = o?.ChildExpressionOrNull;
                 if (child is not null && child._retainedStaticContext is null)
                 {
                     child.SetRetainedStaticContext(rsc);

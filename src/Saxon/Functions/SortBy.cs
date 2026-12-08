@@ -209,7 +209,7 @@ public class SortBy : SystemFunction
     // search; this does the same, so it makes the same comparisons in the same order. Longer
     // inputs use a stable merge sort, which gives the same order whenever the comparisons are
     // consistent. Exceptions from the comparison pass through.
-    private static TItem[] StableSort<TItem>(TItem[] items, Comparison<TItem> compare)
+    internal static TItem[] StableSort<TItem>(TItem[] items, Comparison<TItem> compare)
     {
         var n = items.Length;
         if (n < 2)

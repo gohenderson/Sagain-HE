@@ -3858,6 +3858,19 @@ public class XPathParser
         }
     }
 
+    /// <summary>Sets a FLWOR clause's location to an offset in the expression, and its package.</summary>
+    /// <param name="clause">The clause.</param>
+    /// <param name="offset">The offset.</param>
+    public void SetLocation(Flwor.Clause clause, int offset)
+    {
+        if (clause is null)
+        {
+            throw new ArgumentNullException(nameof(clause));
+        }
+        clause.Location = MakeLocation(offset);
+        clause.PackageData = _env.PackageData;
+    }
+
     /// <summary>The location of an offset in the expression.</summary>
     /// <param name="offset">The offset.</param>
     /// <returns>The location.</returns>

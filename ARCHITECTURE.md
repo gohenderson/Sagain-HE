@@ -177,7 +177,8 @@ Bottom-up, so each step can be tested on its own against the Java:
 4. XQuery: `query`, one pull request each:
    1. Query modules: the prolog, the query body, global variables, user functions, and a QT3
       driver mode for XQuery (done).
-   2. FLWOR expressions and `order by` (`SortExpression` and its sort keys).
+   2. FLWOR expressions, `order by` and its sort keys (done; XSLT's `SortExpression` comes
+      with XSLT).
    3. Node constructors, direct and computed.
    4. `typeswitch`, `switch`, `try`/`catch`, string constructors and module imports.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
@@ -1550,9 +1551,9 @@ Shape (idiomatic .NET, same behaviour):
   stack, about ten thousand with Linux's 8 MB.
 - Error messages that name a module with no system id say "null", as the Java prints it.
 
-Not ported yet: FLWOR expressions beyond XPath's `for` and `let` (`where`, `order by`,
-`group by`, `count`, windows, positional and typed variables: the next pull request), node
-constructors, `typeswitch`, `switch`, `try`/`catch`, string constructors, extension
+FLWOR expressions are in `net.sf.saxon.expr.flwor`, below.
+
+Not ported yet: node constructors, `typeswitch`, `switch`, `try`/`catch`, string constructors, extension
 expressions, library modules and `import module` (`ApplyModuleImport` throws
 `NotSupportedException`), serialization parameter documents in `declare option output:parameter-document`,
 running a query to a destination (`XQueryExpression.run`), memo functions and the parts of
@@ -1573,3 +1574,59 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   the port gives the value the module's static context.
 - `XQueryParser.processPreamble` throws `NullPointerException` for a relative default
   collation when there's no static base URI; the port leaves it unresolved, which gives XQST0038.
+- `XQueryParser.readCollationName` throws `NullPointerException` for a relative collation in
+  `order by` when there's no static base URI; the port leaves it unresolved, which gives XQST0076.
+
+### `net.sf.saxon.expr.flwor` and XQuery's `order by`: FLWOR expressions
+
+Ported: `FLWORExpression` (`FlworExpression`) and its clauses: `for` (with `at`, `as` and
+`allowing empty`), `let`, `where`, `count`, `order by`, `group by`, and sliding and tumbling
+windows (`ForClause`, `LetClause`, `WhereClause`, `CountClause`, `OrderByClause`,
+`GroupByClause`, `WindowClause`), each with its tuple stream (`TuplePull` and the
+`…ClausePull` classes), `TupleExpression`, `Tuple` (`FlworTuple`), `LocalVariableBinding`,
+`OuterForExpression`, and the optimizer's rewrites (inlining `let`, moving `where` conditions
+into `for` clauses as predicates, and turning a FLWOR of plain `for` and `let` clauses into
+nested `for` and `let` expressions). From `expr.sort`: `SortKeyDefinition`,
+`SortKeyDefinitionList`, `ObjectToBeSorted`, `ItemToBeSorted` and `EmptyGreatestComparer`;
+from `expr`: `ItemTypeCheckingFunction`. `XQueryParser` parses every XQuery 3.1 clause, with
+the Java's checks and messages (XQST0089, XQST0094, XQST0103, XQST0076, SXWN9039).
+
+Shape (idiomatic .NET, same behaviour):
+
+- Only pull evaluation is ported: the `TuplePush` classes and `getPushStream` aren't, as
+  elsewhere in the port.
+- `TupleExpression.evaluateItem` is `EvaluateTuple`, as a tuple isn't an item here
+  (`FlworTuple<T>` holds the values); `EvaluateItem` throws `NotSupportedException`.
+- `OrderByClausePull` sorts with the stable sort `fn:sort-by` uses (`SortBy.StableSort`),
+  which makes the same comparisons as Java's `List.sort`, so values that can't be compared give
+  the same XPTY0004 message.
+- `ItemTypeCheckingFunction` is a class with `MapItem`, not an `ItemMappingFunction`, and the
+  window clause runs it over a window's items directly.
+- `WindowClause.copy` shares the original's variables, as the Java does.
+
+Differences:
+
+- The order of the groups of `group by` is implementation-dependent. The Java's comes from a
+  `HashMap`; the port's groups come in the order of their first tuples. Queries that need an
+  order say `order by` after `group by` (as QT3's tests do).
+- A sort key with a `data-type` (XSLT's `xsl:sort`) throws `NotSupportedException`; XQuery
+  doesn't make them.
+
+Not ported yet: XQuery 4.0's clauses (`for member`, `for key`/`value`, `while`, and
+destructuring `let`), which throw `NotSupportedException`; Saxon's `trace` clause
+(`DiagnosticClause`) and the tracing code injector; and `FLWORExpression`'s streaming and
+export (`explain`) methods.
+
+Checked against the Java: the FLWOR, `order by`, `group by` and window sections of
+`QueryReference.inputs.txt`; QT3's `prod-ForClause`, `prod-LetClause`, `prod-WhereClause`,
+`prod-CountClause`, `prod-OrderByClause`, `prod-GroupByClause` and `prod-WindowClause` tests,
+whose failures left are node constructors and other parts not ported yet.
+
+Java bugs not kept (each has a test in `XQueryTests`, and each was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `WindowClausePull.nextTuple` reads a base iterator it never made when the clauses before give
+  no tuples, and throws `NullPointerException`; the port gives no tuples.
+- `WindowClausePull.nextTuple` checks a window against the window variable's type only when it
+  passes the window to `despatch`, so a window that ends in the same step as an earlier one is
+  given out unchecked; the port checks every window before giving it out.

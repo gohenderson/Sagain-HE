@@ -72,7 +72,7 @@ public class ForExpression : Assignation
             throw new ArgumentNullException(nameof(visitor));
         }
         SequenceOp.TypeCheck(visitor, contextInfo);
-        if (Literal.IsEmptySequence(Sequence))
+        if (Literal.IsEmptySequence(Sequence) && this is not Flwor.OuterForExpression)
         {
             return Sequence;
         }
@@ -143,7 +143,7 @@ public class ForExpression : Assignation
             return Optimize(visitor, contextInfo);
         }
 
-        if (Literal.IsEmptySequence(Sequence))
+        if (Literal.IsEmptySequence(Sequence) && this is not Flwor.OuterForExpression)
         {
             return Sequence;
         }

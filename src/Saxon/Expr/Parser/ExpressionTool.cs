@@ -418,6 +418,57 @@ public static class ExpressionTool
     }
 
     /// <summary>
+    /// Replaces the subexpressions a selector picks, anywhere in a subtree, with a replacement
+    /// expression (or copies of it).
+    /// </summary>
+    /// <param name="exp">The root of the subtree.</param>
+    /// <param name="selector">Picks the subexpressions to replace.</param>
+    /// <param name="replacement">The replacement.</param>
+    /// <param name="mustCopy">Whether the replacement must be copied even the first time it's used.</param>
+    /// <returns>Whether anything was replaced.</returns>
+    public static bool ReplaceSelectedSubexpressions(Expression exp, Func<Expression, bool> selector, Expression replacement, bool mustCopy)
+    {
+        if (exp is null)
+        {
+            throw new ArgumentNullException(nameof(exp));
+        }
+        var replaced = false;
+        foreach (var o in exp.Operands())
+        {
+            if (replaced)
+            {
+                mustCopy = true;
+            }
+            var child = o.ChildExpression;
+            if (selector(child))
+            {
+                o.ChildExpression = mustCopy ? replacement.Copy(new RebindingMap()) : replacement;
+                replaced = true;
+            }
+            else
+            {
+                replaced |= ReplaceSelectedSubexpressions(child, selector, replacement, mustCopy);
+            }
+        }
+        return replaced;
+    }
+
+    /// <summary>Replaces every reference to a variable within a subtree.</summary>
+    /// <param name="exp">The root of the subtree.</param>
+    /// <param name="binding">The variable.</param>
+    /// <param name="replacement">The expression to use in place of each reference.</param>
+    /// <param name="mustCopy">Whether the replacement must be copied before use.</param>
+    public static void ReplaceVariableReferences(Expression exp, IBinding binding, Expression replacement, bool mustCopy)
+    {
+        var changed = ReplaceSelectedSubexpressions(exp,
+            child => child is VariableReference v && ReferenceEquals(v.Binding, binding), replacement, mustCopy);
+        if (changed)
+        {
+            ResetPropertiesWithinSubtree(exp);
+        }
+    }
+
+    /// <summary>
     /// Forgets the static properties of every expression in a subtree, records again the
     /// references to local variables, and repairs the parent pointers.
     /// </summary>
@@ -628,6 +679,17 @@ public static class ExpressionTool
                 {
                     var pos = ((ForExpression)exp).PositionVariable!;
                     frame.AllocateSlotNumber(pos.VariableQName, pos);
+                }
+            }
+        }
+        if (exp is Flwor.FlworExpression flwor)
+        {
+            foreach (var c in flwor.ClauseList)
+            {
+                foreach (var b in c.RangeVariables)
+                {
+                    b.SlotNumber = nextFree++;
+                    frame?.AllocateSlotNumber(b.VariableQName, b);
                 }
             }
         }

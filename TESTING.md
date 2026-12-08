@@ -157,14 +157,16 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   default.
 
 - XQuery (`query`): `tools/reference/QueryReference.java`, with
-  `tests/Saxon.Tests/Query/QueryReference.inputs.txt` (about 100 queries: version
+  `tests/Saxon.Tests/Query/QueryReference.inputs.txt` (about 150 queries: version
   declarations, global variables (forward references, circularity, types, external ones with
   and without defaults, `%private`), user functions (typed parameters and results, overloading
   by arity, recursion, mutual and forward references, function references, partial
   application, `function-lookup`, reserved namespaces, annotations), namespace declarations,
   every setter in the prolog, decimal formats, options, the context item declaration,
-  `import schema`, a document as context item, entity and character references, and the
-  errors of each) and `QueryReference.expected.txt` (what Saxon's Java XQuery API gives for
+  `import schema`, a document as context item, entity and character references, FLWOR
+  expressions (`for` with positions, types and `allowing empty`, `let`, `where`, `count`,
+  `order by` with directions, empty ordering and collations, `group by` with keys, types and
+  collations, and sliding and tumbling windows), and the errors of each) and `QueryReference.expected.txt` (what Saxon's Java XQuery API gives for
   each: each item's type and value, or a node's path, or the error code and message; `\n` in
   a query is a newline, `doc<TAB>xml` sets the context item, and the external variable `$p` is
   42). `QueryReferenceTests` checks the port against it; `XQueryTests` covers the Java bugs,
