@@ -1545,8 +1545,9 @@ Shape (idiomatic .NET, same behaviour):
   value (the Java's `Parcel`) aren't ported.
 - `UserFunctionCall` checks the stack before each call (`RuntimeHelpers.EnsureSufficientExecutionStack`)
   and raises `XPathException.StackOverflow` (SXLM0001), because .NET can't catch a stack
-  overflow the way the Java catches `StackOverflowError`. Tail calls aren't ported; recursion
-  10,000 calls deep works anyway.
+  overflow the way the Java catches `StackOverflowError`. Tail calls aren't ported, so how
+  deep a query can recurse depends on the thread's stack: thousands of calls with a 1 MB
+  stack, about ten thousand with Linux's 8 MB.
 - Error messages that name a module with no system id say "null", as the Java prints it.
 
 Not ported yet: FLWOR expressions beyond XPath's `for` and `let` (`where`, `order by`,

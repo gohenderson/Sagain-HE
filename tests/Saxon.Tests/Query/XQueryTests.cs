@@ -78,9 +78,10 @@ public class XQueryTests
     [Fact]
     public void DeepRecursionWithinTheStackWorks()
     {
-        // Tail calls aren't ported; recursion this deep fits in the stack anyway.
+        // Tail calls aren't ported, so the depth that fits depends on the thread's stack: this
+        // fits in the 1 MB stack of a .NET Framework test thread on Windows.
         var items = Run(Context(),
-            "declare function local:count($n, $acc) { if ($n eq 0) then $acc else local:count($n - 1, $acc + 1) }; local:count(10000, 0)");
-        Assert.Equal("10000", Assert.Single(items).StringValue);
+            "declare function local:count($n, $acc) { if ($n eq 0) then $acc else local:count($n - 1, $acc + 1) }; local:count(1000, 0)");
+        Assert.Equal("1000", Assert.Single(items).StringValue);
     }
 }
