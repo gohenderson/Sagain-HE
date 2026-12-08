@@ -66,12 +66,15 @@ internal sealed class Qt3Driver
     private readonly XElement _catalog;
     private readonly Dictionary<string, XElement> _globalEnvironments = [];
     // The environment variables QT3's environment-variable tests expect, as other drivers set
-    // them; and fn:trace's output goes nowhere, so it doesn't fill the report.
+    // them; and fn:trace's output goes nowhere, so it doesn't fill the report. XQuery 3.1
+    // (4.12.2) wants every module with an imported namespace to be loaded, however it's reached
+    // (test case modules-31), which in Saxon needs Feature.XQUERY_MULTIPLE_MODULE_IMPORTS.
     private readonly Configuration _config = new()
     {
         EnvironmentVariableResolver = new FixedEnvironmentVariables(),
         Logger = new SilentLogger(),
         ResourceResolver = new SuiteResources(),
+        XQueryMultipleModuleImports = true,
     };
 
     /// <summary>A driver for the suite in the folder, running its XQuery tests or its XPath ones.</summary>
@@ -192,10 +195,9 @@ internal sealed class Qt3Driver
         var test = tc.Element(Fots + "test")!;
         var testFile = (string?)test.Attribute("file");
         var xpath = testFile is null ? test.Value : File.ReadAllText(Path.Combine(dir, testFile));
-        if (tc.Element(Fots + "module") is not null)
-        {
-            return new TestResult(name, Outcome.NotRun, "test case with a library module");
-        }
+        var modules = tc.Elements(Fots + "module")
+            .Select(m => ((string)m.Attribute("uri")!, (string?)m.Attribute("location"), Path.Combine(dir, (string)m.Attribute("file")!)))
+            .ToList();
         var result = tc.Element(Fots + "result")!.Elements().First();
 
         (XElement Env, string Dir) env;
@@ -234,7 +236,7 @@ internal sealed class Qt3Driver
 
         try
         {
-            var actual = _xquery ? EvaluateQuery(environment, xpath) : Evaluate(environment, xpath);
+            var actual = _xquery ? EvaluateQuery(environment, xpath, modules) : Evaluate(environment, xpath);
             var (ok, why) = Check(result, actual, environment);
             return new TestResult(name, ok ? Outcome.Pass : Outcome.Fail, why);
         }
@@ -273,11 +275,15 @@ internal sealed class Qt3Driver
     }
 
     // Compiles and runs the test as a query, giving its items or the error code.
-    private Actual EvaluateQuery(TestEnvironment env, string query)
+    private Actual EvaluateQuery(TestEnvironment env, string query, List<(string Uri, string? Location, string File)> modules)
     {
         try
         {
             var sqc = env.MakeQueryContext();
+            if (modules.Count > 0)
+            {
+                sqc.ModuleUriResolver = new TestModuleResolver(modules);
+            }
             var expression = sqc.CompileQuery(query);
             var dqc = new DynamicQueryContext(_config);
             if (env.ContextItem is not null)
@@ -469,17 +475,22 @@ internal sealed class Qt3Driver
         string.Join(" ", s.Split([' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries));
 
     // Whether an XPath expression with $result bound to the items is true; an error is false.
+    // A result of one item is also the context item, as assertions such as modules-32's
+    // "/result/impl = 'hello'" expect.
     private static bool Holds(TestEnvironment env, string xpath, IList<IItem> items) =>
-        HoldsFor(env, xpath, ("result", items));
+        HoldsFor(env, xpath, items.Count == 1 ? items[0] : null, ("result", items));
 
-    private static bool HoldsFor(TestEnvironment env, string xpath, params (string Name, IList<IItem> Value)[] variables)
+    private static bool HoldsFor(TestEnvironment env, string xpath, params (string Name, IList<IItem> Value)[] variables) =>
+        HoldsFor(env, xpath, null, variables);
+
+    private static bool HoldsFor(TestEnvironment env, string xpath, IItem? contextItem, params (string Name, IList<IItem> Value)[] variables)
     {
         try
         {
             var evaluator = env.MakeEvaluator();
             var declared = variables.Select(v => (Var: evaluator.StaticContext.DeclareVariable(NamespaceUri.Null, v.Name), v.Value)).ToList();
             var expression = evaluator.CreateExpression(xpath);
-            var context = expression.CreateDynamicContext(null);
+            var context = expression.CreateDynamicContext(contextItem);
             env.BindVariables(context);
             foreach (var (v, value) in declared)
             {
@@ -904,5 +915,27 @@ internal sealed class SilentLogger : Logger
 {
     public override void Println(string message, int severity)
     {
+    }
+}
+
+// Gives the library modules a test case lists for a module namespace: those whose location
+// matches a location hint, if any do, or else all of them; null, for the standard resolver,
+// when it lists none.
+internal sealed class TestModuleResolver(List<(string Uri, string? Location, string File)> modules) : IModuleUriResolver
+{
+    public StreamSource[]? Resolve(string? moduleUri, string? baseUri, string[] locations)
+    {
+        var candidates = modules.Where(m => m.Uri == moduleUri).ToList();
+        var located = candidates
+            .Where(m => m.Location is not null && locations.Any(h => h == m.Location || h.EndsWith("/" + m.Location, StringComparison.Ordinal)))
+            .ToList();
+        if (located.Count > 0)
+        {
+            candidates = located;
+        }
+        var sources = candidates
+            .Select(m => new StreamSource(File.OpenRead(m.File), new Uri(Path.GetFullPath(m.File)).AbsoluteUri))
+            .ToArray();
+        return sources.Length == 0 ? null : sources;
     }
 }

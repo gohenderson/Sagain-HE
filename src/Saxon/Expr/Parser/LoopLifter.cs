@@ -18,8 +18,8 @@ namespace Saxon.Expr.Parser;
 /// value to a variable, so that it's evaluated once.
 /// </summary>
 /// <remarks>
-/// XSLT and XQuery's try/catch (<c>TryCatch</c>) and Saxon's <c>PseudoExpression</c>, which the
-/// Java doesn't lift out of, aren't ported yet. Trace messages go to
+/// Saxon's <c>PseudoExpression</c>, which the Java doesn't lift out of, isn't ported yet. Trace
+/// messages go to
 /// <see cref="Configuration.Logger"/>.
 /// </remarks>
 public sealed class LoopLifter
@@ -133,6 +133,10 @@ public sealed class LoopLifter
                 {
                     return parent;
                 }
+            }
+            else if (parent is TryCatch)
+            {
+                return parent;
             }
             exp = parent;
             parent = parent.ParentExpression;

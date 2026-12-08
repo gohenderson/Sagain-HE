@@ -59,6 +59,22 @@ public class Configuration
     public bool AllowSyntaxExtensions { get; set; }
 
     /// <summary>
+    /// Whether an XQuery <c>import module</c> loads the modules at its location hints even when
+    /// a module for the same namespace is loaded already
+    /// (Feature.XQUERY_MULTIPLE_MODULE_IMPORTS); false by default.
+    /// </summary>
+    public bool XQueryMultipleModuleImports { get; set; }
+
+    /// <summary>
+    /// The module URI resolver used for XQuery <c>import module</c> when the static query
+    /// context has none, or its resolver gives null (Java <c>getStandardModuleURIResolver()</c>).
+    /// </summary>
+    public Lib.IModuleUriResolver StandardModuleUriResolver =>
+        _standardModuleUriResolver ??= new Lib.StandardModuleUriResolver(this);
+
+    private Lib.IModuleUriResolver? _standardModuleUriResolver;
+
+    /// <summary>
     /// Whether an expression that can only succeed if a value is empty is allowed in XPath 4.0
     /// (with a warning) rather than a static type error (Java <c>Feature.ALLOW_IMPLAUSIBLE_EXPRESSIONS</c>);
     /// false by default.

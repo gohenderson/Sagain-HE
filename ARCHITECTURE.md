@@ -180,7 +180,7 @@ Bottom-up, so each step can be tested on its own against the Java:
    2. FLWOR expressions, `order by` and its sort keys (done; XSLT's `SortExpression` comes
       with XSLT).
    3. Node constructors, direct and computed (done).
-   4. `typeswitch`, `switch`, `try`/`catch`, string constructors and module imports.
+   4. `typeswitch`, `switch`, `try`/`catch`, string constructors and module imports (done).
 5. XSLT: `style`, `trans`, the rest of `s9api`.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
@@ -1698,3 +1698,77 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `NamespaceConstructor`'s elaborators drop the prefix `checkPrefix` returns, so a computed
   prefix keeps its surrounding whitespace (`namespace {" p "} {...}` makes the prefix " p ");
   the port uses the checked prefix.
+
+### `net.sf.saxon.query` and `expr`: try/catch, typeswitch, switch, string constructors and module imports
+
+Ported: from `expr`, `TryCatch`, `SwitchCaseComparison` and `SwitchCaseComparer`; from
+`functions.registry`, `saxon:dynamic-error-info` (`VendorFunctionSetHE.DynamicErrorInfoFn`),
+which the error variables (`$err:code` and the rest) compile to, with the current exception
+of `XPathContextMajor` (`CurrentException`); from `query`, `QueryReader` and the rest of
+`XQueryParser` and `QueryModule` for library modules (`parseLibraryModule`,
+`applyModuleImport`, `makeQueryModule`); from `lib`, `ModuleURIResolver`
+(`IModuleUriResolver`) and `StandardModuleURIResolver`. `XQueryParser` parses `typeswitch`
+(to a `let` and a chain of `instance of` tests, as the Java does), `switch` (to a `let` and a
+`Choose` of `SwitchCaseComparison`s, which the optimizer can make a switch), `try`/`catch`,
+string constructors (to `concat()` of the parts and `string-join()` of each enclosed
+expression), extension expressions (Saxon-HE recognizes no pragma, so the expression is its
+fallback; a Saxon pragma gets the Java's warning), `validate` (XQST0009, as Saxon-HE has no
+schemas), and the `as` type of a quantified expression's variables. `StaticQueryContext` gets
+`ModuleUriResolver`, and `Configuration` gets `StandardModuleUriResolver` and
+`XQueryMultipleModuleImports` (Feature.XQUERY_MULTIPLE_MODULE_IMPORTS).
+
+Shape (idiomatic .NET, same behaviour):
+
+- `QueryReader` reads a module's whole stream into memory to look at its first 100 bytes,
+  where the Java marks and resets the stream; the encoding is then read with the port's Java
+  character sets (`JavaCharsets`), replacing bytes it can't decode as Java's
+  `InputStreamReader` does.
+- `TryCatch.CatchClause` is a class rather than a record, for .NET Framework 4.8.
+- `GenericAtomicComparer.ProvideContext` and `ComparesEqual` are virtual, for
+  `SwitchCaseComparer`.
+
+Differences:
+
+- `TryCatch` has no push evaluator (push evaluation is ported only for constructors), so it
+  pushes through its pull evaluator, which evaluates the `try` expression eagerly; see bug 71
+  below for the one case where that changes the result.
+- `$err:stack-trace` and XQuery 4.0's `$err:map` throw `NotSupportedException` when there's an
+  error context: Saxon's stack-trace diagnostics (`StandardDiagnostics.stackTrace`) aren't
+  ported.
+- An error in an imported module is thrown at once. The Java reports it to the module's error
+  reporter and goes on, and fails at the end with "Static errors were reported", whose code is
+  the first error's.
+- Found while porting this, not a bug in the Java: `BuiltInAtomicType.HasSubType` was missing
+  the Java's case for `xs:error` (a subtype of every atomic type), so atomizing an expression
+  whose static type is the empty sequence, such as a global variable bound to `()`, failed with
+  FOTY0012. And the fix for bug 64 gave a declared node value the main module's shared
+  retained static context, made before the prolog's namespaces were declared, so a query with
+  such a variable couldn't call a function by a prefix the prolog declared; it now gets a
+  context of its own.
+
+Not ported: separately compiled query libraries (`QueryLibrary`), tracing, the validating
+pragma `saxon:validate-type` and the `validate` expression (Saxon-EE), `xsl:break` inside
+`xsl:try`, XSLT's `rollback-output`, the error reporter that filters out caught errors, and the
+`finally` clause's XQuery 4.0 checks beyond the Java's (Saxon-HE has no XQuery 4.0).
+
+Checked against the Java: the try/catch, typeswitch, switch, string constructor, pragma,
+quantified expression and validate sections of `QueryReference.inputs.txt`;
+`ModuleImportTests`, whose answers were checked against the Java's query API on the same
+module files; and QT3's XQuery tests, which now run the test cases with library modules: the
+sets for these expressions (`prod-TryCatchExpr`, `prod-TypeswitchExpr`, `prod-SwitchExpr`,
+`prod-StringConstructor`, `prod-ExtensionExpr`, `prod-ModuleImport`, `prod-QuantifiedExpr`)
+all pass.
+
+Java bugs not kept (each has a test, and each was checked against the Java reference build;
+details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `TryCatch`'s push elaborator writes the `try` expression's result straight to the output,
+  and in XQuery an error after some of it fails with XSLT's XTDE3530 instead of being caught
+  (`<a>{try { (1, error()) } catch * { 2 }}</a>`); the port catches it.
+- `XPathParser.resolveVariableReference` takes any variable whose local name is `code`,
+  `value` and so on for the error variable in a `catch` clause, in any namespace, so a global
+  `$code` can't be read there and an undeclared `$code` isn't an error; the port matches the
+  whole name.
+- `StandardModuleURIResolver.resolveModuleURI` returns a module source it couldn't open, so a
+  module that can't be found fails with an I/O error that has no error code instead of
+  XQST0059; the port gives XQST0059.

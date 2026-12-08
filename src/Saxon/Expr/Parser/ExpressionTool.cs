@@ -564,8 +564,9 @@ public static class ExpressionTool
     /// <param name="replacement">The expression to put in place of the references.</param>
     /// <returns>Whether any reference was replaced.</returns>
     /// <remarks>
-    /// The Java doesn't look inside a try/catch (XSLT and XQuery's <c>TryCatch</c>, not ported
-    /// yet) unless the replacement is a literal.
+    /// References inside a try/catch aren't replaced, unless the replacement is a literal: an
+    /// error in the variable's value would otherwise be caught by the catch clause (XSLT 3.0
+    /// test try-029).
     /// </remarks>
     public static bool InlineVariableReferences(Expression expr, IBinding binding, Expression replacement)
     {
@@ -576,6 +577,10 @@ public static class ExpressionTool
         if (replacement is null)
         {
             throw new ArgumentNullException(nameof(replacement));
+        }
+        if (expr is TryCatch && replacement is not Literal)
+        {
+            return false;
         }
         var found = false;
         foreach (var o in expr.Operands())
@@ -736,6 +741,20 @@ public static class ExpressionTool
     /// <param name="exp">The expression.</param>
     public static bool DependsOnFocus(Expression exp) =>
         ((exp ?? throw new ArgumentNullException(nameof(exp))).Dependencies & StaticProperty.DependsOnFocus) != 0;
+
+    /// <summary>Evaluates an expression eagerly, to a grounded value.</summary>
+    /// <param name="exp">The expression.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <returns>The value.</returns>
+    /// <exception cref="XPathException">A dynamic error.</exception>
+    public static IGroundedValue EagerEvaluate(Expression exp, IXPathContext context)
+    {
+        if (exp is null)
+        {
+            throw new ArgumentNullException(nameof(exp));
+        }
+        return exp.MakeElaborator().Eagerly().Evaluate(context).Materialize();
+    }
 
     /// <summary>Whether an expression refers to any of a list of variables.</summary>
     /// <param name="exp">The expression.</param>

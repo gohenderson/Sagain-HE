@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Om;
+using Saxon.Trans;
 using Saxon.Value;
 
 namespace Saxon.Expr;
@@ -65,11 +66,11 @@ public interface IXPathContext
     IItem? ContextItem { get; }
 
     /// <summary>The context size (the value of <c>last()</c>).</summary>
-    /// <exception cref="Trans.XPathException">The focus is absent (XPDY0002).</exception>
+    /// <exception cref="XPathException">The focus is absent (XPDY0002).</exception>
     int GetLast();
 
     /// <summary>Whether the context position is the last.</summary>
-    /// <exception cref="Trans.XPathException">The focus is absent (XPDY0002).</exception>
+    /// <exception cref="XPathException">The focus is absent (XPDY0002).</exception>
     bool IsAtLast();
 
     /// <summary>The local variables.</summary>
@@ -89,4 +90,10 @@ public interface IXPathContext
 
     /// <summary>The implicit timezone, in minutes.</summary>
     int ImplicitTimezone { get; }
+
+    /// <summary>
+    /// The error caught by the innermost <c>try</c>/<c>catch</c> whose <c>catch</c> is being
+    /// evaluated, or null. (Java <c>getCurrentException()</c>.)
+    /// </summary>
+    XPathException? CurrentException { get; }
 }

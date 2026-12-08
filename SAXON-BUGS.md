@@ -87,6 +87,9 @@ a test (CLAUDE.md).
 | 68 | `expr/flwor/WindowClausePull.nextTuple` | A window that ends in the same step as an earlier one isn't checked against the window variable's type | [#50] | No |
 | 69 | `expr/instruct/ProcessingInstruction` (XQuery push elaborator) | A processing instruction made inside an element keeps the leading whitespace of its content | [#51] | No |
 | 70 | `expr/instruct/NamespaceConstructor` (elaborators) | A computed namespace prefix keeps its surrounding whitespace | [#51] | No |
+| 71 | `expr/TryCatch` (push elaborator) | In XQuery, an error after some output inside an element constructor fails with XTDE3530 instead of being caught | [#52] | No |
+| 72 | `expr/parser/XPathParser.resolveVariableReference` | In a catch clause, any variable whose local name is `code`, `value` and so on means the error variable | [#52] | No |
+| 73 | `lib/StandardModuleURIResolver.resolveModuleURI` | A module that can't be found fails with an I/O error that has no error code, not XQST0059 | [#52] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1002,6 +1005,24 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `UnparsedTextTests.AnUnknownEncodingIsFout1190`.
 - **Reported to Saxonica:** no.
 
+### 73. `StandardModuleURIResolver.resolveModuleURI` gives a module source with nothing to read
+
+- **Java:** `lib/StandardModuleURIResolver.java`, `resolveModuleURI()`, lines 133-152, with
+  `resolve()` from line 98.
+- **What goes wrong:** when no location hint gives a module, the resolver reads the module
+  namespace as a URI of last resort. The `DirectResourceResolver` gives a source whether or not
+  it could open the resource, and `resolveModuleURI` returns it without checking (for a location
+  hint, `resolve` does check that there's a stream). `QueryReader` then tries to read it and
+  fails with "I/O Error reading input stream from urn:m", an error with no error code, where
+  the specification wants XQST0059 for a module that can't be found, and the resolver's own
+  XQST0059 ("Cannot locate module for namespace") is never reached.
+- **Confirmed:** on the Java reference build: `import module namespace m = "urn:m"; 1`, and the
+  same with `at` a file that doesn't exist, fail with that I/O error and no error code.
+- **Port:** returns null for a source with no stream or reader, as for a location hint, so the
+  resolver fails with XQST0059.
+- **Test:** `ModuleImportTests.AModuleThatCantBeFoundIsXQST0059`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.serialize`
 
 ### 60. `TEXTEmitter.characters` treats `saxon:newline` as a regular expression replacement
@@ -1101,6 +1122,42 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Port:** checks any window that hasn't been checked before giving it out
   (`WindowClausePull.ProcessWindow`), so the query gives XPTY0004.
 - **Test:** `XQueryTests.EveryWindowIsCheckedAgainstTheWindowVariablesType`.
+- **Reported to Saxonica:** no.
+
+## `net.sf.saxon.expr` and `net.sf.saxon.expr.parser`: try/catch
+
+### 71. `TryCatch`'s push elaborator can't catch an error after some output, in XQuery
+
+- **Java:** `expr/TryCatch.java`, `TryCatchElaborator.elaborateForPush()`, lines 337-429.
+- **What goes wrong:** the push evaluator writes the `try` expression's result straight to the
+  output, through an `EventMonitor` unless XSLT's `rollback-output` is set (XQuery never sets
+  it). When the error comes after some of the result has been written, it doesn't catch it but
+  raises XSLT's `XTDE3530` ("The error could not be caught, because rollback-output=no was
+  specified"). In XQuery there is no such option, and the specification says the `catch`
+  clause's value is the result: a `try` inside an element constructor (which pushes its
+  content) can fail where the same `try` on its own succeeds.
+- **Confirmed:** on the Java reference build: `try { (1, error()) } catch * { 2 }` gives 2, but
+  `serialize(<a>{try { (1, error()) } catch * { 2 }}</a>)` fails with XTDE3530.
+- **Port:** has no push evaluator for `TryCatch` (push evaluation is ported only for
+  constructors; ARCHITECTURE.md), so it pushes through its pull evaluator, which evaluates the
+  `try` expression eagerly and catches the error: `<a>2</a>`.
+- **Test:** `XQueryTests.ATryCatchInsideAnElementConstructorCatchesAnErrorAfterSomeOutput`.
+- **Reported to Saxonica:** no.
+
+### 72. `XPathParser.resolveVariableReference` takes any variable called `code` for `$err:code` in a catch clause
+
+- **Java:** `expr/parser/XPathParser.java`, `resolveVariableReference()`, lines 3533-3561.
+- **What goes wrong:** inside a `catch` clause, a variable reference that isn't a range
+  variable is compared with the error variables (`err:code`, `err:description`, `err:value`
+  and the rest) by local name only. A reference to `$code`, `$value` or `$my:description`, in
+  any namespace or none, is taken as the error variable, even when a global variable of that
+  name is declared, and an undeclared `$code` isn't an error.
+- **Confirmed:** on the Java reference build: `declare variable $code := 5; try { error() }
+  catch * { $code }` gives `err:FOER0000` (not 5), and `try { error() } catch * { $code }`
+  gives `err:FOER0000` (not XPST0008).
+- **Port:** compares the whole name, so only the `err:` variables are error variables: 5, and
+  XPST0008.
+- **Test:** `XQueryTests.OnlyTheErrNamespaceVariablesAreErrorVariablesInACatchClause`.
 - **Reported to Saxonica:** no.
 
 ## `net.sf.saxon.expr.instruct`
@@ -1231,3 +1288,4 @@ owner of this repository.
 [#49]: https://github.com/gohenderson/XsltSharp/pull/49
 [#50]: https://github.com/gohenderson/XsltSharp/pull/50
 [#51]: https://github.com/gohenderson/XsltSharp/pull/51
+[#52]: https://github.com/gohenderson/XsltSharp/pull/52

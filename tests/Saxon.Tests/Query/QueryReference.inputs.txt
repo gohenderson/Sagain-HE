@@ -227,3 +227,69 @@ attribute {"xmlns"} {}
 declare copy-namespaces no-preserve, inherit; serialize(<a>{<b xmlns:p="urn:p"><c/></b>}</a>)
 declare copy-namespaces preserve, no-inherit; serialize(<a xmlns:p="urn:p">{<b><c/></b>}</a>)
 declare construction strip; serialize(<a>{<b/>}</a>)
+# try/catch
+try { 1 div 0 } catch * { "caught" }
+try { 1 div 0 } catch err:FOAR0001 | err:XPTY0004 { "listed" }
+try { 1 div 0 } catch *:FOAR0001 { "local" }
+try { 1 div 0 } catch err:* { "namespace" }
+try { 1 div 0 } catch err:XPTY0004 { "no" }
+try { 1 div 0 } catch Q{http://www.w3.org/2005/xqt-errors}FOAR0001 { "eqname" }
+try {} catch * {}
+try { 1 } catch * {}
+try { (1, 2, 3) } catch * { 0 }
+try { error(xs:QName("err:FOER0000"), "m", 3) } catch * { $err:code, $err:description, $err:value, $err:line-number }
+try { error() } catch * { $err:code, $err:description }
+declare namespace x = "urn:x"; try { error(QName("urn:y", "y:mine")) } catch x:* { "never" } catch * { local-name-from-QName($err:code) }
+declare function local:f($x) { try { $x div 0 } catch * { $err:code } }; local:f(1)
+try { try { 1 div 0 } catch err:XPTY0004 { "inner" } } catch * { "outer" }
+try { try { 1 div 0 } catch * { error(xs:QName("err:FOER0000")) } } catch * { $err:code }
+for $i in (1, 0, 2) return try { 6 idiv $i } catch * { -1 }
+try { $err:code } catch * { 1 }
+try { xs:integer("x") } catch err:FORG0001 { "cast" }
+# typeswitch
+typeswitch (1) case xs:string return "s" case xs:integer return "i" default return "d"
+typeswitch ("a") case $i as xs:integer return $i + 1 default $d return concat($d, "!")
+typeswitch (1.5) case xs:integer | xs:decimal return "number" default return "other"
+typeswitch (()) case empty-sequence() return "empty" default return "other"
+typeswitch ((1, 2)) case xs:integer return "one" case xs:integer+ return "many" default return "other"
+typeswitch (<a/>) case element(b) return "b" case element(a) return "a" default return "other"
+typeswitch (1) case xs:string return 1 default return 2
+typeswitch (1) default return 2
+# switch
+switch (1) case 1 return "a" default return "b"
+switch ("A") case "a" case "A" return "x" default return "y"
+switch (xs:double("NaN")) case xs:double("NaN") return "nan" default return "no"
+switch (()) case () return "empty" default return "no"
+switch (1) case "1" return "s" default return "d"
+switch (<a>42</a>) case 42 return "int" case "42" return "string" default return "d"
+switch (1) case 1.0 return "decimal" default return "d"
+switch ((1, 2)) case 1 return "a" default return "b"
+switch (1) case (1, 2) return "a" default return "b"
+declare variable $in := (); switch ($in) case 42 return "Moo" case () return "Woof" default return "x"
+for $i in 1 to 4 return switch ($i) case 1 return "one" case 2 case 3 return "two-three" default return "many"
+switch ("b") case "a" return 1 default return 2
+# string constructors
+``[a`{1 to 3}`b]``
+``[a`{}`b]``
+``[]``
+``[x]``
+``[`{"a"}``{"b"}`]``
+``[1]`2`]]``]``
+``[`{(), ()}`]``
+``[`{ ``[in`{1}`ner]`` }`]``
+string-length(``[\nx]``)
+# extension expressions
+(# foo #) {1}
+(# local:foo #) {1}
+(# local:foo bar baz #) (# Q{urn:x}y #) {2}
+(# local:foo #) {}
+(# nope:foo #) {1}
+(# saxon:other #) {3}
+# quantified expressions with a type
+some $x as xs:integer in (1, 2, 3) satisfies $x gt 2
+every $x as xs:integer in (1, 2, 3) satisfies $x gt 2
+some $x as xs:string in (1, 2) satisfies true()
+every $x as xs:integer* in (1, 2) satisfies $x gt 0
+# validate
+validate { <a/> }
+validate lax { <a/> }

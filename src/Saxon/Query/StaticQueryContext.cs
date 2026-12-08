@@ -30,8 +30,7 @@ namespace Saxon.Query;
 /// <para>
 /// Not ported: compiling from a <c>Reader</c> or <c>InputStream</c> (with
 /// <c>QueryReader</c>'s decoding), schema-awareness, streaming and XQuery Update (Saxon-EE),
-/// separately compiled libraries, tracing (code injectors), module URI resolvers (they come
-/// with module imports), the error reporter and error listener (static errors are thrown, and
+/// separately compiled libraries, tracing (code injectors), the error reporter and error listener (static errors are thrown, and
 /// warnings go to <see cref="WarningHandler"/>), the name pool, and preloaded schemas.
 /// </para>
 /// </remarks>
@@ -118,6 +117,12 @@ public class StaticQueryContext
 
     /// <summary>The static base URI of the query, and its location for messages.</summary>
     public string? BaseUri { get; set; }
+
+    /// <summary>
+    /// The resolver that finds the library modules an <c>import module</c> declaration names, or
+    /// null for the configuration's standard resolver. It's also used when it gives null.
+    /// </summary>
+    public Lib.IModuleUriResolver? ModuleUriResolver { get; set; }
 
     /// <summary>The system identifier of the query: its base URI.</summary>
     public string? SystemId => BaseUri;

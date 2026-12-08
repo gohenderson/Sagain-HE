@@ -17,8 +17,7 @@ namespace Saxon.Functions.Registry;
 
 /// <summary>Saxon's own functions in the <c>saxon:</c> namespace that Saxon-HE has.</summary>
 /// <remarks>
-/// <c>saxon:dynamic-error-info</c> (for XSLT's and XQuery's try/catch), <c>saxon:doc#2</c> and
-/// <c>saxon:map-untyped-contains</c> (which need maps) are registered as
+/// <c>saxon:doc#2</c> and <c>saxon:map-untyped-contains</c> (which need maps) are registered as
 /// <see cref="BuiltInFunctionSet.NotPorted"/>.
 /// </remarks>
 public sealed class VendorFunctionSetHE : BuiltInFunctionSet
@@ -33,7 +32,8 @@ public sealed class VendorFunctionSetHE : BuiltInFunctionSet
                 .Arg(0, NumericType.Instance, Opt, Empty));
 
         // Evaluate the value of a try-catch variable such as $err:code
-        Register("dynamic-error-info", 1, NotPorted("try/catch (XSLT and XQuery)"));
+        Register("dynamic-error-info", 1, e => e.Populate(() => new DynamicErrorInfoFn(), AnyItemType.Instance, Star, Focus | Late | Side)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
         // Variant of the doc() function with an options parameter
         Register("doc", 2, NotPorted("maps, for its options"));
@@ -90,6 +90,90 @@ public sealed class VendorFunctionSetHE : BuiltInFunctionSet
             }
             var val = (NumericValue?)arguments[0].Head();
             return BooleanValue.Get(val is not null && val.IsWholeNumber);
+        }
+    }
+
+    /// <summary>
+    /// <c>saxon:dynamic-error-info()</c>: the value of a variable such as <c>$err:code</c> in a
+    /// <c>catch</c> clause.
+    /// </summary>
+    /// <remarks>
+    /// Not ported: <c>stack-trace</c>, and <c>map</c> (XQuery 4.0), which need Saxon's stack-trace
+    /// diagnostics; they throw <see cref="NotSupportedException"/> when there is an error context.
+    /// </remarks>
+    public class DynamicErrorInfoFn : SystemFunction
+    {
+        /// <inheritdoc/>
+        /// <remarks>Treated as creative, to avoid loop-lifting (test case try-catch-err-code-variable-14).</remarks>
+        public override int GetSpecialProperties(Expression[] arguments) => 0;
+
+        /// <inheritdoc/>
+        public override ISequence Call(IXPathContext context, ISequence[] arguments)
+        {
+            if (context is null)
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
+            if (arguments is null)
+            {
+                throw new ArgumentNullException(nameof(arguments));
+            }
+            var var = arguments[0].Head()!.StringValue;
+            var error = context.CurrentException;
+            if (error is null)
+            {
+                return EmptySequence.Instance;
+            }
+            var locator = error.Location;
+            switch (var)
+            {
+                case "code":
+                    return new QNameValue(
+                        error.ErrorCodeQName ?? new StructuredQName("saxon", NamespaceUri.Saxon, "XXXX9999"),
+                        BuiltInAtomicType.QName);
+                case "description":
+                    {
+                        var s = error.Message;
+                        if (error.InnerException is not null)
+                        {
+                            s += "(" + error.InnerException.Message + ")";
+                        }
+                        return new StringValue(s);
+                    }
+                case "value":
+                    return error.ErrorObject ?? EmptySequence.Instance;
+                case "module":
+                    {
+                        var module = locator?.SystemId;
+                        return module is null ? EmptySequence.Instance : new StringValue(module);
+                    }
+                case "line-number":
+                    {
+                        var line = locator?.LineNumber ?? -1;
+                        return line == -1 ? EmptySequence.Instance : new Int64Value(line);
+                    }
+                case "column-number":
+                    {
+                        // Bug 4144
+                        if (locator is null)
+                        {
+                            return EmptySequence.Instance;
+                        }
+                        var column = locator is XPathParser.NestedLocation nested
+                            ? nested.ContainingLocation.ColumnNumber
+                            : locator.ColumnNumber;
+                        return column == -1 ? EmptySequence.Instance : new Int64Value(column);
+                    }
+                case "stack-trace":
+                case "map":
+                    if (error.XPathContext is null && var == "stack-trace")
+                    {
+                        return EmptySequence.Instance;
+                    }
+                    throw new NotSupportedException("$err:" + var + " isn't ported yet (it needs Saxon's stack-trace diagnostics)");
+                default:
+                    return EmptySequence.Instance;
+            }
         }
     }
 

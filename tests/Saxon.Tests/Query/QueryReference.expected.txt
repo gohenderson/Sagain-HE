@@ -206,3 +206,62 @@ attribute {"xmlns"} {}	!XQDY0044 Cannot create a namespace using an attribute co
 declare copy-namespaces no-preserve, inherit; serialize(<a>{<b xmlns:p="urn:p"><c/></b>}</a>)	[xs:string(<a><b><c/></b></a>)]
 declare copy-namespaces preserve, no-inherit; serialize(<a xmlns:p="urn:p">{<b><c/></b>}</a>)	[xs:string(<a xmlns:p="urn:p"><b><c/></b></a>)]
 declare construction strip; serialize(<a>{<b/>}</a>)	[xs:string(<a><b/></a>)]
+try { 1 div 0 } catch * { "caught" }	[xs:string(caught)]
+try { 1 div 0 } catch err:FOAR0001 | err:XPTY0004 { "listed" }	[xs:string(listed)]
+try { 1 div 0 } catch *:FOAR0001 { "local" }	[xs:string(local)]
+try { 1 div 0 } catch err:* { "namespace" }	[xs:string(namespace)]
+try { 1 div 0 } catch err:XPTY0004 { "no" }	!FOAR0001 Integer division by zero
+try { 1 div 0 } catch Q{http://www.w3.org/2005/xqt-errors}FOAR0001 { "eqname" }	[xs:string(eqname)]
+try {} catch * {}	[]
+try { 1 } catch * {}	[xs:integer(1)]
+try { (1, 2, 3) } catch * { 0 }	[xs:integer(1) xs:integer(2) xs:integer(3)]
+try { error(xs:QName("err:FOER0000"), "m", 3) } catch * { $err:code, $err:description, $err:value, $err:line-number }	[xs:QName(err:FOER0000) xs:string(m) xs:integer(3) xs:integer(1)]
+try { error() } catch * { $err:code, $err:description }	[xs:QName(err:FOER0000) xs:string(Error signalled by application call on error())]
+declare namespace x = "urn:x"; try { error(QName("urn:y", "y:mine")) } catch x:* { "never" } catch * { local-name-from-QName($err:code) }	[xs:NCName(mine)]
+declare function local:f($x) { try { $x div 0 } catch * { $err:code } }; local:f(1)	[xs:QName(err:FOAR0001)]
+try { try { 1 div 0 } catch err:XPTY0004 { "inner" } } catch * { "outer" }	[xs:string(outer)]
+try { try { 1 div 0 } catch * { error(xs:QName("err:FOER0000")) } } catch * { $err:code }	[xs:QName(err:FOER0000)]
+for $i in (1, 0, 2) return try { 6 idiv $i } catch * { -1 }	[xs:integer(6) xs:integer(-1) xs:integer(3)]
+try { $err:code } catch * { 1 }	!XPST0008 Variable $err:code has not been declared
+try { xs:integer("x") } catch err:FORG0001 { "cast" }	[xs:string(cast)]
+typeswitch (1) case xs:string return "s" case xs:integer return "i" default return "d"	[xs:string(i)]
+typeswitch ("a") case $i as xs:integer return $i + 1 default $d return concat($d, "!")	[xs:string(a!)]
+typeswitch (1.5) case xs:integer | xs:decimal return "number" default return "other"	[xs:string(number)]
+typeswitch (()) case empty-sequence() return "empty" default return "other"	[xs:string(empty)]
+typeswitch ((1, 2)) case xs:integer return "one" case xs:integer+ return "many" default return "other"	[xs:string(many)]
+typeswitch (<a/>) case element(b) return "b" case element(a) return "a" default return "other"	[xs:string(a)]
+typeswitch (1) case xs:string return 1 default return 2	[xs:integer(2)]
+typeswitch (1) default return 2	!XPST0003 At least one case clause is required in a typeswitch
+switch (1) case 1 return "a" default return "b"	[xs:string(a)]
+switch ("A") case "a" case "A" return "x" default return "y"	[xs:string(x)]
+switch (xs:double("NaN")) case xs:double("NaN") return "nan" default return "no"	[xs:string(nan)]
+switch (()) case () return "empty" default return "no"	[xs:string(empty)]
+switch (1) case "1" return "s" default return "d"	[xs:string(d)]
+switch (<a>42</a>) case 42 return "int" case "42" return "string" default return "d"	[xs:string(string)]
+switch (1) case 1.0 return "decimal" default return "d"	[xs:string(decimal)]
+switch ((1, 2)) case 1 return "a" default return "b"	!XPTY0004 Required cardinality of supplied value for variable $zz:zz_switchVar is zero or one; supplied value has cardinality more than one
+switch (1) case (1, 2) return "a" default return "b"	!XPTY0004 The second operand of 'eq' must contain zero or one item(s)
+declare variable $in := (); switch ($in) case 42 return "Moo" case () return "Woof" default return "x"	[xs:string(Woof)]
+for $i in 1 to 4 return switch ($i) case 1 return "one" case 2 case 3 return "two-three" default return "many"	[xs:string(one) xs:string(two-three) xs:string(two-three) xs:string(many)]
+switch ("b") case "a" return 1 default return 2	[xs:integer(2)]
+``[a`{1 to 3}`b]``	[xs:string(a1 2 3b)]
+``[a`{}`b]``	[xs:string(ab)]
+``[]``	[xs:string()]
+``[x]``	[xs:string(x)]
+``[`{"a"}``{"b"}`]``	[xs:string(ab)]
+``[1]`2`]]``]``	!XPST0003 Unexpected token ]: no further input expected
+``[`{(), ()}`]``	[xs:string()]
+``[`{ ``[in`{1}`ner]`` }`]``	[xs:string(in1ner)]
+string-length(``[\\nx]``)	[xs:integer(2)]
+(# foo #) {1}	[xs:integer(1)]
+(# local:foo #) {1}	[xs:integer(1)]
+(# local:foo bar baz #) (# Q{urn:x}y #) {2}	[xs:integer(2)]
+(# local:foo #) {}	!XQST0079 Unrecognized pragma, with no fallback expression
+(# nope:foo #) {1}	!XPST0081 Namespace prefix 'nope' has not been declared
+(# saxon:other #) {3}	[xs:integer(3)]
+some $x as xs:integer in (1, 2, 3) satisfies $x gt 2	[xs:boolean(true)]
+every $x as xs:integer in (1, 2, 3) satisfies $x gt 2	[xs:boolean(false)]
+some $x as xs:string in (1, 2) satisfies true()	!XPTY0004 The required item type of the supplied value for variable $x is xs:string. The supplied value is of type xs:integer
+every $x as xs:integer* in (1, 2) satisfies $x gt 0	[xs:boolean(true)]
+validate { <a/> }	!XQST0009 This Saxon version and license does not allow use of 'validate expression'
+validate lax { <a/> }	!XQST0009 This Saxon version and license does not allow use of 'validate expression'

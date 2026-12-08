@@ -114,6 +114,12 @@ public class XPathParser
     // Whether XSLT 3.0's extensions to XPath 3.0 (maps) are allowed (version 305).
     private bool _allowXPath30XsltExtensions;
 
+    /// <summary>
+    /// How deeply nested in <c>catch</c> clauses the parser is; inside one, the error variables
+    /// such as <c>$err:code</c> are in scope. (Java <c>setCatchDepth()</c>.)
+    /// </summary>
+    public int CatchDepth { get; set; }
+
     /// <summary>Whether XPath 3.1 syntax is allowed.</summary>
     public bool IsAllowXPath31Syntax => LanguageVersion >= 31;
 
@@ -831,6 +837,15 @@ public class XPathParser
         return new ErrorExpression();
     }
 
+    /// <summary>Parses a string constructor, which XPath doesn't allow.</summary>
+    /// <returns>Never returns in XPath.</returns>
+    /// <exception cref="XPathException">Always, in XPath.</exception>
+    protected virtual Expression ParseStringConstructor()
+    {
+        Grumble("String constructor expressions are allowed only in XQuery, not in XPath");
+        return new ErrorExpression();
+    }
+
     /// <summary>Parses a <c>try</c>/<c>catch</c> expression, which XPath doesn't allow.</summary>
     /// <returns>Never returns in XPath.</returns>
     /// <exception cref="XPathException">Always, in XPath.</exception>
@@ -963,6 +978,18 @@ public class XPathParser
                 Operator = isSome ? QuantifiedExpression.Qualifier.Some : QuantifiedExpression.Qualifier.Every,
             };
             SetLocation(q, offset);
+            if (IsKeyword("as") && (Language == ParsedLanguage.XQuery || LanguageVersion >= 40))
+            {
+                // XQuery and XPath 4.0 allow an "as" clause
+                NextToken();
+                var type = ParseSequenceType();
+                if (type.Cardinality != StaticProperty.ExactlyOne)
+                {
+                    Warning("Occurrence indicator on singleton range variable has no effect", "SXWN9039");
+                    type = SequenceType.MakeSequenceType(type.PrimaryType, StaticProperty.ExactlyOne);
+                }
+                q.RequiredType = type;
+            }
             ReadKeyword("in");
             q.Sequence = ParseExprSingle();
             DeclareRangeVariable(q);
@@ -1932,7 +1959,7 @@ public class XPathParser
         }
         else if (token is StringConstructorToken)
         {
-            Grumble("String constructor expressions are allowed only in XQuery, not in XPath");
+            return ParseStringConstructor();
         }
         else if (token is DirectCommentConstructorToken dcc)
         {
@@ -3008,7 +3035,22 @@ public class XPathParser
         }
         else
         {
-            // The Java also handles try/catch error variables here, which are XQuery and XSLT only.
+            if (CatchDepth > 0)
+            {
+                // The Java matches the local name alone, so that any variable called code,
+                // value and so on, in any namespace, means the error variable in a catch clause
+                // (SAXON-BUGS.md, 72). The port matches the whole name.
+                foreach (var errorVariable in StandardNames.ErrorVariables)
+                {
+                    if (errorVariable.Equals(vtest))
+                    {
+                        var functionName = new StructuredQName("saxon", NamespaceUri.Saxon, "dynamic-error-info");
+                        var sn = new SymbolicName.F(functionName, 1);
+                        Expression[] args = [new StringLiteral(vtest.LocalPart)];
+                        return VendorFunctionSetHE.Instance.Bind(sn, args, null, _env, new List<string>())!;
+                    }
+                }
+            }
             try
             {
                 reference = _env.BindVariable(vtest);
@@ -3958,6 +4000,35 @@ public class XPathParser
             Grumble(err.Message, err.ErrorCodeQName);
             throw;
         }
+    }
+
+    /// <summary>Makes a test for one name, a lexical QName or EQName (no default namespace).</summary>
+    /// <param name="qname">The name.</param>
+    /// <returns>The name test.</returns>
+    /// <exception cref="XPathException">The name is invalid or its prefix is undeclared.</exception>
+    public IQNameTest MakeQNameTest(string qname)
+    {
+        var pool = _env.Configuration.NamePool;
+        var q = MakeStructuredQName(qname, NamespaceUri.Null);
+        var fp = pool.AllocateFingerprint(q.NamespaceUri, q.LocalPart);
+        return new SpecificQNameTest(pool, fp);
+    }
+
+    /// <summary>Makes a test for a local name in any namespace (<c>*:name</c>).</summary>
+    /// <param name="localName">The local name.</param>
+    /// <returns>The name test.</returns>
+    /// <exception cref="XPathException">The local name isn't a valid NCName.</exception>
+    public LocalQNameTest MakeLocalQNameTest(string localName)
+    {
+        if (localName is null)
+        {
+            throw new ArgumentNullException(nameof(localName));
+        }
+        if (!NameChecker.IsValidNCName(StringTool.CodePoints(localName)))
+        {
+            Grumble("Local name [" + localName + "] contains invalid characters");
+        }
+        return new LocalQNameTest(localName);
     }
 
     /// <summary>Sets an expression's location to the current token, unless it has one.</summary>
