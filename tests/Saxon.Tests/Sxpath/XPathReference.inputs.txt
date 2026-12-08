@@ -2905,6 +2905,35 @@ serialize(xs:double('NaN'), map{'method': 'adaptive'})
 serialize(1e100, map{'method': 'adaptive'})
 serialize(parse-xml('<a/>'), map{'method': 'adaptive', 'omit-xml-declaration': true()})
 string-length(serialize(fold-left(1 to 40, 1, function($a, $i) { [$a] }), map{'method': 'adaptive', 'indent': true()}))
+random-number-generator(1)?number
+random-number-generator(1)?permute(1 to 10)
+random-number-generator('a')?next()?number
+random-number-generator('a')?number
+random-number-generator()?next instance of function() as map(xs:string, item())
+random-number-generator(1)?next()?permute(('a', 'b', 'c', 'd', 'e'))
+count(random-number-generator()?permute(1 to 100))
+sort(random-number-generator(42)?permute(1 to 100)) = 1 to 100
+random-number-generator(1.5)?number
+random-number-generator(xs:double('1.5'))?number
+random-number-generator(QName('urn:x', 'p:a'))?number
+random-number-generator('&#x1F600;')?number
+Q{http://www.w3.org/2005/xpath-functions/map}keys(random-number-generator(1))
+random-number-generator(1) instance of map(xs:string, item()*)
+random-number-generator(1) instance of map(xs:integer, item()*)
+random-number-generator(1) instance of map(*)
+random-number-generator(1)?next instance of function() as map(*)
+random-number-generator(1)?permute instance of function(item()*) as item()*
+Q{http://www.w3.org/2005/xpath-functions/map}put(random-number-generator(1), 'number', 2)?number
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}remove(random-number-generator(1), 'next'))
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}put(random-number-generator(1), 'x', 2))
+random-number-generator(1)('number')
+random-number-generator(1)?*[1]
+random-number-generator(1)?nothing
+random-number-generator(1)?next => apply([]) => apply(['number'])
+string(random-number-generator(1)?number) = string(random-number-generator(1)?number)
+random-number-generator(1)?permute(())
+random-number-generator(-123456789)?number
+random-number-generator('')?next()?next()?number
 serialize(parse-xml('<html><head><title>T</title></head><body><p>a<br/>b</p></body></html>'), map{'method': 'html'})
 serialize(parse-xml('<html><head><title>T</title></head><body><p>a<br/>b</p></body></html>'), map{'method': 'html', 'indent': false()})
 serialize(parse-xml('<html><head><title>T</title></head><body><p>a<br/>b</p></body></html>'), map{'method': 'html', 'version': '4.01'})

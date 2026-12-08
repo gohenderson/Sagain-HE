@@ -13,7 +13,7 @@ namespace Saxon.Type;
 /// </summary>
 /// <remarks>
 /// Ported so far: the relationships of schema types, of sequence types, and of item types
-/// whose genre is any item, atomic, XNode, function, map or array. Not yet: record types, JNodes,
+/// whose genre is any item, atomic, XNode, function, map (and record) or array. Not yet: JNodes,
 /// external objects, enumeration types and union types (which come with the
 /// packages that have them), and <c>schema-element()</c>/<c>schema-attribute()</c> tests
 /// (schema-aware, so not in HE).
@@ -141,7 +141,6 @@ public static class Subsumption
         }
         if (t2 is IFunctionItemType f2)
         {
-            // (In the Java this includes the case where f1 is a record type, which isn't ported.)
             return f1.Relationship(f2);
         }
         return Affinity.Disjoint;

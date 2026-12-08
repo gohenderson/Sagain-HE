@@ -2817,6 +2817,35 @@ serialize(xs:double('NaN'), map{'method': 'adaptive'})	[xs:string(NaN)]	=
 serialize(1e100, map{'method': 'adaptive'})	[xs:string(1.0e100)]	=
 serialize(parse-xml('<a/>'), map{'method': 'adaptive', 'omit-xml-declaration': true()})	[xs:string(<a/>)]	=
 string-length(serialize(fold-left(1 to 40, 1, function($a, $i) { [$a] }), map{'method': 'adaptive', 'indent': true()}))	[xs:integer(3201)]	=
+random-number-generator(1)?number	[xs:double(0.7294448972491725)]	=
+random-number-generator(1)?permute(1 to 10)	[xs:integer(10) xs:integer(7) xs:integer(8) xs:integer(5) xs:integer(6) xs:integer(1) xs:integer(2) xs:integer(3) xs:integer(9) xs:integer(4)]	=
+random-number-generator('a')?next()?number	[xs:double(0.7805004641343287)]	=
+random-number-generator('a')?number	[xs:double(0.7222784001762583)]	=
+random-number-generator()?next instance of function() as map(xs:string, item())	[xs:boolean(false)]	=
+random-number-generator(1)?next()?permute(('a', 'b', 'c', 'd', 'e'))	[xs:string(e) xs:string(a) xs:string(c) xs:string(d) xs:string(b)]	=
+count(random-number-generator()?permute(1 to 100))	[xs:integer(100)]	=
+sort(random-number-generator(42)?permute(1 to 100)) = 1 to 100	[xs:boolean(true)]	=
+random-number-generator(1.5)?number	[xs:double(0.552622051455375)]	=
+random-number-generator(xs:double('1.5'))?number	[xs:double(0.552622051455375)]	=
+random-number-generator(QName('urn:x', 'p:a'))?number	[xs:double(0.09994616023373326)]	=
+random-number-generator('&#x1F600;')?number	[xs:double(0.0971528117827185)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}keys(random-number-generator(1))	[xs:string(number) xs:string(next) xs:string(permute)]	=
+random-number-generator(1) instance of map(xs:string, item()*)	[xs:boolean(true)]	=
+random-number-generator(1) instance of map(xs:integer, item()*)	[xs:boolean(false)]	=
+random-number-generator(1) instance of map(*)	[xs:boolean(true)]	=
+random-number-generator(1)?next instance of function() as map(*)	[xs:boolean(true)]	=
+random-number-generator(1)?permute instance of function(item()*) as item()*	[xs:boolean(true)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}put(random-number-generator(1), 'number', 2)?number	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}remove(random-number-generator(1), 'next'))	[xs:integer(2)]	=
+Q{http://www.w3.org/2005/xpath-functions/map}size(Q{http://www.w3.org/2005/xpath-functions/map}put(random-number-generator(1), 'x', 2))	[xs:integer(4)]	=
+random-number-generator(1)('number')	[xs:double(0.7294448972491725)]	=
+random-number-generator(1)?*[1]	[xs:double(0.7294448972491725)]	=
+random-number-generator(1)?nothing	[]	=
+random-number-generator(1)?next => apply([]) => apply(['number'])	[xs:double(0.4117768055779698)]	=
+string(random-number-generator(1)?number) = string(random-number-generator(1)?number)	[xs:boolean(true)]	=
+random-number-generator(1)?permute(())	[]	=
+random-number-generator(-123456789)?number	[xs:double(0.7425188734302195)]	=
+random-number-generator('')?next()?next()?number	[xs:double(0.7945569318046937)]	=
 serialize(parse-xml('<html><head><title>T</title></head><body><p>a<br/>b</p></body></html>'), map{'method': 'html'})	[xs:string(<!DOCTYPE HTML>\n<html>\n   <head>\n      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n      <title>T</title>\n   </head>\n   <body>\n      <p>a<br>b</p>\n   </body>\n</html>)]	=
 serialize(parse-xml('<html><head><title>T</title></head><body><p>a<br/>b</p></body></html>'), map{'method': 'html', 'indent': false()})	[xs:string(<!DOCTYPE HTML><html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><title>T</title></head><body><p>a<br>b</p></body></html>)]	=
 serialize(parse-xml('<html><head><title>T</title></head><body><p>a<br/>b</p></body></html>'), map{'method': 'html', 'version': '4.01'})	[xs:string(<html>\n   <head>\n      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n      <title>T</title>\n   </head>\n   <body>\n      <p>a<br>b</p>\n   </body>\n</html>)]	=

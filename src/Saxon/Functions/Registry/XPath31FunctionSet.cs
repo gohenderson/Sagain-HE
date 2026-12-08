@@ -110,9 +110,10 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
         Register("parse-xml", 1, e => e.Populate(() => new ParseXml(), new DocumentNodeType(NodeKindType.Element), Opt, Late | New)
                 .Arg(0, BuiltInAtomicType.String, Opt, Empty));
 
-        Register("random-number-generator", 0, NotPorted("maps and function items"));
+        Register("random-number-generator", 0, e => e.Populate(() => new Hof.RandomNumberGenerator(), Hof.RandomNumberGenerator.ReturnType, One, Late));
 
-        Register("random-number-generator", 1, NotPorted("maps and function items"));
+        Register("random-number-generator", 1, e => e.Populate(() => new Hof.RandomNumberGenerator(), Hof.RandomNumberGenerator.ReturnType, One, Late)
+                .Arg(0, BuiltInAtomicType.AnyAtomic, Opt, null));
 
         Register("parse-xml-fragment", 1, e => e.Populate(() => new ParseXmlFragment(), NodeKindType.Document, Opt, Late | New)
                 .Arg(0, BuiltInAtomicType.String, Opt, Empty));

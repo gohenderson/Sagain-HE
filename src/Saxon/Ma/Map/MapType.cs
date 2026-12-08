@@ -15,9 +15,8 @@ namespace Saxon.Ma.Map;
 
 /// <summary>A map type: <c>map(*)</c>, or <c>map(K, V)</c> with a key type and a value type.</summary>
 /// <remarks>
-/// Not ported: the coercion plan for XPath 4.0 (<c>MapCoercionPlan</c>; 4.0 needs Saxon-PE),
-/// record types (an XPath 4.0 feature) and <c>makeFunctionSequenceCoercer</c> (not used by
-/// XPath in Saxon-HE).
+/// Not ported: the coercion plan for XPath 4.0 (<c>MapCoercionPlan</c>; 4.0 needs Saxon-PE)
+/// and <c>makeFunctionSequenceCoercer</c> (not used by XPath in Saxon-HE).
 /// </remarks>
 public class MapType : AnyFunctionType
 {
@@ -137,9 +136,11 @@ public class MapType : AnyFunctionType
         {
             return true;
         }
-        // (The Java also equates map(*) with an empty extensible record type, which isn't ported.)
-        return obj is MapType f2 && KeyType.Equals(f2.KeyType) && ValueType.Equals(f2.ValueType) &&
-               _mustBeEmpty == f2._mustBeEmpty;
+        if (obj is MapType f2)
+        {
+            return KeyType.Equals(f2.KeyType) && ValueType.Equals(f2.ValueType) && _mustBeEmpty == f2._mustBeEmpty;
+        }
+        return ReferenceEquals(this, AnyMapType) && obj is RecordType r && r.IsExtensible && r.Size == 0;
     }
 
     /// <inheritdoc/>
@@ -167,6 +168,10 @@ public class MapType : AnyFunctionType
         if (other.IsArrayType)
         {
             return Affinity.Disjoint;
+        }
+        if (other is RecordType)
+        {
+            return Subsumption.InverseRelationship(other.Relationship(this));
         }
         if (other is MapType f2)
         {
