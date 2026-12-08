@@ -94,12 +94,12 @@ public class ModeReferenceTests
             for (var i = from; i < f.Length; i++)
             {
                 var s = f[i];
-                var isTunnel = s.StartsWith('^');
+                var isTunnel = s.StartsWith("^", StringComparison.Ordinal);
                 if (isTunnel)
                 {
                     s = s.Substring(1);
                 }
-                var eq = s.IndexOf('=', StringComparison.Ordinal);
+                var eq = s.IndexOf('=');
                 var wp = new WithParam { VariableQName = Qn(s.Substring(0, eq)), RequiredType = SequenceType.AnySequence };
                 wp.SetSelectExpression(parent, XPath(s.Substring(eq + 1)));
                 (isTunnel ? tunnel : normal).Add(wp);
@@ -167,7 +167,7 @@ public class ModeReferenceTests
 
         public Expression Body(string text)
         {
-            var list = text.Split(" ;; ").Select(Instruction).ToList();
+            var list = text.Split([" ;; "], StringSplitOptions.None).Select(Instruction).ToList();
             return list.Count == 1 ? list[0] : new Block(list.ToArray());
         }
 
@@ -306,7 +306,7 @@ public class ModeReferenceTests
         var test = new Test(config);
         foreach (var line in lines)
         {
-            if (line.Length == 0 || line.StartsWith('#'))
+            if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal))
             {
                 continue;
             }
@@ -326,7 +326,7 @@ public class ModeReferenceTests
                         var m = test.Mode(f[1]);
                         for (var i = 2; i < f.Length; i++)
                         {
-                            var eq = f[i].IndexOf('=', StringComparison.Ordinal);
+                            var eq = f[i].IndexOf('=');
                             m.SetExplicitProperty(f[i].Substring(0, eq), f[i].Substring(eq + 1), 0);
                         }
                         break;
