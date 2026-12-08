@@ -241,6 +241,7 @@ internal sealed class Qt3Driver
             var expression = evaluator.CreateExpression(xpath);
             var context = expression.CreateDynamicContext(env.ContextItem);
             env.BindVariables(context);
+            env.RegisterDocuments(context);
             return new Actual(expression.Evaluate(context), null, null);
         }
         catch (XPathException e)
@@ -454,6 +455,7 @@ internal sealed class TestEnvironment
     private string _baseUri = "";
     private string? _defaultCollation;
     private readonly Dictionary<string, string> _resources = [];
+    private readonly List<(ITreeInfo Doc, string Uri)> _documents = [];
     private readonly List<XElement> _decimalFormats = [];
 
     private TestEnvironment(Configuration config) => _config = config;
@@ -520,11 +522,6 @@ internal sealed class TestEnvironment
         {
             throw new DriverException("environment with a source that isn't a file");
         }
-        if (role is null)
-        {
-            // A document for fn:doc(), which isn't ported yet.
-            throw new DriverException("environment with a source for fn:doc");
-        }
         var path = Path.Combine(dir, file);
         IItem doc;
         try
@@ -536,15 +533,18 @@ internal sealed class TestEnvironment
         {
             throw new DriverException("environment whose source the tree builder can't read (" + ex.GetType().Name + ")");
         }
+        // As Saxon's Controller does for the context item and global parameters, the document
+        // goes into the document pool, under its URI, so that doc() and document-uri() find it.
+        _documents.Add((((INodeInfo)doc).TreeInfo, (string?)source.Attribute("uri") ?? new Uri(path).AbsoluteUri));
         if (role == ".")
         {
             ContextItem = doc;
         }
-        else if (role.StartsWith('$'))
+        else if (role is not null && role.StartsWith('$'))
         {
             _variables.Add((role[1..], [doc]));
         }
-        else
+        else if (role is not null)
         {
             throw new DriverException("environment with a source of role " + role);
         }
@@ -590,6 +590,20 @@ internal sealed class TestEnvironment
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             throw new DriverException("environment whose param fails (" + ex.GetType().Name + ")");
+        }
+    }
+
+    /// <summary>Puts the environment's documents in the evaluation's document pool.</summary>
+    public void RegisterDocuments(XPathDynamicContext context)
+    {
+        var pool = context.XPathContextObject.Controller!.DocumentPool;
+        foreach (var (doc, uri) in _documents)
+        {
+            var key = new DocumentKey(uri);
+            if (pool.Find(key) is null)
+            {
+                pool.Add(doc, key);
+            }
         }
     }
 

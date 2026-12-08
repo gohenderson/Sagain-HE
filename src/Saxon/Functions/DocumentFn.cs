@@ -1,0 +1,380 @@
+// Ported from net/sf/saxon/functions/DocumentFn.java (in part) (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr;
+using Saxon.Lib;
+using Saxon.Om;
+using Saxon.Resource;
+using Saxon.Trans;
+using ResolveUriFn = Saxon.Functions.ResolveUri;
+
+namespace Saxon.Functions;
+
+/// <summary>
+/// Loading a document by its URI, for <c>doc()</c> and <c>doc-available()</c>: the URI is
+/// made absolute, looked for in the document pool, resolved by the resource resolvers, and
+/// parsed into a tiny tree that joins the pool.
+/// </summary>
+/// <remarks>
+/// <para>
+/// In the Java this class is also XSLT's <c>document()</c> function, which comes with XSLT;
+/// so do the checks that a document wasn't written by the same transformation (XTRE1500),
+/// the space-stripping and type-annotation rules of stylesheet packages, and
+/// <c>preLoadDoc</c> and <c>sendDoc</c>.
+/// </para>
+/// <para>
+/// Parsing is as <see cref="Configuration.BuildDocumentTree(Stream, string)"/> parses: the
+/// DTD is read for entities and attribute defaults, but nothing outside the document is
+/// fetched (SECURITY.md). Java's <c>Feature.RECOGNIZE_URI_QUERY_PARAMETERS</c> (off by
+/// default) isn't ported, nor are XPath 4.0's options (DTD and schema validation, XInclude,
+/// whitespace stripping).
+/// </para>
+/// </remarks>
+public static class DocumentFn
+{
+    /// <summary>
+    /// Loads the document at a URI, or the element that the URI's fragment identifier names
+    /// in it.
+    /// </summary>
+    /// <param name="href">The URI, perhaps relative, with any fragment identifier.</param>
+    /// <param name="baseUri">The base URI, or null.</param>
+    /// <param name="stable">Whether a second request for the same URI must give the same
+    /// document (doc() is stable unless XPath 4.0's options say otherwise).</param>
+    /// <param name="c">The dynamic context.</param>
+    /// <param name="silent">Whether parsing errors go unreported (for <c>doc-available()</c>);
+    /// the port's parser reports none anyway.</param>
+    /// <returns>The document node, or the element the fragment identifier names; null if
+    /// there's no element with that ID.</returns>
+    /// <exception cref="XPathException">The document can't be read (FODC0002), the URI isn't
+    /// valid (FODC0005), or the fragment identifier isn't an NCName (XTDE1160).</exception>
+    public static INodeInfo? MakeDoc(string href, string? baseUri, bool stable, IXPathContext c, bool silent)
+    {
+        if (href is null)
+        {
+            throw new ArgumentNullException(nameof(href));
+        }
+        if (c is null)
+        {
+            throw new ArgumentNullException(nameof(c));
+        }
+        _ = silent;
+        var config = c.Configuration;
+
+        // If the href contains a fragment identifier, strip it out now
+        var (hrefOnly, fragmentId) = ExtractFragment(href);
+        href = hrefOnly;
+
+        var controller = c.Controller ?? throw new XPathException("doc() function is not available in this environment");
+
+        // Resolve relative URI
+        var documentKey = ComputeDocumentKey(href, baseUri);
+
+        // see if the document is already loaded
+        var pool = controller.DocumentPool;
+
+        if (stable)
+        {
+            var global = config.GlobalDocumentPool.Find(documentKey);
+            if (global is not null)
+            {
+                return global.RootNode;
+            }
+            lock (controller)
+            {
+                var doc = pool.Find(documentKey);
+                if (doc is not null)
+                {
+                    return GetFragment(doc, fragmentId);
+                }
+                if (pool.IsMarkedUnavailable(documentKey))
+                {
+                    var err = new XPathException("Document has been marked not available: " + documentKey, "FODC0002");
+                    err.MaybeSetContext(c);
+                    throw err;
+                }
+            }
+        }
+
+        try
+        {
+            // Get a Source from the resource resolvers
+            var source = ResolveUri(href, baseUri, documentKey.ToString(), c);
+            var newDoc = Parse(source, config);
+
+            // Another thread may have built the same document and put it in the pool: if so,
+            // use that one.
+            if (stable)
+            {
+                lock (controller)
+                {
+                    var doc = pool.Find(documentKey);
+                    if (doc is not null)
+                    {
+                        return GetFragment(doc, fragmentId);
+                    }
+                    controller.RegisterDocument(newDoc, documentKey);
+                }
+            }
+            return GetFragment(newDoc, fragmentId);
+        }
+        catch (XPathException err)
+        {
+            pool.MarkUnavailable(documentKey);
+            var code = err.InnerException is FormatException ? "FODC0005" : "FODC0002";
+            err.MaybeSetErrorCode(code);
+            throw;
+        }
+    }
+
+    // Java: Sender.send(source, builder, options), for a StreamSource, and the conversion of
+    // the parser's errors to FODC0002. A source with neither stream nor reader is read from
+    // its system ID, as the Java's XML parser does.
+    private static ITreeInfo Parse(Source source, Configuration config)
+    {
+        var systemId = source.SystemId;
+        var ss = source as StreamSource ?? throw new XPathException(
+            "A resource resolver returned a " + source.GetType().Name + ", which doc() can't read; only a StreamSource is ported");
+        var stream = ss.Stream;
+        var reader = ss.Reader;
+        try
+        {
+            if (stream is null && reader is null)
+            {
+                if (systemId is null)
+                {
+                    throw new XPathException("Resource resolver returned a StreamSource with no input and no system ID");
+                }
+                try
+                {
+                    stream = ResourceLoader.UrlStream(config, systemId);
+                }
+                catch (Exception e) when (e is IOException or ArgumentException or NotSupportedException or UnauthorizedAccessException)
+                {
+                    throw new XPathException("I/O error reported by XML parser processing " + systemId, e).WithErrorCode("SXXP0003");
+                }
+            }
+            return reader is not null
+                ? config.BuildDocumentTree(reader, systemId)
+                : config.BuildDocumentTree(stream!, systemId);
+        }
+        catch (IOException e)
+        {
+            throw new XPathException("I/O error reported by XML parser processing " + systemId, e).WithErrorCode("FODC0002");
+        }
+        catch (XPathException err)
+        {
+            if (err.ErrorCodeQName is null || err.HasErrorCode("SXXP0003"))
+            {
+                err.SetErrorCode("FODC0002");
+            }
+            throw;
+        }
+        finally
+        {
+            // The Java closes what it was given only if asked to (pleaseCloseAfterUse); every
+            // stream a resolver returns here is read once, so it is always closed.
+            reader?.Dispose();
+            stream?.Dispose();
+        }
+    }
+
+    // Splits off a fragment identifier, which must be an NCName; a "#" at the end is ignored.
+    private static (string Href, string? FragmentId) ExtractFragment(string href)
+    {
+        var hash = href.IndexOf('#');
+        string? fragmentId = null;
+        if (hash >= 0)
+        {
+            if (hash == href.Length - 1)
+            {
+                href = href.Substring(0, hash);
+            }
+            else
+            {
+                fragmentId = href.Substring(hash + 1);
+                href = href.Substring(0, hash);
+                if (!NameChecker.IsValidNCName(fragmentId))
+                {
+                    throw new XPathException(
+                        "The fragment identifier " + Err.Wrap(fragmentId) + " is not a valid NCName", "XTDE1160");
+                }
+            }
+        }
+        return (href, fragmentId);
+    }
+
+    /// <summary>Asks the resource resolvers for a source for the document at a URI.</summary>
+    /// <param name="href">The URI, perhaps relative, without a fragment identifier.</param>
+    /// <param name="baseUri">The base URI, or null.</param>
+    /// <param name="documentKey">The absolute URI, if known.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <returns>The source.</returns>
+    /// <exception cref="XPathException">The URI can't be resolved (FODC0005 by default).</exception>
+    public static Source ResolveUri(string href, string? baseUri, string? documentKey, IXPathContext context)
+    {
+        if (href is null)
+        {
+            throw new ArgumentNullException(nameof(href));
+        }
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        var config = context.Configuration;
+        if (href.Contains(' '))
+        {
+            href = ResolveUriFn.EscapeSpaces(href);
+        }
+
+        if (baseUri is null)
+        {
+            JavaUri uri;
+            try
+            {
+                uri = new JavaUri(href);
+            }
+            catch (FormatException)
+            {
+                throw new XPathException("Invalid URI passed to document() function: " + href, "FODC0005");
+            }
+            if (!uri.IsAbsolute)
+            {
+                throw new XPathException("Relative URI passed to document() function (" + href +
+                    "); but no base URI is available", "XTDE1162");
+            }
+        }
+
+        var request = new ResourceRequest { RelativeUri = href, Uri = href };
+        if (baseUri is not null)
+        {
+            request.BaseUri = baseUri;
+            if (baseUri.Length != 0)
+            {
+                // A same-document reference ("") is the base URI itself. The Java resolves with
+                // the XML resolver library's URIUtils, which also knows jar:file: URIs.
+                try
+                {
+                    request.Uri = href.Length == 0 ? baseUri : new JavaUri(baseUri).Resolve(href).ToString();
+                }
+                catch (Exception e) when (e is FormatException or ArgumentException)
+                {
+                    // never mind: leave it relative
+                }
+            }
+        }
+
+        // Whatever else, the request's URI must be absolute: the document key, which is,
+        // serves as the base of last resort.
+        if (documentKey is not null)
+        {
+            try
+            {
+                request.Uri = new JavaUri(documentKey).Resolve(request.Uri!).ToString();
+            }
+            catch (ArgumentException)
+            {
+                // an utterly invalid URI, such as ":/": it will fail later anyway
+                request.Uri = documentKey;
+            }
+            catch (FormatException)
+            {
+                // a malformed key: it will fail later
+            }
+        }
+
+        request.Nature = ResourceRequest.XmlNature;
+        request.Purpose = ResourceRequest.AnyPurpose;
+        try
+        {
+            // The Java asks the context's resolver first; there's only the configuration's here.
+            return request.Resolve(config.ResourceResolver, new DirectResourceResolver(config))
+                ?? throw new XPathException("Resource resolver failed to resolve `"
+                    + href + (string.IsNullOrEmpty(baseUri) ? "" : "` with base URI `" + baseUri) + "`");
+        }
+        catch (XPathException err)
+        {
+            err.MaybeSetErrorCode("FODC0005");
+            err.MaybeSetContext(context);
+            throw;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            throw new XPathException("Exception thrown by resource resolver resolving `"
+                + href + (string.IsNullOrEmpty(baseUri) ? "" : "` with base URI `" + baseUri) + "`", ex);
+        }
+    }
+
+    /// <summary>
+    /// The key for a document: its absolute URI, which shows whether it is already loaded.
+    /// </summary>
+    /// <param name="href">The URI, perhaps relative.</param>
+    /// <param name="baseUri">The base URI, or null.</param>
+    /// <returns>The key.</returns>
+    /// <remarks>
+    /// The Java adds <c>?XI</c>, <c>?StripAll</c> or <c>?StripNone</c> for parsing options
+    /// that change the document (XInclude, and stylesheets' space stripping); those come with
+    /// the options. With doc()'s default options, the key is the absolute URI.
+    /// </remarks>
+    /// <exception cref="NotSupportedException">The base is a <c>jar:</c> or <c>file:////</c>
+    /// URI, which isn't ported yet.</exception>
+    public static DocumentKey ComputeDocumentKey(string href, string? baseUri)
+    {
+        if (href is null)
+        {
+            throw new ArgumentNullException(nameof(href));
+        }
+        string absUri;
+        href = ResolveUriFn.EscapeSpaces(href);
+        if (baseUri is null)
+        {
+            try
+            {
+                // the href might be an absolute URI
+                absUri = new JavaUri(href).ToString();
+            }
+            catch (FormatException)
+            {
+                // it isn't; but the URI resolver might know how to cope
+                absUri = '/' + href;
+            }
+        }
+        else if (href.Length == 0)
+        {
+            // common case in XSLT, which java.net.URI#resolve() does not handle correctly
+            absUri = baseUri;
+        }
+        else
+        {
+            try
+            {
+                absUri = ResolveUriFn.MakeAbsolute(href, baseUri).ToString();
+            }
+            catch (Exception e) when (e is FormatException or ArgumentException)
+            {
+                absUri = baseUri + "/../" + href;
+            }
+        }
+        return new DocumentKey(absUri);
+    }
+
+    // The document node, or the element whose ID is the fragment identifier (null if none
+    // has it). Only one kind of fragment identifier, an ID, is supported, whatever the media
+    // type.
+    private static INodeInfo? GetFragment(ITreeInfo doc, string? fragmentId)
+    {
+        if (fragmentId is null)
+        {
+            return doc.RootNode;
+        }
+        // The Java warns (XTDE1160) and gives the document node for a fragment identifier that
+        // isn't an NCName; ExtractFragment has already rejected one, so that can't happen.
+        if (!NameChecker.IsValidNCName(fragmentId))
+        {
+            return doc.RootNode;
+        }
+        return doc.SelectId(fragmentId, false);
+    }
+}

@@ -32,6 +32,24 @@ public class Configuration
     /// <summary>The name pool this configuration's documents, queries and stylesheets share.</summary>
     public NamePool NamePool { get; } = new();
 
+    /// <summary>
+    /// Documents that every evaluation sees, which <c>doc()</c> looks in first (in the Java, those
+    /// a stylesheet loads when it's compiled).
+    /// </summary>
+    public DocumentPool GlobalDocumentPool { get; } = new();
+
+    /// <summary>Finds the character set of an output encoding, for serialization.</summary>
+    public Serialize.CharCode.CharacterSetFactory CharacterSetFactory { get; } = new();
+
+    private Serialize.SerializerFactory? _serializerFactory;
+
+    /// <summary>Builds serialization pipelines; an application can set its own subclass.</summary>
+    public Serialize.SerializerFactory SerializerFactory
+    {
+        get => _serializerFactory ??= new Serialize.SerializerFactory(this);
+        set => _serializerFactory = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
     private TypeHierarchy? _typeHierarchy;
 
     /// <summary>

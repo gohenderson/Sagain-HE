@@ -50,7 +50,8 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
 
         Register("data", 0, e => e.Populate(() => new ContextItemAccessorFunction(), BuiltInAtomicType.AnyAtomic, Star, CItem | Late));
 
-        Register("document-uri", 0, NotPorted("the document pool"));
+        Register("document-uri", 0, e => e.Populate(() => new ContextItemAccessorFunction(),
+                 BuiltInAtomicType.AnyUri, Opt, CItem | Late));
 
         Register("element-with-id", 1, e => e.Populate(() => new SuperId.ElementWithId(), NodeKindType.Element, Star, CItem | Late | Uo)
                 .Arg(0, BuiltInAtomicType.String, Star, Empty));
@@ -200,7 +201,8 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
                 .Arg(0, NumericType.Instance, Opt, Empty)
                 .Arg(1, BuiltInAtomicType.Integer, One, null));
 
-        Register("serialize", 1, NotPorted("serialization"));
+        Register("serialize", 1, e => e.Populate(() => new Serialize(), BuiltInAtomicType.String, One, 0)
+                .Arg(0, AnyItemType.Instance, Star, null));
 
         Register("sort", 1, e => e.Populate(() => new Hof.Sort(), AnyItemType.Instance, Star, 0)
                 .Arg(0, AnyItemType.Instance, Star, null));

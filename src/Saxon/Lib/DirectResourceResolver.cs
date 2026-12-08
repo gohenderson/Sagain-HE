@@ -14,8 +14,8 @@ namespace Saxon.Lib;
 /// <see cref="ResourceLoader"/> (so only <c>file:</c> URIs, SECURITY.md).
 /// </summary>
 /// <remarks>
-/// Text and binary resources are ported; an XML resource (a <c>SAXSource</c> with the
-/// configuration's parser in the Java) waits for <c>doc()</c>. Java's protocol restrictor
+/// An XML resource is a <see cref="StreamSource"/>, which <c>doc()</c> parses, where the
+/// Java gives a <c>SAXSource</c> with the configuration's parser. Java's protocol restrictor
 /// (<c>Feature.ALLOWED_PROTOCOLS</c>, "all" by default) isn't ported: <see cref="ResourceLoader"/>
 /// reads <c>file:</c> URIs only.
 /// </remarks>
@@ -65,7 +65,8 @@ public class DirectResourceResolver(Configuration config) : IResourceResolver
         {
             return new StreamSource(stream, uri);
         }
-        stream?.Dispose();
-        throw new NotSupportedException("Reading an XML resource (doc() and its parsers) isn't ported yet");
+        // Java: a SAXSource with the configuration's parser and the stream (null if it couldn't
+        // be opened, when the parser tries the URI itself). Here doc() parses a StreamSource.
+        return new StreamSource(stream, uri);
     }
 }

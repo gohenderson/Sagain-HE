@@ -7,16 +7,28 @@
 namespace Saxon.Serialize.CharCode;
 
 /// <summary>
-/// Constants and methods for UTF-16 and surrogate pairs (Java: <c>UTF16CharacterSet</c>).
+/// The character set of UTF-16, which can represent every character; and constants and methods
+/// for UTF-16 and surrogate pairs (Java: <c>UTF16CharacterSet</c>).
 /// </summary>
 /// <remarks>
-/// Only the static members are ported so far, because <see cref="Saxon.Str"/> needs them. The
-/// Java class is also a <c>CharacterSet</c> for the serializer; that part comes with
-/// <c>net.sf.saxon.serialize</c>. Unlike <see cref="char.ConvertFromUtf32(int)"/>, these methods
+/// Unlike <see cref="char.ConvertFromUtf32(int)"/>, these methods
 /// don't check their arguments, as in the Java: Saxon's strings can hold any 24-bit value.
 /// </remarks>
-public static class Utf16CharacterSet
+public sealed class Utf16CharacterSet : ICharacterSet
 {
+    private Utf16CharacterSet()
+    {
+    }
+
+    /// <summary>The single instance.</summary>
+    public static Utf16CharacterSet Instance { get; } = new();
+
+    /// <inheritdoc/>
+    public bool InCharset(int ch) => true;
+
+    /// <inheritdoc/>
+    public string CanonicalName => "UTF-16";
+
     /// <summary>The first code point outside the Basic Multilingual Plane.</summary>
     public const int NonBmpMin = 0x10000;
 

@@ -450,8 +450,7 @@ public class XPathTests
     }
 
     [Theory]
-    [InlineData("doc('a.xml')")]
-    [InlineData("serialize(1)")]
+    [InlineData("random-number-generator()")]
     public void FunctionsNotPortedYetSaySo(string xpath)
     {
         var e = Assert.Throws<NotSupportedException>(() => Compile(xpath));

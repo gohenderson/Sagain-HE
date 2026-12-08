@@ -71,6 +71,77 @@ internal static class JavaCharsets
         return new StreamReader(stream, encoding, false);
     }
 
+    /// <summary>
+    /// An encoding for writing in the named character set, which throws
+    /// <see cref="EncoderFallbackException"/> for a character it can't represent.
+    /// </summary>
+    /// <param name="charsetName">Java's name for the character set.</param>
+    /// <exception cref="ArgumentException">The character set isn't known.</exception>
+    public static Encoding GetEncoding(string charsetName)
+    {
+        var name = (charsetName ?? throw new ArgumentNullException(nameof(charsetName))).ToUpperInvariant().Replace('_', '-');
+        switch (name)
+        {
+            case "UTF-8":
+            case "UTF8":
+                return new UTF8Encoding(false, true);
+            case "UTF-16":
+            case "UTF16":
+            case "UTF-16BE":
+            case "X-UTF-16BE":
+            case "UNICODEBIGUNMARKED":
+            case "ISO-10646-UCS-2":
+                return new UnicodeEncoding(true, false, true);
+            case "UTF-16LE":
+            case "X-UTF-16LE":
+            case "UNICODELITTLEUNMARKED":
+                return new UnicodeEncoding(false, false, true);
+            case "UTF-32":
+            case "UTF32":
+            case "UTF-32BE":
+            case "X-UTF-32BE":
+                return new UTF32Encoding(true, false, true);
+            case "UTF-32LE":
+            case "X-UTF-32LE":
+                return new UTF32Encoding(false, false, true);
+            default:
+                return GetOtherEncoding(charsetName, DecoderFallback.ExceptionFallback);
+        }
+    }
+
+    /// <summary>Java's canonical name (<c>Charset.name()</c>) for an encoding.</summary>
+    /// <param name="encoding">The encoding.</param>
+    /// <returns>
+    /// The name: Java writes the ISO, EUC and most other names in capitals, but
+    /// <c>windows-125x</c>, <c>Shift_JIS</c> and <c>Big5</c> its own way; .NET's web names
+    /// are in lower case.
+    /// </returns>
+    public static string JavaName(Encoding encoding)
+    {
+        var web = (encoding ?? throw new ArgumentNullException(nameof(encoding))).WebName;
+        switch (web.ToLowerInvariant())
+        {
+            case "utf-16be":
+            case "unicodefffe":
+                return "UTF-16BE";
+            case "utf-16":
+                return "UTF-16LE";
+            case "utf-32be":
+                return "UTF-32BE";
+            case "utf-32":
+                return "UTF-32LE";
+            case "shift_jis":
+                return "Shift_JIS";
+            case "big5":
+                return "Big5";
+            default:
+                // .NET Framework writes Windows-1252
+                return web.StartsWith("windows-", StringComparison.OrdinalIgnoreCase) || web.StartsWith("x-", StringComparison.OrdinalIgnoreCase)
+                    ? web.ToLowerInvariant()
+                    : web.ToUpperInvariant();
+        }
+    }
+
     private static Encoding GetOtherEncoding(string name, DecoderFallback decoder)
     {
 #if NET

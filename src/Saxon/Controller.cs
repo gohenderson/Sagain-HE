@@ -16,8 +16,7 @@ namespace Saxon;
 /// current date and time, the implicit timezone, and how the focus is tracked.
 /// </summary>
 /// <remarks>
-/// Only what XPath evaluation needs is ported so far. The rest of the Java class (the
-/// document pool, global variables and parameters, the principal result, resource resolvers,
+/// Only what XPath evaluation needs is ported so far. The rest of the Java class (global variables and parameters, the principal result, resource resolvers,
 /// error reporting, tracing) comes with XQuery and XSLT.
 /// </remarks>
 public class Controller : IContextOriginator
@@ -47,6 +46,29 @@ public class Controller : IContextOriginator
 
     /// <summary>The configuration.</summary>
     public Configuration Configuration { get; }
+
+    /// <summary>The documents this evaluation has loaded (by <c>doc()</c>), by their URIs.</summary>
+    public DocumentPool DocumentPool { get; } = new();
+
+    /// <summary>Adds a document to the document pool, under a URI (or none).</summary>
+    /// <param name="doc">The document.</param>
+    /// <param name="uri">The URI, or null.</param>
+    /// <exception cref="Trans.XPathException">Another document has the same URI.</exception>
+    /// <remarks>
+    /// The Java first checks that a schema-validated document is only used by a schema-aware
+    /// query or stylesheet; there are no schema-validated documents here yet.
+    /// </remarks>
+    public void RegisterDocument(ITreeInfo doc, DocumentKey? uri)
+    {
+        if (doc is null)
+        {
+            throw new ArgumentNullException(nameof(doc));
+        }
+        if (uri is not null)
+        {
+            DocumentPool.Add(doc, uri);
+        }
+    }
 
     /// <summary>The executable, or null.</summary>
     public Executable? Executable { get; }
