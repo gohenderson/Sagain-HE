@@ -119,14 +119,14 @@ internal static class JavaCharsets
     public static string JavaName(Encoding encoding)
     {
         var web = (encoding ?? throw new ArgumentNullException(nameof(encoding))).WebName;
-        switch (web)
+        switch (web.ToLowerInvariant())
         {
-            case "utf-16BE":
-            case "unicodeFFFE":
+            case "utf-16be":
+            case "unicodefffe":
                 return "UTF-16BE";
             case "utf-16":
                 return "UTF-16LE";
-            case "utf-32BE":
+            case "utf-32be":
                 return "UTF-32BE";
             case "utf-32":
                 return "UTF-32LE";
@@ -135,8 +135,9 @@ internal static class JavaCharsets
             case "big5":
                 return "Big5";
             default:
-                return web.StartsWith("windows-", StringComparison.Ordinal) || web.StartsWith("x-", StringComparison.Ordinal)
-                    ? web
+                // .NET Framework writes Windows-1252
+                return web.StartsWith("windows-", StringComparison.OrdinalIgnoreCase) || web.StartsWith("x-", StringComparison.OrdinalIgnoreCase)
+                    ? web.ToLowerInvariant()
                     : web.ToUpperInvariant();
         }
     }
