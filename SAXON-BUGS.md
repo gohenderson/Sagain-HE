@@ -72,7 +72,7 @@ a test (CLAUDE.md).
 | 53 | `functions/FormatDate.formatNumber` | Gives an empty string for a name presentation of a component that has no names, such as `[DN]` | [#32] | No |
 | 54 | `functions/FormatDate.formatTimeZone` | Throws `IndexOutOfBoundsException` for `[Zt]` when the timezone isn't zero | [#32] | No |
 | 55 | `ma/json/XMLToJsonFn.convertToJson` | Accepts any node: an attribute throws `IllegalArgumentException`, a text node gives "" | [#36] | No |
-| 56 | `functions/ResolveURI.resolve` | Returns an absolute relative URI with its spaces escaped as `%20` | [#39] | No |
+| 56 | `functions/ResolveURI.resolve` | Returns an absolute relative URI with its spaces escaped as `%20` | [#40] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -976,4 +976,4 @@ owner of this repository.
 [#31]: https://github.com/gohenderson/XsltSharp/pull/31
 [#32]: https://github.com/gohenderson/XsltSharp/pull/32
 [#36]: https://github.com/gohenderson/XsltSharp/pull/36
-[#39]: https://github.com/gohenderson/XsltSharp/pull/39
+[#40]: https://github.com/gohenderson/XsltSharp/pull/40
