@@ -76,6 +76,8 @@ a test (CLAUDE.md).
 | 57 | `resource/EncodingDetector.inferEncoding` | Tests for UTF-16's zero bytes only in files under four bytes, so UTF-16 without a byte order mark is read as UTF-8 | [#41] | No |
 | 58 | `lib/StandardUnparsedTextResolver.getReaderFromStreamSource` | An unknown encoding gives FOUT1170, not FOUT1190, with the default resolver | [#41] | No |
 | 59 | `tree/iter/TextLinesIterator.next` | `unparsed-text-lines` gives FOUT1200, not FOUT1190, for bytes the given encoding can't decode | [#41] | No |
+| 60 | `serialize/TEXTEmitter.characters` | `saxon:newline` is a regular expression replacement: a backslash is dropped and `$1` throws | [#45] | No |
+| 61 | `serialize/AdaptiveEmitter.indent` | Grows a static string by 16 spaces on every call, without end | [#46] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -991,6 +993,39 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `UnparsedTextTests.AnUnknownEncodingIsFout1190`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.serialize`
+
+### 60. `TEXTEmitter.characters` treats `saxon:newline` as a regular expression replacement
+
+- **Java:** `serialize/TEXTEmitter.java`, `characters()`, lines 100-102.
+- **What goes wrong:** each newline is replaced with
+  `newlineMatcher.matcher(chars).replaceAll(newlineRepresentation)`, so the parameter's value
+  is read as a `java.util.regex` replacement string, where `\` and `$` are special. With the
+  text method, `saxon:newline` set to `\r` (backslash, r) writes `r`, not `\r`, and `$1`
+  throws `IndexOutOfBoundsException: No group 1`, which escapes as an internal error rather
+  than an XPath error.
+- **Confirmed:** on the Java reference build, with s9api's `XPathCompiler`:
+  `serialize('a' || codepoints-to-string(10) || 'b', map{'method': 'text',
+  QName('http://saxon.sf.net/', 'newline'): '\r'})` gives `arb`, and with `'$1'` it throws.
+- **Port:** replaces each newline with the parameter's value, literally.
+- **Test:** `SerializerTests.TheNewlineParameterIsTakenLiterally`.
+- **Reported to Saxonica:** no.
+
+### 61. `AdaptiveEmitter.indent` grows a static string on every call
+
+- **Java:** `serialize/AdaptiveEmitter.java`, `indent()`, lines 312-319.
+- **What goes wrong:** the indentation is cut from a static string, which is meant to grow when
+  it is too short for the level (`if (level*2 >= indentString.length())`), but the test is
+  `level*2 < indentString.length()`, so it grows by 16 spaces on every call that doesn't need
+  it. With `indent=yes`, every array, map and member written by the adaptive method makes the
+  string longer, for as long as the JVM runs, and every thread changes the same field without
+  synchronization. The output is right, because the string is always long enough.
+- **Confirmed:** by reading the code; the reference answers show the output (40 levels deep)
+  is the same in the port.
+- **Port:** makes each indent (a newline and 2×level−1 spaces) when it's needed.
+- **Test:** `SerializerTests.AdaptiveIndentationIsTheSameEveryTime`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1029,3 +1064,5 @@ owner of this repository.
 [#36]: https://github.com/gohenderson/XsltSharp/pull/36
 [#40]: https://github.com/gohenderson/XsltSharp/pull/40
 [#41]: https://github.com/gohenderson/XsltSharp/pull/41
+[#45]: https://github.com/gohenderson/XsltSharp/pull/45
+[#46]: https://github.com/gohenderson/XsltSharp/pull/46

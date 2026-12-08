@@ -7,6 +7,8 @@
 using Saxon.Expr;
 using Saxon.Ma.Json;
 using Saxon.Ma.Map;
+using Saxon.Om;
+using Saxon.Pattern;
 using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
@@ -115,7 +117,13 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
         Register("parse-xml-fragment", 1, e => e.Populate(() => new ParseXmlFragment(), NodeKindType.Document, Opt, Late | New)
                 .Arg(0, BuiltInAtomicType.String, Opt, Empty));
 
-        Register("serialize", 2, NotPorted("serialization"));
+        Register("serialize", 2, e => e.Populate(() => new Serialize(), BuiltInAtomicType.String, One, 0)
+                .Arg(0, AnyItemType.Instance, Star, null)
+                .Arg(1, ChoiceItemType.Of(
+                        new PortableNamedXNodeType(Type.SaxonType.Element, NamespaceUri.Output.QName("serialization-parameters")),
+                        MapType.AnyMapType), Opt, null)
+                // second argument declared as (element(output:serialization-parameters) | map(*))?
+                .SetOptionDetails(Serialize.MakeOptionsParameter(31)));
 
         Register("snapshot", 0, NotPorted("copying trees"));
 

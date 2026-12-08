@@ -201,7 +201,8 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
                 .Arg(0, NumericType.Instance, Opt, Empty)
                 .Arg(1, BuiltInAtomicType.Integer, One, null));
 
-        Register("serialize", 1, NotPorted("serialization"));
+        Register("serialize", 1, e => e.Populate(() => new Serialize(), BuiltInAtomicType.String, One, 0)
+                .Arg(0, AnyItemType.Instance, Star, null));
 
         Register("sort", 1, e => e.Populate(() => new Hof.Sort(), AnyItemType.Instance, Star, 0)
                 .Arg(0, AnyItemType.Instance, Star, null));
