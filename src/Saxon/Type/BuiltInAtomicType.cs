@@ -248,6 +248,10 @@ public sealed class BuiltInAtomicType : IAtomicType, IItemTypeWithSequenceTypeCa
         {
             return true;
         }
+        if (ReferenceEquals(other, ErrorType.Instance))
+        {
+            return true;
+        }
         return other is IAtomicType at && SaxonType.IsSubType(at, this);
     }
 

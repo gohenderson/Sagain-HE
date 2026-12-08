@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Instruct;
 using Saxon.Om;
+using Saxon.Trans;
 using Saxon.Tree.Iter;
 
 namespace Saxon.Expr;
@@ -70,6 +71,7 @@ public class XPathContextMajor : XPathContextMinor
             Caller = this,
         };
         c.StackFrame = StackFrame;
+        c._currentException = _currentException;
         return c;
     }
 
@@ -90,6 +92,7 @@ public class XPathContextMajor : XPathContextMinor
         };
         c.Last = prev.CachedLast;
         c.StackFrame = prev.StackFrame;
+        c._currentException = p._currentException;
         return c;
     }
 
@@ -101,6 +104,15 @@ public class XPathContextMajor : XPathContextMinor
         c.StackFrame = prev.StackFrame.Copy();
         return c;
     }
+
+    private XPathException? _currentException;
+
+    /// <inheritdoc/>
+    public override XPathException? CurrentException => _currentException;
+
+    /// <summary>Sets the error that a <c>catch</c> clause is handling. (Java <c>setCurrentException()</c>.)</summary>
+    /// <param name="exception">The error.</param>
+    public void SetCurrentException(XPathException exception) => _currentException = exception;
 
     /// <summary>What created this context (a closure, the controller, and so on), for diagnostics.</summary>
     public IContextOriginator? Origin { get; set; }

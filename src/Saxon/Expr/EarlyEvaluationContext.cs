@@ -107,4 +107,7 @@ public class EarlyEvaluationContext : IXPathContext
 
     /// <summary><see cref="CalendarValue.MissingTimezone"/>: the implicit timezone isn't known at compile time.</summary>
     public int ImplicitTimezone => CalendarValue.MissingTimezone;
+
+    /// <inheritdoc/>
+    public XPathException? CurrentException => null;
 }

@@ -157,7 +157,7 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   default.
 
 - XQuery (`query`): `tools/reference/QueryReference.java`, with
-  `tests/Saxon.Tests/Query/QueryReference.inputs.txt` (about 210 queries: version
+  `tests/Saxon.Tests/Query/QueryReference.inputs.txt` (about 270 queries: version
   declarations, global variables (forward references, circularity, types, external ones with
   and without defaults, `%private`), user functions (typed parameters and results, overloading
   by arity, recursion, mutual and forward references, function references, partial
@@ -169,11 +169,18 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   collations, and sliding and tumbling windows), node constructors (direct elements with
   attributes, enclosed expressions, namespaces, entities, CDATA and boundary space, and the
   computed constructors of each kind of node, serialized with `fn:serialize`), the
-  `copy-namespaces` and `construction` declarations, and the errors of each) and `QueryReference.expected.txt` (what Saxon's Java XQuery API gives for
+  `copy-namespaces` and `construction` declarations, `try`/`catch` (name tests, nesting and
+  the error variables), `typeswitch`, `switch` (NaN, the empty sequence and untyped values),
+  string constructors, extension expressions (pragmas), quantified expressions with types,
+  `validate`, and the errors of each) and `QueryReference.expected.txt` (what Saxon's Java XQuery API gives for
   each: each item's type and value, or a node's path, or the error code and message; `\n` in
   a query is a newline, `doc<TAB>xml` sets the context item, and the external variable `$p` is
   42). `QueryReferenceTests` checks the port against it; `XQueryTests` covers the Java bugs,
-  the differences ARCHITECTURE.md lists, and runaway recursion.
+  the differences ARCHITECTURE.md lists, and runaway recursion. `ModuleImportTests` imports
+  library modules from files (functions and variables, private functions, modules that import
+  each other, a declared encoding and a UTF-16 byte order mark, a module URI resolver, and the
+  errors for a missing, a main or a mismatched module), with answers checked against the
+  Java's query API on the same files.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
@@ -223,8 +230,14 @@ An environment's parameters and `$` sources are declared as global variables wit
 values (`DeclareGlobalVariable`), except a parameter marked `declared="true"`, which the query
 declares itself as external and which is given its value as a parameter. The source documents
 go into the configuration's global document pool for the length of the query, where `doc()`
-finds them. Not run yet: test cases with library modules (module imports aren't ported) and
-environments with decimal formats. The assertions are still XPath expressions.
+finds them. A test case's library modules (its `module` elements) are given by an
+`IModuleUriResolver`: for a module namespace, the listed modules whose `location` matches a
+location hint, or, if none does, all those for the namespace. The configuration sets
+`XQueryMultipleModuleImports` (Saxon's `Feature.XQUERY_MULTIPLE_MODULE_IMPORTS`), as XQuery 3.1
+(4.12.2) asks for every module of an imported namespace, however it's reached (test case
+`modules-31`). Not run yet: environments with decimal formats. The assertions are still XPath
+expressions; an `assert` has the result as its context item too when it's a single item, as
+test cases such as `modules-32` (`/result/impl = "hello"`) expect.
 It also says how many failures come from parts the port hasn't got yet (they throw
 `NotSupportedException`). CI's *QT3 conformance* job runs the whole catalogue at a fixed QT3
 commit, for XPath and then for XQuery, and puts both tables in the job summary; failures don't fail the job yet. To run it

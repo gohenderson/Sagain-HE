@@ -143,4 +143,25 @@ public class XQueryTests
             "serialize(<a>{namespace {<x> p </x>/string()} {'urn:p'}}</a>), name(namespace {<x> p </x>/string()} {'urn:p'})");
         Assert.Equal(["<a xmlns:p=\"urn:p\"/>", "p"], items.Select(i => i.StringValue.ToString()));
     }
+
+    [Fact]
+    public void ATryCatchInsideAnElementConstructorCatchesAnErrorAfterSomeOutput()
+    {
+        // SAXON-BUGS.md 71: the Java pushes the try expression's result straight into the
+        // element, and when the error comes after some of it, fails with XTDE3530 (XSLT's
+        // rollback-output error) instead of catching it.
+        var items = Run(Context(), "serialize(<a>{try { (1, error()) } catch * { 2 }}</a>)");
+        Assert.Equal("<a>2</a>", Assert.Single(items).StringValue.ToString());
+    }
+
+    [Fact]
+    public void OnlyTheErrNamespaceVariablesAreErrorVariablesInACatchClause()
+    {
+        // SAXON-BUGS.md 72: the Java matches the local name only, so that $code, or any
+        // variable called code, value and so on, means $err:code in a catch clause.
+        var items = Run(Context(), "declare variable $code := 5; try { error() } catch * { $code, $err:code }");
+        Assert.Equal(["5", "err:FOER0000"], items.Select(i => i.StringValue.ToString()));
+        var e = Assert.Throws<XPathException>(() => Run(Context(), "try { error() } catch * { $code }"));
+        Assert.Equal("XPST0008", e.ErrorCodeQName?.LocalPart);
+    }
 }
