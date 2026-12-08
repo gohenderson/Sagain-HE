@@ -5,6 +5,8 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr;
+using Saxon.Ma.Json;
+using Saxon.Ma.Map;
 using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
@@ -13,7 +15,7 @@ namespace Saxon.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions of XPath 3.1 (without the higher-order function feature's).</summary>
 /// <remarks>
-/// The functions that need what isn't ported yet (maps, arrays and JSON, collations other
+/// The functions that need what isn't ported yet (resource resolvers, xml-to-json, collations other
 /// than the code point collation, copying trees, parsing and serializing XML, XQuery
 /// and XSLT) are registered as <see cref="BuiltInFunctionSet.NotPorted"/>.
 /// </remarks>
@@ -72,13 +74,17 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
                         Star, 0)
                 .Arg(0, AnyXNodeType.Instance, Star | Nav, null));
 
-        Register("json-doc", 1, NotPorted("maps, arrays and JSON"));
+        Register("json-doc", 1, NotPorted("resource resolvers"));
 
-        Register("json-doc", 2, NotPorted("maps, arrays and JSON"));
+        Register("json-doc", 2, NotPorted("resource resolvers"));
 
-        Register("json-to-xml", 1, NotPorted("maps, arrays and JSON"));
+        Register("json-to-xml", 1, e => e.Populate(() => new JsonToXmlFn(), AnyItemType.Instance, Opt, Late | New)
+                .Arg(0, BuiltInAtomicType.String, Opt, null));
 
-        Register("json-to-xml", 2, NotPorted("maps, arrays and JSON"));
+        Register("json-to-xml", 2, e => e.Populate(() => new JsonToXmlFn(), AnyItemType.Instance, Opt, Late | New)
+                .Arg(0, BuiltInAtomicType.String, Opt, null)
+                .Arg(1, MapType.AnyMapType, One, null)
+                .SetOptionDetails(JsonToXmlFn.MakeOptionsParameter(31)));
 
         Register("load-xquery-module", 1, NotPorted("XQuery"));
 
@@ -86,9 +92,13 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
 
         Register("parse-ietf-date", 1, NotPorted("its date parser"));
 
-        Register("parse-json", 1, NotPorted("maps, arrays and JSON"));
+        Register("parse-json", 1, e => e.Populate(() => new ParseJsonFn(), AnyItemType.Instance, Opt, 0)
+                .Arg(0, BuiltInAtomicType.String, Opt, Empty));
 
-        Register("parse-json", 2, NotPorted("maps, arrays and JSON"));
+        Register("parse-json", 2, e => e.Populate(() => new ParseJsonFn(), AnyItemType.Instance, Opt, 0)
+                .Arg(0, BuiltInAtomicType.String, Opt, Empty)
+                .Arg(1, MapType.AnyMapType, One, null)
+                .SetOptionDetails(ParseJsonFn.MakeOptionsParameter(31)));
 
         Register("parse-xml", 1, NotPorted("a parser for strings"));
 
@@ -132,8 +142,8 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
 
         Register("transform", 1, NotPorted("XSLT"));
 
-        Register("xml-to-json", 1, NotPorted("maps, arrays and JSON"));
+        Register("xml-to-json", 1, NotPorted("its JSON writer"));
 
-        Register("xml-to-json", 2, NotPorted("maps, arrays and JSON"));
+        Register("xml-to-json", 2, NotPorted("its JSON writer"));
     }
 }

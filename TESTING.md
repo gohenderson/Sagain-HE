@@ -128,7 +128,9 @@ so the expected answers are always the Java's own.
   in several digit families, ordinals, words, letters, Roman numerals, other numbering
   sequences, languages and the picture errors), `format-date`, `format-time` and
   `format-dateTime` (every component and presentation, widths, names, timezones, places,
-  calendars and the errors), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
+  calendars and the errors), `parse-json` and `json-to-xml` (values, nesting, duplicates,
+  escapes, surrogates, the fallback function, liberal parsing, numbers, each option and the
+  errors), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
   and function items, every ported
   function with ordinary, empty, wrong and edge-case arguments, the
   optimizer's rewrites of function calls, variables of several types, and syntax, static and

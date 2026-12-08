@@ -155,7 +155,7 @@ public class OptionsParameter
                     {
                         var message = new StringBuilder("Invalid option " + nominalKey + "=" + Err.DepictSequence(actual) + ". Valid values are:");
                         var i = 0;
-                        foreach (var v in permitted)
+                        foreach (var v in JavaHashSetOrder(permitted))
                         {
                             message.Append(i++ == 0 ? " " : ", ").Append(v);
                         }
@@ -174,4 +174,21 @@ public class OptionsParameter
 
     /// <summary>The default values of the options, by name.</summary>
     public Dictionary<string, IGroundedValue> GetDefaultOptions() => new(_defaultValues);
+
+    // The order in which the Java's HashSet of the permitted values lists them (its message
+    // lists them so): by bucket, the hash code's high half folded into its low half, in a table
+    // of 16 buckets or more; within a bucket, in the order they were added.
+    private static IEnumerable<string> JavaHashSetOrder(HashSet<string> values)
+    {
+        var capacity = 16;
+        while (capacity < (int)(values.Count / .75f) + 1)
+        {
+            capacity <<= 1;
+        }
+        return values
+            .Select((v, i) => (Value: v, Index: i, Hash: Str.StringTool.JavaHashCode(v)))
+            .OrderBy(e => (e.Hash ^ (int)((uint)e.Hash >> 16)) & (capacity - 1))
+            .ThenBy(e => e.Index)
+            .Select(e => e.Value);
+    }
 }

@@ -1,0 +1,121 @@
+// Ported from net/sf/saxon/ma/json/JsonToXMLFn.java (Saxon-HE 13.1).
+// Copyright (c) 2011-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr;
+using Saxon.Functions;
+using Saxon.Ma.Map;
+using Saxon.Om;
+using Saxon.Pattern;
+using Saxon.Pattern.QName;
+using Saxon.Str;
+using Saxon.Trans;
+using Saxon.Type;
+using Saxon.Type.GNode;
+using Saxon.Value;
+
+namespace Saxon.Ma.Json;
+
+/// <summary>The function <c>fn:json-to-xml()</c>.</summary>
+/// <remarks>
+/// Not ported yet: <c>decodeBinary</c>, which reads JSON from binary data with the resource
+/// machinery (<c>EncodingDetector</c>, <c>ResourceLoader</c>, <c>UnparsedTextFunction</c>);
+/// nothing in Saxon-HE's XPath calls it.
+/// </remarks>
+public class JsonToXmlFn : SystemFunction
+{
+    /// <summary>The options of json-to-xml.</summary>
+    /// <param name="version">The XPath version, such as 31.</param>
+    /// <returns>The options.</returns>
+    public static OptionsParameter MakeOptionsParameter(int version)
+    {
+        var fallbackType = new SpecificFunctionType([SequenceType.SingleString], SequenceType.SingleAtomic);
+        var parserType = new SpecificFunctionType([BuiltInAtomicType.UntypedAtomic.One()], SequenceType.OptionalItem);
+        var jsonToXmlOptions = new OptionsParameter(version);
+        jsonToXmlOptions.AddAllowedOption("liberal", SequenceType.SingleBoolean, BooleanValue.False);
+        jsonToXmlOptions.AddAllowedOption("duplicates", SequenceType.SingleString, null);
+        jsonToXmlOptions.SetAllowedValues("duplicates", "FOJS0005", "reject", "use-first", "retain");
+        jsonToXmlOptions.AddAllowedOption("validate", SequenceType.SingleBoolean, BooleanValue.False);
+        jsonToXmlOptions.AddAllowedOption("escape", SequenceType.SingleBoolean, BooleanValue.False);
+        jsonToXmlOptions.AddAllowedOption("fallback", SequenceType.MakeOne(fallbackType), null);
+        jsonToXmlOptions.AddAllowedOption("number-parser", SequenceType.MakeOne(parserType), null);
+        return jsonToXmlOptions;
+    }
+
+    /// <summary>The type of the result (the Java's <c>RESULT_TYPE</c>): a document node holding an element in the <c>fn:</c> namespace.</summary>
+    public static IItemType JsonResultType { get; } = new DocumentNodeType(
+        new PortableNamedXNodeType(SaxonType.Element, new NamespaceQNameTest(NamespaceUri.Fn)));
+
+    /// <inheritdoc/>
+    public override ISequence Call(IXPathContext context, ISequence[] arguments)
+    {
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        var arg0 = arguments[0].Head();
+        if (arg0 is null)
+        {
+            return EmptySequence.Instance;
+        }
+        var input = arg0.UnicodeStringValue;
+        MapItem? options = null;
+        if (Arity == 2)
+        {
+            options = (MapItem?)arguments[1].Head();
+        }
+        var result = Eval(input, options, context);
+        return SequenceTool.ItemOrEmpty(result);
+    }
+
+    /// <summary>Parses JSON with the options supplied.</summary>
+    /// <param name="input">The JSON.</param>
+    /// <param name="options">The options map, or null.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <returns>The result: here, the XML representation's document node.</returns>
+    /// <exception cref="XPathException">The JSON or the options are not valid.</exception>
+    protected virtual IItem? Eval(UnicodeString input, MapItem? options, IXPathContext context)
+    {
+        if (input is null)
+        {
+            throw new ArgumentNullException(nameof(input));
+        }
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        var parser = new JsonParser();
+        int flags;
+        Dictionary<string, IGroundedValue>? checkedOptions = null;
+        if (options is not null)
+        {
+            var version = RetainedStaticContext.PackageData.HostLanguageVersion;
+            checkedOptions = Details.OptionDetails!.ProcessSuppliedOptions(options, context, version);
+            // Saxon-HE's executables are never schema-aware
+            flags = JsonParser.GetFlags(checkedOptions, true, false);
+            if ((flags & JsonParser.DuplicatesLast) != 0)
+            {
+                throw new XPathException("json-to-xml: duplicates=use-last is not allowed", "FOJS0005");
+            }
+            if ((flags & JsonParser.DuplicatesSpecified) == 0)
+            {
+                flags |= (flags & JsonParser.Validate) != 0 ? JsonParser.DuplicatesRejected : JsonParser.DuplicatesRetained;
+            }
+        }
+        else
+        {
+            flags = JsonParser.DuplicatesRetained;
+        }
+        flags |= JsonParser.NumericFormatRetained;
+        var handler = new JsonHandlerXml(context, RetainedStaticContext, flags);
+        if (checkedOptions is not null)
+        {
+            handler.SetFallbackFunction(checkedOptions, context);
+            parser.SetNumberParser(checkedOptions);
+        }
+        parser.Parse(input.CodePoints(), flags, handler, context);
+        return (IItem?)handler.GetResult();
+    }
+}
