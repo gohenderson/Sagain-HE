@@ -348,9 +348,9 @@ public class Optimizer
             throw new ArgumentNullException(nameof(exp));
         }
         var err = config.Logger;
-        err.WriteLine("OPT : At line " + exp.Location.LineNumber.ToString(CultureInfo.InvariantCulture) + " of " + exp.Location.SystemId);
-        err.WriteLine("OPT : " + message);
-        err.WriteLine("OPT : Expression after rewrite: " + exp);
+        err.LogInfo("OPT : At line " + exp.Location.LineNumber.ToString(CultureInfo.InvariantCulture) + " of " + exp.Location.SystemId);
+        err.LogInfo("OPT : " + message);
+        err.LogInfo("OPT : Expression after rewrite: " + exp);
         exp.VerifyParentPointers();
     }
 }

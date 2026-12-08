@@ -144,7 +144,9 @@ so the expected answers are always the Java's own.
   and message). `XPathReferenceTests` checks the port against it; `DeepEqualTests` checks XPath 4.0's
   `deep-equal` options, which XPath 3.1 can't reach, against answers from the Java's
   `DeepEqual` called directly; `FormatNumberTests`, `FormatIntegerTests` and `FormatDateTests`
-cover decimal formats and the formatting bug fixes; `XPathTests` covers the
+cover decimal formats and the formatting bug fixes; `TraceAndEnvironmentTests` checks
+  `fn:trace`'s lines (checked against the Java's `Query`) and the environment variable functions
+  with a resolver of its own; `XPathTests` covers the
   bug fixes, the license check, warnings, error locations, the API, what isn't ported yet, and
   which classes the optimizer chooses. The program prints UTF-8 whatever the platform's
   default.

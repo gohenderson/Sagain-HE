@@ -12,6 +12,7 @@ using System.Globalization;
 using System.Xml.Linq;
 using Saxon.Api;
 using Saxon.Expr.Sort;
+using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
 using Saxon.Sxpath;
@@ -61,7 +62,13 @@ internal sealed class Qt3Driver
     private readonly string _suite;
     private readonly XElement _catalog;
     private readonly Dictionary<string, XElement> _globalEnvironments = [];
-    private readonly Configuration _config = new();
+    // The environment variables QT3's environment-variable tests expect, as other drivers set
+    // them; and fn:trace's output goes nowhere, so it doesn't fill the report.
+    private readonly Configuration _config = new()
+    {
+        EnvironmentVariableResolver = new FixedEnvironmentVariables(),
+        Logger = new SilentLogger(),
+    };
 
     public Qt3Driver(string suite)
     {
@@ -648,5 +655,28 @@ internal sealed class TestEnvironment
         {
             context.SetVariable(v, new SequenceExtent<IItem>(value.ToList()));
         }
+    }
+}
+
+/// <summary>The environment variables QT3's tests ask for: QTTEST, QTTEST2 and QTTESTEMPTY.</summary>
+internal sealed class FixedEnvironmentVariables : IEnvironmentVariableResolver
+{
+    private static readonly Dictionary<string, string> Variables = new()
+    {
+        ["QTTEST"] = "42",
+        ["QTTEST2"] = "other",
+        ["QTTESTEMPTY"] = "",
+    };
+
+    public ISet<string> GetAvailableEnvironmentVariables() => new HashSet<string>(Variables.Keys);
+
+    public string? GetEnvironmentVariable(string name) => Variables.TryGetValue(name, out var v) ? v : null;
+}
+
+/// <summary>A logger that drops every message.</summary>
+internal sealed class SilentLogger : Logger
+{
+    public override void Println(string message, int severity)
+    {
     }
 }
