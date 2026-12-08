@@ -1,0 +1,286 @@
+# Modes and template rules, checked against the Java (see tools/reference/ModeReference.java).
+# Built-in rule sets
+test	builtin text-only-copy
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+apply	#unnamed	.
+apply	#unnamed	/a
+apply	#unnamed	//b
+apply	#unnamed	//@*
+apply	#unnamed	//comment()
+apply	#unnamed	//processing-instruction()
+apply	#unnamed	(1, "x", 2.5)
+apply	#unnamed	/a/namespace::*
+apply	#unnamed	[1, [2, 3], "x"]
+apply	#unnamed	map{1:2}
+test	builtin shallow-copy
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	on-no-match=shallow-copy
+apply	#unnamed	.
+apply	#unnamed	/a
+apply	#unnamed	//b
+apply	#unnamed	//@*
+apply	#unnamed	//comment()
+apply	#unnamed	//processing-instruction()
+apply	#unnamed	(1, "x", 2.5)
+apply	#unnamed	/a/namespace::*
+apply	#unnamed	[1, [2, 3], "x"]
+apply	#unnamed	map{1:2}
+test	builtin deep-copy
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	on-no-match=deep-copy
+apply	#unnamed	.
+apply	#unnamed	/a
+apply	#unnamed	//b
+apply	#unnamed	//@*
+apply	#unnamed	//comment()
+apply	#unnamed	//processing-instruction()
+apply	#unnamed	(1, "x", 2.5)
+apply	#unnamed	/a/namespace::*
+apply	#unnamed	[1, [2, 3], "x"]
+apply	#unnamed	map{1:2}
+test	builtin shallow-skip
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	on-no-match=shallow-skip
+apply	#unnamed	.
+apply	#unnamed	/a
+apply	#unnamed	//b
+apply	#unnamed	//@*
+apply	#unnamed	//comment()
+apply	#unnamed	//processing-instruction()
+apply	#unnamed	(1, "x", 2.5)
+apply	#unnamed	/a/namespace::*
+apply	#unnamed	[1, [2, 3], "x"]
+apply	#unnamed	map{1:2}
+test	builtin deep-skip
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	on-no-match=deep-skip
+apply	#unnamed	.
+apply	#unnamed	/a
+apply	#unnamed	//b
+apply	#unnamed	//@*
+apply	#unnamed	//comment()
+apply	#unnamed	//processing-instruction()
+apply	#unnamed	(1, "x", 2.5)
+apply	#unnamed	/a/namespace::*
+apply	#unnamed	[1, [2, 3], "x"]
+apply	#unnamed	map{1:2}
+test	builtin fail
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	on-no-match=fail
+apply	#unnamed	.
+apply	#unnamed	/a
+apply	#unnamed	//b
+apply	#unnamed	//@*
+apply	#unnamed	//comment()
+apply	#unnamed	//processing-instruction()
+apply	#unnamed	(1, "x", 2.5)
+apply	#unnamed	/a/namespace::*
+apply	#unnamed	[1, [2, 3], "x"]
+apply	#unnamed	map{1:2}
+test	shallow-copy without copying namespaces
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	on-no-match=shallow-copy	copy-namespaces=no
+apply	#unnamed	.
+test	deep-copy without copying namespaces
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	on-no-match=deep-copy	copy-namespaces=no
+apply	#unnamed	.
+test	warning on no match
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	on-no-match=shallow-skip	warning-on-no-match=yes
+apply	#unnamed	//b
+# Choosing a rule: precedence, priority, declaration order
+test	priorities
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	b	xp~"b"
+rule	#unnamed	0	0	NaN	*	xp~"*"
+rule	#unnamed	0	0	NaN	c/b	xp~"c/b"
+rule	#unnamed	0	0	NaN	node()	xp~"node()"
+rule	#unnamed	0	0	NaN	text()	xp~"text:" || .
+rule	#unnamed	0	0	NaN	@*	xp~"@" || name()
+rule	#unnamed	0	0	NaN	/	xp~"root"
+apply	#unnamed	.
+apply	#unnamed	//node()
+apply	#unnamed	//@*
+apply	#unnamed	//text()
+test	explicit priorities and precedence
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	1	0	-1	b	xp~"b at prec 1"
+rule	#unnamed	0	0	10	b	xp~"b at prec 0 prio 10"
+rule	#unnamed	1	0	-2	*	xp~"* at prec 1 prio -2"
+rule	#unnamed	1	0	0.5	d	xp~"d"
+rule	#unnamed	2	0	-5	c	xp~"c at prec 2"
+apply	#unnamed	//*
+test	ambiguity, last one wins with a warning
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	0	b	xp~"first"
+rule	#unnamed	0	0	0	b	xp~"second"
+rule	#unnamed	0	0	0.5	b[1]	xp~"third"
+rule	#unnamed	0	0	0.5	c//b	xp~"fourth"
+apply	#unnamed	//b
+test	ambiguity fails
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	on-multiple-match=fail
+rule	#unnamed	0	0	0	b	xp~"first"
+rule	#unnamed	0	0	0	b	xp~"second"
+apply	#unnamed	/a/b
+test	ambiguity, silently
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	warning-on-multiple-match=no
+rule	#unnamed	0	0	0	b	xp~"first"
+rule	#unnamed	0	0	0	b	xp~"second"
+apply	#unnamed	//b
+test	conflicting mode properties
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	on-no-match=shallow-copy
+mode	#unnamed	on-no-match=deep-copy
+apply	#unnamed	.
+test	atomic values and functions
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	.[. instance of xs:integer]	xp~"int " || .
+rule	#unnamed	0	0	NaN	.[. instance of xs:string]	xp~"string " || .
+rule	#unnamed	0	0	NaN	.	xp~"any"
+rule	#unnamed	0	0	NaN	.[. instance of function(*)]	xp~"function"
+apply	#unnamed	(1, "s", 2.5, true(), /a, abs#1, map{})
+# Recursive processing and modes
+test	identity with a change
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	on-no-match=shallow-copy
+rule	#unnamed	0	0	NaN	b	xp~"[" ;; at~#current~node()|@* ;; xp~"]"
+rule	#unnamed	0	0	NaN	@y	xp~"Y"
+apply	#unnamed	.
+test	named modes
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	m1	0	0	NaN	*	xp~"m1:" || name() ;; at~m2~*
+rule	m2	0	0	NaN	*	xp~"m2:" || name() ;; at~#current~*
+rule	#unnamed	0	0	NaN	*	xp~"u:" || name()
+apply	m1	/a
+apply	m2	/a
+apply	#unnamed	/a
+apply	nomode	/a
+test	text-only built-ins between rules
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	c	xp~"C(" ;; at~#current~node() ;; xp~")"
+apply	#unnamed	.
+# next-match and apply-imports
+test	next-match
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	3	c/b	xp~"3" ;; nm
+rule	#unnamed	0	0	2	b	xp~"2" ;; nm
+rule	#unnamed	0	0	1	*	xp~"1" ;; nm
+rule	#unnamed	0	0	0	node()	xp~"0" ;; nm
+apply	#unnamed	//b
+apply	#unnamed	/a/d
+test	next-match with the same rank
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	0	b	xp~"first" ;; nm
+rule	#unnamed	0	0	0	b	xp~"second" ;; nm
+apply	#unnamed	/a/b
+test	next-match passes parameters
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	2	b	nm~p=10~^q=20
+rule	#unnamed	0	0	1	b	param~p~-~1 ;; param~q~t~2 ;; xp~$p + $q
+apply	#unnamed	/a/b
+test	apply-imports
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	b	xp~"prec 0"
+rule	#unnamed	1	0	NaN	*	xp~"prec 1 *"
+rule	#unnamed	2	0	NaN	b	xp~"prec 2 [" ;; ai ;; xp~"]"
+rule	#unnamed	3	3	NaN	b	xp~"prec 3 [" ;; ai ;; xp~"]"
+apply	#unnamed	/a/b
+test	apply-imports with nothing imported
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	1	1	NaN	c	ai
+apply	#unnamed	/a/c
+test	next-match with no current rule
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+named	n	nm
+rule	#unnamed	0	0	NaN	d	ct~n
+apply	#unnamed	/a/d
+# Parameters
+test	apply-templates parameters
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	a	at~#unnamed~*~p=1~q=2
+rule	#unnamed	0	0	NaN	b	param~p~-~"dp" ;; param~q~-~"dq" ;; param~r~-~"dr" ;; xp~string-join(($p, $q, $r), ",")
+rule	#unnamed	0	0	NaN	c	param~p~r~- ;; xp~"c" || $p ;; at~#current~b
+rule	#unnamed	0	0	NaN	d	param~q~-~- ;; xp~count($q)
+apply	#unnamed	/a
+test	required parameter missing
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	b	param~p~r~- ;; xp~$p
+apply	#unnamed	/a/b
+test	required tunnel parameter given as non-tunnel
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	a	at~#unnamed~b~p=5
+rule	#unnamed	0	0	NaN	b	param~p~tr~- ;; xp~$p
+apply	#unnamed	/a
+test	tunnel parameters pass through
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	a	at~#unnamed~c~^t="tunnelled"~p="direct"
+rule	#unnamed	0	0	NaN	c	param~p~-~"none" ;; xp~"c:" || $p ;; at~#unnamed~b
+rule	#unnamed	0	0	NaN	b	param~t~t~"no tunnel" ;; param~p~-~"none" ;; xp~"b:" || $t || "/" || $p
+apply	#unnamed	/a
+test	tunnel parameters through the built-in rules
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	a	at~#unnamed~node()~^t="T"~p="P"
+rule	#unnamed	0	0	NaN	b	param~t~t~"-" ;; param~p~-~"-" ;; xp~"b:" || $t || "/" || $p
+apply	#unnamed	/a
+# call-template
+test	call-template
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+named	greet	param~p~-~"world" ;; xp~"hello " || $p || " at " || name()
+named	tunnel	param~t~t~"none" ;; xp~"t=" || $t
+rule	#unnamed	0	0	NaN	b	ct~greet ;; ct~greet~p="you" ;; ct~tunnel
+rule	#unnamed	0	0	NaN	c	ct~tunnel~^t="T" ;; at~#unnamed~b~^t="T2"
+apply	#unnamed	/a/b
+apply	#unnamed	/a/c
+test	call-template keeps the mode
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+named	n	at~#current~*
+rule	m	0	0	NaN	c	xp~"m:c" ;; ct~n
+rule	m	0	0	NaN	b	xp~"m:b"
+rule	#unnamed	0	0	NaN	b	xp~"u:b"
+apply	m	/a/c
+# Separators and empty selections
+test	empty
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	*	xp~name()
+apply	#unnamed	()
+apply	#unnamed	/a/nothing
+# Typed and untyped modes
+test	typed=yes
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	typed=yes
+apply	#unnamed	/a
+apply	#unnamed	"atomic"
+test	typed=no
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	typed=no
+apply	#unnamed	/a
+test	typed=strict
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode	#unnamed	typed=strict
+apply	#unnamed	//@x
+# A pattern that can never match is ignored
+test	never matches
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	@comment()	xp~"never"
+rule	#unnamed	0	0	NaN	attribute::text()	xp~"never"
+apply	#unnamed	//@*
+# Union patterns and patterns with predicates
+test	unions
+doc	<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule	#unnamed	0	0	NaN	b|d	xp~"b or d " || name()
+rule	#unnamed	0	0	NaN	c//b	xp~"c//b"
+rule	#unnamed	0	0	NaN	*[@x]	xp~"has x"
+rule	#unnamed	0	0	NaN	*[2]	xp~"second"
+apply	#unnamed	//*
+# Names in no namespace and in a namespace, matched by name
+test	namespaces
+doc	<r xmlns:p="urn:p"><p:x/><x/><p:y p:a="1" a="2"/></r>
+rule	#unnamed	0	0	NaN	x	xp~"x"
+rule	#unnamed	0	0	NaN	*:x	xp~"*:x"
+rule	#unnamed	0	0	NaN	Q{urn:p}y	xp~"p:y" ;; at~#current~@*
+rule	#unnamed	0	0	NaN	@Q{urn:p}a	xp~"@p:a"
+rule	#unnamed	0	0	NaN	@a	xp~"@a"
+apply	#unnamed	/r/*

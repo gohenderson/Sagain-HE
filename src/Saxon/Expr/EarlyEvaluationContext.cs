@@ -110,4 +110,29 @@ public class EarlyEvaluationContext : IXPathContext
 
     /// <inheritdoc/>
     public XPathException? CurrentException => null;
+
+    /// <inheritdoc/>
+    public Instruct.ParameterSet? LocalParameters => throw NotAllowed();
+
+    /// <inheritdoc/>
+    public Instruct.ParameterSet? TunnelParameters => throw NotAllowed();
+
+    /// <inheritdoc/>
+    public Component? CurrentComponent => throw NotAllowed();
+
+    /// <inheritdoc/>
+    public Component.M? CurrentMode => throw NotAllowed();
+
+    /// <inheritdoc/>
+    public Trans.Rules.Rule? CurrentTemplateRule => null;
+
+    /// <inheritdoc/>
+    public int UseLocalParameter(StructuredQName paramName, int slotNumber, bool isTunnel) =>
+        Instruct.ParameterSet.NotSupplied;
+
+    /// <inheritdoc/>
+    public Component? GetTargetComponent(int bindingSlot) => null;
+
+    private static NotSupportedException NotAllowed() =>
+        new("Internal error: early evaluation of subexpression with context dependencies");
 }

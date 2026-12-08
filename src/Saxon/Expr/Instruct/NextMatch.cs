@@ -1,0 +1,87 @@
+// Ported from net/sf/saxon/expr/instruct/NextMatch.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr.Elab;
+using Saxon.Expr.Parser;
+using Saxon.Om;
+using Saxon.Trans;
+
+namespace Saxon.Expr.Instruct;
+
+/// <summary>An <c>xsl:next-match</c> instruction: applies the next template rule, in rank order,
+/// that matches the context item.</summary>
+/// <remarks>Not ported: exporting, tracing, streaming, and tail calls (<c>NextMatchPackage</c>).</remarks>
+public class NextMatch : ApplyNextMatchingTemplate
+{
+    /// <summary>Creates the instruction.</summary>
+    /// <param name="useTailRecursion">Whether it's in a tail position (not used: tail calls aren't ported).</param>
+    public NextMatch(bool useTailRecursion)
+    {
+        UseTailRecursion = useTailRecursion;
+    }
+
+    /// <summary>Whether the instruction is in a tail position.</summary>
+    public bool UseTailRecursion { get; }
+
+    /// <inheritdoc/>
+    public override int InstructionNameCode => StandardNames.XslNextMatch;
+
+    /// <inheritdoc/>
+    public override Expression Copy(RebindingMap rebindings)
+    {
+        var nm2 = new NextMatch(UseTailRecursion);
+        nm2.ActualParams = WithParam.Copy(nm2, ActualParams, rebindings);
+        nm2.TunnelParams = WithParam.Copy(nm2, TunnelParams, rebindings);
+        ExpressionTool.CopyLocationInfo(this, nm2);
+        return nm2;
+    }
+
+    /// <inheritdoc/>
+    public override Elaborator GetElaborator() => new NextMatchElaborator();
+
+    private sealed class NextMatchElaborator : PushElaborator
+    {
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (NextMatch)Expression;
+            var loc = expr.Location;
+            return (output, context) =>
+            {
+                var parameters = AssembleParams(context, expr.ActualParams);
+                var tunnels = AssembleTunnelParams(context, expr.TunnelParams);
+                var currentRule = context.CurrentTemplateRule
+                    ?? throw new XPathException("There is no current template rule", "XTDE0560")
+                        .WithXPathContext(context).WithLocation(loc);
+                var modeComponent = context.CurrentMode ?? throw new InvalidOperationException("Current mode is null");
+                var mode = modeComponent.Mode;
+                var currentItem = context.CurrentIterator!.Current!;
+                var c1 = context.NewContext();
+                c1.SetCurrentMode(modeComponent);
+                c1.Origin = expr;
+                c1.SetCurrentComponent(modeComponent);
+                output.PipelineConfiguration.XPathContext = c1;
+                Trans.Rules.Rule? rule;
+                try
+                {
+                    rule = mode.GetNextMatchRule(currentItem, currentRule, c1);
+                }
+                catch (XPathException e)
+                {
+                    throw e.WithLocation(loc);
+                }
+                if (rule is null)
+                {
+                    // use the default action for the item
+                    mode.BuiltInRuleSet.Process(currentItem, parameters, tunnels, output, context, loc);
+                }
+                else
+                {
+                    expr.ApplyRule(rule, modeComponent, parameters, tunnels, output, context);
+                }
+            };
+        }
+    }
+}

@@ -1,0 +1,124 @@
+// Ported from net/sf/saxon/expr/instruct/NamedTemplate.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Event;
+using Saxon.Expr.Parser;
+using Saxon.Om;
+using Saxon.Trans;
+using Saxon.Type;
+using Saxon.Value;
+
+namespace Saxon.Expr.Instruct;
+
+/// <summary>
+/// The compiled form of an <c>xsl:template</c> with a <c>name</c> attribute, called by
+/// <c>xsl:call-template</c>.
+/// </summary>
+/// <remarks>Not ported: exporting and explaining, and tracing. Tail calls aren't ported, so
+/// <see cref="Expand"/> evaluates the whole body.</remarks>
+public class NamedTemplate : Actor
+{
+    private SequenceType? _requiredType;
+
+    /// <summary>Creates a named template.</summary>
+    /// <param name="templateName">The template's name.</param>
+    public NamedTemplate(StructuredQName templateName)
+    {
+        TemplateName = templateName;
+    }
+
+    /// <summary>The template's name.</summary>
+    public StructuredQName TemplateName { get; set; }
+
+    /// <summary>Sets the requirements on the context item (<c>xsl:context-item</c>).</summary>
+    /// <param name="type">The required type.</param>
+    /// <param name="optionality">Whether the context item is required, optional or prohibited.</param>
+    public void SetContextItemRequirements(IItemType type, Optionality optionality)
+    {
+        RequiredContextItemType = type;
+        ContextItemOptionality = optionality;
+    }
+
+    /// <inheritdoc/>
+    public override SymbolicName SymbolicName => new(StandardNames.XslTemplate, TemplateName);
+
+    /// <summary>The declared type of the result (<c>as</c>), or <see cref="SequenceType.AnySequence"/>.</summary>
+    public SequenceType RequiredType
+    {
+        get => _requiredType ?? SequenceType.AnySequence;
+        set => _requiredType = value;
+    }
+
+    /// <summary>The required type of the context item.</summary>
+    public IItemType RequiredContextItemType { get; private set; } = AnyItemType.Instance;
+
+    /// <summary>Whether the context item is required, optional or prohibited.</summary>
+    public Optionality ContextItemOptionality { get; private set; } = Optionality.Optional;
+
+    /// <summary>The template's parameters.</summary>
+    public IList<LocalParamInfo> LocalParamDetails { get; set; } = new List<LocalParamInfo>(4);
+
+    /// <summary>The details of a parameter, or null if there's no parameter of that name.</summary>
+    /// <param name="id">The parameter's name.</param>
+    /// <returns>The details, or null.</returns>
+    public LocalParamInfo? GetLocalParamInfo(StructuredQName id) =>
+        LocalParamDetails.FirstOrDefault(lp => lp.Name.Equals(id));
+
+    /// <summary>Evaluates the template's body, writing its result to an outputter.</summary>
+    /// <param name="output">The destination.</param>
+    /// <param name="context">The dynamic context, with the template's stack frame and parameters.</param>
+    /// <exception cref="XPathException">XTTE3090 or XTTE0590, if the context item isn't as
+    /// the template requires.</exception>
+    public void Expand(IOutputter output, IXPathContext context)
+    {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        var contextItem = context.ContextItem;
+        if (contextItem is null)
+        {
+            if (ContextItemOptionality == Optionality.Required)
+            {
+                throw new XPathException("The template requires a context item, but none has been supplied", "XTTE3090")
+                    .WithLocation(Location).AsTypeError();
+            }
+        }
+        else
+        {
+            var th = context.Configuration.TypeHierarchy;
+            if (RequiredContextItemType != AnyItemType.Instance && !RequiredContextItemType.Matches(contextItem))
+            {
+                var role = new RoleDiagnostic(RoleDiagnostic.Misc, "context item for the named template", 0);
+                var message = role.ComposeErrorMessage(RequiredContextItemType, contextItem, th);
+                throw new XPathException(message, "XTTE0590").WithLocation(Location).AsTypeError();
+            }
+            if (ContextItemOptionality == Optionality.Prohibited)
+            {
+                var c2 = context.NewMinorContext();
+                c2.CurrentIterator = null;
+                context = c2;
+            }
+        }
+        Process(output, context);
+    }
+
+    /// <summary>The details of a template's parameter.</summary>
+    public class LocalParamInfo
+    {
+        /// <summary>The parameter's name.</summary>
+        public StructuredQName Name { get; set; } = null!;
+
+        /// <summary>Its declared type.</summary>
+        public SequenceType RequiredType { get; set; } = SequenceType.AnySequence;
+
+        /// <summary>Whether it's required.</summary>
+        public bool IsRequired { get; set; }
+
+        /// <summary>Whether it's a tunnel parameter.</summary>
+        public bool IsTunnel { get; set; }
+    }
+}

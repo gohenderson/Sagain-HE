@@ -96,4 +96,35 @@ public interface IXPathContext
     /// evaluated, or null. (Java <c>getCurrentException()</c>.)
     /// </summary>
     XPathException? CurrentException { get; }
+
+    /// <summary>The parameters passed to the current template, or null.</summary>
+    Instruct.ParameterSet? LocalParameters { get; }
+
+    /// <summary>The tunnel parameters passed to the current template, or null.</summary>
+    Instruct.ParameterSet? TunnelParameters { get; }
+
+    /// <summary>The component being evaluated, whose bindings resolve references to other components, or null.</summary>
+    Component? CurrentComponent { get; }
+
+    /// <summary>The current mode (XSLT), or null.</summary>
+    Component.M? CurrentMode { get; }
+
+    /// <summary>The current template rule (XSLT), or null: always null in a minor context.</summary>
+    Trans.Rules.Rule? CurrentTemplateRule { get; }
+
+    /// <summary>
+    /// Copies the value of a parameter passed to the current template into a slot of the stack
+    /// frame, if it was supplied.
+    /// </summary>
+    /// <param name="paramName">The parameter's name.</param>
+    /// <param name="slotNumber">The slot.</param>
+    /// <param name="isTunnel">Whether it's a tunnel parameter.</param>
+    /// <returns><see cref="Instruct.ParameterSet.NotSupplied"/>, <see cref="Instruct.ParameterSet.Supplied"/>
+    /// or <see cref="Instruct.ParameterSet.SuppliedAndChecked"/>.</returns>
+    int UseLocalParameter(StructuredQName paramName, int slotNumber, bool isTunnel);
+
+    /// <summary>The component bound to a binding slot of the current component.</summary>
+    /// <param name="bindingSlot">The binding slot.</param>
+    /// <returns>The component.</returns>
+    Component? GetTargetComponent(int bindingSlot);
 }

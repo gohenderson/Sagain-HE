@@ -183,7 +183,7 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   Java's query API on the same files.
 
 - XSLT patterns (`pattern`): `tools/reference/PatternReference.java`, with
-  `tests/Saxon.Tests/Pattern/PatternReference.inputs.txt` (about 270 patterns over a small
+  `tests/Saxon.Tests/Pattern/PatternReference.inputs.txt` (about 280 patterns over a small
   document with namespaces, attributes, comments and a processing instruction: node tests of
   every kind, names and wildcards, paths with `/` and `//`, absolute paths, unions,
   intersections and differences, predicates (positional and not, nested, several), predicate
@@ -195,6 +195,22 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   message). The parts of a UType and of a node test for several kinds of node come in the
   order of a Java `HashSet`, so both sides sort them. `PatternReferenceTests` checks the port
   against it; `PatternTests` covers the .NET API.
+
+- XSLT modes and template rules (`trans`, `trans.rules`, and the template instructions of
+  `expr.instruct`): `tools/reference/ModeReference.java`, with
+  `tests/Saxon.Tests/Trans/ModeReference.inputs.txt` (about 40 small tests, each a set of
+  modes, template rules and named templates, built by hand as the stylesheet compiler would
+  build them, since it isn't ported yet; then about 100 applications of templates to parts of a
+  document: each built-in rule set (`on-no-match`) on every kind of node, atomic values, arrays
+  and maps; choosing a rule by precedence, priority and declaration order; ambiguous matches
+  with a warning, an error or silently; conflicting `xsl:mode` properties; rules for atomic
+  values and functions; named modes and `#current`; `xsl:next-match`, `xsl:apply-imports` and
+  `xsl:call-template`; parameters, required parameters and tunnel parameters, passed through
+  built-in rules too; typed and untyped modes; patterns that can never match; union patterns;
+  and names in namespaces) and `ModeReference.expected.txt` (what each application produces,
+  or the error code and message). `ModeReferenceTests` checks the port against it;
+  `ModeTests` covers the rule manager, the controller's initial mode, context item
+  requirements, parameter sets and mode properties.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).

@@ -134,6 +134,48 @@ public abstract class Instruction : Expression
         }
     }
 
+    /// <summary>Evaluates the parameters an instruction passes, as a parameter set.</summary>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="actualParams">The parameters, or null.</param>
+    /// <returns>The parameter set, or null if there are none.</returns>
+    public static ParameterSet? AssembleParams(IXPathContext context, IReadOnlyList<WithParam>? actualParams)
+    {
+        if (actualParams is null || actualParams.Count == 0)
+        {
+            return null;
+        }
+        var parameters = new ParameterSet(actualParams.Count);
+        foreach (var actualParam in actualParams)
+        {
+            parameters.Put(actualParam.VariableQName, actualParam.GetSelectValue(context), actualParam.IsTypeChecked);
+        }
+        return parameters;
+    }
+
+    /// <summary>Evaluates the tunnel parameters an instruction passes, added to the tunnel
+    /// parameters it was given.</summary>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="actualParams">The parameters, or null.</param>
+    /// <returns>The parameter set, or null if there are none.</returns>
+    public static ParameterSet? AssembleTunnelParams(IXPathContext context, IReadOnlyList<WithParam>? actualParams)
+    {
+        var existingParams = (context ?? throw new ArgumentNullException(nameof(context))).TunnelParameters;
+        if (existingParams is null)
+        {
+            return AssembleParams(context, actualParams);
+        }
+        if (actualParams is null || actualParams.Count == 0)
+        {
+            return existingParams;
+        }
+        var newParams = new ParameterSet(existingParams, actualParams.Count);
+        foreach (var actualParam in actualParams)
+        {
+            newParams.Put(actualParam.VariableQName, actualParam.GetSelectValue(context), false);
+        }
+        return newParams;
+    }
+
     /// <inheritdoc/>
     public sealed override UnicodeString EvaluateAsString(IXPathContext context)
     {

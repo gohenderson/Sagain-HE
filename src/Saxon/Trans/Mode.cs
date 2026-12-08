@@ -1,0 +1,293 @@
+// Ported from net/sf/saxon/trans/Mode.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Api;
+using Saxon.Event;
+using Saxon.Expr;
+using Saxon.Expr.Instruct;
+using Saxon.Om;
+using Saxon.Trans.Rules;
+using Saxon.Type;
+using Saxon.Value;
+
+namespace Saxon.Trans;
+
+/// <summary>
+/// An XSLT mode: a collection of template rules, and what to do with an item that none of them
+/// match (its built-in rule set).
+/// </summary>
+/// <remarks>
+/// Not ported: tracing (trace listeners and <c>TemplateRuleTraceListener</c>), streaming,
+/// accumulators, exporting and explaining a mode, and the codes for exported built-in rule sets
+/// (<c>getCodeForBuiltInRuleSet</c>, <c>getBuiltInRuleSetForCode</c>). Tail calls aren't
+/// ported, so <see cref="ApplyTemplates"/> returns nothing where the Java returns a
+/// <c>TailCall</c>.
+/// </remarks>
+public abstract class Mode : Actor
+{
+    /// <summary>The name of <c>#all</c>, which isn't a real mode.</summary>
+    public static readonly StructuredQName OmniModeName = new("saxon", NamespaceUri.Saxon, "_omniMode");
+
+    /// <summary>The name of the unnamed mode.</summary>
+    public static readonly StructuredQName UnnamedModeName = new("xsl", NamespaceUri.Xslt, "unnamed");
+
+    /// <summary>The name that stands for the default mode (<c>#default</c>).</summary>
+    public static readonly StructuredQName DefaultModeName = new("xsl", NamespaceUri.Xslt, "default");
+
+    /// <summary>Creates a mode.</summary>
+    /// <param name="modeName">The mode's name.</param>
+    protected Mode(StructuredQName modeName)
+    {
+        ModeName = modeName;
+    }
+
+    /// <summary>The mode's name.</summary>
+    public StructuredQName ModeName { get; protected set; }
+
+    /// <summary>Whether the mode requires typed nodes (<c>typed="yes"</c>, <c>"strict"</c> or <c>"lax"</c>).</summary>
+    public bool MustBeTyped { get; set; }
+
+    /// <summary>Whether the mode requires untyped nodes (<c>typed="no"</c>).</summary>
+    public bool MustBeUntyped { get; set; }
+
+    /// <summary>Whether the mode has template rules, or was declared.</summary>
+    public bool HasRules { get; set; }
+
+    /// <summary>Whether the mode is declared streamable.</summary>
+    public bool IsDeclaredStreamable { get; set; }
+
+    /// <summary>What to do when more than one rule matches an item with the same precedence and priority.</summary>
+    public RecoveryPolicy RecoveryPolicy { get; set; } = RecoveryPolicy.RecoverWithWarnings;
+
+    /// <summary>The default type of the result of the mode's template rules, or null.</summary>
+    public SequenceType? DefaultResultType { get; set; }
+
+    /// <summary>Whether this is a mode that encloses others (an XSLT 4.0 enclosing mode).</summary>
+    public bool IsEnclosingMode { get; set; }
+
+    /// <summary>The component the mode is the code of.</summary>
+    public new Component.M? DeclaringComponent => (Component.M?)base.DeclaringComponent;
+
+    /// <summary>What to do with an item that no rule matches.</summary>
+    public abstract IBuiltInRuleSet BuiltInRuleSet { get; }
+
+    /// <summary>Whether this is the unnamed mode.</summary>
+    public bool IsUnnamedMode => ModeName.Equals(UnnamedModeName);
+
+    /// <summary>The simple mode that holds the rules (the mode itself, except for a compound mode).</summary>
+    public abstract SimpleMode ActivePart { get; }
+
+    /// <summary>The highest import precedence of the mode's rules.</summary>
+    public abstract int MaxPrecedence { get; }
+
+    /// <summary>The highest rank of the mode's rules.</summary>
+    public abstract int MaxRank { get; }
+
+    /// <summary>Allocates ranks to the rules, from their precedences and priorities.</summary>
+    /// <param name="start">The lowest rank.</param>
+    public abstract void ComputeRankings(int start);
+
+    /// <summary>The mode's title, for messages: "the unnamed mode", or "mode m".</summary>
+    /// <param name="initialCaps">Whether to start with a capital letter.</param>
+    /// <returns>The title.</returns>
+    public string GetModeTitle(bool initialCaps)
+    {
+        if (initialCaps)
+        {
+            return IsUnnamedMode ? "The unnamed mode" : "Mode " + ModeName.DisplayName;
+        }
+        return IsUnnamedMode ? "the unnamed mode" : "mode " + ModeName.DisplayName;
+    }
+
+    /// <inheritdoc/>
+    public override SymbolicName SymbolicName => new(StandardNames.XslMode, ModeName);
+
+    /// <summary>Whether the mode has no rules, and wasn't declared.</summary>
+    public abstract bool IsEmpty { get; }
+
+    /// <summary>The namespaces of the element names that the mode's rules match by name.</summary>
+    /// <param name="pool">The name pool.</param>
+    /// <returns>The namespaces.</returns>
+    public abstract ISet<NamespaceUri> GetExplicitNamespaces(NamePool pool);
+
+    /// <summary>Whether the built-in rules copy namespaces (<c>copy-namespaces</c>).</summary>
+    public abstract bool IsCopyNamespaces { get; }
+
+    /// <summary>The number of stack frame slots the mode's patterns need.</summary>
+    public abstract int StackFrameSlotsNeeded { get; }
+
+    /// <summary>Does something with every rule of the mode.</summary>
+    /// <param name="action">What to do with each rule.</param>
+    public abstract void ProcessRules(Action<Rule> action);
+
+    /// <summary>Makes a context for matching patterns that use local variables.</summary>
+    /// <param name="context">The current context.</param>
+    /// <returns>The new context, with a stack frame for the patterns.</returns>
+    public IXPathContext MakeNewContext(IXPathContext context)
+    {
+        var c2 = context.NewContext();
+        c2.Origin = context.Controller;
+        c2.OpenStackFrame(StackFrameSlotsNeeded);
+        // Bug 3706. The Java doesn't do this when the current component is an accumulator,
+        // which isn't ported yet.
+        c2.SetCurrentComponent(context.CurrentMode);
+        return c2;
+    }
+
+    /// <summary>The best rule that matches an item.</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <returns>The rule, or null if none matches.</returns>
+    public abstract Rule? GetRule(IItem item, IXPathContext context);
+
+    /// <summary>The best rule that matches an item, of those that pass a filter.</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="filter">The filter, or null for all rules.</param>
+    /// <returns>The rule, or null if none matches.</returns>
+    public abstract Rule? GetRule(IItem item, IXPathContext context, Func<Rule, bool>? filter);
+
+    /// <summary>The best rule that matches an item, of those whose import precedence is in a range
+    /// (for <c>xsl:apply-imports</c>).</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="min">The lowest precedence.</param>
+    /// <param name="max">The highest precedence.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <returns>The rule, or null if none matches.</returns>
+    public Rule? GetRule(IItem item, int min, int max, IXPathContext context) =>
+        GetRule(item, context, r => r.Precedence >= min && r.Precedence <= max);
+
+    /// <summary>The best rule that matches an item and ranks below the current rule
+    /// (for <c>xsl:next-match</c>).</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="currentRule">The current rule.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <returns>The rule, or null if none matches.</returns>
+    public Rule? GetNextMatchRule(IItem item, Rule currentRule, IXPathContext context) =>
+        GetRule(item, context, r =>
+        {
+            var comp = r.CompareRank(currentRule);
+            if (comp < 0)
+            {
+                return true;
+            }
+            if (comp == 0)
+            {
+                var seqComp = r.Sequence.CompareTo(currentRule.Sequence);
+                if (seqComp < 0)
+                {
+                    return true;
+                }
+                if (seqComp == 0)
+                {
+                    return r.PartNumber < currentRule.PartNumber;
+                }
+            }
+            return false;
+        });
+
+    /// <summary>
+    /// Applies the mode's template rules to each item of the context's current iterator,
+    /// in turn (the work of <c>xsl:apply-templates</c>).
+    /// </summary>
+    /// <param name="parameters">The parameters to pass.</param>
+    /// <param name="tunnelParameters">The tunnel parameters to pass.</param>
+    /// <param name="separator">A node to write between the results for each item, or null.</param>
+    /// <param name="output">The destination.</param>
+    /// <param name="context">The dynamic context, whose current iterator gives the items.</param>
+    /// <param name="locationId">The location of the instruction, for errors.</param>
+    public void ApplyTemplates(
+        ParameterSet? parameters,
+        ParameterSet? tunnelParameters,
+        INodeInfo? separator,
+        IOutputter output,
+        XPathContextMajor context,
+        ILocation locationId)
+    {
+        if (output is null)
+        {
+            throw new ArgumentNullException(nameof(output));
+        }
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        var iterator = context.CurrentIterator ?? throw new InvalidOperationException("No current iterator");
+        TemplateRule? previousTemplate = null;
+        var first = true;
+        while (true)
+        {
+            var item = iterator.Next();
+            if (item is null)
+            {
+                break;
+            }
+            if (separator is not null)
+            {
+                if (first)
+                {
+                    first = false;
+                }
+                else
+                {
+                    output.Append(separator);
+                }
+            }
+            if (MustBeTyped)
+            {
+                CheckMustBeTyped(item);
+            }
+            else if (MustBeUntyped)
+            {
+                CheckMustBeUntyped(item);
+            }
+            var rule = GetRule(item, context);
+            if (rule is null)
+            {
+                // Use the default action for the item
+                BuiltInRuleSet.Process(item, parameters, tunnelParameters, output, context, locationId);
+            }
+            else
+            {
+                var template = (TemplateRule)rule.Action;
+                if (template != previousTemplate)
+                {
+                    previousTemplate = template;
+                    template.Initialize();
+                    context.OpenStackFrame(template.StackFrameMap ?? SlotManager.Empty);
+                    context.SetLocalParameters(parameters);
+                    context.SetTunnelParameters(tunnelParameters);
+                }
+                context.SetCurrentTemplateRule(rule);
+                template.Apply(output, context);
+            }
+        }
+    }
+
+    private void CheckMustBeTyped(IItem item)
+    {
+        if (item is INodeInfo node && node.NodeKind is SaxonType.Element or SaxonType.Attribute)
+        {
+            var annotation = node.SchemaType;
+            if (annotation == Untyped.Instance || annotation == BuiltInAtomicType.UntypedAtomic)
+            {
+                throw new XPathException(GetModeTitle(true) + " requires typed nodes, but the input is untyped", "XTTE3100");
+            }
+        }
+    }
+
+    private void CheckMustBeUntyped(IItem item)
+    {
+        if (item is INodeInfo node && node.NodeKind is SaxonType.Element or SaxonType.Attribute)
+        {
+            var annotation = node.SchemaType;
+            if (!(annotation == Untyped.Instance || annotation == BuiltInAtomicType.UntypedAtomic))
+            {
+                throw new XPathException(GetModeTitle(true) + " requires untyped nodes, but the input is typed", "XTTE3110");
+            }
+        }
+    }
+}
