@@ -66,17 +66,6 @@ public class Configuration
     /// </summary>
     public bool TraceOptimizerDecisions { get; set; }
 
-    /// <summary>
-    /// Where diagnostic messages, such as the optimizer's trace, are written (the Java's
-    /// <c>Logger</c>); standard error by default.
-    /// </summary>
-    public TextWriter Logger
-    {
-        get => _logger;
-        set => _logger = value ?? throw new ArgumentNullException(nameof(value));
-    }
-
-    private TextWriter _logger = Console.Error;
 
     private Expr.Parser.Optimizer? _optimizer;
 
@@ -468,6 +457,31 @@ public class Configuration
     /// <c>isLineNumbering()</c>, Feature.LINE_NUMBERING); false by default.
     /// </summary>
     public bool LineNumbering { get; set; }
+
+    /// <summary>
+    /// Where this configuration's messages go, such as the optimizer's trace, and by default
+    /// the output of <c>fn:trace</c> (Java <c>getLogger()</c>/<c>setLogger()</c>); a
+    /// <see cref="StandardLogger"/> writing to standard error unless set.
+    /// </summary>
+    public Logger Logger
+    {
+        get => _logger;
+        set => _logger = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    private Logger _logger = new StandardLogger();
+
+    /// <summary>
+    /// What <c>fn:environment-variable</c> and <c>fn:available-environment-variables</c> read (Java
+    /// <c>Feature.ENVIRONMENT_VARIABLE_RESOLVER</c>); the process's environment unless set.
+    /// </summary>
+    public IEnvironmentVariableResolver EnvironmentVariableResolver { get; set; } = new StandardEnvironmentVariableResolver();
+
+    /// <summary>
+    /// Whether calls out of XPath are allowed (Java <c>Feature.ALLOW_EXTERNAL_FUNCTIONS</c>): when
+    /// false, no environment variables are visible. True by default.
+    /// </summary>
+    public bool AllowExternalFunctions { get; set; } = true;
 
     /// <summary>The sizes of recent tiny trees, used to size new ones (Java <c>getTreeStatistics()</c>).</summary>
     public TreeStatistics TreeStatistics { get; } = new();

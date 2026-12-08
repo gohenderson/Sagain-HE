@@ -498,7 +498,9 @@ public sealed class XPath20FunctionSet : BuiltInFunctionSet
                 .Arg(1, BuiltInAtomicType.String, One, null)
                 .Arg(2, BuiltInAtomicType.String, One, null));
 
-        Register("trace", 2, NotPorted("the trace listener and logger"));
+        Register("trace", 2, e => e.Populate(() => new Trace(), AnyItemType.Instance, Star, AsArg0 | Late)
+                .Arg(0, AnyItemType.Instance, Star | Tra, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
         Register("translate", 3, e => e.Populate(() => new Translate(), BuiltInAtomicType.String, One, 0)
                 .Arg(0, BuiltInAtomicType.String, Opt, StringValue.EmptyString)

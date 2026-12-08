@@ -252,10 +252,10 @@ public sealed class LoopLifter
         if (_tracing)
         {
             var err = _config.Logger;
-            err.WriteLine("OPT : At line " + child.Location.LineNumber.ToString(CultureInfo.InvariantCulture) + " of " + child.Location.SystemId);
-            err.WriteLine("OPT : Lifted (" + child.ToShortString() + ") above (" + newAction.ToShortString() +
+            err.LogInfo("OPT : At line " + child.Location.LineNumber.ToString(CultureInfo.InvariantCulture) + " of " + child.Location.SystemId);
+            err.LogInfo("OPT : Lifted (" + child.ToShortString() + ") above (" + newAction.ToShortString() +
                           ") on line " + newAction.Location.LineNumber.ToString(CultureInfo.InvariantCulture));
-            err.WriteLine("OPT : Expression after rewrite: " + let);
+            err.LogInfo("OPT : Expression after rewrite: " + let);
         }
         return let;
     }

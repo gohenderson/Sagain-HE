@@ -675,8 +675,8 @@ Shape (idiomatic .NET, same behaviour):
 - XPath 4.0 needs Saxon-PE: `Configuration.CheckLicensedFeature` always throws a
   `LicenseException`, as Saxon-HE's does, so the parser's 4.0 branches aren't ported.
 - `XPathEvaluator` runs the optimizer and loop lifting as the Java does, by the
-  configuration's optimizer options. `Configuration.TraceOptimizerDecisions` and
-  `Configuration.Logger` stand in for the Java's `Feature.TRACE_OPTIMIZER_DECISIONS` and logger.
+  configuration's optimizer options. `Configuration.TraceOptimizerDecisions` stands in for the Java's
+  `Feature.TRACE_OPTIMIZER_DECISIONS`, and the optimizer logs to `Configuration.Logger` (a `Lib.Logger`).
 - The root expression's item type has no JNodes (they aren't ported), so a path from `/` with
   a node context needs no `treat as node()` check where the Java adds one.
 - The parser finds `xs:numeric` (`NumericType`) and `xs:error` (`ErrorType`) by name;
@@ -761,7 +761,8 @@ which the static context, `PackageData` and `RetainedStaticContext` carry as in 
 XPath API user declares decimal formats on `IndependentContext.DecimalFormatManager`),
 `format-integer` (with the numberers of `expr.number`), `format-date`, `format-time` and
 `format-dateTime` (`FormatDate`), `parse-ietf-date` (`ParseIetfDate`, which tokenizes UTF-16
-characters with Java's `String.trim`, `Character.isLetter` and `isDigit`), `parse-json`, `json-to-xml` and `xml-to-json` (`ma.json`, below) and
+characters with Java's `String.trim`, `Character.isLetter` and `isDigit`), `parse-json`, `json-to-xml` and `xml-to-json` (`ma.json`, below), `trace` (`Trace`),
+`environment-variable` and `available-environment-variables`, and
 `deep-equal` (`DeepEqual20`, which calls
 `DeepEqual` with the XPath 3.1 rules; `DeepEqual` also has XPath 4.0's options, and
 `FunctionItem.deepEqual40` compares maps, arrays and function items). The parser binds a call through the
@@ -770,8 +771,7 @@ static context's function library (`fn:`, then `math:` and `saxon:`, then constr
 
 A function whose implementation needs something still to come is registered with
 `BuiltInFunctionSet.NotPorted(what)`: compiling a call on it throws `NotSupportedException`
-naming what it waits for (`doc()` and collections, formatting,
-`trace()`, environment variables, `path()`, `resolve-uri()`, keys, and so on).
+naming what it waits for (`doc()` and collections, serialization, `path()`, `resolve-uri()`, keys, and so on).
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -785,6 +785,18 @@ Shape (idiomatic .NET, same behaviour):
   Java's `ComplexContentOutputter` (not ported yet) would pass on: the same tree. The
   regex functions (`RegexFunction` and its subclasses) are otherwise as in the Java, compiling
   the expression once when the pattern and flags are literals.
+- `fn:trace` writes to `Controller.TraceFunctionDestination`, a `Lib.Logger` that starts as the
+  configuration's `Logger` (a `StandardLogger` on standard error); setting it to null silences
+  it, as in the Java. Trace listeners (`TraceCodeInjector`, `-T`) aren't ported, so the
+  function always logs; the `ObjectValue` case of the Java's formatting has no items to show.
+  `Logger`'s methods are `LogInfo`, `LogWarning`, `LogError` and `LogDisaster` (the Java's
+  `info`, `warning`, `error`, `disaster`), and `StandardLogger` writes to a `TextWriter`.
+- `environment-variable` and `available-environment-variables` ask
+  `Configuration.EnvironmentVariableResolver` (by default `StandardEnvironmentVariableResolver`,
+  reading `Environment.GetEnvironmentVariables`) and return nothing unless
+  `Configuration.AllowExternalFunctions` is true (the default), as the Java's
+  `Feature.ALLOW_EXTERNAL_FUNCTIONS` does. `available-environment-variables` is never
+  evaluated at compile time, as in the Java.
 - `function-lookup()` doesn't port the Java's handling of stylesheet packages (XSLT) or the
   configuration's disabled functions (not ported).
 - Export and import for SEF files (`exportAttributes`, `importAttributes`) and streaming

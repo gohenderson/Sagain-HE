@@ -32,7 +32,14 @@ public class Controller : IContextOriginator
     {
         Configuration = config ?? throw new ArgumentNullException(nameof(config));
         Executable = executable;
+        TraceFunctionDestination = config.Logger;
     }
+
+    /// <summary>
+    /// Where <c>fn:trace</c> writes, or null to write nothing; the configuration's logger
+    /// unless set.
+    /// </summary>
+    public Lib.Logger? TraceFunctionDestination { get; set; }
 
     /// <summary>The configuration.</summary>
     public Configuration Configuration { get; }

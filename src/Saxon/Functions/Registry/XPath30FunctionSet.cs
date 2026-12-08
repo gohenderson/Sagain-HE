@@ -46,7 +46,7 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
             .Arg(0, AnyFunctionType.Instance, One, null)
             .Arg(1, Ma.Arrays.ArrayItemType.AnyArrayType, One, null));
 
-        Register("available-environment-variables", 0, NotPorted("the environment variable resolver"));
+        Register("available-environment-variables", 0, e => e.Populate(() => new AvailableEnvironmentVariables(), BuiltInAtomicType.String, Star, Late));
 
         Register("data", 0, e => e.Populate(() => new ContextItemAccessorFunction(), BuiltInAtomicType.AnyAtomic, Star, CItem | Late));
 
@@ -59,7 +59,8 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
                 .Arg(0, BuiltInAtomicType.String, Star, Empty)
                 .Arg(1, AnyXNodeType.Instance, One, null));
 
-        Register("environment-variable", 1, NotPorted("the environment variable resolver"));
+        Register("environment-variable", 1, e => e.Populate(() => new EnvironmentVariable(), BuiltInAtomicType.String, Opt, Late)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
         var predicate = new SpecificFunctionType([SequenceType.SingleItem], SequenceType.SingleBoolean);
 

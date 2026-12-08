@@ -139,7 +139,8 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
         Register("tokenize", 1, e => e.Populate(() => new Tokenize_1(), BuiltInAtomicType.String, Star, 0)
                 .Arg(0, BuiltInAtomicType.String, Opt, Empty));
 
-        Register("trace", 1, NotPorted("the trace listener and logger"));
+        Register("trace", 1, e => e.Populate(() => new Trace(), AnyItemType.Instance, Star, AsArg0 | Late)
+                .Arg(0, AnyItemType.Instance, Star | Tra, null));
 
         Register("transform", 1, NotPorted("XSLT"));
 
