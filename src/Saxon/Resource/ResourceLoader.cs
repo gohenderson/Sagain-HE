@@ -76,6 +76,9 @@ public static class ResourceLoader
         }
         catch (ArgumentException)
         {
+            // The Java leaves the stream for the garbage collector to close; here it's closed
+            // now, as Windows won't delete an open file.
+            stream.Dispose();
             throw new UnsupportedEncodingException("Unable to get reader with encoding: " + resourceEncoding);
         }
     }
