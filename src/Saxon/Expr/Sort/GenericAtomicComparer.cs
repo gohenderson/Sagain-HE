@@ -311,7 +311,7 @@ public class GenericAtomicComparer : IAtomicComparer, IEquatable<GenericAtomicCo
     public IStringCollator? Collator => _collator;
 
     /// <inheritdoc/>
-    public IAtomicComparer ProvideContext(IXPathContext context) => new GenericAtomicComparer(_collator, SpecVersion, context);
+    public virtual IAtomicComparer ProvideContext(IXPathContext context) => new GenericAtomicComparer(_collator, SpecVersion, context);
 
     /// <summary>The collation for strings.</summary>
     public IStringCollator StringCollator => _collator;
@@ -366,7 +366,7 @@ public class GenericAtomicComparer : IAtomicComparer, IEquatable<GenericAtomicCo
     }
 
     /// <inheritdoc/>
-    public bool ComparesEqual(AtomicValue? a, AtomicValue? b)
+    public virtual bool ComparesEqual(AtomicValue? a, AtomicValue? b)
     {
         if (a is StringValue && b is StringValue)
         {

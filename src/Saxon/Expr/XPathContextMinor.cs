@@ -187,4 +187,7 @@ public class XPathContextMinor : IXPathContext
     /// <inheritdoc/>
     public int ImplicitTimezone =>
         (_controller ?? throw new NoDynamicContextException("No controller")).ImplicitTimezone;
+
+    /// <inheritdoc/>
+    public virtual XPathException? CurrentException => Caller?.CurrentException;
 }

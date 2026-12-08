@@ -25,8 +25,7 @@ namespace Saxon.Query;
 /// <remarks>
 /// Not ported: schema imports and validation (Saxon-EE), XQuery Update, tracing (code
 /// injectors), the error reporter (static errors are thrown, not reported), type aliases,
-/// keys, <c>explainGlobalFunctions</c> and <c>getForwardReferenceCount</c>. Library modules,
-/// made by <c>makeQueryModule</c>, come with module imports.
+/// keys, <c>explainGlobalFunctions</c> and <c>getForwardReferenceCount</c>.
 /// </remarks>
 public class QueryModule : IStaticContext
 {
@@ -89,9 +88,11 @@ public class QueryModule : IStaticContext
             variable.PackageData = pd;
             // Not in the Java, where a value that isn't atomic or empty has no retained static
             // context and compiling the query throws NullPointerException (SAXON-BUGS.md, 64).
+            // A context of its own, not the module's shared one, which would be made here
+            // before the prolog declares its namespaces.
             if (variable.Body is { LocalRetainedStaticContext: null } body)
             {
-                body.SetRetainedStaticContextLocally(MakeRetainedStaticContext());
+                body.SetRetainedStaticContextLocally(new RetainedStaticContext(this));
             }
         }
         Executable.TopLevelPackage = pd;
@@ -454,6 +455,60 @@ public class QueryModule : IStaticContext
         // (Saxon-EE); without a schema there are none.
         LocalFunctionLibrary.DeclareFunction(function);
         _topModule.GlobalFunctionLibrary.DeclareFunction(function);
+    }
+
+    /// <summary>Compiles a library module that another module imports.</summary>
+    /// <param name="baseUri">The module's base URI, which is also its location.</param>
+    /// <param name="executable">The executable the query is compiled into.</param>
+    /// <param name="importer">The module that imports it.</param>
+    /// <param name="query">The module's text.</param>
+    /// <param name="namespaceUri">The module namespace the import asks for.</param>
+    /// <returns>The module.</returns>
+    /// <exception cref="XPathException">A static error; <c>XQST0059</c> if the text isn't a library
+    /// module for that namespace.</exception>
+    public static QueryModule MakeQueryModule(string baseUri, Executable executable, QueryModule importer,
+                                              string query, NamespaceUri namespaceUri)
+    {
+        if (baseUri is null)
+        {
+            throw new ArgumentNullException(nameof(baseUri), "Base URI of XQuery module must not be null");
+        }
+        if (executable is null)
+        {
+            throw new ArgumentNullException(nameof(executable));
+        }
+        if (importer is null)
+        {
+            throw new ArgumentNullException(nameof(importer));
+        }
+        var config = executable.Configuration;
+        var module = new QueryModule(config, importer);
+        importer.AddImportedModule(module);
+        if (!Uri.TryCreate(baseUri, UriKind.RelativeOrAbsolute, out var location))
+        {
+            throw new XPathException("Invalid location URI " + baseUri);
+        }
+        module.LocationUri = location;
+        module.StaticBaseUri = baseUri;
+        module.Executable = executable;
+        module.ModuleNamespace = namespaceUri;
+        module.XPathVersion = importer.XPathVersion;
+        executable.AddQueryLibraryModule(module);
+        // The Java passes on the importer's code injector (tracing), which isn't ported. The
+        // parser sets its own QName parser, so the Java's one made here is left out.
+        var qp = new XQueryParser(module);
+        qp.ParseLibraryModule(query, module);
+
+        var ns = module.ModuleNamespace;
+        if (ns is null)
+        {
+            StaticError("Imported module must be a library module", "XQST0059");
+        }
+        if (!ns!.Equals(namespaceUri))
+        {
+            StaticError("Imported module's namespace does not match requested namespace", "XQST0059");
+        }
+        return module;
     }
 
     private static void StaticError(string message, string errorCode) =>

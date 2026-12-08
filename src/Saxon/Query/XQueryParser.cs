@@ -27,19 +27,20 @@ namespace Saxon.Query;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Ported so far: the version and module declarations, the prolog's setters, namespace,
-/// variable, context item, function and option declarations, annotations, XQuery's string
-/// literals (with entity and character references), FLWOR expressions, and node constructors,
-/// direct and computed (in XQueryParser.Constructors.cs). Static errors are thrown at once: the
-/// Java reports each to the error reporter, which this port hasn't got, then throws it.
+/// Ported: the version and module declarations, the prolog's setters, namespace, variable,
+/// context item, function and option declarations, annotations, module imports and library
+/// modules, XQuery's string literals (with entity and character references), FLWOR
+/// expressions, node constructors, direct and computed (in XQueryParser.Constructors.cs), and
+/// <c>typeswitch</c>, <c>switch</c>, <c>try</c>/<c>catch</c>, extension expressions, string
+/// constructors and <c>validate</c> (in XQueryParser.Expressions.cs). Static errors are thrown
+/// at once: the Java reports each to the error reporter, which this port hasn't got, then
+/// throws it.
 /// </para>
 /// <para>
-/// Not ported yet: XQuery 4.0's FLWOR clauses and Saxon's <c>trace</c> clause,
-/// <c>typeswitch</c>, <c>switch</c>, <c>validate</c>, extension expressions, <c>try</c>/<c>catch</c>,
-/// string constructors, module imports (parsed, but not applied) and
-/// library modules. Not ported: schema imports (Saxon-EE, so XQST0009), XQuery Update, memo
-/// functions, tracing, external functions, item type declarations (XQuery 4.0), and the
-/// <c>saxon:output</c> option's parameter documents' character maps.
+/// Not ported yet: XQuery 4.0's FLWOR clauses and Saxon's <c>trace</c> clause. Not ported:
+/// schema imports and validation (Saxon-EE, so XQST0009), separately compiled libraries,
+/// XQuery Update, memo functions, tracing, external functions, item type declarations (XQuery
+/// 4.0), and the <c>saxon:output</c> option's parameter documents' character maps.
 /// </para>
 /// </remarks>
 public partial class XQueryParser : XPathParser
@@ -963,9 +964,233 @@ public partial class XQueryParser : XPathParser
         _moduleImports.Add(mImport);
     }
 
-    // Loads and compiles the library modules a module import names: not ported yet.
-    private static void ApplyModuleImport(Import mImport) =>
-        throw new NotSupportedException("Module imports aren't ported yet (import of " + mImport.NamespaceUri + ")");
+    // Loads and compiles the library modules a module import names, unless they're loaded
+    // already. (The Java first looks for a separately compiled library, which isn't ported.)
+    private void ApplyModuleImport(Import mImport)
+    {
+        var env = Module;
+        var exec = Executable;
+
+        // resolve the location URIs against the base URI
+        for (var i = 0; i < mImport.LocationUris.Count; i++)
+        {
+            try
+            {
+                var uri = mImport.LocationUris[i];
+                mImport.LocationUris[i] = ResolveUri.MakeAbsolute(uri, env.StaticBaseUri).ToString();
+            }
+            catch (FormatException e)
+            {
+                Grumble("Invalid URI " + mImport.LocationUris[i] + ": " + e.Message, "XQST0046", mImport.Offset);
+            }
+        }
+
+        var ns = mImport.NamespaceUri!;
+        if (!env.Configuration.XQueryMultipleModuleImports)
+        {
+            // Unless this option is set, a module already known for the module URI is used,
+            // whatever its location URI.
+            var known = exec.GetQueryLibraryModules(ns);
+            if (known is not null && known.Count > 0)
+            {
+                env.AddImportedModule(known[0]);
+                return;
+            }
+        }
+        else
+        {
+            for (var h = mImport.LocationUris.Count - 1; h >= 0; h--)
+            {
+                if (exec.IsQueryLocationHintProcessed(mImport.LocationUris[h]))
+                {
+                    mImport.LocationUris.RemoveAt(h);
+                }
+            }
+        }
+
+        // If there are no location URIs left, and a module with the right module URI is known
+        if (mImport.LocationUris.Count == 0)
+        {
+            var list = exec.GetQueryLibraryModules(ns);
+            if (list is not null && list.Count > 0)
+            {
+                foreach (var target in list)
+                {
+                    env.AddImportedModule(target);
+                }
+                return;
+            }
+        }
+
+        // Call the module URI resolver to find the remaining modules
+        var resolver = env.UserQueryContext!.ModuleUriResolver;
+        var hints = mImport.LocationUris.ToArray();
+        StreamSource[]? sources = null;
+        if (resolver is not null)
+        {
+            try
+            {
+                sources = resolver.Resolve(ns.ToString(), env.StaticBaseUri, hints);
+            }
+            catch (XPathException err)
+            {
+                Grumble("Failed to resolve URI of imported module: " + err.Message, "XQST0059", mImport.Offset);
+            }
+        }
+        sources ??= env.Configuration.StandardModuleUriResolver.Resolve(ns.ToString(), env.StaticBaseUri, hints)!;
+
+        foreach (var hint in mImport.LocationUris)
+        {
+            exec.AddQueryLocationHintProcessed(hint);
+        }
+
+        if (sources.Length == 0)
+        {
+            Grumble("Unable to locate query module " + ns, "XQST0059", mImport.Offset);
+        }
+
+        for (var m = 0; m < sources.Length; m++)
+        {
+            var ss = sources[m];
+            var baseUri = ss.SystemId;
+            if (baseUri is null)
+            {
+                baseUri = m < hints.Length ? hints[m] : env.StaticBaseUri;
+                ss.SystemId = baseUri;
+            }
+
+            // Although the module wasn't loaded when we started, it may have been loaded since,
+            // by a reference from another imported module.
+            var existingModules = exec.GetQueryLibraryModules(ns);
+            var loaded = false;
+            if (existingModules is not null && m < hints.Length)
+            {
+                foreach (var existingModule in existingModules)
+                {
+                    var uri = existingModule.LocationUri;
+                    if (uri is not null && uri.OriginalString == mImport.LocationUris[m])
+                    {
+                        loaded = true;
+                        break;
+                    }
+                }
+            }
+            if (loaded)
+            {
+                break;
+            }
+
+            try
+            {
+                var queryText = QueryReader.ReadSourceQuery(env.Configuration, ss, env.Configuration.ValidCharacterChecker);
+                ss.Stream?.Dispose();
+                ss.Reader?.Dispose();
+                QueryModule.MakeQueryModule(baseUri!, exec, env, queryText, ns);
+            }
+            catch (XPathException err)
+            {
+                // The Java reports the error to the module's error reporter, and throws it.
+                throw err.MaybeWithLocation(MakeLocation());
+            }
+        }
+    }
+
+    /// <summary>Parses a library module: the module declaration and the prolog.</summary>
+    /// <param name="queryString">The module's text.</param>
+    /// <param name="env">The module's static context, which has its executable.</param>
+    /// <exception cref="XPathException">A static error.</exception>
+    /// <remarks>
+    /// The Java counts the static errors reported, and throws one at the end; the port throws
+    /// the first.
+    /// </remarks>
+    public void ParseLibraryModule(string queryString, QueryModule env)
+    {
+        if (queryString is null)
+        {
+            throw new ArgumentNullException(nameof(queryString));
+        }
+        if (env is null)
+        {
+            throw new ArgumentNullException(nameof(env));
+        }
+        SetStaticContext(env);
+        Language = ParsedLanguage.XQuery;
+        var config = env.Configuration;
+        // The configuration is always XML 1.0 in the port.
+        queryString = NormalizeLineEndings10(queryString);
+        Executable = env.Executable ?? throw new InvalidOperationException("Query library module has no associated Executable");
+        var t = new Tokenizer { IsXQuery = true };
+        LanguageVersion = env.XPathVersion;
+        t.LanguageLevel = LanguageVersion;
+        SetTokenizer(t);
+        try
+        {
+            t.Tokenize(queryString, 0, -1);
+        }
+        catch (XPathException err)
+        {
+            Grumble(err.Message);
+        }
+        ParseVersionDeclaration();
+        // The Java also allows them when the ALLOW_SYNTAX_EXTENSIONS feature is set.
+        t.AllowSaxonExtensions = LanguageVersion >= 40 || config.AllowSyntaxExtensions;
+        env.XPathVersion = LanguageVersion;
+        QNameParser = new QNameParser(env.LiveNamespaceResolver)
+            .WithAcceptEQName(true, LanguageVersion)
+            .WithErrorOnBadSyntax("XPST0003")
+            .WithErrorOnUnresolvedPrefix("XPST0081")
+            .WithUnescaper(new Unescaper(config.ValidCharacterChecker).Unescape);
+        env.InitializeFunctionLibraries();
+        var startOffset = t.CurrentTokenStartOffset;
+        if (!IsKeywordPair("module", "namespace"))
+        {
+            if (t.CurrentToken == Token.Eof)
+            {
+                Grumble("The file imported for module " + env.ModuleNamespace +
+                        (queryString.Trim().Length == 0 ? " is empty" : " has no significant content"));
+            }
+            else
+            {
+                Grumble("The file imported for module " + env.ModuleNamespace + " is not a valid XQuery library module. " +
+                        "The content starts: " + Err.Truncate30(StringView.Of(queryString.Substring(startOffset))));
+            }
+        }
+        ParseModuleDeclaration();
+        ParseProlog();
+        ProcessPreamble();
+        if (t.CurrentToken != Token.Eof)
+        {
+            Grumble("Unrecognized content found after the variable and function declarations in a library module");
+        }
+    }
+
+    private void ParseModuleDeclaration()
+    {
+        ReadKeyword("module");
+        ReadKeyword("namespace");
+        var prefix = ReadName();
+        ReadToken(Token.EqualsToken);
+        var ns = ExpectStringLiteral();
+        var uri = NamespaceUri.Of(UriLiteral(ns));
+        CheckProhibitedPrefixes(prefix, uri);
+        if (uri.IsEmpty)
+        {
+            Grumble("Module namespace cannot be \"\"", "XQST0088");
+        }
+        NextToken();
+        ReadToken(Token.Semicolon);
+        try
+        {
+            Module.ModuleNamespace = uri;
+            Module.DeclarePrologNamespace(prefix, uri);
+            Executable.AddQueryLibraryModule(Module);
+        }
+        catch (XPathException err)
+        {
+            err.SetLocation(MakeLocation());
+            throw;
+        }
+    }
 
     private void ParseBaseUriDeclaration()
     {
