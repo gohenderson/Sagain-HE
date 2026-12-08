@@ -38,6 +38,18 @@ public class Configuration
     /// </summary>
     public DocumentPool GlobalDocumentPool { get; } = new();
 
+    /// <summary>Finds the character set of an output encoding, for serialization.</summary>
+    public Serialize.CharCode.CharacterSetFactory CharacterSetFactory { get; } = new();
+
+    private Serialize.SerializerFactory? _serializerFactory;
+
+    /// <summary>Builds serialization pipelines; an application can set its own subclass.</summary>
+    public Serialize.SerializerFactory SerializerFactory
+    {
+        get => _serializerFactory ??= new Serialize.SerializerFactory(this);
+        set => _serializerFactory = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
     private TypeHierarchy? _typeHierarchy;
 
     /// <summary>

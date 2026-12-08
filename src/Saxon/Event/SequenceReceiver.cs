@@ -16,8 +16,8 @@ namespace Saxon.Event;
 /// A receiver that takes items as well as tree events. (Java <c>SequenceReceiver</c>.)
 /// </summary>
 /// <remarks>
-/// Not yet ported: <c>decompose</c> and <c>flatten</c>, which turn an item into tree events
-/// (they need arrays, maps, JNodes and orphan nodes, which come later).
+/// JNodes (XPath 4.0's nodes in JSON trees) aren't ported, so <see cref="Decompose"/> passes
+/// over one, where the Java appends its content.
 /// </remarks>
 public abstract class SequenceReceiver : IReceiver
 {
@@ -104,4 +104,106 @@ public abstract class SequenceReceiver : IReceiver
 
     /// <inheritdoc/>
     public abstract void Close();
+
+    /// <summary>Appends each item of each member of an array.</summary>
+    /// <param name="array">The array.</param>
+    /// <param name="location">The location, for diagnostics.</param>
+    /// <param name="copyNamespaces">The options for copying elements.</param>
+    protected void Flatten(Ma.Arrays.ArrayItem array, ILocation location, int copyNamespaces)
+    {
+        if (array is null)
+        {
+            throw new ArgumentNullException(nameof(array));
+        }
+        foreach (var member in array.Members())
+        {
+            SequenceTool.Supply(member.Iterate(), it => Append(it, location, copyNamespaces));
+        }
+    }
+
+    /// <summary>
+    /// Turns an item into events: an atomic value into text (with a space between adjacent
+    /// atomic values), an array into its members' items, and a node into the events that copy it.
+    /// </summary>
+    /// <param name="item">The item, or null.</param>
+    /// <param name="location">The location, for diagnostics.</param>
+    /// <param name="copyNamespaces">The options for copying elements.</param>
+    /// <exception cref="Trans.XPathException">The item is a map or function, or a free-standing
+    /// attribute or namespace node.</exception>
+    protected void Decompose(IItem? item, ILocation location, int copyNamespaces)
+    {
+        if (item is null)
+        {
+            return;
+        }
+        switch (item.Genre)
+        {
+            case Genre.Atomic:
+            case Genre.External:
+                if (PreviousAtomic)
+                {
+                    Characters(StringConstants.SingleSpace, location, ReceiverOption.None);
+                }
+                Characters(item.UnicodeStringValue, location, ReceiverOption.None);
+                PreviousAtomic = true;
+                break;
+            case Genre.Array:
+                Flatten((Ma.Arrays.ArrayItem)item, location, copyNamespaces);
+                break;
+            case Genre.Map:
+            case Genre.Function:
+                var thing = item is Ma.Map.MapItem ? "map" : "function item";
+                var errorCode = ErrorCodeForDecomposingFunctionItems;
+                if (errorCode.StartsWith("SENR", StringComparison.Ordinal))
+                {
+                    throw new Trans.XPathException("Cannot serialize a " + thing + " using this output method", errorCode, location);
+                }
+                throw new Trans.XPathException("Cannot add a " + thing + " to an XDM node tree", errorCode, location);
+            case Genre.XNode:
+                var node = (INodeInfo)item;
+                var kind = node.NodeKind;
+                if (node is Tree.Util.Orphan { IsDisableOutputEscaping: true })
+                {
+                    Characters(item.UnicodeStringValue, location, ReceiverOption.DisableEscaping);
+                    PreviousAtomic = false;
+                }
+                else if (kind == SaxonType.Document)
+                {
+                    StartDocument(ReceiverOption.None); // so that namespaces or attributes in the content are caught
+                    var children = node.IterateChildAxis(null);
+                    for (var child = children.Next(); child is not null; child = children.Next())
+                    {
+                        Append(child, location, copyNamespaces);
+                    }
+                    PreviousAtomic = false;
+                    EndDocument();
+                }
+                else if (kind is SaxonType.Attribute or SaxonType.Namespace)
+                {
+                    var description = kind == SaxonType.Attribute ? "attribute" : "namespace";
+                    throw new Trans.XPathException("Sequence normalization: Cannot process free-standing "
+                        + description + " node (" + node.DisplayName + ")", "SENR0001", location);
+                }
+                else
+                {
+                    var copyOptions = CopyOptions.TypeAnnotations;
+                    if (ReceiverOption.Contains(copyNamespaces, ReceiverOption.AllNamespaces))
+                    {
+                        copyOptions |= CopyOptions.AllNamespaces;
+                    }
+                    node.Copy(this, copyOptions, location);
+                    PreviousAtomic = false;
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    /// <summary>
+    /// The error code for a map or function item that can't be turned into events: XTDE0450 in
+    /// XSLT, XQTY0105 otherwise.
+    /// </summary>
+    protected virtual string ErrorCodeForDecomposingFunctionItems =>
+        PipelineConfigurationValue.IsXslt ? "XTDE0450" : "XQTY0105";
 }

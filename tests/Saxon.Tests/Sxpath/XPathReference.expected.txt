@@ -2731,3 +2731,47 @@ parse-xml('<a/>')/document-uri()	[]	=
 doc('file:/nonexistent/dir/a.xml')	!FODC0002 I/O error reported by XML parser processing file:/nonexistent/dir/a.xml	=
 doc-available('file:/nonexistent/dir/a.xml')	[xs:boolean(false)]	=
 doc('http://localhost:1/a.xml')	!FODC0002 I/O error reported by XML parser processing http://localhost:1/a.xml	=
+serialize(1)	[xs:string(1)]	=
+serialize((1, 2, 'a'))	[xs:string(1 2 a)]	=
+serialize(())	[xs:string()]	=
+serialize(parse-xml('<a x="1&amp;2">t&lt;&#xE9;</a>'))	[xs:string(<a x="1&amp;2">t&lt;é</a>)]	=
+serialize(parse-xml('<a><b/><c>x</c></a>'), map{'indent': true()})	[xs:string(<a>\n   <b/>\n   <c>x</c>\n</a>\n)]	=
+serialize(parse-xml('<a><b/></a>'), map{'omit-xml-declaration': false()})	[xs:string(<?xml version="1.0" encoding="UTF-8"?><a><b/></a>)]	=
+serialize(parse-xml('<a/>'), map{'omit-xml-declaration': false(), 'standalone': true()})	[xs:string(<?xml version="1.0" encoding="UTF-8" standalone="yes"?><a/>)]	=
+serialize(parse-xml('<a/>'), map{'omit-xml-declaration': false(), 'standalone': ()})	[xs:string(<?xml version="1.0" encoding="UTF-8"?><a/>)]	=
+serialize(parse-xml('<a/>'), map{'omit-xml-declaration': false(), 'encoding': 'iso-8859-1'})	[xs:string(<?xml version="1.0" encoding="iso-8859-1"?><a/>)]	=
+serialize(parse-xml('<a>&#xE9;&#x20AC;</a>'), map{'encoding': 'us-ascii'})	[xs:string(<a>&#xe9;&#x20ac;</a>)]	=
+serialize(parse-xml('<a/>'), map{'doctype-system': 'a.dtd', 'doctype-public': '-//X//Y'})	[xs:string(\n<!DOCTYPE a\n  PUBLIC "-//X//Y" "a.dtd">\n<a/>)]	=
+serialize(parse-xml('<a><b>x&lt;y</b></a>'), map{'cdata-section-elements': QName('', 'b')})	[xs:string(<a><b><![CDATA[x<y]]></b></a>)]	=
+serialize(parse-xml('<a>abc</a>'), map{'use-character-maps': map{'b': 'BEE'}})	[xs:string(<a>aBEEc</a>)]	=
+serialize(parse-xml('<a>abc</a>'), map{'use-character-maps': map{'bc': 'x'}})	!SEPM0016 Keys in a character map must all be one-character strings. Found {xs:string("bc")}	=
+serialize(parse-xml('<a>abc</a>'), map{'use-character-maps': map{1: 'x'}})	!XPTY0004 Keys in a character map must all be strings. Found a value of type xs:integer	=
+serialize(parse-xml('<a>abc</a>'), map{'use-character-maps': map{'b': 1}})	!XPTY0004 Values in a character map must all be single strings. Found {xs:string("b")}	=
+serialize(parse-xml('<a>t</a>'), map{'method': 'text'})	[xs:string(t)]	=
+serialize((1, 2, 3), map{'method': 'text', 'item-separator': '|'})	[xs:string(1|2|3)]	=
+serialize((1, 2, 3), map{'item-separator': '-'})	[xs:string(1-2-3)]	=
+serialize((1, 2), map{'method': 'nope'})	!SXCH0004 Cannot create user-supplied output method. Failed to load required class	=
+serialize(1, map{'method': 'Q{x}y'})	!SXCH0004 Cannot create user-supplied output method. Failed to load required class	=
+serialize(1, map{'indent': 'yes'})	!XPTY0004 Failed to convert the value of the indent option: Cannot convert "yes" to xs:boolean	=
+serialize(1, map{'unknown': 'value'})	[xs:string(1)]	=
+serialize(1, map{'version': '1.1'})	[xs:string(1)]	=
+serialize(1, map{'version': '2.0'})	!SESU0013 XML version must be 1.0 or 1.1	=
+serialize(parse-xml('<a/>'), map{'encoding': 'nonsense-enc'})	!SESU0007 Unknown encoding requested: nonsense-enc	=
+serialize(parse-xml('<a/>'), map{'normalization-form': 'NFC'})	[xs:string(<a/>)]	=
+serialize(parse-xml('<a/>'), map{'normalization-form': 'bogus'})	!SESU0011 Unknown normalization form bogus	=
+serialize(parse-xml('<a b="1" c="2"/>'), map{QName('http://saxon.sf.net/', 'attribute-order'): (QName('', 'c'), QName('', 'b'))})	[xs:string(<a b="1" c="2"/>)]	=
+serialize(parse-xml('<a/>'), map{QName('http://saxon.sf.net/', 'single-quotes'): true(), 'omit-xml-declaration': false()})	[xs:string(<?xml version='1.0' encoding='UTF-8'?><a/>)]	=
+serialize(parse-xml('<a><b/></a>'), map{'indent': true(), QName('http://saxon.sf.net/', 'indent-spaces'): 1})	[xs:string(<a>\n   <b/>\n</a>\n)]	=
+serialize(parse-xml('<a/>'), parse-xml('<output:serialization-parameters xmlns:output="http://www.w3.org/2010/xslt-xquery-serialization"><output:omit-xml-declaration value="no"/></output:serialization-parameters>')/*)	[xs:string(<?xml version="1.0" encoding="UTF-8"?><a/>)]	=
+serialize(parse-xml('<a/>'), parse-xml('<x/>')/*)	!XPTY0004 Failed to convert the second argument of fn:serialize(): Cannot convert <x> to element(serialization-parameters)	=
+serialize(parse-xml('<a/>'), parse-xml('<output:serialization-parameters xmlns:output="http://www.w3.org/2010/xslt-xquery-serialization"><output:method value="text"/></output:serialization-parameters>')/*)	[xs:string()]	=
+serialize(parse-xml('<a/>'), parse-xml('<output:serialization-parameters xmlns:output="http://www.w3.org/2010/xslt-xquery-serialization"><output:indent value="maybe"/></output:serialization-parameters>')/*)	!SEPM0017 Serialization parameter {indent} must have the value yes|no, true|false, or 1|0	=
+serialize(parse-xml('<a/>')/a/@*)	[xs:string()]	=
+serialize(map{})	!SENR0001 Cannot serialize a map using this output method	=
+serialize(abs#1)	!SENR0001 Cannot serialize a function item using this output method	=
+serialize(parse-xml('<?pi x?><!--c--><a/>'))	[xs:string(<?pi x?><!--c--><a/>)]	=
+serialize(parse-xml('<a xmlns:p="u"><p:b/></a>'), map{'undeclare-prefixes': true()})	!SEPM0010 Cannot undeclare namespaces with XML version 1.0	=
+serialize(('a', parse-xml('<b/>'), 'c'))	[xs:string(a<b/>c)]	=
+serialize(parse-xml('<a>&#x85;&#x2028;</a>'), map{'version': '1.0'})	[xs:string(<a>&#x85;&#x2028;</a>)]	=
+serialize(parse-xml('<a>&#x85;&#x2028;</a>'), map{'version': '1.1'})	[xs:string(<a>&#x85;&#x2028;</a>)]	=
+serialize(parse-xml('<a>x</a>'), map{'byte-order-mark': true(), 'encoding': 'utf-16'})	[xs:string(<a>x</a>)]	=
