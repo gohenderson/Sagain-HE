@@ -760,7 +760,8 @@ register for 3.1), `format-number` (with `trans.DecimalSymbols` and `DecimalForm
 which the static context, `PackageData` and `RetainedStaticContext` carry as in the Java; an
 XPath API user declares decimal formats on `IndependentContext.DecimalFormatManager`),
 `format-integer` (with the numberers of `expr.number`), `format-date`, `format-time` and
-`format-dateTime` (`FormatDate`), `parse-json`, `json-to-xml` and `xml-to-json` (`ma.json`, below) and
+`format-dateTime` (`FormatDate`), `parse-ietf-date` (`ParseIetfDate`, which tokenizes UTF-16
+characters with Java's `String.trim`, `Character.isLetter` and `isDigit`), `parse-json`, `json-to-xml` and `xml-to-json` (`ma.json`, below) and
 `deep-equal` (`DeepEqual20`, which calls
 `DeepEqual` with the XPath 3.1 rules; `DeepEqual` also has XPath 4.0's options, and
 `FunctionItem.deepEqual40` compares maps, arrays and function items). The parser binds a call through the
