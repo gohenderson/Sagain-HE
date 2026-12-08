@@ -2775,3 +2775,45 @@ serialize(('a', parse-xml('<b/>'), 'c'))	[xs:string(a<b/>c)]	=
 serialize(parse-xml('<a>&#x85;&#x2028;</a>'), map{'version': '1.0'})	[xs:string(<a>&#x85;&#x2028;</a>)]	=
 serialize(parse-xml('<a>&#x85;&#x2028;</a>'), map{'version': '1.1'})	[xs:string(<a>&#x85;&#x2028;</a>)]	=
 serialize(parse-xml('<a>x</a>'), map{'byte-order-mark': true(), 'encoding': 'utf-16'})	[xs:string(<a>x</a>)]	=
+serialize(map{'a': 1, 'b': [true(), (), 'x/y']}, map{'method': 'json'})	[xs:string({"a":1,"b":[true,null,"x\\/y"]})]	=
+serialize([1, 2.5, 1e0, 1.5e-7, 1e21, 123456789012345678901234567890], map{'method': 'json'})	[xs:string([1,2.5,1,1.5e-7,1e+21,123456789012345678901234567890])]	=
+serialize(xs:float(0.1), map{'method': 'json'})	[xs:string(0.10000000149011612)]	=
+serialize(-0.0e0, map{'method': 'json'})	[xs:string(-0)]	=
+serialize(xs:double('NaN'), map{'method': 'json'})	!SERE0020 JSON has no way of representing NaN	=
+serialize(xs:double('INF'), map{'method': 'json'})	!SERE0020 JSON has no way of representing Infinity	=
+serialize((), map{'method': 'json'})	[xs:string(null)]	=
+serialize((1, 2), map{'method': 'json'})	!SERE0023 JSON output method cannot handle sequences of two or more items	=
+serialize([(1, 2)], map{'method': 'json'})	!SERE0023 JSON serialization: cannot handle a sequence of length 2  (1, 2) 	=
+serialize(abs#1, map{'method': 'json'})	!SERE0021 JSON output method cannot handle an item of type class net.sf.saxon.functions.Abs	=
+serialize(map{1: 'a', '1': 'b'}, map{'method': 'json'})	!SERE0022 Key value "1" occurs more than once in JSON map	=
+serialize(map{1: 'a', '1': 'b'}, map{'method': 'json', 'allow-duplicate-names': true()})	[xs:string({"1":"a","1":"b"})]	=
+serialize('a/b"c\\d' || codepoints-to-string((9, 10, 127, 233)), map{'method': 'json'})	[xs:string("a\\/b\\"c\\\\d\\t\\n\\u007fé")]	=
+serialize('a/b', map{'method': 'json', 'escape-solidus': false()})	[xs:string("a/b")]	=
+serialize(codepoints-to-string((233, 8364)), map{'method': 'json', 'encoding': 'us-ascii'})	[xs:string("\\u00e9\\u20ac")]	=
+serialize(map{'a': [1, 2], 'b': map{'c': 'd', 'e': [map{}, []]}}, map{'method': 'json', 'indent': true()})	[xs:string({\n  "a": [ 1, 2 ],\n  "b": {\n    "c": "d",\n    "e": [\n      {  },\n      [  ]\n    ]\n  }\n})]	=
+serialize([1, [2, 3], map{'k': 'v'}], map{'method': 'json', 'indent': true()})	[xs:string([\n  1,\n  [ 2, 3 ],\n  { "k":"v" }\n])]	=
+serialize((1, 'a', map{'x': 1}), map{'method': 'json', 'json-lines': true()})	[xs:string(1\n"a"\n{"x":1})]	=
+serialize(parse-xml('<a x="1">t</a>'), map{'method': 'json'})	[xs:string("<a x=\\"1\\">t<\\/a>")]	=
+serialize(map{'n': parse-xml('<a>t</a>')/a}, map{'method': 'json', 'json-node-output-method': 'text'})	[xs:string({"n":"t"})]	=
+serialize(map{'a': 'abc'}, map{'method': 'json', 'use-character-maps': map{'b': 'BEE'}})	[xs:string({"a":"aBEEc"})]	=
+serialize('caf' || codepoints-to-string((101, 769)), map{'method': 'json', 'normalization-form': 'NFC'})	[xs:string("café")]	=
+serialize(QName('http://www.w3.org/2005/xpath-functions', 'null'), map{'method': 'json'})	[xs:string(null)]	=
+serialize(xs:date('2024-01-02'), map{'method': 'json'})	[xs:string("2024-01-02")]	=
+serialize(map{'b': 1, 'a': 2}, map{'method': 'json', 'canonical': true()})	[xs:string({"a":2,"b":1})]	=
+serialize(map{'a': 1}, map{'method': 'json', QName('http://saxon.sf.net/', 'property-order'): 'a'})	!SENR0001 Serialization property saxon:property-order is not available in Saxon-HE	=
+serialize((1, 'a"b', true(), 1.5, 1.0e0, xs:float(2), xs:date('2024-01-02'), xs:dayTimeDuration('PT1H'), xs:anyURI('u'), QName('u', 'p:l'), QName('', 'l')), map{'method': 'adaptive'})	[xs:string(1\n"a""b"\ntrue()\n1.5\n1.0e0\nxs:float("2")\nxs:date("2024-01-02")\nxs:duration("PT1H")\n"u"\nQ{u}l\nQ{}l)]	=
+serialize((map{'a': (1, 2), 'b': ()}, [1, (), [2]]), map{'method': 'adaptive'})	[xs:string(map{"a":(1,2),"b":()}\n[1,(),[2]])]	=
+serialize((abs#1, Q{http://www.w3.org/2005/xpath-functions/math}pi#0, Q{http://www.w3.org/2005/xpath-functions/map}get#2, Q{http://www.w3.org/2005/xpath-functions/array}size#1, xs:integer#1, function($x){$x}, concat#3), map{'method': 'adaptive'})	[xs:string(fn:abs#1\nmath:pi#0\nmap:get#2\narray:size#1\nxs:integer#1\n(anonymous-function)#1\nfn:concat#3)]	=
+serialize(parse-xml('<a x="1">t</a>'), map{'method': 'adaptive'})	[xs:string(<a x="1">t</a>)]	=
+serialize(parse-xml('<a x="1&#10;&quot;">t</a>')/a/@x, map{'method': 'adaptive'})	[xs:string(x="1&#xA;&quot;")]	=
+serialize(parse-xml('<a xmlns:p="u"/>')/a/namespace::p, map{'method': 'adaptive'})	[xs:string(xmlns:p="u")]	=
+serialize((1, 2), map{'method': 'adaptive', 'item-separator': '|'})	[xs:string(1|2)]	=
+serialize(map{'a': [1, map{'b': 2}]}, map{'method': 'adaptive', 'indent': true()})	[xs:string(map{"a":[1,\n   map{"b":2\n   }\n ]})]	=
+serialize([[[1]]], map{'method': 'adaptive', 'indent': true()})	[xs:string([\n [\n   [1\n   ]\n ]])]	=
+serialize('abc', map{'method': 'adaptive', 'use-character-maps': map{'b': 'BEE'}})	[xs:string("aBEEc")]	=
+serialize(xs:hexBinary('0F'), map{'method': 'adaptive'})	[xs:string(xs:hexBinary("0F"))]	=
+serialize(xs:untypedAtomic('u'), map{'method': 'adaptive'})	[xs:string("u")]	=
+serialize(xs:double('NaN'), map{'method': 'adaptive'})	[xs:string(NaN)]	=
+serialize(1e100, map{'method': 'adaptive'})	[xs:string(1.0e100)]	=
+serialize(parse-xml('<a/>'), map{'method': 'adaptive', 'omit-xml-declaration': true()})	[xs:string(<a/>)]	=
+string-length(serialize(fold-left(1 to 40, 1, function($a, $i) { [$a] }), map{'method': 'adaptive', 'indent': true()}))	[xs:integer(3201)]	=

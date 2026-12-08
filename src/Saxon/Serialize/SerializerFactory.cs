@@ -31,7 +31,7 @@ namespace Saxon.Serialize;
 /// serialized (SAX, StAX, a tree builder), come with the APIs that use them.
 /// </para>
 /// <para>
-/// Ported so far: the xml and text output methods. The html, xhtml, json and adaptive methods
+/// Ported so far: the xml, text, json and adaptive output methods. The html and xhtml methods
 /// throw <see cref="NotSupportedException"/> until they are ported, and so does leaving the
 /// method out (the Java's <c>UncommittedSerializer</c>, which chooses xml or html by the first
 /// element). Saxon-PE's methods and next-in-chain (XSLT) aren't in Saxon-HE. A user-defined
@@ -103,10 +103,37 @@ public class SerializerFactory
                 emitter.SetUnicodeWriter(writer);
                 target = CreateTextSerializer(emitter, parameters);
                 break;
+            case "json":
+                {
+                    props.SetProperty(OutputKeys.OmitXmlDeclaration, "yes");
+                    var je = new JsonEmitter(pipe, writer, props);
+                    var js = new JsonSerializer(pipe, je, props);
+                    if (props.GetProperty(SaxonOutputKeys.Canonical) == "yes")
+                    {
+                        js.SetCanonicalPropertySorter();
+                    }
+                    else
+                    {
+                        var sortOrder = props.GetProperty(SaxonOutputKeys.PropertyOrder);
+                        if (sortOrder is not null)
+                        {
+                            js.SetPropertySorter(GetPropertySorter(sortOrder));
+                        }
+                    }
+                    var characterMapExpander = MakeCharacterMapExpander(pipe, props, charMapIndex);
+                    var normalizer = MakeUnicodeNormalizer(pipe, props);
+                    return CustomizeJsonSerializer(js, props, characterMapExpander, normalizer);
+                }
+            case "adaptive":
+                {
+                    var ae = new AdaptiveEmitter(pipe, writer);
+                    ae.SetOutputProperties(props);
+                    var characterMapExpander = MakeCharacterMapExpander(pipe, props, charMapIndex);
+                    var normalizer = MakeUnicodeNormalizer(pipe, props);
+                    return CustomizeAdaptiveSerializer(ae, props, characterMapExpander, normalizer);
+                }
             case "html":
             case "xhtml":
-            case "json":
-            case "adaptive":
                 throw new NotSupportedException("The " + method + " output method isn't ported yet");
             default:
                 if (method.StartsWith("{", StringComparison.Ordinal))
@@ -171,6 +198,70 @@ public class SerializerFactory
             charMapIndex.PutCharacterMap(charMap.Name, charMap);
         }
         return (props2, new SerializationProperties(props2, charMapIndex));
+    }
+
+    private ProxyReceiver? MakeUnicodeNormalizer(PipelineConfiguration pipe, OutputProperties props)
+    {
+        var normForm = props.GetProperty(SaxonOutputKeys.NormalizationForm);
+        return normForm is not null && normForm != "none" ? NewUnicodeNormalizer(new Sink(pipe), props) : null;
+    }
+
+    private CharacterMapExpander? MakeCharacterMapExpander(PipelineConfiguration pipe, OutputProperties props, CharacterMapIndex charMapIndex)
+    {
+        var useMaps = props.GetProperty(SaxonOutputKeys.UseCharacterMaps);
+        return useMaps is not null ? charMapIndex.MakeCharacterMapExpander(useMaps, new Sink(pipe), this) : null;
+    }
+
+    /// <summary>The comparer for saxon:property-order, which Saxon-HE hasn't got.</summary>
+    /// <param name="sortSpecification">The parameter's value.</param>
+    /// <exception cref="XPathException">Always, in Saxon-HE.</exception>
+    protected virtual IComparer<AtomicValue> GetPropertySorter(string sortSpecification) =>
+        throw new XPathException("Serialization property saxon:property-order is not available in Saxon-HE");
+
+    /// <summary>Finishes the json method's pipeline: its character maps and Unicode normalization.</summary>
+    /// <param name="emitter">The serializer.</param>
+    /// <param name="props">The serialization parameters.</param>
+    /// <param name="characterMapExpander">The character maps, if any.</param>
+    /// <param name="normalizer">The Unicode normalizer, if any.</param>
+    /// <returns>The pipeline's first receiver.</returns>
+    protected virtual SequenceReceiver CustomizeJsonSerializer(JsonSerializer emitter, OutputProperties props,
+        CharacterMapExpander? characterMapExpander, ProxyReceiver? normalizer)
+    {
+        if (emitter is null)
+        {
+            throw new ArgumentNullException(nameof(emitter));
+        }
+        if (normalizer is UnicodeNormalizer un)
+        {
+            emitter.SetNormalizationForm(un.NormalizationForm);
+        }
+        if (characterMapExpander?.CharacterMap is { } map)
+        {
+            emitter.SetCharacterMap(map);
+        }
+        return emitter;
+    }
+
+    /// <summary>Finishes the adaptive method's pipeline: its character maps and Unicode normalization.</summary>
+    /// <param name="emitter">The emitter.</param>
+    /// <param name="props">The serialization parameters.</param>
+    /// <param name="characterMapExpander">The character maps, if any.</param>
+    /// <param name="normalizer">The Unicode normalizer, if any.</param>
+    /// <returns>The pipeline's first receiver.</returns>
+    protected virtual SequenceReceiver CustomizeAdaptiveSerializer(AdaptiveEmitter emitter, OutputProperties props,
+        CharacterMapExpander? characterMapExpander, ProxyReceiver? normalizer)
+    {
+        if (emitter is null)
+        {
+            throw new ArgumentNullException(nameof(emitter));
+        }
+        // The Java passes the normalization form on, but the adaptive emitter ignores it
+        _ = normalizer;
+        if (characterMapExpander?.CharacterMap is { } map)
+        {
+            emitter.SetCharacterMap(map);
+        }
+        return emitter;
     }
 
     /// <summary>

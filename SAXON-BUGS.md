@@ -77,6 +77,7 @@ a test (CLAUDE.md).
 | 58 | `lib/StandardUnparsedTextResolver.getReaderFromStreamSource` | An unknown encoding gives FOUT1170, not FOUT1190, with the default resolver | [#41] | No |
 | 59 | `tree/iter/TextLinesIterator.next` | `unparsed-text-lines` gives FOUT1200, not FOUT1190, for bytes the given encoding can't decode | [#41] | No |
 | 60 | `serialize/TEXTEmitter.characters` | `saxon:newline` is a regular expression replacement: a backslash is dropped and `$1` throws | [#45] | No |
+| 61 | `serialize/AdaptiveEmitter.indent` | Grows a static string by 16 spaces on every call, without end | [#46] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1010,6 +1011,21 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `SerializerTests.TheNewlineParameterIsTakenLiterally`.
 - **Reported to Saxonica:** no.
 
+### 61. `AdaptiveEmitter.indent` grows a static string on every call
+
+- **Java:** `serialize/AdaptiveEmitter.java`, `indent()`, lines 312-319.
+- **What goes wrong:** the indentation is cut from a static string, which is meant to grow when
+  it is too short for the level (`if (level*2 >= indentString.length())`), but the test is
+  `level*2 < indentString.length()`, so it grows by 16 spaces on every call that doesn't need
+  it. With `indent=yes`, every array, map and member written by the adaptive method makes the
+  string longer, for as long as the JVM runs, and every thread changes the same field without
+  synchronization. The output is right, because the string is always long enough.
+- **Confirmed:** by reading the code; the reference answers show the output (40 levels deep)
+  is the same in the port.
+- **Port:** makes each indent (a newline and 2×level−1 spaces) when it's needed.
+- **Test:** `SerializerTests.AdaptiveIndentationIsTheSameEveryTime`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1049,3 +1065,4 @@ owner of this repository.
 [#40]: https://github.com/gohenderson/XsltSharp/pull/40
 [#41]: https://github.com/gohenderson/XsltSharp/pull/41
 [#45]: https://github.com/gohenderson/XsltSharp/pull/45
+[#46]: https://github.com/gohenderson/XsltSharp/pull/46
