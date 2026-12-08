@@ -774,7 +774,7 @@ static context's function library (`fn:`, then `math:` and `saxon:`, then constr
 
 A function whose implementation needs something still to come is registered with
 `BuiltInFunctionSet.NotPorted(what)`: compiling a call on it throws `NotSupportedException`
-naming what it waits for (`doc()` and collections, serialization, `path()`, keys, and so on).
+naming what it waits for (collections, serialization, `path()`, keys, and so on).
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -927,7 +927,9 @@ Shape (idiomatic .NET, same behaviour):
   system ID) stands for `javax.xml.transform.stream.StreamSource`. `TypedStreamSource`, which
   adds a network resource's content type, `SAXSource` and `AugmentedSource` aren't ported;
   a fragment identifier on a resolved resource (the Java's `IDFilter`) throws
-  `NotSupportedException`, and so does an XML resource, until `doc()`.
+  `NotSupportedException`. For an XML resource, `DirectResourceResolver` gives a
+  `StreamSource` (with no stream if the URI can't be opened), which `doc()` parses, where the
+  Java gives a `SAXSource` with the configuration's parser.
 - `IUnparsedTextUriResolver.Resolve` takes the absolute URI as a string (the Java's
   `java.net.URI` is `JavaUri`, which is internal).
 - `Configuration.ResourceResolver` is null by default. The Java's default is a
@@ -968,6 +970,45 @@ Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   FOUT1170; the port gives FOUT1190.
 - `TextLinesIterator` (under `net.sf.saxon.tree.iter`) gives FOUT1200 for bytes that the given
   encoding can't decode, which `unparsed-text()` gives as FOUT1190; the port gives FOUT1190.
+
+### `net.sf.saxon.om` and `functions`: `doc()`, `doc-available()` and `document-uri()`
+
+Ported: `om.DocumentKey`, `om.DocumentPool`, `Controller.DocumentPool` and `RegisterDocument`,
+`Configuration.GlobalDocumentPool`, the static methods of `DocumentFn` that load a document
+(`makeDoc`, `resolveURI`, `computeDocumentKey` and the fragment identifier helpers), and the
+functions `Doc`, `DocAvailable` and `DocumentUri_1` (and `document-uri#0`).
+
+Shape (idiomatic .NET, same behaviour):
+
+- `DocumentFn` is a static class for now: XSLT's `document()` function, which it is in the
+  Java, comes with XSLT, and so do the checks that a document wasn't written by the same
+  transformation (XTRE1500), stylesheet packages' space stripping and type-annotation
+  stripping, `preLoadDoc` and `sendDoc`. `DocumentKey` has no package name and version, which
+  come with packages.
+- A document is parsed as `Configuration.BuildDocumentTree` parses
+  ([SECURITY.md](SECURITY.md)): the internal DTD subset is read, but no external entity or
+  external DTD is fetched, where Saxon's Java parser reads them. The Java strips whitespace in
+  element-only content declared by a DTD (`IgnorableSpaceStrippingRule`), which isn't ported
+  (as for `parse-xml()`).
+- Only a `StreamSource` from a resource resolver is parsed; one with neither stream nor reader
+  is read from its system ID with `ResourceLoader` (so only `file:` URIs), as the Java's XML
+  parser opens it. The stream is always closed after parsing.
+- `DocumentKey` normalizes a `file:` URI's path with Unix's rules on every platform (Java's
+  `Paths.normalize()` uses the platform's), and compares case-blind on Windows, as the Java
+  does.
+- Not ported: XPath 4.0's options maps, `Feature.RECOGNIZE_URI_QUERY_PARAMETERS` (off by
+  default), and pre-evaluating `doc()` with a literal URI at compile time
+  (`Feature.PRE_EVALUATE_DOC_FUNCTION`, off by default). The Java asks the dynamic context's
+  resource resolver before the configuration's; there's only the configuration's here.
+- With the Java's default resolver (a `CatalogResourceResolver`, from the org.xmlresolver
+  library, not ported), a URI that can't be resolved against the base, such as `doc(':')`,
+  is FODC0005 ("Invalid URI …"); the port, with `DirectResourceResolver`, gives FODC0002,
+  as the Java does with that resolver.
+
+Checked against the Java: QT3's `fn-doc`, `fn-doc-available` and `fn-document-uri`, whose
+environments' documents the driver puts in the document pool (as Saxon's `Controller` does for
+a context item or parameter with a URI), the reference answers, and `DocTests`, whose files and
+expected results were checked with the Java's `XPathCompiler` and `DirectResourceResolver`.
 
 ### `net.sf.saxon.expr.number` and `lib.Numberer`: numberers
 

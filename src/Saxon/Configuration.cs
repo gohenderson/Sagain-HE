@@ -32,6 +32,12 @@ public class Configuration
     /// <summary>The name pool this configuration's documents, queries and stylesheets share.</summary>
     public NamePool NamePool { get; } = new();
 
+    /// <summary>
+    /// Documents that every evaluation sees, which <c>doc()</c> looks in first (in the Java, those
+    /// a stylesheet loads when it's compiled).
+    /// </summary>
+    public DocumentPool GlobalDocumentPool { get; } = new();
+
     private TypeHierarchy? _typeHierarchy;
 
     /// <summary>

@@ -450,7 +450,6 @@ public class XPathTests
     }
 
     [Theory]
-    [InlineData("doc('a.xml')")]
     [InlineData("serialize(1)")]
     public void FunctionsNotPortedYetSaySo(string xpath)
     {

@@ -177,11 +177,13 @@ XPath API (`Saxon.Sxpath`) and counts, for each test set:
 - *N/A*: the test case's dependencies leave it out of Saxon-HE's XPath 3.1 (XQuery only,
   XPath 4.0, schema awareness and other features HE hasn't got, XML 1.1, and for now the
   dependencies the driver doesn't check, such as languages and calendars);
-- *not run*: the driver can't set up its environment (schemas, collections, documents for
-  `fn:doc`) or check its assertion (`assert-xml` and the serialization ones) yet. It lists
+- *not run*: the driver can't set up its environment (schemas, collections) or check its assertion (`assert-xml` and the serialization ones) yet. It lists
   why, most common first. An environment's resources (for `unparsed-text()` and `json-doc()`)
   are given by an `IResourceResolver` that maps each resource's URI, relative to the
-  environment's file, to its file. Test sets are read keeping whitespace, as an expected string
+  environment's file, to its file. An environment's source documents go into each
+  evaluation's document pool under their URIs (the `uri` attribute, or the file's), as Saxon's
+  `Controller` registers a context item or parameter, so that `doc()` and `document-uri()`
+  find them. Test sets are read keeping whitespace, as an expected string
   can be all whitespace. `assert-deep-eq` uses the port's
   `fn:deep-equal`. An environment's collations are the port's; the catalogue's own
   `…/collation/caseblind` is registered as a secondary-strength collation, which ignores case.

@@ -135,11 +135,14 @@ public sealed class XPath20FunctionSet : BuiltInFunctionSet
                 .Arg(0, BuiltInAtomicType.AnyAtomic, Star, Empty)
                 .Arg(1, BuiltInAtomicType.String, One, null));
 
-        Register("doc", 1, NotPorted("doc() and its resolvers"));
+        Register("doc", 1, e => e.Populate(() => new Doc(), NodeKindType.Document, Opt, Base | Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, Empty));
 
-        Register("doc-available", 1, NotPorted("doc() and its resolvers"));
+        Register("doc-available", 1, e => e.Populate(() => new DocAvailable(), BuiltInAtomicType.Boolean, One, Base | Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, BooleanValue.False));
 
-        Register("document-uri", 1, NotPorted("the document pool"));
+        Register("document-uri", 1, e => e.Populate(() => new DocumentUri_1(), BuiltInAtomicType.AnyUri, Opt, Late)
+                .Arg(0, AnyXNodeType.Instance, Opt | Ins, Empty));
 
         Register("element-with-id", 1, e => e.Populate(() => new SuperId.ElementWithId(), NodeKindType.Element, Star, CDoc | Late | Uo)
                 .Arg(0, BuiltInAtomicType.String, Star, Empty));
