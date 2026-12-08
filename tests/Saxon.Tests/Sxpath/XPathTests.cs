@@ -25,6 +25,18 @@ public class XPathTests
     private INodeInfo Doc(string xml) => (INodeInfo)_config.BuildDocumentTree(new StringReader(xml), null).RootNode;
 
     [Theory]
+    [InlineData("xml-to-json(json-to-xml('{\"k\": 1}')//@key)")]
+    [InlineData("xml-to-json(json-to-xml('[\"x\"]')//text())")]
+    [InlineData("xml-to-json((json-to-xml('[1]')/*/namespace::*)[1])")]
+    public void XmlToJsonNeedsADocumentOrElement(string xpath)
+    {
+        // SAXON-BUGS.md 55: the Java throws IllegalArgumentException for an attribute and gives
+        // "" for a text node.
+        var e = Assert.Throws<XPathException>(() => Run(xpath));
+        Assert.Equal("FOJS0006", e.ErrorCodeQName?.LocalPart);
+    }
+
+    [Theory]
     [InlineData("a/b")]
     [InlineData("a")]
     [InlineData("a[@x = 1]")]

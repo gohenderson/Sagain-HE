@@ -2539,3 +2539,71 @@ json-to-xml('{"x": {}}')/*/*/@key!string()
 json-to-xml('{"x": [] }')/*/*!name()
 json-to-xml('bad')
 json-to-xml('[1]', map{'liberal': 1})
+# xml-to-json
+nodoc
+xml-to-json(json-to-xml('{"a": 1, "b": [true, null, "x\/y"], "c": {}}'))
+xml-to-json(json-to-xml('{"a": 1, "b": [true, null, "x\/y"], "c": {}}'), map{'indent': true()})
+xml-to-json(json-to-xml('["a/b"]'), map{'escape-solidus': false()})
+xml-to-json(json-to-xml('["a/b"]'))
+xml-to-json(json-to-xml('[1.50, -0, 1e2, 0.000001, 123456789012]'))
+xml-to-json(json-to-xml('["tab\there\u0001\u007f\u0080\u00a0\\ \"q\" \ud834\udd1e"]'))
+xml-to-json(json-to-xml('{"a\\nb": "c\\/d\\u0041"}', map{'escape': true()}))
+xml-to-json(json-to-xml('["\\q"]', map{'escape': true()}))
+xml-to-json(())
+xml-to-json(json-to-xml('[1]'), map{'indent': 'yes'})
+xml-to-json(json-to-xml('[[], {}, [[]]]'), map{'indent': true()})
+xml-to-json(json-to-xml('{"a": {"b": [1, {"c": null}]}}'), map{'indent': true()})
+xml-to-json(json-to-xml('[1]')/*)
+xml-to-json(json-to-xml('[1]')/*/*)
+doc	<map xmlns="http://www.w3.org/2005/xpath-functions"><string key="a">1</string><string key="a">2</string></map>
+xml-to-json(.)
+doc	<map xmlns="http://www.w3.org/2005/xpath-functions"><string>1</string></map>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions"><string key="a">1</string></array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions"><number>abc</number></array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions"><number>INF</number></array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions"><number> 1.5E3 </number><number>+7</number><number>.5</number></array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions"><boolean>1</boolean><boolean> false </boolean></array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions"><boolean>yes</boolean></array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions">text</array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions"><null>x</null></array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions"><string><null/></string></array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions"><other/></array>
+xml-to-json(.)
+doc	<array><string/></array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions" xmlns:x="urn:x" x:y="1"><string z="1"/></array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions" xmlns:x="urn:x" x:y="1"><string x:z="1">ok</string></array>
+xml-to-json(.)
+doc	<array xmlns="http://www.w3.org/2005/xpath-functions"><number escaped="true">1</number></array>
+xml-to-json(.)
+doc	<number xmlns="http://www.w3.org/2005/xpath-functions" escaped="true">1</number>
+xml-to-json(.)
+doc	<string xmlns="http://www.w3.org/2005/xpath-functions" escaped="maybe">1</string>
+xml-to-json(.)
+doc	<string xmlns="http://www.w3.org/2005/xpath-functions" escaped="true">a\u12</string>
+xml-to-json(.)
+doc	<string xmlns="http://www.w3.org/2005/xpath-functions" escaped="true">a\x</string>
+xml-to-json(.)
+doc	<string xmlns="http://www.w3.org/2005/xpath-functions" escaped="true">a\</string>
+xml-to-json(.)
+doc	<string xmlns="http://www.w3.org/2005/xpath-functions" escaped="true">a/b"c\"d\/&#x9;</string>
+xml-to-json(.)
+doc	<map xmlns="http://www.w3.org/2005/xpath-functions"><string key="a\u0041" escaped-key="true">1</string><string key="aA">2</string></map>
+xml-to-json(.)
+doc	<map xmlns="http://www.w3.org/2005/xpath-functions"><string key="a" escaped-key="nope">1</string></map>
+xml-to-json(.)
+doc	<map xmlns="http://www.w3.org/2005/xpath-functions"><!--c--><?p x?><string key="a">1</string>  </map>
+xml-to-json(.)
+xml-to-json(/*/*)
+nodoc

@@ -170,7 +170,7 @@ Bottom-up, so each step can be tested on its own against the Java:
       (`SortExpression`) and patterns move later, as QT3's XPath tests can't reach them.
    5. Formatting, the largest groups of QT3 failures left: `format-number` (done), then
       `format-integer` and the numberers (done), then `format-date`, `format-time` and
-      `format-dateTime` (done), then JSON (`parse-json` and `json-to-xml`: done; `xml-to-json`).
+      `format-dateTime` (done), then JSON (`parse-json`, `json-to-xml` and `xml-to-json`: done).
    6. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`.
 4. XQuery: `query`.
@@ -760,7 +760,7 @@ register for 3.1), `format-number` (with `trans.DecimalSymbols` and `DecimalForm
 which the static context, `PackageData` and `RetainedStaticContext` carry as in the Java; an
 XPath API user declares decimal formats on `IndependentContext.DecimalFormatManager`),
 `format-integer` (with the numberers of `expr.number`), `format-date`, `format-time` and
-`format-dateTime` (`FormatDate`), `parse-json` and `json-to-xml` (`ma.json`, below) and
+`format-dateTime` (`FormatDate`), `parse-json`, `json-to-xml` and `xml-to-json` (`ma.json`, below) and
 `deep-equal` (`DeepEqual20`, which calls
 `DeepEqual` with the XPath 3.1 rules; `DeepEqual` also has XPath 4.0's options, and
 `FunctionItem.deepEqual40` compares maps, arrays and function items). The parser binds a call through the
@@ -1073,10 +1073,12 @@ Java bugs not kept: `ApplyFn.makeOptimizedFunctionCall` (under `net.sf.saxon.fun
 Ported: `JsonParser` (its tokenizer, the string escapes and fallback, numbers, the options as
 flags), `JsonHandler`, `JsonHandlerMap` (maps and arrays, for `parse-json`), `JsonHandlerXML`
 as `JsonHandlerXml` (the XML representation, for `json-to-xml`), `ParseJsonFn` and
-`JsonToXMLFn` as `JsonToXmlFn`.
+`JsonToXMLFn` as `JsonToXmlFn`; `JsonReceiver` and `XMLToJsonFn` as `XmlToJsonFn`
+(`xml-to-json`), with `event.DocumentValidator`.
 
-Not yet: `xml-to-json` (`XMLToJsonFn`, `JsonReceiver`), and `json-doc` (`JsonDoc`) with
-`JsonToXMLFn.decodeBinary`, which need the resource machinery of `fn:unparsed-text`.
+Not yet: `json-doc` (`JsonDoc`) and `JsonToXMLFn.decodeBinary`, which need the resource
+machinery of `fn:unparsed-text`; and `XMLToJsonFn`'s push to an outputter
+(`PushableFunction`), for XSLT.
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -1090,6 +1092,11 @@ Shape (idiomatic .NET, same behaviour):
   outputter adds it.
 - Saxon-HE isn't schema-aware, so `validate: true` is always FOJS0004 before a handler is
   made; `JsonHandlerXml` leaves out the Java's schema types and `setType`.
+- `JsonReceiver` writes to a `UnicodeBuilder` for the Java's `UniStringConsumer`, and its
+  `EscapeOptions` record is a `readonly struct` (records need `init`, which .NET Framework 4.8
+  lacks) taking a `Func<int, bool>`. Its unused
+  private `stripLeadingZeros` isn't ported. Where the Java's `unescape` reads four hex digits
+  with `Integer.parseInt`, a sign is allowed as in Java (`\u-001` is U+FFFF).
 - `JsonParser.obtainShape` and its pool of map shapes (XPath 4.0's `Shape`) aren't ported:
   nothing in Saxon-HE calls them.
 - `JsonToXMLFn.RESULT_TYPE` is `JsonResultType`, as `SystemFunction` already has a
@@ -1102,7 +1109,14 @@ Checked against the Java: the "parse-json and json-to-xml" section of
 `XPathReference.inputs.txt` (every kind of value, nesting, duplicates, escapes and surrogates
 with and without `escape`, the fallback function, liberal parsing, number syntax, the `null`
 and `number-parser` options, option errors, line numbers in messages, and the XML
-representation's names, keys, escape markers and text).
+representation's names, keys, escape markers and text), and the "xml-to-json" section
+(objects, arrays, numbers, booleans, escapes, the `indent` and `escape-solidus` options,
+escaped strings and keys, and each FOJS0006 and FOJS0007 error).
+
+Java bugs not kept (checked against the Java reference build; details in
+[SAXON-BUGS.md](SAXON-BUGS.md)): `XMLToJsonFn.convertToJson` takes any node, so an attribute
+throws `IllegalArgumentException` and a text node gives ""; the port raises FOJS0006 (bug
+55, tested by `XPathTests.XmlToJsonNeedsADocumentOrElement`).
 
 ### `net.sf.saxon.z` and `net.sf.saxon.regex`: integer sets and regular expressions
 

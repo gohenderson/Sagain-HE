@@ -71,6 +71,7 @@ a test (CLAUDE.md).
 | 52 | `expr/number/NamedTimeZone` | Throws for a timezone name it doesn't know, and its table has names that aren't timezones | [#32] | No |
 | 53 | `functions/FormatDate.formatNumber` | Gives an empty string for a name presentation of a component that has no names, such as `[DN]` | [#32] | No |
 | 54 | `functions/FormatDate.formatTimeZone` | Throws `IndexOutOfBoundsException` for `[Zt]` when the timezone isn't zero | [#32] | No |
+| 55 | `ma/json/XMLToJsonFn.convertToJson` | Accepts any node: an attribute throws `IllegalArgumentException`, a text node gives "" | [#36] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -906,6 +907,23 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `FormatNumberTests.AMarkerAndRenditionNeedXPath40`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.ma.json`
+
+### 55. `XMLToJsonFn.convertToJson` accepts nodes other than documents and elements
+
+- **Java:** `ma/json/XMLToJsonFn.java`, `convertToJson()`, lines 98-114.
+- **What goes wrong:** `xml-to-json` takes `node()?`, and FOJS0006 is the error for an input
+  that is not a document or element node. The Java copies whatever node it is given to its
+  `JsonReceiver`: an attribute's `copy()` throws `IllegalArgumentException` ("copy() applied
+  to attribute node"), so `xml-to-json(json-to-xml('{"k": 1}')//@key)` fails with an
+  internal error, and a text node, comment or processing instruction gives "" (a text node's
+  characters are collected and never written).
+- **Confirmed:** on the Java reference build, with the reference program
+  (`XPathReference.java`) on those two calls.
+- **Port:** raises FOJS0006 for any node that isn't a document or element.
+- **Test:** `XPathTests.XmlToJsonNeedsADocumentOrElement`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -941,3 +959,4 @@ owner of this repository.
 [#30]: https://github.com/gohenderson/XsltSharp/pull/30
 [#31]: https://github.com/gohenderson/XsltSharp/pull/31
 [#32]: https://github.com/gohenderson/XsltSharp/pull/32
+[#36]: https://github.com/gohenderson/XsltSharp/pull/36
