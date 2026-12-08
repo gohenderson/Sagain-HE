@@ -184,7 +184,7 @@ Bottom-up, so each step can be tested on its own against the Java:
 5. XSLT: `style`, `trans`, the rest of `s9api`, one pull request each:
    1. Match patterns (`pattern`: done).
    2. Modes and template rules (`trans`, `trans.rules`, `apply-templates`, `call-template`,
-      `next-match`, `apply-imports`, parameters).
+      `next-match`, `apply-imports`, parameters: done).
    3. The stylesheet compiler (`style`) and a driver for the W3C XSLT 3.0 tests.
    4. The rest of the instructions: sorting, grouping, numbering, keys, `analyze-string`,
       `iterate`, `merge`, `result-document`, accumulators.
@@ -1817,12 +1817,75 @@ until the parts of XSLT they need are ported, patterns using `key()` (`KeyFn`) a
 on `current-group()` and `current-grouping-key()`. Schema-typed patterns (`element(*, T)` for a
 user-defined type) need schemas, which Saxon-HE doesn't have.
 
-Checked against the Java: `PatternReference.inputs.txt`, about 290 patterns (paths, axes,
+Checked against the Java: `PatternReference.inputs.txt`, about 280 patterns (paths, axes,
 predicates, positional patterns, unions, intersections and exceptions, type patterns, `id()`,
 `element-with-id()`, `doc()` and `root()` patterns, `.[…]` predicate patterns and the static
 errors), each parsed, type-checked and optimized by `tools/reference/PatternReference.java`,
 which prints the pattern's class, its reconstructed text, its default priority, its `UType`
 and item type, and which nodes of a document it matches; and `PatternTests`. QT3's XPath and
 XQuery results are unchanged.
+
+Java bugs not kept: none found so far.
+
+### `net.sf.saxon.trans`, `trans.rules` and `expr.instruct`: modes and template rules
+
+Ported: from `trans`, `Mode`, `SimpleMode`, `RecoveryPolicy`, `Visibility`,
+`VisibilityProvenance` and, in part, `XsltController`; from `trans.rules`, `Rule`, `RuleChain`,
+`RuleSearchState`, `RuleTarget` (`IRuleTarget`), `RuleManager`, `BuiltInRuleSet`
+(`IBuiltInRuleSet`), `BuiltInRules`, and the built-in rule sets `TextOnlyCopyRuleSet`,
+`ShallowCopyRuleSet`, `DeepCopyRuleSet`, `ShallowSkipRuleSet`, `DeepSkipRuleSet`, `FailRuleSet`
+and `RuleSetWithWarnings`; from `expr`, `Component`, `ComponentBinding` and
+`ComponentInvocation` (`IComponentInvocation`); from `expr.instruct`, `TemplateRule`,
+`NamedTemplate`, `ParameterSet`, `WithParam`, `LocalParam`, `ITemplateCall`,
+`ApplyTemplates`, `CallTemplate`, `ApplyNextMatchingTemplate`, `NextMatch` and `ApplyImports`;
+from `expr.parser`, `Optionality`. The dynamic context gets what XSLT keeps in it: the
+parameters and tunnel parameters of the current template, the current mode, template rule and
+component, `useLocalParameter` and `getTargetComponent`. `Actor` gets its declaring component,
+declared visibility and push evaluator; `Instruction` gets `assembleParams` and
+`assembleTunnelParams`; `PipelineConfiguration` gets its dynamic context; `Configuration` gets
+`makeMode` and `makeTemplateRule`; and `Controller` gets `getRuleManager`.
+
+Shape (idiomatic .NET, same behaviour):
+
+- The stylesheet compiler and packages aren't ported yet, so for now: a `RuleManager` is made
+  from the configuration (the Java's is made for a `StylesheetPackage`, and adds each mode's
+  component to it); a component has no containing or declaring package; `SimpleMode.AddRule`
+  and `RuleManager.RegisterRule` take the import precedences where the Java takes the
+  `StylesheetModule` they come from; and an `XsltController` is given its rule manager, where
+  the Java's gets it from the `PreparedStylesheet`, and its initial mode is one of the rule
+  manager's modes. `XsltController.ApplyTemplates` applies the initial mode to a sequence.
+- Tail calls aren't ported (as for functions): `Mode.ApplyTemplates`, `TemplateRule.Apply` and
+  `NamedTemplate.Expand` return nothing, and `xsl:apply-templates`, `xsl:call-template` and
+  `xsl:next-match` in a tail position are evaluated at once (`ApplyTemplatesPackage`,
+  `CallTemplatePackage` and `NextMatchPackage` aren't ported). The results are the same, but
+  deep recursion uses the .NET stack, and .NET can't catch a stack overflow, so the Java's
+  SXLM0001 for one isn't reported.
+- Warnings (an ambiguous rule match, XTDE0540, and `warning-on-no-match`, XTDE0555) go to the
+  configuration's logger, where the Java sends them to the controller's error reporter.
+- `Mode.RuleAction` is an `Action<Rule>`, and a rule filter a `Func<Rule, bool>`. The built-in
+  rule sets share a helper that applies templates to a node's children or attributes, which
+  the Java repeats in each, and `xsl:next-match` and `xsl:apply-imports` share one that applies
+  the chosen rule.
+- `WithParam`'s helpers take and return lists where the Java's take arrays.
+- A `LocalParam` used in an indexed filter is evaluated eagerly, as Saxon-EE's
+  `IndexedVariableEvaluator` isn't ported. The Java's temporary output state (which makes
+  writing to the result inside `xsl:param` or `xsl:with-param` an error) isn't ported yet.
+- `SimpleMode.GetRule` matches each rule with the major context of the context it's given,
+  where the Java casts the context to a major context (the same object when, as always,
+  it's given one).
+
+Not ported: tracing (trace listeners, `TemplateRuleTraceListener`, mode tracing), exporting and
+explaining modes, rules and templates, streaming, accumulators (`use-accumulators` throws
+`NotSupportedException`), compound modes (`CompoundMode`, for `xsl:override`), binding slots
+(which come with packages: every call has a fixed target), the XSLT 4.0 `on-no-match=
+"shallow-copy-all"` and `xsl:mode/@as` (`ShallowCopyAllRuleSet`, `RuleSetWithTypeCheck`: both
+throw `NotSupportedException`), the rule optimizer hooks (which do nothing in Saxon-HE), and the
+rest of `XsltController` (the initial template and its parameters, messages, result documents,
+attribute sets, the principal output gatekeeper).
+
+Checked against the Java: `ModeReference.inputs.txt`, about 40 small tests that build modes,
+template rules and named templates with `tools/reference/ModeReference.java` as the stylesheet
+compiler would, and about 100 applications of templates (TESTING.md lists what they cover),
+every one answering as the Java does; and `ModeTests`.
 
 Java bugs not kept: none found so far.

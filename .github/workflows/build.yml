@@ -71,7 +71,7 @@ jobs:
         run: |
           # Saxon's dependencies too (from the smoke test): NodeReference builds the tiny tree.
           jar="java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)"
-          for name in Str/StrReference Value/ValueReference Value/CalendarReference Om/OmReference Om/SequenceReference Om/NodeReference Tree/TinyTreeReference Sxpath/XPathReference Query/QueryReference Regex/RegexReference Pattern/PatternReference; do
+          for name in Str/StrReference Value/ValueReference Value/CalendarReference Om/OmReference Om/SequenceReference Om/NodeReference Tree/TinyTreeReference Sxpath/XPathReference Query/QueryReference Regex/RegexReference Pattern/PatternReference Trans/ModeReference; do
             program=tools/reference/$(basename "$name").java
             dir=tests/Saxon.Tests/$(dirname "$name")
             base=$(basename "$name")

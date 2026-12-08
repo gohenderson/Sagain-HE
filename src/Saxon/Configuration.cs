@@ -179,6 +179,15 @@ public class Configuration
     public virtual Expr.Expression MakeLookupExpression(Expr.Expression lhs, Expr.Expression rhs, bool allow40) =>
         new Expr.LookupExpression(lhs, rhs);
 
+    /// <summary>Makes a mode (a factory method, which Saxon-EE overrides).</summary>
+    /// <param name="modeName">The mode's name.</param>
+    /// <returns>The mode.</returns>
+    public virtual Trans.SimpleMode MakeMode(Om.StructuredQName modeName) => new(modeName);
+
+    /// <summary>Makes a template rule (a factory method, which Saxon-EE overrides).</summary>
+    /// <returns>The template rule.</returns>
+    public virtual Expr.Instruct.TemplateRule MakeTemplateRule() => new();
+
     /// <summary>The type checker.</summary>
     /// <param name="backwardsCompatible">Whether XPath 1.0 compatibility mode is on.</param>
     /// <exception cref="NotSupportedException">XPath 1.0 compatibility mode, which isn't ported yet.</exception>

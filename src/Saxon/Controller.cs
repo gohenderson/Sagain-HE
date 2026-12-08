@@ -148,6 +148,9 @@ public class Controller : IContextOriginator
     /// <summary>A new dynamic context for evaluating expressions under this controller.</summary>
     public XPathContextMajor NewXPathContext() => new(this);
 
+    /// <summary>The rule manager of the stylesheet (XSLT), which holds its modes; null for XQuery and XPath.</summary>
+    public virtual Trans.Rules.RuleManager? RuleManager => null;
+
     private Dictionary<PackageData, Bindery> _binderies = [];
     private readonly object _bindingLock = new();
     private readonly Dictionary<GlobalVariable, HashSet<GlobalVariable>> _globalVariableDependencies = [];

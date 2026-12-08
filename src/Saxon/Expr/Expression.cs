@@ -935,9 +935,15 @@ public abstract class Expression : IIdentityComparable
     /// component descriptions that text has for other kinds of location.</remarks>
     /// <param name="message">The warning.</param>
     /// <param name="code">Its code, such as <c>SXWN9030</c>.</param>
-    public void Warning(string message, string code)
+    public void Warning(string message, string code) => LogWarning(Configuration, message, code, Location);
+
+    /// <summary>Writes a warning to a configuration's logger, in the form <see cref="Warning"/> uses.</summary>
+    /// <param name="config">The configuration.</param>
+    /// <param name="message">The warning.</param>
+    /// <param name="code">Its code.</param>
+    /// <param name="loc">Where it applies.</param>
+    internal static void LogWarning(Configuration config, string message, string code, Api.ILocation loc)
     {
-        var loc = Location;
         var text = new System.Text.StringBuilder();
         var line = loc.LineNumber;
         if (line > 0)
@@ -955,7 +961,7 @@ public abstract class Expression : IIdentityComparable
             var abbreviated = slash >= 0 && slash < systemId.Length - 1 ? systemId.Substring(slash + 1) : systemId;
             text.Append(line > 0 ? "of " : "in ").Append(abbreviated).Append(':');
         }
-        Configuration.Logger.LogWarning("Warning " + code + " " + text + ": " + message);
+        config.Logger.LogWarning("Warning " + code + " " + text + ": " + message);
     }
 
     /// <summary>The elaborator for this expression (a <see cref="FallbackElaborator"/>, unless overridden).</summary>

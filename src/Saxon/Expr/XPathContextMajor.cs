@@ -72,6 +72,7 @@ public class XPathContextMajor : XPathContextMinor
         };
         c.StackFrame = StackFrame;
         c._currentException = _currentException;
+        c.CopyXsltState(this);
         return c;
     }
 
@@ -93,6 +94,7 @@ public class XPathContextMajor : XPathContextMinor
         c.Last = prev.CachedLast;
         c.StackFrame = prev.StackFrame;
         c._currentException = p._currentException;
+        c.CopyXsltState(p);
         return c;
     }
 
@@ -184,4 +186,78 @@ public class XPathContextMajor : XPathContextMinor
     /// <param name="numberOfVariables">The number of slots.</param>
     public void OpenStackFrame(int numberOfVariables) =>
         StackFrame = new StackFrame(new SlotManager(numberOfVariables), new ISequence?[numberOfVariables]);
+
+    private Component.M? _currentMode;
+    private Trans.Rules.Rule? _currentTemplate;
+    private Component? _currentComponent;
+    private Instruct.ParameterSet? _localParameters;
+    private Instruct.ParameterSet? _tunnelParameters;
+
+    private void CopyXsltState(XPathContextMajor p)
+    {
+        _localParameters = p._localParameters;
+        _tunnelParameters = p._tunnelParameters;
+        _currentMode = p._currentMode;
+        _currentTemplate = p._currentTemplate;
+        _currentComponent = p._currentComponent;
+    }
+
+    /// <inheritdoc/>
+    public override Instruct.ParameterSet? LocalParameters => _localParameters ??= new Instruct.ParameterSet();
+
+    /// <summary>Sets the parameters passed to the current template.</summary>
+    /// <param name="localParameters">The parameters.</param>
+    public void SetLocalParameters(Instruct.ParameterSet? localParameters) => _localParameters = localParameters;
+
+    /// <inheritdoc/>
+    public override Instruct.ParameterSet? TunnelParameters => _tunnelParameters;
+
+    /// <summary>Sets the tunnel parameters passed to the current template.</summary>
+    /// <param name="tunnelParameters">The tunnel parameters.</param>
+    public void SetTunnelParameters(Instruct.ParameterSet? tunnelParameters) => _tunnelParameters = tunnelParameters;
+
+    /// <inheritdoc/>
+    /// <remarks>When no mode has been set, the unnamed mode of the controller's rule manager, if it has one.</remarks>
+    public override Component.M? CurrentMode =>
+        _currentMode ?? Controller?.RuleManager?.UnnamedMode.DeclaringComponent;
+
+    /// <summary>Sets the current mode.</summary>
+    /// <param name="mode">The mode's component.</param>
+    public void SetCurrentMode(Component.M? mode) => _currentMode = mode;
+
+    /// <inheritdoc/>
+    public override Trans.Rules.Rule? CurrentTemplateRule => _currentTemplate;
+
+    /// <summary>Sets the current template rule.</summary>
+    /// <param name="rule">The rule.</param>
+    public void SetCurrentTemplateRule(Trans.Rules.Rule? rule) => _currentTemplate = rule;
+
+    /// <inheritdoc/>
+    public override Component? CurrentComponent => _currentComponent;
+
+    /// <summary>Sets the component being evaluated.</summary>
+    /// <param name="component">The component.</param>
+    public void SetCurrentComponent(Component? component) => _currentComponent = component;
+
+    /// <inheritdoc/>
+    public override int UseLocalParameter(StructuredQName paramName, int slotNumber, bool isTunnel)
+    {
+        var parameters = isTunnel ? TunnelParameters : _localParameters;
+        if (parameters is null)
+        {
+            return Instruct.ParameterSet.NotSupplied;
+        }
+        var index = parameters.GetIndex(paramName);
+        if (index < 0)
+        {
+            return Instruct.ParameterSet.NotSupplied;
+        }
+        StackFrame.Slots[slotNumber] = parameters.GetValue(index);
+        return parameters.IsTypeChecked(index) ? Instruct.ParameterSet.SuppliedAndChecked : Instruct.ParameterSet.Supplied;
+    }
+
+    /// <inheritdoc/>
+    /// <exception cref="InvalidOperationException">There is no current component.</exception>
+    public override Component? GetTargetComponent(int bindingSlot) =>
+        (_currentComponent ?? throw new InvalidOperationException("No current component")).ComponentBindings[bindingSlot].Target;
 }

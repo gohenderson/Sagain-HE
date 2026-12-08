@@ -40,6 +40,7 @@ public class PipelineConfiguration
         Configuration = p.Configuration;
         HostLanguage = p.HostLanguage;
         HostLanguageVersion = p.HostLanguageVersion;
+        XPathContext = p.XPathContext;
         if (p._components is not null)
         {
             _components = new Dictionary<string, object?>(p._components);
@@ -86,4 +87,8 @@ public class PipelineConfiguration
     /// an <see cref="ILocation"/>, that becomes the copied element's location. Null if none.
     /// </summary>
     public Func<INodeInfo, object?>? CopyInformee { get; set; }
+
+    /// <summary>The dynamic context, used for diagnostics during validation to identify the
+    /// source node being processed. Null if not known.</summary>
+    public Expr.IXPathContext? XPathContext { get; set; }
 }

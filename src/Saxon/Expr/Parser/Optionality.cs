@@ -6,7 +6,7 @@
 
 namespace Saxon.Expr.Parser;
 
-/// <summary>Whether something (such as the context item) must be present, must be absent, or may be either.</summary>
+/// <summary>Whether something, such as a template's context item, is required, prohibited or optional.</summary>
 public enum Optionality
 {
     /// <summary>It must be present.</summary>

@@ -16,8 +16,9 @@ namespace Saxon.Expr.Instruct;
 /// location.
 /// </summary>
 /// <remarks>
-/// In part: XSLT's components, binding slots and visibility come with XSLT, and the push
-/// evaluator with serialization. In the Java an actor owns its body as an
+/// In part: the declaring component and the declared visibility are here, and so is the push
+/// evaluator; allocating binding slots, and making a component from a stylesheet declaration
+/// (<c>obtainDeclaringComponent</c>), come with packages. In the Java an actor owns its body as an
 /// <c>ExpressionOwner</c>, and is its own <c>Location</c>.
 /// </remarks>
 public abstract class Actor : ILocation
@@ -70,4 +71,34 @@ public abstract class Actor : ILocation
 
     /// <inheritdoc/>
     public ILocation SaveLocation() => this;
+
+    private readonly object _lock = new();
+    private Elab.PushEvaluator? _pushEvaluator;
+
+    /// <summary>The component this actor is the code of, or null if it hasn't been made.</summary>
+    public Component? DeclaringComponent { get; set; }
+
+    /// <summary>The visibility given in the declaration, or <see cref="Visibility.Undefined"/>.</summary>
+    public Visibility DeclaredVisibility { get; set; } = Visibility.Undefined;
+
+    /// <summary>Makes the component this actor is the code of, if it hasn't been made.</summary>
+    /// <param name="visibility">The component's visibility.</param>
+    /// <returns>The component.</returns>
+    public Component MakeDeclaringComponent(Visibility visibility) =>
+        DeclaringComponent ??= Component.MakeComponent(this, visibility, VisibilityProvenance.Defaulted);
+
+    /// <summary>Evaluates the body in push mode.</summary>
+    /// <param name="output">The destination.</param>
+    /// <param name="context">The dynamic context.</param>
+    protected void Process(Event.IOutputter output, IXPathContext context)
+    {
+        if (System.Threading.Volatile.Read(ref _pushEvaluator) is null)
+        {
+            lock (_lock)
+            {
+                _pushEvaluator ??= (Body ?? throw new InvalidOperationException("No body")).MakeElaborator().ElaborateForPush();
+            }
+        }
+        _pushEvaluator!(output, context);
+    }
 }

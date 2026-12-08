@@ -190,4 +190,26 @@ public class XPathContextMinor : IXPathContext
 
     /// <inheritdoc/>
     public virtual XPathException? CurrentException => Caller?.CurrentException;
+
+    /// <inheritdoc/>
+    public virtual Instruct.ParameterSet? LocalParameters => MajorContext.LocalParameters;
+
+    /// <inheritdoc/>
+    public virtual Instruct.ParameterSet? TunnelParameters => MajorContext.TunnelParameters;
+
+    /// <inheritdoc/>
+    public virtual Component? CurrentComponent => Caller?.CurrentComponent;
+
+    /// <inheritdoc/>
+    public virtual Component.M? CurrentMode => MajorContext.CurrentMode;
+
+    /// <inheritdoc/>
+    public virtual Trans.Rules.Rule? CurrentTemplateRule => null;
+
+    /// <inheritdoc/>
+    public virtual int UseLocalParameter(StructuredQName paramName, int slotNumber, bool isTunnel) =>
+        MajorContext.UseLocalParameter(paramName, slotNumber, isTunnel);
+
+    /// <inheritdoc/>
+    public virtual Component? GetTargetComponent(int bindingSlot) => MajorContext.GetTargetComponent(bindingSlot);
 }

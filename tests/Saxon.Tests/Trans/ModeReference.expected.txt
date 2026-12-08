@@ -1,0 +1,274 @@
+test\tbuiltin text-only-copy
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+apply\t#unnamed\t.	"one", "two", "three"
+apply\t#unnamed\t/a	"one", "two", "three"
+apply\t#unnamed\t//b	"one", "two"
+apply\t#unnamed\t//@*	"1", "2"
+apply\t#unnamed\t//comment()	
+apply\t#unnamed\t//processing-instruction()	
+apply\t#unnamed\t(1, "x", 2.5)	"1", "x", "2.5"
+apply\t#unnamed\t/a/namespace::*	
+apply\t#unnamed\t[1, [2, 3], "x"]	"1", "2", "3", "x"
+apply\t#unnamed\tmap{1:2}	
+test\tbuiltin shallow-copy
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ton-no-match=shallow-copy
+apply\t#unnamed\t.	#doc[<a x="1"><b y="2">"one"</b><c><b>"two"</b><!--note--><?pi data?></c><d></d>"three"</a>]
+apply\t#unnamed\t/a	<a x="1"><b y="2">"one"</b><c><b>"two"</b><!--note--><?pi data?></c><d></d>"three"</a>
+apply\t#unnamed\t//b	<b y="2">"one"</b>, <b>"two"</b>
+apply\t#unnamed\t//@*	@x="1", @y="2"
+apply\t#unnamed\t//comment()	<!--note-->
+apply\t#unnamed\t//processing-instruction()	<?pi data?>
+apply\t#unnamed\t(1, "x", 2.5)	'1', 'x', '2.5'
+apply\t#unnamed\t/a/namespace::*	ns:p=urn:p, ns:xml=http://www.w3.org/XML/1998/namespace
+apply\t#unnamed\t[1, [2, 3], "x"]	!FOTY0014 An array has no string value
+apply\t#unnamed\tmap{1:2}	!FOTY0014 A map has no string value
+test\tbuiltin deep-copy
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ton-no-match=deep-copy
+apply\t#unnamed\t.	#doc[<a x="1"><b y="2">"one"</b><c><b>"two"</b><!--note--><?pi data?></c><d></d>"three"</a>]
+apply\t#unnamed\t/a	<a x="1"><b y="2">"one"</b><c><b>"two"</b><!--note--><?pi data?></c><d></d>"three"</a>
+apply\t#unnamed\t//b	<b y="2">"one"</b>, <b>"two"</b>
+apply\t#unnamed\t//@*	@x="1", @y="2"
+apply\t#unnamed\t//comment()	<!--note-->
+apply\t#unnamed\t//processing-instruction()	<?pi data?>
+apply\t#unnamed\t(1, "x", 2.5)	'1', 'x', '2.5'
+apply\t#unnamed\t/a/namespace::*	ns:p=urn:p, ns:xml=http://www.w3.org/XML/1998/namespace
+apply\t#unnamed\t[1, [2, 3], "x"]	!FOTY0014 An array has no string value
+apply\t#unnamed\tmap{1:2}	!FOTY0014 A map has no string value
+test\tbuiltin shallow-skip
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ton-no-match=shallow-skip
+apply\t#unnamed\t.	
+apply\t#unnamed\t/a	
+apply\t#unnamed\t//b	
+apply\t#unnamed\t//@*	
+apply\t#unnamed\t//comment()	
+apply\t#unnamed\t//processing-instruction()	
+apply\t#unnamed\t(1, "x", 2.5)	
+apply\t#unnamed\t/a/namespace::*	
+apply\t#unnamed\t[1, [2, 3], "x"]	
+apply\t#unnamed\tmap{1:2}	
+test\tbuiltin deep-skip
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ton-no-match=deep-skip
+apply\t#unnamed\t.	
+apply\t#unnamed\t/a	
+apply\t#unnamed\t//b	
+apply\t#unnamed\t//@*	
+apply\t#unnamed\t//comment()	
+apply\t#unnamed\t//processing-instruction()	
+apply\t#unnamed\t(1, "x", 2.5)	
+apply\t#unnamed\t/a/namespace::*	
+apply\t#unnamed\t[1, [2, 3], "x"]	
+apply\t#unnamed\tmap{1:2}	
+test\tbuiltin fail
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ton-no-match=fail
+apply\t#unnamed\t.	!XTDE0555 No user-defined template rule in the unnamed mode matches doc()
+apply\t#unnamed\t/a	!XTDE0555 No user-defined template rule in the unnamed mode matches <a>
+apply\t#unnamed\t//b	!XTDE0555 No user-defined template rule in the unnamed mode matches <b>
+apply\t#unnamed\t//@*	!XTDE0555 No user-defined template rule in the unnamed mode matches @x="1"
+apply\t#unnamed\t//comment()	!XTDE0555 No user-defined template rule in the unnamed mode matches <!--...-->
+apply\t#unnamed\t//processing-instruction()	!XTDE0555 No user-defined template rule in the unnamed mode matches <?pi...?>
+apply\t#unnamed\t(1, "x", 2.5)	!XTDE0555 No user-defined template rule in the unnamed mode matches 1
+apply\t#unnamed\t/a/namespace::*	!XTDE0555 No user-defined template rule in the unnamed mode matches xmlns:p=urn:p
+apply\t#unnamed\t[1, [2, 3], "x"]	!XTDE0555 No user-defined template rule in the unnamed mode matches [1, [2, 3], "x"]
+apply\t#unnamed\tmap{1:2}	!XTDE0555 No user-defined template rule in the unnamed mode matches {1:2}
+test\tshallow-copy without copying namespaces
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ton-no-match=shallow-copy\tcopy-namespaces=no
+apply\t#unnamed\t.	#doc[<a x="1"><b y="2">"one"</b><c><b>"two"</b><!--note--><?pi data?></c><d></d>"three"</a>]
+test\tdeep-copy without copying namespaces
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ton-no-match=deep-copy\tcopy-namespaces=no
+apply\t#unnamed\t.	#doc[<a x="1"><b y="2">"one"</b><c><b>"two"</b><!--note--><?pi data?></c><d></d>"three"</a>]
+test\twarning on no match
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ton-no-match=shallow-skip\twarning-on-no-match=yes
+apply\t#unnamed\t//b	
+test\tpriorities
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\tb\txp~"b"
+rule\t#unnamed\t0\t0\tNaN\t*\txp~"*"
+rule\t#unnamed\t0\t0\tNaN\tc/b\txp~"c/b"
+rule\t#unnamed\t0\t0\tNaN\tnode()\txp~"node()"
+rule\t#unnamed\t0\t0\tNaN\ttext()\txp~"text:" || .
+rule\t#unnamed\t0\t0\tNaN\t@*\txp~"@" || name()
+rule\t#unnamed\t0\t0\tNaN\t/\txp~"root"
+apply\t#unnamed\t.	'root'
+apply\t#unnamed\t//node()	'node()', 'b', 'text:one', 'node()', 'c/b', 'text:two', 'node()', 'node()', 'node()', 'text:three'
+apply\t#unnamed\t//@*	'@x', '@y'
+apply\t#unnamed\t//text()	'text:one', 'text:two', 'text:three'
+test\texplicit priorities and precedence
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t1\t0\t-1\tb\txp~"b at prec 1"
+rule\t#unnamed\t0\t0\t10\tb\txp~"b at prec 0 prio 10"
+rule\t#unnamed\t1\t0\t-2\t*\txp~"* at prec 1 prio -2"
+rule\t#unnamed\t1\t0\t0.5\td\txp~"d"
+rule\t#unnamed\t2\t0\t-5\tc\txp~"c at prec 2"
+apply\t#unnamed\t//*	'* at prec 1 prio -2', 'b at prec 1', 'c at prec 2', 'b at prec 1', 'd'
+test\tambiguity, last one wins with a warning
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\t0\tb\txp~"first"
+rule\t#unnamed\t0\t0\t0\tb\txp~"second"
+rule\t#unnamed\t0\t0\t0.5\tb[1]\txp~"third"
+rule\t#unnamed\t0\t0\t0.5\tc//b\txp~"fourth"
+apply\t#unnamed\t//b	'third', 'fourth'
+test\tambiguity fails
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ton-multiple-match=fail
+rule\t#unnamed\t0\t0\t0\tb\txp~"first"
+rule\t#unnamed\t0\t0\t0\tb\txp~"second"
+apply\t#unnamed\t/a/b	!XTDE0540 Ambiguous rule match for /a/b[1]\nMatches both "element(Q{}b)" on line 1 of \nand "element(Q{}b)" on line 1 of 
+test\tambiguity, silently
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\twarning-on-multiple-match=no
+rule\t#unnamed\t0\t0\t0\tb\txp~"first"
+rule\t#unnamed\t0\t0\t0\tb\txp~"second"
+apply\t#unnamed\t//b	'second', 'second'
+test\tconflicting mode properties
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ton-no-match=shallow-copy
+mode\t#unnamed\ton-no-match=deep-copy
+apply\t#unnamed\t.	!XTSE0545 For the unnamed mode, there are conflicting values for xsl:mode/@on-no-match at the same import precedence
+test\tatomic values and functions
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\t.[. instance of xs:integer]\txp~"int " || .
+rule\t#unnamed\t0\t0\tNaN\t.[. instance of xs:string]\txp~"string " || .
+rule\t#unnamed\t0\t0\tNaN\t.\txp~"any"
+rule\t#unnamed\t0\t0\tNaN\t.[. instance of function(*)]\txp~"function"
+apply\t#unnamed\t(1, "s", 2.5, true(), /a, abs#1, map{})	'int 1', 'string s', 'any', 'any', 'any', 'function', 'function'
+test\tidentity with a change
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ton-no-match=shallow-copy
+rule\t#unnamed\t0\t0\tNaN\tb\txp~"[" ;; at~#current~node()|@* ;; xp~"]"
+rule\t#unnamed\t0\t0\tNaN\t@y\txp~"Y"
+apply\t#unnamed\t.	#doc[<a x="1">"[ Yone]"<c>"[two]"<!--note--><?pi data?></c><d></d>"three"</a>]
+test\tnamed modes
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\tm1\t0\t0\tNaN\t*\txp~"m1:" || name() ;; at~m2~*
+rule\tm2\t0\t0\tNaN\t*\txp~"m2:" || name() ;; at~#current~*
+rule\t#unnamed\t0\t0\tNaN\t*\txp~"u:" || name()
+apply\tm1\t/a	'm1:a', 'm2:b', 'm2:c', 'm2:b', 'm2:d'
+apply\tm2\t/a	'm2:a', 'm2:b', 'm2:c', 'm2:b', 'm2:d'
+apply\t#unnamed\t/a	'u:a'
+apply\tnomode\t/a	"one", "two", "three"
+test\ttext-only built-ins between rules
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\tc\txp~"C(" ;; at~#current~node() ;; xp~")"
+apply\t#unnamed\t.	"one", 'C(', "two", ')', "three"
+test\tnext-match
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\t3\tc/b\txp~"3" ;; nm
+rule\t#unnamed\t0\t0\t2\tb\txp~"2" ;; nm
+rule\t#unnamed\t0\t0\t1\t*\txp~"1" ;; nm
+rule\t#unnamed\t0\t0\t0\tnode()\txp~"0" ;; nm
+apply\t#unnamed\t//b	'2', '1', '0', '0', "one", '3', '2', '1', '0', '0', "two"
+apply\t#unnamed\t/a/d	'1', '0'
+test\tnext-match with the same rank
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\t0\tb\txp~"first" ;; nm
+rule\t#unnamed\t0\t0\t0\tb\txp~"second" ;; nm
+apply\t#unnamed\t/a/b	'second', 'first', "one"
+test\tnext-match passes parameters
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\t2\tb\tnm~p=10~^q=20
+rule\t#unnamed\t0\t0\t1\tb\tparam~p~-~1 ;; param~q~t~2 ;; xp~$p + $q
+apply\t#unnamed\t/a/b	'30'
+test\tapply-imports
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\tb\txp~"prec 0"
+rule\t#unnamed\t1\t0\tNaN\t*\txp~"prec 1 *"
+rule\t#unnamed\t2\t0\tNaN\tb\txp~"prec 2 [" ;; ai ;; xp~"]"
+rule\t#unnamed\t3\t3\tNaN\tb\txp~"prec 3 [" ;; ai ;; xp~"]"
+apply\t#unnamed\t/a/b	'prec 3 [', "one", ']'
+test\tapply-imports with nothing imported
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t1\t1\tNaN\tc\tai
+apply\t#unnamed\t/a/c	"two"
+test\tnext-match with no current rule
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+named\tn\tnm
+rule\t#unnamed\t0\t0\tNaN\td\tct~n
+apply\t#unnamed\t/a/d	
+test\tapply-templates parameters
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\ta\tat~#unnamed~*~p=1~q=2
+rule\t#unnamed\t0\t0\tNaN\tb\tparam~p~-~"dp" ;; param~q~-~"dq" ;; param~r~-~"dr" ;; xp~string-join(($p, $q, $r), ",")
+rule\t#unnamed\t0\t0\tNaN\tc\tparam~p~r~- ;; xp~"c" || $p ;; at~#current~b
+rule\t#unnamed\t0\t0\tNaN\td\tparam~q~-~- ;; xp~count($q)
+apply\t#unnamed\t/a	'1,2,dr', 'c1', 'dp,dq,dr', '1'
+test\trequired parameter missing
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\tb\tparam~p~r~- ;; xp~$p
+apply\t#unnamed\t/a/b	!XTDE0700 No value supplied for required parameter $p
+test\trequired tunnel parameter given as non-tunnel
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\ta\tat~#unnamed~b~p=5
+rule\t#unnamed\t0\t0\tNaN\tb\tparam~p~tr~- ;; xp~$p
+apply\t#unnamed\t/a	!XTDE0700 No value supplied for required parameter $p. A non-tunnel parameter with this name was supplied, but a tunnel parameter is required
+test\ttunnel parameters pass through
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\ta\tat~#unnamed~c~^t="tunnelled"~p="direct"
+rule\t#unnamed\t0\t0\tNaN\tc\tparam~p~-~"none" ;; xp~"c:" || $p ;; at~#unnamed~b
+rule\t#unnamed\t0\t0\tNaN\tb\tparam~t~t~"no tunnel" ;; param~p~-~"none" ;; xp~"b:" || $t || "/" || $p
+apply\t#unnamed\t/a	'c:direct', 'b:tunnelled/none'
+test\ttunnel parameters through the built-in rules
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\ta\tat~#unnamed~node()~^t="T"~p="P"
+rule\t#unnamed\t0\t0\tNaN\tb\tparam~t~t~"-" ;; param~p~-~"-" ;; xp~"b:" || $t || "/" || $p
+apply\t#unnamed\t/a	'b:T/P', 'b:T/P', "three"
+test\tcall-template
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+named\tgreet\tparam~p~-~"world" ;; xp~"hello " || $p || " at " || name()
+named\ttunnel\tparam~t~t~"none" ;; xp~"t=" || $t
+rule\t#unnamed\t0\t0\tNaN\tb\tct~greet ;; ct~greet~p="you" ;; ct~tunnel
+rule\t#unnamed\t0\t0\tNaN\tc\tct~tunnel~^t="T" ;; at~#unnamed~b~^t="T2"
+apply\t#unnamed\t/a/b	'hello world at b', 'hello you at b', 't=none'
+apply\t#unnamed\t/a/c	't=T', 'hello world at b', 'hello you at b', 't=T2'
+test\tcall-template keeps the mode
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+named\tn\tat~#current~*
+rule\tm\t0\t0\tNaN\tc\txp~"m:c" ;; ct~n
+rule\tm\t0\t0\tNaN\tb\txp~"m:b"
+rule\t#unnamed\t0\t0\tNaN\tb\txp~"u:b"
+apply\tm\t/a/c	'm:c', 'm:b'
+test\tempty
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\t*\txp~name()
+apply\t#unnamed\t()	
+apply\t#unnamed\t/a/nothing	
+test\ttyped=yes
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ttyped=yes
+apply\t#unnamed\t/a	!XTTE3100 The unnamed mode requires typed nodes, but the input is untyped
+apply\t#unnamed\t"atomic"	"atomic"
+test\ttyped=no
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ttyped=no
+apply\t#unnamed\t/a	"one", "two", "three"
+test\ttyped=strict
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+mode\t#unnamed\ttyped=strict
+apply\t#unnamed\t//@x	!XTTE3100 The unnamed mode requires typed nodes, but the input is untyped
+test\tnever matches
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\t@comment()\txp~"never"
+rule\t#unnamed\t0\t0\tNaN\tattribute::text()\txp~"never"
+apply\t#unnamed\t//@*	"1", "2"
+test\tunions
+doc\t<a xmlns:p="urn:p" x="1"><b y="2">one</b><c><b>two</b><!--note--><?pi data?></c><d/>three</a>
+rule\t#unnamed\t0\t0\tNaN\tb|d\txp~"b or d " || name()
+rule\t#unnamed\t0\t0\tNaN\tc//b\txp~"c//b"
+rule\t#unnamed\t0\t0\tNaN\t*[@x]\txp~"has x"
+rule\t#unnamed\t0\t0\tNaN\t*[2]\txp~"second"
+apply\t#unnamed\t//*	'has x', 'b or d b', 'second', 'c//b', 'b or d d'
+test\tnamespaces
+doc\t<r xmlns:p="urn:p"><p:x/><x/><p:y p:a="1" a="2"/></r>
+rule\t#unnamed\t0\t0\tNaN\tx\txp~"x"
+rule\t#unnamed\t0\t0\tNaN\t*:x\txp~"*:x"
+rule\t#unnamed\t0\t0\tNaN\tQ{urn:p}y\txp~"p:y" ;; at~#current~@*
+rule\t#unnamed\t0\t0\tNaN\t@Q{urn:p}a\txp~"@p:a"
+rule\t#unnamed\t0\t0\tNaN\t@a\txp~"@a"
+apply\t#unnamed\t/r/*	'*:x', 'x', 'p:y', '@p:a', '@a'
