@@ -80,6 +80,8 @@ a test (CLAUDE.md).
 | 61 | `serialize/AdaptiveEmitter.indent` | Grows a static string by 16 spaces on every call, without end | [#46] | No |
 | 62 | `serialize/HTMLEmitter.emptyTags` | HTML 4 writes HTML5's empty elements as empty tags once HTML5 has been used in the JVM | [#47] | No |
 | 63 | `serialize/XHTMLURIEscaper.startElement` | The xhtml method chooses URI attributes with the html method's case-blind, namespace-blind test | [#47] | No |
+| 64 | `query/StaticQueryContext.declareGlobalVariable` | A value that isn't atomic or empty makes every query compiled with the context throw `NullPointerException` | [#49] | No |
+| 65 | `query/XQueryParser.processPreamble` | A relative default collation with no static base URI throws `NullPointerException` | [#49] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1065,6 +1067,39 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   answers in comments (and out of the reference answers).
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.query`
+
+### 64. `StaticQueryContext.declareGlobalVariable` gives a node value no static context
+
+- **Java:** `query/StaticQueryContext.java`, `declareGlobalVariable()`, lines 889-909, and
+  `query/QueryModule.java`, the main module's constructor, lines 123-127.
+- **What goes wrong:** the variable's value becomes a `Literal` that has no retained static
+  context and no parent. `GlobalVariable.compile` asks the literal for its item type, which
+  for a value that isn't atomic or empty needs the configuration, from the retained static
+  context, so compiling any query with that static context throws `NullPointerException`
+  ("Internal error: expression document-node() has no retained static context"). Declaring a
+  document as a variable, which is what the method is for, doesn't work.
+- **Confirmed:** on the Java reference build: `declareGlobalVariable` of `$w` with a document
+  node, then `compileQuery("$w/w/e/h + 1")`, throws from `QueryModule.fixupGlobalVariables`.
+- **Port:** the main module gives each declared variable's value its retained static context
+  (`QueryModule`'s constructor), and the query runs.
+- **Test:** `XQueryTests.AGlobalVariableDeclaredWithANodeValueCanBeUsed`.
+- **Reported to Saxonica:** no.
+
+### 65. `XQueryParser.processPreamble` resolves a relative collation against a missing base URI
+
+- **Java:** `query/XQueryParser.java`, `processPreamble()`, lines 878-897.
+- **What goes wrong:** `declare default collation "foo"` resolves the relative name with
+  `new URI(env.getStaticBaseURI())`, which throws `NullPointerException` when the query has no
+  static base URI (the `URISyntaxException` it catches isn't thrown).
+- **Confirmed:** on the Java reference build, with a `StaticQueryContext` that has no base URI:
+  `declare default collation "foo"; 1` throws `NullPointerException`; with an absolute unknown
+  name it gives XQST0038.
+- **Port:** leaves the name unresolved when there's no base URI, so it isn't a recognized
+  collation: XQST0038.
+- **Test:** `XQueryTests.ARelativeDefaultCollationWithNoBaseUriIsNotRecognized`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1106,3 +1141,4 @@ owner of this repository.
 [#45]: https://github.com/gohenderson/XsltSharp/pull/45
 [#46]: https://github.com/gohenderson/XsltSharp/pull/46
 [#47]: https://github.com/gohenderson/XsltSharp/pull/47
+[#49]: https://github.com/gohenderson/XsltSharp/pull/49

@@ -22,7 +22,7 @@ namespace Saxon.Functions.Hof;
 /// In part: XSLT's binding slots and components (by which a reference is redirected to an
 /// overriding function) come with XSLT, and <c>export</c> (SEF files) isn't ported.
 /// </remarks>
-public class UserFunctionReference : Expression, ICallable
+public class UserFunctionReference : Expression, ICallable, IUserFunctionResolvable
 {
     private readonly SymbolicName.F _functionName;
     private int _optimizeCounter;
@@ -46,7 +46,30 @@ public class UserFunctionReference : Expression, ICallable
     }
 
     /// <summary>The function.</summary>
-    public UserFunction NominalTarget { get; }
+    public UserFunction NominalTarget { get; private set; }
+
+    /// <summary>
+    /// Binds the reference to the function now compiled (in XQuery, a reference made before its
+    /// function was compiled first refers to a place-holder).
+    /// </summary>
+    /// <param name="target">The function.</param>
+    /// <exception cref="ArgumentException">The function's name or arity doesn't match.</exception>
+    public void SetFunction(UserFunction target)
+    {
+        if (target is null)
+        {
+            throw new ArgumentNullException(nameof(target));
+        }
+        if (!target.SymbolicName.ComponentName.Equals(_functionName.ComponentName))
+        {
+            throw new ArgumentException("Function name does not match", nameof(target));
+        }
+        if (target.MinimumArity > _functionName.Arity || target.Arity < _functionName.Arity)
+        {
+            throw new ArgumentException("Function arity does not match", nameof(target));
+        }
+        NominalTarget = target;
+    }
 
     /// <inheritdoc/>
     public override Expression Simplify()

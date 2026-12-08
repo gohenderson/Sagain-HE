@@ -16,8 +16,11 @@ namespace Saxon;
 /// current date and time, the implicit timezone, and how the focus is tracked.
 /// </summary>
 /// <remarks>
-/// Only what XPath evaluation needs is ported so far. The rest of the Java class (global variables and parameters, the principal result, resource resolvers,
-/// error reporting, tracing) comes with XQuery and XSLT.
+/// Ported so far: what XPath evaluation needs, and the global variables, parameters and context
+/// item of XQuery. The rest of the Java class (the principal result, space stripping of the
+/// source, resource resolvers, error reporting, tracing and pre-evaluation of globals for it)
+/// comes with XSLT and the APIs. A supplied global context item isn't checked against the
+/// configuration (there is one configuration class) or for schema validation (Saxon-EE).
 /// </remarks>
 public class Controller : IContextOriginator
 {
@@ -121,4 +124,163 @@ public class Controller : IContextOriginator
 
     /// <summary>A new dynamic context for evaluating expressions under this controller.</summary>
     public XPathContextMajor NewXPathContext() => new(this);
+
+    private Dictionary<PackageData, Bindery> _binderies = [];
+    private readonly object _bindingLock = new();
+    private readonly Dictionary<GlobalVariable, HashSet<GlobalVariable>> _globalVariableDependencies = [];
+    private GlobalParameterSet _globalParameters = new();
+    private bool _convertParameters = true;
+
+    /// <summary>The value supplied for a global parameter, or null.</summary>
+    /// <param name="name">The parameter's name.</param>
+    public ISequence? GetParameter(StructuredQName name) => _globalParameters.Get(name);
+
+    /// <summary>
+    /// The value supplied for a global parameter, converted to its required type (by the
+    /// coercion rules, unless they're turned off), or null if none was supplied. A supplied
+    /// document with an absolute system ID is added to the document pool.
+    /// </summary>
+    /// <param name="name">The parameter's name.</param>
+    /// <param name="requiredType">The required type.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <exception cref="Trans.XPathException">The value isn't of the required type.</exception>
+    public IGroundedValue? GetConvertedParameter(StructuredQName name, SequenceType requiredType, IXPathContext context)
+    {
+        var version = Executable!.TopLevelPackage!.HostLanguageVersion;
+        var val = _globalParameters.ConvertParameterValue(name, requiredType, _convertParameters ? version : 0, context);
+        if (val is null)
+        {
+            return null;
+        }
+        // register a supplied document in the pool, so that document-uri() and doc() find it
+        if (val is INodeInfo { NodeKind: Type.SaxonType.Document } node)
+        {
+            var systemId = node.Root.SystemId;
+            if (systemId is not null && Uri.TryCreate(systemId, UriKind.Absolute, out _))
+            {
+                var key = new DocumentKey(systemId);
+                if (DocumentPool.Find(key) is null)
+                {
+                    DocumentPool.Add(node.TreeInfo, key);
+                }
+            }
+        }
+        return val.Materialize();
+    }
+
+    /// <summary>
+    /// Prepares for an evaluation: a new bindery (forgetting variables from earlier runs), the
+    /// parameters, and the global context item (its default, then a check against the
+    /// requirement).
+    /// </summary>
+    /// <param name="parameters">The values of the global parameters.</param>
+    /// <exception cref="Trans.XPathException">The context item doesn't meet the requirement.</exception>
+    public void InitializeController(GlobalParameterSet parameters)
+    {
+        _binderies = [];
+        Executable!.CheckSuppliedParameters(parameters);
+        _globalParameters = parameters ?? throw new ArgumentNullException(nameof(parameters));
+        var gcr = Executable.GlobalContextRequirement;
+        if (gcr is not null && GlobalContextValue is null && gcr.DefaultValue is not null)
+        {
+            GlobalContextValue = Value.SequenceExtent.From(gcr.DefaultValue.Iterate(NewXPathContext()));
+        }
+        GlobalContextValue = Executable.CheckInitialContextValue(GlobalContextValue, NewXPathContext());
+    }
+
+    /// <summary>Whether supplied parameters are converted by the coercion rules (by default, yes).</summary>
+    /// <param name="applyConversionRules">Whether to convert them.</param>
+    public void SetApplyFunctionConversionRulesToExternalVariables(bool applyConversionRules) =>
+        _convertParameters = applyConversionRules;
+
+    /// <summary>The bindery holding a package's global variables, made when first needed.</summary>
+    /// <param name="packageData">The package.</param>
+    public Bindery GetBindery(PackageData packageData)
+    {
+        lock (_bindingLock)
+        {
+            if (!_binderies.TryGetValue(packageData, out var b))
+            {
+                b = new Bindery(packageData);
+                _binderies[packageData] = b;
+            }
+            return b;
+        }
+    }
+
+    /// <summary>Sets the global context item.</summary>
+    /// <param name="contextItem">The item.</param>
+    public void SetGlobalContextItem(IItem contextItem)
+    {
+        if (contextItem is INodeInfo { NodeKind: Type.SaxonType.Document } node && node.SystemId is not null)
+        {
+            var key = new DocumentKey(node.SystemId);
+            if (DocumentPool.Find(key) is null)
+            {
+                DocumentPool.Add(node.TreeInfo, key);
+            }
+        }
+        GlobalContextValue = contextItem;
+    }
+
+    /// <summary>Removes the global context item.</summary>
+    public void ClearGlobalContextItem() => GlobalContextValue = null;
+
+    /// <summary>The global context item, or null.</summary>
+    /// <exception cref="InvalidOperationException">The global context value isn't a single item.</exception>
+    public IItem? GlobalContextItem => GlobalContextValue is null
+        ? null
+        : GlobalContextValue.Length == 1
+            ? GlobalContextValue.Head()
+            : throw new InvalidOperationException("Global context value is not a single item");
+
+    /// <summary>The global context value, or null.</summary>
+    public IGroundedValue? GlobalContextValue { get; private set; }
+
+    /// <summary>
+    /// Registers that one global variable depends on another, failing if that makes a cycle.
+    /// </summary>
+    /// <param name="one">The variable that depends on the other.</param>
+    /// <param name="two">The variable it depends on.</param>
+    /// <exception cref="Trans.XPathException.Circularity">The dependency makes a cycle.</exception>
+    public void RegisterGlobalVariableDependency(GlobalVariable one, GlobalVariable two)
+    {
+        if (one is null)
+        {
+            throw new ArgumentNullException(nameof(one));
+        }
+        if (two is null)
+        {
+            throw new ArgumentNullException(nameof(two));
+        }
+        lock (_bindingLock)
+        {
+            if (ReferenceEquals(one, two))
+            {
+                throw new Trans.XPathException.Circularity("Circular dependency among global variables: $"
+                                                           + one.VariableQName.DisplayName + " depends on its own value");
+            }
+            if (_globalVariableDependencies.TryGetValue(two, out var transitiveDependencies))
+            {
+                if (transitiveDependencies.Contains(one))
+                {
+                    throw new Trans.XPathException.Circularity("Circular dependency among variables: $"
+                                                               + one.VariableQName.DisplayName + " depends on the value of $"
+                                                               + two.VariableQName.DisplayName + ", which depends directly or indirectly on the value of "
+                                                               + one.VariableQName.DisplayName);
+                }
+                foreach (var var in transitiveDependencies.ToList())
+                {
+                    // register the transitive dependencies
+                    RegisterGlobalVariableDependency(one, var);
+                }
+            }
+            if (!_globalVariableDependencies.TryGetValue(one, out var existingDependencies))
+            {
+                existingDependencies = [];
+                _globalVariableDependencies[one] = existingDependencies;
+            }
+            existingDependencies.Add(two);
+        }
+    }
 }

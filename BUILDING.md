@@ -52,6 +52,8 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
     tests/Saxon.Tests/Tree/TinyTreeReference.inputs.txt > tests/Saxon.Tests/Tree/TinyTreeReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/XPathReference.java \
     tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt > tests/Saxon.Tests/Sxpath/XPathReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/QueryReference.java \
+    tests/Saxon.Tests/Query/QueryReference.inputs.txt > tests/Saxon.Tests/Query/QueryReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/RegexReference.java \
     tests/Saxon.Tests/Regex/RegexReference.inputs.txt > tests/Saxon.Tests/Regex/RegexReference.expected.txt
 ```

@@ -156,6 +156,20 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   which classes the optimizer chooses. The program prints UTF-8 whatever the platform's
   default.
 
+- XQuery (`query`): `tools/reference/QueryReference.java`, with
+  `tests/Saxon.Tests/Query/QueryReference.inputs.txt` (about 100 queries: version
+  declarations, global variables (forward references, circularity, types, external ones with
+  and without defaults, `%private`), user functions (typed parameters and results, overloading
+  by arity, recursion, mutual and forward references, function references, partial
+  application, `function-lookup`, reserved namespaces, annotations), namespace declarations,
+  every setter in the prolog, decimal formats, options, the context item declaration,
+  `import schema`, a document as context item, entity and character references, and the
+  errors of each) and `QueryReference.expected.txt` (what Saxon's Java XQuery API gives for
+  each: each item's type and value, or a node's path, or the error code and message; `\n` in
+  a query is a newline, `doc<TAB>xml` sets the context item, and the external variable `$p` is
+  42). `QueryReferenceTests` checks the port against it; `XQueryTests` covers the Java bugs,
+  the differences ARCHITECTURE.md lists, and runaway recursion.
+
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
 
@@ -167,15 +181,16 @@ Once XPath runs, the W3C test suites decide what "done" means:
 `saxon-resources-13.zip` (`drivers/java`), an asset of the `saxon-he-13.1-archive` release.
 They run Saxon through s9api, which isn't ported yet, so the port has its own driver.
 
-### QT3 (XPath 3.1)
+### QT3 (XPath 3.1 and XQuery 3.1)
 
 `tests/Saxon.Qt3` is a console program that runs QT3's XPath 3.1 test cases through the port's
-XPath API (`Saxon.Sxpath`) and counts, for each test set:
+XPath API (`Saxon.Sxpath`), or with `--xquery` its XQuery 3.1 test cases through the port's
+XQuery API (`Saxon.Query`), and counts, for each test set:
 
 - *passed* and *failed*: a different error code from the one expected still passes, as in
   Saxonica's driver;
 - *N/A*: the test case's dependencies leave it out of Saxon-HE's XPath 3.1 (XQuery only,
-  XPath 4.0, schema awareness and other features HE hasn't got, XML 1.1, and for now the
+  XPath 4.0, or with `--xquery`, XPath only and XQuery 4.0, schema awareness and other features HE hasn't got, XML 1.1, and for now the
   dependencies the driver doesn't check, such as languages and calendars);
 - *not run*: the driver can't set up its environment (schemas, collections) or check its assertion (`assert-xml` and the serialization ones) yet. It lists
   why, most common first. An environment's resources (for `unparsed-text()` and `json-doc()`)
@@ -190,14 +205,23 @@ XPath API (`Saxon.Sxpath`) and counts, for each test set:
   An environment's decimal formats are declared on the static context, as XQuery's
   `declare decimal-format` declares them: an inconsistent one is the test's error.
 
+With `--xquery`, a test is compiled with a `StaticQueryContext` (the environment's namespaces,
+static base URI and default collation) and run with a `DynamicQueryContext` (the context item).
+An environment's parameters and `$` sources are declared as global variables with their
+values (`DeclareGlobalVariable`), except a parameter marked `declared="true"`, which the query
+declares itself as external and which is given its value as a parameter. The source documents
+go into the configuration's global document pool for the length of the query, where `doc()`
+finds them. Not run yet: test cases with library modules (module imports aren't ported) and
+environments with decimal formats. The assertions are still XPath expressions.
 It also says how many failures come from parts the port hasn't got yet (they throw
 `NotSupportedException`). CI's *QT3 conformance* job runs the whole catalogue at a fixed QT3
-commit and puts the table in the job summary; failures don't fail the job yet. To run it
+commit, for XPath and then for XQuery, and puts both tables in the job summary; failures don't fail the job yet. To run it
 yourself (BUILDING.md):
 
 ```sh
 git clone --depth 1 https://github.com/w3c/qt3tests /tmp/qt3tests
 dotnet run --project tests/Saxon.Qt3 -c Release -- /tmp/qt3tests fn-abs 'op-numeric-*' --failures
+dotnet run --project tests/Saxon.Qt3 -c Release -- /tmp/qt3tests 'prod-*' --xquery --failures
 ```
 
 Name test sets (a trailing `*` matches a prefix), or none for all of them. Still to come:

@@ -365,4 +365,37 @@ public class XPathException : Exception
         {
         }
     }
+
+    /// <summary>Too many nested function calls, which may be due to infinite recursion.</summary>
+    public class StackOverflow : XPathException
+    {
+        /// <summary>An error with a message, an error code and a location.</summary>
+        /// <param name="message">The message.</param>
+        /// <param name="errorCode">The error code.</param>
+        /// <param name="location">Where the error happened.</param>
+        public StackOverflow(string message, string? errorCode, ILocation? location)
+            : base(message, errorCode, location)
+        {
+        }
+
+        /// <summary>An error with a message.</summary>
+        /// <param name="message">The message.</param>
+        public StackOverflow(string message)
+            : base(message)
+        {
+        }
+
+        /// <summary>An error with no message (for .NET's exception conventions).</summary>
+        public StackOverflow()
+        {
+        }
+
+        /// <summary>An error with a message and a cause (for .NET's exception conventions).</summary>
+        /// <param name="message">The message.</param>
+        /// <param name="innerException">The cause.</param>
+        public StackOverflow(string message, Exception innerException)
+            : base(message, innerException)
+        {
+        }
+    }
 }

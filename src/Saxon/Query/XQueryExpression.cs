@@ -1,0 +1,223 @@
+// Ported from net/sf/saxon/query/XQueryExpression.java (in part) (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Api;
+using Saxon.Expr;
+using Saxon.Expr.Elab;
+using Saxon.Expr.Instruct;
+using Saxon.Expr.Parser;
+using Saxon.Om;
+using Saxon.Trans;
+using Saxon.Tree.Iter;
+using Saxon.Value;
+
+namespace Saxon.Query;
+
+/// <summary>
+/// A compiled query, ready to run (any number of times, in any threads) with a
+/// <see cref="DynamicQueryContext"/>.
+/// </summary>
+/// <remarks>
+/// Not ported yet: <c>run</c>, which serializes the result to a JAXP <c>Result</c> by push
+/// evaluation, and <c>evaluate</c> and <c>evaluateSingle</c>, which convert the items to Java
+/// objects; <see cref="Iterator"/> gives the items. Not ported: streaming and XQuery Update
+/// (Saxon-EE), trace listeners, the error reporter (errors are thrown), <c>explain</c> and
+/// <c>explainPathMap</c>.
+/// </remarks>
+public class XQueryExpression : ILocation
+{
+    private readonly object _lock = new();
+    private readonly Executable _executable;
+    private readonly QueryModule _mainModule;
+    private volatile PullEvaluator? _pullEvaluator;
+
+    /// <summary>Compiles the body of a query, once its prolog is compiled.</summary>
+    /// <param name="exp">The query body, as parsed.</param>
+    /// <param name="mainModule">The main module.</param>
+    /// <exception cref="XPathException">A static error.</exception>
+    public XQueryExpression(Expression exp, QueryModule mainModule)
+    {
+        if (exp is null)
+        {
+            throw new ArgumentNullException(nameof(exp));
+        }
+        _mainModule = mainModule ?? throw new ArgumentNullException(nameof(mainModule));
+        var exec = mainModule.Executable!;
+        var config = mainModule.Configuration;
+        StackFrameMap = new SlotManager();
+        _executable = exec;
+        exp.SetRetainedStaticContext(mainModule.MakeRetainedStaticContext());
+        var visitor = ExpressionVisitor.Make(mainModule);
+        var optimizer = visitor.ObtainOptimizer();
+        var e2 = exp.Simplify();
+        if (e2 != exp)
+        {
+            ExpressionTool.CopyLocationInfo(exp, e2);
+            e2.ParentExpression = null;
+            exp = e2;
+        }
+        // The Java checks here for updating subexpressions (XQuery Update).
+        var contextReq = exec.GlobalContextRequirement;
+        var req = contextReq is null ? SequenceType.SingleItem : contextReq.RequiredSequenceType;
+        var cit = new ContextItemStaticInfo(req, Optionality.Optional);
+        e2 = exp.TypeCheck(visitor, cit);
+        if (e2 != exp)
+        {
+            e2.SetRetainedStaticContext(exp.RetainedStaticContext);
+            e2.ParentExpression = null;
+            exp = e2;
+        }
+        if (optimizer.IsOptionSet(OptimizerOptions.Miscellaneous))
+        {
+            e2 = exp.Optimize(visitor, cit);
+            if (e2 != exp)
+            {
+                e2.SetRetainedStaticContext(exp.RetainedStaticContext);
+                e2.ParentExpression = null;
+                exp = e2;
+            }
+        }
+        if (optimizer.IsOptionSet(OptimizerOptions.LoopLifting))
+        {
+            e2 = LoopLifter.Process(exp, visitor, cit);
+            if (e2 != exp)
+            {
+                e2.SetRetainedStaticContext(exp.RetainedStaticContext);
+                e2.ParentExpression = null;
+                exp = e2;
+            }
+        }
+        ExpressionTool.AllocateSlots(exp, 0, StackFrameMap);
+        foreach (var variable in PackageData.GlobalVariableList)
+        {
+            var top = variable.Body;
+            if (top is not null)
+            {
+                e2 = top.Simplify();
+                if (top != e2)
+                {
+                    variable.Body = e2;
+                    ExpressionTool.CopyLocationInfo(top, e2);
+                }
+            }
+        }
+        mainModule.GlobalFunctionLibrary.FixupGlobalFunctions(mainModule);
+        Expression = exp;
+        _executable.Configuration = config;
+    }
+
+    /// <summary>The compiled body of the query.</summary>
+    public Expression Expression { get; private set; }
+
+    /// <summary>The package data of the main module.</summary>
+    public PackageData PackageData => _mainModule.PackageData;
+
+    /// <summary>The configuration.</summary>
+    public Configuration Configuration => _mainModule.Configuration;
+
+    /// <summary>Whether the query (its body or a global variable) uses the context item.</summary>
+    public bool UsesContextItem =>
+        ExpressionTool.DependsOnFocus(Expression) ||
+        PackageData.GlobalVariableList.Any(v => v.Body is { } select && ExpressionTool.DependsOnFocus(select));
+
+    /// <summary>Whether this is an updating query (never: XQuery Update needs Saxon-EE).</summary>
+    public static bool IsUpdateQuery => false;
+
+    /// <summary>The slots of the local variables of the query body.</summary>
+    public SlotManager StackFrameMap { get; }
+
+    /// <summary>The main module.</summary>
+    public QueryModule MainModule => _mainModule;
+
+    /// <summary>The executable.</summary>
+    public Executable Executable => _executable;
+
+    /// <summary>Runs the query, giving an iterator over its result.</summary>
+    /// <param name="env">The dynamic context.</param>
+    /// <returns>The items.</returns>
+    /// <exception cref="XPathException">A dynamic error, raised while starting; later errors are raised by the iterator.</exception>
+    public ISequenceIterator Iterator(DynamicQueryContext env)
+    {
+        if (env is null)
+        {
+            throw new ArgumentNullException(nameof(env));
+        }
+        if (env.Configuration != _executable.Configuration)
+        {
+            throw new XPathException("The query must be compiled and executed under the same Configuration", "SXXP0004");
+        }
+        var controller = NewController(env);
+        var context = InitialContext(controller);
+        context.OpenStackFrame(StackFrameMap);
+        return GetExpressionIterator(context);
+    }
+
+    /// <summary>Evaluates the query body with the context made for it.</summary>
+    /// <param name="context">The dynamic context.</param>
+    protected ISequenceIterator GetExpressionIterator(IXPathContext context)
+    {
+        if (_pullEvaluator is null)
+        {
+            lock (_lock)
+            {
+                _pullEvaluator ??= Expression.MakeElaborator().ElaborateForPull();
+            }
+        }
+        return _pullEvaluator(context);
+    }
+
+    /// <summary>Makes the context the query body is evaluated in, with the global context item as its focus.</summary>
+    /// <param name="controller">The controller.</param>
+    protected static XPathContextMajor InitialContext(Controller controller)
+    {
+        if (controller is null)
+        {
+            throw new ArgumentNullException(nameof(controller));
+        }
+        var contextValue = controller.GlobalContextValue;
+        var context = controller.NewXPathContext();
+        if (contextValue is not null)
+        {
+            // The Java wraps a context value that isn't one item in a Parcel (XQuery 4.0).
+            var contextItem = contextValue.Head()!;
+            context.CurrentIterator = new ManualIterator(contextItem);
+            controller.SetGlobalContextItem(contextItem);
+        }
+        return context;
+    }
+
+    /// <summary>Makes a controller to run the query, set up from a dynamic context.</summary>
+    /// <param name="env">The dynamic context.</param>
+    /// <exception cref="XPathException">The dynamic context's values are wrong.</exception>
+    public Controller NewController(DynamicQueryContext env)
+    {
+        if (env is null)
+        {
+            throw new ArgumentNullException(nameof(env));
+        }
+        var controller = new Controller(_executable.Configuration, _executable);
+        env.InitializeController(controller);
+        return controller;
+    }
+
+    /// <inheritdoc/>
+    public string? PublicId => null;
+
+    /// <inheritdoc/>
+    public string? SystemId => _mainModule.SystemId;
+
+    /// <inheritdoc/>
+    public int LineNumber => -1;
+
+    /// <inheritdoc/>
+    public int ColumnNumber => -1;
+
+    /// <inheritdoc/>
+    public ILocation SaveLocation() => this;
+
+    /// <summary>The host language.</summary>
+    public static HostLanguage HostLanguage => HostLanguage.XQuery;
+}

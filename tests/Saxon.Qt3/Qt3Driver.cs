@@ -1,5 +1,6 @@
 // New in the port: a driver for the W3C QT3 test suite (https://github.com/w3c/qt3tests), for
-// XPath 3.1 through the port's XPath API (Saxon.Sxpath). Saxonica's own drivers
+// XPath 3.1 through the port's XPath API (Saxon.Sxpath), or XQuery 3.1 through its query API
+// (Saxon.Query). Saxonica's own drivers
 // (saxon-resources-13.zip, drivers/java) run Saxon's s9api, which isn't ported yet, so this is
 // written for the port rather than ported; it follows the catalogue's rules
 // (catalog-schema.html) for what applies to Saxon-HE and how results are checked.
@@ -14,6 +15,7 @@ using Saxon.Api;
 using Saxon.Expr.Sort;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Query;
 using Saxon.Str;
 using Saxon.Sxpath;
 using Saxon.Trans;
@@ -43,7 +45,7 @@ internal sealed record TestSetResult(string Name, IReadOnlyList<TestResult> Resu
     public int Count(Outcome outcome) => Results.Count(r => r.Outcome == outcome);
 }
 
-/// <summary>Runs QT3 test sets through the port's XPath API.</summary>
+/// <summary>Runs QT3 test sets through the port's XPath or XQuery API.</summary>
 internal sealed class Qt3Driver
 {
     private static readonly XNamespace Fots = "http://www.w3.org/2010/09/qt-fots-catalog";
@@ -60,6 +62,7 @@ internal sealed class Qt3Driver
     };
 
     private readonly string _suite;
+    private readonly bool _xquery;
     private readonly XElement _catalog;
     private readonly Dictionary<string, XElement> _globalEnvironments = [];
     // The environment variables QT3's environment-variable tests expect, as other drivers set
@@ -71,9 +74,11 @@ internal sealed class Qt3Driver
         ResourceResolver = new SuiteResources(),
     };
 
-    public Qt3Driver(string suite)
+    /// <summary>A driver for the suite in the folder, running its XQuery tests or its XPath ones.</summary>
+    public Qt3Driver(string suite, bool xquery)
     {
         _suite = Path.GetFullPath(suite);
+        _xquery = xquery;
         _catalog = XDocument.Load(Path.Combine(_suite, "catalog.xml"), LoadOptions.SetBaseUri).Root!;
         foreach (var env in _catalog.Elements(Fots + "environment"))
         {
@@ -111,7 +116,7 @@ internal sealed class Qt3Driver
         foreach (var tc in set.Elements(Fots + "test-case"))
         {
             var tcName = (string)tc.Attribute("name")!;
-            var why = NotApplicable(setDependencies.Concat(tc.Elements(Fots + "dependency")));
+            var why = NotApplicable(setDependencies.Concat(tc.Elements(Fots + "dependency")), _xquery);
             if (why is not null)
             {
                 results.Add(new TestResult(tcName, Outcome.NotApplicable, why));
@@ -122,8 +127,8 @@ internal sealed class Qt3Driver
         return new TestSetResult(name, results);
     }
 
-    // Whether the dependencies leave the test case out of Saxon-HE's XPath 3.1, and why.
-    private static string? NotApplicable(IEnumerable<XElement> dependencies)
+    // Whether the dependencies leave the test case out of Saxon-HE's XPath 3.1 (or XQuery 3.1), and why.
+    private static string? NotApplicable(IEnumerable<XElement> dependencies, bool xquery)
     {
         foreach (var d in dependencies)
         {
@@ -133,7 +138,7 @@ internal sealed class Qt3Driver
             switch (type)
             {
                 case "spec":
-                    if (!value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(IsXPath31))
+                    if (!value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(xquery ? IsXQuery31 : IsXPath31))
                     {
                         return "spec " + value;
                     }
@@ -172,12 +177,23 @@ internal sealed class Qt3Driver
         _ => false,
     };
 
+    // XQ31, XQ31+, XQ30+ and XQ10+ take in XQuery 3.1; XQ30 and XQ40+ don't.
+    private static bool IsXQuery31(string spec) => spec switch
+    {
+        "XQ31" or "XQ31+" or "XQ30+" or "XQ10+" => true,
+        _ => false,
+    };
+
     private TestResult RunTestCase(XElement tc, string name, string dir,
         Dictionary<string, (XElement Env, string Dir)> localEnvironments)
     {
         var test = tc.Element(Fots + "test")!;
         var testFile = (string?)test.Attribute("file");
         var xpath = testFile is null ? test.Value : File.ReadAllText(Path.Combine(dir, testFile));
+        if (tc.Element(Fots + "module") is not null)
+        {
+            return new TestResult(name, Outcome.NotRun, "test case with a library module");
+        }
         var result = tc.Element(Fots + "result")!.Elements().First();
 
         (XElement Env, string Dir) env;
@@ -214,9 +230,9 @@ internal sealed class Qt3Driver
             return new TestResult(name, Outcome.NotRun, e.Message);
         }
 
-        var actual = Evaluate(environment, xpath);
         try
         {
+            var actual = _xquery ? EvaluateQuery(environment, xpath) : Evaluate(environment, xpath);
             var (ok, why) = Check(result, actual, environment);
             return new TestResult(name, ok ? Outcome.Pass : Outcome.Fail, why);
         }
@@ -247,6 +263,49 @@ internal sealed class Qt3Driver
         catch (XPathException e)
         {
             return new Actual([], e.ErrorCodeQName?.LocalPart ?? "(no code)", e.Message);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            return new Actual([], null, e.GetType().Name + ": " + e.Message);
+        }
+    }
+
+    // Compiles and runs the test as a query, giving its items or the error code.
+    private Actual EvaluateQuery(TestEnvironment env, string query)
+    {
+        try
+        {
+            var sqc = env.MakeQueryContext();
+            var expression = sqc.CompileQuery(query);
+            var dqc = new DynamicQueryContext(_config);
+            if (env.ContextItem is not null)
+            {
+                dqc.SetContextItem(env.ContextItem);
+            }
+            env.SetParameters(dqc);
+            env.RegisterGlobalDocuments();
+            try
+            {
+                var items = new List<IItem>();
+                var iterator = expression.Iterator(dqc);
+                for (var item = iterator.Next(); item is not null; item = iterator.Next())
+                {
+                    items.Add(item);
+                }
+                return new Actual(items, null, null);
+            }
+            finally
+            {
+                env.UnregisterGlobalDocuments();
+            }
+        }
+        catch (XPathException e)
+        {
+            return new Actual([], e.ErrorCodeQName?.LocalPart ?? "(no code)", e.Message);
+        }
+        catch (DriverException)
+        {
+            throw;
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
@@ -450,7 +509,8 @@ internal sealed class TestEnvironment
 
     private readonly Configuration _config;
     private readonly List<(string Prefix, NamespaceUri Uri)> _namespaces = [];
-    private readonly List<(string Name, IList<IItem> Value)> _variables = [];
+    // Declared: whether the query declares the variable itself (an XQuery test's declared="true").
+    private readonly List<(string Name, IList<IItem> Value, bool Declared)> _variables = [];
     private readonly List<(XPathVariable Var, IList<IItem> Value)> _bound = [];
     private string _baseUri = "";
     private string? _defaultCollation;
@@ -542,7 +602,7 @@ internal sealed class TestEnvironment
         }
         else if (role is not null && role.StartsWith('$'))
         {
-            _variables.Add((role[1..], [doc]));
+            _variables.Add((role[1..], [doc], false));
         }
         else if (role is not null)
         {
@@ -585,7 +645,7 @@ internal sealed class TestEnvironment
             var expression = evaluator.CreateExpression(select);
             var context = expression.CreateDynamicContext(null);
             BindVariables(context);
-            _variables.Add((name, expression.Evaluate(context)));
+            _variables.Add((name, expression.Evaluate(context), (string?)param.Attribute("declared") == "true"));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -651,11 +711,82 @@ internal sealed class TestEnvironment
             ic.DecimalFormatManager = dfm;
         }
         _bound.Clear();
-        foreach (var (name, value) in _variables)
+        foreach (var (name, value, _) in _variables)
         {
             _bound.Add((ic.DeclareVariable(NamespaceUri.Null, name), value));
         }
         return evaluator;
+    }
+
+    /// <summary>
+    /// A static context for a query, with this environment's namespaces, base URI and collation,
+    /// and its variables that the query doesn't declare itself declared with their values.
+    /// </summary>
+    public StaticQueryContext MakeQueryContext()
+    {
+        if (_decimalFormats.Count > 0)
+        {
+            throw new DriverException("query environment with a decimal format");
+        }
+        ((SuiteResources)_config.ResourceResolver!).Files = _resources;
+        var sqc = new StaticQueryContext(_config)
+        {
+            BaseUri = _baseUri,
+            WarningHandler = (message, code, location) => { },
+        };
+        foreach (var (prefix, uri) in _namespaces)
+        {
+            sqc.DeclareNamespace(prefix, uri);
+        }
+        if (_defaultCollation is not null)
+        {
+            sqc.DeclareDefaultCollation(_defaultCollation);
+        }
+        foreach (var (name, value, declared) in _variables)
+        {
+            if (!declared)
+            {
+                sqc.DeclareGlobalVariable(new StructuredQName("", NamespaceUri.Null, name), SequenceType.AnySequence,
+                    new SequenceExtent<IItem>(value.ToList()), false);
+            }
+        }
+        return sqc;
+    }
+
+    /// <summary>Gives the external variables a query declares itself their values.</summary>
+    public void SetParameters(DynamicQueryContext dqc)
+    {
+        foreach (var (name, value, declared) in _variables)
+        {
+            if (declared)
+            {
+                dqc.SetParameter(new StructuredQName("", NamespaceUri.Null, name), new SequenceExtent<IItem>(value.ToList()));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Puts the environment's documents in the configuration's global document pool, where
+    /// doc() finds them, for one query; <see cref="UnregisterGlobalDocuments"/> takes them out.
+    /// </summary>
+    public void RegisterGlobalDocuments()
+    {
+        foreach (var (doc, uri) in _documents)
+        {
+            if (_config.GlobalDocumentPool.Find(uri) is null)
+            {
+                _config.GlobalDocumentPool.Add(doc, uri);
+            }
+        }
+    }
+
+    /// <summary>Takes the environment's documents out of the global document pool.</summary>
+    public void UnregisterGlobalDocuments()
+    {
+        foreach (var (doc, _) in _documents)
+        {
+            _config.GlobalDocumentPool.Discard(doc);
+        }
     }
 
     // A decimal format's name, whose prefix is declared on the catalogue's element.

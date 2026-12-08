@@ -1,0 +1,104 @@
+1 + 2	[xs:integer(3)]
+xquery version "3.1"; 1 + 2	[xs:integer(3)]
+xquery version "3.0"; 2 * 3	[xs:integer(6)]
+xquery version "1.0"; 4	[xs:integer(4)]
+xquery version "4.0"; 5	!other
+xquery version "9.9"; 6	!XQST0031 Invalid XQuery version 9.9
+xquery version "3.1" encoding "utf-8"; 7	[xs:integer(7)]
+xquery version "3.1" encoding "%%"; 8	!XQST0087 Encoding name contains invalid characters
+(: a comment (: nested :) :) 9	[xs:integer(9)]
+declare variable $x := 10; $x * 2	[xs:integer(20)]
+declare variable $x as xs:integer := 10; $x	[xs:integer(10)]
+declare variable $x as xs:string := 10; $x	!XPTY0004 The required item type of the supplied value for variable $x is xs:string. The supplied value is of type xs:integer
+declare variable $x := $y + 1; declare variable $y := 2; $x	[xs:integer(3)]
+declare variable $x := $x + 1; $x	!XPST0008 Variable $x is referenced within its own declaration
+declare variable $x := 1; declare variable $x := 2; $x	!XQST0049 Duplicate definition of global variable x (see line 1)
+declare variable $p external; $p + 1	[xs:integer(43)]
+declare variable $p as xs:integer external; $p	[xs:integer(42)]
+declare variable $p as xs:string external; $p	!XPTY0004 Failed to convert the supplied value for variable $p: Cannot convert 42 to xs:string
+declare variable $q external; $q	!XPDY0002 No value supplied for required parameter $q
+declare variable $q external := 'default'; $q	[xs:string(default)]
+declare variable $q as xs:integer external := 3; $q * $q	[xs:integer(9)]
+declare variable $local:v := 3; $local:v	[xs:integer(3)]
+declare %private variable $v := 'p'; $v	!XPST0008 Variable $v is private (no base URI known)
+declare %public %private variable $v := 'p'; $v	!XQST0116 Annotations %private and public cannot appear together
+$undeclared	!XPST0008 Unresolved reference to variable $undeclared
+declare function local:f($x) { $x * 2 }; local:f(21)	[xs:integer(42)]
+declare function local:f($x as xs:integer) as xs:integer { $x + 1 }; local:f(1)	[xs:integer(2)]
+declare function local:f($x as xs:integer) as xs:string { $x + 1 }; local:f(1)	!XPTY0004 The required item type of the result of a call to local:f is xs:string, but the supplied expression {$x + 1} delivers items of type xs:integer
+declare function local:f($x as xs:integer) { $x }; local:f('a')	!XPTY0004 The required item type of the first argument of local:f() is xs:integer. The supplied value is of type xs:string
+declare function local:f() { 1 }; declare function local:f() { 2 }; local:f()	!XQST0034 Conflicting definition of function local:f (see line 1 in null)
+declare function local:f() { 1 }; declare function local:f($a) { $a }; local:f() + local:f(5)	[xs:integer(6)]
+declare function local:fact($n) { if ($n le 1) then 1 else $n * local:fact($n - 1) }; local:fact(20)	[xs:integer(2432902008176640000)]
+declare function local:even($n) { if ($n eq 0) then true() else local:odd($n - 1) }; declare function local:odd($n) { if ($n eq 0) then false() else local:even($n - 1) }; local:even(10)	[xs:boolean(true)]
+local:g(2) + 1, declare function local:g($x) { $x }; 0	!XPST0003 Unexpected token `function`: no further input expected
+declare function local:g($x) { $x * 3 }; local:g(2)	[xs:integer(6)]
+declare function local:sum($s) { if (empty($s)) then 0 else head($s) + local:sum(tail($s)) }; local:sum(1 to 200)	[xs:integer(20100)]
+declare function local:f($x) { $x }; local:f#1(8)	[xs:integer(8)]
+declare function local:f($x, $y) { $x - $y }; let $g := local:f(10, ?) return $g(3)	[xs:integer(7)]
+declare function local:f($x) { $x }; function-lookup(xs:QName('local:f'), 1)(9)	[xs:integer(9)]
+declare function local:f($x) { $x }; local:f(1, 2)	!XPST0017 Cannot find a 2-argument function named Q{http://www.w3.org/2005/xquery-local-functions}f()
+declare function local:nope($x) { $x }; local:other(1)	!XPST0017 Cannot find a 1-argument function named Q{http://www.w3.org/2005/xquery-local-functions}other()
+declare function f($x) { $x }; f(1)	!XQST0045 The function name f is in a reserved namespace
+declare function fn:f($x) { $x }; 1	!XQST0045 The function name fn:f is in a reserved namespace
+declare function xs:f($x) { $x }; 1	!XQST0045 The function name xs:f is in a reserved namespace
+declare %private function local:f() { 'priv' }; local:f()	[xs:string(priv)]
+declare %updating function local:f() { () }; 1	[xs:integer(1)]
+declare %simple function local:f() { 1 }; 1	[xs:integer(1)]
+declare %Q{http://example.com/a}note('x', 1) function local:f() { 'annotated' }; local:f()	[xs:string(annotated)]
+declare function local:f($x, $x) { $x }; 1	!XQST0039 Duplicate parameter name $x
+declare function local:f() external; 1	!XPST0003 External function declarations require support for Saxon extensions, available in Saxon-PE or higher
+declare function local:ctx() { . }; local:ctx()	!XPDY0002 There is no context item
+declare function local:f($a as item()*) as xs:integer { count($a) }; local:f((1, 2, 3))	[xs:integer(3)]
+declare function local:inner() { $v }; declare variable $v := 5; local:inner()	[xs:integer(5)]
+declare namespace ex = "http://example.com/ns"; declare function ex:f() { 'ex' }; ex:f()	[xs:string(ex)]
+declare namespace xml = "http://example.com/x"; 1	!XQST0070 The prefix 'xml' cannot be bound to any namespace other than http://www.w3.org/XML/1998/namespace
+declare namespace xmlns = "http://example.com/x"; 1	!XQST0070 The namespace prefix 'xmlns' cannot be redeclared
+declare namespace ex = ""; 1	[xs:integer(1)]
+declare default function namespace "http://example.com/fns"; declare function f($x) { $x + 100 }; f(1)	[xs:integer(101)]
+declare default function namespace "http://example.com/fns"; count((1, 2))	!XPST0017 Cannot find a 1-argument function named Q{http://example.com/fns}count()
+declare default element namespace "http://example.com/el"; 1	[xs:integer(1)]
+declare default element namespace "http://example.com/a"; declare default element namespace "http://example.com/b"; 1	!XQST0066 default element namespace appears more than once
+declare boundary-space preserve; 1	[xs:integer(1)]
+declare boundary-space strip; declare boundary-space preserve; 1	!XQST0068 'declare boundary-space' appears more than once
+declare default collation "http://www.w3.org/2005/xpath-functions/collation/codepoint"; compare('a', 'B')	[xs:integer(1)]
+declare default collation "http://example.com/unknown-collation"; 1	!XQST0038 Default collation name 'http://example.com/unknown-collation' is not a recognized collation
+declare default collation "%%"; 1	!XQST0046 Default collation name '%%' is not a valid URI
+declare base-uri "http://example.com/base/"; static-base-uri()	[xs:anyURI(http://example.com/base/)]
+declare base-uri "http:/www.abc&#xa;.com"; string(static-base-uri())	[xs:string(http:/www.abc .com)]
+declare base-uri "http://example.com/a/"; declare base-uri "http://example.com/b/"; 1	!XQST0032 Base URI Declaration may only appear once
+declare construction strip; 1	[xs:integer(1)]
+declare ordering unordered; 1	[xs:integer(1)]
+declare default order empty greatest; 1	[xs:integer(1)]
+declare copy-namespaces preserve, inherit; 1	[xs:integer(1)]
+declare copy-namespaces no-preserve, no-inherit; 1	[xs:integer(1)]
+declare decimal-format local:df decimal-separator = ","; format-number(1234.5, '#.##0,00', 'local:df')	!XQST0098 Inconsistent properties in decimal format local:df. The same character is used as the grouping-separator and as the decimal-separator
+declare default decimal-format grouping-separator = "'"; format-number(1234567, "#'###")	[xs:string(1'234'567)]
+declare decimal-format local:df decimal-separator = "," grouping-separator = ","; 1	!XQST0098 Inconsistent properties in decimal format local:df. The same character is used as the grouping-separator and as the decimal-separator
+declare decimal-format local:df zero-digit = "a"; 1	!XQST0097 The value of the zero-digit attribute must be a Unicode digit with value zero
+declare option local:opt "value"; 1	[xs:integer(1)]
+declare option opt "value"; 1	[xs:integer(1)]
+declare option saxon:unknown "x"; 1	[xs:integer(1)]
+declare context item as xs:integer := 5; . * 2	[xs:integer(10)]
+declare context item := 'abc'; string-length()	[xs:integer(3)]
+declare context item as xs:string := 5; .	!XPTY0004 The required item type of the defaulted global context item is xs:string; the supplied value 5 does not match. The supplied value is of type xs:integer
+declare variable $x := 1; declare namespace ex = "http://example.com/ns"; 1	!XPST0003 Namespace declarations cannot follow variables, functions, or options
+import schema "http://example.com/schema"; 1	!XQST0009 This Saxon version and license does not allow use of 'import schema'
+count(//a)	[xs:integer(2)]
+declare variable $x := //a[@n = 2]; string($x)	[xs:string(y)]
+declare function local:names($n) { $n/@n/string() }; local:names(/root/a)	[xs:string(1) xs:string(2)]
+declare context item as element() external; 1	!XPTY0004 The required item type of the defaulted global context item is element(); the supplied value doc() does not match. The supplied value is a document node
+declare context item as document-node() external; count(/root/a)	[xs:integer(2)]
+.	!XPDY0002 The context item is absent
+declare context item external := 7; . + 1	[xs:integer(8)]
+"a&amp;b&lt;c&gt;d&quot;e&apos;f"	[xs:string(a&b<c>d"e'f)]
+'&#65;&#x42;'	[xs:string(AB)]
+"&bogus;"	!XPST0003 invalid character reference &bogus;
+"&#0;"	!XQST0090 Invalid XML character reference x0
+"""q"""	[xs:string("q")]
+'''q'''	[xs:string('q')]
+Q{http://www.w3.org/2005/xpath-functions}string-length('abc')	[xs:integer(3)]
+1 (: unterminated	!XPST0003 Unclosed XPath comment
+exists(data(abs#1))	!FOTY0013 Function items (other than arrays) cannot be atomized
+declare function local:f($x as xs:integer) as xs:integer { $x + 1 }; exists(data(local:f#1))	!FOTY0013 Function items (other than arrays) cannot be atomized
+exists(data([1, 2]))	[xs:boolean(true)]

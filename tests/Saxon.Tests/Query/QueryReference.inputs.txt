@@ -1,0 +1,118 @@
+# Queries for QueryReferenceTests.cs and tools/reference/QueryReference.java: one per line,
+# with \n for a newline. "doc<TAB>xml" sets the context item; "nodoc" clears it. The external
+# variable $p is 42.
+#
+# The query body and version declarations
+1 + 2
+xquery version "3.1"; 1 + 2
+xquery version "3.0"; 2 * 3
+xquery version "1.0"; 4
+xquery version "4.0"; 5
+xquery version "9.9"; 6
+xquery version "3.1" encoding "utf-8"; 7
+xquery version "3.1" encoding "%%"; 8
+(: a comment (: nested :) :) 9
+# Variables
+declare variable $x := 10; $x * 2
+declare variable $x as xs:integer := 10; $x
+declare variable $x as xs:string := 10; $x
+declare variable $x := $y + 1; declare variable $y := 2; $x
+declare variable $x := $x + 1; $x
+declare variable $x := 1; declare variable $x := 2; $x
+declare variable $p external; $p + 1
+declare variable $p as xs:integer external; $p
+declare variable $p as xs:string external; $p
+declare variable $q external; $q
+declare variable $q external := 'default'; $q
+declare variable $q as xs:integer external := 3; $q * $q
+declare variable $local:v := 3; $local:v
+declare %private variable $v := 'p'; $v
+declare %public %private variable $v := 'p'; $v
+$undeclared
+# Functions
+declare function local:f($x) { $x * 2 }; local:f(21)
+declare function local:f($x as xs:integer) as xs:integer { $x + 1 }; local:f(1)
+declare function local:f($x as xs:integer) as xs:string { $x + 1 }; local:f(1)
+declare function local:f($x as xs:integer) { $x }; local:f('a')
+declare function local:f() { 1 }; declare function local:f() { 2 }; local:f()
+declare function local:f() { 1 }; declare function local:f($a) { $a }; local:f() + local:f(5)
+declare function local:fact($n) { if ($n le 1) then 1 else $n * local:fact($n - 1) }; local:fact(20)
+declare function local:even($n) { if ($n eq 0) then true() else local:odd($n - 1) }; declare function local:odd($n) { if ($n eq 0) then false() else local:even($n - 1) }; local:even(10)
+local:g(2) + 1, declare function local:g($x) { $x }; 0
+declare function local:g($x) { $x * 3 }; local:g(2)
+declare function local:sum($s) { if (empty($s)) then 0 else head($s) + local:sum(tail($s)) }; local:sum(1 to 200)
+declare function local:f($x) { $x }; local:f#1(8)
+declare function local:f($x, $y) { $x - $y }; let $g := local:f(10, ?) return $g(3)
+declare function local:f($x) { $x }; function-lookup(xs:QName('local:f'), 1)(9)
+declare function local:f($x) { $x }; local:f(1, 2)
+declare function local:nope($x) { $x }; local:other(1)
+declare function f($x) { $x }; f(1)
+declare function fn:f($x) { $x }; 1
+declare function xs:f($x) { $x }; 1
+declare %private function local:f() { 'priv' }; local:f()
+declare %updating function local:f() { () }; 1
+declare %simple function local:f() { 1 }; 1
+declare %Q{http://example.com/a}note('x', 1) function local:f() { 'annotated' }; local:f()
+declare function local:f($x, $x) { $x }; 1
+declare function local:f() external; 1
+declare function local:ctx() { . }; local:ctx()
+declare function local:f($a as item()*) as xs:integer { count($a) }; local:f((1, 2, 3))
+declare function local:inner() { $v }; declare variable $v := 5; local:inner()
+# Namespaces
+declare namespace ex = "http://example.com/ns"; declare function ex:f() { 'ex' }; ex:f()
+declare namespace xml = "http://example.com/x"; 1
+declare namespace xmlns = "http://example.com/x"; 1
+declare namespace ex = ""; 1
+declare default function namespace "http://example.com/fns"; declare function f($x) { $x + 100 }; f(1)
+declare default function namespace "http://example.com/fns"; count((1, 2))
+declare default element namespace "http://example.com/el"; 1
+declare default element namespace "http://example.com/a"; declare default element namespace "http://example.com/b"; 1
+# Setters and other declarations
+declare boundary-space preserve; 1
+declare boundary-space strip; declare boundary-space preserve; 1
+declare default collation "http://www.w3.org/2005/xpath-functions/collation/codepoint"; compare('a', 'B')
+declare default collation "http://example.com/unknown-collation"; 1
+declare default collation "%%"; 1
+declare base-uri "http://example.com/base/"; static-base-uri()
+declare base-uri "http:/www.abc&#xa;.com"; string(static-base-uri())
+declare base-uri "http://example.com/a/"; declare base-uri "http://example.com/b/"; 1
+declare construction strip; 1
+declare ordering unordered; 1
+declare default order empty greatest; 1
+declare copy-namespaces preserve, inherit; 1
+declare copy-namespaces no-preserve, no-inherit; 1
+declare decimal-format local:df decimal-separator = ","; format-number(1234.5, '#.##0,00', 'local:df')
+declare default decimal-format grouping-separator = "'"; format-number(1234567, "#'###")
+declare decimal-format local:df decimal-separator = "," grouping-separator = ","; 1
+declare decimal-format local:df zero-digit = "a"; 1
+declare option local:opt "value"; 1
+declare option opt "value"; 1
+declare option saxon:unknown "x"; 1
+declare context item as xs:integer := 5; . * 2
+declare context item := 'abc'; string-length()
+declare context item as xs:string := 5; .
+declare variable $x := 1; declare namespace ex = "http://example.com/ns"; 1
+import schema "http://example.com/schema"; 1
+# Context items and paths
+doc	<root><a n="1">x</a><a n="2">y</a></root>
+count(//a)
+declare variable $x := //a[@n = 2]; string($x)
+declare function local:names($n) { $n/@n/string() }; local:names(/root/a)
+declare context item as element() external; 1
+declare context item as document-node() external; count(/root/a)
+nodoc
+.
+declare context item external := 7; . + 1
+# Strings, entities and literals
+"a&amp;b&lt;c&gt;d&quot;e&apos;f"
+'&#65;&#x42;'
+"&bogus;"
+"&#0;"
+"""q"""
+'''q'''
+Q{http://www.w3.org/2005/xpath-functions}string-length('abc')
+1 (: unterminated
+# Atomizing a function item: the result's cardinality isn't known, so exists() isn't folded
+exists(data(abs#1))
+declare function local:f($x as xs:integer) as xs:integer { $x + 1 }; exists(data(local:f#1))
+exists(data([1, 2]))
