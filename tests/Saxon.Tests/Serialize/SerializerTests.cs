@@ -1,7 +1,8 @@
 // New in the port: tests of the character sets and the XML serializer's encodings, below
 // fn:serialize (whose answers are in the reference tests, XPathReference.inputs.txt). Each
 // expected result was checked against the Java (Saxon-HE 13.1's CharacterSetFactory and
-// SerializerFactory, with the same encodings and characters).
+// SerializerFactory, with the same encodings and characters, and its HTML and XHTML emitters,
+// HTMLURIEscaper and NamespaceReducer).
 
 using Saxon.Expr.Parser;
 using Saxon.Lib;
@@ -114,4 +115,69 @@ public class SerializerTests
     [InlineData(-0.0, "0")]
     public void NumbersAreWrittenAsEcmaScriptWritesThem(double value, string expected) =>
         Assert.Equal(expected, Saxon.Serialize.Jcs.NumberToJson.SerializeNumber(value));
+
+    private static string Evaluate(string expression)
+    {
+        var evaluator = new XPathEvaluator(new Configuration());
+        var xpe = evaluator.CreateExpression(expression);
+        return xpe.Evaluate(xpe.CreateDynamicContext(null)).Single().StringValue;
+    }
+
+    // SAXON-BUGS.md 62: the Java's HTML 4 and HTML5 emitters share one static set of empty
+    // elements, so once an HTML5 emitter has been made in the JVM, HTML 4 writes wbr, source,
+    // track and keygen as empty tags too. The port gives what a fresh JVM gives, every time.
+    [Fact]
+    public void Html4EmptyElementsDontDependOnHtml5HavingBeenUsed()
+    {
+        const string Html4 = "serialize(parse-xml('<p><wbr/><source/><track/><keygen/></p>'), "
+            + "map{'method': 'html', 'version': '4.01', 'indent': false()})";
+        const string Expected = "<p><wbr></wbr><source></source><track></track><keygen></keygen></p>";
+        Assert.Equal(Expected, Evaluate(Html4));
+        Assert.Equal("<p><wbr></p>", Evaluate("serialize(parse-xml('<p><wbr/></p>'), map{'method': 'html'})"));
+        Assert.Equal(Expected, Evaluate(Html4));
+    }
+
+    // SAXON-BUGS.md 63: the Java's xhtml method chooses URI attributes with the html method's
+    // test (names as written, case-blind, any namespace), so it escapes a no-namespace
+    // a/@href and A/@HREF and not a prefixed XHTML h:a/@href. The port escapes only
+    // no-namespace attributes of XHTML elements. The Java's answers are in the comments.
+    [Theory]
+    [InlineData("<a href=\"x&#xE9;\"/>", "<a href=\"x\u00E9\"></a>")] // Java: x%C3%A9
+    [InlineData("<A HREF=\"x&#xE9;\"/>", "<A HREF=\"x\u00E9\"></A>")] // Java: x%C3%A9
+    [InlineData("<h:a xmlns:h=\"http://www.w3.org/1999/xhtml\" href=\"x&#xE9;\"/>",
+        "<h:a xmlns:h=\"http://www.w3.org/1999/xhtml\" href=\"x%C3%A9\"></h:a>")] // Java: x\u00E9
+    [InlineData("<a xmlns=\"http://www.w3.org/1999/xhtml\" HREF=\"x&#xE9;\"/>",
+        "<a xmlns=\"http://www.w3.org/1999/xhtml\" HREF=\"x\u00E9\"></a>")] // Java: x%C3%A9
+    [InlineData("<a xmlns=\"http://www.w3.org/1999/xhtml\" href=\"x&#xE9;\"/>",
+        "<a xmlns=\"http://www.w3.org/1999/xhtml\" href=\"x%C3%A9\"></a>")] // Java: the same
+    public void XhtmlUriAttributesAreThoseOfXhtmlElements(string xml, string expected) =>
+        Assert.Equal(expected, Evaluate("serialize(parse-xml('" + xml + "'), map{'method': 'xhtml'})"));
+
+    [Theory]
+    [InlineData("plain?a=1&b=2", "plain?a=1&b=2")]
+    [InlineData("x y\u00E9", "x y%C3%A9")]
+    [InlineData("\U0001F600", "%F0%9F%98%80")]
+    [InlineData("e\u0301", "%C3%A9")]
+    [InlineData("tab\there", "tab%09here")]
+    public void UrisAreEscapedAsUtf8(string uri, string expected) =>
+        Assert.Equal(expected, HtmlUriEscaper.EscapeUrl(uri, true));
+
+    [Fact]
+    public void UriEscapingWithoutNormalizationKeepsCombiningCharacters() =>
+        Assert.Equal("e%CC%81", HtmlUriEscaper.EscapeUrl("e\u0301", false));
+
+    // The Java's NamespaceReducer, in 13.1, passes everything on and records no namespaces.
+    [Fact]
+    public void TheNamespaceReducerKnowsOnlyTheXmlNamespace()
+    {
+        var config = new Configuration();
+        var reducer = new Saxon.Event.NamespaceReducer(new Saxon.Event.Sink(config.MakePipelineConfiguration()));
+        Assert.Equal(["xml"], reducer.Prefixes());
+        Assert.Equal(Saxon.Om.NamespaceUri.Xml, reducer.GetUriForPrefix("xml", true));
+        Assert.Equal(Saxon.Om.NamespaceUri.Null, reducer.GetUriForPrefix("", false));
+        Assert.Equal(Saxon.Om.NamespaceUri.Null, reducer.GetUriForPrefix("", true));
+        Assert.Null(reducer.GetUriForPrefix("x", true));
+        var e = Assert.Throws<InvalidOperationException>(reducer.EndElement);
+        Assert.Equal("Attempt to output end tag with no matching start tag", e.Message);
+    }
 }

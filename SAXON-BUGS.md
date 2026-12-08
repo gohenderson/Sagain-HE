@@ -78,6 +78,8 @@ a test (CLAUDE.md).
 | 59 | `tree/iter/TextLinesIterator.next` | `unparsed-text-lines` gives FOUT1200, not FOUT1190, for bytes the given encoding can't decode | [#41] | No |
 | 60 | `serialize/TEXTEmitter.characters` | `saxon:newline` is a regular expression replacement: a backslash is dropped and `$1` throws | [#45] | No |
 | 61 | `serialize/AdaptiveEmitter.indent` | Grows a static string by 16 spaces on every call, without end | [#46] | No |
+| 62 | `serialize/HTMLEmitter.emptyTags` | HTML 4 writes HTML5's empty elements as empty tags once HTML5 has been used in the JVM | [#47] | No |
+| 63 | `serialize/XHTMLURIEscaper.startElement` | The xhtml method chooses URI attributes with the html method's case-blind, namespace-blind test | [#47] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1026,6 +1028,43 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `SerializerTests.AdaptiveIndentationIsTheSameEveryTime`.
 - **Reported to Saxonica:** no.
 
+### 62. `HTMLEmitter.emptyTags` is shared by the HTML 4 and HTML5 emitters
+
+- **Java:** `serialize/HTMLEmitter.java`, the static `emptyTags`, filled by the static
+  initializers of `HTML40Emitter.java` and `HTML50Emitter.java`.
+- **What goes wrong:** both subclasses add their empty elements to the one static set, and
+  HTML5's adds `keygen`, `source`, `track` and `wbr`. Until `HTML50Emitter` is loaded, the html
+  method with version 4.01 writes `<wbr></wbr>`; after any HTML5 serialization in the same JVM
+  it writes `<wbr>`. The output of HTML 4 depends on what else the JVM has done.
+- **Confirmed:** on the Java reference build, with s9api's `XPathCompiler`:
+  `serialize(parse-xml('<p><wbr/><source/><track/><keygen/></p>'), map{'method': 'html',
+  'version': '4.01', 'indent': false()})` gives `<p><wbr></wbr><source></source><track></track><keygen></keygen></p>`
+  in a fresh JVM, and `<p><wbr><source><track><keygen></p>` after
+  `serialize(parse-xml('<p><wbr/></p>'), map{'method': 'html'})`.
+- **Port:** each emitter has its own set, giving the fresh JVM's answer every time.
+- **Test:** `SerializerTests.Html4EmptyElementsDontDependOnHtml5HavingBeenUsed` (not in the
+  reference answers, which all run in one JVM).
+- **Reported to Saxonica:** no.
+
+### 63. `XHTMLURIEscaper.startElement` uses the html method's test for URI attributes
+
+- **Java:** `serialize/XHTMLURIEscaper.java`, `startElement()`, line 124.
+- **What goes wrong:** the class says it differs from `HTMLURIEscaper` in how it identifies
+  URI attributes, "because XHTML is case-sensitive", and has a private `isURLAttribute` that
+  takes only no-namespace attributes of XHTML-namespace elements, in lower case. But
+  `startElement` calls the inherited `isUrlAttribute`, which compares the names as written,
+  case-blind, in any namespace, so `isURLAttribute` is never used. With the xhtml method,
+  `<a href>` and `<A HREF>` in no namespace, and `HREF` on an XHTML `a`, are %-escaped, and
+  `<h:a href>` in the XHTML namespace with a prefix isn't.
+- **Confirmed:** on the Java reference build, with s9api's `XPathCompiler`:
+  `serialize(parse-xml('<a href="x&#xE9;"/>'), map{'method': 'xhtml'})` gives
+  `<a href="x%C3%A9"></a>`, and with `<h:a xmlns:h="http://www.w3.org/1999/xhtml"
+  href="x&#xE9;"/>` the `é` is left as it is.
+- **Port:** uses the namespace-aware, case-sensitive test (`XhtmlUriEscaper.IsXhtmlUrlAttribute`).
+- **Test:** `SerializerTests.XhtmlUriAttributesAreThoseOfXhtmlElements`, with the Java's
+  answers in comments (and out of the reference answers).
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1066,3 +1105,4 @@ owner of this repository.
 [#41]: https://github.com/gohenderson/XsltSharp/pull/41
 [#45]: https://github.com/gohenderson/XsltSharp/pull/45
 [#46]: https://github.com/gohenderson/XsltSharp/pull/46
+[#47]: https://github.com/gohenderson/XsltSharp/pull/47
