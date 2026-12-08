@@ -761,7 +761,9 @@ which the static context, `PackageData` and `RetainedStaticContext` carry as in 
 XPath API user declares decimal formats on `IndependentContext.DecimalFormatManager`),
 `format-integer` (with the numberers of `expr.number`), `format-date`, `format-time` and
 `format-dateTime` (`FormatDate`), `parse-ietf-date` (`ParseIetfDate`, which tokenizes UTF-16
-characters with Java's `String.trim`, `Character.isLetter` and `isDigit`), `parse-json`, `json-to-xml` and `xml-to-json` (`ma.json`, below), `resolve-uri`
+characters with Java's `String.trim`, `Character.isLetter` and `isDigit`), `parse-json`, `json-doc`, `json-to-xml` and `xml-to-json` (`ma.json`, below),
+`unparsed-text`, `unparsed-text-lines` and `unparsed-text-available` (with the resource
+resolvers, below), `resolve-uri`
 (`ResolveUri`, with `JavaUri`, below), `trace` (`Trace`),
 `environment-variable` and `available-environment-variables`, and
 `deep-equal` (`DeepEqual20`, which calls
@@ -896,6 +898,64 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
   absolute, and returns the escaped form, so `resolve-uri('http://x/a b')` gives
   `http://x/a%20b`, where nothing is to be percent-encoded; the port returns the URI as it
   was given.
+
+### `net.sf.saxon.lib` and `resource`: resources, and the unparsed-text functions
+
+Ported: `ResourceRequest`, `ResourceResolver` as `IResourceResolver`, `DirectResourceResolver`,
+`UnparsedTextURIResolver` as `IUnparsedTextUriResolver`, `StandardUnparsedTextResolver`,
+`resource.ResourceLoader` (opening a URI, and readers in an encoding), `resource.EncodingDetector`;
+`Configuration.ResourceResolver` and `UnparsedTextUriResolver`, and
+`Controller.UnparsedTextUriResolver`; and the functions `UnparsedTextFunction`, `UnparsedText`,
+`UnparsedTextLines` (with `tree.iter.TextLinesIterator` and `UnparsedTextIterator`),
+`UnparsedTextAvailable`, `ma.json.JsonDoc`, and `EncodeForUri.checkPercentEncoding`.
+
+Shape (idiomatic .NET, same behaviour):
+
+- A resolver returns a `Lib.Source`: `StreamSource` (a `Stream` or a `TextReader`, and a
+  system ID) stands for `javax.xml.transform.stream.StreamSource`. `TypedStreamSource`, which
+  adds a network resource's content type, `SAXSource` and `AugmentedSource` aren't ported;
+  a fragment identifier on a resolved resource (the Java's `IDFilter`) throws
+  `NotSupportedException`, and so does an XML resource, until `doc()`.
+- `IUnparsedTextUriResolver.Resolve` takes the absolute URI as a string (the Java's
+  `java.net.URI` is `JavaUri`, which is internal).
+- `Configuration.ResourceResolver` is null by default. The Java's default is a
+  `CatalogResourceResolver`, through the org.xmlresolver library (not ported); with no catalogs
+  it opens each resource it can and gives a `TypedStreamSource` whose content type (for a file)
+  has no charset, so the port, reading the file with `DirectResourceResolver`, reads the same
+  characters in the same encoding and gives the same errors, except bug 58 below.
+- `ResourceLoader` reads only `file:` URIs: a URI in another scheme fails as an unreadable
+  resource does ([SECURITY.md](SECURITY.md): no network access by default). The Java reads any
+  URL Java can open, following HTTP redirects, and supports the `classpath:` scheme. An
+  application that wants `http:` resources supplies an `IResourceResolver`. A directory fails
+  to open (Java's file URL gives its listing).
+- Encodings are Java's names (`Resource.JavaCharsets`): the Unicode encodings, ISO-8859-1 and
+  US-ASCII by Java's names and aliases, with `UTF-16` and `UTF-32` reading a byte order mark and
+  big-endian without one as in Java, and other names looked up as .NET encodings (with the
+  Windows and ISO code pages). Bytes that can't be decoded throw `DecoderFallbackException`
+  (Java's `MalformedInputException`), and an unknown encoding throws
+  `Resource.UnsupportedEncodingException`. Error messages name the Java exception classes, as
+  Saxon's do.
+- Java's `Feature.STABLE_UNPARSED_TEXT` (false by default), which caches each text, isn't
+  ported; nor are XPath 4.0's options maps for the second argument (XPath 3.1 passes a string),
+  nor `UnparsedText`'s push to an outputter (`PushableFunction`), for XSLT.
+- `TextLinesIterator` closes its reader at the end, on an error, or when it's disposed, where
+  the Java registers a cleanup action with the configuration.
+
+Checked against the Java: QT3's `fn-unparsed-text`, `fn-unparsed-text-lines`,
+`fn-unparsed-text-available` and `fn-json-doc`, which the driver runs with their resources, and
+`UnparsedTextTests`, whose files and expected results were checked with `net.sf.saxon.Query`.
+
+Java bugs not kept (each has a test in `UnparsedTextTests`, and each was checked against the
+Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `EncodingDetector.inferEncoding` tests for UTF-16's zero bytes only when fewer than four
+  bytes were read, so UTF-16 without a byte order mark is read as UTF-8; the port tests them
+  whenever eight bytes were read.
+- `StandardUnparsedTextResolver.getReaderFromStreamSource` raises an unknown encoding with no
+  error code for the default resolver's sources, so `unparsed-text('a.txt', 'nonsense')` gives
+  FOUT1170; the port gives FOUT1190.
+- `TextLinesIterator` (under `net.sf.saxon.tree.iter`) gives FOUT1200 for bytes that the given
+  encoding can't decode, which `unparsed-text()` gives as FOUT1190; the port gives FOUT1190.
 
 ### `net.sf.saxon.expr.number` and `lib.Numberer`: numberers
 
@@ -1101,8 +1161,10 @@ as `JsonHandlerXml` (the XML representation, for `json-to-xml`), `ParseJsonFn` a
 `JsonToXMLFn` as `JsonToXmlFn`; `JsonReceiver` and `XMLToJsonFn` as `XmlToJsonFn`
 (`xml-to-json`), with `event.DocumentValidator`.
 
-Not yet: `json-doc` (`JsonDoc`) and `JsonToXMLFn.decodeBinary`, which need the resource
-machinery of `fn:unparsed-text`; and `XMLToJsonFn`'s push to an outputter
+`JsonDoc` (`json-doc`) reads the text as `unparsed-text()` does (below) and parses it as
+`parse-json` does.
+
+Not yet: `JsonToXMLFn.decodeBinary`, and `XMLToJsonFn`'s push to an outputter
 (`PushableFunction`), for XSLT.
 
 Shape (idiomatic .NET, same behaviour):

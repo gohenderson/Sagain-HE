@@ -33,6 +33,7 @@ public class Controller : IContextOriginator
         Configuration = config ?? throw new ArgumentNullException(nameof(config));
         Executable = executable;
         TraceFunctionDestination = config.Logger;
+        UnparsedTextUriResolver = config.UnparsedTextUriResolver;
     }
 
     /// <summary>
@@ -40,6 +41,9 @@ public class Controller : IContextOriginator
     /// unless set.
     /// </summary>
     public Lib.Logger? TraceFunctionDestination { get; set; }
+
+    /// <summary>What reads the text of <c>unparsed-text()</c> and its relatives: the configuration's unless set.</summary>
+    public Lib.IUnparsedTextUriResolver UnparsedTextUriResolver { get; set; }
 
     /// <summary>The configuration.</summary>
     public Configuration Configuration { get; }

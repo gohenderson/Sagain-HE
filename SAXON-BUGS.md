@@ -73,6 +73,9 @@ a test (CLAUDE.md).
 | 54 | `functions/FormatDate.formatTimeZone` | Throws `IndexOutOfBoundsException` for `[Zt]` when the timezone isn't zero | [#32] | No |
 | 55 | `ma/json/XMLToJsonFn.convertToJson` | Accepts any node: an attribute throws `IllegalArgumentException`, a text node gives "" | [#36] | No |
 | 56 | `functions/ResolveURI.resolve` | Returns an absolute relative URI with its spaces escaped as `%20` | [#40] | No |
+| 57 | `resource/EncodingDetector.inferEncoding` | Tests for UTF-16's zero bytes only in files under four bytes, so UTF-16 without a byte order mark is read as UTF-8 | [#41] | No |
+| 58 | `lib/StandardUnparsedTextResolver.getReaderFromStreamSource` | An unknown encoding gives FOUT1170, not FOUT1190, with the default resolver | [#41] | No |
+| 59 | `tree/iter/TextLinesIterator.next` | `unparsed-text-lines` gives FOUT1200, not FOUT1190, for bytes the given encoding can't decode | [#41] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -442,6 +445,21 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Confirmed:** on the Java reference build, while porting sequences and iterators.
 - **Port:** null before the first item and after the end.
 - **Test:** `SequenceTests.ListIteratorCurrentIsNullBeforeTheFirstItemAndAfterTheEnd`.
+- **Reported to Saxonica:** no.
+
+### 59. `TextLinesIterator.next` gives FOUT1200 when an encoding was given
+
+- **Java:** `tree/iter/TextLinesIterator.java`, `next()` and `handleIOError()`; and
+  `functions/UnparsedTextLines.java`, `call()`.
+- **What goes wrong:** when the bytes can't be decoded, `unparsed-text()` with an encoding
+  argument raises FOUT1190 (F&O 3.1, 14.6.1, and its `call` replaces FOUT1200 with it), and
+  `unparsed-text-lines()` is to raise the same errors. But `unparsed-text-lines` reads its lines
+  after `call` has returned, so the replacement in `call` never sees them, and
+  `unparsed-text-lines('bad.txt', 'utf-8')` on a file that isn't UTF-8 gives FOUT1200.
+  `UnparsedTextIterator` keeps the encoding, and nothing reads it.
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query`.
+- **Port:** `UnparsedTextIterator` replaces FOUT1200 with FOUT1190 when an encoding was given.
+- **Test:** `UnparsedTextTests.LinesThatCantBeDecodedInTheGivenEncodingAreFout1190`.
 - **Reported to Saxonica:** no.
 
 ## `net.sf.saxon.type`
@@ -940,6 +958,39 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `XPathTests.XmlToJsonNeedsADocumentOrElement`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.resource`
+
+### 57. `EncodingDetector.inferEncoding` doesn't recognize UTF-16 without a byte order mark
+
+- **Java:** `resource/EncodingDetector.java`, `inferEncoding()`, lines 73-113.
+- **What goes wrong:** the tests for zero bytes in even or odd places (UTF-16 without a byte
+  order mark) are `else if` branches of `if (read >= 4)`, so they run only when fewer than four
+  bytes were read, and then look at bytes 4 to 7 of the buffer, which weren't read and are
+  zero. A UTF-16LE file of "hi there" with no byte order mark is read as UTF-8, and
+  `unparsed-text()` fails with FOUT1190 on its zero bytes; a file of one zero byte is taken
+  for UTF-16.
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query`.
+- **Port:** tests the zero bytes whenever at least eight bytes were read.
+- **Test:** `UnparsedTextTests.Utf16WithoutAByteOrderMarkIsRecognized`.
+- **Reported to Saxonica:** no.
+
+## `net.sf.saxon.lib`
+
+### 58. `StandardUnparsedTextResolver.getReaderFromStreamSource` raises an unknown encoding as FOUT1170
+
+- **Java:** `lib/StandardUnparsedTextResolver.java`, `getReaderFromStreamSource()`, lines
+  185-207.
+- **What goes wrong:** for a `TypedStreamSource`, which the default resource resolver (a
+  `CatalogResourceResolver`) gives for every resource it can open, an unknown encoding is
+  thrown as `new XPathException(e)` with no error code, so it becomes FOUT1170:
+  `unparsed-text('a.txt', 'nonsense')` gives FOUT1170 where F&O 3.1 (14.6.1) asks for
+  FOUT1190. For a plain `StreamSource`, `detectEncoding` gives FOUT1200, which the function
+  makes FOUT1190.
+- **Confirmed:** on the Java reference build, with `net.sf.saxon.Query`.
+- **Port:** gives FOUT1200 as `detectEncoding` does, so the functions give FOUT1190.
+- **Test:** `UnparsedTextTests.AnUnknownEncodingIsFout1190`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -977,3 +1028,4 @@ owner of this repository.
 [#32]: https://github.com/gohenderson/XsltSharp/pull/32
 [#36]: https://github.com/gohenderson/XsltSharp/pull/36
 [#40]: https://github.com/gohenderson/XsltSharp/pull/40
+[#41]: https://github.com/gohenderson/XsltSharp/pull/41

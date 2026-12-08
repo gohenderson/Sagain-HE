@@ -19,7 +19,9 @@ port keeps Saxon's defaults and makes the risky features opt-in:
   (`TinyTreeTests` checks this). Entity expansion is capped at ten million
   characters, against "billion laughs" documents.
 - `doc()`, `unparsed-text()`, `collection()`, `xsl:result-document` and `fn:transform` go
-  through resolvers the application controls; no network access by default.
+  through resolvers the application controls; no network access by default. The default
+  resolver (`Lib.DirectResourceResolver`, through `Resource.ResourceLoader`) reads only
+  `file:` URIs; an application that wants others sets `Configuration.ResourceResolver`.
 - No reflexive calls into .NET (Saxon-HE has no Java extension functions either).
 - Limits on recursion, regular expression backtracking and output size, as Saxon has.
 
