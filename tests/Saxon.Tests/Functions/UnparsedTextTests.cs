@@ -80,7 +80,8 @@ public sealed class UnparsedTextTests : IDisposable
     [Fact]
     public void MessagesAreTheJavas()
     {
-        var uri = "file:" + new Uri(_baseUri).AbsolutePath;
+        // Saxon writes file:/tmp/x/ and file:/C:/x/ (System.Uri's AbsolutePath may drop the slash before C:)
+        var uri = "file:/" + new Uri(_baseUri).AbsolutePath.TrimStart('/');
         Assert.Equal("Failed to read input file " + uri + "bad8.txt (java.nio.charset.MalformedInputException)",
             Assert.Throws<XPathException>(() => Run("unparsed-text('bad8.txt')")).Message);
         Assert.Equal("The text file contains a character that is illegal in XML (line=1 column=3 value=hex 1)",
