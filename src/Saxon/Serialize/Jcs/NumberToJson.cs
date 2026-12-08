@@ -17,7 +17,9 @@ namespace Saxon.Serialize.Jcs;
 /// The Java finds the shortest digits with a port of V8's FastDtoa, falling back to Mozilla's
 /// DToA (<c>NumberFastDtoa</c>, <c>NumberDToA</c> and their helpers, about two thousand lines).
 /// Here they are the shortest correctly rounded digits that read back as the same double, found
-/// with .NET's own formatting; the result is the same.
+/// with .NET's own formatting, read back with the port's correctly rounded parser (.NET
+/// Framework's <c>double.Parse</c> isn't always correctly rounded, and throws for a
+/// value that rounds past the largest double); the result is the same.
 /// </remarks>
 public static class NumberToJson
 {
@@ -77,7 +79,7 @@ public static class NumberToJson
         for (var precision = 1; ; precision++)
         {
             var s = abs.ToString("E" + (precision - 1).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-            if (precision < 17 && double.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture) != abs)
+            if (precision < 17 && Numerics.JavaNumbers.ParseDouble(s) != abs)
             {
                 continue;
             }
