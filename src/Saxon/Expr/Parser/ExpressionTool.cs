@@ -1032,11 +1032,53 @@ public static class ExpressionTool
     /// <summary>The expression with its filters (non-positional ones, unless allowed) taken off.</summary>
     /// <param name="exp">The expression.</param>
     /// <param name="allowPositional">Whether to take off positional filters too.</param>
-    /// <remarks>Tail expressions and single-item filters aren't ported yet.</remarks>
-    public static Expression UnfilteredExpression(Expression exp, bool allowPositional) =>
-        exp is FilterExpression filter && (allowPositional || !filter.IsFilterIsPositional)
-            ? UnfilteredExpression(filter.SelectExpression, allowPositional)
-            : exp;
+    public static Expression UnfilteredExpression(Expression exp, bool allowPositional)
+    {
+        if (exp is FilterExpression filter && (allowPositional || !filter.IsFilterIsPositional))
+        {
+            return UnfilteredExpression(filter.SelectExpression, allowPositional);
+        }
+        if (exp is TailExpression tail && allowPositional)
+        {
+            return UnfilteredExpression(tail.BaseExpression, allowPositional);
+        }
+        if (exp is SingleItemFilter sif && allowPositional)
+        {
+            return UnfilteredExpression(sif.BaseExpression, allowPositional);
+        }
+        return exp;
+    }
+
+    /// <summary>
+    /// The axis an expression navigates by, after its filters are taken off: an axis step's
+    /// axis, or the common axis of a union, intersection or difference of steps; otherwise -1.
+    /// </summary>
+    /// <param name="exp">The expression.</param>
+    public static int GetAxisNavigation(Expression exp)
+    {
+        var unfiltered = UnfilteredExpression(exp, true);
+        if (unfiltered is AxisExpression ae)
+        {
+            return ae.Axis;
+        }
+        if (unfiltered is VennExpression venn)
+        {
+            var v1 = GetAxisNavigation(venn.LhsExpression);
+            var v2 = GetAxisNavigation(venn.RhsExpression);
+            if (v1 == v2)
+            {
+                return v1;
+            }
+        }
+        return -1;
+    }
+
+    /// <summary>Whether an expression calls a function of a given name.</summary>
+    /// <param name="exp">The expression.</param>
+    /// <param name="qName">The function's name.</param>
+    /// <param name="sameFocusOnly">Whether to look only at subexpressions with the same focus.</param>
+    public static bool CallsFunction(Expression exp, StructuredQName qName, bool sameFocusOnly) =>
+        Contains(exp, sameFocusOnly, e => e is FunctionCall fc && qName.Equals(fc.FunctionName));
 
     /// <summary>The expression's display form, in parentheses if it has operands.</summary>
     /// <param name="exp">The expression.</param>

@@ -18,7 +18,7 @@ namespace Saxon.Expr.Sort;
 /// <see cref="Optimize"/> leaves out two rewrites that only make evaluation faster: the one that
 /// pushes the sort through a <c>ConditionalSorter</c> (which Saxon-HE never makes), and the one
 /// that takes the first item of a path whose last step doesn't depend on the focus (it needs
-/// <c>FirstItemExpression</c>, which comes with the optimizer). Not ported: <c>toPattern</c>,
+/// <c>FirstItemExpression</c>, which comes with the optimizer). Not ported:
 /// export and streaming.
 /// </remarks>
 public class DocumentSorter : UnaryExpression
@@ -166,6 +166,10 @@ public class DocumentSorter : UnaryExpression
     /// <inheritdoc/>
     protected override int ComputeSpecialProperties() =>
         BaseExpression.SpecialProperties | StaticProperty.OrderedNodeset;
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath) =>
+        BaseExpression.ToPattern(config, firstInPath);
 
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)

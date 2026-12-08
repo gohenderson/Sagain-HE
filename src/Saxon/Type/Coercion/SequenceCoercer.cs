@@ -17,8 +17,8 @@ namespace Saxon.Type.Coercion;
 /// Applies the coercion rules to a sequence at run time, converting it to a required type.
 /// </summary>
 /// <remarks>
-/// Patterns, export, streaming and function types aren't ported yet, so <c>toPattern</c>,
-/// <c>export</c> and the mandatory function coercion are left out.
+/// Export, streaming and function types aren't ported yet, so <c>export</c> and the mandatory
+/// function coercion are left out.
 /// </remarks>
 public class SequenceCoercer : UnaryExpression
 {
@@ -146,6 +146,12 @@ public class SequenceCoercer : UnaryExpression
         }
         return this;
     }
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath) =>
+        _requiredType.Equals(SequenceType.GNodeSequence) || _requiredType.Equals(SequenceType.NodeSequence)
+            ? BaseExpression.ToPattern(config, firstInPath)
+            : base.ToPattern(config, firstInPath);
 
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)

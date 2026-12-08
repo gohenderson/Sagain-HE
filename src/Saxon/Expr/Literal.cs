@@ -17,7 +17,7 @@ namespace Saxon.Expr;
 
 /// <summary>A literal: an expression whose value is a constant, known at compile time.</summary>
 /// <remarks>
-/// Not yet ported: <c>toPattern</c>, push evaluation (<c>process</c>), export
+/// Not yet ported: push evaluation (<c>process</c>), export
 /// (<c>export</c>, <c>exportValue</c>, <c>exportAtomicValue</c>) and function literals
 /// (<see cref="MakeLiteral(IGroundedValue)"/> gives a plain literal for a function item until
 /// function items are ported).
@@ -148,6 +148,12 @@ public class Literal : Expression
 
     /// <inheritdoc/>
     public override bool IsVacuousExpression => GroundedValue.Length == 0;
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath) =>
+        IsEmptySequence(this)
+            ? new Pattern.ItemTypePattern(ErrorType.Instance)
+            : base.ToPattern(config, firstInPath);
 
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)

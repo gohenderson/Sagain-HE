@@ -17,7 +17,7 @@ namespace Saxon.Expr;
 /// <summary>The expression <c>/</c>: the document node at the root of the context node's tree.</summary>
 /// <remarks>
 /// JNodes aren't ported, so the JNode branches are left out and <see cref="ItemType"/>, before
-/// type checking, is a choice of the document node kind alone. Not ported: <c>toPattern</c>,
+/// type checking, is a choice of the document node kind alone. Not ported:
 /// export and streaming.
 /// </remarks>
 public class RootExpression : Expression
@@ -90,6 +90,10 @@ public class RootExpression : Expression
 
     /// <inheritdoc/>
     protected override bool EqualsExpression(Expression other) => other is RootExpression;
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath) =>
+        new Pattern.ItemTypePattern(NodeKindType.Document);
 
     /// <inheritdoc/>
     protected sealed override int ComputeCardinality() => StaticProperty.ExactlyOne;

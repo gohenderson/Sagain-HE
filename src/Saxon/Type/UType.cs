@@ -421,6 +421,10 @@ public sealed class UType : IEquatable<UType>
         return (_bits & other._bits) != 0;
     }
 
+    /// <summary>Whether an item is of one of the primitive types in this set.</summary>
+    /// <param name="item">The item.</param>
+    public bool Matches(IItem item) => Subsumes(GetUType(item));
+
     /// <summary>Whether this UType includes every type in the other.</summary>
     public bool Subsumes(UType other)
     {

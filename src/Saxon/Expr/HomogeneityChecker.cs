@@ -80,6 +80,10 @@ public sealed class HomogeneityChecker : UnaryExpression
     }
 
     /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath) =>
+        BaseExpression.ToPattern(config, firstInPath);
+
+    /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)
     {
         var hc = new HomogeneityChecker(BaseExpression.Copy(rebindings));

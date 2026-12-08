@@ -52,6 +52,9 @@ public sealed class SequenceType : IEquatable<SequenceType>
     /// <summary><c>xs:numeric?</c> (with the stand-in for <c>xs:numeric</c>: see <see cref="NumericType"/>).</summary>
     public static SequenceType OptionalNumeric { get; } = MakeOptional(NumericType.Instance);
 
+    /// <summary><c>xs:numeric</c> (with the stand-in for <c>xs:numeric</c>: see <see cref="NumericType"/>).</summary>
+    public static SequenceType SingleNumeric { get; } = new(NumericType.Instance, StaticProperty.ExactlyOne);
+
     /// <summary><c>xs:anyAtomicType*</c>.</summary>
     public static SequenceType AtomicSequence => BuiltInAtomicType.AnyAtomic.ZeroOrMore();
 

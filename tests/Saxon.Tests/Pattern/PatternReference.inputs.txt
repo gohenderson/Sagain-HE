@@ -1,0 +1,293 @@
+# XSLT patterns, for tools/reference/PatternReference.java and PatternReferenceTests.cs.
+# "doc<TAB>xml" sets the document whose nodes each pattern is matched against.
+doc	<doc xmlns:p="urn:p" id="d"><?pi data?><!--c1--><a id="a1" x="1">t1<b id="b1">t2</b><b id="b2" p:y="2"/><c/></a><a id="a2"><b id="b3"><b id="b4"/></b><p:b id="b5"/><!--c2-->text</a><p:e><p:f/>z</p:e></doc>
+/
+*
+a
+b
+c
+p:b
+p:*
+*:b
+*:f
+node()
+text()
+comment()
+processing-instruction()
+processing-instruction(pi)
+processing-instruction('pi')
+element()
+element(a)
+element(*)
+attribute()
+attribute(id)
+attribute(*)
+@*
+@id
+@p:y
+@p:*
+@*:y
+attribute::x
+child::a
+child::node()
+child::text()
+document-node()
+document-node(element(doc))
+document-node(element(a))
+namespace-node()
+namespace::*
+a/b
+a//b
+/doc
+/doc/a
+/doc/a/b
+//b
+//a/b
+doc//b
+a/b/b
+a//b//b
+b/b
+a/@id
+a//@*
+//@id
+a/text()
+a//text()
+a//node()
+a/node()
+/*
+/*/*
+/doc//p:f
+a | b
+a|b|c
+a union c
+@id | b
+a/b | c
+a/(b|c)
+a[1]
+a[2]
+b[1]
+b[2]
+b[3]
+b[last()]
+b[position() = 2]
+b[position() > 1]
+b[position() mod 2 = 1]
+a[@id]
+a[@id='a2']
+a[@x = 1]
+b[@id = 'b3']
+b[b]
+b[not(*)]
+a[b][2]
+a[b[2]]
+*[@id]
+*[2]
+*[last()]
+*[position() > 1]
+node()[1]
+text()[1]
+b[@id][1]
+a/b[1]
+a/b[2]
+a/b[last()]
+a[1]/b
+a[2]//b
+//b[1]
+//b[2]
+(//b)[2]
+b[.='t2']
+b[string(@id)]
+b[@id and @p:y]
+a[count(b) = 3]
+*[name() = 'c']
+*[local-name() = 'b']
+.
+.[self::a]
+.[. instance of element()]
+.[@id = 'b2']
+.[1]
+.[2]
+.[true()]
+.[false()]
+.[*]
+~element()
+~element(b)
+~attribute()
+~node()
+~item()
+~xs:integer
+~element()[@id]
+~element()[@id][2]
+id('a1')
+id('a1 b2')
+id('a1')/b
+id('b4')
+id('b2')/@id
+id('a2')//b
+root()
+root()/doc
+a except a[1]
+b except b[@id = 'b1']
+* except a
+b intersect b[1]
+a intersect *[@id]
+@* except @id
+b except //a/b
+//b except //b/b
+child::b except child::b[1]
+a/b except a/b[1]
+b//b
+a//b/b
+a/b//b
+//*
+//node()
+//text()
+//comment()
+//processing-instruction()
+//@*
+//@p:*
+/descendant::b
+descendant::b
+descendant-or-self::b
+a/descendant::b
+a/descendant-or-self::b
+a/child::b
+self::b
+self::node()
+self::a/b
+a/self::b
+a/b/self::b
+a/b[self::b]
+attribute::*/self::attribute()
+parent::a
+ancestor::a
+following-sibling::b
+b/..
+..
+b[../@id='a2']
+b[parent::a]
+b[ancestor::a/@id = 'a1']
+b[following-sibling::b]
+b[preceding-sibling::*]
+a[last()]/b
+b[1][@id='b1']
+b[@id='b2'][1]
+b[1 + 1]
+b[position()=1 or position()=3]
+a[@x][@id]
+*[3]
+p:*[1]
+p:b[1]
+p:e/p:f
+p:e/text()
+q:b
+Q{urn:p}b
+Q{urn:p}*
+Q{}a
+*:*
+@Q{urn:p}y
+doc('file:///nonexistent/x.xml')
+doc('file:///nonexistent/x.xml')//a
+$x
+$x/a
+key('k', 'v')
+1
+'a'
+a/1
+1 + 2
+a + b
+a, b
+if (a) then b else c
+a or b
+(a)
+(a|b)
+(a)/b
+(a|b)/c
+a/(b)
+.//b
+./b
+a/.
+.[a] | b
+(.)
+a[
+a[]
+a[1
+a/
+/b/
+b//
+//
+@
+a/@
+a::b
+foo::b
+child::
+@@a
+a[$x]
+b[current()]
+b[current()/@id = @id]
+b[. is current()]
+current()
+function() {1}
+map{}
+a[map{}?x]
+string(.)
+count(a)
+name()
+position()
+last()
+a/count(b)
+a/string()
+a[string()]
+following::b
+preceding::b
+ancestor-or-self::b
+namespace::node()
+namespace::comment()
+attribute::comment()
+attribute::node()
+child::attribute()
+child::document-node()
+descendant::attribute()
+document-node()/a
+document-node()//b
+element(b)/b
+element(a, xs:untyped)
+attribute(id, xs:untypedAtomic)
+schema-element(a)
+p:b[@id]
+a[p:b]
+*[@p:y]
+@p:y/..
+b/@p:y
+text()[.='text']
+text()[2]
+text()[last()]
+comment()[1]
+comment()[.='c2']
+node()[last()]
+a/node()[1]
+a/node()[last()]
+a/text()[1]
+processing-instruction()[1]
+/comment()
+/processing-instruction()
+/node()
+doc/@id
+doc/a/@x
+# id() over a document with xml:id attributes (the port's XmlReader loader doesn't see the
+# attribute types a DTD declares: ARCHITECTURE.md).
+doc	<doc xml:id="d"><a xml:id="a1" x="1">t1<b xml:id="b1">t2</b><b xml:id="b2"/><c/></a><a xml:id="a2"><b xml:id="b3"><b xml:id="b4"/></b><!--c2-->text</a></doc>
+id('a1')
+id('a1 b2')
+id('a1')/b
+id('b4')
+id('b2')/@xml:id
+id('a2')//b
+id('a2')/b/b
+id('d')
+id('nothing')
+id('a1')//text()
+b[id('b1')]
+b[. is id('b2')]
+a[@xml:id = 'a2']//b
+@xml:id[. = 'a1']

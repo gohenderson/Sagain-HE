@@ -24,7 +24,7 @@ namespace Saxon.Expr;
 /// against <c>gnode()*</c> as in the Java, without the conversion. The warning for an array
 /// constructor after <c>/</c> comes with arrays (PR 5).</para>
 /// <para>The XSLT-only rewrites in <see cref="Optimize"/> (<c>key()</c>, <c>copy-of</c> when
-/// streaming), <c>toPattern</c>, export and streaming aren't ported. Nor is the check that keeps
+/// streaming), export and streaming aren't ported. Nor is the check that keeps
 /// a path starting with <c>doc()</c> or <c>document()</c> from having its last predicate moved
 /// outside it: those functions aren't ported yet.</para>
 /// </remarks>
@@ -435,6 +435,68 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
 
     /// <inheritdoc/>
     public override int GetImplementationMethod() => IterateMethod;
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath)
+    {
+        var head = LeadingSteps;
+        if (head is Type.Coercion.SequenceCoercer coercer && ReferenceEquals(coercer.RequiredType.PrimaryType, AnyGNodeType.Instance))
+        {
+            head = coercer.BaseExpression;
+        }
+        var tail = LastStep;
+        if (head is RootExpression)
+        {
+            head = new AxisExpression(AxisInfo.Self, NodeKindType.Document);
+        }
+        if (head is ItemChecker checker)
+        {
+            // No need to type check the context item
+            if (checker.BaseExpression is ContextItemExpression)
+            {
+                return tail.ToPattern(config, firstInPath);
+            }
+        }
+        else if (tail is VennExpression ve && ve.Operator == OperatorSymbol.Union)
+        {
+            // Bug 4645. Rewrite a/(b|c) as (a/b union a/c). Not safe for intersect and except.
+            var lhExpansion = new SlashExpression(head.Copy(new RebindingMap()), ve.LhsExpression);
+            var rhExpansion = new SlashExpression(head.Copy(new RebindingMap()), ve.RhsExpression);
+            var topExpansion = new VennExpression(lhExpansion, ve.Operator, rhExpansion);
+            return topExpansion.ToPattern(config, firstInPath);
+        }
+
+        var tailPattern = tail.ToPattern(config, false);
+        if (tailPattern is Pattern.NodeTestPattern)
+        {
+            if (tailPattern.ItemType is ErrorType)
+            {
+                return tailPattern;
+            }
+        }
+        else if (tailPattern is Pattern.GeneralNodePattern)
+        {
+            return new Pattern.GeneralNodePattern(this, tailPattern.ItemType);
+        }
+
+        var axis = AxisInfo.Parent;
+        Pattern.MatchPattern? headPattern = null;
+        if (head is SlashExpression start && start.ActionExpression is AxisExpression mid &&
+            mid.Axis == AxisInfo.DescendantOrSelf &&
+            (mid.NodeTest is null || ReferenceEquals(mid.NodeTest, AnyGNodeType.Instance)))
+        {
+            axis = AxisInfo.Ancestor;
+            headPattern = start.SelectExpression.ToPattern(config, firstInPath);
+        }
+        if (headPattern is null)
+        {
+            axis = Pattern.PatternMaker.GetAxisForPathStep(tail);
+            headPattern = head is ContextItemExpression
+                ? Pattern.AnchorPattern.Instance
+                : head.ToPattern(config, firstInPath);
+        }
+        return new Pattern.AncestorQualifiedPattern(tailPattern, headPattern, axis);
+    }
 
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)

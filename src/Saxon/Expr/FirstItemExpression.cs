@@ -11,7 +11,7 @@ using Saxon.Om;
 namespace Saxon.Expr;
 
 /// <summary>The first item of a sequence: <c>E[1]</c>.</summary>
-/// <remarks><c>toPattern</c> and streaming aren't ported.</remarks>
+/// <remarks>Streaming isn't ported.</remarks>
 public sealed class FirstItemExpression : SingleItemFilter
 {
     private FirstItemExpression(Expression @base)
@@ -27,6 +27,17 @@ public sealed class FirstItemExpression : SingleItemFilter
     /// <inheritdoc/>
     protected override int ComputeCardinality() =>
         Value.Cardinality.AllowsZero(BaseExpression.Cardinality) ? StaticProperty.AllowsZeroOrOne : StaticProperty.AllowsOne;
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath)
+    {
+        var basePattern = BaseExpression.ToPattern(config, firstInPath);
+        if (BaseExpression is AxisExpression ae && ae.Axis == AxisInfo.Child && basePattern is Pattern.NodeTestPattern ntp)
+        {
+            return new Pattern.SimplePositionalPattern(ntp.NodeTest, 1);
+        }
+        return new Pattern.GeneralNodePattern(this, basePattern.ItemType);
+    }
 
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)
