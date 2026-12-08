@@ -31,10 +31,9 @@ namespace Saxon.Serialize;
 /// serialized (SAX, StAX, a tree builder), come with the APIs that use them.
 /// </para>
 /// <para>
-/// Ported so far: the xml, text, json and adaptive output methods. The html and xhtml methods
-/// throw <see cref="NotSupportedException"/> until they are ported, and so does leaving the
+/// Ported so far: the xml, html, xhtml, text, json and adaptive output methods. Leaving the
 /// method out (the Java's <c>UncommittedSerializer</c>, which chooses xml or html by the first
-/// element). Saxon-PE's methods and next-in-chain (XSLT) aren't in Saxon-HE. A user-defined
+/// element) throws <see cref="NotSupportedException"/> until it is ported. Saxon-PE's methods and next-in-chain (XSLT) aren't in Saxon-HE. A user-defined
 /// method, which the Java loads as a Java class by name, isn't supported (SECURITY.md: no
 /// reflexive loading): it fails as an unknown class does in the Java (SXCH0004).
 /// </para>
@@ -133,8 +132,17 @@ public class SerializerFactory
                     return CustomizeAdaptiveSerializer(ae, props, characterMapExpander, normalizer);
                 }
             case "html":
+                emitter = NewHtmlEmitter(props);
+                emitter.PipelineConfiguration = pipe;
+                emitter.SetUnicodeWriter(writer);
+                target = CreateHtmlSerializer(emitter, parameters, pipe);
+                break;
             case "xhtml":
-                throw new NotSupportedException("The " + method + " output method isn't ported yet");
+                emitter = NewXhtmlEmitter(props);
+                emitter.PipelineConfiguration = pipe;
+                emitter.SetUnicodeWriter(writer);
+                target = CreateXhtmlSerializer(emitter, parameters, pipe);
+                break;
             default:
                 if (method.StartsWith("{", StringComparison.Ordinal))
                 {
@@ -333,6 +341,104 @@ public class SerializerFactory
         return MakeSequenceNormalizer(target, props);
     }
 
+    /// <summary>The pipeline of the html output method, ending in an emitter.</summary>
+    /// <param name="emitter">The emitter.</param>
+    /// <param name="parameters">The serialization parameters.</param>
+    /// <param name="pipe">The pipeline configuration.</param>
+    protected virtual SequenceReceiver CreateHtmlSerializer(Emitter emitter, SerializationProperties parameters,
+        PipelineConfiguration pipe)
+    {
+        if (parameters is null)
+        {
+            throw new ArgumentNullException(nameof(parameters));
+        }
+        IReceiver target = emitter;
+        var props = parameters.Properties;
+        if (props.GetProperty(OutputKeys.Indent) != "no")
+        {
+            target = NewHtmlIndenter(target, props);
+        }
+        target = new NamespaceDifferencer(target, props);
+        target = InjectUnicodeNormalizer(parameters, target);
+        target = InjectCharacterMapExpander(parameters, target, true);
+        if (!string.IsNullOrEmpty(props.GetProperty(OutputKeys.CdataSectionElements)))
+        {
+            target = NewCdataFilter(target, props);
+        }
+        if (SaxonOutputKeys.IsHtmlVersion5(props))
+        {
+            target = AddHtml5Component(target, props);
+        }
+        if (props.GetProperty(SaxonOutputKeys.EscapeUriAttributes) != "no")
+        {
+            target = NewHtmlUriEscaper(target, props);
+        }
+        if (props.GetProperty(SaxonOutputKeys.IncludeContentType) != "no")
+        {
+            target = NewHtmlMetaTagAdjuster(target, props);
+        }
+        if (!string.IsNullOrEmpty(props.GetProperty(SaxonOutputKeys.AttributeOrder)))
+        {
+            target = NewAttributeSorter(target, props);
+        }
+        return MakeSequenceNormalizer(target, props);
+    }
+
+    /// <summary>The pipeline of the xhtml output method, ending in an emitter.</summary>
+    /// <param name="emitter">The emitter.</param>
+    /// <param name="parameters">The serialization parameters.</param>
+    /// <param name="pipe">The pipeline configuration.</param>
+    protected virtual SequenceReceiver CreateXhtmlSerializer(Emitter emitter, SerializationProperties parameters,
+        PipelineConfiguration pipe)
+    {
+        if (parameters is null)
+        {
+            throw new ArgumentNullException(nameof(parameters));
+        }
+        IReceiver target = emitter;
+        var props = parameters.Properties;
+        if (props.GetProperty(OutputKeys.Indent) != "no")
+        {
+            target = NewXhtmlIndenter(target, props);
+        }
+        target = new NamespaceDifferencer(target, props);
+        target = InjectUnicodeNormalizer(parameters, target);
+        target = InjectCharacterMapExpander(parameters, target, true);
+        if (!string.IsNullOrEmpty(props.GetProperty(OutputKeys.CdataSectionElements)))
+        {
+            target = NewCdataFilter(target, props);
+        }
+        if (SaxonOutputKeys.IsXhtmlHtmlVersion5(props))
+        {
+            target = AddHtml5Component(target, props);
+        }
+        if (props.GetProperty(SaxonOutputKeys.EscapeUriAttributes) != "no")
+        {
+            target = NewXhtmlUriEscaper(target, props);
+        }
+        if (props.GetProperty(SaxonOutputKeys.IncludeContentType) != "no")
+        {
+            target = NewXhtmlMetaTagAdjuster(target, props);
+        }
+        if (!string.IsNullOrEmpty(props.GetProperty(SaxonOutputKeys.AttributeOrder)))
+        {
+            target = NewAttributeSorter(target, props);
+        }
+        return MakeSequenceNormalizer(target, props);
+    }
+
+    /// <summary>
+    /// The step that does HTML5's namespace work: a <see cref="NamespaceReducer"/> and an
+    /// <see cref="XhtmlPrefixRemover"/>.
+    /// </summary>
+    /// <param name="target">The rest of the pipeline.</param>
+    /// <param name="outputProperties">The serialization parameters.</param>
+    public virtual IReceiver AddHtml5Component(IReceiver target, OutputProperties outputProperties)
+    {
+        target = new NamespaceReducer(target);
+        return new XhtmlPrefixRemover(target);
+    }
+
     /// <summary>The pipeline of the text output method, ending in an emitter.</summary>
     /// <param name="emitter">The emitter.</param>
     /// <param name="parameters">The serialization parameters.</param>
@@ -388,6 +494,16 @@ public class SerializerFactory
     /// <param name="properties">The serialization parameters.</param>
     protected virtual Emitter NewXmlEmitter(OutputProperties properties) => new XmlEmitter();
 
+    /// <summary>The emitter of the html method: HTML5's, or HTML 4's for an html-version below 5.</summary>
+    /// <param name="properties">The serialization parameters.</param>
+    protected virtual Emitter NewHtmlEmitter(OutputProperties properties) =>
+        SaxonOutputKeys.IsHtmlVersion5(properties) ? new Html50Emitter() : new Html40Emitter();
+
+    /// <summary>The emitter of the xhtml method: XHTML5's, or XHTML 1's for an html-version below 5.</summary>
+    /// <param name="properties">The serialization parameters.</param>
+    protected virtual Emitter NewXhtmlEmitter(OutputProperties properties) =>
+        SaxonOutputKeys.IsXhtmlHtmlVersion5(properties) ? new Xhtml5Emitter() : new Xhtml1Emitter();
+
     /// <summary>A filter for the text method's output: none (Saxon-PE adds one).</summary>
     /// <param name="nextReceiver">The rest of the pipeline.</param>
     /// <param name="properties">The serialization parameters.</param>
@@ -405,6 +521,63 @@ public class SerializerFactory
         r.SetOutputProperties(outputProperties);
         return r;
     }
+
+    /// <summary>The indenter of the html method.</summary>
+    /// <param name="nextReceiver">The rest of the pipeline.</param>
+    /// <param name="outputProperties">The serialization parameters.</param>
+    protected virtual ProxyReceiver NewHtmlIndenter(IReceiver nextReceiver, OutputProperties outputProperties)
+    {
+        var r = new HtmlIndenter(nextReceiver, "html");
+        r.SetOutputProperties(outputProperties);
+        return r;
+    }
+
+    /// <summary>The indenter of the xhtml method.</summary>
+    /// <param name="nextReceiver">The rest of the pipeline.</param>
+    /// <param name="outputProperties">The serialization parameters.</param>
+    protected virtual ProxyReceiver NewXhtmlIndenter(IReceiver nextReceiver, OutputProperties outputProperties)
+    {
+        var htmlVersion = (outputProperties ?? throw new ArgumentNullException(nameof(outputProperties)))
+            .GetProperty("html-version");
+        var method = htmlVersion is not null && htmlVersion.StartsWith("5", StringComparison.Ordinal) ? "xhtml5" : "xhtml";
+        var r = new HtmlIndenter(nextReceiver, method);
+        r.SetOutputProperties(outputProperties);
+        return r;
+    }
+
+    /// <summary>The filter that adds or replaces the content-type meta tag, for the xhtml method.</summary>
+    /// <param name="nextReceiver">The rest of the pipeline.</param>
+    /// <param name="outputProperties">The serialization parameters.</param>
+    protected virtual MetaTagAdjuster NewXhtmlMetaTagAdjuster(IReceiver nextReceiver, OutputProperties outputProperties)
+    {
+        var r = new MetaTagAdjuster(nextReceiver);
+        r.SetIsXhtml(true);
+        r.SetOutputProperties(outputProperties);
+        return r;
+    }
+
+    /// <summary>The filter that adds or replaces the content-type meta tag, for the html method.</summary>
+    /// <param name="nextReceiver">The rest of the pipeline.</param>
+    /// <param name="outputProperties">The serialization parameters.</param>
+    protected virtual MetaTagAdjuster NewHtmlMetaTagAdjuster(IReceiver nextReceiver, OutputProperties outputProperties)
+    {
+        var r = new MetaTagAdjuster(nextReceiver);
+        r.SetIsXhtml(false);
+        r.SetOutputProperties(outputProperties);
+        return r;
+    }
+
+    /// <summary>The filter that escapes URI attributes, for the html method.</summary>
+    /// <param name="nextReceiver">The rest of the pipeline.</param>
+    /// <param name="outputProperties">The serialization parameters.</param>
+    protected virtual ProxyReceiver NewHtmlUriEscaper(IReceiver nextReceiver, OutputProperties outputProperties) =>
+        new HtmlUriEscaper(nextReceiver);
+
+    /// <summary>The filter that escapes URI attributes, for the xhtml method.</summary>
+    /// <param name="nextReceiver">The rest of the pipeline.</param>
+    /// <param name="outputProperties">The serialization parameters.</param>
+    protected virtual ProxyReceiver NewXhtmlUriEscaper(IReceiver nextReceiver, OutputProperties outputProperties) =>
+        new XhtmlUriEscaper(nextReceiver);
 
     /// <summary>The filter that writes CDATA sections.</summary>
     /// <param name="nextReceiver">The rest of the pipeline.</param>

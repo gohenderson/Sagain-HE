@@ -173,7 +173,7 @@ Bottom-up, so each step can be tested on its own against the Java:
       `format-dateTime` (done), then JSON (`parse-json`, `json-to-xml` and `xml-to-json`: done).
    6. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`. The xml and text output methods and `fn:serialize`
-   (done), then JSON and adaptive (done), then HTML and XHTML.
+   (done), then JSON and adaptive (done), then HTML and XHTML (done).
 4. XQuery: `query`.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
@@ -1018,12 +1018,15 @@ Ported: `functions.Serialize`; `serialize.Emitter`, `XMLEmitter`, `TEXTEmitter`,
 `SerializationProperties` and `SerializationParamsHandler`; the character sets of
 `serialize.charcode` (`CharacterSet`, `CharacterSetFactory`, `UTF8CharacterSet`,
 `UTF16CharacterSet`, `ASCIICharacterSet`, `ISO88591CharacterSet` and `JavaCharacterSet`, which is
-`EncodingCharacterSet`); `lib.SerializerFactory` (the xml and text methods), `SaxonOutputKeys`;
+`EncodingCharacterSet`); `lib.SerializerFactory`, `SaxonOutputKeys`;
 `event.SequenceNormalizer` and its two subclasses, `NamespaceDifferencer`, and
 `SequenceReceiver`'s `flatten` and `decompose`; and `ResultDocument`'s static
 `setSerializationProperty`. Then the json and adaptive methods: `JSONEmitter`,
 `JSONSerializer` and `AdaptiveEmitter`, with `event.SequenceWriter` and `Sink`,
-`query.QueryResult`'s `serialize` (in part) and `serialize.jcs.NumberToJSON` (in part).
+`query.QueryResult`'s `serialize` (in part) and `serialize.jcs.NumberToJSON` (in part). Then
+the html and xhtml methods: `HTMLEmitter`, `HTML40Emitter`, `HTML50Emitter`, `XHTML1Emitter`,
+`XHTML5Emitter`, `HTMLTagHashSet`, `HTMLIndenter`, `MetaTagAdjuster`, `HTMLURIEscaper`,
+`XHTMLURIEscaper`, `XHTMLPrefixRemover` and `event.NamespaceReducer`.
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -1053,9 +1056,13 @@ Shape (idiomatic .NET, same behaviour):
 - `SequenceWriter` always builds tiny trees: the Java's choice of tree model, and mutable
   (linked) trees, come later. `AdaptiveEmitter.setNormalizationForm`, which does nothing,
   isn't ported.
-- Not ported yet: the html and xhtml methods, and leaving the method out
-  (`UncommittedSerializer`, which chooses xml or html by the first element); they throw
-  `NotSupportedException`. `XML10ContentChecker` (for XML 1.1 input), `TreeReceiver`, and the
+- `HTMLURIEscaper.escapeURL` takes no configuration (the Java's doesn't use it), and its
+  `isUrlAttribute` is static. `HTMLEmitter.setEscapeNonAscii` and `startContentOLD`, which
+  nothing calls, aren't ported. `NamespaceReducer`, which in 13.1 records no namespaces (only
+  the depth of open elements), keeps what can be seen: it passes everything on, knows only
+  `xml` and the null namespace, and throws on an end tag with no start tag.
+- Not ported yet: leaving the method out (`UncommittedSerializer`, which chooses xml or html
+  by the first element); it throws `NotSupportedException`. `XML10ContentChecker` (for XML 1.1 input), `TreeReceiver`, and the
   validation filter of schema-aware Saxon aren't ported. Saxon-PE's methods and
   `saxon:next-in-chain` (XSLT) aren't in Saxon-HE.
 - A user-defined method, a class the Java loads by name, isn't loaded (SECURITY.md): it is
@@ -1063,12 +1070,15 @@ Shape (idiomatic .NET, same behaviour):
 - `SequenceReceiver.decompose` passes over a JNode (XPath 4.0's JSON trees, not ported), where
   the Java appends its content.
 
-Checked against the Java: QT3's `fn-serialize` (all but the two html tests pass), the
+Checked against the Java: QT3's `fn-serialize` (all pass), the
 reference answers (fn:serialize with maps and `output:serialization-parameters` elements, its
 errors, encodings, character maps, CDATA sections, indentation, the XML declaration, Saxon's
-own parameters, and the json and adaptive methods with each kind of item), and
-`SerializerTests` (the character sets, characters outside the encoding, and the numbers of
-JSON), checked with the Java's `CharacterSetFactory`, `SerializerFactory` and `NumberToJSON`.
+own parameters, the json and adaptive methods with each kind of item, and the html and xhtml
+methods: versions, doctypes, empty and boolean elements, script and style, URI escaping, meta
+tags, indentation and HTML5's prefixes), and `SerializerTests` (the character sets,
+characters outside the encoding, the numbers of JSON, URI escaping and `NamespaceReducer`),
+checked with the Java's `CharacterSetFactory`, `SerializerFactory`, `NumberToJSON`,
+`HTMLURIEscaper` and `NamespaceReducer`.
 
 Java bugs not kept (each has a test in `SerializerTests`, and each was checked against the
 Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
@@ -1078,6 +1088,12 @@ Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `AdaptiveEmitter.indent` grows its static indentation string by 16 spaces on every call
   (its test is the wrong way round), shared by every thread; the port makes each indent
   as it's needed, with the same output.
+- `HTMLEmitter.emptyTags` is one static set that `HTML50Emitter` adds HTML5's empty elements
+  to, so HTML 4 writes `<wbr>` or `<wbr></wbr>` depending on whether HTML5 has been used in
+  the JVM; the port keeps a set for each emitter (the fresh JVM's answer).
+- `XHTMLURIEscaper.startElement` calls the html method's test for URI attributes (case-blind,
+  any namespace), not its own; the port escapes only no-namespace attributes of XHTML
+  elements, case-sensitively.
 
 ### `net.sf.saxon.expr.number` and `lib.Numberer`: numberers
 
