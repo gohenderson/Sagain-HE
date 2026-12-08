@@ -72,6 +72,7 @@ a test (CLAUDE.md).
 | 53 | `functions/FormatDate.formatNumber` | Gives an empty string for a name presentation of a component that has no names, such as `[DN]` | [#32] | No |
 | 54 | `functions/FormatDate.formatTimeZone` | Throws `IndexOutOfBoundsException` for `[Zt]` when the timezone isn't zero | [#32] | No |
 | 55 | `ma/json/XMLToJsonFn.convertToJson` | Accepts any node: an attribute throws `IllegalArgumentException`, a text node gives "" | [#36] | No |
+| 56 | `functions/ResolveURI.resolve` | Returns an absolute relative URI with its spaces escaped as `%20` | [#39] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -682,6 +683,21 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `FormatDateTests.ZForZeroWithNoPictureIsTheDefault`.
 - **Reported to Saxonica:** no.
 
+### 56. `ResolveURI.resolve` returns an absolute relative URI with its spaces escaped
+
+- **Java:** `functions/ResolveURI.java`, `resolve()`, lines 77-97.
+- **What goes wrong:** `java.net.URI` rejects spaces, so `resolve` replaces each space in
+  both URIs with `%20` before parsing them, and puts the spaces back in the result at the
+  end. But when the relative URI is absolute, it's returned straight away in its escaped form,
+  so `resolve-uri('http://x/a b')` and `resolve-uri('http://x/a b', 'http://h/')` give
+  `http://x/a%20b`. The function is to do no percent-encoding, and returns an absolute
+  `$relative` as it is (F&O 3.1, 7.1).
+- **Confirmed:** on the Java reference build, with the reference program
+  (`XPathReference.java`) on those two calls.
+- **Port:** returns the relative URI as it was given.
+- **Test:** `XPathTests.AnAbsoluteUriWithSpacesIsReturnedAsItIs`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.ma.map`
 
 ### 30. `RemovalsList.add` counts a position that is already removed
@@ -960,3 +976,4 @@ owner of this repository.
 [#31]: https://github.com/gohenderson/XsltSharp/pull/31
 [#32]: https://github.com/gohenderson/XsltSharp/pull/32
 [#36]: https://github.com/gohenderson/XsltSharp/pull/36
+[#39]: https://github.com/gohenderson/XsltSharp/pull/39

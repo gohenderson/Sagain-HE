@@ -37,6 +37,25 @@ public class XPathTests
     }
 
     [Theory]
+    [InlineData("resolve-uri('http://x/a b')")]
+    [InlineData("resolve-uri('http://x/a b', 'http://h/')")]
+    public void AnAbsoluteUriWithSpacesIsReturnedAsItIs(string xpath)
+    {
+        // SAXON-BUGS.md 56: the Java gives http://x/a%20b.
+        Assert.Equal("http://x/a b", Assert.Single(Run(xpath)).StringValue);
+    }
+
+    [Theory]
+    [InlineData("resolve-uri('a', 'jar:file:/x.jar!/a/b')")]
+    [InlineData("resolve-uri('a', 'file:////server/share/b')")]
+    public void ResolvingAgainstJarAndUncBasesIsNotPortedYet(string xpath)
+    {
+        // The Java resolves these with java.net.URL and its protocol handlers.
+        var e = Assert.Throws<NotSupportedException>(() => Run(xpath));
+        Assert.Contains("isn't ported yet", e.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("a/b")]
     [InlineData("a")]
     [InlineData("a[@x = 1]")]
