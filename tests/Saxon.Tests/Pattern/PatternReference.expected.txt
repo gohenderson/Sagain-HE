@@ -1,0 +1,289 @@
+doc\t<doc xmlns:p="urn:p" id="d"><?pi data?><!--c1--><a id="a1" x="1">t1<b id="b1">t2</b><b id="b2" p:y="2"/><c/></a><a id="a2"><b id="b3"><b id="b4"/></b><p:b id="b5"/><!--c2-->text</a><p:e><p:f/>z</p:e></doc>
+/	ItemTypePattern {document-node()} p=-0.5 u=document t=document-node() [/]
+*	NodeTestPattern {element()} p=-0.5 u=element t=element() [/doc /doc/a[1] /doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/p:e[1] /doc/p:e[1]/p:f[1]]
+a	NodeTestPattern {element(Q{}a)} p=0.0 u=element t=element(Q{}a) [/doc/a[1] /doc/a[2]]
+b	NodeTestPattern {element(Q{}b)} p=0.0 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+c	NodeTestPattern {element(Q{}c)} p=0.0 u=element t=element(Q{}c) [/doc/a[1]/c[1]]
+p:b	NodeTestPattern {element(Q{urn:p}b)} p=0.0 u=element t=element(Q{urn:p}b) [/doc/a[2]/p:b[1]]
+p:*	NodeTestPattern {element(Q{urn:p}*)} p=-0.25 u=element t=element(Q{urn:p}*) [/doc/a[2]/p:b[1] /doc/p:e[1] /doc/p:e[1]/p:f[1]]
+*:b	NodeTestPattern {element(*:b)} p=-0.25 u=element t=element(*:b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1]]
+*:f	NodeTestPattern {element(*:f)} p=-0.25 u=element t=element(*:f) [/doc/p:e[1]/p:f[1]]
+node()	NodeTestPattern {(comment()|element()|processing-instruction()|text())} p=-0.5 u=comment|element|processing-instruction|text t=(comment()|element()|processing-instruction()|text()) [/doc /doc/processing-instruction()[1] /doc/comment()[1] /doc/a[1] /doc/a[1]/text()[1] /doc/a[1]/b[1] /doc/a[1]/b[1]/text()[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/a[2]/comment()[1] /doc/a[2]/text()[1] /doc/p:e[1] /doc/p:e[1]/p:f[1] /doc/p:e[1]/text()[1]]
+text()	NodeTestPattern {text()} p=-0.5 u=text t=text() [/doc/a[1]/text()[1] /doc/a[1]/b[1]/text()[1] /doc/a[2]/text()[1] /doc/p:e[1]/text()[1]]
+comment()	NodeTestPattern {comment()} p=-0.5 u=comment t=comment() [/doc/comment()[1] /doc/a[2]/comment()[1]]
+processing-instruction()	NodeTestPattern {processing-instruction()} p=-0.5 u=processing-instruction t=processing-instruction() [/doc/processing-instruction()[1]]
+processing-instruction(pi)	NodeTestPattern {processing-instruction(Q{}pi)} p=0.0 u=processing-instruction t=processing-instruction(Q{}pi) [/doc/processing-instruction()[1]]
+processing-instruction('pi')	NodeTestPattern {processing-instruction(Q{}pi)} p=0.0 u=processing-instruction t=processing-instruction(Q{}pi) [/doc/processing-instruction()[1]]
+element()	NodeTestPattern {element()} p=-0.5 u=element t=element() [/doc /doc/a[1] /doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/p:e[1] /doc/p:e[1]/p:f[1]]
+element(a)	NodeTestPattern {element(Q{}a)} p=0.0 u=element t=element(Q{}a) [/doc/a[1] /doc/a[2]]
+element(*)	NodeTestPattern {element(*)} p=-0.5 u=element t=element(*) [/doc /doc/a[1] /doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/p:e[1] /doc/p:e[1]/p:f[1]]
+attribute()	NodeTestPattern {attribute()} p=-0.5 u=attribute t=attribute() [/doc/@id /doc/a[1]/@id /doc/a[1]/@x /doc/a[1]/b[1]/@id /doc/a[1]/b[2]/@id /doc/a[1]/b[2]/@p:y /doc/a[2]/@id /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+attribute(id)	NodeTestPattern {attribute(Q{}id)} p=0.0 u=attribute t=attribute(Q{}id) [/doc/@id /doc/a[1]/@id /doc/a[1]/b[1]/@id /doc/a[1]/b[2]/@id /doc/a[2]/@id /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+attribute(*)	NodeTestPattern {attribute(*)} p=-0.5 u=attribute t=attribute(*) [/doc/@id /doc/a[1]/@id /doc/a[1]/@x /doc/a[1]/b[1]/@id /doc/a[1]/b[2]/@id /doc/a[1]/b[2]/@p:y /doc/a[2]/@id /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+@*	NodeTestPattern {attribute()} p=-0.5 u=attribute t=attribute() [/doc/@id /doc/a[1]/@id /doc/a[1]/@x /doc/a[1]/b[1]/@id /doc/a[1]/b[2]/@id /doc/a[1]/b[2]/@p:y /doc/a[2]/@id /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+@id	NodeTestPattern {attribute(Q{}id)} p=0.0 u=attribute t=attribute(Q{}id) [/doc/@id /doc/a[1]/@id /doc/a[1]/b[1]/@id /doc/a[1]/b[2]/@id /doc/a[2]/@id /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+@p:y	NodeTestPattern {attribute(Q{urn:p}y)} p=0.0 u=attribute t=attribute(Q{urn:p}y) [/doc/a[1]/b[2]/@p:y]
+@p:*	NodeTestPattern {attribute(Q{urn:p}*)} p=-0.25 u=attribute t=attribute(Q{urn:p}*) [/doc/a[1]/b[2]/@p:y]
+@*:y	NodeTestPattern {attribute(*:y)} p=-0.25 u=attribute t=attribute(*:y) [/doc/a[1]/b[2]/@p:y]
+attribute::x	NodeTestPattern {attribute(Q{}x)} p=0.0 u=attribute t=attribute(Q{}x) [/doc/a[1]/@x]
+child::a	NodeTestPattern {element(Q{}a)} p=0.0 u=element t=element(Q{}a) [/doc/a[1] /doc/a[2]]
+child::node()	NodeTestPattern {(comment()|element()|processing-instruction()|text())} p=-0.5 u=comment|element|processing-instruction|text t=(comment()|element()|processing-instruction()|text()) [/doc /doc/processing-instruction()[1] /doc/comment()[1] /doc/a[1] /doc/a[1]/text()[1] /doc/a[1]/b[1] /doc/a[1]/b[1]/text()[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/a[2]/comment()[1] /doc/a[2]/text()[1] /doc/p:e[1] /doc/p:e[1]/p:f[1] /doc/p:e[1]/text()[1]]
+child::text()	NodeTestPattern {text()} p=-0.5 u=text t=text() [/doc/a[1]/text()[1] /doc/a[1]/b[1]/text()[1] /doc/a[2]/text()[1] /doc/p:e[1]/text()[1]]
+document-node()	NodeTestPattern {document-node()} p=-0.5 u=document t=document-node() [/]
+document-node(element(doc))	NodeTestPattern {document-node(element(Q{}doc))} p=0.0 u=document t=document-node(element(Q{}doc)) [/]
+document-node(element(a))	NodeTestPattern {document-node(element(Q{}a))} p=0.0 u=document t=document-node(element(Q{}a)) []
+namespace-node()	NodeTestPattern {namespace-node()} p=-0.5 u=namespace t=namespace-node() [/doc/namespace::p /doc/namespace::xml /doc/a[1]/namespace::p /doc/a[1]/namespace::xml /doc/a[1]/b[1]/namespace::p /doc/a[1]/b[1]/namespace::xml /doc/a[1]/b[2]/namespace::p /doc/a[1]/b[2]/namespace::xml /doc/a[1]/c[1]/namespace::p /doc/a[1]/c[1]/namespace::xml /doc/a[2]/namespace::p /doc/a[2]/namespace::xml /doc/a[2]/b[1]/namespace::p /doc/a[2]/b[1]/namespace::xml /doc/a[2]/b[1]/b[1]/namespace::p /doc/a[2]/b[1]/b[1]/namespace::xml /doc/a[2]/p:b[1]/namespace::p /doc/a[2]/p:b[1]/namespace::xml /doc/p:e[1]/namespace::p /doc/p:e[1]/namespace::xml /doc/p:e[1]/p:f[1]/namespace::p /doc/p:e[1]/p:f[1]/namespace::xml]
+namespace::*	NodeTestPattern {namespace-node()} p=-0.5 u=namespace t=namespace-node() [/doc/namespace::p /doc/namespace::xml /doc/a[1]/namespace::p /doc/a[1]/namespace::xml /doc/a[1]/b[1]/namespace::p /doc/a[1]/b[1]/namespace::xml /doc/a[1]/b[2]/namespace::p /doc/a[1]/b[2]/namespace::xml /doc/a[1]/c[1]/namespace::p /doc/a[1]/c[1]/namespace::xml /doc/a[2]/namespace::p /doc/a[2]/namespace::xml /doc/a[2]/b[1]/namespace::p /doc/a[2]/b[1]/namespace::xml /doc/a[2]/b[1]/b[1]/namespace::p /doc/a[2]/b[1]/b[1]/namespace::xml /doc/a[2]/p:b[1]/namespace::p /doc/a[2]/p:b[1]/namespace::xml /doc/p:e[1]/namespace::p /doc/p:e[1]/namespace::xml /doc/p:e[1]/p:f[1]/namespace::p /doc/p:e[1]/p:f[1]/namespace::xml]
+a/b	AncestorQualifiedPattern {element(Q{}a)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]]
+a//b	AncestorQualifiedPattern {element(Q{}a)//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+/doc	AncestorQualifiedPattern {document-node()/element(Q{}doc)} p=0.5 u=element t=element(Q{}doc) [/doc]
+/doc/a	AncestorQualifiedPattern {document-node()/element(Q{}doc)/element(Q{}a)} p=0.5 u=element t=element(Q{}a) [/doc/a[1] /doc/a[2]]
+/doc/a/b	AncestorQualifiedPattern {document-node()/element(Q{}doc)/element(Q{}a)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]]
+//b	AncestorQualifiedPattern {document-node()//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+//a/b	AncestorQualifiedPattern {document-node()//element(Q{}a)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]]
+doc//b	AncestorQualifiedPattern {element(Q{}doc)//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+a/b/b	AncestorQualifiedPattern {element(Q{}a)/element(Q{}b)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]/b[1]]
+a//b//b	AncestorQualifiedPattern {element(Q{}a)//element(Q{}b)//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]/b[1]]
+b/b	AncestorQualifiedPattern {element(Q{}b)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]/b[1]]
+a/@id	AncestorQualifiedPattern {element(Q{}a)/attribute(Q{}id)} p=0.5 u=attribute t=attribute() [/doc/a[1]/@id /doc/a[2]/@id]
+a//@*	AncestorQualifiedPattern {element(Q{}a)//element()/attribute()} p=0.5 u=attribute t=attribute() [/doc/a[1]/@id /doc/a[1]/@x /doc/a[1]/b[1]/@id /doc/a[1]/b[2]/@id /doc/a[1]/b[2]/@p:y /doc/a[2]/@id /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+//@id	AncestorQualifiedPattern {document-node()//element()/attribute(Q{}id)} p=0.5 u=attribute t=attribute() [/doc/@id /doc/a[1]/@id /doc/a[1]/b[1]/@id /doc/a[1]/b[2]/@id /doc/a[2]/@id /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+a/text()	AncestorQualifiedPattern {element(Q{}a)/text()} p=0.5 u=text t=text() [/doc/a[1]/text()[1] /doc/a[2]/text()[1]]
+a//text()	AncestorQualifiedPattern {element(Q{}a)//text()} p=0.5 u=text t=text() [/doc/a[1]/text()[1] /doc/a[1]/b[1]/text()[1] /doc/a[2]/text()[1]]
+a//node()	AncestorQualifiedPattern {element(Q{}a)//(comment()|element()|processing-instruction()|text())} p=0.5 u=comment|element|processing-instruction|text t=(comment()|element()|processing-instruction()|text()) [/doc/a[1]/text()[1] /doc/a[1]/b[1] /doc/a[1]/b[1]/text()[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/a[2]/comment()[1] /doc/a[2]/text()[1]]
+a/node()	AncestorQualifiedPattern {element(Q{}a)/(comment()|element()|processing-instruction()|text())} p=0.5 u=comment|element|processing-instruction|text t=(comment()|element()|processing-instruction()|text()) [/doc/a[1]/text()[1] /doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2]/b[1] /doc/a[2]/p:b[1] /doc/a[2]/comment()[1] /doc/a[2]/text()[1]]
+/*	AncestorQualifiedPattern {document-node()/element()} p=0.5 u=element t=element() [/doc]
+/*/*	AncestorQualifiedPattern {document-node()/element()/element()} p=0.5 u=element t=element() [/doc/a[1] /doc/a[2] /doc/p:e[1]]
+/doc//p:f	AncestorQualifiedPattern {document-node()/element(Q{}doc)//element(Q{urn:p}f)} p=0.5 u=element t=element(Q{urn:p}f) [/doc/p:e[1]/p:f[1]]
+a | b	UnionPattern {element(Q{}a) union element(Q{}b)} p=0.0 u=element t=element() [/doc/a[1] /doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+a|b|c	UnionPattern {element(Q{}a) union element(Q{}b) union element(Q{}c)} p=0.0 u=element t=element() [/doc/a[1] /doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+a union c	UnionPattern {element(Q{}a) union element(Q{}c)} p=0.0 u=element t=element() [/doc/a[1] /doc/a[1]/c[1] /doc/a[2]]
+@id | b	UnionPattern {attribute(Q{}id) union element(Q{}b)} p=0.0 u=attribute|element t=node() [/doc/@id /doc/a[1]/@id /doc/a[1]/b[1] /doc/a[1]/b[1]/@id /doc/a[1]/b[2] /doc/a[1]/b[2]/@id /doc/a[2]/@id /doc/a[2]/b[1] /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1] /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+a/b | c	UnionPattern {element(Q{}a)/element(Q{}b) union element(Q{}c)} p=0.5 u=element t=element() [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2]/b[1]]
+a/(b|c)	UnionPattern {element(Q{}a)/element(Q{}b) union element(Q{}a)/element(Q{}c)} p=0.5 u=element t=element() [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2]/b[1]]
+a[1]	SimplePositionalPattern {element(Q{}a)[1]} p=0.5 u=element t=element(Q{}a) [/doc/a[1]]
+a[2]	SimplePositionalPattern {element(Q{}a)[2]} p=0.5 u=element t=element(Q{}a) [/doc/a[2]]
+b[1]	SimplePositionalPattern {element(Q{}b)[1]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+b[2]	SimplePositionalPattern {element(Q{}b)[2]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+b[3]	SimplePositionalPattern {element(Q{}b)[3]} p=0.5 u=element t=element(Q{}b) []
+b[last()]	BasePatternWithPredicate {element(Q{}b)[empty(following-sibling::element(Q{}b))]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+b[position() = 2]	GeneralPositionalPattern {element(Q{}b)[position() eq 2]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+b[position() > 1]	GeneralPositionalPattern {element(Q{}b)[position() gt 1]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+b[position() mod 2 = 1]	GeneralPositionalPattern {element(Q{}b)[(position() mod 2) eq 1]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+a[@id]	BasePatternWithPredicate {element(Q{}a)[attribute::attribute(Q{}id)]} p=0.5 u=element t=element(Q{}a) [/doc/a[1] /doc/a[2]]
+a[@id='a2']	BasePatternWithPredicate {element(Q{}a)[data(@id) eq a2]} p=0.5 u=element t=element(Q{}a) [/doc/a[2]]
+a[@x = 1]	BasePatternWithPredicate {element(Q{}a)[data(@x) = 1]} p=0.5 u=element t=element(Q{}a) [/doc/a[1]]
+b[@id = 'b3']	BasePatternWithPredicate {element(Q{}b)[data(@id) eq b3]} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]]
+b[b]	BasePatternWithPredicate {element(Q{}b)[child::element(Q{}b)]} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]]
+b[not(*)]	BasePatternWithPredicate {element(Q{}b)[empty(child::element())]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]/b[1]]
+a[b][2]	GeneralNodePattern {pattern matching element(Q{}a)} p=0.5 u=element t=element(Q{}a) [/doc/a[2]]
+a[b[2]]	BasePatternWithPredicate {element(Q{}a)[child::element(Q{}b)[2]]} p=0.5 u=element t=element(Q{}a) [/doc/a[1]]
+*[@id]	BasePatternWithPredicate {element()[attribute::attribute(Q{}id)]} p=0.5 u=element t=element() [/doc /doc/a[1] /doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1]]
+*[2]	SimplePositionalPattern {element()[2]} p=0.5 u=element t=element() [/doc/a[1]/b[2] /doc/a[2] /doc/a[2]/p:b[1]]
+*[last()]	BasePatternWithPredicate {element()[empty(following-sibling::element())]} p=0.5 u=element t=element() [/doc /doc/a[1]/c[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/p:e[1] /doc/p:e[1]/p:f[1]]
+*[position() > 1]	GeneralPositionalPattern {element()[position() gt 1]} p=0.5 u=element t=element() [/doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2] /doc/a[2]/p:b[1] /doc/p:e[1]]
+node()[1]	SimplePositionalPattern {(comment()|element()|processing-instruction()|text())[1]} p=0.5 u=comment|element|processing-instruction|text t=(comment()|element()|processing-instruction()|text()) [/doc /doc/processing-instruction()[1] /doc/a[1]/text()[1] /doc/a[1]/b[1]/text()[1] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/p:e[1]/p:f[1]]
+text()[1]	SimplePositionalPattern {text()[1]} p=0.5 u=text t=text() [/doc/a[1]/text()[1] /doc/a[1]/b[1]/text()[1] /doc/a[2]/text()[1] /doc/p:e[1]/text()[1]]
+b[@id][1]	GeneralNodePattern {pattern matching element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+a/b[1]	AncestorQualifiedPattern {element(Q{}a)/element(Q{}b)[1]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[2]/b[1]]
+a/b[2]	AncestorQualifiedPattern {element(Q{}a)/element(Q{}b)[2]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+a/b[last()]	BasePatternWithPredicate {element(Q{}a)/element(Q{}b)[empty(following-sibling::element(Q{}b))]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2] /doc/a[2]/b[1]]
+a[1]/b	AncestorQualifiedPattern {element(Q{}a)[1]/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2]]
+a[2]//b	AncestorQualifiedPattern {element(Q{}a)[2]//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+//b[1]	AncestorQualifiedPattern {document-node()//node()/element(Q{}b)[1]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+//b[2]	AncestorQualifiedPattern {document-node()//node()/element(Q{}b)[2]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+(//b)[2]	GeneralNodePattern {pattern matching element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+b[.='t2']	BasePatternWithPredicate {element(Q{}b)[(data(.)) eq t2]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1]]
+b[string(@id)]	BasePatternWithPredicate {element(Q{}b)[string(attribute::attribute(Q{}id))]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+b[@id and @p:y]	BasePatternWithPredicate {element(Q{}b)[(exists(attribute::attribute(Q{}id))) and (exists(attribute::attribute(Q{urn:p}y)))]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+a[count(b) = 3]	BasePatternWithPredicate {element(Q{}a)[(count(child::element(Q{}b))) eq 3]} p=0.5 u=element t=element(Q{}a) []
+*[name() = 'c']	BasePatternWithPredicate {element()[(name(.)) eq c]} p=0.5 u=element t=element() [/doc/a[1]/c[1]]
+*[local-name() = 'b']	BasePatternWithPredicate {element()[(local-name(.)) eq b]} p=0.5 u=element t=element() [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1]]
+.	UniversalPattern {.} p=-1.0 u=JNode|NOTATION|QName|anyURI|attribute|base64Binary|boolean|comment|date|dateTime|decimal|document|double|duration|element|external object|float|function|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|namespace|processing-instruction|string|text|time|untypedAtomic t=item() [/ /doc /doc/namespace::p /doc/namespace::xml /doc/@id /doc/processing-instruction()[1] /doc/comment()[1] /doc/a[1] /doc/a[1]/namespace::p /doc/a[1]/namespace::xml /doc/a[1]/@id /doc/a[1]/@x /doc/a[1]/text()[1] /doc/a[1]/b[1] /doc/a[1]/b[1]/namespace::p /doc/a[1]/b[1]/namespace::xml /doc/a[1]/b[1]/@id /doc/a[1]/b[1]/text()[1] /doc/a[1]/b[2] /doc/a[1]/b[2]/namespace::p /doc/a[1]/b[2]/namespace::xml /doc/a[1]/b[2]/@id /doc/a[1]/b[2]/@p:y /doc/a[1]/c[1] /doc/a[1]/c[1]/namespace::p /doc/a[1]/c[1]/namespace::xml /doc/a[2] /doc/a[2]/namespace::p /doc/a[2]/namespace::xml /doc/a[2]/@id /doc/a[2]/b[1] /doc/a[2]/b[1]/namespace::p /doc/a[2]/b[1]/namespace::xml /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1] /doc/a[2]/b[1]/b[1]/namespace::p /doc/a[2]/b[1]/b[1]/namespace::xml /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1] /doc/a[2]/p:b[1]/namespace::p /doc/a[2]/p:b[1]/namespace::xml /doc/a[2]/p:b[1]/@id /doc/a[2]/comment()[1] /doc/a[2]/text()[1] /doc/p:e[1] /doc/p:e[1]/namespace::p /doc/p:e[1]/namespace::xml /doc/p:e[1]/p:f[1] /doc/p:e[1]/p:f[1]/namespace::p /doc/p:e[1]/p:f[1]/namespace::xml /doc/p:e[1]/text()[1]]
+.[self::a]	BooleanExpressionPattern {.[((.) treat as node())/self::element(Q{}a)]} p=1.0 u=JNode|NOTATION|QName|anyURI|attribute|base64Binary|boolean|comment|date|dateTime|decimal|document|double|duration|element|external object|float|function|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|namespace|processing-instruction|string|text|time|untypedAtomic t=item() [/doc/a[1] /doc/a[2]]
+.[. instance of element()]	BooleanExpressionPattern {.[(. instance of element())]} p=1.0 u=element t=element() [/doc /doc/a[1] /doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/p:e[1] /doc/p:e[1]/p:f[1]]
+.[@id = 'b2']	BooleanExpressionPattern {.[(coercer{xs:anyAtomicType*}(data(((.) treat as node())/attribute::attribute(Q{}id)))) = b2]} p=1.0 u=JNode|NOTATION|QName|anyURI|attribute|base64Binary|boolean|comment|date|dateTime|decimal|document|double|duration|element|external object|float|function|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|namespace|processing-instruction|string|text|time|untypedAtomic t=item() [/doc/a[1]/b[2]]
+.[1]	BooleanExpressionPattern {.[1 eq 1]} p=1.0 u=JNode|NOTATION|QName|anyURI|attribute|base64Binary|boolean|comment|date|dateTime|decimal|document|double|duration|element|external object|float|function|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|namespace|processing-instruction|string|text|time|untypedAtomic t=item() [/ /doc /doc/namespace::p /doc/namespace::xml /doc/@id /doc/processing-instruction()[1] /doc/comment()[1] /doc/a[1] /doc/a[1]/namespace::p /doc/a[1]/namespace::xml /doc/a[1]/@id /doc/a[1]/@x /doc/a[1]/text()[1] /doc/a[1]/b[1] /doc/a[1]/b[1]/namespace::p /doc/a[1]/b[1]/namespace::xml /doc/a[1]/b[1]/@id /doc/a[1]/b[1]/text()[1] /doc/a[1]/b[2] /doc/a[1]/b[2]/namespace::p /doc/a[1]/b[2]/namespace::xml /doc/a[1]/b[2]/@id /doc/a[1]/b[2]/@p:y /doc/a[1]/c[1] /doc/a[1]/c[1]/namespace::p /doc/a[1]/c[1]/namespace::xml /doc/a[2] /doc/a[2]/namespace::p /doc/a[2]/namespace::xml /doc/a[2]/@id /doc/a[2]/b[1] /doc/a[2]/b[1]/namespace::p /doc/a[2]/b[1]/namespace::xml /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1] /doc/a[2]/b[1]/b[1]/namespace::p /doc/a[2]/b[1]/b[1]/namespace::xml /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1] /doc/a[2]/p:b[1]/namespace::p /doc/a[2]/p:b[1]/namespace::xml /doc/a[2]/p:b[1]/@id /doc/a[2]/comment()[1] /doc/a[2]/text()[1] /doc/p:e[1] /doc/p:e[1]/namespace::p /doc/p:e[1]/namespace::xml /doc/p:e[1]/p:f[1] /doc/p:e[1]/p:f[1]/namespace::p /doc/p:e[1]/p:f[1]/namespace::xml /doc/p:e[1]/text()[1]]
+.[2]	BooleanExpressionPattern {.[2 eq 1]} p=1.0 u=JNode|NOTATION|QName|anyURI|attribute|base64Binary|boolean|comment|date|dateTime|decimal|document|double|duration|element|external object|float|function|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|namespace|processing-instruction|string|text|time|untypedAtomic t=item() []
+.[true()]	BooleanExpressionPattern {.[true]} p=1.0 u=JNode|NOTATION|QName|anyURI|attribute|base64Binary|boolean|comment|date|dateTime|decimal|document|double|duration|element|external object|float|function|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|namespace|processing-instruction|string|text|time|untypedAtomic t=item() [/ /doc /doc/namespace::p /doc/namespace::xml /doc/@id /doc/processing-instruction()[1] /doc/comment()[1] /doc/a[1] /doc/a[1]/namespace::p /doc/a[1]/namespace::xml /doc/a[1]/@id /doc/a[1]/@x /doc/a[1]/text()[1] /doc/a[1]/b[1] /doc/a[1]/b[1]/namespace::p /doc/a[1]/b[1]/namespace::xml /doc/a[1]/b[1]/@id /doc/a[1]/b[1]/text()[1] /doc/a[1]/b[2] /doc/a[1]/b[2]/namespace::p /doc/a[1]/b[2]/namespace::xml /doc/a[1]/b[2]/@id /doc/a[1]/b[2]/@p:y /doc/a[1]/c[1] /doc/a[1]/c[1]/namespace::p /doc/a[1]/c[1]/namespace::xml /doc/a[2] /doc/a[2]/namespace::p /doc/a[2]/namespace::xml /doc/a[2]/@id /doc/a[2]/b[1] /doc/a[2]/b[1]/namespace::p /doc/a[2]/b[1]/namespace::xml /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1] /doc/a[2]/b[1]/b[1]/namespace::p /doc/a[2]/b[1]/b[1]/namespace::xml /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1] /doc/a[2]/p:b[1]/namespace::p /doc/a[2]/p:b[1]/namespace::xml /doc/a[2]/p:b[1]/@id /doc/a[2]/comment()[1] /doc/a[2]/text()[1] /doc/p:e[1] /doc/p:e[1]/namespace::p /doc/p:e[1]/namespace::xml /doc/p:e[1]/p:f[1] /doc/p:e[1]/p:f[1]/namespace::p /doc/p:e[1]/p:f[1]/namespace::xml /doc/p:e[1]/text()[1]]
+.[false()]	BooleanExpressionPattern {.[false]} p=1.0 u=JNode|NOTATION|QName|anyURI|attribute|base64Binary|boolean|comment|date|dateTime|decimal|document|double|duration|element|external object|float|function|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|namespace|processing-instruction|string|text|time|untypedAtomic t=item() []
+.[*]	BooleanExpressionPattern {.[((.) treat as node())/child::*]} p=1.0 u=JNode|NOTATION|QName|anyURI|attribute|base64Binary|boolean|comment|date|dateTime|decimal|document|double|duration|element|external object|float|function|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|namespace|processing-instruction|string|text|time|untypedAtomic t=item() [/ /doc /doc/a[1] /doc/a[2] /doc/a[2]/b[1] /doc/p:e[1]]
+~element()	!XTSE0340 Tilde '~' requires XPath 4.0 to be enabled
+~element(b)	!XTSE0340 Tilde '~' requires XPath 4.0 to be enabled
+~attribute()	!XTSE0340 Tilde '~' requires XPath 4.0 to be enabled
+~node()	!XTSE0340 Tilde '~' requires XPath 4.0 to be enabled
+~item()	!XTSE0340 Tilde '~' requires XPath 4.0 to be enabled
+~xs:integer	!XTSE0340 Tilde '~' requires XPath 4.0 to be enabled
+~element()[@id]	!XTSE0340 Tilde '~' requires XPath 4.0 to be enabled
+~element()[@id][2]	!XTSE0340 Tilde '~' requires XPath 4.0 to be enabled
+id('a1')	NodeSetPattern {pattern matching element()} p=0.5 u=element t=element() []
+id('a1 b2')	NodeSetPattern {pattern matching element()} p=0.5 u=element t=element() []
+id('a1')/b	AncestorQualifiedPattern {pattern matching element()/element(Q{}b)} p=0.5 u=element t=element(Q{}b) []
+id('b4')	NodeSetPattern {pattern matching element()} p=0.5 u=element t=element() []
+id('b2')/@id	AncestorQualifiedPattern {pattern matching element()/attribute(Q{}id)} p=0.5 u=attribute t=attribute() []
+id('a2')//b	AncestorQualifiedPattern {pattern matching element()//element(Q{}b)} p=0.5 u=element t=element(Q{}b) []
+root()	NodeSetPattern {pattern matching node()} p=0.5 u=attribute|comment|document|element|namespace|processing-instruction|text t=node() [/]
+root()/doc	AncestorQualifiedPattern {pattern matching node()/element(Q{}doc)} p=0.5 u=element t=element(Q{}doc) [/doc]
+a except a[1]	ExceptPattern {element(Q{}a) except element(Q{}a)[1]} p=0.0 u=element t=element(Q{}a) [/doc/a[2]]
+b except b[@id = 'b1']	ExceptPattern {element(Q{}b) except element(Q{}b)[(data(attribute::attribute(Q{}id))) = b1]} p=0.0 u=element t=element(Q{}b) [/doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+* except a	ExceptPattern {element() except element(Q{}a)} p=-0.5 u=element t=element() [/doc /doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/p:e[1] /doc/p:e[1]/p:f[1]]
+b intersect b[1]	IntersectPattern {element(Q{}b) intersect element(Q{}b)[1]} p=0.0 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+a intersect *[@id]	IntersectPattern {element(Q{}a) intersect element()[attribute::attribute(Q{}id)]} p=0.0 u=element t=element(Q{}a) [/doc/a[1] /doc/a[2]]
+@* except @id	ExceptPattern {attribute() except attribute(Q{}id)} p=-0.5 u=attribute t=attribute() [/doc/a[1]/@x /doc/a[1]/b[2]/@p:y]
+b except //a/b	ExceptPattern {element(Q{}b) except document-node()//element(Q{}a)/element(Q{}b)} p=0.0 u=element t=element(Q{}b) [/doc/a[2]/b[1]/b[1]]
+//b except //b/b	ExceptPattern {document-node()//element(Q{}b) except document-node()//element(Q{}b)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]]
+child::b except child::b[1]	ExceptPattern {element(Q{}b) except element(Q{}b)[1]} p=0.0 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+a/b except a/b[1]	GeneralNodePattern {pattern matching element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+b//b	AncestorQualifiedPattern {element(Q{}b)//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]/b[1]]
+a//b/b	AncestorQualifiedPattern {element(Q{}a)//element(Q{}b)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]/b[1]]
+a/b//b	AncestorQualifiedPattern {element(Q{}a)/element(Q{}b)//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]/b[1]]
+//*	AncestorQualifiedPattern {document-node()//element()} p=0.5 u=element t=element() [/doc /doc/a[1] /doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/p:e[1] /doc/p:e[1]/p:f[1]]
+//node()	AncestorQualifiedPattern {document-node()//(comment()|element()|processing-instruction()|text())} p=0.5 u=comment|element|processing-instruction|text t=(comment()|element()|processing-instruction()|text()) [/doc /doc/processing-instruction()[1] /doc/comment()[1] /doc/a[1] /doc/a[1]/text()[1] /doc/a[1]/b[1] /doc/a[1]/b[1]/text()[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/a[2]/comment()[1] /doc/a[2]/text()[1] /doc/p:e[1] /doc/p:e[1]/p:f[1] /doc/p:e[1]/text()[1]]
+//text()	AncestorQualifiedPattern {document-node()//text()} p=0.5 u=text t=text() [/doc/a[1]/text()[1] /doc/a[1]/b[1]/text()[1] /doc/a[2]/text()[1] /doc/p:e[1]/text()[1]]
+//comment()	AncestorQualifiedPattern {document-node()//comment()} p=0.5 u=comment t=comment() [/doc/comment()[1] /doc/a[2]/comment()[1]]
+//processing-instruction()	AncestorQualifiedPattern {document-node()//processing-instruction()} p=0.5 u=processing-instruction t=processing-instruction() [/doc/processing-instruction()[1]]
+//@*	AncestorQualifiedPattern {document-node()//element()/attribute()} p=0.5 u=attribute t=attribute() [/doc/@id /doc/a[1]/@id /doc/a[1]/@x /doc/a[1]/b[1]/@id /doc/a[1]/b[2]/@id /doc/a[1]/b[2]/@p:y /doc/a[2]/@id /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+//@p:*	AncestorQualifiedPattern {document-node()//element()/attribute(Q{urn:p}*)} p=0.5 u=attribute t=attribute() [/doc/a[1]/b[2]/@p:y]
+/descendant::b	AncestorQualifiedPattern {document-node()//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+descendant::b	NodeTestPattern {element(Q{}b)} p=0.0 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+descendant-or-self::b	NodeTestPattern {element(Q{}b)} p=0.0 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+a/descendant::b	AncestorQualifiedPattern {element(Q{}a)//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+a/descendant-or-self::b	AncestorQualifiedPattern {element(Q{}a)//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+a/child::b	AncestorQualifiedPattern {element(Q{}a)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]]
+self::b	NodeTestPattern {element(Q{}b)} p=0.0 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+self::node()	NodeTestPattern {(comment()|element()|processing-instruction()|text())} p=-0.5 u=comment|element|processing-instruction|text t=(comment()|element()|processing-instruction()|text()) [/doc /doc/processing-instruction()[1] /doc/comment()[1] /doc/a[1] /doc/a[1]/text()[1] /doc/a[1]/b[1] /doc/a[1]/b[1]/text()[1] /doc/a[1]/b[2] /doc/a[1]/c[1] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/p:b[1] /doc/a[2]/comment()[1] /doc/a[2]/text()[1] /doc/p:e[1] /doc/p:e[1]/p:f[1] /doc/p:e[1]/text()[1]]
+self::a/b	AncestorQualifiedPattern {element(Q{}a)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]]
+a/self::b	AncestorQualifiedPattern {element(Q{}a)//element(Q{}b)} p=0.5 u=element t=element(Q{}b) []
+a/b/self::b	AncestorQualifiedPattern {element(Q{}a)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]]
+a/b[self::b]	AncestorQualifiedPattern {element(Q{}a)/element(Q{}b)[self::element(Q{}b)]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]]
+attribute::*/self::attribute()	NodeTestPattern {attribute()} p=-0.5 u=attribute t=attribute() [/doc/@id /doc/a[1]/@id /doc/a[1]/@x /doc/a[1]/b[1]/@id /doc/a[1]/b[2]/@id /doc/a[1]/b[2]/@p:y /doc/a[2]/@id /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+parent::a	!XTSE0340 The parent axis is not allowed in a pattern
+ancestor::a	!XTSE0340 The ancestor axis is not allowed in a pattern
+following-sibling::b	!XTSE0340 The following-sibling axis is not allowed in a pattern
+b/..	!XTSE0340 Only downwards axes are allowed in a pattern
+..	!XTSE0340 Only downwards axes are allowed in a pattern
+b[../@id='a2']	BasePatternWithPredicate {element(Q{}b)[(data(parent::(document-node()|element())/attribute::attribute(Q{}id))) = a2]} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]]
+b[parent::a]	BasePatternWithPredicate {element(Q{}b)[parent::element(Q{}a)]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]]
+b[ancestor::a/@id = 'a1']	BasePatternWithPredicate {element(Q{}b)[(data(ancestor::element(Q{}a)/attribute::attribute(Q{}id))) = a1]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2]]
+b[following-sibling::b]	BasePatternWithPredicate {element(Q{}b)[following-sibling::element(Q{}b)]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1]]
+b[preceding-sibling::*]	BasePatternWithPredicate {element(Q{}b)[preceding-sibling::element()]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+a[last()]/b	AncestorQualifiedPattern {pattern matching element(Q{}a)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]]
+b[1][@id='b1']	BasePatternWithPredicate {element(Q{}b)[1][data(@id) eq b1]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1]]
+b[@id='b2'][1]	GeneralNodePattern {pattern matching element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+b[1 + 1]	SimplePositionalPattern {element(Q{}b)[2]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+b[position()=1 or position()=3]	GeneralPositionalPattern {element(Q{}b)[(position() eq 1) or (position() eq 3)]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+a[@x][@id]	BasePatternWithPredicate {element(Q{}a)[attribute::attribute(Q{}x)][attribute::attribute(Q{}id)]} p=0.5 u=element t=element(Q{}a) [/doc/a[1]]
+*[3]	SimplePositionalPattern {element()[3]} p=0.5 u=element t=element() [/doc/a[1]/c[1] /doc/p:e[1]]
+p:*[1]	SimplePositionalPattern {element(Q{urn:p}*)[1]} p=0.5 u=element t=element(Q{urn:p}*) [/doc/a[2]/p:b[1] /doc/p:e[1] /doc/p:e[1]/p:f[1]]
+p:b[1]	SimplePositionalPattern {element(Q{urn:p}b)[1]} p=0.5 u=element t=element(Q{urn:p}b) [/doc/a[2]/p:b[1]]
+p:e/p:f	AncestorQualifiedPattern {element(Q{urn:p}e)/element(Q{urn:p}f)} p=0.5 u=element t=element(Q{urn:p}f) [/doc/p:e[1]/p:f[1]]
+p:e/text()	AncestorQualifiedPattern {element(Q{urn:p}e)/text()} p=0.5 u=text t=text() [/doc/p:e[1]/text()[1]]
+q:b	NodeTestPattern {element(Q{urn:q}b)} p=0.0 u=element t=element(Q{urn:q}b) []
+Q{urn:p}b	NodeTestPattern {element(Q{urn:p}b)} p=0.0 u=element t=element(Q{urn:p}b) [/doc/a[2]/p:b[1]]
+Q{urn:p}*	NodeTestPattern {element(Q{urn:p}*)} p=-0.25 u=element t=element(Q{urn:p}*) [/doc/a[2]/p:b[1] /doc/p:e[1] /doc/p:e[1]/p:f[1]]
+Q{}a	NodeTestPattern {element(Q{}a)} p=0.0 u=element t=element(Q{}a) [/doc/a[1] /doc/a[2]]
+*:*	!XTSE0340 After * expected <eof>, found :
+@Q{urn:p}y	NodeTestPattern {attribute(Q{urn:p}y)} p=0.0 u=attribute t=attribute(Q{urn:p}y) [/doc/a[1]/b[2]/@p:y]
+doc('file:///nonexistent/x.xml')	NodeSetPattern {pattern matching document-node()} p=0.5 u=document t=document-node() []
+doc('file:///nonexistent/x.xml')//a	AncestorQualifiedPattern {pattern matching document-node()//element(Q{}a)} p=0.5 u=element t=element(Q{}a) []
+$x	!XPST0008 Undeclared variable in XPath expression: $x
+$x/a	!XPST0008 Undeclared variable in XPath expression: $x
+key('k', 'v')	!XPST0017 Cannot find a 2-argument function named Q{http://www.w3.org/2005/xpath-functions}key()
+1	!XTSE0340 Token 1 not allowed here in an XSLT pattern
+'a'	!XTSE0340 Token "a" not allowed here in an XSLT pattern
+a/1	!XTSE0340 Token 1 not allowed here in an XSLT pattern
+1 + 2	!XTSE0340 Token 1 not allowed here in an XSLT pattern
+a + b	! Cannot convert the expression {(convertTo_xs:double(coercer{xs:anyAtomicType?}(data(child::element(Q{}a))))) + (convertTo_xs:double(coercer{xs:anyAtomicType?}(data(child::element(Q{}b)))))} to a pattern
+a, b	!XTSE0340 After `a` expected <eof>, found ,
+if (a) then b else c	!XTSE0340 A function argument in an XSLT pattern must be a variable reference or literal
+a or b	!XTSE0340 After `a` expected <eof>, found `or`
+(a)	NodeTestPattern {element(Q{}a)} p=0.0 u=element t=element(Q{}a) [/doc/a[1] /doc/a[2]]
+(a|b)	UnionPattern {element(Q{}a) union element(Q{}b)} p=0.0 u=element t=element() [/doc/a[1] /doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+(a)/b	AncestorQualifiedPattern {element(Q{}a)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]]
+(a|b)/c	AncestorQualifiedPattern {element(Q{}a) union element(Q{}b)/element(Q{}c)} p=0.5 u=element t=element(Q{}c) [/doc/a[1]/c[1]]
+a/(b)	AncestorQualifiedPattern {element(Q{}a)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1]]
+.//b	!XTSE0340 After . expected <eof>, found //
+./b	!XTSE0340 After . expected <eof>, found /
+a/.	NodeTestPattern {element(Q{}a)} p=0.0 u=element t=element(Q{}a) [/doc/a[1] /doc/a[2]]
+.[a] | b	!XTSE0340 After ] expected <eof>, found |
+(.)	!XTSE0340 A PredicatePattern can appear only at the outermost level (parentheses and union operator are not allowed)
+a[	!XTSE0340 Unexpected token <eof> before ...
+a[]	!XTSE0340 Unexpected token ] before ...
+a[1	!XTSE0340 After 1 expected ], found <eof>
+a/	!XTSE0340 Unexpected token <eof> before ...
+/b/	!XTSE0340 Unexpected token <eof> before ...
+b//	!XTSE0340 Unexpected token <eof> before ...
+//	!XTSE0340 Unexpected token <eof> before ...
+@	!XTSE0340 Unrecognized node test
+a/@	!XTSE0340 Unrecognized node test
+a::b	!XTSE0340 Unknown axis name: a
+foo::b	!XTSE0340 Unknown axis name: foo
+child::	!XTSE0340 Unrecognized node test
+@@a	!XTSE0340 Unrecognized node test
+a[$x]	!XPST0008 Undeclared variable in XPath expression: $x
+b[current()]	!XPST0017 Cannot find a 0-argument function named Q{http://www.w3.org/2005/xpath-functions}current()
+b[current()/@id = @id]	!XPST0017 Cannot find a 0-argument function named Q{http://www.w3.org/2005/xpath-functions}current()
+b[. is current()]	!XPST0017 Cannot find a 0-argument function named Q{http://www.w3.org/2005/xpath-functions}current()
+current()	!XPST0017 Cannot find a 0-argument function named Q{http://www.w3.org/2005/xpath-functions}current()
+function() {1}	!XTSE0340 Pattern uses syntax that is allowed in expressions, but not in patterns
+map{}	!XTSE0340 Token { not allowed here in an XSLT pattern
+a[map{}?x]	GeneralPositionalPattern {element(Q{}a)[map{}?x]} p=0.5 u=element t=element(Q{}a) []
+string(.)	!XTSE0340 A function argument in an XSLT pattern must be a variable reference or literal
+count(a)	!XTSE0340 A function argument in an XSLT pattern must be a variable reference or literal
+name()	!XTSE0340 The name(.) function is not allowed in a pattern (unless in a predicate)
+position()	!XTSE0340 The position() function is not allowed in a pattern (unless in a predicate)
+last()	!XTSE0340 The last() function is not allowed in a pattern (unless in a predicate)
+a/count(b)	!XTSE0340 A function argument in an XSLT pattern must be a variable reference or literal
+a/string()	!XTSE0340 The string(.) function is not allowed in a pattern (unless in a predicate)
+a[string()]	BasePatternWithPredicate {element(Q{}a)[string(.)]} p=0.5 u=element t=element(Q{}a) [/doc/a[1] /doc/a[2]]
+following::b	!XTSE0340 The following axis is not allowed in a pattern
+preceding::b	!XTSE0340 The preceding axis is not allowed in a pattern
+ancestor-or-self::b	!XTSE0340 The ancestor-or-self axis is not allowed in a pattern
+namespace::node()	NodeTestPattern {node()} p=-0.5 u=attribute|comment|document|element|namespace|processing-instruction|text t=node() [/ /doc /doc/namespace::p /doc/namespace::xml /doc/@id /doc/processing-instruction()[1] /doc/comment()[1] /doc/a[1] /doc/a[1]/namespace::p /doc/a[1]/namespace::xml /doc/a[1]/@id /doc/a[1]/@x /doc/a[1]/text()[1] /doc/a[1]/b[1] /doc/a[1]/b[1]/namespace::p /doc/a[1]/b[1]/namespace::xml /doc/a[1]/b[1]/@id /doc/a[1]/b[1]/text()[1] /doc/a[1]/b[2] /doc/a[1]/b[2]/namespace::p /doc/a[1]/b[2]/namespace::xml /doc/a[1]/b[2]/@id /doc/a[1]/b[2]/@p:y /doc/a[1]/c[1] /doc/a[1]/c[1]/namespace::p /doc/a[1]/c[1]/namespace::xml /doc/a[2] /doc/a[2]/namespace::p /doc/a[2]/namespace::xml /doc/a[2]/@id /doc/a[2]/b[1] /doc/a[2]/b[1]/namespace::p /doc/a[2]/b[1]/namespace::xml /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1] /doc/a[2]/b[1]/b[1]/namespace::p /doc/a[2]/b[1]/b[1]/namespace::xml /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1] /doc/a[2]/p:b[1]/namespace::p /doc/a[2]/p:b[1]/namespace::xml /doc/a[2]/p:b[1]/@id /doc/a[2]/comment()[1] /doc/a[2]/text()[1] /doc/p:e[1] /doc/p:e[1]/namespace::p /doc/p:e[1]/namespace::xml /doc/p:e[1]/p:f[1] /doc/p:e[1]/p:f[1]/namespace::p /doc/p:e[1]/p:f[1]/namespace::xml /doc/p:e[1]/text()[1]]
+namespace::comment()	ItemTypePattern {xs:error} p=-1000.0 u=U{} t=xs:error []
+attribute::comment()	ItemTypePattern {xs:error} p=-1000.0 u=U{} t=xs:error []
+attribute::node()	NodeTestPattern {attribute()} p=-0.5 u=attribute t=attribute() [/doc/@id /doc/a[1]/@id /doc/a[1]/@x /doc/a[1]/b[1]/@id /doc/a[1]/b[2]/@id /doc/a[1]/b[2]/@p:y /doc/a[2]/@id /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+child::attribute()	ItemTypePattern {xs:error} p=-1000.0 u=U{} t=xs:error []
+child::document-node()	ItemTypePattern {xs:error} p=-1000.0 u=U{} t=xs:error []
+descendant::attribute()	ItemTypePattern {xs:error} p=-1000.0 u=U{} t=xs:error []
+document-node()/a	AncestorQualifiedPattern {document-node()/element(Q{}a)} p=0.5 u=element t=element(Q{}a) []
+document-node()//b	AncestorQualifiedPattern {document-node()//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+element(b)/b	AncestorQualifiedPattern {element(Q{}b)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]/b[1]]
+element(a, xs:untyped)	NodeTestPattern {element(Q{}a)} p=0.25 u=element t=element(Q{}a) [/doc/a[1] /doc/a[2]]
+attribute(id, xs:untypedAtomic)	NodeTestPattern {attribute(Q{}id)} p=0.25 u=attribute t=attribute(Q{}id) [/doc/@id /doc/a[1]/@id /doc/a[1]/b[1]/@id /doc/a[1]/b[2]/@id /doc/a[2]/@id /doc/a[2]/b[1]/@id /doc/a[2]/b[1]/b[1]/@id /doc/a[2]/p:b[1]/@id]
+schema-element(a)	!XPST0008 There is no declaration for element `a` in an imported schema
+p:b[@id]	BasePatternWithPredicate {element(Q{urn:p}b)[attribute::attribute(Q{}id)]} p=0.5 u=element t=element(Q{urn:p}b) [/doc/a[2]/p:b[1]]
+a[p:b]	BasePatternWithPredicate {element(Q{}a)[child::element(Q{urn:p}b)]} p=0.5 u=element t=element(Q{}a) [/doc/a[2]]
+*[@p:y]	BasePatternWithPredicate {element()[attribute::attribute(Q{urn:p}y)]} p=0.5 u=element t=element() [/doc/a[1]/b[2]]
+@p:y/..	!XTSE0340 Only downwards axes are allowed in a pattern
+b/@p:y	AncestorQualifiedPattern {element(Q{}b)/attribute(Q{urn:p}y)} p=0.5 u=attribute t=attribute() [/doc/a[1]/b[2]/@p:y]
+text()[.='text']	BasePatternWithPredicate {text()[(data(.)) eq text]} p=0.5 u=text t=text() [/doc/a[2]/text()[1]]
+text()[2]	SimplePositionalPattern {text()[2]} p=0.5 u=text t=text() []
+text()[last()]	BasePatternWithPredicate {text()[empty(following-sibling::text())]} p=0.5 u=text t=text() [/doc/a[1]/text()[1] /doc/a[1]/b[1]/text()[1] /doc/a[2]/text()[1] /doc/p:e[1]/text()[1]]
+comment()[1]	SimplePositionalPattern {comment()[1]} p=0.5 u=comment t=comment() [/doc/comment()[1] /doc/a[2]/comment()[1]]
+comment()[.='c2']	BasePatternWithPredicate {comment()[(data(.)) eq c2]} p=0.5 u=comment t=comment() [/doc/a[2]/comment()[1]]
+node()[last()]	BasePatternWithPredicate {(comment()|element()|processing-instruction()|text())[empty(following-sibling::(comment()|element()|processing-instruction()|text()))]} p=0.5 u=comment|element|processing-instruction|text t=(comment()|element()|processing-instruction()|text()) [/doc /doc/a[1]/b[1]/text()[1] /doc/a[1]/c[1] /doc/a[2]/b[1]/b[1] /doc/a[2]/text()[1] /doc/p:e[1] /doc/p:e[1]/text()[1]]
+a/node()[1]	AncestorQualifiedPattern {element(Q{}a)/(comment()|element()|processing-instruction()|text())[1]} p=0.5 u=comment|element|processing-instruction|text t=(comment()|element()|processing-instruction()|text()) [/doc/a[1]/text()[1] /doc/a[2]/b[1]]
+a/node()[last()]	BasePatternWithPredicate {element(Q{}a)/(comment()|element()|processing-instruction()|text())[empty(following-sibling::node())]} p=0.5 u=comment|element|processing-instruction|text t=(comment()|element()|processing-instruction()|text()) [/doc/a[1]/c[1] /doc/a[2]/text()[1]]
+a/text()[1]	AncestorQualifiedPattern {element(Q{}a)/text()[1]} p=0.5 u=text t=text() [/doc/a[1]/text()[1] /doc/a[2]/text()[1]]
+processing-instruction()[1]	SimplePositionalPattern {processing-instruction()[1]} p=0.5 u=processing-instruction t=processing-instruction() [/doc/processing-instruction()[1]]
+/comment()	AncestorQualifiedPattern {document-node()/comment()} p=0.5 u=comment t=comment() []
+/processing-instruction()	AncestorQualifiedPattern {document-node()/processing-instruction()} p=0.5 u=processing-instruction t=processing-instruction() []
+/node()	AncestorQualifiedPattern {document-node()/(comment()|element()|processing-instruction()|text())} p=0.5 u=comment|element|processing-instruction|text t=(comment()|element()|processing-instruction()|text()) [/doc]
+doc/@id	AncestorQualifiedPattern {element(Q{}doc)/attribute(Q{}id)} p=0.5 u=attribute t=attribute() [/doc/@id]
+doc/a/@x	AncestorQualifiedPattern {element(Q{}doc)/element(Q{}a)/attribute(Q{}x)} p=0.5 u=attribute t=attribute() [/doc/a[1]/@x]
+doc\t<doc xml:id="d"><a xml:id="a1" x="1">t1<b xml:id="b1">t2</b><b xml:id="b2"/><c/></a><a xml:id="a2"><b xml:id="b3"><b xml:id="b4"/></b><!--c2-->text</a></doc>
+id('a1')	NodeSetPattern {pattern matching element()} p=0.5 u=element t=element() [/doc/a[1]]
+id('a1 b2')	NodeSetPattern {pattern matching element()} p=0.5 u=element t=element() [/doc/a[1] /doc/a[1]/b[2]]
+id('a1')/b	AncestorQualifiedPattern {pattern matching element()/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2]]
+id('b4')	NodeSetPattern {pattern matching element()} p=0.5 u=element t=element() [/doc/a[2]/b[1]/b[1]]
+id('b2')/@xml:id	AncestorQualifiedPattern {pattern matching element()/attribute(Q{http://www.w3.org/XML/1998/namespace}id)} p=0.5 u=attribute t=attribute() [/doc/a[1]/b[2]/@xml:id]
+id('a2')//b	AncestorQualifiedPattern {pattern matching element()//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+id('a2')/b/b	AncestorQualifiedPattern {pattern matching element()/element(Q{}b)/element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1]/b[1]]
+id('d')	NodeSetPattern {pattern matching element()} p=0.5 u=element t=element() [/doc]
+id('nothing')	NodeSetPattern {pattern matching element()} p=0.5 u=element t=element() []
+id('a1')//text()	AncestorQualifiedPattern {pattern matching element()//text()} p=0.5 u=text t=text() [/doc/a[1]/text()[1] /doc/a[1]/b[1]/text()[1]]
+b[id('b1')]	BasePatternWithPredicate {element(Q{}b)[id(b1)]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[1] /doc/a[1]/b[2] /doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+b[. is id('b2')]	BasePatternWithPredicate {element(Q{}b)[. is (zero-or-one(id(b2)))]} p=0.5 u=element t=element(Q{}b) [/doc/a[1]/b[2]]
+a[@xml:id = 'a2']//b	AncestorQualifiedPattern {element(Q{}a)[(data(attribute::attribute(Q{http://www.w3.org/XML/1998/namespace}id))) eq a2]//element(Q{}b)} p=0.5 u=element t=element(Q{}b) [/doc/a[2]/b[1] /doc/a[2]/b[1]/b[1]]
+@xml:id[. = 'a1']	BasePatternWithPredicate {attribute(Q{http://www.w3.org/XML/1998/namespace}id)[(data(.)) eq a1]} p=0.5 u=attribute t=attribute(Q{http://www.w3.org/XML/1998/namespace}id) [/doc/a[1]/@xml:id]

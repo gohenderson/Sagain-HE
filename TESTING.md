@@ -182,6 +182,20 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   errors for a missing, a main or a mismatched module), with answers checked against the
   Java's query API on the same files.
 
+- XSLT patterns (`pattern`): `tools/reference/PatternReference.java`, with
+  `tests/Saxon.Tests/Pattern/PatternReference.inputs.txt` (about 270 patterns over a small
+  document with namespaces, attributes, comments and a processing instruction: node tests of
+  every kind, names and wildcards, paths with `/` and `//`, absolute paths, unions,
+  intersections and differences, predicates (positional and not, nested, several), predicate
+  patterns `.[...]`, `id()`, `root()` and `doc()`, the axes allowed and not, and syntax and
+  static errors) and `PatternReference.expected.txt` (for each, after compiling it as the
+  Java's `Pattern.make` does and type-checking and optimizing it as the stylesheet compiler
+  does: the class of the pattern, its text as rebuilt from its parts, its default priority,
+  UType and item type, and every node of the document it matches; or the error code and
+  message). The parts of a UType and of a node test for several kinds of node come in the
+  order of a Java `HashSet`, so both sides sort them. `PatternReferenceTests` checks the port
+  against it; `PatternTests` covers the .NET API.
+
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
 

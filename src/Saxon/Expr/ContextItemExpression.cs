@@ -14,7 +14,7 @@ using Saxon.Type;
 namespace Saxon.Expr;
 
 /// <summary>The context item expression, <c>.</c>, where the context is a single item.</summary>
-/// <remarks>Not ported: <c>toPattern</c>, export and streaming.</remarks>
+/// <remarks>Not ported: export and streaming.</remarks>
 public class ContextItemExpression : Expression
 {
     private ContextItemStaticInfo _staticInfo = ContextItemStaticInfo.Default;
@@ -23,6 +23,10 @@ public class ContextItemExpression : Expression
 
     /// <inheritdoc/>
     public override string ExpressionName => "dot";
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath) =>
+        throw new XPathException("Cannot convert the expression '.' to a PathExprP");
 
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)

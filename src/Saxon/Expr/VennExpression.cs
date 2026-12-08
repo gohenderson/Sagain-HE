@@ -11,6 +11,7 @@ using Saxon.Expr.Sort;
 using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Pattern;
+using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -361,6 +362,48 @@ public class VennExpression : BinaryExpression
             return block;
         }
         return this;
+    }
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath)
+    {
+        if (IsPredicatePattern(LhsExpression) || IsPredicatePattern(RhsExpression))
+        {
+            throw new XPathException(
+                "Cannot use a predicate pattern as an operand of a union, intersect, or except operator",
+                "XTSE0340");
+        }
+        if (Operator == OperatorSymbol.Union)
+        {
+            return new Pattern.UnionPattern(
+                LhsExpression.ToPattern(config, firstInPath),
+                RhsExpression.ToPattern(config, firstInPath));
+        }
+        // Bug #5368: (A except B) is a pattern matching what A matches and B doesn't only in
+        // special cases: both operands use the attribute or child axis, or one is anchored at
+        // the root of the tree.
+        var commonAxis = ExpressionTool.GetAxisNavigation(this);
+        if (commonAxis == AxisInfo.Child || commonAxis == AxisInfo.Attribute
+            || IndependentOfContextItem(LhsExpression)
+            || IndependentOfContextItem(RhsExpression))
+        {
+            return Operator == OperatorSymbol.Except
+                ? new Pattern.ExceptPattern(LhsExpression.ToPattern(config, firstInPath), RhsExpression.ToPattern(config, firstInPath))
+                : new Pattern.IntersectPattern(LhsExpression.ToPattern(config, firstInPath), RhsExpression.ToPattern(config, firstInPath));
+        }
+        return new Pattern.GeneralNodePattern(this, ItemType);
+    }
+
+    private static bool IndependentOfContextItem(Expression exp) =>
+        (exp.Dependencies & StaticProperty.DependsOnContextItem) == 0;
+
+    private static bool IsPredicatePattern(Expression exp)
+    {
+        if (exp is ItemChecker checker)
+        {
+            exp = checker.BaseExpression;
+        }
+        return exp is FilterExpression fe && fe.SelectExpression is ContextItemExpression;
     }
 
     /// <inheritdoc/>

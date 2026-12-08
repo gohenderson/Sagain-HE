@@ -16,7 +16,7 @@ namespace Saxon.Expr;
 
 /// <summary>A call on a built-in function (a <see cref="SystemFunction"/>).</summary>
 /// <remarks>
-/// Not ported: export, push and update evaluation, <c>toPattern</c>, and the Java's special
+/// Not ported: export, push and update evaluation, and the Java's special
 /// cases for XSLT's <c>regex-group</c> and <c>current-merge-*</c> functions, XQuery Update's
 /// <c>put</c> and <c>map:entry</c> in streaming, none of which are ported.
 /// </remarks>
@@ -172,6 +172,20 @@ public class SystemFunctionCall : StaticFunctionCall, INegatable
 
     /// <inheritdoc/>
     public override IItemType ItemType => TargetFunction.GetResultItemType(GetArguments());
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath)
+    {
+        if (TargetFunction is Root_1)
+        {
+            if (GetArg(0) is ContextItemExpression ||
+                (GetArg(0) is ItemChecker checker && checker.BaseExpression is ContextItemExpression))
+            {
+                return new Pattern.NodeSetPattern(this);
+            }
+        }
+        return base.ToPattern(config, firstInPath);
+    }
 
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)

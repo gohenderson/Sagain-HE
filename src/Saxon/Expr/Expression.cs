@@ -32,7 +32,7 @@ namespace Saxon.Expr;
 /// <para>
 /// Not yet ported: push evaluation (<c>process</c>, which writes to an <c>Outputter</c>:
 /// <c>event</c>), <c>export</c> and <c>explain</c> (<c>trace.ExpressionPresenter</c>),
-/// <c>toPattern</c> (<c>pattern</c>), streaming, XQuery Update and tail calls; they come with the
+/// streaming, XQuery Update and tail calls; they come with the
 /// packages that need them. <c>getStaticBaseURI()</c> waits for the URI handling of
 /// <c>functions</c>; <see cref="StaticBaseUriString"/> is here.
 /// </para>
@@ -470,7 +470,7 @@ public abstract class Expression : IIdentityComparable
     public virtual UType GetStaticUType(UType contextItemType) => UType.Any;
 
     /// <summary>The dependencies (<see cref="StaticProperty.DependencyMask"/>).</summary>
-    public int Dependencies
+    public virtual int Dependencies
     {
         get
         {
@@ -715,6 +715,32 @@ public abstract class Expression : IIdentityComparable
     /// <summary>Whether the expression is a call on a system function of the given class.</summary>
     /// <typeparam name="T">The class of system function.</typeparam>
     public virtual bool IsCallOn<T>() where T : Functions.SystemFunction => false;
+
+    /// <summary>
+    /// Converts the expression, parsed from the text of an XSLT pattern, to a pattern. This
+    /// default makes a pattern that matches the nodes the expression selects, when it selects
+    /// nodes and doesn't depend on the focus (other than the context document), or is a
+    /// variable reference, <c>key()</c> or <c>id()</c>.
+    /// </summary>
+    /// <param name="config">The configuration.</param>
+    /// <param name="firstInPath">Whether the expression is the first step of a path.</param>
+    /// <returns>The pattern.</returns>
+    /// <exception cref="XPathException">The expression can't be a pattern.</exception>
+    public virtual Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath)
+    {
+        var type = ItemType;
+        if ((Dependencies & StaticProperty.DependsOnNonDocumentFocus) == 0 &&
+            (type is Type.GNode.XNodeType || this is VariableReference))
+        {
+            return new Pattern.NodeSetPattern(this);
+        }
+        // The Java also takes key() here; KeyFn comes with xsl:key.
+        if (IsCallOn<Functions.SuperId>())
+        {
+            return new Pattern.NodeSetPattern(this);
+        }
+        throw new XPathException("Cannot convert the expression {" + this + "} to a pattern");
+    }
 
     /// <summary>A deep copy of the expression.</summary>
     /// <param name="rebindings">Variables to rebind in the copy.</param>

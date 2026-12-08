@@ -26,8 +26,8 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>
 /// Not ported: XPath 4.0's coercion of a context value that isn't a GNode
-/// (<c>GNodeSequenceConverter</c>), the JNode branches (JNodes aren't ported), <c>toPattern</c>
-/// (patterns come with PR 6), export, and the streaming preconditions. Where the Java builds a
+/// (<c>GNodeSequenceConverter</c>), the JNode branches (JNodes aren't ported), including those of
+/// <see cref="ToPattern"/>, export, and the streaming preconditions. Where the Java builds a
 /// <c>CombinedNodeTest</c> for the static type (which Saxon-HE reaches only with the "d"
 /// optimizer option, not in its default set) the port throws
 /// <see cref="NotSupportedException"/>. HE has no schema, so the static cardinality of a named
@@ -322,6 +322,70 @@ public sealed class AxisExpression : Expression
             h ^= _test.GetHashCode();
         }
         return h;
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The Java's patterns for JNodes (XPath 4.0) aren't ported.</remarks>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath)
+    {
+        INodeTest test = _test ?? AnyGNodeType.Instance;
+        Pattern.MatchPattern pat;
+        test = test.AsXNodeTest(config);
+        if (test is AnyXNodeType && (_axis == AxisInfo.Child || _axis == AxisInfo.Descendant || _axis == AxisInfo.Self))
+        {
+            test = Pattern.MultipleNodeKindTest.ChildNode;
+        }
+        var kind = test.ItemType.PrimitiveType;
+        if (_axis == AxisInfo.Self)
+        {
+            pat = new Pattern.NodeTestPattern(test);
+        }
+        else if (_axis == AxisInfo.Attribute)
+        {
+            if (kind == SaxonType.XNode || kind == SaxonType.GNode)
+            {
+                // attribute::node() matches any attribute, and only an attribute
+                pat = new Pattern.NodeTestPattern(NodeKindType.Attribute);
+            }
+            else if (!AxisInfo.ContainsNodeKind(_axis, kind))
+            {
+                // for example, attribute::comment()
+                pat = new Pattern.ItemTypePattern(ErrorType.Instance);
+            }
+            else
+            {
+                pat = new Pattern.NodeTestPattern(test);
+            }
+        }
+        else if (_axis == AxisInfo.Child || _axis == AxisInfo.Descendant || _axis == AxisInfo.DescendantOrSelf)
+        {
+            pat = !AxisInfo.ContainsNodeKind(_axis, kind)
+                ? new Pattern.ItemTypePattern(ErrorType.Instance)
+                : new Pattern.NodeTestPattern(test);
+        }
+        else if (_axis == AxisInfo.Namespace)
+        {
+            if (kind == SaxonType.XNode)
+            {
+                // namespace::node() matches any namespace, and only a namespace
+                pat = new Pattern.NodeTestPattern(NodeKindType.Namespace);
+            }
+            else if (!AxisInfo.ContainsNodeKind(_axis, kind))
+            {
+                // for example, namespace::comment()
+                pat = new Pattern.ItemTypePattern(ErrorType.Instance);
+            }
+            else
+            {
+                pat = new Pattern.NodeTestPattern(test);
+            }
+        }
+        else
+        {
+            throw new XPathException("Only downwards axes are allowed in a pattern", "XTSE0340");
+        }
+        ExpressionTool.CopyLocationInfo(this, pat);
+        return pat;
     }
 
     /// <inheritdoc/>

@@ -22,11 +22,8 @@ namespace Saxon.Expr;
 /// array by its members' atomized values), as <c>fn:data()</c> does.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the rewrites in <see cref="Optimize"/> (pushing atomization into let, for, if
-/// and comma expressions, and attribute getters; it drops the atomizer when its operand is
-/// atomic), <c>xsl:value-of</c> handling, the checks for function items, maps, arrays and
-/// JNodes (which aren't ported), schema-typed content beyond untyped and simple types, and
-/// export.
+/// Not yet ported: the checks for function items, maps, arrays and JNodes (which aren't
+/// ported), schema-typed content beyond untyped and simple types, and export.
 /// </remarks>
 public sealed class Atomizer : UnaryExpression
 {
@@ -228,9 +225,67 @@ public sealed class Atomizer : UnaryExpression
             {
                 return operand;
             }
+            if (operand is Instruct.ValueOf valueOf &&
+                !Event.ReceiverOption.Contains(valueOf.Options, Event.ReceiverOption.DisableEscaping))
+            {
+                // XSLT users tend to use ValueOf unnecessarily
+                var cast = valueOf.ConvertToCastAsString();
+                return cast.Optimize(visitor, contextInfo);
+            }
+            if (operand is LetExpression or ForExpression)
+            {
+                // replace data(let $x := y return z) by (let $x := y return data(z))
+                var assignation = (Assignation)operand;
+                assignation.Action = new Atomizer(assignation.Action, _roleSupplier);
+                return operand.Optimize(visitor, contextInfo);
+            }
+            if (operand is Instruct.Choose choose)
+            {
+                // replace data(if x then y else z) by (if x then data(y) else data(z)
+                choose.AtomizeActions();
+                return operand.Optimize(visitor, contextInfo);
+            }
+            if (operand is Instruct.Block block)
+            {
+                // replace data((x,y,z)) by (data(x), data(y), data(z)), as some of the atomizers
+                // may prove to be redundant
+                var children = block.Operanda;
+                var atomizedChildren = new Expression[children.Count];
+                for (var i = 0; i < children.Count; i++)
+                {
+                    atomizedChildren[i] = new Atomizer(children[i].ChildExpression, _roleSupplier);
+                }
+                var newBlock = new Instruct.Block(atomizedChildren);
+                return newBlock.TypeCheck(visitor, contextInfo).Optimize(visitor, contextInfo);
+            }
+            if (_untyped && operand is AxisExpression axis && !axis.IsContextPossiblyUndefined)
+            {
+                var name = GetRequiredAttributeName(axis.NodeTest);
+                if (name is not null)
+                {
+                    var ag = new AttributeGetter(new FingerprintedQName(name, visitor.Configuration.NamePool));
+                    ExpressionTool.CopyLocationInfo(this, ag);
+                    return ag;
+                }
+            }
+            if (_untyped && operand is SimpleStepExpression sse && sse.AxisStep.Axis == AxisInfo.Attribute)
+            {
+                var name = GetRequiredAttributeName(sse.AxisStep.NodeTest);
+                if (name is not null)
+                {
+                    var ag = new AttributeGetter(new FingerprintedQName(name, visitor.Configuration.NamePool));
+                    ExpressionTool.CopyLocationInfo(this, ag);
+                    return new SlashExpression(sse.Start, ag);
+                }
+            }
         }
         return exp;
     }
+
+    private static StructuredQName? GetRequiredAttributeName(Pattern.NodeTest.INodeTest? nodeTest) =>
+        nodeTest is Pattern.NodeTest.INamedXNodePredicate p && p.NodeKind == SaxonType.Attribute && p.IsFingerprintSufficient
+            ? p.MatchingNodeName
+            : null;
 
     /// <summary>Whether the nodes being atomized are known to be untyped.</summary>
     public bool IsUntyped => _untyped;

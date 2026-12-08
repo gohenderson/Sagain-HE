@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>Checks at run time that each item of a sequence is of a required item type.</summary>
-/// <remarks>Push evaluation, <c>toPattern</c> and export are not yet ported.</remarks>
+/// <remarks>Push evaluation and export are not yet ported.</remarks>
 public sealed class ItemChecker : UnaryExpression
 {
     private readonly IItemType _requiredItemType;
@@ -202,6 +202,12 @@ public sealed class ItemChecker : UnaryExpression
         }
         return null;
     }
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath) =>
+        ReferenceEquals(_requiredItemType, Type.GNode.AnyGNodeType.Instance) || ReferenceEquals(_requiredItemType, Type.GNode.AnyXNodeType.Instance)
+            ? BaseExpression.ToPattern(config, firstInPath)
+            : base.ToPattern(config, firstInPath);
 
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)

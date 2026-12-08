@@ -199,6 +199,10 @@ public class Configuration
     public Expr.Parser.ContextItemStaticInfo MakeContextItemStaticInfo(IItemType itemType, Expr.Parser.Optionality status) =>
         new(itemType, status);
 
+    /// <summary>Static information about a context item of unknown type, which may be absent.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method, as in the Java, where a schema-aware configuration gives more.")]
+    public Expr.Parser.ContextItemStaticInfo DefaultContextItemStaticInfo => Expr.Parser.ContextItemStaticInfo.Default;
+
     private readonly Dictionary<string, IStringCollator> _collationMap = new(StringComparer.Ordinal);
 
     /// <summary>

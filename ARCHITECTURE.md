@@ -181,7 +181,14 @@ Bottom-up, so each step can be tested on its own against the Java:
       with XSLT).
    3. Node constructors, direct and computed (done).
    4. `typeswitch`, `switch`, `try`/`catch`, string constructors and module imports (done).
-5. XSLT: `style`, `trans`, the rest of `s9api`.
+5. XSLT: `style`, `trans`, the rest of `s9api`, one pull request each:
+   1. Match patterns (`pattern`: done).
+   2. Modes and template rules (`trans`, `trans.rules`, `apply-templates`, `call-template`,
+      `next-match`, `apply-imports`, parameters).
+   3. The stylesheet compiler (`style`) and a driver for the W3C XSLT 3.0 tests.
+   4. The rest of the instructions: sorting, grouping, numbering, keys, `analyze-string`,
+      `iterate`, `merge`, `result-document`, accumulators.
+   5. Packages and the XSLT API.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
 ## Differences
@@ -1772,3 +1779,50 @@ details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `StandardModuleURIResolver.resolveModuleURI` returns a module source it couldn't open, so a
   module that can't be found fails with an I/O error that has no error code instead of
   XQST0059; the port gives XQST0059.
+
+### `net.sf.saxon.pattern`: XSLT match patterns
+
+Ported: `Pattern` (as `MatchPattern`), `PatternParser`, `PatternMaker`, `NodeTestPattern`,
+`AnchorPattern`, `UniversalPattern`, `ItemTypePattern`, `PatternWithPredicate`
+(`IPatternWithPredicate`), `BasePatternWithPredicate`, `BooleanExpressionPattern`,
+`VennPattern`, `UnionPattern`, `IntersectPattern`, `ExceptPattern`,
+`AncestorQualifiedPattern`, `GeneralNodePattern`, `GeneralPositionalPattern`,
+`SimplePositionalPattern`, `NodeSetPattern` and `PatternThatSetsCurrent`; with them
+`Expression.toPattern` and its overrides, `expr.AttributeGetter` and the rest of
+`Atomizer.optimize`'s rewrites (which make `data(@a)` an `AttributeGetter`), `functions.Current`
+(only its name and the error for a call that wasn't bound), and `ExpressionTool`'s
+`getAxisNavigation` and `callsFunction`.
+
+Shape (idiomatic .NET, same behaviour):
+
+- The Java's `Pattern` is `MatchPattern`, as a C# type can't share the name of its namespace
+  `Saxon.Pattern`.
+- `simplify`, `typeCheck`, `optimize` and `copy` return a `Pattern` in the Java (covariant
+  overrides of `Expression`'s); .NET Framework 4.8 has no covariant returns, so a pattern has
+  `SimplifyPattern`, `TypeCheckPattern`, `OptimizePattern` and `CopyPattern`, and `Expression`'s
+  methods, sealed in `MatchPattern`, call them. `Expression.Dependencies` is virtual, as a
+  pattern's are its own (`Pattern.getDependencies`).
+- A recoverable dynamic error in a pattern is written as a warning to the configuration's
+  logger, where the Java's `handleDynamicError` sends it to the error reporter.
+- `GeneralPositionalPattern` always counts siblings with `Navigator.GetSiblingPosition`; the
+  Java asks a node for its position directly when the node can say (a Saxon-EE tree), with the
+  same answer.
+- `AttributeGetter` reads the attribute with `INodeInfo.GetAttributeValue`, with the same
+  result as the Java's attribute map lookup.
+
+Not ported: exporting patterns, streaming (`StreamingFunctionArgumentPattern`, the
+streamability checks), `JNodePattern`, `SelectorTest` and `RawSelectorNodeTest` (XSD
+identity constraints, Saxon-EE), the optimizer's indexing of `NodeSetPattern` (Saxon-EE), and,
+until the parts of XSLT they need are ported, patterns using `key()` (`KeyFn`) and the checks
+on `current-group()` and `current-grouping-key()`. Schema-typed patterns (`element(*, T)` for a
+user-defined type) need schemas, which Saxon-HE doesn't have.
+
+Checked against the Java: `PatternReference.inputs.txt`, about 290 patterns (paths, axes,
+predicates, positional patterns, unions, intersections and exceptions, type patterns, `id()`,
+`element-with-id()`, `doc()` and `root()` patterns, `.[…]` predicate patterns and the static
+errors), each parsed, type-checked and optimized by `tools/reference/PatternReference.java`,
+which prints the pattern's class, its reconstructed text, its default priority, its `UType`
+and item type, and which nodes of a document it matches; and `PatternTests`. QT3's XPath and
+XQuery results are unchanged.
+
+Java bugs not kept: none found so far.

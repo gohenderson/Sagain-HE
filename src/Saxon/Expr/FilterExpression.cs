@@ -31,7 +31,7 @@ namespace Saxon.Expr;
 /// <c>axis::*:x</c>, which applies only to a <c>CompareToStringConstant</c>, an expression
 /// Saxon-HE makes only when it loads a compiled package (SEF); XPath 4.0's
 /// <c>$input[M to N]</c> and <c>$input[(1, 3)]</c> rewrites (XPath 4.0 needs Saxon-PE);
-/// <c>toPattern</c>, export and streaming.</para>
+/// export and streaming.</para>
 /// <para>The Java's <see cref="Cost"/> takes the larger of the cost and
 /// <see cref="Expression.MaxCost"/>; the port takes the smaller (SAXON-BUGS.md, 23).</para>
 /// </remarks>
@@ -883,6 +883,32 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
             }
         }
         return MakeElaborator().ElaborateForPull()(context);
+    }
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath)
+    {
+        var @base = SelectExpression;
+        var filter = Filter;
+        var th = config.TypeHierarchy;
+        var basePattern = @base.ToPattern(config, firstInPath);
+        if (!IsPositional(th))
+        {
+            return new Pattern.BasePatternWithPredicate(basePattern, filter);
+        }
+        if (basePattern is Pattern.NodeTestPattern ntp &&
+            _filterIsPositional &&
+            @base is AxisExpression ae && ae.Axis == AxisInfo.Child &&
+            (filter.Dependencies & StaticProperty.DependsOnLast) == 0)
+        {
+            var nt = ntp.NodeTest;
+            if (filter is Literal lit && lit.GroundedValue is IntegerValue iv)
+            {
+                return new Pattern.SimplePositionalPattern(nt, (int)iv.ToLong());
+            }
+            return new Pattern.GeneralPositionalPattern(nt, filter);
+        }
+        return new Pattern.GeneralNodePattern(this, @base.ItemType);
     }
 
     /// <inheritdoc/>

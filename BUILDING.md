@@ -56,6 +56,8 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
     tests/Saxon.Tests/Query/QueryReference.inputs.txt > tests/Saxon.Tests/Query/QueryReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/RegexReference.java \
     tests/Saxon.Tests/Regex/RegexReference.inputs.txt > tests/Saxon.Tests/Regex/RegexReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/PatternReference.java \
+    tests/Saxon.Tests/Pattern/PatternReference.inputs.txt > tests/Saxon.Tests/Pattern/PatternReference.expected.txt
 ```
 
 ## A new Saxon-HE release

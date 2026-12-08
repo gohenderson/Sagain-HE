@@ -17,12 +17,16 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>
 /// XPath 4.0's <c>Parcel</c> (a context value holding a sequence) isn't ported, so the context
-/// value is always a single item or absent. Not ported: <c>toPattern</c>, export and streaming.
+/// value is always a single item or absent. Not ported: export and streaming.
 /// </remarks>
 public class ContextValueExpression : Expression
 {
     /// <inheritdoc/>
     public override string ExpressionName => "dott";
+
+    /// <inheritdoc/>
+    public override Pattern.MatchPattern ToPattern(Configuration config, bool firstInPath) =>
+        Pattern.AnchorPattern.Instance;
 
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings) => new ContextValueExpression();

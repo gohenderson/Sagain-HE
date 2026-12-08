@@ -436,16 +436,20 @@ public class XPathParser
     /// <summary>The offset of the token after the expression, once it's parsed.</summary>
     public int OffsetAfterParsing => T.CurrentTokenStartOffset;
 
-    /// <summary>Parses an expression: <c>ExprSingle ( ',' ExprSingle )*</c>.</summary>
-    /// <returns>The expression.</returns>
-    /// <exception cref="XPathException">A static error.</exception>
-    public Expression ParseExpression()
-    {
-        var offset = T.CurrentTokenStartOffset;
+    /// <summary>Makes the parser for lexical QNames, if there isn't one yet.</summary>
+    protected void EnsureQNameParser() =>
         _qNameParser ??= new QNameParser(_env.NamespaceResolver)
             .WithAcceptEQName(LanguageVersion >= 30, LanguageVersion)
             .WithErrorOnBadSyntax(Language == ParsedLanguage.XsltPattern ? "XTSE0340" : "XPST0003")
             .WithErrorOnUnresolvedPrefix("XPST0081");
+
+    /// <summary>Parses an expression: <c>ExprSingle ( ',' ExprSingle )*</c>.</summary>
+    /// <returns>The expression.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public virtual Expression ParseExpression()
+    {
+        var offset = T.CurrentTokenStartOffset;
+        EnsureQNameParser();
         var exp = ParseExprSingle();
         List<Expression>? list = null;
         while (T.CurrentToken == Token.Comma)
@@ -1763,6 +1767,7 @@ public class XPathParser
                             return ae;
                         }
                     case "function":
+                        NotAllowedInPattern();
                         return ParseInlineFunction();
                     default:
                         return ParseFunctionCall(name);
@@ -1770,6 +1775,7 @@ public class XPathParser
             }
             if (T.PeekAhead() == Token.LCurly)
             {
+                NotAllowedInPattern();
                 var name = T.CurrentName();
                 switch (name)
                 {
@@ -2032,6 +2038,13 @@ public class XPathParser
     /// such as <c>element foo {...}</c>; never in XPath.
     /// </summary>
     protected virtual bool IsMaybeNamedConstructor() => false;
+
+    /// <summary>Called where syntax allowed in expressions isn't allowed in patterns: a pattern parser reports an error.</summary>
+    /// <exception cref="XPathException">In a pattern parser, outside a predicate.</exception>
+    protected virtual void NotAllowedInPattern()
+    {
+        // Overridden in the pattern parser
+    }
 
     /// <summary>Parses a static function call; the current token is the function name.</summary>
     /// <param name="name">The function's lexical name.</param>
@@ -2946,7 +2959,7 @@ public class XPathParser
     /// <summary>Parses a parenthesized expression; <c>()</c> is the empty sequence.</summary>
     /// <returns>The expression.</returns>
     /// <exception cref="XPathException">A static error.</exception>
-    public Expression ParseParenthesizedExpression()
+    public virtual Expression ParseParenthesizedExpression()
     {
         NextToken();
         if (T.CurrentToken == Token.RParen)
