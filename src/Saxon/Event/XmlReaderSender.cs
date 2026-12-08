@@ -53,7 +53,19 @@ public static class XmlReaderSender
     /// <exception cref="XPathException">
     /// The document isn't well-formed (SXXP0003), or the receiver reports an error.
     /// </exception>
-    public static void Send(XmlReader reader, IReceiver receiver, string? systemId)
+    public static void Send(XmlReader reader, IReceiver receiver, string? systemId) => Send(reader, receiver, systemId, false);
+
+    /// <summary>
+    /// Sends the events of a whole document, or of an external parsed entity (any number of
+    /// elements, and text, comments and processing instructions, between them), to a receiver.
+    /// </summary>
+    /// <param name="reader">The reader, positioned at the start.</param>
+    /// <param name="receiver">Where the events go.</param>
+    /// <param name="systemId">The document's URI, or null.</param>
+    /// <param name="fragment">Whether the input is an external parsed entity (read with
+    /// <see cref="ConformanceLevel.Fragment"/>), whose text outside elements is kept.</param>
+    /// <exception cref="XPathException">It isn't well-formed (SXXP0003).</exception>
+    public static void Send(XmlReader reader, IReceiver receiver, string? systemId, bool fragment)
     {
         if (reader is null)
         {
@@ -67,7 +79,7 @@ public static class XmlReaderSender
 
         try
         {
-            new Handler(reader, receiver, systemId).Run();
+            new Handler(reader, receiver, systemId, fragment).Run();
         }
         catch (XmlException e)
         {
@@ -93,7 +105,7 @@ public static class XmlReaderSender
     };
 
     // The state of one parse: Java's ReceivingContentHandler.
-    private sealed class Handler(XmlReader reader, IReceiver receiver, string? systemId)
+    private sealed class Handler(XmlReader reader, IReceiver receiver, string? systemId, bool fragment)
     {
         private readonly Stack<NamespaceMap> _namespaceStack = new();
         private readonly Stack<int> _elementDepthWithinEntity = new();
@@ -148,9 +160,10 @@ public static class XmlReaderSender
                     case XmlNodeType.CDATA:
                     case XmlNodeType.Whitespace:
                     case XmlNodeType.SignificantWhitespace:
-                        if (_namespaceStack.Count > 1)
+                        if (_namespaceStack.Count > 1 || fragment)
                         {
-                            // SAX reports no whitespace outside the document element
+                            // SAX reports no whitespace outside the document element (an
+                            // external parsed entity's text is all content)
                             Characters(reader.Value);
                         }
 

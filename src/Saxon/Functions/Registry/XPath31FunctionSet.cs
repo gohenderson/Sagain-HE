@@ -105,13 +105,15 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
                 .Arg(1, MapType.AnyMapType, One, null)
                 .SetOptionDetails(ParseJsonFn.MakeOptionsParameter(31)));
 
-        Register("parse-xml", 1, NotPorted("a parser for strings"));
+        Register("parse-xml", 1, e => e.Populate(() => new ParseXml(), new DocumentNodeType(NodeKindType.Element), Opt, Late | New)
+                .Arg(0, BuiltInAtomicType.String, Opt, Empty));
 
         Register("random-number-generator", 0, NotPorted("maps and function items"));
 
         Register("random-number-generator", 1, NotPorted("maps and function items"));
 
-        Register("parse-xml-fragment", 1, NotPorted("a parser for strings"));
+        Register("parse-xml-fragment", 1, e => e.Populate(() => new ParseXmlFragment(), NodeKindType.Document, Opt, Late | New)
+                .Arg(0, BuiltInAtomicType.String, Opt, Empty));
 
         Register("serialize", 2, NotPorted("serialization"));
 

@@ -186,9 +186,11 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
         Register("outermost", 1, e => e.Populate(() => new Outermost(), AnyXNodeType.Instance, Star, AsArg0 | Filter)
                 .Arg(0, AnyXNodeType.Instance, Star | Tra, null));
 
-        Register("parse-xml", 1, NotPorted("a parser for strings"));
+        Register("parse-xml", 1, e => e.Populate(() => new ParseXml(), new DocumentNodeType(NodeKindType.Element), Opt, Late | New)
+                .Arg(0, BuiltInAtomicType.String, Opt, Empty));
 
-        Register("parse-xml-fragment", 1, NotPorted("a parser for strings"));
+        Register("parse-xml-fragment", 1, e => e.Populate(() => new ParseXmlFragment(), NodeKindType.Document, Opt, Late | New)
+                .Arg(0, BuiltInAtomicType.String, Opt, Empty));
 
         Register("path", 0, NotPorted("maps and JNodes, for its XPath 4.0 options"));
 

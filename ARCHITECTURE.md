@@ -763,7 +763,7 @@ XPath API user declares decimal formats on `IndependentContext.DecimalFormatMana
 `format-dateTime` (`FormatDate`), `parse-ietf-date` (`ParseIetfDate`, which tokenizes UTF-16
 characters with Java's `String.trim`, `Character.isLetter` and `isDigit`), `parse-json`, `json-doc`, `json-to-xml` and `xml-to-json` (`ma.json`, below),
 `unparsed-text`, `unparsed-text-lines` and `unparsed-text-available` (with the resource
-resolvers, below), `resolve-uri`
+resolvers, below), `parse-xml` and `parse-xml-fragment`, `resolve-uri`
 (`ResolveUri`, with `JavaUri`, below), `trace` (`Trace`),
 `environment-variable` and `available-environment-variables`, and
 `deep-equal` (`DeepEqual20`, which calls
@@ -800,6 +800,18 @@ Shape (idiomatic .NET, same behaviour):
   `Configuration.AllowExternalFunctions` is true (the default), as the Java's
   `Feature.ALLOW_EXTERNAL_FUNCTIONS` does. `available-environment-variables` is never
   evaluated at compile time, as in the Java.
+- `parse-xml()` parses with `Configuration.BuildDocumentTree`, so (as for every document) its
+  DTD is read for entities and attribute defaults but nothing outside the document is fetched
+  ([SECURITY.md](SECURITY.md)), where the Java's parser reads an external DTD and external
+  entities; and the parser's error messages are .NET's. As in SaxonCS it parses with a pull
+  parser (the Java's `parseXmlPull`), so every error is FODC0006. Whitespace in element-only
+  content isn't stripped: the Java's `IgnorableSpaceStrippingRule` depends on a DTD's element
+  declarations, which `XmlReader` doesn't report without validating.
+- `parse-xml-fragment()` uses .NET's fragment parsing, as SaxonCS does: the text declaration
+  is checked and taken off, and the rest is read with `ConformanceLevel.Fragment` and no DTD.
+  The Java parses a skeleton document that refers to the fragment as an external entity, with
+  up to three parsers in turn. XPath 4.0's options maps and binary input aren't ported for
+  either function.
 - `resolve-uri()` parses and resolves with `JavaUri` (a port of what Saxon uses of
   `java.net.URI`), so its results and messages are the Java's, including Java's RFC 2396
   quirks (`..` segments above the root are kept, an authority that isn't a valid server such

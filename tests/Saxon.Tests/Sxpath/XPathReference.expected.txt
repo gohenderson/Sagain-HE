@@ -2695,3 +2695,29 @@ resolve-uri('a//b/./c', 'http://h/p//q')	[xs:anyURI(http://h/p/a/b/c)]	=
 resolve-uri((), 'http://h/')	[]	=
 resolve-uri('a')	!FORG0002 Base URI {} is not an absolute URI	=
 resolve-uri#2('a', 'http://h/b')	[xs:anyURI(http://h/a)]	=
+parse-xml('<a x="1">t</a>')/a/@x	[/a/@x]	=
+string(parse-xml('<a>&lt;&#65;</a>'))	[xs:string(<A)]	=
+parse-xml('<!DOCTYPE a [<!ENTITY e "v">]><a>&e;</a>')/a/string()	[xs:string(v)]	=
+parse-xml('<!DOCTYPE a [<!ATTLIST a b CDATA "d">]><a/>')/a/@b	[/a/@b]	=
+parse-xml('<a/>') instance of document-node(element(a))	[xs:boolean(true)]	=
+parse-xml('<?xml version="1.0" encoding="iso-8859-1"?><a>é</a>')/a/string()	[xs:string(é)]	=
+parse-xml(codepoints-to-string(65279) || '<a/>')/a	[/a]	=
+name(parse-xml('<p:a xmlns:p="urn:p"/>')/*)	[xs:string(p:a)]	=
+namespace-uri(parse-xml('<p:a xmlns:p="urn:p"/>')/*)	[xs:anyURI(urn:p)]	=
+parse-xml('<a>x<!--c--><?p d?><b/></a>')/a/node()	[/a/text()[1] /a/comment()[1] /a/processing-instruction()[1] /a/b[1]]	=
+string-to-codepoints(parse-xml('<a>x' || codepoints-to-string((13, 10)) || 'y</a>'))	[xs:integer(120) xs:integer(10) xs:integer(121)]	=
+base-uri(parse-xml('<a/>'))	[xs:anyURI()]	=
+parse-xml(())	[]	=
+count(parse-xml('<a/>') | parse-xml('<a/>'))	[xs:integer(2)]	=
+parse-xml-fragment('a<b/>c')/node()	[/text()[1] /b /text()[2]]	=
+parse-xml-fragment('')	[/]	=
+string(parse-xml-fragment('  '))	[xs:string(  )]	=
+parse-xml-fragment('<?xml version="1.0" encoding="utf-8"?>x')	[/]	=
+parse-xml-fragment('<?xml encoding="utf-8"?><a/><b/>')/*	[/a /b]	=
+parse-xml-fragment('<a/>') instance of document-node()	[xs:boolean(true)]	=
+parse-xml-fragment('<a> </a> <b/>')/node()	[/a /text()[1] /b]	=
+parse-xml-fragment('<a/><!--c--><?p?>')/node()	[/a /comment()[1] /processing-instruction()[1]]	=
+parse-xml-fragment('&lt;&#38;')	[/]	=
+parse-xml-fragment(())	[]	=
+parse-xml-fragment('<a/>')/..	[]	=
+string-to-codepoints(parse-xml-fragment('a' || codepoints-to-string((13, 10)) || 'b'))	[xs:integer(97) xs:integer(10) xs:integer(98)]	=
