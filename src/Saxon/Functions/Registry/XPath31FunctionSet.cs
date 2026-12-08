@@ -90,7 +90,8 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
 
         Register("load-xquery-module", 2, NotPorted("XQuery"));
 
-        Register("parse-ietf-date", 1, NotPorted("its date parser"));
+        Register("parse-ietf-date", 1, e => e.Populate(() => new ParseIetfDate(), BuiltInAtomicType.DateTime, Opt, 0)
+                .Arg(0, BuiltInAtomicType.String, Opt, Empty));
 
         Register("parse-json", 1, e => e.Populate(() => new ParseJsonFn(), AnyItemType.Instance, Opt, 0)
                 .Arg(0, BuiltInAtomicType.String, Opt, Empty));
