@@ -131,7 +131,8 @@ so the expected answers are always the Java's own.
   calendars and the errors), `parse-ietf-date` (each form of date, time and timezone, 24:00, two-digit years, whitespace
   and every error), `parse-json`, `json-to-xml` and `xml-to-json` (values, nesting, duplicates,
   escapes, surrogates, the fallback function, liberal parsing, numbers, each option and the
-  errors), `resolve-uri` (RFC 2396's examples, server and registry authorities, IPv4 and IPv6
+  errors), `parse-xml` and `parse-xml-fragment` (entities, DTD attribute defaults, namespaces, text
+  declarations, line endings and node identity), `resolve-uri` (RFC 2396's examples, server and registry authorities, IPv4 and IPv6
   hosts, ports, empty paths, queries and fragments, escapes, spaces, non-ASCII characters,
   `classpath:` bases and every error), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
   and function items, every ported
@@ -180,7 +181,8 @@ XPath API (`Saxon.Sxpath`) and counts, for each test set:
   `fn:doc`) or check its assertion (`assert-xml` and the serialization ones) yet. It lists
   why, most common first. An environment's resources (for `unparsed-text()` and `json-doc()`)
   are given by an `IResourceResolver` that maps each resource's URI, relative to the
-  environment's file, to its file. `assert-deep-eq` uses the port's
+  environment's file, to its file. Test sets are read keeping whitespace, as an expected string
+  can be all whitespace. `assert-deep-eq` uses the port's
   `fn:deep-equal`. An environment's collations are the port's; the catalogue's own
   `…/collation/caseblind` is registered as a secondary-strength collation, which ignores case.
   An environment's decimal formats are declared on the static context, as XQuery's

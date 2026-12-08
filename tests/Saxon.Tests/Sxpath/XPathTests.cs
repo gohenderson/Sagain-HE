@@ -37,6 +37,41 @@ public class XPathTests
     }
 
     [Theory]
+    [InlineData("parse-xml('<a>')")]
+    [InlineData("parse-xml('<p:a/>')")]
+    [InlineData("parse-xml('<a/><b/>')")]
+    [InlineData("parse-xml('')")]
+    [InlineData("parse-xml-fragment('<a>')")]
+    [InlineData("parse-xml-fragment('<p:a/>')")]
+    [InlineData("parse-xml-fragment('<?xml version=\"1.0\"?><a/>')")]
+    [InlineData("parse-xml-fragment('<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><a/>')")]
+    [InlineData("parse-xml-fragment('<!DOCTYPE a><a/>')")]
+    public void ParsingErrorsAreFodc0006(string xpath)
+    {
+        // As in the Java (checked with net.sf.saxon.Query); the parsers' messages differ.
+        var e = Assert.Throws<XPathException>(() => Run(xpath));
+        Assert.Equal("FODC0006", e.ErrorCodeQName?.LocalPart);
+    }
+
+    [Fact]
+    public void ParseXmlFetchesNoExternalEntities()
+    {
+        // SECURITY.md: an external entity isn't read (the Java's parser would fetch it).
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, "SECRET");
+            var uri = new Uri(path).AbsoluteUri;
+            var result = Run($"string(parse-xml('<!DOCTYPE a [<!ENTITY e SYSTEM \"{uri}\">]><a>&e;</a>'))");
+            Assert.DoesNotContain("SECRET", Assert.Single(result).StringValue, StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
     [InlineData("resolve-uri('http://x/a b')")]
     [InlineData("resolve-uri('http://x/a b', 'http://h/')")]
     public void AnAbsoluteUriWithSpacesIsReturnedAsItIs(string xpath)

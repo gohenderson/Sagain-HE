@@ -101,7 +101,7 @@ internal sealed class Qt3Driver
 
     private TestSetResult RunTestSet(string name, string file)
     {
-        var set = XDocument.Load(file).Root!;
+        var set = XDocument.Load(file, LoadOptions.PreserveWhitespace).Root!; // an expected string may be whitespace
         var dir = Path.GetDirectoryName(file)!;
         var localEnvironments = set.Elements(Fots + "environment")
             .Where(e => e.Attribute("name") is not null)
