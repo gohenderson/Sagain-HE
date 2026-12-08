@@ -123,6 +123,13 @@ public class XPathParser
     /// <summary>Whether an expression consisting only of whitespace and comments is allowed, meaning <c>()</c>.</summary>
     public bool IsAllowAbsentExpression { get; set; }
 
+    /// <summary>
+    /// Whether the parser is only finding where an expression ends (XQuery attribute content in a
+    /// direct constructor, read before the namespaces the start tag declares are known): names
+    /// aren't resolved, and calls and variable references give dummy values.
+    /// </summary>
+    public bool ScanOnly { get; set; }
+
     /// <summary>The QName parser, made when parsing starts if not set.</summary>
     public QNameParser? QNameParser
     {
@@ -1027,6 +1034,10 @@ public class XPathParser
 
     private ICastingTarget GetSimpleType(string qname)
     {
+        if (ScanOnly)
+        {
+            return BuiltInAtomicType.String;
+        }
         StructuredQName sq;
         try
         {
@@ -1283,6 +1294,10 @@ public class XPathParser
     /// <exception cref="XPathException">The name isn't a known plain type (XPST0051).</exception>
     private IItemType GetPlainType(string qname)
     {
+        if (ScanOnly)
+        {
+            return BuiltInAtomicType.String;
+        }
         StructuredQName sq;
         try
         {
@@ -1802,7 +1817,24 @@ public class XPathParser
                 SetLocation(ae);
                 return ae;
             }
-            if (T.PeekAhead() is StringLiteralToken)
+            if (IsMaybeNamedConstructor())
+            {
+                // The Java also parses XQuery 4.0's deep update ("update map", "update array")
+                // here; it isn't ported, and IsMaybeNamedConstructor doesn't allow it.
+                var kind = T.CurrentName();
+                if (kind is "element" or "attribute" or "processing-instruction" or "namespace")
+                {
+                    var checkPoint = T.CheckPoint();
+                    NextToken();
+                    var nextButOne = T.PeekAhead();
+                    T.RollbackTo(checkPoint);
+                    if (nextButOne == Token.LCurly)
+                    {
+                        return ParseComputedNodeConstructor();
+                    }
+                }
+            }
+            else if (T.PeekAhead() is StringLiteralToken)
             {
                 var kind = T.CurrentName();
                 if (kind is "element" or "attribute" or "processing-instruction" or "namespace")
@@ -1902,17 +1934,33 @@ public class XPathParser
         {
             Grumble("String constructor expressions are allowed only in XQuery, not in XPath");
         }
-        else if (token is DirectCommentConstructorToken)
+        else if (token is DirectCommentConstructorToken dcc)
         {
             RequireXQuery("A comment constructor");
+            var instr = new Instruct.Comment();
+            var content = StringTool.FromCharSequence(dcc.Content);
+            try
+            {
+                Instruct.Comment.CheckContentXQuery(content);
+            }
+            catch (XPathException e)
+            {
+                Grumble(e.Message);
+            }
+            instr.Select = new StringLiteral(content);
+            SetLocation(instr);
+            NextToken();
+            return MakeTracer(instr, null);
         }
         else if (token is DirectProcessingInstructionConstructorToken)
         {
             RequireXQuery("A processing instruction constructor");
+            return ParseDirectPIConstructor();
         }
         else if (token is DirectElementConstructorToken)
         {
             RequireXQuery("An element constructor");
+            return ParseDirectElementConstructor(false);
         }
         Grumble("Unexpected token " + CurrentTokenDisplay() + " before " + T.RecentText(T.InputOffset));
         return new ErrorExpression();
@@ -1932,6 +1980,31 @@ public class XPathParser
         Grumble("Node constructor expressions are allowed only in XQuery, not in XPath");
         return new ErrorExpression();
     }
+
+    /// <summary>Parses a direct processing instruction constructor, which XPath doesn't allow.</summary>
+    /// <returns>Never returns in XPath.</returns>
+    /// <exception cref="XPathException">Always, in XPath.</exception>
+    protected virtual Expression ParseDirectPIConstructor()
+    {
+        Grumble("Node constructor expressions are allowed only in XQuery, not in XPath");
+        return new ErrorExpression();
+    }
+
+    /// <summary>Parses a direct element constructor, which XPath doesn't allow.</summary>
+    /// <param name="isNested">Whether it is inside another direct element constructor.</param>
+    /// <returns>Never returns in XPath.</returns>
+    /// <exception cref="XPathException">Always, in XPath.</exception>
+    protected virtual Expression ParseDirectElementConstructor(bool isNested)
+    {
+        Grumble("Node constructor expressions are allowed only in XQuery, not in XPath");
+        return new ErrorExpression();
+    }
+
+    /// <summary>
+    /// Whether the current name, followed by another name, may start a named node constructor
+    /// such as <c>element foo {...}</c>; never in XPath.
+    /// </summary>
+    protected virtual bool IsMaybeNamedConstructor() => false;
 
     /// <summary>Parses a static function call; the current token is the function name.</summary>
     /// <param name="name">The function's lexical name.</param>
@@ -1965,7 +2038,7 @@ public class XPathParser
         StructuredQName? nominalName = null;
         try
         {
-            nominalName = QNames.Parse(name, NamespaceUri.Null);
+            nominalName = ScanOnly ? NamespaceUri.Saxon.QName("dummy") : QNames.Parse(name, NamespaceUri.Null);
         }
         catch (XPathException e)
         {
@@ -2004,6 +2077,10 @@ public class XPathParser
             Expect(Token.RParen);
         }
         NextToken();
+        if (ScanOnly)
+        {
+            return new StringLiteral(StringValue.EmptyString);
+        }
 
         var arguments = args.ToArray();
 
@@ -2373,7 +2450,7 @@ public class XPathParser
         var paramNameSet = new HashSet<StructuredQName>();
         foreach (var arg in parameters)
         {
-            if (!paramNameSet.Add(arg.VariableQName))
+            if (!ScanOnly && !paramNameSet.Add(arg.VariableQName))
             {
                 Grumble("Duplicate parameter name " + Err.Wrap(arg.VariableQName.EQName, Err.Variable), "XQST0039");
             }
@@ -2778,6 +2855,10 @@ public class XPathParser
     /// <exception cref="XPathException">The name is reserved, isn't a valid QName, or its prefix isn't declared.</exception>
     protected StructuredQName ResolveFunctionName(string name)
     {
+        if (ScanOnly)
+        {
+            return NamespaceUri.Saxon.QName("dummy");
+        }
         if (IsReservedFunctionName(name, _env.XPathVersion))
         {
             Grumble("Function name " + name + " is a reserved name");
@@ -2901,6 +2982,10 @@ public class XPathParser
     {
         NextToken();
         var v = ReadName();
+        if (ScanOnly)
+        {
+            return new StructuredQName("", NamespaceUri.SaxonGeneratedVariable, "dummy");
+        }
         return MakeStructuredQName(v, NamespaceUri.Null);
     }
 
@@ -2911,6 +2996,10 @@ public class XPathParser
     /// <exception cref="XPathException">The variable isn't declared (<c>XPST0008</c>).</exception>
     public Expression ResolveVariableReference(int offset, StructuredQName vtest)
     {
+        if (ScanOnly)
+        {
+            return Literal.MakeEmptySequence();
+        }
         var b = FindRangeVariable(vtest);
         Expression reference;
         if (b is not null)
@@ -3733,6 +3822,10 @@ public class XPathParser
     /// <exception cref="XPathException">A bad name or an undeclared prefix.</exception>
     public int MakeFingerprint(string qname, bool useDefault)
     {
+        if (ScanOnly)
+        {
+            return StandardNames.XmlSpace;
+        }
         try
         {
             var defaultNS = useDefault ? _env.DefaultElementNamespace : NamespaceUri.Null;
@@ -3752,7 +3845,27 @@ public class XPathParser
     /// <returns>The name.</returns>
     /// <exception cref="XPathException">A bad name or an undeclared prefix.</exception>
     public StructuredQName MakeStructuredQNameSilently(string qname, NamespaceUri defaultUri) =>
-        QNames.Parse(qname, defaultUri);
+        ScanOnly ? NamespaceUri.Saxon.QName("dummy") : QNames.Parse(qname, defaultUri);
+
+    /// <summary>Makes a node name from a lexical QName, allocating its fingerprint.</summary>
+    /// <param name="qname">The lexical QName or EQName.</param>
+    /// <param name="useDefault">Whether an unprefixed name is in the default element namespace.</param>
+    /// <returns>The name.</returns>
+    /// <exception cref="XPathException">A bad name or an undeclared prefix.</exception>
+    public INodeName MakeNodeName(string qname, bool useDefault)
+    {
+        var sq = MakeStructuredQNameSilently(qname, useDefault ? _env.DefaultElementNamespace : NamespaceUri.Null);
+        var prefix = sq.Prefix;
+        var uri = sq.NamespaceUri;
+        var local = sq.LocalPart;
+        if (uri.IsEmpty)
+        {
+            var fp = _env.Configuration.NamePool.AllocateFingerprint(NamespaceUri.Null, local);
+            return new NoNamespaceName(local, fp);
+        }
+        var fp2 = _env.Configuration.NamePool.AllocateFingerprint(uri, local);
+        return new FingerprintedQName(prefix, uri, local, fp2);
+    }
 
     /// <summary>Resolves a lexical QName, reporting any error as a static error.</summary>
     /// <param name="qname">The lexical QName or EQName.</param>
@@ -3825,6 +3938,10 @@ public class XPathParser
         if (prefix is null)
         {
             throw new ArgumentNullException(nameof(prefix));
+        }
+        if (ScanOnly)
+        {
+            return new NamespaceQNameTest(NamespaceUri.Saxon);
         }
         if (prefix.StartsWith("Q{", StringComparison.Ordinal))
         {

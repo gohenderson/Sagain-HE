@@ -146,6 +146,9 @@ public abstract class Assignation : Expression, ILocalBinding
     /// <inheritdoc/>
     public override bool IsUpdatingExpression => Action.IsUpdatingExpression;
 
+    /// <inheritdoc/>
+    public override void SuppressValidation(int parentValidationMode) => Action.SuppressValidation(parentValidationMode);
+
     /// <summary>The action: the expression evaluated with the variable in scope.</summary>
     public Expression Action
     {

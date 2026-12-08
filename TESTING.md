@@ -157,7 +157,7 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   default.
 
 - XQuery (`query`): `tools/reference/QueryReference.java`, with
-  `tests/Saxon.Tests/Query/QueryReference.inputs.txt` (about 150 queries: version
+  `tests/Saxon.Tests/Query/QueryReference.inputs.txt` (about 210 queries: version
   declarations, global variables (forward references, circularity, types, external ones with
   and without defaults, `%private`), user functions (typed parameters and results, overloading
   by arity, recursion, mutual and forward references, function references, partial
@@ -166,7 +166,10 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   `import schema`, a document as context item, entity and character references, FLWOR
   expressions (`for` with positions, types and `allowing empty`, `let`, `where`, `count`,
   `order by` with directions, empty ordering and collations, `group by` with keys, types and
-  collations, and sliding and tumbling windows), and the errors of each) and `QueryReference.expected.txt` (what Saxon's Java XQuery API gives for
+  collations, and sliding and tumbling windows), node constructors (direct elements with
+  attributes, enclosed expressions, namespaces, entities, CDATA and boundary space, and the
+  computed constructors of each kind of node, serialized with `fn:serialize`), the
+  `copy-namespaces` and `construction` declarations, and the errors of each) and `QueryReference.expected.txt` (what Saxon's Java XQuery API gives for
   each: each item's type and value, or a node's path, or the error code and message; `\n` in
   a query is a newline, `doc<TAB>xml` sets the context item, and the external variable `$p` is
   42). `QueryReferenceTests` checks the port against it; `XQueryTests` covers the Java bugs,
@@ -192,9 +195,11 @@ XQuery API (`Saxon.Query`), and counts, for each test set:
 - *passed* and *failed*: a different error code from the one expected still passes, as in
   Saxonica's driver;
 - *N/A*: the test case's dependencies leave it out of Saxon-HE's XPath 3.1 (XQuery only,
-  XPath 4.0, or with `--xquery`, XPath only and XQuery 4.0, schema awareness and other features HE hasn't got, XML 1.1, and for now the
+  XPath 4.0, or with `--xquery`, XPath only and XQuery 4.0, schema awareness and other features HE hasn't got, XML 1.1 and the older editions of XML 1.0, and for now the
   dependencies the driver doesn't check, such as languages and calendars);
-- *not run*: the driver can't set up its environment (schemas, collections) or check its assertion (`assert-xml` and the serialization ones) yet. It lists
+- *not run*: the driver can't set up its environment (schemas, collections) or check its
+  assertion (`serialization-matches`, and `assert-serialization-error` and `assert-xml` with
+  a file) yet. It lists
   why, most common first. An environment's resources (for `unparsed-text()` and `json-doc()`)
   are given by an `IResourceResolver` that maps each resource's URI, relative to the
   environment's file, to its file. An environment's source documents go into each
@@ -202,7 +207,12 @@ XQuery API (`Saxon.Query`), and counts, for each test set:
   `Controller` registers a context item or parameter, so that `doc()` and `document-uri()`
   find them. Test sets are read keeping whitespace, as an expected string
   can be all whitespace. `assert-deep-eq` uses the port's
-  `fn:deep-equal`. An environment's collations are the port's; the catalogue's own
+  `fn:deep-equal`. `assert-xml` serializes the result (`fn:serialize`, method xml, no XML
+  declaration) and passes if the text is the expected text, or if both, without whitespace at
+  their ends, parse (`fn:parse-xml-fragment`) to deep-equal fragments, which ignores namespace
+  prefixes. `assert-serialization-error` passes when the query fails with an error, as `error` does.
+  Saxon reads XML 1.0, fifth edition, so the `xml-version` dependencies "1.0" and "1.0:5+" are
+  met and "1.1" and "1.0:4-" aren't. An environment's collations are the port's; the catalogue's own
   `…/collation/caseblind` is registered as a secondary-strength collation, which ignores case.
   An environment's decimal formats are declared on the static context, as XQuery's
   `declare decimal-format` declares them: an inconsistent one is the test's error.

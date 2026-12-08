@@ -123,4 +123,24 @@ public class XQueryTests
             "declare function local:count($n, $acc) { if ($n eq 0) then $acc else local:count($n - 1, $acc + 1) }; local:count(1000, 0)");
         Assert.Equal("1000", Assert.Single(items).StringValue);
     }
+
+    [Fact]
+    public void AConstructedProcessingInstructionLosesItsLeadingWhitespaceInsideAnElement()
+    {
+        // SAXON-BUGS.md 69: pushed into an element, the Java keeps the leading whitespace it
+        // checks and removes (5 characters, not 3); standalone, it gives 3.
+        var items = Run(Context(),
+            "string-length(<a>{processing-instruction pi {<x>  abc</x>/string()}}</a>/processing-instruction())");
+        Assert.Equal("3", Assert.Single(items).StringValue);
+    }
+
+    [Fact]
+    public void AComputedNamespacePrefixHasItsWhitespaceRemoved()
+    {
+        // SAXON-BUGS.md 70: the Java keeps the spaces around a computed prefix, making the
+        // namespace " p " (and serializing xmlns: p ="urn:p").
+        var items = Run(Context(),
+            "serialize(<a>{namespace {<x> p </x>/string()} {'urn:p'}}</a>), name(namespace {<x> p </x>/string()} {'urn:p'})");
+        Assert.Equal(["<a xmlns:p=\"urn:p\"/>", "p"], items.Select(i => i.StringValue.ToString()));
+    }
 }

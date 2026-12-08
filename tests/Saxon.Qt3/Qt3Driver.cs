@@ -150,7 +150,9 @@ internal sealed class Qt3Driver
                     }
                     break;
                 case "xml-version":
-                    if (value.Contains("1.1", StringComparison.Ordinal) == satisfied)
+                    // Saxon reads XML 1.0, fifth edition ("1.0:5+"); not 1.1, nor the older
+                    // editions' name rules ("1.0:4-").
+                    if (value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(v => v is "1.0" or "1.0:5+") != satisfied)
                     {
                         return "xml-version " + value;
                     }
@@ -360,6 +362,13 @@ internal sealed class Qt3Driver
             default:
                 break;
         }
+        if (kind == "assert-serialization-error" && actual.ErrorCode is not null)
+        {
+            // The query failed before serializing (as with a bad serialization option): like
+            // an expected error, a different code still passes.
+            var code = (string)assertion.Attribute("code")!;
+            return (true, actual.ErrorCode == code ? "" : "error " + actual.ErrorCode + ", expected " + code);
+        }
         if (actual.Message is not null)
         {
             return (false, "expected " + kind + ", got " + actual.Describe());
@@ -408,12 +417,50 @@ internal sealed class Qt3Driver
                             : SamePermutation(env, items, expected.Items),
                         kind + " " + text, actual);
                 }
+            case "assert-xml":
+                {
+                    if (assertion.Attribute("file") is not null)
+                    {
+                        throw new DriverException("assertion assert-xml from a file");
+                    }
+                    var got = SerializeXml(env, items);
+                    return Expect(got is not null && (got == text || SameXml(env, got, text)), "assert-xml " + text, actual);
+                }
             default:
-                // assert-xml, serialization-matches and assert-serialization-error need the
-                // serializer, which isn't ported yet.
+                // serialization-matches and assert-serialization-error depend on the query's
+                // serialization parameters, which the driver doesn't apply yet.
                 throw new DriverException("assertion " + kind);
         }
     }
+
+    // The items serialized as XML without a declaration, as assert-xml compares them; null if
+    // they can't be serialized.
+    private static string? SerializeXml(TestEnvironment env, IList<IItem> items)
+    {
+        try
+        {
+            var evaluator = env.MakeEvaluator();
+            var v = evaluator.StaticContext.DeclareVariable(NamespaceUri.Null, "result");
+            var expression = evaluator.CreateExpression("serialize($result, map{'method':'xml','omit-xml-declaration':true()})");
+            var context = expression.CreateDynamicContext(null);
+            env.BindVariables(context);
+            context.SetVariable(v, new SequenceExtent<IItem>(items.ToList()));
+            var result = expression.Evaluate(context);
+            return result.Count == 1 ? result[0].StringValue : null;
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    // Whether two serialized XML fragments are the same once parsed, by fn:deep-equal. Like
+    // Saxonica's driver, this ignores namespace prefixes (deep-equal compares expanded names).
+    // Whitespace before and after the fragments is ignored: the catalog's expected results are
+    // often laid out with it.
+    private static bool SameXml(TestEnvironment env, string got, string expected) =>
+        HoldsFor(env, "deep-equal(parse-xml-fragment($a), parse-xml-fragment($b))",
+            ("a", [new StringValue(got.Trim())]), ("b", [new StringValue(expected.Trim())]));
 
     private static (bool, string) Expect(bool ok, string what, Actual actual) =>
         (ok, ok ? "" : "expected " + what + ", got " + actual.Describe());

@@ -893,6 +893,45 @@ public abstract class Expression : IIdentityComparable
     public object? GetExtraProperty(string name) =>
         _extraProperties is not null && _extraProperties.TryGetValue(name, out var v) ? v : null;
 
+    /// <summary>
+    /// Tells an element constructor that its parent validates the content in the given mode, so
+    /// that it needn't validate the element itself. Only element constructors, and expressions
+    /// that pass it on, do anything.
+    /// </summary>
+    /// <param name="parentValidationMode">The parent's validation mode.</param>
+    public virtual void SuppressValidation(int parentValidationMode)
+    {
+    }
+
+    /// <summary>Writes a warning about this expression to the configuration's logger.</summary>
+    /// <remarks>The Java's location text comes from <c>StandardDiagnostics.getLocationMessageText</c>;
+    /// the port gives the same line, column and abbreviated system ID, without the node and
+    /// component descriptions that text has for other kinds of location.</remarks>
+    /// <param name="message">The warning.</param>
+    /// <param name="code">Its code, such as <c>SXWN9030</c>.</param>
+    public void Warning(string message, string code)
+    {
+        var loc = Location;
+        var text = new System.Text.StringBuilder();
+        var line = loc.LineNumber;
+        if (line > 0)
+        {
+            text.Append("on line ").Append(line).Append(' ');
+            if (loc.ColumnNumber != -1)
+            {
+                text.Append("column ").Append(loc.ColumnNumber).Append(' ');
+            }
+        }
+        var systemId = loc.SystemId;
+        if (systemId is not null && systemId.Length > 0)
+        {
+            var slash = systemId.LastIndexOf('/');
+            var abbreviated = slash >= 0 && slash < systemId.Length - 1 ? systemId.Substring(slash + 1) : systemId;
+            text.Append(line > 0 ? "of " : "in ").Append(abbreviated).Append(':');
+        }
+        Configuration.Logger.LogWarning("Warning " + code + " " + text + ": " + message);
+    }
+
     /// <summary>The elaborator for this expression (a <see cref="FallbackElaborator"/>, unless overridden).</summary>
     public virtual Elaborator GetElaborator() => new FallbackElaborator();
 

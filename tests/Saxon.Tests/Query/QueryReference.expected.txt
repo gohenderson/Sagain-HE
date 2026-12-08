@@ -150,3 +150,59 @@ for tumbling window $w as xs:integer in (1 to 3) start when true() end when fals
 for tumbling window $w in (1 to 3) start $a when true() end $a when true() return $w	!XQST0103 Two variables in a window clause cannot have the same name (a)
 for sliding window $w in (1 to 4) start at $s when true() only end at $e when $e - $s eq 2 return sum($w)	[xs:integer(6) xs:integer(9)]
 for tumbling window $w in () start when true() return count($w)	[]
+serialize(<a b="1">x</a>)	[xs:string(<a b="1">x</a>)]
+serialize(<a b="{1+1}" c="x{2}y">t{3,4}u</a>)	[xs:string(<a b="2" c="x2y">t3 4u</a>)]
+serialize(<a>{1, 2}{3}</a>)	[xs:string(<a>1 23</a>)]
+serialize(<a>{1}<b/>{2}</a>)	[xs:string(<a>1<b/>2</a>)]
+serialize(<a>{(1,2)}&#x20;{3}</a>)	[xs:string(<a>1 2 3</a>)]
+serialize(<a xmlns:p="urn:p"><p:b/></a>)	[xs:string(<a xmlns:p="urn:p"><p:b/></a>)]
+serialize(<a><!--c--><?pi data?>&lt;&#65;<![CDATA[<x>]]></a>)	[xs:string(<a><!--c--><?pi data?>&lt;A&lt;x&gt;</a>)]
+serialize(<a>  </a>)	[xs:string(<a/>)]
+declare boundary-space preserve; serialize(<a>  <b/>  </a>)	[xs:string(<a>  <b/>  </a>)]
+serialize(<a b="{1,2}"/>)	[xs:string(<a b="1 2"/>)]
+serialize(<a b="x&amp;y&#10;z"/>)	[xs:string(<a b="x&amp;y&#xA;z"/>)]
+serialize(<a b="{{}}"/>)	[xs:string(<a b="{}"/>)]
+serialize(<a>{{}}</a>)	[xs:string(<a>{}</a>)]
+serialize(<a b="1" b="2"/>)	!XQST0040 Duplicate attribute name b
+serialize(<a b="{p:f()}" xmlns:p="urn:p"/>)	!XPST0017 Cannot find a 0-argument function named Q{urn:p}f()
+<p:a xmlns:p="urn:p"/>/namespace-uri()	[xs:anyURI(urn:p)]
+<a xmlns="urn:d"><b/></a>/*:b/namespace-uri()	[xs:anyURI(urn:d)]
+<a xml:base="http://x/y/">{<b/>}</a>/b/base-uri()	[xs:anyURI(http://x/y/)]
+string(<a>x<b>y</b>z</a>)	[xs:string(xyz)]
+<a/> is <a/>	[xs:boolean(false)]
+let $x := <a/> return $x is $x	[xs:boolean(true)]
+count(<a><b/><c/></a>/*)	[xs:integer(2)]
+serialize(<a>{<b c="1"/>/@c}</a>)	[xs:string(<a c="1"/>)]
+serialize(<a>{map{}}</a>)	!XQTY0105 Cannot add a map as a child of a constructed element
+serialize(<a>x{attribute b {1}}</a>)	!XQTY0024 An attribute node (b) cannot be output after a child of the containing element. Most recent element start tag was output at line 1 of module *unknown*
+serialize(<a>{attribute b {1}, attribute b {2}}</a>)	!XQDY0025 Cannot create an element having two attributes with the same name: @b
+serialize(<a>{1, attribute b {2}}</a>)	!XQTY0024 An attribute node (b) cannot be output after a child of the containing element. Most recent element start tag was output at line 1 of module *unknown*
+serialize(<a></b>)	!XQST0118 End tag </b> does not match start tag <a>
+serialize(<a xmlns:xml="urn:x"/>)	!XQST0070 Cannot bind the prefix 'xml' to a namespace other than the XML namespace
+serialize(<a xmlns:p=""/>)	!XQST0085 Namespace URI must not be empty
+serialize(element foo { attribute bar {1}, "text", 2 })	[xs:string(<foo bar="1">text 2</foo>)]
+serialize(document { <a/>, <b/> })	[xs:string(<a/><b/>)]
+serialize(document{<a/>}/a)	[xs:string(<a/>)]
+document{1}/string()	[xs:string(1)]
+serialize(text {"abc"})	[xs:string(abc)]
+serialize(<a>{text {()}}</a>)	[xs:string(<a/>)]
+serialize(comment {"abc"})	[xs:string(<!--abc-->)]
+serialize(<a>{comment {"a--b"}}</a>)	!XQDY0072 Invalid characters (--) in comment
+serialize(processing-instruction pi {"  abc"})	[xs:string(<?pi abc?>)]
+serialize(<a>{processing-instruction {"pi"} {"  abc"}}</a>)	[xs:string(<a><?pi abc?></a>)]
+processing-instruction {"xml"} {}	!XQDY0064 Processing instructions cannot be named 'xml' in any combination of upper/lower case
+serialize(<a>{namespace p {"urn:p"}}</a>)	[xs:string(<a xmlns:p="urn:p"/>)]
+serialize(<a>{namespace p {" urn:p "}}</a>)	[xs:string(<a xmlns:p="urn:p"/>)]
+serialize(element {"x"} {})	[xs:string(<x/>)]
+serialize(attribute {"x"} {"y"})	!SENR0001 Sequence normalization: Cannot process free-standing attribute node (x)
+serialize(<a>{element {"Q{urn:x}b"} {}}</a>)	[xs:string(<a><b xmlns="urn:x"/></a>)]
+serialize(<a>{element {QName("urn:x","p:b")} {attribute {QName("urn:y","q:c")} {1}}}</a>)	[xs:string(<a><p:b xmlns:p="urn:x" xmlns:q="urn:y" q:c="1"/></a>)]
+serialize(<a>{attribute {"xml:lang"} {"en"}}</a>)	[xs:string(<a xml:lang="en"/>)]
+element {()} {}	!XPTY0004 Element name must be either a string or a QName
+element {"1a"} {}	!XQDY0074 Invalid QName in element constructor: 1a
+element {"xmlns:a"} {}	!XQDY0074 Namespace prefix 'xmlns' has not been declared
+attribute {"xmlns"} {}	!XQDY0044 Cannot create a namespace using an attribute constructor
+<a b="1"/>/@b + 1	[xs:double(2)]
+declare copy-namespaces no-preserve, inherit; serialize(<a>{<b xmlns:p="urn:p"><c/></b>}</a>)	[xs:string(<a><b><c/></b></a>)]
+declare copy-namespaces preserve, no-inherit; serialize(<a xmlns:p="urn:p">{<b><c/></b>}</a>)	[xs:string(<a xmlns:p="urn:p"><b><c/></b></a>)]
+declare construction strip; serialize(<a>{<b/>}</a>)	[xs:string(<a><b/></a>)]
