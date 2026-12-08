@@ -80,4 +80,38 @@ public class SerializerTests
         var result = xpe.Evaluate(xpe.CreateDynamicContext(null)).Single();
         Assert.Equal(expected, result.StringValue);
     }
+
+    // SAXON-BUGS.md 61: the Java's AdaptiveEmitter keeps its indentation in a static string that
+    // grows on every call; the output (checked against the Java in the reference answers, 40
+    // levels deep) is the same every time.
+    [Fact]
+    public void AdaptiveIndentationIsTheSameEveryTime()
+    {
+        var evaluator = new XPathEvaluator(new Configuration());
+        var xpe = evaluator.CreateExpression(
+            "serialize(fold-left(1 to 40, 1, function($a, $i) { [$a] }), map{'method': 'adaptive', 'indent': true()})");
+        var first = xpe.Evaluate(xpe.CreateDynamicContext(null)).Single().StringValue;
+        for (var i = 0; i < 100; i++)
+        {
+            Assert.Equal(first, xpe.Evaluate(xpe.CreateDynamicContext(null)).Single().StringValue);
+        }
+        Assert.Equal(3201, first.Length);
+        Assert.StartsWith("[\n [\n   [\n     [", first, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(1.0, "1")]
+    [InlineData(-2.5, "-2.5")]
+    [InlineData(0.1, "0.1")]
+    [InlineData(1e21, "1e+21")]
+    [InlineData(1e20, "100000000000000000000")]
+    [InlineData(1.5e-7, "1.5e-7")]
+    [InlineData(0.000001, "0.000001")]
+    [InlineData(123456789.125, "123456789.125")]
+    [InlineData(5e-324, "5e-324")]
+    [InlineData(1.7976931348623157e308, "1.7976931348623157e+308")]
+    [InlineData(0.30000000000000004, "0.30000000000000004")]
+    [InlineData(-0.0, "0")]
+    public void NumbersAreWrittenAsEcmaScriptWritesThem(double value, string expected) =>
+        Assert.Equal(expected, Saxon.Serialize.Jcs.NumberToJson.SerializeNumber(value));
 }

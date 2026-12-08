@@ -173,7 +173,7 @@ Bottom-up, so each step can be tested on its own against the Java:
       `format-dateTime` (done), then JSON (`parse-json`, `json-to-xml` and `xml-to-json`: done).
    6. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`. The xml and text output methods and `fn:serialize`
-   (done), then JSON and adaptive, then HTML and XHTML.
+   (done), then JSON and adaptive (done), then HTML and XHTML.
 4. XQuery: `query`.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
@@ -1021,7 +1021,9 @@ Ported: `functions.Serialize`; `serialize.Emitter`, `XMLEmitter`, `TEXTEmitter`,
 `EncodingCharacterSet`); `lib.SerializerFactory` (the xml and text methods), `SaxonOutputKeys`;
 `event.SequenceNormalizer` and its two subclasses, `NamespaceDifferencer`, and
 `SequenceReceiver`'s `flatten` and `decompose`; and `ResultDocument`'s static
-`setSerializationProperty`.
+`setSerializationProperty`. Then the json and adaptive methods: `JSONEmitter`,
+`JSONSerializer` and `AdaptiveEmitter`, with `event.SequenceWriter` and `Sink`,
+`query.QueryResult`'s `serialize` (in part) and `serialize.jcs.NumberToJSON` (in part).
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -1040,7 +1042,18 @@ Shape (idiomatic .NET, same behaviour):
   implementation each here, so they are members of `Emitter`.
 - XML 1.1 isn't supported, so the configuration's XML version is always 1.0 and a `version`
   parameter left out is 1.0. `XMLEmitter.setEscapeNonAscii`, which does nothing, isn't ported.
-- Not ported yet: the html, xhtml, json and adaptive methods, and leaving the method out
+- `jcs.NumberToJSON` writes a double as ECMAScript does. The Java finds the shortest digits
+  with ports of V8's FastDtoa and Mozilla's DToA (about two thousand lines); the port finds
+  them with .NET's own formatting (the fewest correctly rounded digits that read back as the
+  same double). They agreed on 200,000 random doubles from the Java's `java.util.Random`
+  (seed 42), and `SerializerTests` checks the hard cases.
+- The json method's SERE0021 error names the item's class as the Java does
+  (`class net.sf.saxon.functions.Abs`), made from the port's namespace and class name; where
+  the port renamed a class, the name is the port's.
+- `SequenceWriter` always builds tiny trees: the Java's choice of tree model, and mutable
+  (linked) trees, come later. `AdaptiveEmitter.setNormalizationForm`, which does nothing,
+  isn't ported.
+- Not ported yet: the html and xhtml methods, and leaving the method out
   (`UncommittedSerializer`, which chooses xml or html by the first element); they throw
   `NotSupportedException`. `XML10ContentChecker` (for XML 1.1 input), `TreeReceiver`, and the
   validation filter of schema-aware Saxon aren't ported. Saxon-PE's methods and
@@ -1050,18 +1063,21 @@ Shape (idiomatic .NET, same behaviour):
 - `SequenceReceiver.decompose` passes over a JNode (XPath 4.0's JSON trees, not ported), where
   the Java appends its content.
 
-Checked against the Java: QT3's `fn-serialize` (all its xml and text tests pass; the rest need
-the json, adaptive and html methods), the reference answers (fn:serialize with maps and
-`output:serialization-parameters` elements, its errors, encodings, character maps, CDATA
-sections, indentation, the XML declaration and Saxon's own parameters), and `SerializerTests`
-(the character sets, and characters outside the encoding), checked with the Java's
-`CharacterSetFactory` and `SerializerFactory`.
+Checked against the Java: QT3's `fn-serialize` (all but the two html tests pass), the
+reference answers (fn:serialize with maps and `output:serialization-parameters` elements, its
+errors, encodings, character maps, CDATA sections, indentation, the XML declaration, Saxon's
+own parameters, and the json and adaptive methods with each kind of item), and
+`SerializerTests` (the character sets, characters outside the encoding, and the numbers of
+JSON), checked with the Java's `CharacterSetFactory`, `SerializerFactory` and `NumberToJSON`.
 
 Java bugs not kept (each has a test in `SerializerTests`, and each was checked against the
 Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 - `TEXTEmitter.characters` uses `saxon:newline` as a regular expression replacement, so a
   backslash in it is dropped and `$1` throws; the port replaces each newline literally.
+- `AdaptiveEmitter.indent` grows its static indentation string by 16 spaces on every call
+  (its test is the wrong way round), shared by every thread; the port makes each indent
+  as it's needed, with the same output.
 
 ### `net.sf.saxon.expr.number` and `lib.Numberer`: numberers
 
