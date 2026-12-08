@@ -36,7 +36,7 @@ public abstract class FunctionCall : Expression
 
     /// <summary>The function called, given a dynamic context (for dynamic calls).</summary>
     /// <param name="context">The dynamic context.</param>
-    public abstract AbstractFunction GetTargetFunction(IXPathContext context);
+    public abstract IFunctionItem GetTargetFunction(IXPathContext context);
 
     /// <summary>The name of the function, or null for an anonymous function.</summary>
     public abstract StructuredQName? FunctionName { get; }
@@ -168,7 +168,7 @@ public abstract class FunctionCall : Expression
     /// <param name="target">The function called.</param>
     /// <param name="visitor">The expression visitor.</param>
     /// <exception cref="XPathException">A static type error, or a required argument missing.</exception>
-    public void CheckFunctionCall(AbstractFunction target, ExpressionVisitor visitor)
+    public void CheckFunctionCall(IFunctionItem target, ExpressionVisitor visitor)
     {
         if (target is null)
         {
@@ -179,7 +179,7 @@ public abstract class FunctionCall : Expression
             throw new ArgumentNullException(nameof(visitor));
         }
         var tc = visitor.Configuration.GetTypeChecker(visitor.StaticContext.IsInBackwardsCompatibleMode);
-        var argTypes = target.ArgumentTypes;
+        var argTypes = target is AbstractFunction af ? af.ArgumentTypes : target.FunctionItemType.ArgumentTypes ?? [];
         BuiltInFunctionSet.Entry? fd = target is SystemFunction sf ? sf.Details : null;
         if (target.IsSequenceVariadic)
         {

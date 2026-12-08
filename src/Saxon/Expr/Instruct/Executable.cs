@@ -5,6 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Api;
+using Saxon.Expr.Parser;
+using Saxon.Lib;
+using Saxon.Om;
+using Saxon.Query;
+using Saxon.Serialize;
+using Saxon.Trans;
+using Saxon.Type.Coercion;
+using Saxon.Value;
 
 namespace Saxon.Expr.Instruct;
 
@@ -13,9 +21,8 @@ namespace Saxon.Expr.Instruct;
 /// shared by all its parts.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the function library, character maps, output properties, query library
-/// modules, global parameters and the global context requirement, which come with functions,
-/// serialization, XQuery and XSLT.
+/// Not yet ported: character maps and named output declarations (XSLT), secondary results,
+/// and <c>explainGlobalVariables</c> (SEF files).
 /// </remarks>
 public class Executable
 {
@@ -49,4 +56,196 @@ public class Executable
 
     /// <summary>Whether the executable is schema-aware.</summary>
     public bool IsSchemaAware { get; set; }
+
+    private readonly Dictionary<StructuredQName, GlobalParam> _globalParams = [];
+    private Dictionary<NamespaceUri, List<QueryModule>>? _queryLibraryModules;
+    private HashSet<string>? _queryLocationHintsProcessed;
+    private OutputProperties? _defaultOutputProperties;
+
+    /// <summary>Sets the default serialization parameters.</summary>
+    /// <param name="properties">The parameters.</param>
+    public void SetDefaultOutputProperties(OutputProperties properties) => _defaultOutputProperties = properties;
+
+    /// <summary>The serialization parameters of the principal result.</summary>
+    public SerializationProperties PrimarySerializationProperties =>
+        new(_defaultOutputProperties ??= new OutputProperties());
+
+    /// <summary>A copy of the default serialization parameters (with them as its defaults).</summary>
+    public OutputProperties GetOutputProperties() => new(_defaultOutputProperties);
+
+    /// <summary>Adds an XQuery library module.</summary>
+    /// <param name="module">The module.</param>
+    public void AddQueryLibraryModule(QueryModule module)
+    {
+        if (module is null)
+        {
+            throw new ArgumentNullException(nameof(module));
+        }
+        _queryLibraryModules ??= new Dictionary<NamespaceUri, List<QueryModule>>(5);
+        var uri = module.ModuleNamespace!;
+        if (!_queryLibraryModules.TryGetValue(uri, out var existing))
+        {
+            _queryLibraryModules[uri] = [module];
+        }
+        else if (!existing.Contains(module))
+        {
+            existing.Add(module);
+        }
+    }
+
+    /// <summary>The library modules with a module namespace, or null if there are none.</summary>
+    /// <param name="ns">The namespace.</param>
+    public IReadOnlyList<QueryModule>? GetQueryLibraryModules(NamespaceUri ns) =>
+        _queryLibraryModules is not null && _queryLibraryModules.TryGetValue(ns, out var list) ? list : null;
+
+    /// <summary>The module with a system ID: the top module, or one of the library modules; or null.</summary>
+    /// <param name="systemId">The system ID.</param>
+    /// <param name="topModule">The top module.</param>
+    public QueryModule? GetQueryModuleWithSystemId(string systemId, QueryModule topModule)
+    {
+        if (systemId == (topModule ?? throw new ArgumentNullException(nameof(topModule))).SystemId)
+        {
+            return topModule;
+        }
+        return GetQueryLibraryModules().FirstOrDefault(m => m.SystemId is { } uri && uri == systemId);
+    }
+
+    /// <summary>All the library modules.</summary>
+    public IReadOnlyList<QueryModule> GetQueryLibraryModules() =>
+        _queryLibraryModules is null ? [] : _queryLibraryModules.Values.SelectMany(l => l).ToList();
+
+    /// <summary>Records that a module location hint has been processed.</summary>
+    /// <param name="uri">The location hint.</param>
+    public void AddQueryLocationHintProcessed(string uri) => (_queryLocationHintsProcessed ??= []).Add(uri);
+
+    /// <summary>Whether a module location hint has been processed.</summary>
+    /// <param name="uri">The location hint.</param>
+    public bool IsQueryLocationHintProcessed(string uri) =>
+        _queryLocationHintsProcessed is not null && _queryLocationHintsProcessed.Contains(uri);
+
+    /// <summary>
+    /// Fixes up the modules of a query once they're all parsed: binds forward references to
+    /// variables and functions, checks for circular definitions, and compiles, type-checks and
+    /// optimizes the global variables and functions.
+    /// </summary>
+    /// <param name="main">The main module.</param>
+    /// <exception cref="XPathException">A static error.</exception>
+    public void FixupQueryModules(QueryModule main)
+    {
+        if (main is null)
+        {
+            throw new ArgumentNullException(nameof(main));
+        }
+        // bind forward references to variables
+        main.BindUnboundVariables();
+        foreach (var env in GetQueryLibraryModules())
+        {
+            env.BindUnboundVariables();
+        }
+        var varDefinitions = main.FixupGlobalVariables(main.GlobalStackFrameMap);
+        // The Java then calls bindUnboundFunctionCalls on each module, which does nothing:
+        // calls are bound when their functions are compiled.
+        // The checks for circularities have to come before functions are compiled and optimized,
+        // as function inlining can eliminate them (tests K-InternalVariablesWith-17, errata8-002).
+        QueryModule.CheckForCircularities(varDefinitions, main.GlobalFunctionLibrary);
+        main.FixupGlobalFunctions();
+        main.TypeCheckGlobalVariables(varDefinitions);
+        main.OptimizeGlobalFunctions();
+    }
+
+    /// <summary>Registers a parameter that must be supplied.</summary>
+    /// <param name="param">The parameter.</param>
+    public void RegisterGlobalParameter(GlobalParam param) =>
+        _globalParams[(param ?? throw new ArgumentNullException(nameof(param))).VariableQName] = param;
+
+    /// <summary>The parameters that must be supplied, by name.</summary>
+    public IReadOnlyDictionary<StructuredQName, GlobalParam> GlobalParameters => _globalParams;
+
+    /// <summary>A required parameter, or null.</summary>
+    /// <param name="name">The parameter's name.</param>
+    public GlobalParam? GetGlobalParameter(StructuredQName name) => _globalParams.TryGetValue(name, out var p) ? p : null;
+
+    /// <summary>Checks the supplied parameters: nothing to check here (XSLT checks its static parameters).</summary>
+    /// <param name="parameters">The parameters.</param>
+    public virtual void CheckSuppliedParameters(GlobalParameterSet parameters)
+    {
+    }
+
+    /// <summary>What the query or stylesheet requires of its global context item, if anything.</summary>
+    public GlobalContextRequirement? GlobalContextRequirement { get; set; }
+
+    /// <summary>
+    /// Checks the global context value against the requirement, supplying the default value
+    /// (XQuery) if there's none.
+    /// </summary>
+    /// <param name="contextValue">The value supplied, or null.</param>
+    /// <param name="context">The dynamic context, for evaluating the default.</param>
+    /// <returns>The global context value, or null.</returns>
+    /// <exception cref="XPathException">The value doesn't meet the requirement.</exception>
+    public IGroundedValue? CheckInitialContextValue(IGroundedValue? contextValue, IXPathContext context)
+    {
+        var requirement = GlobalContextRequirement;
+        if (requirement is null)
+        {
+            return contextValue;
+        }
+        if (contextValue is not null && requirement.ContextValueOptionality == Optionality.Prohibited)
+        {
+            throw new XPathException("The global context value is required to be absent", "XPDY0002");
+        }
+        var th = Configuration.TypeHierarchy;
+        if (contextValue is null)
+        {
+            if (requirement.ContextValueOptionality == Optionality.Required)
+            {
+                // Bug 30173 allocates an error code
+                throw new XPathException("A global context item is required, but none has been supplied", "XTDE3086");
+            }
+            if (requirement.DefaultValue is not null)
+            {
+                // XQuery only
+                try
+                {
+                    contextValue = SequenceExtent.From(requirement.DefaultValue.Iterate(context));
+                }
+                catch (XPathException e)
+                {
+                    // XPDY0002 here means the default value depends on the context item: a circularity
+                    if (e.HasErrorCode("XPDY0002") && !e.Message.Contains("last()") && !e.Message.Contains("position()"))
+                    {
+                        e.SetErrorCode("XQDY0054");
+                    }
+                    throw;
+                }
+            }
+        }
+        if (contextValue is not null)
+        {
+            var top = TopLevelPackage!;
+            // Issue 2040: for now, in 4.0, coerce if there's only one required item type
+            if (top.HostLanguageVersion >= 40)
+            {
+                var type = requirement.RequiredTypes[0];
+                var rules = CoercionRules.ForVersion(Configuration, top.HostLanguageVersion);
+                var errorCode = top.HostLanguage == HostLanguage.Xslt ? "XTTE0590" : "XPTY0004";
+                contextValue = rules.Coerce(contextValue, type, SequenceType.AnySequence, Configuration,
+                    () => new RoleDiagnostic(RoleDiagnostic.Misc, "defaulted global context item", 0, errorCode),
+                    Loc.None).Materialize();
+            }
+            foreach (var type in requirement.RequiredTypes)
+            {
+                if (!type.Matches(contextValue))
+                {
+                    if (contextValue.Length == 0)
+                    {
+                        throw new XPathException("The global context item must not be an empty sequence", "XPTY0004")
+                            .AsTypeError();
+                    }
+                    var role = new RoleDiagnostic(RoleDiagnostic.Misc, "defaulted global context item", 0);
+                    throw new XPathException(role.ComposeErrorMessage(type.PrimaryType, contextValue.Head()!, th), "XPTY0004");
+                }
+            }
+        }
+        return contextValue;
+    }
 }

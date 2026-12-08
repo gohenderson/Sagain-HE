@@ -710,6 +710,70 @@ public static class ExpressionTool
         }
     }
 
+    /// <summary>Adds the user-defined functions an expression calls or refers to directly to a list (each once).</summary>
+    /// <param name="e">The expression.</param>
+    /// <param name="list">The list.</param>
+    public static void GatherCalledFunctions(Expression e, IList<Instruct.UserFunction> list)
+    {
+        if (e is null)
+        {
+            throw new ArgumentNullException(nameof(e));
+        }
+        if (list is null)
+        {
+            throw new ArgumentNullException(nameof(list));
+        }
+        if (e is UserFunctionCall ufc)
+        {
+            var function = ufc.Function!;
+            if (!list.Contains(function))
+            {
+                list.Add(function);
+            }
+        }
+        else if (e is Functions.Hof.UserFunctionReference ufr)
+        {
+            var function = ufr.NominalTarget;
+            if (!list.Contains(function))
+            {
+                list.Add(function);
+            }
+        }
+        else
+        {
+            foreach (var o in e.Operands())
+            {
+                GatherCalledFunctions(o.ChildExpression, list);
+            }
+        }
+    }
+
+    /// <summary>Adds the names and arities of the user-defined functions an expression calls directly to a list.</summary>
+    /// <param name="e">The expression.</param>
+    /// <param name="list">The list.</param>
+    public static void GatherCalledFunctionNames(Expression e, IList<SymbolicName.F> list)
+    {
+        if (e is null)
+        {
+            throw new ArgumentNullException(nameof(e));
+        }
+        if (list is null)
+        {
+            throw new ArgumentNullException(nameof(list));
+        }
+        if (e is UserFunctionCall ufc)
+        {
+            list.Add(ufc.SymbolicName);
+        }
+        else
+        {
+            foreach (var o in e.Operands())
+            {
+                GatherCalledFunctionNames(o.ChildExpression, list);
+            }
+        }
+    }
+
     /// <summary>Adds the references to a variable within an expression to a list.</summary>
     /// <param name="exp">The expression.</param>
     /// <param name="binding">The variable's binding.</param>

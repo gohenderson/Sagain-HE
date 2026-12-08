@@ -1,9 +1,9 @@
 // New in the port: the command line of the QT3 test driver (TESTING.md, "Conformance").
 //
-//   Saxon.Qt3 <qt3tests folder> [test set or prefix*] ... [--failures] [--summary <file>]
+//   Saxon.Qt3 <qt3tests folder> [test set or prefix*] ... [--xquery] [--failures] [--summary <file>]
 //
-// Runs the XPath 3.1 test cases of the named test sets (all of them with none named) and
-// prints, for each set, how many passed, failed, don't apply to Saxon-HE's XPath 3.1, and
+// Runs the XPath 3.1 test cases (with --xquery, the XQuery 3.1 ones) of the named test sets (all of them with none named) and
+// prints, for each set, how many passed, failed, don't apply to Saxon-HE's XPath 3.1 (or XQuery 3.1), and
 // weren't run because the driver can't set up their environment yet. --failures lists each
 // failure and why; --summary appends a Markdown table to the file (GitHub's job summary).
 // The exit code is 0 when the tests ran, whatever they gave, and 2 for bad arguments.
@@ -13,12 +13,16 @@ using Saxon.Qt3;
 
 var sets = new List<string>();
 var showFailures = false;
+var xquery = false;
 string? summaryFile = null;
 string? suite = null;
 for (var i = 0; i < args.Length; i++)
 {
     switch (args[i])
     {
+        case "--xquery":
+            xquery = true;
+            break;
         case "--failures":
             showFailures = true;
             break;
@@ -28,7 +32,7 @@ for (var i = 0; i < args.Length; i++)
         default:
             if (args[i].StartsWith("--", StringComparison.Ordinal))
             {
-                Console.Error.WriteLine("Usage: Saxon.Qt3 <qt3tests folder> [test set or prefix*] ... [--failures] [--summary <file>]");
+                Console.Error.WriteLine("Usage: Saxon.Qt3 <qt3tests folder> [test set or prefix*] ... [--xquery] [--failures] [--summary <file>]");
                 return 2;
             }
             if (suite is null)
@@ -44,12 +48,12 @@ for (var i = 0; i < args.Length; i++)
 }
 if (suite is null || !File.Exists(Path.Combine(suite, "catalog.xml")))
 {
-    Console.Error.WriteLine("Usage: Saxon.Qt3 <qt3tests folder> [test set or prefix*] ... [--failures] [--summary <file>]");
+    Console.Error.WriteLine("Usage: Saxon.Qt3 <qt3tests folder> [test set or prefix*] ... [--xquery] [--failures] [--summary <file>]");
     Console.Error.WriteLine("The folder must hold QT3's catalog.xml (https://github.com/w3c/qt3tests).");
     return 2;
 }
 
-var driver = new Qt3Driver(suite);
+var driver = new Qt3Driver(suite, xquery);
 var results = driver.Run(sets);
 
 var inv = CultureInfo.InvariantCulture;
@@ -99,7 +103,7 @@ if (notRun.Count > 0)
 if (summaryFile is not null)
 {
     using var w = File.AppendText(summaryFile);
-    w.WriteLine("### QT3 (XPath 3.1)");
+    w.WriteLine(xquery ? "### QT3 (XQuery 3.1)" : "### QT3 (XPath 3.1)");
     w.WriteLine();
     w.WriteLine("| Test set | Passed | Failed | N/A | Not run |");
     w.WriteLine("| --- | ---: | ---: | ---: | ---: |");

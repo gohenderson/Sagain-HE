@@ -174,7 +174,12 @@ Bottom-up, so each step can be tested on its own against the Java:
    6. The `Saxon.Api` XPath API.
 3. Serialization: `serialize`, `event`. The xml and text output methods and `fn:serialize`
    (done), then JSON and adaptive (done), then HTML and XHTML (done).
-4. XQuery: `query`.
+4. XQuery: `query`, one pull request each:
+   1. Query modules: the prolog, the query body, global variables, user functions, and a QT3
+      driver mode for XQuery (done).
+   2. FLWOR expressions and `order by` (`SortExpression` and its sort keys).
+   3. Node constructors, direct and computed.
+   4. `typeswitch`, `switch`, `try`/`catch`, string constructors and module imports.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
@@ -722,6 +727,9 @@ Java behaviour kept, though it looks odd:
 
 Port bug fixed: `VariableReference.RefineVariableType` passed the old constant value instead
 of the new one, so `let $x := 1 return $x + 1` wasn't folded as the Java folds it.
+`Atomizer` left out the Java's check that an operand which may be an array (any function
+item may be) can atomize to several values, so `exists(data(abs#1))` was folded to `true`
+where the Java raises FOTY0013 (`QueryReferenceTests`; QT3's `hof-906`).
 
 Java bugs not kept (each has a test in `XPathTests`, and each was checked against the Java
 reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
@@ -1504,3 +1512,64 @@ document order) and copies into new trees with what Saxon's Java tiny tree says,
 `JavaUri` with `java.net.URI`. `NodeReferenceTests` also runs the node-model checks on the
 port's tiny tree. No Java bugs found.
 
+### `net.sf.saxon.query`, and global variables and user functions: XQuery's front end
+
+Ported: the query API (`StaticQueryContext`, `DynamicQueryContext` and `XQueryExpression`,
+the parts that compile a query and iterate over its result), `QueryModule` (the static
+context of a main module), `XQueryParser` for the prolog (version and encoding, every setter,
+namespace and default namespace declarations, decimal formats, options, `declare variable`,
+`declare context item`, `declare function` with annotations, and `import schema`, which gives
+XQST0009 in Saxon-HE as in the Java) and the query body, with the string literals, entity and
+character references XQuery has; `XQueryFunction`, `XQueryFunctionLibrary`,
+`ImportedFunctionLibrary`, `UndeclaredVariable`, `Annotation` and `AnnotationList`; and,
+outside `query`, what they need: `UserFunctionCall`, `GlobalVariable`, `GlobalParam` and
+`GlobalVariableReference`, `Bindery`, `GlobalParameterSet`, `GlobalContextRequirement`, the
+late binding of function calls (`DraftFunctionCall` and `DraftFunctionReference`), the
+function annotation handlers of `lib`, and `Executable`'s and `Controller`'s parts for queries.
+
+As in Saxon 13, a function call in a query is bound late: the parser makes a draft call,
+which is bound when it is simplified, so a function can be called before it is declared, and
+functions can call each other. Global variables can also be referred to before they are
+declared, and circular references are found as the Java finds them (XPST0008, XQDY0054).
+
+Shape (idiomatic .NET, same behaviour):
+
+- `StaticQueryContext.WarningHandler` is the `Sxpath.WarningHandler` delegate (stderr by
+  default), as for XPath. Without an error reporter, a static error is thrown with its own
+  message: the Java reports some (a duplicate namespace prefix, say) to the error reporter
+  and throws "One or more static errors were reported during query analysis" with the first
+  one's code. The codes are the same.
+- `Annotation.GetHashCode` uses the name only (parameters are compared by `Equals`), so that
+  annotations with equal parameters hash alike.
+- The context value is a single item, as in XQuery 3.1; XQuery 4.0's sequences as the context
+  value (the Java's `Parcel`) aren't ported.
+- `UserFunctionCall` checks the stack before each call (`RuntimeHelpers.EnsureSufficientExecutionStack`)
+  and raises `XPathException.StackOverflow` (SXLM0001), because .NET can't catch a stack
+  overflow the way the Java catches `StackOverflowError`. Tail calls aren't ported, so how
+  deep a query can recurse depends on the thread's stack: thousands of calls with a 1 MB
+  stack, about ten thousand with Linux's 8 MB.
+- Error messages that name a module with no system id say "null", as the Java prints it.
+
+Not ported yet: FLWOR expressions beyond XPath's `for` and `let` (`where`, `order by`,
+`group by`, `count`, windows, positional and typed variables: the next pull request), node
+constructors, `typeswitch`, `switch`, `try`/`catch`, string constructors, extension
+expressions, library modules and `import module` (`ApplyModuleImport` throws
+`NotSupportedException`), serialization parameter documents in `declare option output:parameter-document`,
+running a query to a destination (`XQueryExpression.run`), memo functions and the parts of
+user functions only XSLT uses (components, binding slots, streamability), XQuery Update
+(which Saxon-HE hasn't got either), and annotation assertions in function types
+(`%a function(...)` is parsed and the annotations are dropped).
+
+Checked against the Java: `QueryReferenceTests` compiles and runs each query of
+`QueryReference.inputs.txt` and compares its result, or its error code and message, with what
+Saxon's Java XQuery API gives (`tools/reference/QueryReference.java`). QT3's XQuery tests run
+with `--xquery` (TESTING.md).
+
+Java bugs not kept (each has a test in `XQueryTests`, and each was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `StaticQueryContext.declareGlobalVariable` makes a literal with no retained static context,
+  so any query compiled with a variable whose value is a node throws `NullPointerException`;
+  the port gives the value the module's static context.
+- `XQueryParser.processPreamble` throws `NullPointerException` for a relative default
+  collation when there's no static base URI; the port leaves it unresolved, which gives XQST0038.

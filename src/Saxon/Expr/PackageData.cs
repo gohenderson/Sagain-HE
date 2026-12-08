@@ -71,4 +71,14 @@ public class PackageData
 
     /// <summary>The slot manager for global variables, or null.</summary>
     public SlotManager? GlobalSlotManager { get; set; }
+
+    private readonly List<GlobalVariable> _globalVariables = [];
+
+    /// <summary>Adds a global variable to the package.</summary>
+    /// <param name="variable">The variable.</param>
+    public void AddGlobalVariable(GlobalVariable variable) =>
+        _globalVariables.Add(variable ?? throw new ArgumentNullException(nameof(variable)));
+
+    /// <summary>The package's global variables.</summary>
+    public IReadOnlyList<GlobalVariable> GlobalVariableList => _globalVariables;
 }

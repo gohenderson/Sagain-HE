@@ -44,7 +44,7 @@ public class StaticFunctionCall : FunctionCall, ICallable
     public virtual AbstractFunction TargetFunction => _target;
 
     /// <inheritdoc/>
-    public override AbstractFunction GetTargetFunction(IXPathContext context) => _target;
+    public override IFunctionItem GetTargetFunction(IXPathContext context) => _target;
 
     /// <inheritdoc/>
     public override StructuredQName? FunctionName => _target.FunctionName;

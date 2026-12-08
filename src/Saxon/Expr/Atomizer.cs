@@ -168,7 +168,12 @@ public sealed class Atomizer : UnaryExpression
 
     private void ComputeSingleValued(TypeHierarchy th)
     {
-        // (Arrays and JNodes, which atomize to several values, aren't ported yet.)
+        // (JNodes, which can atomize to several values too, aren't ported yet.)
+        if (th.Relationship(OperandItemType, Ma.Arrays.ArrayItemType.AnyArrayType) != Affinity.Disjoint)
+        {
+            _singleValued = false;
+            return;
+        }
         _singleValued = _untyped;
         if (!_singleValued)
         {

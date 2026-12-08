@@ -93,6 +93,18 @@ public class XPathParser
     /// <summary>The static context.</summary>
     public IStaticContext StaticContext => _env;
 
+    /// <summary>Sets the static context (for a parser of a whole query module, before parsing starts).</summary>
+    /// <param name="env">The static context.</param>
+    protected void SetStaticContext(IStaticContext env) => _env = env ?? throw new ArgumentNullException(nameof(env));
+
+    /// <summary>Sets the tokenizer (for a parser that tokenizes the text itself).</summary>
+    /// <param name="t">The tokenizer.</param>
+    protected void SetTokenizer(Tokenizer t) => _t = t ?? throw new ArgumentNullException(nameof(t));
+
+    /// <summary>Whether a namespace is reserved in queries: functions and variables can't be declared in it.</summary>
+    /// <param name="uri">The namespace.</param>
+    protected virtual bool IsReservedInQuery(NamespaceUri uri) => NamespaceUri.IsReservedInQuery31(uri);
+
     /// <summary>The language being parsed.</summary>
     protected ParsedLanguage Language { get; set; } = ParsedLanguage.XPath;
 
@@ -1130,16 +1142,27 @@ public class XPathParser
         }
         if (T.CurrentToken == Token.Percent)
         {
-            // Annotations aren't allowed in XPath (parseAnnotationsList grumbles).
-            ParseAnnotationsList();
+            // Annotation assertions (XQuery; XPath's parseAnnotationsList grumbles). The port
+            // drops them: the only handler, XQuery's, says every function satisfies them.
+            _ = ParseAnnotationsList();
+            if ((IsKeyword("function") || IsKeyword("fn")) && T.PeekAhead() == Token.LParen)
+            {
+                return ParseFunctionItemType();
+            }
+            Grumble("Expected 'function(...)' to follow annotation assertions, found " + T.CurrentToken);
         }
         Grumble("Expected type name in ItemType, found " + T.CurrentToken);
         return BuiltInAtomicType.AnyAtomic;
     }
 
-    /// <summary>Parses the annotations of a declaration or function type, which XPath doesn't allow.</summary>
+    /// <summary>Parses the annotations of a declaration, inline function or function type, which XPath doesn't allow.</summary>
+    /// <returns>The annotations.</returns>
     /// <exception cref="XPathException">Always, in XPath.</exception>
-    protected virtual void ParseAnnotationsList() => Grumble("Function annotations are not allowed in XPath");
+    protected virtual Query.AnnotationList ParseAnnotationsList()
+    {
+        Grumble("Function annotations are not allowed in XPath");
+        return Query.AnnotationList.Empty;
+    }
 
     /// <summary>
     /// Parses a function type, <c>function(*)</c> or <c>function(A, B) as R</c>; the current
@@ -1861,8 +1884,15 @@ public class XPathParser
         }
         if (token == Token.Percent)
         {
-            // Annotations aren't allowed in XPath (parseAnnotationsList grumbles).
-            ParseAnnotationsList();
+            // Annotations on an inline function (XQuery; XPath's parseAnnotationsList grumbles).
+            var annotations = ParseAnnotationsList();
+            if (!(IsKeyword("function") || IsKeyword("fn")))
+            {
+                Grumble("Expected 'function' to follow the annotation assertion");
+            }
+            annotations.Check(_env.Configuration, "IF");
+            // The Java parses a focus function (XPath 4.0) when "{" follows.
+            return ParseInlineFunction();
         }
         if (token is StringTemplateToken)
         {
@@ -1976,6 +2006,20 @@ public class XPathParser
         NextToken();
 
         var arguments = args.ToArray();
+
+        // In XQuery, we defer binding the function until parsing is complete
+        if (_env is Query.QueryModule qm)
+        {
+            if (IsReservedFunctionName(name, _env.XPathVersion))
+            {
+                Grumble("Function name " + name + " is a reserved name");
+            }
+            Expression fcall = new DraftFunctionCall(name, qm, arguments);
+            fcall.SetRetainedStaticContext(_env.MakeRetainedStaticContext());
+            SetLocation(fcall, offset);
+            return fcall;
+        }
+
         var functionQName = ResolveFunctionName(name);
 
         // The Java checks here for a function disabled in the configuration; disabling
@@ -2166,6 +2210,16 @@ public class XPathParser
         var arity = (int)number.ToLong();
         NextToken();
 
+        if (env is Query.QueryModule qm)
+        {
+            if (NameChecker.IsValidNCName(fname) && IsReservedFunctionName(fname, LanguageVersion))
+            {
+                Grumble("The unprefixed function name '" + fname + "' is reserved");
+            }
+            // In XQuery, defer binding till the end, to cope with forwards references
+            return new DraftFunctionReference(fname, qm, arity);
+        }
+
         if (NameChecker.IsValidNCName(fname) && IsReservedFunctionName(fname, LanguageVersion))
         {
             Grumble("The unprefixed function name '" + fname + "' is reserved");
@@ -2228,6 +2282,10 @@ public class XPathParser
         if (fcf is UserFunction uf && !functionName.HasUri(NamespaceUri.Xslt))
         {
             return new UserFunctionReference(uf);
+        }
+        if (fcf is UnresolvedXQueryFunctionItem unresolved)
+        {
+            return unresolved.FunctionReference;
         }
         return new FunctionLiteral(fcf);
     }
@@ -3902,6 +3960,22 @@ public class XPathParser
     /// <param name="s1">The first keyword.</param>
     /// <param name="s2">The second keyword.</param>
     public bool IsKeywordPair(string s1, string s2) => IsKeyword(s1) && IsKeyword(T.PeekAhead(), s2);
+
+    /// <summary>If the current and next tokens are two keywords, moves past them.</summary>
+    /// <param name="s1">The first keyword.</param>
+    /// <param name="s2">The second keyword.</param>
+    /// <returns>Whether they were.</returns>
+    /// <exception cref="XPathException">A lexical error.</exception>
+    public bool TryKeywordPair(string s1, string s2)
+    {
+        var result = IsKeyword(s1) && IsKeyword(T.PeekAhead(), s2);
+        if (result)
+        {
+            NextToken();
+            NextToken();
+        }
+        return result;
+    }
 
     /// <summary>Reads <c>$name</c> and resolves the name.</summary>
     /// <returns>The variable's name.</returns>

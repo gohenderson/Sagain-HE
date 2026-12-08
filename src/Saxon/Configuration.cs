@@ -137,6 +137,25 @@ public class Configuration
 
     private readonly Expr.Parser.TypeChecker _typeChecker = new();
 
+    private readonly Dictionary<Om.NamespaceUri, Lib.IFunctionAnnotationHandler> _functionAnnotationHandlers =
+        new() { [Om.NamespaceUri.Xquery] = new Lib.XQueryFunctionAnnotationHandler() };
+
+    /// <summary>Registers the handler for XQuery function annotations in its namespace.</summary>
+    /// <param name="handler">The handler.</param>
+    public void RegisterFunctionAnnotationHandler(Lib.IFunctionAnnotationHandler handler)
+    {
+        if (handler is null)
+        {
+            throw new ArgumentNullException(nameof(handler));
+        }
+        _functionAnnotationHandlers[handler.AssertionNamespace] = handler;
+    }
+
+    /// <summary>The handler for function annotations in a namespace, or null if there's none.</summary>
+    /// <param name="ns">The namespace.</param>
+    public Lib.IFunctionAnnotationHandler? GetFunctionAnnotationHandler(Om.NamespaceUri ns) =>
+        _functionAnnotationHandlers.TryGetValue(ns, out var h) ? h : null;
+
     /// <summary>Makes a lookup expression, <c>lhs?rhs</c>.</summary>
     /// <param name="lhs">The maps or arrays.</param>
     /// <param name="rhs">The keys.</param>
