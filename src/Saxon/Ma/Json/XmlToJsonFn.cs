@@ -1,0 +1,107 @@
+// Ported from net/sf/saxon/ma/json/XMLToJsonFn.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Event;
+using Saxon.Expr;
+using Saxon.Expr.Parser;
+using Saxon.Functions;
+using Saxon.Ma.Map;
+using Saxon.Om;
+using Saxon.Str;
+using Saxon.Trans;
+using Saxon.Type;
+using Saxon.Value;
+
+namespace Saxon.Ma.Json;
+
+/// <summary>The function <c>fn:xml-to-json()</c>.</summary>
+/// <remarks>
+/// Not ported: pushing the result to an outputter (the Java's <c>PushableFunction.process</c>)
+/// and the streamer name, which XSLT and streaming need. An input that is not a document or
+/// element node is the error FOJS0006 (SAXON-BUGS.md 55).
+/// </remarks>
+public class XmlToJsonFn : SystemFunction
+{
+    /// <summary>The options of xml-to-json.</summary>
+    /// <param name="version">The XPath version, such as 31.</param>
+    /// <returns>The options.</returns>
+    public static OptionsParameter MakeOptionsParameter(int version)
+    {
+        var xmlToJsonOptions = new OptionsParameter(version);
+        xmlToJsonOptions.AddAllowedOption("indent", SequenceType.SingleBoolean, BooleanValue.False);
+        xmlToJsonOptions.AddAllowedOption("escape-solidus", SequenceType.SingleBoolean, BooleanValue.True);
+        return xmlToJsonOptions;
+    }
+
+    private sealed class Options
+    {
+        public bool Indent { get; set; }
+
+        public bool EscapeSolidus { get; set; } = true;
+
+        public bool RetainNumberFormat { get; set; }
+    }
+
+    /// <inheritdoc/>
+    public override ISequence Call(IXPathContext context, ISequence[] arguments)
+    {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        if (arguments[0].Head() is not INodeInfo xml)
+        {
+            return EmptySequence.Instance;
+        }
+        var options = GetOptions(context, arguments);
+        var uniBuffer = new UnicodeBuilder();
+        ConvertToJson(xml, uniBuffer, options, context);
+        return new StringValue(uniBuffer.ToUnicodeString());
+    }
+
+    private Options GetOptions(IXPathContext context, ISequence[] arguments)
+    {
+        var version = RetainedStaticContext.PackageData.HostLanguageVersion;
+        var o = new Options { RetainNumberFormat = version >= 40 };
+        if (Arity > 1)
+        {
+            var suppliedOptions = (MapItem?)arguments[1].Head() ?? EmptyMap.Instance40;
+            var options = Details.OptionDetails!.ProcessSuppliedOptions(suppliedOptions, context, version);
+            o.Indent = ((BooleanValue)options["indent"].Head()!).BoolValue;
+            o.EscapeSolidus = ((BooleanValue)options["escape-solidus"].Head()!).BoolValue;
+        }
+        return o;
+    }
+
+    private static void ConvertToJson(INodeInfo xml, UnicodeBuilder output, Options options, IXPathContext context)
+    {
+        var pipe = context.Configuration.MakePipelineConfiguration();
+        var receiver = new JsonReceiver(pipe, context, output)
+        {
+            Indenting = options.Indent,
+            EscapeSolidus = options.EscapeSolidus,
+        };
+        receiver.SetRetainNumberFormat(options.RetainNumberFormat);
+        if (xml.NodeKind is not (SaxonType.Document or SaxonType.Element))
+        {
+            // SAXON-BUGS.md 55: the Java copies any node, so an attribute throws
+            // IllegalArgumentException and a text node, comment or processing instruction gives ""
+            throw new XPathException("xml-to-json: the input must be a document or element node", "FOJS0006");
+        }
+        IReceiver r = receiver;
+        if (xml.NodeKind == SaxonType.Document)
+        {
+            r = new DocumentValidator(r, "FOJS0006");
+        }
+        r.Open();
+        xml.Copy(r, 0, Loc.None);
+        r.Close();
+    }
+}

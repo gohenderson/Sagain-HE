@@ -15,7 +15,7 @@ namespace Saxon.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions of XPath 3.1 (without the higher-order function feature's).</summary>
 /// <remarks>
-/// The functions that need what isn't ported yet (resource resolvers, xml-to-json, collations other
+/// The functions that need what isn't ported yet (resource resolvers, collations other
 /// than the code point collation, copying trees, parsing and serializing XML, XQuery
 /// and XSLT) are registered as <see cref="BuiltInFunctionSet.NotPorted"/>.
 /// </remarks>
@@ -142,8 +142,12 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
 
         Register("transform", 1, NotPorted("XSLT"));
 
-        Register("xml-to-json", 1, NotPorted("its JSON writer"));
+        Register("xml-to-json", 1, e => e.Populate(() => new XmlToJsonFn(), BuiltInAtomicType.String, Opt, Late)
+                .Arg(0, AnyXNodeType.Instance, Opt | Abs, Empty));
 
-        Register("xml-to-json", 2, NotPorted("its JSON writer"));
+        Register("xml-to-json", 2, e => e.Populate(() => new XmlToJsonFn(), BuiltInAtomicType.String, Opt, Late)
+                .Arg(0, AnyXNodeType.Instance, Opt | Abs, Empty)
+                .Arg(1, MapType.AnyMapType, One | Abs, null)
+                .SetOptionDetails(XmlToJsonFn.MakeOptionsParameter(31)));
     }
 }
