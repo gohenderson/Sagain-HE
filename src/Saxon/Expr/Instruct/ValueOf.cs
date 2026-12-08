@@ -1,0 +1,222 @@
+// Ported from net/sf/saxon/expr/instruct/ValueOf.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Api;
+using Saxon.Event;
+using Saxon.Expr.Elab;
+using Saxon.Expr.Parser;
+using Saxon.Functions;
+using Saxon.Om;
+using Saxon.Str;
+using Saxon.Trans;
+using Saxon.Tree.Util;
+using Saxon.Type;
+using Saxon.Type.GNode;
+
+namespace Saxon.Expr.Instruct;
+
+/// <summary>
+/// An instruction that constructs a text node: XQuery's <c>text {...}</c> and the text of
+/// direct element constructors (XSLT's <c>xsl:value-of</c> and <c>xsl:text</c>).
+/// </summary>
+/// <remarks>
+/// XSLT's parts aren't ported yet: the <c>cdata</c> option, <c>checkPermittedContents</c>
+/// (schema-aware), and the push function's streaming of string content
+/// (<c>TextNodeOutputStreamer</c>), which gives the same result as the general case.
+/// </remarks>
+public sealed class ValueOf : SimpleNodeConstructor
+{
+    private readonly int _options;
+
+    /// <summary>Creates the instruction.</summary>
+    /// <param name="select">The expression that gives the text.</param>
+    /// <param name="disable">Whether output escaping is disabled.</param>
+    /// <param name="noNodeIfEmpty">Whether an empty value gives no node (otherwise an empty text node).</param>
+    public ValueOf(Expression select, bool disable, bool noNodeIfEmpty)
+    {
+        Select = select ?? throw new ArgumentNullException(nameof(select));
+        _options = disable ? ReceiverOption.DisableEscaping : ReceiverOption.None;
+        IsNoNodeIfEmpty = noNodeIfEmpty;
+        AdoptChildExpression(select);
+        if (select is StringLiteral lit)
+        {
+            var special = lit.UnicodeString.IndexWhere(c => c < 33 || c > 126 || c == '<' || c == '>' || c == '&', 0) >= 0;
+            if (!special)
+            {
+                _options |= ReceiverOption.NoSpecialChars;
+            }
+        }
+    }
+
+    /// <summary>Whether the instruction was made by <c>xsl:number</c>.</summary>
+    public bool IsNumberingInstruction { get; private set; }
+
+    /// <summary>Marks the instruction as made by <c>xsl:number</c>.</summary>
+    public void SetIsNumberingInstruction() => IsNumberingInstruction = true;
+
+    /// <summary>Whether an empty value gives no node.</summary>
+    public bool IsNoNodeIfEmpty { get; }
+
+    /// <summary>The options for writing the text (<see cref="ReceiverOption"/>).</summary>
+    public int Options => _options;
+
+    /// <summary>Whether output escaping is disabled.</summary>
+    public bool IsDisableOutputEscaping => ReceiverOption.Contains(_options, ReceiverOption.DisableEscaping);
+
+    /// <inheritdoc/>
+    public override string ToShortString() =>
+        Select is StringLiteral lit ? "text{" + Err.Depict(lit.GroundedValue.Head()) + "}" : base.ToShortString();
+
+    /// <inheritdoc/>
+    public override int InstructionNameCode =>
+        IsNumberingInstruction ? StandardNames.XslNumber
+        : Select is StringLiteral ? StandardNames.XslText
+        : StandardNames.XslValueOf;
+
+    /// <inheritdoc/>
+    public override IItemType ItemType => NodeKindType.Text;
+
+    /// <inheritdoc/>
+    protected override int ComputeCardinality() => IsNoNodeIfEmpty ? StaticProperty.AllowsZeroOrOne : StaticProperty.ExactlyOne;
+
+    /// <inheritdoc/>
+    public override void LocalTypeCheck(ExpressionVisitor visitor, ContextItemStaticInfo contextItemType)
+    {
+    }
+
+    /// <inheritdoc/>
+    public override int IntrinsicDependencies =>
+        base.IntrinsicDependencies | (IsDisableOutputEscaping ? StaticProperty.DependsOnAssignableGlobals : 0);
+
+    /// <inheritdoc/>
+    public override Expression Copy(RebindingMap rebindings)
+    {
+        var exp = new ValueOf(Select.Copy(rebindings), IsDisableOutputEscaping, IsNoNodeIfEmpty);
+        ExpressionTool.CopyLocationInfo(this, exp);
+        if (IsNumberingInstruction)
+        {
+            exp.SetIsNumberingInstruction();
+        }
+        return exp;
+    }
+
+    /// <summary>The instruction as a cast to <c>xs:untypedAtomic</c>, for where only the string value is needed.</summary>
+    public Expression ConvertToCastAsString()
+    {
+        if (IsNoNodeIfEmpty || !Value.Cardinality.AllowsZero(Select.Cardinality))
+        {
+            return new CastExpression(Select, BuiltInAtomicType.UntypedAtomic, true);
+        }
+        var sf = SystemFunction.MakeCall("string", RetainedStaticContext, Select);
+        return new CastExpression(sf, BuiltInAtomicType.UntypedAtomic, false);
+    }
+
+    /// <inheritdoc/>
+    public override void ProcessValue(UnicodeString value, IOutputter output, IXPathContext context) =>
+        (output ?? throw new ArgumentNullException(nameof(output))).Characters(value, Location, _options);
+
+    /// <inheritdoc/>
+    public override IItem? EvaluateItem(IXPathContext context)
+    {
+        try
+        {
+            var content = Select.MakeElaborator().ElaborateForItem()(context);
+            return MakeTextNode(content, IsNoNodeIfEmpty, IsDisableOutputEscaping, context);
+        }
+        catch (XPathException err)
+        {
+            throw err.MaybeWithLocation(Location).MaybeWithContext(context);
+        }
+    }
+
+    private static Orphan? MakeTextNode(IItem? content, bool noNodeIfEmpty, bool doe, IXPathContext context)
+    {
+        UnicodeString val;
+        if (content is null)
+        {
+            if (noNodeIfEmpty)
+            {
+                return null;
+            }
+            val = EmptyUnicodeString.Instance;
+        }
+        else
+        {
+            val = content.UnicodeStringValue;
+        }
+        var o = new Orphan(context.Configuration);
+        o.SetNodeKind(SaxonType.Text);
+        o.SetStringValue(val);
+        if (doe)
+        {
+            o.SetDisableOutputEscaping(true);
+        }
+        return o;
+    }
+
+    /// <inheritdoc/>
+    public override Elaborator GetElaborator() => new ValueOfElaborator();
+
+    private sealed class ValueOfElaborator : SimpleNodePushElaborator
+    {
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (ValueOf)Expression;
+            var loc = expr.Location;
+            var options = expr.Options;
+            if (expr.IsNoNodeIfEmpty)
+            {
+                var itemEval = expr.Select.MakeElaborator().ElaborateForItem();
+                return (output, context) =>
+                {
+                    try
+                    {
+                        var value = itemEval(context);
+                        if (value is not null)
+                        {
+                            output.Characters(value.UnicodeStringValue, loc, options);
+                        }
+                    }
+                    catch (XPathException e)
+                    {
+                        throw e.MaybeWithLocation(expr.Select.Location);
+                    }
+                };
+            }
+            var contentEval = expr.Select.MakeElaborator().ElaborateForUnicodeString(true);
+            return (output, context) =>
+            {
+                try
+                {
+                    output.Characters(contentEval(context)!, loc, options);
+                }
+                catch (XPathException e)
+                {
+                    throw e.MaybeWithLocation(expr.Select.Location);
+                }
+            };
+        }
+
+        public override ItemEvaluator ElaborateForItem()
+        {
+            var expr = (ValueOf)Expression;
+            var contentEval = expr.Select.MakeElaborator().ElaborateForItem();
+            var noNodeIfEmpty = expr.IsNoNodeIfEmpty;
+            var doe = expr.IsDisableOutputEscaping;
+            return context =>
+            {
+                try
+                {
+                    return MakeTextNode(contentEval(context), noNodeIfEmpty, doe, context);
+                }
+                catch (XPathException e)
+                {
+                    throw e.MaybeWithLocation(expr.Select.Location);
+                }
+            };
+        }
+    }
+}

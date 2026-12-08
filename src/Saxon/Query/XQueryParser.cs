@@ -29,19 +29,20 @@ namespace Saxon.Query;
 /// <para>
 /// Ported so far: the version and module declarations, the prolog's setters, namespace,
 /// variable, context item, function and option declarations, annotations, XQuery's string
-/// literals (with entity and character references), and FLWOR expressions. Static errors are thrown at once: the
+/// literals (with entity and character references), FLWOR expressions, and node constructors,
+/// direct and computed (in XQueryParser.Constructors.cs). Static errors are thrown at once: the
 /// Java reports each to the error reporter, which this port hasn't got, then throws it.
 /// </para>
 /// <para>
 /// Not ported yet: XQuery 4.0's FLWOR clauses and Saxon's <c>trace</c> clause,
 /// <c>typeswitch</c>, <c>switch</c>, <c>validate</c>, extension expressions, <c>try</c>/<c>catch</c>,
-/// node constructors, string constructors, module imports (parsed, but not applied) and
+/// string constructors, module imports (parsed, but not applied) and
 /// library modules. Not ported: schema imports (Saxon-EE, so XQST0009), XQuery Update, memo
 /// functions, tracing, external functions, item type declarations (XQuery 4.0), and the
 /// <c>saxon:output</c> option's parameter documents' character maps.
 /// </para>
 /// </remarks>
-public class XQueryParser : XPathParser
+public partial class XQueryParser : XPathParser
 {
     private static readonly System.Text.RegularExpressions.Regex EncNamePattern =
         new("^[A-Za-z]([A-Za-z0-9._\\x2D])*$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
@@ -1968,7 +1969,7 @@ public class XQueryParser : XPathParser
             {
                 NextToken();
                 var posQName = ReadVariableName();
-                if (posQName.Equals(varQName))
+                if (!ScanOnly && posQName.Equals(varQName))
                 {
                     Grumble("The two variables declared in a single 'for' clause must have different names", "XQST0089");
                 }

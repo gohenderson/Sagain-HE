@@ -4,7 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Event;
 using Saxon.Expr.Elab;
+using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Str;
 using Saxon.Type;
@@ -86,19 +88,50 @@ public abstract class Instruction : Expression
         return false;
     }
 
+    /// <summary>Whether the instruction is in XSLT (which decides some error codes).</summary>
+    public bool IsXslt => PackageData.IsXslt;
+
+    /// <summary>Adds a location and context to an error, where it hasn't got them.</summary>
+    /// <param name="loc">The location.</param>
+    /// <param name="error">The error.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <returns>The error, to throw.</returns>
+    protected static Trans.XPathException DynamicError(Api.ILocation? loc, Trans.XPathException error, IXPathContext? context) =>
+        (error ?? throw new ArgumentNullException(nameof(error))).MaybeWithLocation(loc).MaybeWithContext(context);
+
     /// <inheritdoc/>
     public override IItem? EvaluateItem(IXPathContext context) => MakeElaborator().ElaborateForItem()(context);
 
     /// <inheritdoc/>
-    /// <exception cref="InvalidOperationException">The instruction can only be evaluated in push mode (not ported yet).</exception>
+    /// <exception cref="InvalidOperationException">The instruction has neither a pull nor a push evaluation.</exception>
     public override ISequenceIterator Iterate(IXPathContext context)
     {
         var elaborator = MakeElaborator();
         if (elaborator is FallbackElaborator)
         {
+            if ((GetImplementationMethod() & ProcessMethod) != 0)
+            {
+                return ExpressionTool.GetIteratorFromProcessMethod(this, context);
+            }
             throw new InvalidOperationException("No iterate() method available for expression " + ToShortString());
         }
         return elaborator.ElaborateForPull()(context);
+    }
+
+    /// <summary>Evaluates the instruction in push mode, writing its result to the outputter.</summary>
+    /// <param name="output">The outputter.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <exception cref="Trans.XPathException">A dynamic error.</exception>
+    public void Process(IOutputter output, IXPathContext context)
+    {
+        try
+        {
+            MakeElaborator().ElaborateForPush()(output, context);
+        }
+        catch (Trans.XPathException err)
+        {
+            throw err.MaybeWithFailingExpression(this).MaybeWithContext(context);
+        }
     }
 
     /// <inheritdoc/>

@@ -85,6 +85,8 @@ a test (CLAUDE.md).
 | 66 | `query/XQueryParser.readCollationName` | A relative collation in `order by` with no static base URI throws `NullPointerException` | [#50] | No |
 | 67 | `expr/flwor/WindowClausePull.nextTuple` | A window clause after clauses that give no tuples throws `NullPointerException` | [#50] | No |
 | 68 | `expr/flwor/WindowClausePull.nextTuple` | A window that ends in the same step as an earlier one isn't checked against the window variable's type | [#50] | No |
+| 69 | `expr/instruct/ProcessingInstruction` (XQuery push elaborator) | A processing instruction made inside an element keeps the leading whitespace of its content | [#51] | No |
+| 70 | `expr/instruct/NamespaceConstructor` (elaborators) | A computed namespace prefix keeps its surrounding whitespace | [#51] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1101,6 +1103,43 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `XQueryTests.EveryWindowIsCheckedAgainstTheWindowVariablesType`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.expr.instruct`
+
+### 69. `ProcessingInstruction`'s XQuery push elaborator drops the checked content
+
+- **Java:** `expr/instruct/ProcessingInstruction.java`, `ProcessingInstructionElaborator.elaborateForPush()`,
+  lines 297-322.
+- **What goes wrong:** for XQuery, the elaborator calls `checkContentXQuery(content)`, which
+  checks the content for `?>` and returns it without its leading whitespace, as the
+  specification requires, but ignores the result and writes the unchecked content. A
+  processing instruction made on its own (`processValue`, or the item elaborator) loses the
+  whitespace; one pushed into an element keeps it.
+- **Confirmed:** on the Java reference build:
+  `string-length(processing-instruction pi {<x>  abc</x>/string()})` gives 3, but
+  `string-length(<a>{processing-instruction pi {<x>  abc</x>/string()}}</a>/processing-instruction())`
+  gives 5 and serializes as `<a><?pi   abc?></a>`. (A literal content is checked when the
+  query is compiled, so it doesn't show the bug.)
+- **Port:** writes the checked content, so both give 3.
+- **Test:** `XQueryTests.AConstructedProcessingInstructionLosesItsLeadingWhitespaceInsideAnElement`.
+- **Reported to Saxonica:** no.
+
+### 70. `NamespaceConstructor`'s elaborators drop the checked prefix
+
+- **Java:** `expr/instruct/NamespaceConstructor.java`, `NamespaceConstructorElaborator.elaborateForPush()`
+  and `elaborateForItem()`, lines 245-325.
+- **What goes wrong:** `checkPrefix` trims the prefix (the result of the name expression is
+  cast to `xs:NCName`, which removes surrounding whitespace) and returns it, but the elaborators
+  ignore the result and make the namespace node with the untrimmed prefix. `namespace {" p "}
+  {"urn:p"}` makes a namespace node whose name is " p ", and an element with it serializes as
+  `<a xmlns: p ="urn:p"/>`, which isn't well-formed.
+- **Confirmed:** on the Java reference build: `serialize(<a>{namespace {<x> p </x>/string()}
+  {"urn:p"}}</a>)` gives `<a xmlns: p ="urn:p"/>`, and `string-length(name(namespace {<x> p
+  </x>/string()} {"urn:p"}))` gives 3.
+- **Port:** makes the node with the checked prefix: `<a xmlns:p="urn:p"/>`, and a name of
+  length 1.
+- **Test:** `XQueryTests.AComputedNamespacePrefixHasItsWhitespaceRemoved`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.query`
 
 ### 64. `StaticQueryContext.declareGlobalVariable` gives a node value no static context
@@ -1191,3 +1230,4 @@ owner of this repository.
 [#47]: https://github.com/gohenderson/XsltSharp/pull/47
 [#49]: https://github.com/gohenderson/XsltSharp/pull/49
 [#50]: https://github.com/gohenderson/XsltSharp/pull/50
+[#51]: https://github.com/gohenderson/XsltSharp/pull/51

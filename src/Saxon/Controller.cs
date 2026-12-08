@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Event;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Om;
@@ -46,6 +47,28 @@ public class Controller : IContextOriginator
 
     /// <summary>What reads the text of <c>unparsed-text()</c> and its relatives: the configuration's unless set.</summary>
     public Lib.IUnparsedTextUriResolver UnparsedTextUriResolver { get; set; }
+
+    /// <summary>Makes a pipeline configuration for this controller, with the executable's host language.</summary>
+    /// <remarks>
+    /// The Java's pipeline asks the controller for the host language when it's unknown; the
+    /// port sets it here. Parse options and error reporters come later.
+    /// </remarks>
+    public PipelineConfiguration MakePipelineConfiguration()
+    {
+        var pipe = new PipelineConfiguration(Configuration);
+        if (Executable is { } exec)
+        {
+            pipe.HostLanguage = exec.HostLanguage;
+        }
+        return pipe;
+    }
+
+    /// <summary>Makes a collector for the items of a new result sequence.</summary>
+    public SequenceCollector AllocateSequenceOutputter() => new(MakePipelineConfiguration(), 20);
+
+    /// <summary>Makes a collector for the items of a new result sequence.</summary>
+    /// <param name="size">The expected number of items.</param>
+    public SequenceCollector AllocateSequenceOutputter(int size) => new(MakePipelineConfiguration(), size);
 
     /// <summary>The configuration.</summary>
     public Configuration Configuration { get; }

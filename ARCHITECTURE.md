@@ -179,7 +179,7 @@ Bottom-up, so each step can be tested on its own against the Java:
       driver mode for XQuery (done).
    2. FLWOR expressions, `order by` and its sort keys (done; XSLT's `SortExpression` comes
       with XSLT).
-   3. Node constructors, direct and computed.
+   3. Node constructors, direct and computed (done).
    4. `typeswitch`, `switch`, `try`/`catch`, string constructors and module imports.
 5. XSLT: `style`, `trans`, the rest of `s9api`.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
@@ -1553,7 +1553,9 @@ Shape (idiomatic .NET, same behaviour):
 
 FLWOR expressions are in `net.sf.saxon.expr.flwor`, below.
 
-Not ported yet: node constructors, `typeswitch`, `switch`, `try`/`catch`, string constructors, extension
+Node constructors are in `net.sf.saxon.expr.instruct`, below.
+
+Not ported yet: `typeswitch`, `switch`, `try`/`catch`, string constructors, extension
 expressions, library modules and `import module` (`ApplyModuleImport` throws
 `NotSupportedException`), serialization parameter documents in `declare option output:parameter-document`,
 running a query to a destination (`XQueryExpression.run`), memo functions and the parts of
@@ -1630,3 +1632,69 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `WindowClausePull.nextTuple` checks a window against the window variable's type only when it
   passes the window to `despatch`, so a window that ends in the same step as an earlier one is
   given out unchecked; the port checks every window before giving it out.
+
+### `net.sf.saxon.expr.instruct` and `event`: node constructors and push evaluation
+
+Ported: the instructions that make nodes, `ParentNodeConstructor`, `ElementCreator`,
+`FixedElement`, `ComputedElement`, `DocumentInstr`, `SimpleNodeConstructor`, `AttributeCreator`,
+`FixedAttribute`, `ComputedAttribute`, `ValueOf` (text nodes), `Comment`,
+`ProcessingInstruction` and `NamespaceConstructor`, with `CopyOf` (for `declare copy-namespaces
+no-preserve`) and `Block.mergeAdjacentTextInstructions`; from `event`, the `Outputter`
+(`IOutputter` and `AbstractOutputter`), `ComplexContentOutputter`, `SequenceCollector` and
+`NoOpenStartTagException`; from `expr.elab`, `PushEvaluator`, `PushElaborator`,
+`ComplexNodePushElaborator` and `SimpleNodePushElaborator`; from `lib`, `StandardURIChecker`
+(`StandardUriChecker`). `XQueryParser` parses every XQuery 3.1 node constructor: direct
+elements (attributes with enclosed expressions, namespace declarations, entity and character
+references, CDATA sections, boundary space, nested elements), direct comments and processing
+instructions, and the computed `document`, `element`, `attribute`, `text`, `comment`,
+`processing-instruction` and `namespace` constructors, with the prolog's construction mode,
+`copy-namespaces` and boundary-space settings. `XPathParser` gets the Java's `scanOnly` mode
+(`ScanOnly`), which reads an attribute's enclosed expressions before the namespaces of the same
+start tag are known.
+
+Shape (idiomatic .NET, same behaviour):
+
+- The Java's `Outputter` is the interface `IOutputter` (over `IReceiver`) with the base class
+  `AbstractOutputter`; its `namespace` method is `DeclareNamespace` (CA1716), and
+  `getStringReceiver` isn't ported.
+- `Expression.warning` writes to the configuration's logger with the line, column and system
+  ID only: `StandardDiagnostics.getLocationMessageText` isn't ported.
+- `ParentNodeConstructor` keeps the validation mode and type rather than a `ParseOptions`,
+  as Saxon-HE has no schemas.
+- `StandardUriChecker` caches up to 50 valid URIs per thread in a set it clears when full,
+  where the Java keeps the 50 most used: only valid values are cached, so the answers are the same.
+- `ComputedElement` has the name computation of the Java's push elaborator only; the Java's
+  copy in `getElementName` is for streaming.
+
+Differences:
+
+- Push evaluation is ported only where nodes are made. In the Java every elaborator can push;
+  here `Elaborator.ElaborateForPush` defaults to reading the pull function and appending each
+  item, and the constructors, `Block` and `CopyOf` push for real. A constructed child is
+  therefore sometimes built as a tree of its own and then copied into its parent, where the
+  Java writes it to the parent's tree directly; the result is the same, as the copy inherits
+  the parent's namespaces as the Java's tree does. Tail calls aren't ported, so a push function
+  returns nothing.
+- `CopyOf` pulls its copies by pushing them into a sequence, as the Java does when it
+  validates: the Java's virtual copies (`VirtualCopy`) aren't ported.
+
+Not ported: validation (strict, lax and by type, and the schema parts of `FixedElement`,
+`CopyOf` and `AttributeCreator`, which throw `NotSupportedException`; Saxon-HE has no schemas),
+text-only document nodes (`TextFragmentValue`, which only XSLT's temporary trees use), `cdata`
+and disable-output-escaping on `ValueOf` (XSLT), copying accumulators and line numbers, export,
+streaming, and XQuery 4.0's deep update (`update map`, `update array`).
+
+Checked against the Java: the node constructor sections of `QueryReference.inputs.txt`, and
+QT3's XQuery tests, which now check `assert-xml` (the driver serializes the result and compares
+it with `fn:deep-equal` when the text differs): the constructor tests (`prod-DirElemConstructor`,
+`prod-CompElemConstructor` and the rest) all pass.
+
+Java bugs not kept (each has a test in `XQueryTests`, and each was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `ProcessingInstruction`'s XQuery push elaborator drops the data `checkContentXQuery` returns,
+  so a processing instruction made inside an element keeps the leading whitespace the
+  specification removes; the port uses the checked data.
+- `NamespaceConstructor`'s elaborators drop the prefix `checkPrefix` returns, so a computed
+  prefix keeps its surrounding whitespace (`namespace {" p "} {...}` makes the prefix " p ");
+  the port uses the checked prefix.

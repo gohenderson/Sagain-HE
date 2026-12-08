@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Str;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -536,6 +537,53 @@ public class Block : Instruction
             _ => new BlockIterator(_operanda, context),
         };
 
+    /// <summary>Merges adjacent text-node instructions with literal content into one, so that
+    /// <c>&lt;a&gt;x{()}y&lt;/a&gt;</c> makes one text node.</summary>
+    /// <returns>The merged expression, or this block if there is nothing to merge.</returns>
+    /// <remarks>The Java also requires no <c>cdata</c> expression (XSLT); that isn't ported, so
+    /// there never is one.</remarks>
+    public Expression MergeAdjacentTextInstructions()
+    {
+        var isLiteralText = new bool[Size];
+        var hasAdjacentTextNodes = false;
+        for (var i = 0; i < Size; i++)
+        {
+            isLiteralText[i] = Child(i) is ValueOf vOf && vOf.Select is StringLiteral && !vOf.IsDisableOutputEscaping;
+            if (i > 0 && isLiteralText[i] && isLiteralText[i - 1])
+            {
+                hasAdjacentTextNodes = true;
+            }
+        }
+        if (!hasAdjacentTextNodes)
+        {
+            return this;
+        }
+        var content = new List<Expression>(Size);
+        UnicodeString? pendingText = null;
+        for (var i = 0; i < Size; i++)
+        {
+            if (isLiteralText[i])
+            {
+                pendingText = (pendingText ?? EmptyUnicodeString.Instance)
+                    .Concat(((StringLiteral)((ValueOf)Child(i)).Select).UnicodeString);
+            }
+            else
+            {
+                if (pendingText is not null)
+                {
+                    content.Add(new ValueOf(new StringLiteral(pendingText), false, false));
+                    pendingText = null;
+                }
+                content.Add(Child(i));
+            }
+        }
+        if (pendingText is not null)
+        {
+            content.Add(new ValueOf(new StringLiteral(pendingText), false, false));
+        }
+        return MakeBlock(content);
+    }
+
     /// <inheritdoc/>
     public override Elaborator GetElaborator() => new BlockElaborator();
 
@@ -554,6 +602,28 @@ public class Block : Instruction
                 actions[i] = operanda[i].ChildExpression.MakeElaborator().ElaborateForPull();
             }
             return context => new PullBlockIterator(actions, context);
+        }
+
+        /// <inheritdoc/>
+        /// <remarks>The Java has special cases for blocks of two, three and four, which differ only in
+        /// how they handle tail calls; the port has no tail calls and runs the operands in turn.</remarks>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (Block)Expression;
+            var operanda = expr.Operanda;
+            var size = operanda.Count;
+            var actions = new PushEvaluator[size];
+            for (var i = 0; i < size; i++)
+            {
+                actions[i] = operanda[i].ChildExpression.MakeElaborator().ElaborateForPush();
+            }
+            return (output, context) =>
+            {
+                foreach (var action in actions)
+                {
+                    action(output, context);
+                }
+            };
         }
 
         private sealed class PullBlockIterator : AbstractBlockIterator

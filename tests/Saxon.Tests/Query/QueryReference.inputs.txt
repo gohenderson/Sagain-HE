@@ -168,3 +168,62 @@ for tumbling window $w as xs:integer in (1 to 3) start when true() end when fals
 for tumbling window $w in (1 to 3) start $a when true() end $a when true() return $w
 for sliding window $w in (1 to 4) start at $s when true() only end at $e when $e - $s eq 2 return sum($w)
 for tumbling window $w in () start when true() return count($w)
+# Node constructors: direct
+serialize(<a b="1">x</a>)
+serialize(<a b="{1+1}" c="x{2}y">t{3,4}u</a>)
+serialize(<a>{1, 2}{3}</a>)
+serialize(<a>{1}<b/>{2}</a>)
+serialize(<a>{(1,2)}&#x20;{3}</a>)
+serialize(<a xmlns:p="urn:p"><p:b/></a>)
+serialize(<a><!--c--><?pi data?>&lt;&#65;<![CDATA[<x>]]></a>)
+serialize(<a>  </a>)
+declare boundary-space preserve; serialize(<a>  <b/>  </a>)
+serialize(<a b="{1,2}"/>)
+serialize(<a b="x&amp;y&#10;z"/>)
+serialize(<a b="{{}}"/>)
+serialize(<a>{{}}</a>)
+serialize(<a b="1" b="2"/>)
+serialize(<a b="{p:f()}" xmlns:p="urn:p"/>)
+<p:a xmlns:p="urn:p"/>/namespace-uri()
+<a xmlns="urn:d"><b/></a>/*:b/namespace-uri()
+<a xml:base="http://x/y/">{<b/>}</a>/b/base-uri()
+string(<a>x<b>y</b>z</a>)
+<a/> is <a/>
+let $x := <a/> return $x is $x
+count(<a><b/><c/></a>/*)
+serialize(<a>{<b c="1"/>/@c}</a>)
+serialize(<a>{map{}}</a>)
+serialize(<a>x{attribute b {1}}</a>)
+serialize(<a>{attribute b {1}, attribute b {2}}</a>)
+serialize(<a>{1, attribute b {2}}</a>)
+serialize(<a></b>)
+serialize(<a xmlns:xml="urn:x"/>)
+serialize(<a xmlns:p=""/>)
+# Node constructors: computed
+serialize(element foo { attribute bar {1}, "text", 2 })
+serialize(document { <a/>, <b/> })
+serialize(document{<a/>}/a)
+document{1}/string()
+serialize(text {"abc"})
+serialize(<a>{text {()}}</a>)
+serialize(comment {"abc"})
+serialize(<a>{comment {"a--b"}}</a>)
+serialize(processing-instruction pi {"  abc"})
+serialize(<a>{processing-instruction {"pi"} {"  abc"}}</a>)
+processing-instruction {"xml"} {}
+serialize(<a>{namespace p {"urn:p"}}</a>)
+serialize(<a>{namespace p {" urn:p "}}</a>)
+serialize(element {"x"} {})
+serialize(attribute {"x"} {"y"})
+serialize(<a>{element {"Q{urn:x}b"} {}}</a>)
+serialize(<a>{element {QName("urn:x","p:b")} {attribute {QName("urn:y","q:c")} {1}}}</a>)
+serialize(<a>{attribute {"xml:lang"} {"en"}}</a>)
+element {()} {}
+element {"1a"} {}
+element {"xmlns:a"} {}
+attribute {"xmlns"} {}
+<a b="1"/>/@b + 1
+# copy-namespaces
+declare copy-namespaces no-preserve, inherit; serialize(<a>{<b xmlns:p="urn:p"><c/></b>}</a>)
+declare copy-namespaces preserve, no-inherit; serialize(<a xmlns:p="urn:p">{<b><c/></b>}</a>)
+declare construction strip; serialize(<a>{<b/>}</a>)

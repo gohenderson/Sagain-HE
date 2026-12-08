@@ -21,8 +21,12 @@ namespace Saxon.Expr.Elab;
 /// boolean value) and string. Each kind of expression has its own elaborator subclass.
 /// </para>
 /// <para>
-/// Not yet ported: push evaluation (<c>elaborateForPush</c>, which writes to an
-/// <c>Outputter</c>: <c>event</c>) and update evaluation (XQuery Update).
+/// Push evaluation (<see cref="ElaborateForPush"/>, which writes to an <see cref="Event.IOutputter"/>)
+/// is what node constructors use. In the Java every elaborator implements it; here it has a
+/// default, which reads the pull function and appends each item, the way the Java's pull
+/// and item elaborators do it, and the constructors and blocks override it. Tail calls
+/// (<c>TailCall</c>) aren't ported, so a push function returns nothing. Not ported: update
+/// evaluation (XQuery Update).
 /// </para>
 /// </remarks>
 public abstract class Elaborator
@@ -84,6 +88,21 @@ public abstract class Elaborator
 
     /// <summary>A function that evaluates the expression as an iterator.</summary>
     public abstract PullEvaluator ElaborateForPull();
+
+    /// <summary>A function that evaluates the expression by writing its result to an outputter.</summary>
+    /// <remarks>By default it reads the pull function and appends each item (Java <c>PullElaborator.elaborateForPush</c>).</remarks>
+    public virtual PushEvaluator ElaborateForPush()
+    {
+        var pull = ElaborateForPull();
+        return (output, context) =>
+        {
+            var iter = pull(context);
+            for (var it = iter.Next(); it is not null; it = iter.Next())
+            {
+                output.Append(it);
+            }
+        };
+    }
 
     /// <summary>
     /// A function that evaluates the expression as one item, or null for an empty sequence.

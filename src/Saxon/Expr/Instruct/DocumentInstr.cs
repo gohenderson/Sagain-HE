@@ -1,0 +1,204 @@
+// Ported from net/sf/saxon/expr/instruct/DocumentInstr.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Event;
+using Saxon.Expr.Elab;
+using Saxon.Expr.Parser;
+using Saxon.Lib;
+using Saxon.Om;
+using Saxon.Pattern.NodeTest;
+using Saxon.Str;
+using Saxon.Trans;
+using Saxon.Tree.Tiny;
+using Saxon.Type;
+using Saxon.Type.GNode;
+
+namespace Saxon.Expr.Instruct;
+
+/// <summary>An instruction that creates a document node: XQuery's <c>document {...}</c>, or
+/// <c>xsl:document</c>.</summary>
+/// <remarks>Not ported: text-only documents (<c>TextFragmentValue</c>), which only XSLT's
+/// temporary trees use; validation, which needs a schema; export.</remarks>
+public class DocumentInstr : ParentNodeConstructor
+{
+    private readonly Statistics _treeStatistics = new();
+
+    /// <summary>Creates the instruction.</summary>
+    /// <param name="textOnly">Whether the content is text only (XSLT temporary trees).</param>
+    /// <param name="constantText">The text, if it is text only and constant; otherwise null.</param>
+    public DocumentInstr(bool textOnly, UnicodeString? constantText)
+    {
+        IsTextOnly = textOnly;
+        ConstantText = constantText;
+    }
+
+    /// <summary>Whether the content is text only.</summary>
+    public bool IsTextOnly { get; }
+
+    /// <summary>The text, if it is text only and constant.</summary>
+    public UnicodeString? ConstantText { get; }
+
+    /// <inheritdoc/>
+    public override IEnumerable<Operand> Operands() => ContentOp is null ? [] : [ContentOp];
+
+    /// <inheritdoc/>
+    public override int GetImplementationMethod() => EvaluateMethod;
+
+    /// <inheritdoc/>
+    public override int InstructionNameCode => StandardNames.XslDocument;
+
+    /// <inheritdoc/>
+    protected override void CheckContentSequence() => CheckContentSequence(ContentOp!, ValidationAction, SchemaType);
+
+    /// <summary>Checks the content of a document node statically.</summary>
+    /// <param name="content">The content operand.</param>
+    /// <param name="validation">The validation mode.</param>
+    /// <param name="type">The type to validate against, or null.</param>
+    protected static void CheckContentSequence(Operand content, int validation, ISchemaType? type)
+    {
+        if (content is null)
+        {
+            throw new ArgumentNullException(nameof(content));
+        }
+        IReadOnlyList<Operand> components = content.ChildExpression is Block block ? block.Operanda : [content];
+        var elementCount = 0;
+        var isXslt = content.ChildExpression.PackageData.IsXslt;
+        foreach (var o in components)
+        {
+            var component = o.ChildExpression;
+            var it = component.ItemType;
+            if (it is INodeTest)
+            {
+                var possibleNodeKinds = it.UType;
+                if (possibleNodeKinds.Equals(UType.Attribute))
+                {
+                    var de = new XPathException("Cannot create an attribute node whose parent is a document node");
+                    de.SetErrorCode(isXslt ? "XTDE0420" : "XPTY0004");
+                    de.SetLocation(component.Location);
+                    throw de;
+                }
+                if (possibleNodeKinds.Equals(UType.Namespace))
+                {
+                    var de = new XPathException("Cannot create a namespace node whose parent is a document node");
+                    de.SetErrorCode(isXslt ? "XTDE0420" : "XQTY0024");
+                    de.SetLocation(component.Location);
+                    throw de;
+                }
+                if (possibleNodeKinds.Equals(UType.Element))
+                {
+                    elementCount++;
+                    if (elementCount > 1 &&
+                        (validation == Validation.Strict || validation == Validation.Lax || type is not null))
+                    {
+                        var de = new XPathException("A valid document must have only one child element");
+                        de.SetErrorCode(isXslt ? "XTTE1550" : "XQDY0061");
+                        de.SetLocation(component.Location);
+                        throw de;
+                    }
+                    if (validation == Validation.Strict && component is FixedElement)
+                    {
+                        throw new NotSupportedException("Validating a constructed document needs a schema (Saxon-EE)");
+                    }
+                }
+            }
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override int ComputeSpecialProperties()
+    {
+        var p = base.ComputeSpecialProperties() | StaticProperty.SingleDocumentNodeset;
+        if (ValidationAction == Validation.Skip)
+        {
+            p |= StaticProperty.AllNodesUntyped;
+        }
+        return p;
+    }
+
+    /// <inheritdoc/>
+    public override Expression Copy(RebindingMap rebindings)
+    {
+        var doc = new DocumentInstr(IsTextOnly, ConstantText);
+        ExpressionTool.CopyLocationInfo(this, doc);
+        doc.ContentExpression = ContentExpression.Copy(rebindings);
+        doc.SetValidationAction(ValidationAction, SchemaType);
+        return doc;
+    }
+
+    /// <inheritdoc/>
+    public override IItemType ItemType => NodeKindType.Document;
+
+    /// <inheritdoc/>
+    public override IItem? EvaluateItem(IXPathContext context) => MakeElaborator().ElaborateForItem()(context);
+
+    /// <inheritdoc/>
+    public override Elaborator GetElaborator() => new DocumentInstrElaborator();
+
+    private sealed class DocumentInstrElaborator : PushElaborator
+    {
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (DocumentInstr)Expression;
+            if (expr.IsTextOnly)
+            {
+                throw new NotSupportedException("Text-only document nodes (XSLT temporary trees) aren't ported yet");
+            }
+            var content = expr.ContentExpression.MakeElaborator().ElaborateForPush();
+            if (!expr.IsPreservingTypes)
+            {
+                return (_, _) => throw new NotSupportedException("Validating a constructed document needs a schema (Saxon-EE)");
+            }
+            return (output, context) =>
+            {
+                output.SystemId = expr.StaticBaseUriString;
+                output.StartDocument(ReceiverOption.None);
+                content(output, context);
+                output.EndDocument();
+            };
+        }
+
+        public override ItemEvaluator ElaborateForItem()
+        {
+            var expr = (DocumentInstr)Expression;
+            if (expr.IsTextOnly)
+            {
+                throw new NotSupportedException("Text-only document nodes (XSLT temporary trees) aren't ported yet");
+            }
+            var staticBaseUri = expr.StaticBaseUriString;
+            var contentEval = expr.ContentExpression.MakeElaborator().ElaborateForPush();
+            var hostLanguage = expr.PackageData.HostLanguage;
+            var hostLanguageVersion = expr.PackageData.HostLanguageVersion;
+            return context =>
+            {
+                try
+                {
+                    var controller = context.Controller ?? throw new NoDynamicContextException("No controller available");
+                    var pipe = controller.MakePipelineConfiguration();
+                    var builder = new TinyBuilder(pipe)
+                    {
+                        UseEventLocation = false,
+                        Durability = Durability.Temporary,
+                        Statistics = expr._treeStatistics,
+                        BaseUri = staticBaseUri,
+                    };
+                    pipe.SetHostLanguage(hostLanguage, hostLanguageVersion);
+                    builder.PipelineConfiguration = pipe;
+                    var output = ComplexContentOutputter.MakeComplexContentReceiver(builder);
+                    output.Open();
+                    output.StartDocument(ReceiverOption.None);
+                    contentEval(output, context);
+                    output.EndDocument();
+                    output.Close();
+                    return builder.CurrentRoot;
+                }
+                catch (XPathException e)
+                {
+                    throw e.MaybeWithLocation(expr.Location).MaybeWithContext(context);
+                }
+            };
+        }
+    }
+}

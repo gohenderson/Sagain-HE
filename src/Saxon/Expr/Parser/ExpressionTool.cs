@@ -20,6 +20,24 @@ namespace Saxon.Expr.Parser;
 /// </remarks>
 public static class ExpressionTool
 {
+    /// <summary>Evaluates an instruction in push mode, collecting its result as a sequence.</summary>
+    /// <param name="exp">The instruction. (The Java takes any expression; only instructions push here.)</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <returns>An iterator over the result.</returns>
+    /// <exception cref="Trans.XPathException">A dynamic error.</exception>
+    public static ISequenceIterator GetIteratorFromProcessMethod(Instruct.Instruction exp, IXPathContext context)
+    {
+        if (exp is null || context is null)
+        {
+            throw new ArgumentNullException(exp is null ? nameof(exp) : nameof(context));
+        }
+        var controller = context.Controller ?? throw new Trans.NoDynamicContextException("No controller available");
+        var seq = controller.AllocateSequenceOutputter();
+        exp.Process(new Event.ComplexContentOutputter(seq), context);
+        seq.Close();
+        return seq.Iterate();
+    }
+
     /// <summary>
     /// The effective boolean value of a sequence, read from an iterator: false for an empty
     /// sequence, true if it starts with a node, and for a single boolean, string or number its
