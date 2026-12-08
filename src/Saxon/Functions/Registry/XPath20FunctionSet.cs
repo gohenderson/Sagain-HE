@@ -376,9 +376,12 @@ public sealed class XPath20FunctionSet : BuiltInFunctionSet
                 .Arg(0, BuiltInAtomicType.String, Opt, Empty)
                 .Arg(1, NodeKindType.Element, One | Ins, null));
 
-        Register("resolve-uri", 1, NotPorted("java.net.URI's resolution"));
+        Register("resolve-uri", 1, e => e.Populate(() => new ResolveUri(), BuiltInAtomicType.AnyUri, Opt, Card0 | Base)
+                .Arg(0, BuiltInAtomicType.String, Opt, null));
 
-        Register("resolve-uri", 2, NotPorted("java.net.URI's resolution"));
+        Register("resolve-uri", 2, e => e.Populate(() => new ResolveUri(), BuiltInAtomicType.AnyUri, Opt, Card0)
+                .Arg(0, BuiltInAtomicType.String, Opt, null)
+                .Arg(1, BuiltInAtomicType.String, One, null));
 
         Register("reverse", 1, e => e.Populate(() => new Reverse(), AnyItemType.Instance, Star, AsArg0 | Filter)
                 .Arg(0, AnyItemType.Instance, Star | Nav, Empty));

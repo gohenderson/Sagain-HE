@@ -761,7 +761,8 @@ which the static context, `PackageData` and `RetainedStaticContext` carry as in 
 XPath API user declares decimal formats on `IndependentContext.DecimalFormatManager`),
 `format-integer` (with the numberers of `expr.number`), `format-date`, `format-time` and
 `format-dateTime` (`FormatDate`), `parse-ietf-date` (`ParseIetfDate`, which tokenizes UTF-16
-characters with Java's `String.trim`, `Character.isLetter` and `isDigit`), `parse-json`, `json-to-xml` and `xml-to-json` (`ma.json`, below), `trace` (`Trace`),
+characters with Java's `String.trim`, `Character.isLetter` and `isDigit`), `parse-json`, `json-to-xml` and `xml-to-json` (`ma.json`, below), `resolve-uri`
+(`ResolveUri`, with `JavaUri`, below), `trace` (`Trace`),
 `environment-variable` and `available-environment-variables`, and
 `deep-equal` (`DeepEqual20`, which calls
 `DeepEqual` with the XPath 3.1 rules; `DeepEqual` also has XPath 4.0's options, and
@@ -771,7 +772,7 @@ static context's function library (`fn:`, then `math:` and `saxon:`, then constr
 
 A function whose implementation needs something still to come is registered with
 `BuiltInFunctionSet.NotPorted(what)`: compiling a call on it throws `NotSupportedException`
-naming what it waits for (`doc()` and collections, serialization, `path()`, `resolve-uri()`, keys, and so on).
+naming what it waits for (`doc()` and collections, serialization, `path()`, keys, and so on).
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -797,6 +798,13 @@ Shape (idiomatic .NET, same behaviour):
   `Configuration.AllowExternalFunctions` is true (the default), as the Java's
   `Feature.ALLOW_EXTERNAL_FUNCTIONS` does. `available-environment-variables` is never
   evaluated at compile time, as in the Java.
+- `resolve-uri()` parses and resolves with `JavaUri` (a port of what Saxon uses of
+  `java.net.URI`), so its results and messages are the Java's, including Java's RFC 2396
+  quirks (`..` segments above the root are kept, an authority that isn't a valid server such
+  as `a_b.com` has no host). A `jar:` or `file:////` base, which the Java resolves with
+  `java.net.URL` and its protocol handlers, throws `NotSupportedException`, and so does
+  `ResolveUri.MakeAbsolute` with no base and a relative URI (the Java resolves it against the
+  current directory); `resolve-uri` itself never gets there.
 - `function-lookup()` doesn't port the Java's handling of stylesheet packages (XSLT) or the
   configuration's disabled functions (not ported).
 - Export and import for SEF files (`exportAttributes`, `importAttributes`) and streaming
@@ -884,6 +892,10 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
   as `map:get` or `array:get` on the constructor's first member however many it has, so extra
   arguments are dropped instead of raising FOAP0001; the port rewrites only a constructor of
   one member.
+- `ResolveURI.resolve` escapes the spaces in the relative URI before it checks whether it's
+  absolute, and returns the escaped form, so `resolve-uri('http://x/a b')` gives
+  `http://x/a%20b`, where nothing is to be percent-encoded; the port returns the URI as it
+  was given.
 
 ### `net.sf.saxon.expr.number` and `lib.Numberer`: numberers
 
@@ -1226,9 +1238,12 @@ New in the port:
   system ID, in place of the Java's JAXP `Source` and choice of tree model; it always builds a
   tiny tree. The `TextReader` and `Stream` forms read the DTD (for entities and attribute
   defaults) but fetch nothing from outside the document ([SECURITY.md](SECURITY.md)).
-- `Functions.JavaUri` parses and resolves URIs as `java.net.URI` does, so that
-  `Navigator.GetBaseUri` resolves `xml:base` exactly as Saxon on Java does (.NET's `Uri`
-  normalizes differently).
+- `Functions.JavaUri` parses and resolves URIs as `java.net.URI` does (server-based and
+  registry-based authorities, IPv4 and IPv6 hosts, ports, escapes, `resolve`, `normalize`,
+  `toASCIIString`, the constructor from components, and the same error messages), so that
+  `Navigator.GetBaseUri` resolves `xml:base`, and `resolve-uri` resolves, exactly as Saxon on
+  Java does (.NET's `Uri` normalizes differently). `URISyntaxException` is `FormatException`,
+  with the same message.
 
 Shape (idiomatic .NET, same behaviour):
 

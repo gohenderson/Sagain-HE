@@ -131,7 +131,9 @@ so the expected answers are always the Java's own.
   calendars and the errors), `parse-ietf-date` (each form of date, time and timezone, 24:00, two-digit years, whitespace
   and every error), `parse-json`, `json-to-xml` and `xml-to-json` (values, nesting, duplicates,
   escapes, surrogates, the fallback function, liberal parsing, numbers, each option and the
-  errors), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
+  errors), `resolve-uri` (RFC 2396's examples, server and registry authorities, IPv4 and IPv6
+  hosts, ports, empty paths, queries and fragments, escapes, spaces, non-ASCII characters,
+  `classpath:` bases and every error), `deep-equal` on atomic values, nodes (over two documents), maps, arrays
   and function items, every ported
   function with ordinary, empty, wrong and edge-case arguments, the
   optimizer's rewrites of function calls, variables of several types, and syntax, static and
