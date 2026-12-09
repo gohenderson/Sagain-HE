@@ -33,6 +33,7 @@ public class XQueryExpression : ILocation
     private readonly Executable _executable;
     private readonly QueryModule _mainModule;
     private volatile PullEvaluator? _pullEvaluator;
+    private volatile Expr.Elab.PushEvaluator? _pushEvaluator;
 
     /// <summary>Compiles the body of a query, once its prolog is compiled.</summary>
     /// <param name="exp">The query body, as parsed.</param>
@@ -153,6 +154,48 @@ public class XQueryExpression : ILocation
         var context = InitialContext(controller);
         context.OpenStackFrame(StackFrameMap);
         return GetExpressionIterator(context);
+    }
+
+    /// <summary>Runs the query, sending its result to a receiver, which it opens and closes.</summary>
+    /// <param name="env">The dynamic context.</param>
+    /// <param name="result">The receiver.</param>
+    /// <exception cref="XPathException">A dynamic error.</exception>
+    /// <remarks>The Java's <c>run</c> also takes a JAXP <c>Result</c> and output properties to
+    /// make a serializer; the API's destinations do that here.</remarks>
+    public void Run(DynamicQueryContext env, Event.IReceiver result)
+    {
+        if (env is null)
+        {
+            throw new ArgumentNullException(nameof(env));
+        }
+        if (result is null)
+        {
+            throw new ArgumentNullException(nameof(result));
+        }
+        if (!env.Configuration.IsCompatible(_executable.Configuration))
+        {
+            throw new XPathException("The query must be compiled and executed under the same Configuration", "SXXP0004");
+        }
+        var controller = NewController(env);
+        var context = InitialContext(controller);
+        context.OpenStackFrame(StackFrameMap);
+        var dest = new Event.ComplexContentOutputter(result);
+        dest.Open();
+        try
+        {
+            if (_pushEvaluator is null)
+            {
+                lock (_lock)
+                {
+                    _pushEvaluator ??= Expression.MakeElaborator().ElaborateForPush();
+                }
+            }
+            _pushEvaluator(dest, context);
+        }
+        finally
+        {
+            dest.Close();
+        }
     }
 
     /// <summary>Evaluates the query body with the context made for it.</summary>

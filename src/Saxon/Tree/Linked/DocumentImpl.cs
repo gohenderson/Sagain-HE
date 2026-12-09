@@ -78,6 +78,9 @@ public sealed class DocumentImpl : ParentNodeImpl, ITreeInfo, IMutableDocumentIn
     /// <summary>How long the tree is expected to last.</summary>
     public Durability Durability => _durability;
 
+    /// <inheritdoc/>
+    public ISpaceStrippingRule SpaceStrippingRule { get; set; } = NoElementsSpaceStrippingRule.Instance;
+
     /// <summary>Sets whether the tree can be changed.</summary>
     /// <param name="mutable">True if it can be.</param>
     public void SetMutable(bool mutable) => _durability = mutable ? Durability.Mutable : Durability.Lasting;

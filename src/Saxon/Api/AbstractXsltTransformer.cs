@@ -1,0 +1,249 @@
+// Ported from net/sf/saxon/s9api/AbstractXsltTransformer.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+
+using Saxon.Event;
+using Saxon.Expr;
+using Saxon.Expr.Instruct;
+using Saxon.Lib;
+using Saxon.Om;
+using Saxon.Serialize;
+using Saxon.Trans;
+
+namespace Saxon.Api;
+
+/// <summary>
+/// What <see cref="Xslt30Transformer"/> and <see cref="XsltTransformer"/> share: the controller
+/// of one transformation, and its options. (Java <c>AbstractXsltTransformer</c>.)
+/// </summary>
+/// <remarks>The port has no streaming, schema validation, tracing or JAXP listeners, and
+/// <c>doc()</c> resolves through the configuration's resource resolver, so a transformer has no
+/// resource resolver, trace listener, validation mode or error listener of its own
+/// (ARCHITECTURE.md).</remarks>
+public abstract class AbstractXsltTransformer
+{
+    private protected readonly Processor _processor;
+    private protected readonly XsltController _controller;
+    private protected bool _baseOutputUriWasSet;
+
+    private protected AbstractXsltTransformer(Processor processor, XsltController controller)
+    {
+        _processor = processor;
+        _controller = controller;
+    }
+
+    /// <summary>The base output URI: where the principal result is taken to be written, and
+    /// the base for the <c>href</c> of <c>xsl:result-document</c>.</summary>
+    public string? BaseOutputUri
+    {
+        get => _controller.BaseOutputUri;
+        set
+        {
+            _controller.BaseOutputUri = value;
+            _baseOutputUriWasSet = value is not null;
+        }
+    }
+
+    /// <summary>What reads the text for <c>unparsed-text()</c> and its relatives.</summary>
+    public IUnparsedTextUriResolver UnparsedTextResolver
+    {
+        get => _controller.UnparsedTextUriResolver;
+        set => _controller.UnparsedTextUriResolver = value;
+    }
+
+    /// <summary>Where warnings and recoverable errors are reported.</summary>
+    public IErrorReporter ErrorReporter
+    {
+        get => _controller.ErrorReporter;
+        set => _controller.ErrorReporter = value;
+    }
+
+    /// <summary>
+    /// Sends each secondary result (<c>xsl:result-document</c>) to the destination a function
+    /// gives for its absolute URI.
+    /// </summary>
+    /// <param name="handler">The function.</param>
+    public void SetResultDocumentHandler(Func<Uri, IDestination> handler) =>
+        _controller.ResultDocumentResolver = new HandlerResolver(handler ?? throw new ArgumentNullException(nameof(handler)));
+
+    private sealed class HandlerResolver(Func<Uri, IDestination> handler) : IResultDocumentResolver
+    {
+        public IReceiver Resolve(IXPathContext context, string href, string? baseUri, SerializationProperties properties)
+        {
+            Uri abs;
+            try
+            {
+                abs = new Uri(Functions.ResolveUri.MakeAbsolute(href, baseUri).ToString());
+            }
+            catch (UriFormatException e)
+            {
+                throw new XPathException(e);
+            }
+            IDestination destination;
+            try
+            {
+                destination = handler(abs);
+            }
+            catch (SaxonApiUncheckedException e)
+            {
+                var xe = e.InnerException as XPathException ?? new XPathException(e);
+                xe.MaybeSetErrorCode("SXRD0001");
+                throw xe;
+            }
+            try
+            {
+                var pipe = context.Controller!.MakePipelineConfiguration();
+                return destination.GetReceiver(pipe, properties);
+            }
+            catch (SaxonApiException e)
+            {
+                throw e.InnerException as XPathException ?? new XPathException(e);
+            }
+        }
+    }
+
+    /// <summary>What receives <c>xsl:message</c> output; by default the messages are written to
+    /// the standard error stream.</summary>
+    public Action<Message> MessageHandler
+    {
+        get => _controller.MessageHandler;
+        set => _controller.MessageHandler = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    /// <summary>Whether <c>xsl:assert</c> is evaluated.</summary>
+    public bool AssertionsEnabled
+    {
+        get => _controller.AssertionsEnabled;
+        set => _controller.AssertionsEnabled = value;
+    }
+
+    /// <summary>Where <c>fn:trace</c> writes, or null to write nothing.</summary>
+    public Logger? TraceFunctionDestination
+    {
+        get => _controller.TraceFunctionDestination;
+        set => _controller.TraceFunctionDestination = value;
+    }
+
+    // Applies templates to a source: a node, or a stream source that is parsed first.
+    private protected void ApplyTemplatesToSource(Source source, IReceiver output)
+    {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+        var node = _controller.MakeSourceTree(source);
+        _controller.ApplyTemplates(node, output);
+    }
+
+    /// <summary>The initial mode: null means the stylesheet's default mode.</summary>
+    /// <exception cref="SaxonApiException">On set: the mode doesn't exist (XTDE0045).</exception>
+    public QName? InitialMode
+    {
+        get => _controller.InitialModeName is { } mode ? new QName(mode) : null;
+        set
+        {
+            try
+            {
+                _controller.SetInitialMode(value?.StructuredQName);
+            }
+            catch (XPathException e)
+            {
+                throw new SaxonApiException(e);
+            }
+        }
+    }
+
+    /// <summary>The controller of the transformation.</summary>
+    public XsltController UnderlyingController => _controller;
+
+    /// <summary>Makes the receiver for the principal result: the destination's, with the
+    /// stylesheet's serialization parameters.</summary>
+    /// <param name="controller">The controller.</param>
+    /// <param name="destination">The destination.</param>
+    public IReceiver GetDestinationReceiver(XsltController controller, IDestination destination)
+    {
+        if (controller is null)
+        {
+            throw new ArgumentNullException(nameof(controller));
+        }
+        if (destination is null)
+        {
+            throw new ArgumentNullException(nameof(destination));
+        }
+        controller.PrincipalDestination = (p, props) => destination.GetReceiver(p, props);
+        var pipe = controller.MakePipelineConfiguration();
+        var parameters = controller.Executable!.PrimarySerializationProperties;
+        var receiver = destination.GetReceiver(pipe, parameters);
+        if (_baseOutputUriWasSet)
+        {
+            if (destination.DestinationBaseUri is null && controller.BaseOutputUri is { } b)
+            {
+                try
+                {
+                    destination.DestinationBaseUri = new Uri(b, UriKind.RelativeOrAbsolute);
+                }
+                catch (UriFormatException)
+                {
+                    // as in the Java, an unparseable base output URI is not passed on
+                }
+            }
+        }
+        else if (destination.DestinationBaseUri is not null)
+        {
+            controller.BaseOutputUri = destination.DestinationBaseUri.ToString();
+        }
+        receiver.SystemId = controller.BaseOutputUri;
+        return receiver;
+    }
+
+    // A receiver that builds the source tree from the events it is sent, and when it is closed
+    // runs the transformation on that tree. (The Java's getReceivingTransformer and its
+    // TreeReceiver.)
+    private protected IReceiver GetReceivingTransformer(XsltController controller, GlobalParameterSet parameters, IDestination finalDestination)
+    {
+        var builder = TreeModel.TinyTree.MakeBuilder(controller.MakePipelineConfiguration());
+        builder.Durability = Durability.Lasting;
+        IReceiver stripper = controller.MakeStripper(builder);
+        return new TransformingReceiver(this, stripper, builder, controller, parameters, finalDestination);
+    }
+
+    private sealed class TransformingReceiver(
+        AbstractXsltTransformer owner,
+        IReceiver next,
+        Builder sourceTreeBuilder,
+        XsltController controller,
+        GlobalParameterSet parameters,
+        IDestination finalDestination) : ProxyReceiver(next)
+    {
+        private bool _closed;
+
+        public override void Close()
+        {
+            if (_closed)
+            {
+                return;
+            }
+            base.Close();
+            _closed = true;
+            var doc = sourceTreeBuilder.CurrentRoot;
+            if (doc is not null)
+            {
+                doc.TreeInfo.SpaceStrippingRule = controller.SpaceStrippingRule;
+                try
+                {
+                    var result = owner.GetDestinationReceiver(controller, finalDestination);
+                    controller.SetGlobalContextItem(doc);
+                    controller.InitializeController(parameters);
+                    controller.ApplyTemplates(doc, result);
+                }
+                catch (SaxonApiException e)
+                {
+                    throw e.InnerException as XPathException ?? new XPathException(e);
+                }
+            }
+        }
+    }
+}

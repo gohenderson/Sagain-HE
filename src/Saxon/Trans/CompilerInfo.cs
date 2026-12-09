@@ -30,6 +30,7 @@ public class CompilerInfo
         Configuration = config;
         ErrorReporter = config.MakeErrorReporter();
         PackageLibrary = new Packages.PackageLibrary(this);
+        OptimizerOptions = config.OptimizerOptions;
     }
 
     /// <summary>A copy of other options.</summary>
@@ -62,7 +63,11 @@ public class CompilerInfo
         XsltVersion = info.XsltVersion;
         StubFunctionLibrary = info.StubFunctionLibrary;
         IsCompileForExport = info.IsCompileForExport;
+        OptimizerOptions = info.OptimizerOptions;
     }
+
+    /// <summary>The optimizations to make: the configuration's unless set.</summary>
+    public Expr.Parser.OptimizerOptions OptimizerOptions { get; set; } = null!;
 
     /// <summary>The packages that <c>xsl:use-package</c> can find.</summary>
     public Packages.PackageLibrary PackageLibrary { get; set; }

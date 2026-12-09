@@ -19,7 +19,7 @@ namespace Saxon;
 /// <remarks>
 /// Ported so far: what XPath evaluation needs, the global variables, parameters and context
 /// item of XQuery, and space stripping of source documents built by
-/// <see cref="MakeSourceTree"/> or <c>doc()</c>. The rest of the Java class (the principal
+/// <see cref="MakeSourceTree(Lib.Source)"/> or <c>doc()</c>. The rest of the Java class (the principal
 /// result, resource resolvers, error reporting, tracing and pre-evaluation of globals) comes
 /// with the XSLT API. Supplied trees aren't wrapped to strip them (the Java's
 /// <c>SpaceStrippedDocument</c> isn't ported). A supplied global context item isn't checked against the
@@ -345,19 +345,77 @@ public class Controller : IContextOriginator
         }
     }
 
+    /// <summary>
+    /// Sets the global context item. A node is first given the stylesheet's whitespace
+    /// stripping (<see cref="PrepareInputTree"/>).
+    /// </summary>
+    /// <param name="contextItem">The item, or null for none.</param>
+    /// <exception cref="Trans.XPathException">The node belongs to an incompatible configuration (SXXP0004).</exception>
+    public void SetGlobalContextItem(IItem? contextItem) => SetGlobalContextItem(contextItem, false);
+
     /// <summary>Sets the global context item.</summary>
-    /// <param name="contextItem">The item.</param>
-    public void SetGlobalContextItem(IItem contextItem)
+    /// <param name="contextItem">The item, or null for none.</param>
+    /// <param name="alreadyStripped">Whether the stylesheet's whitespace stripping has already
+    /// been applied to a node.</param>
+    /// <exception cref="Trans.XPathException">The node belongs to an incompatible configuration (SXXP0004).</exception>
+    public void SetGlobalContextItem(IItem? contextItem, bool alreadyStripped)
     {
-        if (contextItem is INodeInfo { NodeKind: Type.SaxonType.Document } node && node.SystemId is not null)
+        if (!alreadyStripped)
         {
-            var key = new DocumentKey(node.SystemId);
-            if (DocumentPool.Find(key) is null)
+            // Bug 2929 - don't do space-stripping twice
+            if (GlobalContextValue is Tree.Wrapper.SpaceStrippedNode ssn && ReferenceEquals(ssn.UnderlyingNode, contextItem))
             {
-                DocumentPool.Add(node.TreeInfo, key);
+                return;
+            }
+            if (contextItem is INodeInfo node)
+            {
+                contextItem = PrepareInputTree(node);
+                if (node.NodeKind == Type.SaxonType.Document && node.SystemId is not null)
+                {
+                    var key = new DocumentKey(node.SystemId);
+                    if (DocumentPool.Find(key) is null)
+                    {
+                        DocumentPool.Add(node.TreeInfo, key);
+                    }
+                }
             }
         }
-        GlobalContextValue = contextItem;
+        if (contextItem is INodeInfo startNode && !startNode.Configuration.IsCompatible(Configuration))
+        {
+            throw new Trans.XPathException(
+                "Source document and stylesheet must use the same or compatible Configurations", "SXXP0004");
+        }
+        GlobalContextValue = (IGroundedValue?)contextItem;
+    }
+
+    /// <summary>
+    /// Gives a supplied node the stylesheet's whitespace stripping, by wrapping its tree in a
+    /// <see cref="Tree.Wrapper.SpaceStrippedDocument"/> unless it was built with that stripping;
+    /// null if the node is itself a whitespace text node that is stripped.
+    /// </summary>
+    /// <param name="start">The node.</param>
+    public INodeInfo? PrepareInputTree(INodeInfo start)
+    {
+        if (start is null)
+        {
+            throw new ArgumentNullException(nameof(start));
+        }
+        if (IsStylesheetContainingStripSpace)
+        {
+            var docInfo = start.TreeInfo;
+            var spaceStrippingRule = SpaceStrippingRule;
+            if (docInfo.SpaceStrippingRule != spaceStrippingRule)
+            {
+                var strippedDoc = new Tree.Wrapper.SpaceStrippedDocument(docInfo, spaceStrippingRule);
+                // Edge case: the global context item might itself be a whitespace text node that is stripped
+                if (!Tree.Wrapper.SpaceStrippedNode.IsPreservedNode(start, strippedDoc, (INodeInfo?)start.Parent))
+                {
+                    return null;
+                }
+                start = strippedDoc.Wrap(start);
+            }
+        }
+        return start;
     }
 
     /// <summary>
@@ -380,6 +438,22 @@ public class Controller : IContextOriginator
     /// <summary>A filter that strips whitespace as <see cref="SpaceStrippingRule"/> says.</summary>
     /// <param name="next">The receiver that gets the stripped events.</param>
     public ProxyReceiver MakeStripper(IReceiver next) => new Stripper(SpaceStrippingRule, next);
+
+    /// <summary>
+    /// Gives the tree for a source: a <see cref="NodeSource"/>'s node as it is, or the tree
+    /// built from a <see cref="Lib.StreamSource"/>.
+    /// </summary>
+    /// <param name="source">The source.</param>
+    /// <returns>The root node.</returns>
+    /// <exception cref="Trans.XPathException">The source can't be read, or is of a kind the
+    /// port doesn't support (the Java also takes SAX and DOM sources).</exception>
+    public INodeInfo MakeSourceTree(Lib.Source source) => source switch
+    {
+        null => throw new ArgumentNullException(nameof(source)),
+        NodeSource ns => ns.Node,
+        Lib.StreamSource ss => MakeSourceTree(ss),
+        _ => throw new Trans.XPathException("A source of type " + source.GetType().Name + " is not supported"),
+    };
 
     /// <summary>
     /// Builds a source document from a stream source, stripping whitespace as the stylesheet
@@ -420,6 +494,7 @@ public class Controller : IContextOriginator
         {
             RegisterDocument(doc, new DocumentKey(systemId));
         }
+        doc.SpaceStrippingRule = rule ?? NoElementsSpaceStrippingRule.Instance;
         return doc.RootNode;
     }
 

@@ -5,7 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
+using Saxon.Api;
 using Saxon.Lib;
+using Saxon.Om;
 using Saxon.Resource;
 using Saxon.Trans;
 
@@ -38,6 +40,11 @@ public static class Sender
         }
         var systemId = source.SystemId;
         receiver.SystemId = systemId;
+        if (source is NodeSource ns)
+        {
+            SendDocumentInfo(ns.Node, receiver, new Expr.Parser.Loc(systemId, -1, -1));
+            return;
+        }
         if (source is not StreamSource ss)
         {
             throw new XPathException("A source of type " + source.GetType().Name + " is not supported in this environment");
@@ -82,5 +89,45 @@ public static class Sender
                 stream!.Dispose();
             }
         }
+    }
+
+    /// <summary>Sends a document or element node to a receiver as a document, keeping the
+    /// elements' locations.</summary>
+    /// <param name="top">The node.</param>
+    /// <param name="receiver">The receiver, which is opened and closed.</param>
+    /// <param name="location">The location of the copy.</param>
+    /// <exception cref="ArgumentException">The node is neither a document nor an element.</exception>
+    public static void SendDocumentInfo(INodeInfo top, IReceiver receiver, ILocation location)
+    {
+        if (top is null)
+        {
+            throw new ArgumentNullException(nameof(top));
+        }
+        if (receiver is null)
+        {
+            throw new ArgumentNullException(nameof(receiver));
+        }
+        if (location is null)
+        {
+            throw new ArgumentNullException(nameof(location));
+        }
+        var pipe = receiver.PipelineConfiguration;
+        var copier = new LocationCopier(top.NodeKind == Type.SaxonType.Document, location.SystemId);
+        pipe.CopyInformee = copier.NotifyElementNode;
+        receiver.Open();
+        switch (top.NodeKind)
+        {
+            case Type.SaxonType.Document:
+                top.Copy(receiver, CopyOptions.AllNamespaces | CopyOptions.TypeAnnotations, location);
+                break;
+            case Type.SaxonType.Element:
+                receiver.StartDocument(ReceiverOption.None);
+                top.Copy(receiver, CopyOptions.AllNamespaces | CopyOptions.TypeAnnotations, location);
+                receiver.EndDocument();
+                break;
+            default:
+                throw new ArgumentException("Expected document or element node", nameof(top));
+        }
+        receiver.Close();
     }
 }

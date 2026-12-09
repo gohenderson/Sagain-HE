@@ -19,7 +19,7 @@ namespace Saxon.Query;
 /// </summary>
 /// <remarks>
 /// Not ported: resource resolvers (documents are read through the configuration's resolver),
-/// the error reporter and error listener, trace listeners, schema validation (Saxon-EE), and a
+/// the error listener, trace listeners, schema validation (Saxon-EE), and a
 /// context value that isn't a single item (XQuery 4.0, which needs Java's <c>Parcel</c>).
 /// </remarks>
 public class DynamicQueryContext
@@ -62,7 +62,7 @@ public class DynamicQueryContext
     /// <summary>Supplies the value of an external variable.</summary>
     /// <param name="expandedName">The variable's name.</param>
     /// <param name="value">Its value.</param>
-    public void SetParameter(StructuredQName expandedName, IGroundedValue value) => _parameters.Put(expandedName, value);
+    public void SetParameter(StructuredQName expandedName, IGroundedValue? value) => _parameters.Put(expandedName, value);
 
     /// <summary>Forgets the values supplied for external variables.</summary>
     public void ClearParameters() => _parameters = new GlobalParameterSet();
@@ -76,6 +76,10 @@ public class DynamicQueryContext
 
     /// <summary>The resolver for <c>unparsed-text()</c>, or null for the configuration's.</summary>
     public IUnparsedTextUriResolver? UnparsedTextUriResolver { get; set; }
+
+    /// <summary>Where dynamic errors and warnings are reported, or null for the controller's
+    /// default (the configuration's error reporter).</summary>
+    public IErrorReporter? ErrorReporter { get; set; }
 
     /// <summary>Where <c>trace()</c> writes, or null for the controller's default.</summary>
     public Logger? TraceFunctionDestination { get; set; }
@@ -107,6 +111,10 @@ public class DynamicQueryContext
         if (UnparsedTextUriResolver is not null)
         {
             controller.UnparsedTextUriResolver = UnparsedTextUriResolver;
+        }
+        if (ErrorReporter is not null)
+        {
+            controller.ErrorReporter = ErrorReporter;
         }
         if (TraceFunctionDestination is not null)
         {

@@ -126,5 +126,41 @@ public class ApiReference {
         t("node.axis", () -> { List<String> l = new ArrayList<>(); doc.getOutermostElement().axisIterator(Axis.CHILD).forEachRemaining(n -> l.add(n.getNodeKind().toString())); return l; });
         t("node.parent", () -> doc.getOutermostElement().getParent().getNodeKind());
         t("node.typed", () -> doc.getOutermostElement().getTypedValue());
+        XsltCompiler xc = proc.newXsltCompiler();
+        String xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:f' exclude-result-prefixes='#all'>"
+            + "<xsl:param name='p' select='0'/><xsl:strip-space elements='*'/><xsl:output omit-xml-declaration='yes'/>"
+            + "<xsl:template match='/'><out n='{count(//b)}' p='{$p}' t='{count(//text())}'/></xsl:template>"
+            + "<xsl:template name='main'><m><xsl:value-of select='$p + 1'/></m></xsl:template>"
+            + "<xsl:function name='f:double' visibility='public'><xsl:param name='x' as='xs:integer'/><xsl:sequence select='$x * 2'/></xsl:function>"
+            + "</xsl:stylesheet>";
+        XsltExecutable xe = xc.compile(new StreamSource(new StringReader(xsl)));
+        t("xslt.apply", () -> { Xslt30Transformer tr = xe.load30(); StringWriter w = new StringWriter(); tr.applyTemplates(doc.asSource(), tr.newSerializer(w)); return w; });
+        t("xslt.globalItem", () -> { Xslt30Transformer tr = xe.load30(); tr.setGlobalContextItem(doc); StringWriter w = new StringWriter(); tr.applyTemplates(doc, tr.newSerializer(w)); return w; });
+        t("xslt.param", () -> { Xslt30Transformer tr = xe.load30(); tr.setStylesheetParameters(Map.of(new QName("p"), new XdmAtomicValue(5))); StringWriter w = new StringWriter(); tr.applyTemplates(doc.asSource(), tr.newSerializer(w)); return w; });
+        t("xslt.callTemplate", () -> { Xslt30Transformer tr = xe.load30(); return tr.callTemplate(new QName("main")); });
+        t("xslt.callFunction", () -> { Xslt30Transformer tr = xe.load30(); return tr.callFunction(new QName("urn:f", "double"), new XdmValue[]{new XdmAtomicValue(21)}); });
+        t("xslt.callFunctionBad", () -> { Xslt30Transformer tr = xe.load30(); return tr.callFunction(new QName("urn:f", "triple"), new XdmValue[]{new XdmAtomicValue(21)}); });
+        t("xslt.params", () -> new TreeSet<>(xe.getGlobalParameters().keySet().stream().map(QName::toString).toList()));
+        t("xslt.legacy", () -> { XsltTransformer tr = xe.load(); tr.setSource(new StreamSource(new StringReader(xml))); tr.setParameter(new QName("p"), new XdmAtomicValue(2)); XdmDestination d = new XdmDestination(); tr.setDestination(d); tr.transform(); return d.getXdmNode(); });
+        t("xslt.docDest", () -> { Xslt30Transformer tr = xe.load30(); XdmDestination d = new XdmDestination(); db.parse(new StreamSource(new StringReader(xml)), tr.asDocumentDestination(d)); return d.getXdmNode(); });
+        t("xslt.static", () -> { XsltCompiler c = proc.newXsltCompiler(); List<XmlProcessingError> errs = new ArrayList<>(); c.setErrorList(errs); try { c.compile(new StreamSource(new StringReader("<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template match='/'><xsl:value-of select='1 +'/></xsl:template></xsl:stylesheet>"))); return "ok"; } catch (SaxonApiException e) { return errs.size() + " " + errs.get(0).getErrorCode().getLocalName(); } });
+        t("xslt.version", () -> xc.getXsltLanguageVersion());
+        t("xslt.edition", () -> { proc.newXsltCompiler().setTargetEdition("XX"); return "ok"; });
+        t("xslt.package", () -> { XsltCompiler c = proc.newXsltCompiler(); XsltPackage pk = c.compilePackage(new StreamSource(new StringReader("<xsl:package name='urn:pk' package-version='1.2' version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:g='urn:g'><xsl:function name='g:hi' visibility='public'><xsl:sequence select='\"hi\"'/></xsl:function></xsl:package>"))); c.importPackage(pk); XsltExecutable e = c.compile(new StreamSource(new StringReader("<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:g='urn:g'><xsl:use-package name='urn:pk' package-version='1.*'/><xsl:template name='xsl:initial-template'><r><xsl:value-of select='g:hi()'/></r></xsl:template></xsl:stylesheet>"))); return pk.getName() + " " + pk.getVersion() + " " + e.load30().callTemplate(null); });
+        XQueryCompiler xq = proc.newXQueryCompiler();
+        t("xq.eval", () -> { XQueryEvaluator ev = xq.compile("for $b in //b return string($b)").load(); ev.setContextItem(doc); return ev.evaluate(); });
+        t("xq.ext", () -> { XQueryEvaluator ev = xq.compile("declare variable $v external; $v + 1").load(); ev.setExternalVariable(new QName("v"), new XdmAtomicValue(41)); return ev.evaluateSingle(); });
+        t("xq.run", () -> { XQueryEvaluator ev = xq.compile("<r>{1 to 3}</r>").load(); StringWriter w = new StringWriter(); Serializer s = proc.newSerializer(w); s.setOutputProperty(Serializer.Property.OMIT_XML_DECLARATION, "yes"); ev.run(s); return w; });
+        t("xq.static", () -> { XQueryCompiler c = proc.newXQueryCompiler(); List<XmlProcessingError> errs = new ArrayList<>(); c.setErrorList(errs); try { c.compile("1 +"); return "ok"; } catch (SaxonApiException e) { return errs.size() + " " + e.getErrorCode().getLocalName(); } });
+        t("xq.dynamic", () -> xq.compile("1 div 0").load().evaluate());
+        t("xq.call", () -> xq.compile("declare function local:f($x as xs:integer) { $x * 2 }; 0").load().callFunction(new QName("http://www.w3.org/2005/xquery-local-functions", "f"), new XdmValue[]{new XdmAtomicValue("4", ItemType.UNTYPED_ATOMIC)}));
+        t("xq.callMissing", () -> xq.compile("1").load().callFunction(new QName("http://www.w3.org/2005/xquery-local-functions", "g"), new XdmValue[0]));
+        t("xq.resultType", () -> { XQueryExecutable e = xq.compile("1 to 3"); return e.getResultItemType() + " " + e.getResultCardinality(); });
+        t("xq.version", () -> xq.getLanguageVersion());
+        t("xq.notExternal", () -> { XQueryEvaluator ev = xq.compile("declare context item := 1; .").load(); ev.setContextItem(new XdmAtomicValue(2)); return "ok"; });
+        t("xq.iter", () -> { List<String> l = new ArrayList<>(); for (XdmItem i : xq.compile("('x', 'y')").load()) l.add(i.getStringValue()); return l; });
+        t("xq.asDest", () -> { XQueryEvaluator ev = xq.compile("count(//b)").load(); RawDestination d = new RawDestination(); int[] n = {0}; d.onClose(() -> n[0]++); ev.setDestination(d); db.parse(new StreamSource(new StringReader(xml)), ev); return d.getXdmValue() + " " + n[0]; });
+        t("xq.library", () -> { xq.compileLibrary("module namespace m = 'urn:m'; declare function m:f() { 1 };"); return "ok"; });
+        t("xq.fileBase", () -> { XQueryCompiler c = proc.newXQueryCompiler(); File f = File.createTempFile("bad", ".xq"); f.deleteOnExit(); Files.writeString(f.toPath(), "1 +"); try { c.compile(f); } catch (SaxonApiException e) { } return c.getBaseURI() == null ? "null" : "file"; });
     }
 }

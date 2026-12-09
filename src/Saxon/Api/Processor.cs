@@ -56,6 +56,14 @@ public class Processor : Configuration.IApiProvider
     /// <summary>A new XPath compiler.</summary>
     public XPathCompiler NewXPathCompiler() => new(this);
 
+    /// <summary>Makes a compiler for XSLT stylesheets and packages.</summary>
+    /// <returns>The compiler.</returns>
+    public XsltCompiler NewXsltCompiler() => new(this);
+
+    /// <summary>Makes a compiler for queries.</summary>
+    /// <returns>The compiler.</returns>
+    public XQueryCompiler NewXQueryCompiler() => new(this);
+
     /// <summary>A new serializer, with no output set.</summary>
     public Serializer NewSerializer() => new(this);
 
