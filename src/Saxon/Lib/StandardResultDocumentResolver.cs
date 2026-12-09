@@ -47,9 +47,44 @@ public class StandardResultDocumentResolver : IResultDocumentResolver
         var writer = CreateWriter(absoluteUri, properties);
         var factory = context.Configuration.SerializerFactory;
         var pipe = context.Controller!.MakePipelineConfiguration();
-        var receiver = factory.GetReceiver(writer, properties, pipe);
-        receiver.SystemId = absoluteUri;
+        // The Java's close(Result) closes the file once the result is written.
+        var receiver = new ClosingReceiver(factory.GetReceiver(writer, properties, pipe), writer)
+        {
+            SystemId = absoluteUri,
+        };
         return receiver;
+    }
+
+    // Closes the file after the serializer is closed.
+    private sealed class ClosingReceiver(IReceiver next, IUnicodeWriter writer) : ProxyReceiver(next)
+    {
+        public override void Close()
+        {
+            try
+            {
+                base.Close();
+            }
+            catch
+            {
+                try
+                {
+                    writer.Close();
+                }
+                catch (IOException)
+                {
+                    // the original error is the one to report
+                }
+                throw;
+            }
+            try
+            {
+                writer.Close();
+            }
+            catch (IOException err)
+            {
+                throw new XPathException("Failed while closing output file", err);
+            }
+        }
     }
 
     /// <summary>Resolves an <c>href</c> against the base output URI.</summary>

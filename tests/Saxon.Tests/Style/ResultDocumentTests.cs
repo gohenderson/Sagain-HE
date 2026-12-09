@@ -172,7 +172,13 @@ public class ResultDocumentTests
             Run(Head + "<xsl:template name='xsl:initial-template'>"
                 + "<xsl:result-document href='sub/a.txt' method='text' encoding='UTF-8'>caf&#xE9;</xsl:result-document>"
                 + "</xsl:template></xsl:stylesheet>", null, baseUri);
-            Assert.Equal("café", File.ReadAllText(Path.Combine(dir, "sub", "a.txt")));
+            var path = Path.Combine(dir, "sub", "a.txt");
+            // The file has been closed: it can be opened with no sharing (as Windows requires
+            // to delete it).
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+            }
+            Assert.Equal("café", File.ReadAllText(path));
         }
         finally
         {
