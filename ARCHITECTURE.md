@@ -2048,6 +2048,8 @@ Shape (idiomatic .NET, same behaviour):
   variable writes to the output with its options, such as disabled output escaping (the earlier
   port pulled the action, which lost them). The Java's temporary output state, set while the
   variable is evaluated, comes with `xsl:result-document`.
+- `ParentNodeConstructor.Operands()` returns the content, as the Java's does; the earlier port
+  had it only in some subclasses, so a local variable used inside `xsl:copy` got no slot.
 - `AnalyzeString.precomputeRegex` puts the regex compiler's exception in the message with
   Java's `toString()`, its class name and message; the port's class name is
   `Saxon.Trans.XPathException`.
@@ -2071,7 +2073,7 @@ streaming (`streamable="yes"` is checked as a value and ignored), schema-aware p
 tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 159 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 161 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
 modes, parameters and tunnel parameters, functions, variables, sorting, keys, XPath 1.0
 compatibility mode, grouping, `xsl:analyze-string`, whitespace stripping,
