@@ -4,11 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Api;
 using Saxon.Expr;
+using Saxon.Expr.Sort;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Resource;
 using Saxon.Trans;
+using Saxon.Value;
 using ResolveUriFn = Saxon.Functions.ResolveUri;
 
 namespace Saxon.Functions;
@@ -20,10 +23,12 @@ namespace Saxon.Functions;
 /// </summary>
 /// <remarks>
 /// <para>
-/// In the Java this class is also XSLT's <c>document()</c> function, which comes with XSLT;
-/// so do the checks that a document wasn't written by the same transformation (XTRE1500),
-/// the space-stripping and type-annotation rules of stylesheet packages, and
-/// <c>preLoadDoc</c> and <c>sendDoc</c>.
+/// The class is also XSLT's <c>document()</c> function. Not ported: the checks that a
+/// document wasn't written by the same transformation (XTRE1500), which come with
+/// <c>xsl:result-document</c>; stripping type annotations; and <c>preLoadDoc</c> (for
+/// pre-evaluation, which isn't ported for <c>doc()</c> either) and <c>sendDoc</c> (for
+/// streaming). A stylesheet's whitespace stripping applies to the documents it loads, as in
+/// the Java.
 /// </para>
 /// <para>
 /// Parsing is as <see cref="Configuration.BuildDocumentTree(Stream, string)"/> parses: the
@@ -33,8 +38,69 @@ namespace Saxon.Functions;
 /// whitespace stripping).
 /// </para>
 /// </remarks>
-public static class DocumentFn
+public class DocumentFn : SystemFunction
 {
+    private ILocation? _location;
+
+    /// <inheritdoc/>
+    public override int GetCardinality(Expression[] args)
+    {
+        var expression = (args ?? throw new ArgumentNullException(nameof(args)))[0];
+        return Cardinality.AllowsMany(expression.Cardinality)
+            ? StaticProperty.AllowsZeroOrMore
+            : StaticProperty.AllowsZeroOrOne;
+    }
+
+    /// <inheritdoc/>
+    public override int GetSpecialProperties(Expression[] arguments) =>
+        StaticProperty.OrderedNodeset | StaticProperty.PeerNodeset | StaticProperty.NoNodesNewlyCreated;
+
+    /// <inheritdoc/>
+    /// <remarks>Pre-evaluation with a literal URI (off by default in the Java) isn't ported.</remarks>
+    public override Expression MakeFunctionCall(params Expression[] arguments)
+    {
+        _location = (arguments ?? throw new ArgumentNullException(nameof(arguments)))[0].Location;
+        return base.MakeFunctionCall(arguments);
+    }
+
+    /// <inheritdoc/>
+    public override ISequence Call(IXPathContext context, ISequence[] arguments)
+    {
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        var hrefSequence = arguments[0].Iterate();
+        string? baseUri = null;
+        if (Arity == 2)
+        {
+            // we can trust the type checking: it must be a node
+            var @base = (INodeInfo?)arguments[1].Head();
+            if (@base is not null)
+            {
+                baseUri = @base.BaseUri ?? throw new XPathException(
+                    "The second argument to document() is a node with no base URI", "XTDE1162");
+            }
+        }
+        var stylesheetUri = StaticBaseUriString;
+        var locator = _location;
+        IItem? Map(IItem item)
+        {
+            var b = baseUri ?? (item is INodeInfo node ? node.BaseUri : stylesheetUri);
+            try
+            {
+                return MakeDoc(item.StringValue, b, true, context, false);
+            }
+            catch (XPathException err)
+            {
+                err.MaybeSetLocation(locator);
+                throw;
+            }
+        }
+        var iter = new ItemMappingIterator(hrefSequence, Map);
+        return SequenceTool.ToLazySequence(new DocumentOrderIterator(iter, GlobalOrderComparer.Instance));
+    }
+
     /// <summary>
     /// Loads the document at a URI, or the element that the URI's fragment identifier names
     /// in it.
