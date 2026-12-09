@@ -19,8 +19,8 @@ namespace Saxon.Expr.Parser;
 /// </summary>
 /// <remarks>
 /// In part: <c>makePromotingConverter</c> (for the coercion plans) and the external object
-/// and function coercion branches are not yet ported. XPath 1.0 compatibility mode
-/// (<c>TypeChecker10</c>) is not yet ported either.
+/// and function coercion branches are not yet ported. XPath 1.0 compatibility mode uses the
+/// subclass <see cref="Compat.TypeChecker10"/>.
 /// </remarks>
 public class TypeChecker
 {

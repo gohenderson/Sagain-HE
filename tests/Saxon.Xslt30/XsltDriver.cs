@@ -442,7 +442,9 @@ internal sealed class XsltDriver
         catch (XPathException e)
         {
             var code = errors.FirstErrorCode ?? e.ErrorCodeQName?.LocalPart ?? "(no code)";
-            return new Actual([], code, errors.FirstMessage ?? e.Message, config);
+            // XSLT30_STACK=1 also shows where an error was raised.
+            var detail = Environment.GetEnvironmentVariable("XSLT30_STACK") == "1" ? "\n" + e.StackTrace : "";
+            return new Actual([], code, (errors.FirstMessage ?? e.Message) + detail, config);
         }
         catch (DriverException)
         {
@@ -495,7 +497,7 @@ internal sealed class XsltDriver
         {
             var baseUri = source.Attribute("file") is { } f
                 ? new Uri(Path.Combine(dir, (string)f)).AbsoluteUri
-                : new Uri(Path.Combine(dir, "content.xml")).AbsoluteUri;
+                : source.BaseUri is { Length: > 0 } setUri ? setUri : new Uri(Path.Combine(dir, "content.xml")).AbsoluteUri;
             return controller.MakeSourceTree(new StreamSource(new StringReader(content.Value), baseUri));
         }
         var file = (string?)source.Attribute("file") ?? throw new DriverException("source with no file or content");

@@ -209,6 +209,11 @@ public class Block : Instruction
             throw new ArgumentNullException(nameof(visitor));
         }
         var tc = visitor.Configuration.GetTypeChecker(backwardsCompatible);
+        if (backwardsCompatible && !Value.Cardinality.AllowsMany(req.Cardinality))
+        {
+            var first = FirstItemExpression.MakeFirstItemExpression(this);
+            return tc.StaticTypeCheck(first, req, roleSupplier, visitor);
+        }
         var @checked = new Expression[_operanda.Length];
         var subReq = req;
         if (req.Cardinality != StaticProperty.AllowsZeroOrMore && req.Cardinality != StaticProperty.AllowsZero)
