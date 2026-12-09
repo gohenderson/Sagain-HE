@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr;
+using Saxon.Functions.Hof;
 using Saxon.Ma.Json;
 using Saxon.Ma.Map;
 using Saxon.Om;
@@ -16,11 +17,6 @@ using Saxon.Value;
 namespace Saxon.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions of XPath 3.1 (without the higher-order function feature's).</summary>
-/// <remarks>
-/// The functions that need what isn't ported yet (resource resolvers, collations other
-/// than the code point collation, copying trees, parsing and serializing XML, XQuery
-/// and XSLT) are registered as <see cref="BuiltInFunctionSet.NotPorted"/>.
-/// </remarks>
 public sealed class XPath31FunctionSet : BuiltInFunctionSet
 {
     /// <summary>The function set.</summary>
@@ -95,9 +91,13 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
                 .Arg(1, MapType.AnyMapType, One, null)
                 .SetOptionDetails(JsonToXmlFn.MakeOptionsParameter(31)));
 
-        Register("load-xquery-module", 1, NotPorted("XQuery"));
+        Register("load-xquery-module", 1, e => e.Populate(() => new LoadXqueryModule(), MapType.AnyMapType, One, Late)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
-        Register("load-xquery-module", 2, NotPorted("XQuery"));
+        Register("load-xquery-module", 2, e => e.Populate(() => new LoadXqueryModule(), MapType.AnyMapType, One, Late)
+                .Arg(0, BuiltInAtomicType.String, One, null)
+                .Arg(1, MapType.AnyMapType, One, Empty)
+                .SetOptionDetails(LoadXqueryModule.MakeOptionsParameter(31)));
 
         Register("parse-ietf-date", 1, e => e.Populate(() => new ParseIetfDate(), BuiltInAtomicType.DateTime, Opt, 0)
                 .Arg(0, BuiltInAtomicType.String, Opt, Empty));

@@ -194,7 +194,7 @@ Bottom-up, so each step can be tested on its own against the Java:
       (done); accumulators (done); `merge` (done); `source-document` and `evaluate` (done).
    5. Packages (done) and the API: first the core (`Processor`, the XDM values and types,
       `DocumentBuilder`, destinations, `Serializer`, the XPath API and streams: done), then
-      the XSLT and XQuery APIs (done) and `fn:transform` (done).
+      the XSLT and XQuery APIs (done), `fn:transform` (done) and `fn:load-xquery-module` (done).
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
 ## Differences
@@ -2428,4 +2428,15 @@ each was checked against the Java reference build; details in [SAXON-BUGS.md](SA
 - A requested `supports-dynamic-evaluation` = false disables `xsl:evaluate` in the caller's
   configuration, for every later compilation (96); the port disables it for the one stylesheet.
 - With none of the stylesheet options, the error has no code (97); the port's is FOXT0002.
+
+### `fn:load-xquery-module` (`functions.hof.LoadXqueryModule`)
+
+Ported as Saxon-HE has it: the function, its options and its result type are registered, and
+every call fails with FOQM0006, because it needs the Saxon-EE feature `ENTERPRISE_XQUERY`. The
+rest of the Java method, which finds, compiles and links the library module, can't run in
+Saxon-HE (it also needs `StaticQueryContext.compileLibrary` and `QueryLibrary`, which are
+Saxon-EE only), so it isn't ported. The Java's static `RESULT_TYPE` is `ResultRecordType`,
+because `SystemFunction.ResultType` is taken. Checked against the Java in
+`QueryReferenceTests`. QT3's `fn-load-xquery-module` tests need the feature of that name,
+which Saxon-HE doesn't claim, so the driver skips them, as Saxon's own driver does.
 
