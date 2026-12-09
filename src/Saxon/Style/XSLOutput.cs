@@ -17,7 +17,6 @@ namespace Saxon.Style;
 
 /// <summary>An <c>xsl:output</c> declaration.</summary>
 /// <remarks>
-/// Character maps aren't ported yet, so <c>use-character-maps</c> gives a not-ported error.
 /// The Java's <c>method</c> field is always null (the method attribute is handled with the
 /// other serialization attributes), so its separate checks aren't kept.
 /// </remarks>
@@ -43,6 +42,7 @@ public sealed class XSLOutput : StyleElement
 
     private readonly Dictionary<string, string> _serializationAttributes = new(10);
     private Dictionary<string, string>? _userAttributes;
+    private string? _useCharacterMaps;
 
     /// <inheritdoc/>
     public override bool IsDeclaration => true;
@@ -69,7 +69,7 @@ public sealed class XSLOutput : StyleElement
             }
             else if (f == "use-character-maps")
             {
-                CompileError("Character maps are not yet supported", StyleNodeFactory.NotPortedErrorCode);
+                _useCharacterMaps = value;
             }
             else if (f == "parameter-document")
             {
@@ -166,6 +166,11 @@ public sealed class XSLOutput : StyleElement
         {
             CheckAndPut(sf, SaxonOutputKeys.NextInChainBaseUri, SystemId ?? "", details, precedences, thisPrecedence);
         }
+        if (_useCharacterMaps is not null)
+        {
+            var s = PrepareCharacterMaps(this, _useCharacterMaps, details);
+            details.SetProperty(SaxonOutputKeys.UseCharacterMaps, s);
+        }
         if (_userAttributes is not null)
         {
             foreach (var e in _userAttributes)
@@ -247,4 +252,37 @@ public sealed class XSLOutput : StyleElement
 
     private static bool IsQName(string property) =>
         property is "method" or SaxonOutputKeys.JsonNodeOutputMethod;
+
+    /// <summary>Processes a <c>use-character-maps</c> attribute.</summary>
+    /// <param name="element">The element the attribute is on.</param>
+    /// <param name="useCharacterMaps">The attribute's value.</param>
+    /// <param name="details">The output properties so far.</param>
+    /// <returns>The names of the character maps in Clark notation, each preceded by a space,
+    /// followed by those already in the properties.</returns>
+    public static string PrepareCharacterMaps(StyleElement element, string useCharacterMaps, OutputProperties details)
+    {
+        if (element is null)
+        {
+            throw new ArgumentNullException(nameof(element));
+        }
+        if (details is null)
+        {
+            throw new ArgumentNullException(nameof(details));
+        }
+        var psm = element.PrincipalStylesheetModule;
+        var existing = details.GetProperty(SaxonOutputKeys.UseCharacterMaps) ?? "";
+        var s = new System.Text.StringBuilder();
+        foreach (var displayname in Tokens(useCharacterMaps))
+        {
+            var qName = element.MakeQName(displayname, null, "use-character-maps");
+            var decl = psm.GetCharacterMap(qName);
+            if (decl is null)
+            {
+                element.CompileErrorInAttribute(
+                    "No character-map named '" + displayname + "' has been defined", "XTSE1590", "use-character-maps");
+            }
+            s.Append(' ').Append(qName.ClarkName);
+        }
+        return s + existing;
+    }
 }

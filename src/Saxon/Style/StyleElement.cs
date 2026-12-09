@@ -661,7 +661,9 @@ public abstract class StyleElement : ElementImpl
         return parser.ParseExtendedSequenceType(sequenceType, env);
     }
 
-    private static string[] Tokens(string s) => s.Split([' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
+    /// <summary>The whitespace-separated tokens of a string.</summary>
+    /// <param name="s">The string.</param>
+    protected internal static string[] Tokens(string s) => s.Split([' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
 
     internal void ProcessExtensionElementAttribute(NamespaceUri ns)
     {

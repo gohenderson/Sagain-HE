@@ -26,8 +26,7 @@ namespace Saxon.Style;
 /// </summary>
 /// <remarks>
 /// Not ported yet: <c>xsl:use-package</c>, <c>xsl:override</c> and <c>xsl:expose</c> (which
-/// come with packages); character maps and accumulators (which come with their
-/// instructions); <c>saxon:import-query</c>; XSLT 4.0 type aliases; and timing.
+/// come with packages); accumulators (which come with their instructions); <c>saxon:import-query</c>; XSLT 4.0 type aliases; and timing.
 /// </remarks>
 public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManager
 {
@@ -216,7 +215,18 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
                 StylesheetPackage.SetNamedOutputProperties(qName, GatherOutputProperties(qName));
             }
         }
-        // (The Java then indexes the character maps; they come with xsl:character-map.)
+
+        // Index the character maps
+        foreach (var d in TopLevel)
+        {
+            if (d.SourceElement is XSLCharacterMap xcm)
+            {
+                var qn = xcm.CharacterMapName;
+                var map = new Dictionary<int, string>();
+                xcm.Assemble(map);
+                CharacterMapIndex.PutCharacterMap(qn, new CharacterMap(qn, map));
+            }
+        }
     }
 
     /// <summary>
@@ -513,6 +523,21 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
         StylesheetPackage.ComponentIndex.TryGetValue(new SymbolicName(StandardNames.XslTemplate, name), out var component)
             ? (NamedTemplate)component.Actor
             : null;
+
+    /// <summary>The <c>xsl:character-map</c> declaration with a name, searching backwards; or null.</summary>
+    /// <param name="name">The name of the character map.</param>
+    public ComponentDeclaration? GetCharacterMap(StructuredQName name)
+    {
+        for (var i = TopLevel.Count - 1; i >= 0; i--)
+        {
+            var decl = TopLevel[i];
+            if (decl.SourceElement is XSLCharacterMap t && t.CharacterMapName.Equals(name))
+            {
+                return decl;
+            }
+        }
+        return null;
+    }
 
     /// <summary>Adds an attribute set to the index.</summary>
     /// <param name="decl">The declaration of the attribute set.</param>
