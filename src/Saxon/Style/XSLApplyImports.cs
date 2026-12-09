@@ -49,6 +49,13 @@ public class XSLApplyImports : StyleElement
                              " is not allowed as a child of xsl:apply-imports", "XTSE0010");
             }
         }
+        for (var parent = Parent; parent is not null; parent = parent.Parent)
+        {
+            if (parent is XSLOverride)
+            {
+                CompileError("xsl:apply-imports cannot be used in a template rule declared within xsl:override", "XTSE3460");
+            }
+        }
     }
 
     /// <inheritdoc/>

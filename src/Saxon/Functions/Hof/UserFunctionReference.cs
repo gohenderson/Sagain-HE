@@ -19,10 +19,11 @@ namespace Saxon.Functions.Hof;
 /// which delivers the function item.
 /// </summary>
 /// <remarks>
-/// In part: XSLT's binding slots and components (by which a reference is redirected to an
-/// overriding function) come with XSLT, and <c>export</c> (SEF files) isn't ported.
+/// In XSLT, a reference has a binding slot in its component's bindings, by which it finds the
+/// function's component at run time (which may be an overriding function in a package that
+/// uses this one). Not ported: <c>export</c> (SEF files).
 /// </remarks>
-public class UserFunctionReference : Expression, ICallable, IUserFunctionResolvable
+public class UserFunctionReference : Expression, ICallable, IUserFunctionResolvable, IComponentInvocation
 {
     private readonly SymbolicName.F _functionName;
     private int _optimizeCounter;
@@ -126,6 +127,14 @@ public class UserFunctionReference : Expression, ICallable, IUserFunctionResolva
     /// <summary>The function's name and arity.</summary>
     public SymbolicName.F SymbolicName => _functionName;
 
+    SymbolicName IComponentInvocation.SymbolicName => _functionName;
+
+    /// <inheritdoc/>
+    public int BindingSlot { get; set; } = -1;
+
+    /// <inheritdoc/>
+    public Component? FixedTarget => NominalTarget.DeclaringComponent;
+
     /// <summary>The function's name.</summary>
     public StructuredQName FunctionName => NominalTarget.FunctionName;
 
@@ -178,25 +187,38 @@ public class UserFunctionReference : Expression, ICallable, IUserFunctionResolva
         public override ItemEvaluator ElaborateForItem()
         {
             var expr = (UserFunctionReference)Expression;
-            return context => new BoundUserFunction(expr.NominalTarget, expr.Arity, context.Controller!);
+            if (expr.BindingSlot == -1)
+            {
+                return context => new BoundUserFunction(
+                    expr.NominalTarget, expr.Arity, expr.NominalTarget.DeclaringComponent, context.Controller!);
+            }
+            return context =>
+            {
+                var targetComponent = context.GetTargetComponent(expr.BindingSlot)!;
+                return new BoundUserFunction(
+                    (UserFunction)targetComponent.Actor, expr.Arity, targetComponent, context.Controller!);
+            };
         }
     }
 
     /// <summary>A user-defined function as a function item, bound to the controller under which it was made.</summary>
-    /// <remarks>Not ported: XSLT's component and the export agent (SEF files).</remarks>
+    /// <remarks>Not ported: the export agent (SEF files).</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Keeps the Java's structure: UserFunctionReference.BoundUserFunction.")]
     public class BoundUserFunction : AbstractFunction, IContextOriginator
     {
         private readonly int _arity;
+        private readonly Component? _component;
 
         /// <summary>Creates the function item.</summary>
         /// <param name="function">The function.</param>
         /// <param name="arity">The arity.</param>
+        /// <param name="component">The function's component (XSLT), or null.</param>
         /// <param name="controller">The controller.</param>
-        public BoundUserFunction(IFunctionItem function, int arity, Controller controller)
+        public BoundUserFunction(IFunctionItem function, int arity, Component? component, Controller controller)
         {
             TargetFunction = function ?? throw new ArgumentNullException(nameof(function));
             _arity = arity;
+            _component = component;
             Controller = controller ?? throw new ArgumentNullException(nameof(controller));
         }
 
@@ -221,7 +243,8 @@ public class UserFunctionReference : Expression, ICallable, IUserFunctionResolva
             var c2 = Controller.NewXPathContext();
             c2.TemporaryOutputState = StandardNames.XslFunction;
             c2.CurrentOutputUri = null;
-            // The Java also sets the current component and resource resolver.
+            c2.SetCurrentComponent(_component);
+            // The Java also sets the resource resolver.
             c2.Origin = originator;
             c2.Caller = callingContext;
             return TargetFunction.MakeNewContext(c2, originator);
@@ -232,6 +255,10 @@ public class UserFunctionReference : Expression, ICallable, IUserFunctionResolva
         {
             // The Java fills in an XPath 4.0 function's defaulted arguments here.
             var c2 = TargetFunction.MakeNewContext(context, this);
+            if (c2 is XPathContextMajor major && _component is not null)
+            {
+                major.SetCurrentComponent(_component);
+            }
             return TargetFunction.Call(c2, arguments);
         }
 

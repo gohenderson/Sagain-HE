@@ -24,8 +24,7 @@ namespace Saxon.Trans;
 /// </summary>
 /// <remarks>
 /// Not ported: accumulators (<c>use-accumulators</c>), streaming, exporting and explaining
-/// rules, the rule optimizer hooks (which do nothing in Saxon-HE), allocating binding slots
-/// (which comes with packages), and the XSLT 4.0 <c>on-no-match="shallow-copy-all"</c> and
+/// rules, the rule optimizer hooks (which do nothing in Saxon-HE), and the XSLT 4.0 <c>on-no-match="shallow-copy-all"</c> and
 /// <c>as</c> properties (<c>ShallowCopyAllRuleSet</c>, <c>RuleSetWithTypeCheck</c>).
 /// Adding a rule takes the precedence and minimum import precedence rather than the
 /// stylesheet module they come from (<c>StylesheetModule</c> comes with the compiler).
@@ -882,6 +881,42 @@ public class SimpleMode : Mode
 
     /// <inheritdoc/>
     public override int MaxRank => _highestRank;
+
+    /// <summary>Gives each component reference in the mode's patterns and template rules a binding slot.</summary>
+    /// <param name="pack">The package being compiled.</param>
+    public override void AllocateAllBindingSlots(Style.StylesheetPackage pack)
+    {
+        if (DeclaringComponent!.DeclaringPackage == pack && !BindingSlotsAllocated)
+        {
+            ForceAllocateAllBindingSlots(pack, this, DeclaringComponent.ComponentBindings);
+            BindingSlotsAllocated = true;
+        }
+    }
+
+    /// <summary>Gives each component reference in a mode's patterns and template rules a binding slot.</summary>
+    /// <param name="pack">The package being compiled.</param>
+    /// <param name="mode">The mode.</param>
+    /// <param name="bindings">The component bindings the slots index.</param>
+    public static void ForceAllocateAllBindingSlots(Style.StylesheetPackage pack, SimpleMode mode, IList<ComponentBinding> bindings)
+    {
+        if (mode is null)
+        {
+            throw new ArgumentNullException(nameof(mode));
+        }
+        // A rule can appear twice, for example at different import precedences or because the
+        // match pattern is a union pattern, or because it is used in more than one mode: only
+        // allocate slots once
+        var rulesProcessed = new HashSet<TemplateRule>();
+        mode.ProcessRules(r =>
+        {
+            AllocateBindingSlotsRecursive(pack, mode, r.Pattern, bindings);
+            var tr = (TemplateRule)r.Action;
+            if (tr.Body is not null && rulesProcessed.Add(tr))
+            {
+                AllocateBindingSlotsRecursive(pack, mode, tr.Body, bindings);
+            }
+        });
+    }
 
     /// <summary>Allocates stack frame slots for the local variables of all the mode's patterns.</summary>
     public void AllocateAllPatternSlots()

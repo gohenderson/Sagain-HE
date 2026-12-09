@@ -77,7 +77,8 @@ public class FunctionLookup : ContextAccessorFunction
         var exec = controller?.Executable;
         var rsc = RetainedStaticContext;
         var ic = rsc.Reinstate();
-        var lib = exec?.FunctionLibrary;
+        var pd = rsc.PackageData;
+        var lib = pd is Style.StylesheetPackage pack ? pack.FunctionLibrary : exec?.FunctionLibrary;
         if (lib is null)
         {
             return null;
@@ -97,6 +98,10 @@ public class FunctionLookup : ContextAccessorFunction
                 return caf.BindContext(context);
             }
             // A function with no dynamic context dependencies
+            if (foundFunction is Expr.Instruct.UserFunction { DeclaredVisibility: Visibility.Abstract })
+            {
+                return null;
+            }
             return foundFunction;
         }
         catch (XPathException e) when (e.HasErrorCode("XPST0017"))
@@ -129,10 +134,11 @@ public class FunctionLookup : ContextAccessorFunction
         {
             return EmptySequence.Instance;
         }
+        var target = fi is Expr.Instruct.UserFunction uf ? uf.DeclaringComponent : null;
         if (fi is ContextAccessorFunction caf)
         {
             fi = caf.BindContext(c);
         }
-        return new UserFunctionReference.BoundUserFunction(fi, (int)arity.ToLong(), c.Controller!);
+        return new UserFunctionReference.BoundUserFunction(fi, (int)arity.ToLong(), target, c.Controller!);
     }
 }

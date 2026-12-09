@@ -45,7 +45,12 @@ public class Doc : SystemFunction
             return EmptySequence.Instance;
         }
         var href = hrefVal.StringValue;
-        var item = DocumentFn.MakeDoc(href, RetainedStaticContext.StaticBaseUriString, true, context, false);
+        // In XSLT, doc() strips whitespace by the rules of the package it is called from
+        var packageData = RetainedStaticContext.PackageData;
+        var rule = packageData is Style.StylesheetPackage pack
+            ? pack.SpaceStrippingRule ?? NoElementsSpaceStrippingRule.Instance
+            : null;
+        var item = DocumentFn.MakeDoc(href, RetainedStaticContext.StaticBaseUriString, true, context, false, rule, packageData);
         if (item is null)
         {
             // we failed to read the document

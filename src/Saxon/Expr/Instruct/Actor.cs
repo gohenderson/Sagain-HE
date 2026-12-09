@@ -16,10 +16,8 @@ namespace Saxon.Expr.Instruct;
 /// location.
 /// </summary>
 /// <remarks>
-/// In part: the declaring component and the declared visibility are here, and so is the push
-/// evaluator; allocating binding slots, and making a component from a stylesheet declaration
-/// (<c>obtainDeclaringComponent</c>), come with packages. In the Java an actor owns its body as an
-/// <c>ExpressionOwner</c>, and is its own <c>Location</c>.
+/// In the Java an actor owns its body as an <c>ExpressionOwner</c>, and is its own
+/// <c>Location</c>. Not ported: <c>export</c> (SEF files).
 /// </remarks>
 public abstract class Actor : ILocation
 {

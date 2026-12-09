@@ -14,13 +14,15 @@ namespace Saxon.Expr;
 
 /// <summary>A reference to a global variable.</summary>
 /// <remarks>
-/// XSLT's binding slots and target components (by which a reference is redirected to an
-/// overriding variable) come with XSLT; a reference here always evaluates its own variable, as
-/// the Java does for XQuery and for private and final variables. Not ported: <c>export</c>
-/// (SEF files) and the push evaluator of its elaborator.
+/// In XSLT, a reference has a binding slot in its component's bindings, by which it finds the
+/// variable's component at run time (which may be an overriding variable in a package that
+/// uses this one). Not ported: <c>export</c> (SEF files) and the push evaluator of its
+/// elaborator.
 /// </remarks>
-public class GlobalVariableReference : VariableReference
+public class GlobalVariableReference : VariableReference, IComponentInvocation
 {
+    private int _bindingSlot = -1;
+
     /// <summary>A reference to a variable not bound yet.</summary>
     /// <param name="name">The variable's name.</param>
     public GlobalVariableReference(StructuredQName name)
@@ -52,8 +54,64 @@ public class GlobalVariableReference : VariableReference
     public SymbolicName SymbolicName => new(StandardNames.XslVariable, VariableName);
 
     /// <inheritdoc/>
-    public override ISequence EvaluateVariable(IXPathContext c) =>
-        ((GlobalVariable)Binding!).EvaluateVariable(c);
+    /// <exception cref="InvalidOperationException">The slot is already set.</exception>
+    public int BindingSlot
+    {
+        get => _bindingSlot;
+        set
+        {
+            if (_bindingSlot != -1)
+            {
+                throw new InvalidOperationException("Duplicate binding slot assignment");
+            }
+            _bindingSlot = value;
+        }
+    }
+
+    /// <summary>The variable's component: setting it binds the reference to the component's variable.</summary>
+    public Component Target
+    {
+        get => ((GlobalVariable)Binding!).DeclaringComponent!;
+        set => Binding = (GlobalVariable)(value ?? throw new ArgumentNullException(nameof(value))).Actor;
+    }
+
+    /// <inheritdoc/>
+    public Component? FixedTarget
+    {
+        get
+        {
+            var c = Target;
+            var v = c.Visibility;
+            return v is Visibility.Private or Visibility.Final ? c : null;
+        }
+    }
+
+    /// <inheritdoc/>
+    public override ISequence EvaluateVariable(IXPathContext c)
+    {
+        if (c is null)
+        {
+            throw new ArgumentNullException(nameof(c));
+        }
+        if (_bindingSlot >= 0)
+        {
+            if (c.CurrentComponent is null)
+            {
+                throw new InvalidOperationException("No current component");
+            }
+            var target = c.GetTargetComponent(_bindingSlot)!;
+            if (target.IsHiddenAbstractComponent)
+            {
+                throw new XPathException("Cannot evaluate an abstract variable (" + VariableName.DisplayName +
+                                         ") with no overriding declaration", "XTDE3052")
+                    .WithLocation(Location);
+            }
+            var p = (GlobalVariable)target.Actor;
+            return p.EvaluateVariable(c, target);
+        }
+        var b = (GlobalVariable)Binding!;
+        return b.EvaluateVariable(c, b.DeclaringComponent);
+    }
 
     /// <inheritdoc/>
     public override string ExpressionName => "gVarRef";

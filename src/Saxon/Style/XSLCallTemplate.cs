@@ -134,8 +134,7 @@ public class XSLCallTemplate : StyleElement
         {
             if (templateName.HasUri(NamespaceUri.Xslt) && templateName.LocalPart == "original")
             {
-                CompileError("xsl:original is not yet supported", StyleNodeFactory.NotPortedErrorCode);
-                return null;
+                return (NamedTemplate?)GetXslOriginal(StandardNames.XslTemplate);
             }
             CompileError("Cannot find a template named " + _calledTemplateName, "XTSE0650");
         }

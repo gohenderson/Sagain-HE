@@ -11,6 +11,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Pattern.QName;
 using Saxon.Serialize;
 using Saxon.Trans;
 using Saxon.Trans.Rules;
@@ -25,8 +26,7 @@ namespace Saxon.Style;
 /// which indexes the declarations of all its modules and drives their compilation.
 /// </summary>
 /// <remarks>
-/// Not ported yet: <c>xsl:use-package</c>, <c>xsl:override</c> and <c>xsl:expose</c> (which
-/// come with packages); accumulators (which come with their instructions); <c>saxon:import-query</c>; XSLT 4.0 type aliases; and timing.
+/// Not ported yet: <c>saxon:import-query</c>, XSLT 4.0 type aliases, and timing.
 /// </remarks>
 public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManager
 {
@@ -247,12 +247,75 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
 
     /// <summary>
     /// Brings in the components of used packages, then splices in included and imported
-    /// modules. (Packages aren't ported yet, so only the second.)
+    /// modules.
     /// </summary>
     /// <param name="xslpackage">The package element.</param>
     /// <param name="compilation">The compilation.</param>
     /// <exception cref="XPathException">A static error.</exception>
-    protected void SpliceUsePackages(XSLPackage xslpackage, Compilation compilation) => SpliceIncludes();
+    protected void SpliceUsePackages(XSLPackage xslpackage, Compilation compilation)
+    {
+        if (compilation is null)
+        {
+            throw new ArgumentNullException(nameof(compilation));
+        }
+        var useDeclarations = new List<XSLUsePackage>();
+        GatherUsePackageDeclarations(compilation, xslpackage, useDeclarations);
+
+        // First pass: gather all the named overriding declarations and add them to the
+        // top-level declaration list
+        var overrides = new HashSet<SymbolicName>();
+        foreach (var use in useDeclarations)
+        {
+            use.FindUsedPackage(compilation.CompilerInfo);
+            use.GatherNamedOverrides(this, TopLevel, overrides);
+        }
+
+        // Second pass: make modified copies of the named components in the used packages
+        var thisPackage = StylesheetPackage;
+        foreach (var use in useDeclarations)
+        {
+            thisPackage.AddComponentsFromUsedPackage(use.UsedPackage!, use.Acceptors, overrides);
+        }
+
+        // Third pass: process the overriding template rules, creating new mode objects
+        foreach (var use in useDeclarations)
+        {
+            use.GatherRuleOverrides(this, overrides);
+        }
+
+        // Now process the declarations contained within this package, both in the top-level
+        // module and within its included and imported modules
+        SpliceIncludes();
+    }
+
+    private static void GatherUsePackageDeclarations(Compilation compilation, StyleElement wrapper, List<XSLUsePackage> declarations)
+    {
+        foreach (var use in wrapper.Children())
+        {
+            if (use is XSLUsePackage usePackage)
+            {
+                declarations.Add(usePackage);
+            }
+            else if (use is XSLInclude)
+            {
+                var hrefAtt = use.GetAttributeValue(NamespaceUri.Null, "href");
+                if (hrefAtt is null)
+                {
+                    continue;
+                }
+                var href = Whitespace.Trim(hrefAtt);
+                var key = DocumentFn.ComputeStylesheetDocumentKey(href, use.BaseUri, compilation.PackageData);
+                if (compilation.StylesheetModules.TryGetValue(key, out var includedTree))
+                {
+                    // Can be null when the URI reference has a fragment ID that hasn't been found
+                    var incWrapper = includedTree.DocumentElement as StyleElement
+                        ?? throw new XPathException("Included document " + href + " is not a stylesheet", "XTSE0165");
+                    GatherUsePackageDeclarations(compilation, incWrapper, declarations);
+                }
+                // otherwise, in 4.0, this can be due to an ignored redundant include
+            }
+        }
+    }
 
     /// <summary>Reports <c>xsl:import-schema</c>, which needs Saxon-EE (XTSE1650).</summary>
     /// <exception cref="XPathException">There is one.</exception>
@@ -381,6 +444,11 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
                     }
                     // else it's not an error, but the function with lower precedence is ignored
                 }
+                else if (sourceFunction.FindAncestorElement(StandardNames.XslOverride) is not null)
+                {
+                    componentIndex[sName] = declaringComponent;
+                    _functionIndex[sName] = decl;
+                }
                 else
                 {
                     sourceFunction.CompileError("Function " + sName.ShortName +
@@ -448,13 +516,17 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
                 componentIndex[new SymbolicName(StandardNames.XslVariable, qName)] = varDecl.Actor!.DeclaringComponent!;
             }
         }
+        else if (varDecl.FindAncestorElement(StandardNames.XslOverride) is not null)
+        {
+            componentIndex[sName] = declaringComponent;
+            _globalVariableIndex[sName.ComponentName] = decl;
+        }
         else
         {
             var kind = varDecl is XSLGlobalParam ? "parameter" : "variable";
             varDecl.CompileError("Global " + kind + " $" + sName.ComponentName.DisplayName +
                                  " conflicts with a public variable/parameter in package " + other.DeclaringPackage?.PackageName, "XTSE3050");
         }
-        _ = declaringComponent;
     }
 
     /// <summary>The declaration of a global variable or parameter, as a binding, or null.</summary>
@@ -491,7 +563,7 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
             var otherTemplate = _templateIndex[sName.ComponentName];
             if (decl.Precedence == otherTemplate.Precedence)
             {
-                const string errorCode = "XTSE0660"; // (XTSE3055 in an xsl:override, which comes with packages)
+                var errorCode = sourceTemplate.Parent is XSLOverride ? "XTSE3055" : "XTSE0660";
                 sourceTemplate.CompileError("Duplicate named template (see line " +
                                             otherTemplate.SourceElement.LineNumber + " of " + otherTemplate.SourceElement.SystemId + ')', errorCode);
             }
@@ -505,6 +577,13 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
                 SetLocalParamDetails(sourceTemplate, compiledTemplate);
             }
             // else ignore the template with lower precedence
+        }
+        else if (sourceTemplate.FindAncestorElement(StandardNames.XslOverride) is not null)
+        {
+            var compiledTemplate = sourceTemplate.CompiledNamedTemplate;
+            var declaringComponent = compiledTemplate!.ObtainDeclaringComponent(sourceTemplate);
+            componentIndex[sName] = declaringComponent;
+            _templateIndex[sName.ComponentName] = decl;
         }
         else
         {
@@ -675,6 +754,105 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
         }
     }
 
+    /// <summary>Adjusts the visibility of components by applying the <c>xsl:expose</c> rules.</summary>
+    /// <exception cref="XPathException">An <c>xsl:expose</c> makes a non-abstract component abstract.</exception>
+    public void AdjustExposedVisibility()
+    {
+        var exposeDeclarations = new List<XSLExpose>(); // xsl:expose declarations in reverse order
+        foreach (var decl in TopLevel)
+        {
+            if (decl.SourceElement is XSLExpose expose)
+            {
+                exposeDeclarations.Insert(0, expose);
+            }
+        }
+        if (exposeDeclarations.Count == 0)
+        {
+            return;
+        }
+
+        var pool = Configuration.NamePool;
+        foreach (var component in StylesheetPackage.ComponentIndex.Values)
+        {
+            var fp = component.ComponentKind;
+            if (fp == StandardNames.XslMode && ((Mode)component.Actor).IsUnnamedMode)
+            {
+                continue;
+            }
+            var exactNameTest = new ComponentTest(fp, new SpecificQNameTest(component.Actor.ComponentName, pool), -1);
+            ComponentTest? exactFunctionTest = null;
+            if (fp == StandardNames.XslFunction)
+            {
+                var fn = (UserFunction)component.Actor;
+                exactFunctionTest = new ComponentTest(fp, new SpecificQNameTest(fn.FunctionName, pool), fn.Arity);
+            }
+            var matched = false;
+            foreach (var exposure in exposeDeclarations)
+            {
+                var explicitComponentTests = exposure.ExplicitComponentTests;
+                if (explicitComponentTests.Contains(exactNameTest) ||
+                    (exactFunctionTest is not null && explicitComponentTests.Contains(exactFunctionTest)))
+                {
+                    component.SetVisibility(exposure.Visibility, VisibilityProvenance.Exposed);
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched && component.VisibilityProvenance == VisibilityProvenance.Defaulted)
+            {
+                matched = LookForMatchingWildcard(exposeDeclarations, component, matched);
+                if (!matched)
+                {
+                    LookForAnyWildcard(exposeDeclarations, component);
+                }
+            }
+        }
+    }
+
+    private static void LookForAnyWildcard(List<XSLExpose> exposeDeclarations, Component component)
+    {
+        foreach (var exposure in exposeDeclarations)
+        {
+            foreach (var test in exposure.WildcardComponentTests)
+            {
+                if (test.Matches(component.Actor))
+                {
+                    CheckNotMadeAbstract(exposure, component);
+                    component.SetVisibility(exposure.Visibility, VisibilityProvenance.Exposed);
+                    return;
+                }
+            }
+        }
+    }
+
+    private static bool LookForMatchingWildcard(List<XSLExpose> exposeDeclarations, Component component, bool matched)
+    {
+        // Look for a matching wildcard
+        foreach (var exposure in exposeDeclarations)
+        {
+            foreach (var test in exposure.WildcardComponentTests)
+            {
+                if (test.IsPartialWildcard && test.Matches(component.Actor))
+                {
+                    CheckNotMadeAbstract(exposure, component);
+                    component.SetVisibility(exposure.Visibility, VisibilityProvenance.Exposed);
+                    return true;
+                }
+            }
+        }
+        return matched;
+    }
+
+    private static void CheckNotMadeAbstract(XSLExpose exposure, Component component)
+    {
+        if (exposure.Visibility == Visibility.Abstract && component.Visibility != Visibility.Abstract)
+        {
+            throw new XPathException("The non-abstract component " + component.Actor.SymbolicName +
+                                     " cannot be made abstract by means of xsl:expose", "XTSE3025")
+                .WithLocation(exposure);
+        }
+    }
+
     /// <summary>Checks a mode declaration against modes in used packages.</summary>
     /// <param name="decl">The declaration.</param>
     public void IndexMode(ComponentDeclaration decl)
@@ -700,7 +878,7 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
 
     /// <summary>
     /// Checks that a template rule can be added to a mode: one declared in another package
-    /// needs <c>xsl:override</c> (which comes with packages).
+    /// needs to be in an <c>xsl:override</c> of the <c>xsl:use-package</c> that uses a non-final mode.
     /// </summary>
     /// <param name="template">The template rule.</param>
     /// <param name="mode">The mode.</param>
@@ -720,6 +898,24 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
         var modePack = mode.DeclaringComponent.DeclaringPackage;
         if (modePack is not null && templatePack != modePack)
         {
+            bool bad;
+            if (template.Parent is not XSLOverride parent)
+            {
+                bad = true;
+            }
+            else if (parent.Parent is not XSLUsePackage grandParent)
+            {
+                bad = true;
+            }
+            else
+            {
+                var usedMode = grandParent.UsedPackage?.GetComponent(mode.SymbolicName);
+                bad = usedMode is null || usedMode.Visibility == Visibility.Final;
+            }
+            if (!bad)
+            {
+                return true;
+            }
             template.CompileError("A template rule cannot be added to a mode declared in a used package " +
                                   "unless the xsl:template declaration appears within an xsl:override child of the appropriate xsl:use-package element",
                                   "XTSE3050");
@@ -865,7 +1061,8 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
                 }
             }
 
-            // (The Java adjusts visibilities for xsl:expose here; it comes with packages.)
+            // Adjust the visibility of components based on xsl:expose declarations
+            AdjustExposedVisibility();
 
             // Call compile method for each top-level object in the stylesheet
             // Note, some declarations (templates) need to be compiled repeatedly if the module
@@ -999,7 +1196,7 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
                         if (StylesheetPackage.ComponentIndex.TryGetValue(sName, out var existing) &&
                             existing.DeclaringPackage != StylesheetPackage)
                         {
-                            if (element is XSLTemplate)
+                            if (element is XSLTemplate && element.Parent is not XSLOverride)
                             {
                                 element.CompileError("A template rule cannot be added to a mode declared in a used package " +
                                                      "unless the xsl:template declaration appears within an xsl:override child of the appropriate xsl:use-package element",

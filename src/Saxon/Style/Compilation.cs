@@ -4,12 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Text;
 using Saxon.Api;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
+using Saxon.Trans.Packages;
 using Saxon.Tree.Linked;
 using Saxon.Value;
 
@@ -25,6 +27,8 @@ namespace Saxon.Style;
 /// </remarks>
 public class Compilation
 {
+    private readonly List<UsePack> _packageDependencies = [];
+
 
     // (Records need IsExternalInit, which .NET Framework 4.8 lacks; a module is a value tuple.)
     private sealed class ValueAndPrecedence(IGroundedValue value, NestedIntegerValue precedence, bool isParam)
@@ -92,6 +96,24 @@ public class Compilation
     }
 
     /// <summary>
+    /// Compiles the package whose top-level module is read from a source, and returns its
+    /// principal module.
+    /// </summary>
+    /// <param name="source">The package's source.</param>
+    /// <exception cref="XPathException">A static error that stops the compilation.</exception>
+    public PrincipalStylesheetModule CompilePackage(Source source)
+    {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+        SetMinimalPackageData();
+        var document = StylesheetModule.LoadStylesheetModule(source, true, this, NestedIntegerValue.Two)
+            ?? throw new XPathException("No stylesheet element found at " + source.SystemId, "XPST0010");
+        return CompilePackage(document);
+    }
+
+    /// <summary>
     /// Compiles the package whose top-level module is a node or document (from
     /// <c>xsl:package</c>, <c>xsl:stylesheet</c>, <c>xsl:transform</c>, or a simplified
     /// stylesheet), and returns its principal module.
@@ -99,6 +121,10 @@ public class Compilation
     /// <exception cref="XPathException">A static error that stops the compilation.</exception>
     public PrincipalStylesheetModule CompilePackage(INodeInfo root)
     {
+        if (root is null)
+        {
+            throw new ArgumentNullException(nameof(root));
+        }
         SetMinimalPackageData();
         INodeInfo? outermost = null;
         if (root.NodeKind == Type.SaxonType.Document)
@@ -144,6 +170,7 @@ public class Compilation
         var psm = factory.NewPrincipalModule(xslpackage);
         var pack = psm.StylesheetPackage;
         pack.SetLanguageVersion(xslpackage.EffectiveVersion);
+        pack.PackageVersion = xslpackage.PackageVersion;
         pack.PackageName = xslpackage.PackageName;
         pack.IsSchemaAware = info.IsSchemaAware || IsSchemaAware;
         pack.SetLanguageVersion(info.XsltVersion);
@@ -154,6 +181,7 @@ public class Compilation
         }
         PrincipalStylesheetModule = psm;
         _packageData = null;
+        SatisfyPackageDependencies(xslpackage);
         try
         {
             psm.Preprocess(this);
@@ -170,6 +198,74 @@ public class Compilation
         RunPhase(psm.Complete);
         psm.StylesheetPackage.CreatesSecondaryResultDocuments = CreatesSecondaryResultDocuments;
         return psm;
+    }
+
+    /// <summary>The packages that use the one being compiled, directly or not (to catch cycles).</summary>
+    public IList<VersionedPackageName> UsingPackages { get; set; } = [];
+
+    /// <summary>The name and version the package library expects the package to have, or null.</summary>
+    public VersionedPackageName? ExpectedNameAndVersion { get; set; }
+
+    /// <summary>Records a package that an <c>xsl:use-package</c> asks for.</summary>
+    /// <param name="use">The request.</param>
+    public void RegisterPackageDependency(UsePack use) => _packageDependencies.Add(use);
+
+    /// <summary>
+    /// Finds and compiles the packages that the package being compiled uses, so that their
+    /// components can be added to it.
+    /// </summary>
+    /// <param name="thisPackage">The package being compiled.</param>
+    /// <exception cref="XPathException">A package can't be found or compiled (XTSE3000), or
+    /// there is a cycle of dependencies (XTSE3005).</exception>
+    public void SatisfyPackageDependencies(XSLPackage thisPackage)
+    {
+        if (thisPackage is null)
+        {
+            throw new ArgumentNullException(nameof(thisPackage));
+        }
+        var library = CompilerInfo.PackageLibrary;
+        library.CompilerInfo.TargetEdition = CompilerInfo.TargetEdition;
+        XPathException? lastError = null;
+        foreach (var use in _packageDependencies)
+        {
+            var details = library.FindPackage(use.PackageName, use.Ranges) ?? throw new XPathException(
+                "Cannot find package " + use.PackageName + " (version " + use.Ranges + ")", "XTSE3000").WithLocation(use.Location);
+            if (details.LoadedPackage is not null)
+            {
+                var used = details.LoadedPackage;
+                var existing = new VersionedPackageName(used.PackageName!, used.PackageVersion);
+                if (UsingPackages.Contains(existing))
+                {
+                    var buffer = new StringBuilder(1024);
+                    foreach (var n in UsingPackages)
+                    {
+                        buffer.Append(n.PackageName);
+                        buffer.Append(", ");
+                    }
+                    buffer.Append("and ");
+                    buffer.Append(thisPackage.PackageName);
+                    throw new XPathException("There is a cycle of package dependencies involving " + buffer, "XTSE3005");
+                }
+            }
+            try
+            {
+                var disallowed = new List<VersionedPackageName>(UsingPackages) { details.NameAndVersion };
+                library.ObtainLoadedPackage(details, disallowed);
+            }
+            catch (XPathException err)
+            {
+                err.MaybeSetErrorCode("XTSE3000");
+                if (!err.HasBeenReported)
+                {
+                    ReportError(err);
+                }
+                lastError = err;
+            }
+        }
+        if (lastError is not null)
+        {
+            throw lastError;
+        }
     }
 
     private void RunPhase(Action phase)

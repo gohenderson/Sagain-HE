@@ -56,6 +56,9 @@ public abstract class Mode : Actor
     /// <summary>Whether the mode has template rules, or was declared.</summary>
     public bool HasRules { get; set; }
 
+    /// <summary>Whether the binding slots of the mode's component references have been allocated.</summary>
+    protected internal bool BindingSlotsAllocated { get; set; }
+
     private ISet<Expr.Accum.Accumulator>? _accumulators;
 
     /// <summary>

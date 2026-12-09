@@ -22,8 +22,7 @@ namespace Saxon.Style;
 /// <remarks>
 /// Not ported: just-in-time compilation of template rules (which the port never does, so a
 /// template is never deferred), tail calls, the <c>saxon:explain</c> output, strict
-/// streamability checks, the code injector used for tracing, and the compatibility check against
-/// a template this one overrides in <c>xsl:override</c> (packages aren't ported).
+/// streamability checks, and the code injector used for tracing.
 /// </remarks>
 public sealed class XSLTemplate : StyleElement, IStylesheetComponent
 {
@@ -628,6 +627,11 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
         nt.SetContextItemRequirements(_requiredContextItemType, _contextItemOptionality);
         nt.RetainedStaticContext = rsc;
         nt.DeclaredVisibility = DeclaredVisibility;
+        var overridden = GetOverriddenComponent();
+        if (overridden is not null)
+        {
+            CheckCompatibility(overridden);
+        }
         var cisi = Configuration.MakeContextItemStaticInfo(_requiredContextItemType, _contextItemOptionality);
         nt.Body = RefineTemplateBody(body, cisi);
     }

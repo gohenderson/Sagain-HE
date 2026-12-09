@@ -421,7 +421,11 @@ public sealed class XSLFunction : StyleElement, IStylesheetComponent
         BindParameterDefinitions(fn);
         fn.RetainedStaticContext = MakeRetainedStaticContext();
         fn.IsOverrideExtensionFunction = _overrideExtensionFunction;
-        // Overriding a function in a used package (xsl:override) comes with packages.
+        var overridden = GetOverriddenComponent();
+        if (overridden is not null)
+        {
+            CheckCompatibility(overridden);
+        }
     }
 
     /// <inheritdoc/>

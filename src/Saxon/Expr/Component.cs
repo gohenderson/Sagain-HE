@@ -98,6 +98,7 @@ public class Component
         NamedTemplate => StandardNames.XslTemplate,
         GlobalVariable => StandardNames.XslVariable,
         IFunctionItem => StandardNames.XslFunction,
+        Instruct.AttributeSet => StandardNames.XslAttributeSet,
         Mode => StandardNames.XslMode,
         _ => -1,
     };

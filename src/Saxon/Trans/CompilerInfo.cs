@@ -29,6 +29,7 @@ public class CompilerInfo
     {
         Configuration = config;
         ErrorReporter = config.MakeErrorReporter();
+        PackageLibrary = new Packages.PackageLibrary(this);
     }
 
     /// <summary>A copy of other options.</summary>
@@ -36,6 +37,7 @@ public class CompilerInfo
     {
         Configuration = info.Configuration;
         ErrorReporter = info.ErrorReporter;
+        PackageLibrary = info.PackageLibrary;
         CopyFrom(info);
     }
 
@@ -53,6 +55,7 @@ public class CompilerInfo
         DefaultCollation = info.DefaultCollation;
         IsAssertionsEnabled = info.IsAssertionsEnabled;
         TargetEdition = info.TargetEdition;
+        PackageLibrary = new Packages.PackageLibrary(info.PackageLibrary);
         IsRelocatable = info.IsRelocatable;
         DefaultElementNamespace = info.DefaultElementNamespace;
         UnprefixedElementMatchingPolicy = info.UnprefixedElementMatchingPolicy;
@@ -60,6 +63,9 @@ public class CompilerInfo
         StubFunctionLibrary = info.StubFunctionLibrary;
         IsCompileForExport = info.IsCompileForExport;
     }
+
+    /// <summary>The packages that <c>xsl:use-package</c> can find.</summary>
+    public Packages.PackageLibrary PackageLibrary { get; set; }
 
     /// <summary>The configuration.</summary>
     public Configuration Configuration { get; private set; }

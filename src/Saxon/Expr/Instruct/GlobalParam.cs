@@ -20,7 +20,7 @@ public sealed class GlobalParam : GlobalVariable
     public bool IsImplicitlyRequiredParam { get; set; }
 
     /// <inheritdoc/>
-    public override ISequence EvaluateVariable(IXPathContext context)
+    public override ISequence EvaluateVariable(IXPathContext context, Component? target)
     {
         var controller = (context ?? throw new ArgumentNullException(nameof(context))).Controller!;
         var b = controller.GetBindery(PackageData!);
@@ -55,6 +55,6 @@ public sealed class GlobalParam : GlobalVariable
                 .WithErrorCode("XTDE0700");
         }
         // evaluate and keep the default value
-        return ActuallyEvaluate(context);
+        return ActuallyEvaluate(context, target);
     }
 }

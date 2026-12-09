@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Accum;
 
 /// <summary>An XSLT 3.0 accumulator (<c>xsl:accumulator</c>): its initial value and its rules.</summary>
-/// <remarks>Exporting a compiled accumulator (SEF files) comes with packages.</remarks>
+/// <remarks>Not ported: exporting a compiled accumulator (SEF files).</remarks>
 public class Accumulator : Actor
 {
     /// <summary>An accumulator with no rules yet.</summary>

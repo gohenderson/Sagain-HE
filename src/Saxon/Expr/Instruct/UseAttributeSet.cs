@@ -83,19 +83,21 @@ public class UseAttributeSet : Instruction, IComponentInvocation, IContextOrigin
 
     private static UseAttributeSet? MakeUseAttributeSet(StructuredQName name, StyleElement instruction)
     {
+        AttributeSet target;
         if (name.HasUri(NamespaceUri.Xslt) && name.LocalPart == "original")
         {
-            // packages (xsl:override) aren't ported
-            instruction.CompileError("xsl:original is not yet supported", StyleNodeFactory.NotPortedErrorCode);
-            return null;
+            target = (AttributeSet)instruction.GetXslOriginal(StandardNames.XslAttributeSet)!;
         }
-        var invokee = instruction.ContainingPackage!.GetComponent(new SymbolicName(StandardNames.XslAttributeSet, name));
-        if (invokee is null)
+        else
         {
-            instruction.CompileError("Unknown attribute set " + name.EQName, "XTSE0710");
-            return null;
+            var invokee = instruction.ContainingPackage!.GetComponent(new SymbolicName(StandardNames.XslAttributeSet, name));
+            if (invokee is null)
+            {
+                instruction.CompileError("Unknown attribute set " + name.EQName, "XTSE0710");
+                return null;
+            }
+            target = (AttributeSet)invokee.Actor;
         }
-        var target = (AttributeSet)invokee.Actor;
         var invocation = new UseAttributeSet(name, target.IsDeclaredStreamable)
         {
             TargetAttributeSet = target,

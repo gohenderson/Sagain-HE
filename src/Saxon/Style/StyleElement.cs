@@ -381,6 +381,42 @@ public abstract class StyleElement : ElementImpl
     /// <summary>The package used by an <c>xsl:use-package</c> element; null for others.</summary>
     public virtual StylesheetPackage? UsedPackage => null;
 
+    /// <summary>
+    /// The component in the used package that <c>xsl:original</c> refers to, from within an
+    /// overriding component in <c>xsl:override</c>.
+    /// </summary>
+    /// <param name="componentKind">The kind of component, such as <see cref="StandardNames.XslTemplate"/>.</param>
+    /// <returns>The overridden component's code, or null if there's none (reported elsewhere).</returns>
+    /// <exception cref="XPathException">The reference isn't within an overriding component of that kind.</exception>
+    public Expr.Instruct.Actor? GetXslOriginal(int componentKind)
+    {
+        var container = componentKind == Fingerprint ? this : FindAncestorElement(componentKind);
+        if (container is not IStylesheetComponent component)
+        {
+            throw new XPathException(
+                "A reference to xsl:original appears within the wrong kind of component: in this case" +
+                ", it must be within xsl:" + NamePool.GetLocalName(componentKind), "XTSE0650").WithLocation(this);
+        }
+        var originalName = component.SymbolicName;
+        var xslOverride = container.FindAncestorElement(StandardNames.XslOverride)
+            ?? throw new XPathException("A reference to xsl:original can be used only within an xsl:override element");
+        var usePackage = xslOverride.FindAncestorElement(StandardNames.XslUsePackage)
+            ?? throw new XPathException("The parent of xsl:override must be an xsl:use-package element", "XTSE0010").WithLocation(xslOverride);
+        // if there's none, the error will be detected and reported elsewhere
+        return originalName is null ? null : usePackage.UsedPackage?.GetComponent(originalName)?.Actor;
+    }
+
+    /// <summary>The component this declaration overrides, or null if it isn't an overriding declaration.</summary>
+    internal Component? GetOverriddenComponent()
+    {
+        if (this is not IStylesheetComponent component || component.SymbolicName is not { } originalName)
+        {
+            return null;
+        }
+        var usePackage = FindAncestorElement(StandardNames.XslOverride)?.FindAncestorElement(StandardNames.XslUsePackage);
+        return usePackage?.UsedPackage?.GetComponent(originalName);
+    }
+
     /// <summary>The retained static context for expressions in this element.</summary>
     public RetainedStaticContext MakeRetainedStaticContext() => StaticContext.MakeRetainedStaticContext();
 
