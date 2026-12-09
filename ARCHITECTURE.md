@@ -2073,7 +2073,7 @@ streaming (`streamable="yes"` is checked as a value and ignored), schema-aware p
 tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 161 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 163 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
 modes, parameters and tunnel parameters, functions, variables, sorting, keys, XPath 1.0
 compatibility mode, grouping, `xsl:analyze-string`, whitespace stripping,
