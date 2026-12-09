@@ -172,4 +172,49 @@ public class XsltTests
         Assert.Null(error);
         Assert.True(result.StartsWith(start, StringComparison.Ordinal), result);
     }
+
+    [Theory]
+    [InlineData("<xsl:expose component='*' names='v' visibility='private'/>", "XTSE3022")]
+    [InlineData("<xsl:expose component='*' names='f#1' visibility='private'/>", "XTSE3022")]
+    public void ComponentStarWithANameIsReportedWithoutFailing(string expose, string code)
+    {
+        // SAXON-BUGS.md 85: the Java reports the error, then fails with an
+        // ArrayIndexOutOfBoundsException making a message for a component of kind -1.
+        Run("<xsl:package name='urn:p' version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" + expose
+            + "<xsl:variable name='v' select='1'/><xsl:template name='xsl:initial-template' visibility='public'><out/></xsl:template>"
+            + "</xsl:package>", out var error);
+        Assert.NotNull(error);
+        Assert.Equal(code, error!.ErrorCode!.LocalPart);
+    }
+
+    [Fact]
+    public void AComponentStarAcceptWithANameIsReportedWithoutFailing()
+    {
+        // SAXON-BUGS.md 85, for xsl:accept (XTSE3032).
+        var config = new Configuration();
+        var first = new FirstError();
+        var info = new CompilerInfo(config) { ErrorReporter = first };
+        var lib = new Compilation(config, info).CompilePackage(new StreamSource(new StringReader(
+            "<xsl:package name='urn:lib' version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>"
+            + "<xsl:variable name='v' select='1' visibility='public'/></xsl:package>"), "file:///t/lib.xsl")).StylesheetPackage;
+        info.PackageLibrary.AddPackage(lib);
+        Assert.Throws<XPathException>(() => Compilation.CompileSingletonPackage(config, info, new StreamSource(new StringReader(
+            Head + "<xsl:use-package name='urn:lib'><xsl:accept component='*' names='v' visibility='private'/></xsl:use-package>"
+            + "<xsl:template name='xsl:initial-template'><out/></xsl:template></xsl:stylesheet>"), "file:///t/s.xsl")));
+        Assert.Equal("XTSE3032", first.Error!.ErrorCode!.LocalPart);
+    }
+
+    [Fact]
+    public void AnInlineFunctionKeepsTheValueOfAnXsltVariable()
+    {
+        // The variable is passed to the function as an implicit argument, as in the Java
+        // (ParserExtension.TemporaryXSLTVariableBinding).
+        Assert.EndsWith(">9 6</out>", Run(Head
+            + "<xsl:variable name='g' select='3'/>"
+            + "<xsl:function name='f:f' xmlns:f='urn:f'><xsl:variable name='w' select='$g * 2'/>"
+            + "<xsl:sequence select='function() { $w + $g }'/></xsl:function>"
+            + "<xsl:template name='xsl:initial-template'><out><xsl:variable name='x' select='5'/>"
+            + "<xsl:value-of select='f:f()(), (function($a) { function() { $a + $x } })(1)()' xmlns:f='urn:f'/></out>"
+            + "</xsl:template></xsl:stylesheet>", out _), StringComparison.Ordinal);
+    }
 }
