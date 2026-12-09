@@ -22,7 +22,7 @@ namespace Saxon.Expr;
 /// <c>A intersect B</c> or <c>A except B</c>.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the optimizer's <c>current-group()</c> rewrites (XSLT), patterns and export.
+/// Export isn't ported.
 /// </remarks>
 public class VennExpression : BinaryExpression
 {
@@ -213,6 +213,19 @@ public class VennExpression : BinaryExpression
     private static Expression Sorted(Expression operand) =>
         (operand.SpecialProperties & StaticProperty.OrderedNodeset) != 0 ? operand : new DocumentSorter(operand);
 
+    // Whether lhs is "." and rhs is current-group() for the for-each-group that sets the focus,
+    // in which case the context item is the group's first item
+    private static bool ContextItemWithCurrentGroup(Expression lhs, Expression rhs)
+    {
+        if (lhs is ContextItemExpression && rhs is Functions.CurrentGroupCall cgc)
+        {
+            var focusSetter = ExpressionTool.GetFocusSettingContainer(lhs);
+            var forEachGroup = cgc.ControllingInstruction;
+            return forEachGroup is not null && ReferenceEquals(focusSetter, forEachGroup);
+        }
+        return false;
+    }
+
     /// <inheritdoc/>
     public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
     {
@@ -243,6 +256,14 @@ public class VennExpression : BinaryExpression
                 {
                     return lhs;
                 }
+                if (ContextItemWithCurrentGroup(lhs, rhs))
+                {
+                    return rhs;
+                }
+                if (ContextItemWithCurrentGroup(rhs, lhs))
+                {
+                    return lhs;
+                }
                 break;
             case OperatorSymbol.Intersect:
                 if (Literal.IsEmptySequence(lhs))
@@ -250,6 +271,14 @@ public class VennExpression : BinaryExpression
                     return lhs;
                 }
                 if (Literal.IsEmptySequence(rhs))
+                {
+                    return rhs;
+                }
+                if (ContextItemWithCurrentGroup(lhs, rhs))
+                {
+                    return lhs;
+                }
+                if (ContextItemWithCurrentGroup(rhs, lhs))
                 {
                     return rhs;
                 }
@@ -262,6 +291,15 @@ public class VennExpression : BinaryExpression
                 if (Literal.IsEmptySequence(rhs) && (lhs.SpecialProperties & StaticProperty.OrderedNodeset) != 0)
                 {
                     return lhs;
+                }
+                if (ContextItemWithCurrentGroup(lhs, rhs))
+                {
+                    return Literal.MakeEmptySequence();
+                }
+                if (ContextItemWithCurrentGroup(rhs, lhs))
+                {
+                    // (current-group() except .): the Java rewrites it for streaming (test si-group-055)
+                    return new TailExpression(lhs, 2);
                 }
                 break;
         }

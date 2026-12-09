@@ -253,6 +253,36 @@ public class Configuration
     }
 
     /// <summary>
+    /// The collation with a URI that may be relative, which must be known (Java
+    /// <c>getCollation(String, String, String)</c>).
+    /// </summary>
+    /// <param name="collationUri">The collation URI.</param>
+    /// <param name="baseUri">The base URI to resolve it against, or null.</param>
+    /// <param name="errorCode">The error code if the collation isn't known.</param>
+    /// <exception cref="XPathException">The URI isn't valid, or the collation isn't known.</exception>
+    public IStringCollator GetCollation(string collationUri, string? baseUri, string errorCode)
+    {
+        if (collationUri is null)
+        {
+            throw new ArgumentNullException(nameof(collationUri));
+        }
+        if (collationUri == NamespaceConstant.CodepointCollationUri)
+        {
+            return Expr.Sort.CodepointCollator.Instance;
+        }
+        string absoluteUri;
+        try
+        {
+            absoluteUri = baseUri is null ? collationUri : Functions.ResolveUri.MakeAbsolute(collationUri, baseUri).ToString();
+        }
+        catch (Exception e) when (e is UriFormatException or ArgumentException or XPathException)
+        {
+            throw new XPathException("Collation name is not a valid URI: " + collationUri + " (base = " + baseUri + ")", errorCode);
+        }
+        return GetCollation(absoluteUri) ?? throw new XPathException("Unknown collation " + absoluteUri, errorCode);
+    }
+
+    /// <summary>
     /// The collation with a given URI, or null if it isn't known: the built-in collations, then
     /// those registered with <see cref="RegisterCollation"/>, then <see cref="CollationUriResolver"/>'s.
     /// </summary>

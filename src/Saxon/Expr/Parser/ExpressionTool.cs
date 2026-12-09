@@ -350,7 +350,7 @@ public static class ExpressionTool
     /// </summary>
     /// <param name="reference">The reference.</param>
     /// <param name="binding">The variable's binding.</param>
-    /// <remarks>The branches for FLWOR expressions and <c>xsl:for-each-group</c> aren't ported yet.</remarks>
+    /// <remarks>The branch for FLWOR expressions isn't ported yet.</remarks>
     public static bool IsLoopingReference(VariableReference reference, IBinding? binding)
     {
         if (reference is null)
@@ -369,6 +369,10 @@ public static class ExpressionTool
             {
                 // Not actually a loop, but a simple way to prevent inlining of variables (QT3 try-007).
                 return true;
+            }
+            if (parent is Instruct.ForEachGroup && binding is not null && parent.HasVariableBinding(binding))
+            {
+                return false;
             }
             if (HasLoopingSubexpression(parent, child))
             {

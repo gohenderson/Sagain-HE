@@ -24,7 +24,6 @@ public class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookahead
     private readonly IAtomicComparer[] _comparators;
     private ObjectToBeSorted[] _values = [];
     private int _count = -1;
-    private int _position;
     private readonly IXPathContext _context;
     private HostLanguage _hostLanguage;
 
@@ -76,7 +75,7 @@ public class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookahead
     {
         get
         {
-            if (_position < 0)
+            if (Position < 0)
             {
                 return false;
             }
@@ -89,14 +88,14 @@ public class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookahead
                 DoSort();
                 return _count > 0;
             }
-            return _position < _count;
+            return Position < _count;
         }
     }
 
     /// <inheritdoc/>
     public IItem? Next()
     {
-        if (_position < 0)
+        if (Position < 0)
         {
             return null;
         }
@@ -104,11 +103,11 @@ public class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookahead
         {
             DoSort();
         }
-        if (_position < _count)
+        if (Position < _count)
         {
-            return (IItem?)_values[_position++].Value;
+            return (IItem?)_values[Position++].Value;
         }
-        _position = -1;
+        Position = -1;
         return null;
     }
 
@@ -125,7 +124,31 @@ public class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookahead
         return _count;
     }
 
-    private void BuildArray()
+    /// <summary>The iterator over the items to sort.</summary>
+    protected ISequenceIterator BaseIterator => _base;
+
+    /// <summary>The dynamic context the sort keys are evaluated in.</summary>
+    protected IXPathContext Context => _context;
+
+    /// <summary>The comparers, one for each sort key.</summary>
+    protected IReadOnlyList<IAtomicComparer> Comparators => _comparators;
+
+    /// <summary>What evaluates the sort keys.</summary>
+    protected ISortKeyEvaluator SortKeyEvaluator => _sortKeyEvaluator;
+
+    /// <summary>The position of the item last returned (1-based), or -1 once the end is reached.</summary>
+    protected int Position { get; private set; }
+
+    /// <summary>The value at a position of the sorted array (0-based).</summary>
+    /// <param name="index">The position.</param>
+    protected ObjectToBeSorted GetValue(int index) => _values[index];
+
+    /// <summary>
+    /// Reads the items, with their sort keys, into the array to be sorted (Java
+    /// <c>buildArray</c>, which sets the fields <c>values</c> and <c>count</c>).
+    /// </summary>
+    /// <returns>The objects to sort.</returns>
+    protected virtual IList<ObjectToBeSorted> BuildArray()
     {
         var list = new List<ObjectToBeSorted>(SequenceTool.SupportsGetLength(_base) ? SequenceTool.GetLength(_base) : 100);
         IItem? item;
@@ -139,13 +162,13 @@ public class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookahead
             itbs.OriginalPosition = list.Count;
             list.Add(itbs);
         }
-        _values = list.ToArray();
-        _count = _values.Length;
+        return list;
     }
 
     private void DoSort()
     {
-        BuildArray();
+        _values = BuildArray().ToArray();
+        _count = _values.Length;
         if (_count < 2)
         {
             return;

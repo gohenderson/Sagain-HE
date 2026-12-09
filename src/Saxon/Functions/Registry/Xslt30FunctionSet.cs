@@ -33,9 +33,9 @@ public sealed class Xslt30FunctionSet : BuiltInFunctionSet
 
         Register("current", 0, e => e.Populate(() => new Current(), AnyItemType.Instance, One, Late));
 
-        Register("current-group", 0, NotPorted("XSLT"));
+        Register("current-group", 0, e => e.Populate(() => new CurrentGroup(), AnyItemType.Instance, Star, Late));
 
-        Register("current-grouping-key", 0, NotPorted("XSLT"));
+        Register("current-grouping-key", 0, e => e.Populate(() => new CurrentGroupingKey(), BuiltInAtomicType.AnyAtomic, Star, Late));
 
         Register("current-merge-group", 0, NotPorted("XSLT"));
 
