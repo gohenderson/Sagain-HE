@@ -164,6 +164,8 @@ public class Compilation
             throw;
         }
         RunPhase(psm.Fixup);
+        // Compile groups of like-named attribute sets into a single attributeSet object
+        RunPhase(() => psm.CombineAttributeSets(this));
         RunPhase(() => psm.Compile(this));
         RunPhase(psm.Complete);
         psm.StylesheetPackage.CreatesSecondaryResultDocuments = CreatesSecondaryResultDocuments;

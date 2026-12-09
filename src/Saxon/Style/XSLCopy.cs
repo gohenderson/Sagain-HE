@@ -11,18 +11,16 @@ using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type;
+using Saxon.Type.GNode;
 using Saxon.Value;
 
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:copy</c> instruction.</summary>
-/// <remarks>
-/// Attribute sets aren't ported yet, so <c>use-attribute-sets</c> is a static error
-/// (<c>SXNP0001</c>).
-/// </remarks>
 public class XSLCopy : StyleElement
 {
     private string? _use;
+    private StructuredQName[]? _attributeSets;
     private bool _copyNamespaces = true;
     private bool _inheritNamespaces = true;
     private int _validationAction = Validation.Preserve;
@@ -107,8 +105,8 @@ public class XSLCopy : StyleElement
     {
         if (_use is not null)
         {
-            GetUsedAttributeSets(_use);
-            CompileError("Attribute sets are not yet supported", StyleNodeFactory.NotPortedErrorCode);
+            // get the names of referenced attribute sets
+            _attributeSets = GetUsedAttributeSets(_use);
         }
         if (_select is null)
         {
@@ -132,6 +130,26 @@ public class XSLCopy : StyleElement
             CompileError(err);
         }
         var content = CompileSequenceConstructor(compilation, decl, true);
+        if (_attributeSets is not null)
+        {
+            var use = UseAttributeSet.MakeUseAttributeSets(_attributeSets, this);
+            // The use-attribute-sets is ignored unless the context item is an element node. So we
+            // wrap the UseAttributeSet instructions in a conditional to perform a run-time test
+            Expression condition = new InstanceOfExpression(
+                new ContextItemExpression(),
+                SequenceType.MakeSequenceType(NodeKindType.Element, StaticProperty.ExactlyOne));
+            var choice = Choose.MakeConditional(condition, use);
+            if (content is null)
+            {
+                content = choice;
+            }
+            else
+            {
+                content = Block.MakeBlock(choice, content)!;
+                content.SetLocation(AllocateLocation());
+            }
+        }
+        content ??= Literal.MakeEmptySequence();
         var inst = new CopyInstr(_copyNamespaces, _inheritNamespaces, _schemaType, _validationAction);
         inst.SetLocation(SaveLocation());
         inst.ContentExpression = content;

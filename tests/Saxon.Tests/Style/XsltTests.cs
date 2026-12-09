@@ -48,7 +48,7 @@ public class XsltTests
             controller.InitializeController(new GlobalParameterSet());
             var sw = new StringWriter();
             var output = config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw),
-                pss.DeclaredSerializationProperties, config.MakePipelineConfiguration());
+                pss.DeclaredSerializationProperties, controller.MakePipelineConfiguration());
             controller.CallTemplate(new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template"), output);
             return sw.ToString();
         }

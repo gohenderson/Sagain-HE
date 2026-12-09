@@ -253,7 +253,6 @@ public class StyleNodeFactory : INodeFactory
     /// <param name="f">The element name's fingerprint.</param>
     public static bool IsNotPorted(int f) => f is
         StandardNames.XslAccept or StandardNames.XslAccumulator or StandardNames.XslAccumulatorRule or
-        StandardNames.XslAttributeSet or
         StandardNames.XslCharacterMap or StandardNames.XslEvaluate or StandardNames.XslExpose or
         StandardNames.XslFork or StandardNames.XslImportSchema or
         StandardNames.XslItemType or
@@ -292,6 +291,7 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslForEach => new XSLForEach(),
             StandardNames.XslForEachGroup => new XSLForEachGroup(),
             StandardNames.XslAnalyzeString => new XSLAnalyzeString(),
+            StandardNames.XslAttributeSet => new XSLAttributeSet(),
             StandardNames.XslBreak => new XSLBreak(),
             StandardNames.XslIterate => new XSLIterate(),
             StandardNames.XslNextIteration => new XSLNextIteration(),

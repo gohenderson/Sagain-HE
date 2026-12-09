@@ -69,7 +69,7 @@ public class XsltReferenceTests
             controller.InitializeController(parameters);
             var sw = new StringWriter();
             var output = Config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw),
-                pss.DeclaredSerializationProperties, Config.MakePipelineConfiguration());
+                pss.DeclaredSerializationProperties, controller.MakePipelineConfiguration());
             if (doc is not null)
             {
                 controller.ApplyTemplates(doc, output);
