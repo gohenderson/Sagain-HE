@@ -48,7 +48,7 @@ public class XsltTests
             controller.InitializeController(new GlobalParameterSet());
             var sw = new StringWriter();
             var output = config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw),
-                pss.DeclaredSerializationProperties, config.MakePipelineConfiguration());
+                pss.DeclaredSerializationProperties, controller.MakePipelineConfiguration());
             controller.CallTemplate(new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template"), output);
             return sw.ToString();
         }
@@ -78,6 +78,16 @@ public class XsltTests
             + "</out></xsl:template></xsl:stylesheet>";
         Assert.Contains("<out>1 2 3</out>", Run(xsl, out var error), StringComparison.Ordinal);
         Assert.Null(error);
+    }
+
+    [Fact]
+    public void ACharacterMapWithAnotherChildIsAStaticError()
+    {
+        // SAXON-BUGS.md 82: the Java casts the child to XSLOutputCharacter and fails.
+        Run(Head + "<xsl:character-map name='c'><xsl:sequence select='1'/></xsl:character-map>"
+            + "<xsl:template name='xsl:initial-template'><out/></xsl:template></xsl:stylesheet>", out var error);
+        Assert.NotNull(error);
+        Assert.Equal("XTSE0010", error!.ErrorCode!.LocalPart);
     }
 
     [Fact]

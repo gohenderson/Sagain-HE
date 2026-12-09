@@ -1000,10 +1000,10 @@ functions `Doc`, `DocAvailable` and `DocumentUri_1` (and `document-uri#0`).
 
 Shape (idiomatic .NET, same behaviour):
 
-- `DocumentFn` is a static class for now: XSLT's `document()` function, which it is in the
-  Java, comes with XSLT, and so do the checks that a document wasn't written by the same
-  transformation (XTRE1500), stylesheet packages' space stripping and type-annotation
-  stripping, `preLoadDoc` and `sendDoc`. `DocumentKey` has no package name and version, which
+- `DocumentFn` is also XSLT's `document()` function, as in the Java (see `net.sf.saxon.style`
+  below). The check that a document wasn't written by the same transformation (XTRE1500)
+  comes with `xsl:result-document`; type-annotation stripping, `preLoadDoc` and `sendDoc`
+  aren't ported. `DocumentKey` has no package name and version, which
   come with packages.
 - A document is parsed as `Configuration.BuildDocumentTree` parses
   ([SECURITY.md](SECURITY.md)): the internal DTD subset is read, but no external entity or
@@ -2006,7 +2006,12 @@ group iterators of `expr.sort` and the functions `current-group()` and
 (`IterateInstr`, `LocalParamBlock`, `BreakInstr`, `NextIteration`); `xsl:perform-sort`;
 `xsl:where-populated` (`WherePopulated`, `WherePopulatedOutputter`); `xsl:on-empty` and
 `xsl:on-non-empty` (`ConditionalBlock`, `OnEmptyExpr`, `OnNonEmptyExpr`,
-`SignificantItemDetector`); `PreparedStylesheet`; and the instructions they compile
+`SignificantItemDetector`); attribute sets (`xsl:attribute-set`, `AttributeSet`,
+`UseAttributeSet`, and `use-attribute-sets` on literal result elements, `xsl:element` and
+`xsl:copy`); character maps (`xsl:character-map`, `xsl:output-character`, and
+`use-character-maps` on `xsl:output`); `xsl:fork` (`Fork`); the functions `copy-of()`,
+`snapshot()` (with `tree.wrapper`'s `VirtualCopy`, `SnapshotNode` and `VirtualTreeInfo`) and
+`document()`; `PreparedStylesheet`; and the instructions they compile
 to that weren't ported yet (`Copy`, `MessageInstr`, `SequenceInstr`, `SortExpression`, the
 XSLT functions `current()`, `system-property()`, `element-available()` and the rest). The
 `XsltController` gets the initial template and its parameters, `applyTemplates` to a sequence
@@ -2073,29 +2078,40 @@ Shape (idiomatic .NET, same behaviour):
   the earlier port had neither.
 - `ExpressionTool.changesXsltContext` checks for `xsl:result-document` when that is ported; the
   rest of its checks are.
+- `use-attribute-sets="xsl:original"` is a not-ported error (SXNP0001), as packages aren't
+  ported.
+- Like-named attribute sets are combined into one component after fixup
+  (`PrincipalStylesheetModule.combineAttributeSets`), as in the Java. The stack that catches an
+  attribute set invoking itself (XTDE0640) is kept per thread by the `XsltController`, keyed by
+  the managed thread ID.
+- `copy-of()` with a literal call compiles to `CopyOf`, as in the Java; copying accumulator
+  values (`setCopyAccumulators`) comes with accumulators. `SnapshotFn`'s helpers that build a
+  snapshot as a real tree (`openAncestors`, `closeAncestors`) are for streaming and aren't
+  ported. `xsl:fork` runs its prongs in turn, as Saxon-HE does.
 - An element not ported yet is an `AbsentExtensionElement` that reports SXNP0001 ("not
   supported yet by XsltSharp", `StyleNodeFactory.NotPortedErrorCode`) when compiled; at the top
   level it isn't also reported as misplaced (XTSE0010).
 
 Not ported yet, each failing with SXNP0001 when a stylesheet uses it: `xsl:merge`,
-`xsl:result-document`, `xsl:source-document`, `xsl:fork`, `xsl:evaluate`, accumulators (and `use-accumulators` on `xsl:mode`), attribute sets (and `use-attribute-sets`),
-character maps (and `use-character-maps`), `xsl:import-schema`, packages (`xsl:package` with
+`xsl:result-document`, `xsl:source-document`, `xsl:evaluate`, accumulators (and
+`use-accumulators` on `xsl:mode`), `xsl:import-schema`, packages (`xsl:package` with
 `xsl:use-package`, `xsl:override`, `xsl:expose`, `xsl:accept`, `xsl:original`), the
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
-parameters. The XSLT functions that need those (`document()`, `accumulator-before()` and the rest) throw `NotSupportedException`. Also
+parameters. The XSLT functions that need those (`accumulator-before()` and the rest) throw `NotSupportedException`. Also
 not ported: memo functions (`cache="yes"` and `new-each-time="no"` give an ordinary function),
 streaming (`streamable="yes"` is checked as a value and ignored), schema-aware processing,
 tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 201 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 221 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
 modes, parameters and tunnel parameters, functions, variables, sorting, keys, XPath 1.0
 compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
-`xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, whitespace stripping,
+`xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, attribute sets, character maps,
+`copy-of()`, `snapshot()`, `xsl:fork`, whitespace stripping,
 serialization, and static and dynamic errors) and compares the serialized result or the first
 error with what `tools/reference/XsltReference.java` gets from Saxon's Java, every one the same
-except for bug 79; `XsltTests`; and the W3C XSLT 3.0 test suite (TESTING.md), which the
+except for bugs 79 and 82; `XsltTests`; and the W3C XSLT 3.0 test suite (TESTING.md), which the
 `Saxon.Xslt30` driver runs.
 
 Java bugs not kept:
@@ -2107,3 +2123,7 @@ Java bugs not kept:
 - `XSLPerformSort.validate` casts a whitespace text child (kept by `xml:space="preserve"`) to
   `StyleElement` when there is a `select` attribute, and fails with a `ClassCastException`; the
   port skips it (SAXON-BUGS.md, 81).
+- `XSLCharacterMap.assemble` casts every child to `XSLOutputCharacter` while preprocessing, so a
+  character map with any other child fails with a `ClassCastException` before validation
+  reports XTSE0010; the port assembles only the `xsl:output-character` children
+  (SAXON-BUGS.md, 82).

@@ -15,15 +15,12 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:element</c> instruction.</summary>
-/// <remarks>
-/// Attribute sets aren't ported yet, so <c>use-attribute-sets</c> is a static error
-/// (<c>SXNP0001</c>).
-/// </remarks>
 public class XSLElement : StyleElement
 {
     private Expression? _elementName;
     private Expression? _namespace;
     private string? _use;
+    private StructuredQName[]? _attributeSets;
     private int _validation;
     private ISchemaType? _schemaType;
     private bool _inheritNamespaces = true;
@@ -112,8 +109,8 @@ public class XSLElement : StyleElement
     {
         if (_use is not null)
         {
-            GetUsedAttributeSets(_use);
-            CompileError("Attribute sets are not yet supported", StyleNodeFactory.NotPortedErrorCode);
+            // get the names of referenced attribute sets
+            _attributeSets = GetUsedAttributeSets(_use);
         }
         _elementName = TypeCheck("name", _elementName);
         _namespace = TypeCheck("namespace", _namespace);
@@ -168,7 +165,22 @@ public class XSLElement : StyleElement
 
     private ElementCreator CompileContentExpression(Compilation exec, ComponentDeclaration decl, ElementCreator inst)
     {
-        inst.ContentExpression = CompileSequenceConstructor(exec, decl, true);
+        var content = CompileSequenceConstructor(exec, decl, true);
+        if (_attributeSets is not null)
+        {
+            var use = UseAttributeSet.MakeUseAttributeSets(_attributeSets, this);
+            if (content is null)
+            {
+                content = use;
+            }
+            else
+            {
+                content = Block.MakeBlock(use, content)!;
+                content.SetLocation(AllocateLocation());
+            }
+        }
+        content ??= Literal.MakeEmptySequence();
+        inst.ContentExpression = content;
         return inst;
     }
 }

@@ -47,9 +47,12 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
                 .Arg(1, BuiltInAtomicType.String, One, null)
                 .Arg(2, BuiltInAtomicType.String, One, null));
 
-        Register("copy-of", 0, NotPorted("copying trees"));
+        // The copy-of function is defined in XSLT 3.0, but we choose to make it available also in XPath/XQuery
 
-        Register("copy-of", 1, NotPorted("copying trees"));
+        Register("copy-of", 0, e => e.Populate(() => new CopyOfFn(), AnyItemType.Instance, Star, New));
+
+        Register("copy-of", 1, e => e.Populate(() => new CopyOfFn(), AnyItemType.Instance, Star, New)
+                .Arg(0, AnyItemType.Instance, Star | Abs, Empty));
 
         Register("default-language", 0, e => e.Populate(() => new DynamicContextAccessor.DefaultLanguage(), BuiltInAtomicType.Language, One, DLang));
 
@@ -126,9 +129,12 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
                 // second argument declared as (element(output:serialization-parameters) | map(*))?
                 .SetOptionDetails(Serialize.MakeOptionsParameter(31)));
 
-        Register("snapshot", 0, NotPorted("copying trees"));
+        // The snapshot function is defined in XSLT 3.0, but we choose to make it available also in XPath/XQuery
 
-        Register("snapshot", 1, NotPorted("copying trees"));
+        Register("snapshot", 0, e => e.Populate(() => new ContextItemAccessorFunction(), AnyItemType.Instance, Star, CItem | Late | New));
+
+        Register("snapshot", 1, e => e.Populate(() => new SnapshotFn(), AnyXNodeType.Instance, Star, New)
+                .Arg(0, AnyItemType.Instance, Star | Abs, Empty));
 
         Register("sort", 1, e => e.Populate(() => new Hof.Sort(), AnyItemType.Instance, Star, 0)
                 .Arg(0, AnyItemType.Instance, Star, null));

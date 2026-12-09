@@ -7,6 +7,7 @@
 using Saxon.Api;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
+using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
@@ -25,8 +26,7 @@ namespace Saxon.Style;
 /// </summary>
 /// <remarks>
 /// Not ported yet: <c>xsl:use-package</c>, <c>xsl:override</c> and <c>xsl:expose</c> (which
-/// come with packages); attribute sets, character maps and accumulators (which come with
-/// their instructions); <c>saxon:import-query</c>; XSLT 4.0 type aliases; and timing.
+/// come with packages); accumulators (which come with their instructions); <c>saxon:import-query</c>; XSLT 4.0 type aliases; and timing.
 /// </remarks>
 public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManager
 {
@@ -34,6 +34,7 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
     private readonly Dictionary<StructuredQName, ComponentDeclaration> _globalVariableIndex = new(20);
     private readonly Dictionary<StructuredQName, ComponentDeclaration> _templateIndex = new(20);
     private readonly Dictionary<SymbolicName, ComponentDeclaration> _functionIndex = new(8);
+    private readonly Dictionary<StructuredQName, List<ComponentDeclaration>> _attributeSetDeclarations = [];
     private int _numberOfAliases;
     private List<ComponentDeclaration>? _namespaceAliasList = new(5);
     private Dictionary<NamespaceUri, NamespaceBinding> _namespaceAliasMap = [];
@@ -214,7 +215,18 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
                 StylesheetPackage.SetNamedOutputProperties(qName, GatherOutputProperties(qName));
             }
         }
-        // (The Java then indexes the character maps; they come with xsl:character-map.)
+
+        // Index the character maps
+        foreach (var d in TopLevel)
+        {
+            if (d.SourceElement is XSLCharacterMap xcm)
+            {
+                var qn = xcm.CharacterMapName;
+                var map = new Dictionary<int, string>();
+                xcm.Assemble(map);
+                CharacterMapIndex.PutCharacterMap(qn, new CharacterMap(qn, map));
+            }
+        }
     }
 
     /// <summary>
@@ -511,6 +523,141 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
         StylesheetPackage.ComponentIndex.TryGetValue(new SymbolicName(StandardNames.XslTemplate, name), out var component)
             ? (NamedTemplate)component.Actor
             : null;
+
+    /// <summary>The <c>xsl:character-map</c> declaration with a name, searching backwards; or null.</summary>
+    /// <param name="name">The name of the character map.</param>
+    public ComponentDeclaration? GetCharacterMap(StructuredQName name)
+    {
+        for (var i = TopLevel.Count - 1; i >= 0; i--)
+        {
+            var decl = TopLevel[i];
+            if (decl.SourceElement is XSLCharacterMap t && t.CharacterMapName.Equals(name))
+            {
+                return decl;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Adds an attribute set to the index.</summary>
+    /// <param name="decl">The declaration of the attribute set.</param>
+    /// <exception cref="XPathException">XTSE0010, if like-named attribute sets differ in visibility.</exception>
+    protected internal void IndexAttributeSet(ComponentDeclaration decl)
+    {
+        if (decl is null)
+        {
+            throw new ArgumentNullException(nameof(decl));
+        }
+        var sourceAttributeSet = (XSLAttributeSet)decl.SourceElement;
+        var name = sourceAttributeSet.AttributeSetName;
+        if (!_attributeSetDeclarations.TryGetValue(name, out var entries))
+        {
+            entries = [];
+            _attributeSetDeclarations[name] = entries;
+        }
+        else
+        {
+            var thisVis = TrimOrNull(sourceAttributeSet.GetAttributeValue(NamespaceUri.Null, "visibility"));
+            var firstVis = TrimOrNull(entries[0].SourceElement.GetAttributeValue(NamespaceUri.Null, "visibility"));
+            if (thisVis != firstVis)
+            {
+                throw new XPathException("Visibility attributes on attribute-sets sharing the same name must all be the same", "XTSE0010");
+            }
+        }
+        entries.Insert(0, decl);
+    }
+
+    private static string? TrimOrNull(string? s) => s is null ? null : Whitespace.Trim(s);
+
+    /// <summary>The attribute set declarations in the package with a name, or null if there are none.</summary>
+    /// <param name="name">The name.</param>
+    public IList<ComponentDeclaration>? GetAttributeSetDeclarations(StructuredQName name) =>
+        _attributeSetDeclarations.TryGetValue(name, out var list) ? list : null;
+
+    /// <summary>
+    /// Combines the like-named <c>xsl:attribute-set</c> declarations of the package into one
+    /// component each, whose actor is an <see cref="AttributeSet"/>, saved in the package.
+    /// </summary>
+    /// <param name="compilation">The compilation.</param>
+    /// <exception cref="XPathException">A static error.</exception>
+    public void CombineAttributeSets(Compilation compilation)
+    {
+        var index = new Dictionary<StructuredQName, AttributeSet>();
+        foreach (var entry in _attributeSetDeclarations)
+        {
+            var attributeSet = new AttributeSet { PackageData = StylesheetPackage };
+            attributeSet.SetName(entry.Key);
+            var firstDecl = entry.Value[0].SourceElement;
+            attributeSet.SystemId = firstDecl.SystemId;
+            attributeSet.LineNumber = firstDecl.LineNumber;
+            attributeSet.ColumnNumber = firstDecl.ColumnNumber;
+            index[entry.Key] = attributeSet;
+            var declaringComponent = attributeSet.DeclaringComponent
+                ?? attributeSet.MakeDeclaringComponent(Visibility.Private, StylesheetPackage);
+            StylesheetPackage.AddComponent(declaringComponent);
+        }
+        foreach (var entry in _attributeSetDeclarations)
+        {
+            var content = new List<Expression>();
+            var vis = Visibility.Undefined;
+            var explicitVisibility = false;
+            var streamable = false;
+
+            // Bug 3195. If the same xsl:attribute-set element is present more than
+            // once in the list, we need to remove all but the last occurrence, otherwise
+            // the same expression will be present more than once in the tree. This can
+            // happen when a stylesheet module is included/imported more than once.
+            var entries = new List<ComponentDeclaration>();
+            var elements = new HashSet<XSLAttributeSet>();
+            for (var i = entry.Value.Count - 1; i >= 0; i--)
+            {
+                var attSetDecl = entry.Value[i];
+                var src = (XSLAttributeSet)attSetDecl.SourceElement;
+                if (elements.Add(src))
+                {
+                    entries.Insert(0, attSetDecl);
+                }
+            }
+            foreach (var decl in entries)
+            {
+                var src = (XSLAttributeSet)decl.SourceElement;
+                streamable |= src.IsDeclaredStreamable;
+                src.CompileDeclaration(compilation, decl);
+                content.AddRange(src.ContainedInstructions);
+                vis = src.Visibility;
+                explicitVisibility = explicitVisibility || src.GetAttributeValue(NamespaceUri.Null, "visibility") is not null;
+            }
+
+            var aSet = index[entry.Key];
+            aSet.IsDeclaredStreamable = streamable;
+            var block = Block.MakeBlock(content);
+            aSet.Body = block;
+            var frame = new SlotManager();
+            ExpressionTool.AllocateSlots(block, 0, frame);
+            aSet.SetStackFrameMap(frame);
+            var provenance = explicitVisibility ? VisibilityProvenance.Explicit : VisibilityProvenance.Defaulted;
+            aSet.DeclaringComponent!.SetVisibility(vis, provenance);
+            // (The Java checks streamability here: Saxon-EE only.)
+        }
+    }
+
+    /// <summary>Adds the <c>xsl:attribute-set</c> declarations with a name to a list.</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="list">The list.</param>
+    protected internal void GetAttributeSets(StructuredQName name, IList<ComponentDeclaration> list)
+    {
+        if (list is null)
+        {
+            throw new ArgumentNullException(nameof(list));
+        }
+        foreach (var decl in TopLevel)
+        {
+            if (decl.SourceElement is XSLAttributeSet t && t.AttributeSetName.Equals(name))
+            {
+                list.Add(decl);
+            }
+        }
+    }
 
     /// <summary>Checks a mode declaration against modes in used packages.</summary>
     /// <param name="decl">The declaration.</param>

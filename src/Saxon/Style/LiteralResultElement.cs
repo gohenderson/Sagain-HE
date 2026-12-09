@@ -23,12 +23,9 @@ namespace Saxon.Style;
 /// A literal result element in a stylesheet: an element that isn't an XSLT instruction or an
 /// extension instruction, and is copied to the result.
 /// </summary>
-/// <remarks>
-/// Attribute sets (<c>xsl:use-attribute-sets</c>) aren't ported yet and give a not-ported
-/// error.
-/// </remarks>
 public class LiteralResultElement : StyleElement
 {
+    private StructuredQName[]? _attributeSets;
     private static readonly HashSet<int> StandardAttributes =
     [
         StandardNames.XslUseAttributeSets,
@@ -187,9 +184,10 @@ public class LiteralResultElement : StyleElement
                 _resultNodeName = new FingerprintedQName(elementAlias.Prefix, elementAlias.NamespaceUri, LocalPart);
             }
         }
-        if (GetAttributeValue(NamespaceUri.Xslt, "use-attribute-sets") is not null)
+        var useAttSets = GetAttributeValue(NamespaceUri.Xslt, "use-attribute-sets");
+        if (useAttSets is not null)
         {
-            CompileError("Attribute sets are not yet supported", StyleNodeFactory.NotPortedErrorCode);
+            _attributeSets = GetUsedAttributeSets(useAttSets);
         }
         _validation = GetDefaultValidation();
         var type = GetAttributeValue(NamespaceUri.Xslt, "type");
@@ -292,6 +290,19 @@ public class LiteralResultElement : StyleElement
                     content = Block.MakeBlock(att, content)!;
                     content.SetLocation(AllocateLocation());
                 }
+            }
+        }
+        if (_attributeSets is not null)
+        {
+            var use = UseAttributeSet.MakeUseAttributeSets(_attributeSets, this);
+            if (content is null)
+            {
+                content = use;
+            }
+            else
+            {
+                content = Block.MakeBlock(use, content)!;
+                content.SetLocation(AllocateLocation());
             }
         }
         content ??= Literal.MakeEmptySequence();

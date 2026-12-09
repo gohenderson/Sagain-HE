@@ -237,4 +237,33 @@ public class XsltController : Controller
         cco.Open();
         return cco;
     }
+
+    private readonly Dictionary<int, Stack<AttributeSet>> _attributeSetEvaluationStacks = [];
+
+    /// <summary>
+    /// The stack of attribute sets being evaluated on the current thread, used to detect an
+    /// attribute set that invokes itself.
+    /// </summary>
+    public Stack<AttributeSet> GetAttributeSetEvaluationStack()
+    {
+        lock (_attributeSetEvaluationStacks)
+        {
+            var thread = Environment.CurrentManagedThreadId;
+            if (!_attributeSetEvaluationStacks.TryGetValue(thread, out var stack))
+            {
+                stack = new Stack<AttributeSet>();
+                _attributeSetEvaluationStacks[thread] = stack;
+            }
+            return stack;
+        }
+    }
+
+    /// <summary>Drops the current thread's stack of attribute sets being evaluated.</summary>
+    public void ReleaseAttributeSetEvaluationStack()
+    {
+        lock (_attributeSetEvaluationStacks)
+        {
+            _attributeSetEvaluationStacks.Remove(Environment.CurrentManagedThreadId);
+        }
+    }
 }

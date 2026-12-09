@@ -415,8 +415,8 @@ internal sealed class XsltDriver
             if (serialize || serializationAsserted)
             {
                 var sw = new StringWriter();
-                Transform(_ => config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw),
-                    pss.DeclaredSerializationProperties, config.MakePipelineConfiguration()));
+                Transform(c => config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw),
+                    pss.DeclaredSerializationProperties, c.MakePipelineConfiguration()));
                 serialized = sw.ToString().Replace("\r", "", StringComparison.Ordinal);
             }
 
@@ -433,9 +433,13 @@ internal sealed class XsltDriver
             }
             else
             {
-                var builder = new TinyBuilder(config.MakePipelineConfiguration());
-                Transform(_ => new SequenceNormalizerWithSpaceSeparator(builder));
-                result = [builder.CurrentRoot!];
+                TinyBuilder? builder = null;
+                Transform(c =>
+                {
+                    builder = new TinyBuilder(c.MakePipelineConfiguration());
+                    return new SequenceNormalizerWithSpaceSeparator(builder);
+                });
+                result = [builder!.CurrentRoot!];
             }
             return new Actual(result, null, null, config) { Serialized = serialized };
         }

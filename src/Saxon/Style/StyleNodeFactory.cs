@@ -253,13 +253,11 @@ public class StyleNodeFactory : INodeFactory
     /// <param name="f">The element name's fingerprint.</param>
     public static bool IsNotPorted(int f) => f is
         StandardNames.XslAccept or StandardNames.XslAccumulator or StandardNames.XslAccumulatorRule or
-        StandardNames.XslAttributeSet or
-        StandardNames.XslCharacterMap or StandardNames.XslEvaluate or StandardNames.XslExpose or
-        StandardNames.XslFork or StandardNames.XslImportSchema or
+        StandardNames.XslEvaluate or StandardNames.XslExpose or
+        StandardNames.XslImportSchema or
         StandardNames.XslItemType or
         StandardNames.XslMerge or StandardNames.XslMergeAction or
         StandardNames.XslMergeKey or StandardNames.XslMergeSource or
-        StandardNames.XslOutputCharacter or
         StandardNames.XslOverride or StandardNames.XslResultDocument or
         StandardNames.XslSourceDocument or StandardNames.XslUsePackage;
 
@@ -291,8 +289,12 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslFallback => new XSLFallback(),
             StandardNames.XslForEach => new XSLForEach(),
             StandardNames.XslForEachGroup => new XSLForEachGroup(),
+            StandardNames.XslFork => new XSLFork(),
             StandardNames.XslAnalyzeString => new XSLAnalyzeString(),
+            StandardNames.XslAttributeSet => new XSLAttributeSet(),
             StandardNames.XslBreak => new XSLBreak(),
+            StandardNames.XslCharacterMap => new XSLCharacterMap(),
+            StandardNames.XslOutputCharacter => new XSLOutputCharacter(),
             StandardNames.XslIterate => new XSLIterate(),
             StandardNames.XslNextIteration => new XSLNextIteration(),
             StandardNames.XslNumber => new XSLNumber(),

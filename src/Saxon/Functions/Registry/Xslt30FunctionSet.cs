@@ -45,9 +45,12 @@ public sealed class Xslt30FunctionSet : BuiltInFunctionSet
 
         Register("current-output-uri", 0, NotPorted("XSLT"));
 
-        Register("document", 1, NotPorted("XSLT"));
+        Register("document", 1, e => e.Populate(() => new DocumentFn(), AnyXNodeType.Instance, Star, Base | Late | Uo)
+                .Arg(0, AnyItemType.Instance, Star, null));
 
-        Register("document", 2, NotPorted("XSLT"));
+        Register("document", 2, e => e.Populate(() => new DocumentFn(), AnyXNodeType.Instance, Star, Base | Late | Uo)
+                .Arg(0, AnyItemType.Instance, Star, null)
+                .Arg(1, AnyXNodeType.Instance, One, null));
 
         Register("element-available", 1, e => e.Populate(() => new ElementAvailable(), BuiltInAtomicType.Boolean, One, Ns)
                 .Arg(0, BuiltInAtomicType.String, One, null));
