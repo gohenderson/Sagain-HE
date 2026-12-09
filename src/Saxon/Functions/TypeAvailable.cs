@@ -1,0 +1,90 @@
+// Ported from net/sf/saxon/functions/TypeAvailable.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr;
+using Saxon.Om;
+using Saxon.Trans;
+using Saxon.Type;
+using Saxon.Value;
+
+namespace Saxon.Functions;
+
+/// <summary>XSLT's <c>type-available()</c>.</summary>
+/// <remarks>
+/// Saxon-HE imports no schemas, so only the built-in types are available. Names in the
+/// Java's <c>java-type</c> namespace (Java classes) are never available here.
+/// </remarks>
+public class TypeAvailable : SystemFunction
+{
+    private bool IsTypeAvailable(string lexicalName, Configuration config)
+    {
+        StructuredQName qName;
+        try
+        {
+            if (lexicalName.IndexOf(':') < 0 && !lexicalName.StartsWith("Q{", StringComparison.Ordinal))
+            {
+                var defaultNs = RetainedStaticContext.GetUriForPrefix("", true) ?? NamespaceUri.Null;
+                qName = new StructuredQName("", defaultNs, lexicalName);
+            }
+            else
+            {
+                qName = StructuredQName.FromLexicalQName(lexicalName, false, StructuredQName.Qupl, RetainedStaticContext);
+            }
+        }
+        catch (XPathException e)
+        {
+            throw e.WithErrorCode("XTDE1428");
+        }
+        if (!qName.HasUri(NamespaceUri.Schema))
+        {
+            return false;
+        }
+        var type = BuiltInType.GetSchemaTypeByLocalName(qName.LocalPart);
+        if (type is null)
+        {
+            return false;
+        }
+        return config.XsdVersion != Configuration.Xsd10
+               || type is not BuiltInAtomicType atomic
+               || atomic.IsAllowedInXsd10;
+    }
+
+    /// <inheritdoc/>
+    public override ISequence Call(IXPathContext context, ISequence[] arguments)
+    {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        var lexicalQName = arguments[0].Head()!.StringValue;
+        return BooleanValue.Get(IsTypeAvailable(lexicalQName, context.Configuration));
+    }
+
+    /// <summary>A literal answer when the name is a literal.</summary>
+    public override Expression MakeFunctionCall(params Expression[] arguments)
+    {
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        try
+        {
+            if (arguments[0] is StringLiteral literal)
+            {
+                return Literal.MakeLiteral(BooleanValue.Get(IsTypeAvailable(literal.Stringify(), RetainedStaticContext.Configuration)));
+            }
+        }
+        catch (XPathException)
+        {
+            // left to run time
+        }
+        return base.MakeFunctionCall(arguments);
+    }
+}

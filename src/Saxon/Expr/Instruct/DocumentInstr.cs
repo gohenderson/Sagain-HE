@@ -20,8 +20,10 @@ namespace Saxon.Expr.Instruct;
 
 /// <summary>An instruction that creates a document node: XQuery's <c>document {...}</c>, or
 /// <c>xsl:document</c>.</summary>
-/// <remarks>Not ported: text-only documents (<c>TextFragmentValue</c>), which only XSLT's
-/// temporary trees use; validation, which needs a schema; export.</remarks>
+/// <remarks>A text-only document (an XSLT temporary tree holding only text) is built as a tiny
+/// tree with one text node, where the Java uses its lighter <c>TextFragmentValue</c>; the
+/// result is the same (see ARCHITECTURE.md, "Differences"). Not ported: validation, which
+/// needs a schema; export.</remarks>
 public class DocumentInstr : ParentNodeConstructor
 {
     private readonly Statistics _treeStatistics = new();
@@ -139,12 +141,42 @@ public class DocumentInstr : ParentNodeConstructor
 
     private sealed class DocumentInstrElaborator : PushElaborator
     {
+        // Java TextFragmentValue.makeTextFragment: a document node holding the text, if any.
+        private static INodeInfo MakeTextFragment(IXPathContext context, UnicodeString text, string? baseUri)
+        {
+            var controller = context.Controller ?? throw new NoDynamicContextException("No controller available");
+            var builder = new TinyBuilder(controller.MakePipelineConfiguration())
+            {
+                Durability = Durability.Temporary,
+                BaseUri = baseUri,
+            };
+            builder.SystemId = baseUri;
+            builder.Open();
+            builder.StartDocument(ReceiverOption.None);
+            if (text.Length != 0)
+            {
+                builder.Characters(text, Loc.None, ReceiverOption.None);
+            }
+            builder.EndDocument();
+            builder.Close();
+            return builder.CurrentRoot!;
+        }
+
         public override PushEvaluator ElaborateForPush()
         {
             var expr = (DocumentInstr)Expression;
             if (expr.IsTextOnly)
             {
-                throw new NotSupportedException("Text-only document nodes (XSLT temporary trees) aren't ported yet");
+                var evalAsItem = ElaborateForItem();
+                var loc = expr.Location;
+                return (output, context) =>
+                {
+                    var item = evalAsItem(context);
+                    if (item is not null)
+                    {
+                        output.Append(item, loc, ReceiverOption.AllNamespaces);
+                    }
+                };
             }
             var content = expr.ContentExpression.MakeElaborator().ElaborateForPush();
             if (!expr.IsPreservingTypes)
@@ -163,11 +195,25 @@ public class DocumentInstr : ParentNodeConstructor
         public override ItemEvaluator ElaborateForItem()
         {
             var expr = (DocumentInstr)Expression;
+            var staticBaseUri = expr.StaticBaseUriString;
             if (expr.IsTextOnly)
             {
-                throw new NotSupportedException("Text-only document nodes (XSLT temporary trees) aren't ported yet");
+                if (expr.ConstantText is { } text)
+                {
+                    return context => MakeTextFragment(context, text, staticBaseUri);
+                }
+                var textEval = expr.ContentExpression.MakeElaborator().ElaborateForPull();
+                return context =>
+                {
+                    var sb = new UnicodeBuilder();
+                    var iter = textEval(context);
+                    for (var item = iter.Next(); item is not null; item = iter.Next())
+                    {
+                        sb.Accept(item.UnicodeStringValue);
+                    }
+                    return MakeTextFragment(context, sb.ToUnicodeString(), staticBaseUri);
+                };
             }
-            var staticBaseUri = expr.StaticBaseUriString;
             var contentEval = expr.ContentExpression.MakeElaborator().ElaborateForPush();
             var hostLanguage = expr.PackageData.HostLanguage;
             var hostLanguageVersion = expr.PackageData.HostLanguageVersion;

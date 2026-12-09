@@ -102,7 +102,7 @@ public static class DocumentFn
         {
             // Get a Source from the resource resolvers
             var source = ResolveUri(href, baseUri, documentKey.ToString(), c);
-            var newDoc = Parse(source, config);
+            var newDoc = Parse(source, config, controller.IsStylesheetContainingStripSpace ? controller.SpaceStrippingRule : null);
 
             // Another thread may have built the same document and put it in the pool: if so,
             // use that one.
@@ -132,7 +132,7 @@ public static class DocumentFn
     // Java: Sender.send(source, builder, options), for a StreamSource, and the conversion of
     // the parser's errors to FODC0002. A source with neither stream nor reader is read from
     // its system ID, as the Java's XML parser does.
-    private static ITreeInfo Parse(Source source, Configuration config)
+    private static ITreeInfo Parse(Source source, Configuration config, ISpaceStrippingRule? spaceStrippingRule)
     {
         var systemId = source.SystemId;
         var ss = source as StreamSource ?? throw new XPathException(
@@ -156,9 +156,7 @@ public static class DocumentFn
                     throw new XPathException("I/O error reported by XML parser processing " + systemId, e).WithErrorCode("SXXP0003");
                 }
             }
-            return reader is not null
-                ? config.BuildDocumentTree(reader, systemId)
-                : config.BuildDocumentTree(stream!, systemId);
+            return config.BuildDocumentTree(reader, reader is null ? stream : null, systemId, spaceStrippingRule);
         }
         catch (IOException e)
         {
@@ -306,6 +304,15 @@ public static class DocumentFn
                 + href + (string.IsNullOrEmpty(baseUri) ? "" : "` with base URI `" + baseUri) + "`", ex);
         }
     }
+
+    /// <summary>The key for a stylesheet module: its absolute URI.</summary>
+    /// <param name="href">The URI, perhaps relative.</param>
+    /// <param name="baseUri">The base URI, or null.</param>
+    /// <param name="packageData">The package being compiled (which, for stylesheet parsing
+    /// options, makes no difference to the key).</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "As in the Java.")]
+    public static DocumentKey ComputeStylesheetDocumentKey(string href, string? baseUri, PackageData? packageData) =>
+        ComputeDocumentKey(href, baseUri);
 
     /// <summary>
     /// The key for a document: its absolute URI, which shows whether it is already loaded.

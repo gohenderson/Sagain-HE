@@ -31,9 +31,8 @@ namespace Saxon.Serialize;
 /// serialized (SAX, StAX, a tree builder), come with the APIs that use them.
 /// </para>
 /// <para>
-/// Ported so far: the xml, html, xhtml, text, json and adaptive output methods. Leaving the
-/// method out (the Java's <c>UncommittedSerializer</c>, which chooses xml or html by the first
-/// element) throws <see cref="NotSupportedException"/> until it is ported. Saxon-PE's methods and next-in-chain (XSLT) aren't in Saxon-HE. A user-defined
+/// Ported so far: the xml, html, xhtml, text, json and adaptive output methods, and leaving the
+/// method out (<see cref="UncommittedSerializer"/>, which chooses by the first element). Saxon-PE's methods and next-in-chain (XSLT) aren't in Saxon-HE. A user-defined
 /// method, which the Java loads as a Java class by name, isn't supported (SECURITY.md: no
 /// reflexive loading): it fails as an unknown class does in the Java (SXCH0004).
 /// </para>
@@ -83,9 +82,11 @@ public class SerializerFactory
         {
             (props, parameters) = ReadParameterDocument(paramDoc!, props, charMapIndex);
         }
-        var method = props.GetProperty(OutputKeys.Method)
-            ?? throw new NotSupportedException(
-                "Serializing with no method (the Java's UncommittedSerializer, which chooses xml or html) isn't ported yet");
+        var method = props.GetProperty(OutputKeys.Method);
+        if (method is null)
+        {
+            return NewUncommittedSerializer(writer, new Sink(pipe), parameters);
+        }
         SequenceReceiver target;
         Emitter? emitter;
         switch (method)
@@ -493,6 +494,13 @@ public class SerializerFactory
     /// <summary>The emitter of the xml method.</summary>
     /// <param name="properties">The serialization parameters.</param>
     protected virtual Emitter NewXmlEmitter(OutputProperties properties) => new XmlEmitter();
+
+    /// <summary>Makes the serializer used when no output method is given.</summary>
+    /// <param name="writer">Where the output goes.</param>
+    /// <param name="nextReceiver">The receiver to use until the method is chosen.</param>
+    /// <param name="parameters">The serialization parameters.</param>
+    protected virtual UncommittedSerializer NewUncommittedSerializer(IUnicodeWriter writer, IReceiver nextReceiver,
+        SerializationProperties parameters) => new(writer, nextReceiver, parameters);
 
     /// <summary>The emitter of the html method: HTML5's, or HTML 4's for an html-version below 5.</summary>
     /// <param name="properties">The serialization parameters.</param>

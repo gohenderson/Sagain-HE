@@ -16,12 +16,10 @@ namespace Saxon.Trans;
 /// <see cref="Controller"/> of a query has, such as the stylesheet's modes and the initial mode.
 /// </summary>
 /// <remarks>
-/// In part: until the stylesheet compiler and packages are ported, the rule manager is given to
-/// the controller (the Java gets it from the <c>PreparedStylesheet</c>), and the initial mode is
-/// a mode of the rule manager. Not ported yet: the initial template and its parameters,
-/// <c>xsl:message</c> counters and the message handler, output destinations and
-/// <c>xsl:result-document</c>, attribute sets, accumulators, the principal output gatekeeper,
-/// and tracing.
+/// The rule manager is given to the controller (by <see cref="PreparedStylesheet.NewController"/>
+/// or by a test), and the initial mode is a mode of the rule manager. Not ported yet:
+/// <c>xsl:result-document</c> and output URI resolvers, attribute sets, accumulators, the
+/// principal output gatekeeper, streaming, multithreading and tracing.
 /// </remarks>
 public class XsltController : Controller
 {
@@ -34,7 +32,43 @@ public class XsltController : Controller
     public XsltController(Configuration config, Executable? executable)
         : base(config, executable)
     {
+        var smh = new Lib.StandardMessageHandler(config);
+        MessageHandler = smh.Accept;
     }
+
+    private readonly Dictionary<StructuredQName, int> _messageCounters = new();
+
+    /// <summary>
+    /// What receives the output of <c>xsl:message</c> and <c>xsl:assert</c>; by default a
+    /// <see cref="Lib.StandardMessageHandler"/>.
+    /// </summary>
+    public Action<Api.Message> MessageHandler { get; set; }
+
+    /// <summary>Counts a message with a given error code.</summary>
+    /// <param name="code">The message's error code.</param>
+    public void IncrementMessageCounter(StructuredQName code)
+    {
+        lock (_messageCounters)
+        {
+            _messageCounters.TryGetValue(code, out var n);
+            _messageCounters[code] = n + 1;
+        }
+    }
+
+    /// <summary>How many messages have been written, for each error code.</summary>
+    public IDictionary<StructuredQName, int> MessageCounters
+    {
+        get
+        {
+            lock (_messageCounters)
+            {
+                return new Dictionary<StructuredQName, int>(_messageCounters);
+            }
+        }
+    }
+
+    /// <summary>Whether <c>xsl:assert</c> instructions are evaluated; true by default.</summary>
+    public bool AssertionsEnabled { get; set; } = true;
 
     /// <inheritdoc/>
     public override RuleManager? RuleManager => _ruleManager;
@@ -87,5 +121,120 @@ public class XsltController : Controller
         context.SetCurrentMode(mode.DeclaringComponent);
         context.SetCurrentComponent(mode.DeclaringComponent);
         mode.ApplyTemplates(parameters, tunnelParameters, null, output, context, Expr.Parser.Loc.None);
+    }
+
+    private Dictionary<StructuredQName, ISequence>? _initialTemplateParams;
+    private Dictionary<StructuredQName, ISequence>? _initialTemplateTunnelParams;
+
+    /// <summary>Sets the parameters for the initial template or initial mode.</summary>
+    /// <param name="parameters">The parameters, by name.</param>
+    /// <param name="tunnel">Whether they are tunnel parameters.</param>
+    public void SetInitialTemplateParameters(IDictionary<StructuredQName, ISequence> parameters, bool tunnel)
+    {
+        var copy = new Dictionary<StructuredQName, ISequence>(parameters ?? throw new ArgumentNullException(nameof(parameters)));
+        if (tunnel)
+        {
+            _initialTemplateTunnelParams = copy;
+        }
+        else
+        {
+            _initialTemplateParams = copy;
+        }
+    }
+
+    /// <summary>The parameters for the initial template or initial mode, or null.</summary>
+    /// <param name="tunnel">Whether to get the tunnel parameters.</param>
+    public IReadOnlyDictionary<StructuredQName, ISequence>? GetInitialTemplateParameters(bool tunnel) =>
+        tunnel ? _initialTemplateTunnelParams : _initialTemplateParams;
+
+    /// <summary>
+    /// Runs the transformation by applying templates in the initial mode to a sequence of
+    /// items, sending the principal result to a receiver, which is opened and closed.
+    /// </summary>
+    /// <remarks>
+    /// The Java's input preprocessing does nothing here: there is one configuration class, no
+    /// schema validation, no accumulators, and supplied trees aren't wrapped to strip
+    /// whitespace (build them with <see cref="Controller.MakeSourceTree"/> instead).
+    /// </remarks>
+    /// <param name="source">The items to apply templates to.</param>
+    /// <param name="destination">Where the principal result goes.</param>
+    /// <exception cref="XPathException">A dynamic error, or XTDE0045 if the initial mode doesn't
+    /// exist or isn't public or final.</exception>
+    public void ApplyTemplates(ISequence source, Event.IReceiver destination)
+    {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+        var dest = PrepareOutputReceiver(destination);
+        var initialContext = NewXPathContext();
+        initialContext.Origin = this;
+        var mode = InitialMode;
+        if (Executable is PreparedStylesheet pss && !pss.IsEligibleInitialMode(_initialMode))
+        {
+            throw new XPathException("Requested initial mode " + mode.ModeName.DisplayName + " is not public or final", "XTDE0045");
+        }
+        var ordinaryParams = _initialTemplateParams is null ? null : new ParameterSet(_initialTemplateParams);
+        var tunnelParams = _initialTemplateTunnelParams is null ? null : new ParameterSet(_initialTemplateTunnelParams);
+        initialContext.TrackFocus(source.Iterate());
+        initialContext.SetCurrentMode(_initialMode);
+        initialContext.SetCurrentComponent(_initialMode);
+        mode.ApplyTemplates(ordinaryParams, tunnelParams, null, dest, initialContext, Expr.Parser.Loc.None);
+        dest.Close();
+    }
+
+    /// <summary>
+    /// Runs the transformation by calling a named template, sending the principal result to a
+    /// receiver, which is opened and closed. The global context item, if there is one, is the
+    /// context item.
+    /// </summary>
+    /// <param name="initialTemplateName">The template's name.</param>
+    /// <param name="destination">Where the principal result goes.</param>
+    /// <exception cref="XPathException">A dynamic error, or XTDE0040 if the template doesn't exist
+    /// or isn't public or final.</exception>
+    public void CallTemplate(StructuredQName initialTemplateName, Event.IReceiver destination)
+    {
+        if (initialTemplateName is null)
+        {
+            throw new ArgumentNullException(nameof(initialTemplateName));
+        }
+        var dest = PrepareOutputReceiver(destination);
+        var initialContext = NewXPathContext();
+        initialContext.Origin = this;
+        if (GlobalContextValue is not null)
+        {
+            initialContext.CurrentIterator = new Tree.Iter.ManualIterator(GlobalContextValue.Head());
+        }
+        var ordinaryParams = _initialTemplateParams is null ? null : new ParameterSet(_initialTemplateParams);
+        var tunnelParams = _initialTemplateTunnelParams is null ? null : new ParameterSet(_initialTemplateTunnelParams);
+        var pack = (Style.StylesheetPackage)Executable!.TopLevelPackage!;
+        var initialComponent = pack.GetComponent(new SymbolicName(StandardNames.XslTemplate, initialTemplateName))
+            ?? throw new XPathException("Template " + initialTemplateName.DisplayName + " does not exist", "XTDE0040");
+        if (!pack.IsImplicitPackage && initialComponent.Visibility is not (Visibility.Public or Visibility.Final))
+        {
+            throw new XPathException("Template " + initialTemplateName.DisplayName + " is " +
+                                     initialComponent.Visibility.ToString().ToLowerInvariant(), "XTDE0040");
+        }
+        var t = (NamedTemplate)initialComponent.Actor;
+        var c2 = initialContext.NewContext();
+        c2.SetCurrentComponent(initialComponent);
+        c2.OpenStackFrame(t.StackFrameMap!);
+        c2.SetLocalParameters(ordinaryParams);
+        c2.SetTunnelParameters(tunnelParams);
+        t.Expand(dest, c2);
+        dest.Close();
+    }
+
+    // The Java wraps the destination in a PrincipalOutputGatekeeper when the stylesheet writes
+    // secondary results; xsl:result-document isn't ported yet.
+    private static Event.ComplexContentOutputter PrepareOutputReceiver(Event.IReceiver destination)
+    {
+        if (destination is null)
+        {
+            throw new ArgumentNullException(nameof(destination));
+        }
+        var cco = new Event.ComplexContentOutputter(destination) { SystemId = destination.SystemId };
+        cco.Open();
+        return cco;
     }
 }

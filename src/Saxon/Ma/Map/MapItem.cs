@@ -461,4 +461,9 @@ public abstract class MapItem : MapOrArray
     public static readonly CallableFunction MapConstructorDuplicatesAction = new(
         (context, arguments) => throw new XPathException("Duplicate key in map constructor", "XQDY0137"),
         new SpecificFunctionType([], SequenceType.AnySequence));
+
+    /// <summary>The duplicates action of <c>xsl:map</c>: XTDE3365 for any duplicate key.</summary>
+    public static readonly CallableFunction XslMapDuplicatesAction = new(
+        (context, arguments) => throw new XPathException("Duplicate key in xsl:map instruction", "XTDE3365"),
+        new SpecificFunctionType([], SequenceType.AnySequence));
 }

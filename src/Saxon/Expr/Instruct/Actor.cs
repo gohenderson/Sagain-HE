@@ -87,6 +87,106 @@ public abstract class Actor : ILocation
     public Component MakeDeclaringComponent(Visibility visibility) =>
         DeclaringComponent ??= Component.MakeComponent(this, visibility, VisibilityProvenance.Defaulted);
 
+    /// <summary>Makes the component this actor is the code of, in a package, if it hasn't been made.</summary>
+    /// <param name="visibility">The component's visibility.</param>
+    /// <param name="declaringPackage">The package that declares it.</param>
+    /// <returns>The component.</returns>
+    public Component MakeDeclaringComponent(Visibility visibility, Style.StylesheetPackage declaringPackage) =>
+        DeclaringComponent ??= Component.MakeComponent(this, visibility, VisibilityProvenance.Defaulted, declaringPackage, declaringPackage);
+
+    /// <summary>
+    /// The component this actor is the code of, made if it hasn't been, with the visibility
+    /// its declaration gives (public for a global parameter, private otherwise, by default).
+    /// </summary>
+    /// <param name="declaration">The declaration.</param>
+    /// <returns>The component.</returns>
+    public Component ObtainDeclaringComponent(Style.StyleElement declaration)
+    {
+        if (declaration is null)
+        {
+            throw new ArgumentNullException(nameof(declaration));
+        }
+        if (DeclaringComponent is null)
+        {
+            var declaringPackage = declaration.ContainingPackage;
+            var defaultVisibility = declaration is Style.XSLGlobalParam ? Visibility.Public : Visibility.Private;
+            var declaredVisibility = declaration.DeclaredVisibility;
+            var actualVisibility = declaredVisibility == Visibility.Undefined ? defaultVisibility : declaredVisibility;
+            var provenance = declaredVisibility == Visibility.Undefined ? VisibilityProvenance.Defaulted : VisibilityProvenance.Explicit;
+            DeclaringComponent = Component.MakeComponent(this, actualVisibility, provenance, declaringPackage, declaringPackage);
+        }
+        return DeclaringComponent;
+    }
+
+    /// <summary>
+    /// Gives each reference to another component in the body a binding slot in the component's
+    /// table of bindings, if the component was declared in this package.
+    /// </summary>
+    /// <param name="pack">The package.</param>
+    public virtual void AllocateAllBindingSlots(Style.StylesheetPackage pack)
+    {
+        if (Body is not null && DeclaringComponent!.DeclaringPackage == pack && PackageData!.IsXslt)
+        {
+            AllocateBindingSlotsRecursive(pack, this, Body, DeclaringComponent.ComponentBindings);
+        }
+    }
+
+    /// <summary>Gives each component reference in an expression a binding slot.</summary>
+    /// <param name="pack">The package.</param>
+    /// <param name="p">The component whose code the expression is part of.</param>
+    /// <param name="exp">The expression.</param>
+    /// <param name="bindings">The component's bindings.</param>
+    public static void AllocateBindingSlotsRecursive(Style.StylesheetPackage pack, Actor p, Expression exp, IList<ComponentBinding> bindings)
+    {
+        if (p is null)
+        {
+            throw new ArgumentNullException(nameof(p));
+        }
+        if (exp is null)
+        {
+            throw new ArgumentNullException(nameof(exp));
+        }
+        if (exp is IComponentInvocation invocation)
+        {
+            p.ProcessComponentReference(pack, invocation, bindings);
+        }
+        foreach (var o in exp.Operands())
+        {
+            AllocateBindingSlotsRecursive(pack, p, o.ChildExpression, bindings);
+        }
+    }
+
+    private void ProcessComponentReference(Style.StylesheetPackage pack, IComponentInvocation invocation, IList<ComponentBinding> bindings)
+    {
+        var name = invocation.SymbolicName;
+        if (name is null)
+        {
+            // there is no target component, e.g. with xsl:next-match or xsl:apply-imports
+            return;
+        }
+        var target = pack.GetComponent(name);
+        if (target is null && name.ComponentName.HasUri(NamespaceUri.Xslt) && name.ComponentName.LocalPart == "original")
+        {
+            target = pack.GetOverriddenComponent(SymbolicName);
+        }
+        if (target is null)
+        {
+            throw new InvalidOperationException("Target of component reference " + name + " is undefined");
+        }
+        if (invocation.BindingSlot >= 0)
+        {
+            throw new InvalidOperationException("**** Component reference " + name + " is already bound");
+        }
+        var cb = new ComponentBinding(name, target);
+        lock (bindings)
+        {
+            // bug 6348
+            var slot = bindings.Count;
+            bindings.Add(cb);
+            invocation.BindingSlot = slot;
+        }
+    }
+
     /// <summary>Evaluates the body in push mode.</summary>
     /// <param name="output">The destination.</param>
     /// <param name="context">The dynamic context.</param>

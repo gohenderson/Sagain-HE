@@ -65,6 +65,29 @@ public class Configuration
     public bool XQueryMultipleModuleImports { get; set; }
 
     /// <summary>
+    /// Whether locations in diagnostics keep the node they refer to, such as the stylesheet
+    /// element of an <see cref="Tree.AttributeLocation"/> (Feature.RETAIN_NODE_FOR_DIAGNOSTICS);
+    /// false by default.
+    /// </summary>
+    public bool RetainNodeForDiagnostics { get; set; }
+
+    /// <summary>
+    /// The XPath version for XPath expressions in XSLT stylesheets (Feature.XPATH_VERSION_FOR_XSLT):
+    /// 31 by default.
+    /// </summary>
+    public int XPathVersionForXslt { get; set; } = 31;
+
+    /// <summary>
+    /// Whether <c>xsl:evaluate</c> is disabled (Feature.DISABLE_XSL_EVALUATE), which
+    /// <c>system-property('xsl:supports-dynamic-evaluation')</c> reports; false by default.
+    /// </summary>
+    public bool DisableXslEvaluate { get; set; }
+
+    /// <summary>The edition code of this software (Java <c>getEditionCode()</c>): "HE".</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance property, as in the Java, which other editions override.")]
+    public string EditionCode => SaxonVersion.SoftwareEdition;
+
+    /// <summary>
     /// The module URI resolver used for XQuery <c>import module</c> when the static query
     /// context has none, or its resolver gives null (Java <c>getStandardModuleURIResolver()</c>).
     /// </summary>
@@ -326,6 +349,12 @@ public class Configuration
         _ => throw new ArgumentException("Unsupported function library version " + version + " (must be 20|30|31|40)", nameof(version)),
     };
 
+    /// <summary>The functions available in XSLT static expressions (<c>use-when</c>).</summary>
+    /// <param name="version">The XSLT version times ten.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method, as in the Java, which Saxon-PE overrides.")]
+    public Functions.Registry.BuiltInFunctionSet GetUseWhenFunctionLibrary(int version) =>
+        Functions.Registry.UseWhen30FunctionSet.GetInstance(version);
+
     /// <summary>The functions in the <c>fn:</c> namespace defined in the F&amp;O specification for an XPath version.</summary>
     /// <param name="version">The XPath version times ten (20, 30, 31).</param>
     /// <exception cref="ArgumentException">40, which needs Saxon-PE.</exception>
@@ -524,6 +553,12 @@ public class Configuration
     public bool LineNumbering { get; set; }
 
     /// <summary>
+    /// A new error reporter: a <see cref="StandardErrorReporter"/> writing to <see cref="Logger"/>.
+    /// (Java <c>makeErrorReporter()</c>.)
+    /// </summary>
+    public virtual IErrorReporter MakeErrorReporter() => new StandardErrorReporter(Logger);
+
+    /// <summary>
     /// Where this configuration's messages go, such as the optimizer's trace, and by default
     /// the output of <c>fn:trace</c> (Java <c>getLogger()</c>/<c>setLogger()</c>); a
     /// <see cref="StandardLogger"/> writing to standard error unless set.
@@ -608,7 +643,21 @@ public class Configuration
     /// <param name="systemId">The document's URI, or null.</param>
     /// <param name="model">The kind of tree to build.</param>
     /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
-    public ITreeInfo BuildDocumentTree(XmlReader reader, string? systemId, TreeModel model)
+    public ITreeInfo BuildDocumentTree(XmlReader reader, string? systemId, TreeModel model) =>
+        BuildDocumentTree(reader, systemId, model, null);
+
+    /// <summary>
+    /// Builds a tree of a given kind from a whole document read by <paramref name="reader"/>,
+    /// removing whitespace text nodes as a space-stripping rule says (Java
+    /// <c>buildDocumentTree(Source, ParseOptions)</c> with a tree model and space-stripping
+    /// rule in the options).
+    /// </summary>
+    /// <param name="reader">The reader, positioned at the start of the document.</param>
+    /// <param name="systemId">The document's URI, or null.</param>
+    /// <param name="model">The kind of tree to build.</param>
+    /// <param name="spaceStrippingRule">Which whitespace text nodes to remove, or null to keep them all.</param>
+    /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
+    public ITreeInfo BuildDocumentTree(XmlReader reader, string? systemId, TreeModel model, ISpaceStrippingRule? spaceStrippingRule)
     {
         if (model is null)
         {
@@ -618,7 +667,12 @@ public class Configuration
         var builder = model.MakeBuilder(pipe);
         builder.LineNumbering = LineNumbering;
         builder.SystemId = systemId;
-        XmlReaderSender.Send(reader, builder, systemId);
+        IReceiver receiver = builder;
+        if (spaceStrippingRule is not null && spaceStrippingRule != NoElementsSpaceStrippingRule.Instance)
+        {
+            receiver = spaceStrippingRule.MakeStripper(builder) ?? receiver;
+        }
+        XmlReaderSender.Send(reader, receiver, systemId);
         var newDoc = builder.CurrentRoot!;
         if (newDoc.NodeKind != Type.SaxonType.Document)
         {
@@ -652,6 +706,23 @@ public class Configuration
     {
         using var reader = XmlReader.Create(input, XmlReaderSender.MakeReaderSettings(), systemId);
         return BuildDocumentTree(reader, systemId, model);
+    }
+
+    /// <summary>
+    /// Parses a document from text or bytes and builds a tiny tree, removing whitespace text
+    /// nodes as a space-stripping rule says.
+    /// </summary>
+    /// <param name="text">The document's text, or null to read <paramref name="bytes"/>.</param>
+    /// <param name="bytes">The document's bytes, read when <paramref name="text"/> is null.</param>
+    /// <param name="systemId">The document's URI, or null.</param>
+    /// <param name="spaceStrippingRule">Which whitespace text nodes to remove, or null to keep them all.</param>
+    /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
+    public ITreeInfo BuildDocumentTree(TextReader? text, Stream? bytes, string? systemId, ISpaceStrippingRule? spaceStrippingRule)
+    {
+        using var reader = text is not null
+            ? XmlReader.Create(text, XmlReaderSender.MakeReaderSettings(), systemId)
+            : XmlReader.Create(bytes ?? throw new ArgumentNullException(nameof(bytes)), XmlReaderSender.MakeReaderSettings(), systemId);
+        return BuildDocumentTree(reader, systemId, TreeModel.TinyTree, spaceStrippingRule);
     }
 
     /// <summary>

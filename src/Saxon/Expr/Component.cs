@@ -15,10 +15,7 @@ namespace Saxon.Expr;
 /// variable or an attribute set): the code (its <see cref="Actor"/>) together with its
 /// visibility and the bindings of the references it makes to other components.
 /// </summary>
-/// <remarks>
-/// Not ported yet: the containing and declaring packages (<c>StylesheetPackage</c>), which come
-/// with packages; and exporting components.
-/// </remarks>
+/// <remarks>Not ported: exporting components (SEF files).</remarks>
 public class Component
 {
     private Actor _actor = null!;
@@ -32,14 +29,33 @@ public class Component
     /// <param name="visibility">Its visibility.</param>
     /// <param name="provenance">Where its visibility came from.</param>
     /// <returns>The component: a <see cref="M"/> for a mode.</returns>
-    public static Component MakeComponent(Actor actor, Visibility visibility, VisibilityProvenance provenance)
+    public static Component MakeComponent(Actor actor, Visibility visibility, VisibilityProvenance provenance) =>
+        MakeComponent(actor, visibility, provenance, null, null);
+
+    /// <summary>Makes a component in a package.</summary>
+    /// <param name="actor">The code of the component.</param>
+    /// <param name="visibility">Its visibility.</param>
+    /// <param name="provenance">Where its visibility came from.</param>
+    /// <param name="containingPackage">The package it is in.</param>
+    /// <param name="declaringPackage">The package that declares it (another, if it came from a used package).</param>
+    /// <returns>The component: a <see cref="M"/> for a mode.</returns>
+    public static Component MakeComponent(Actor actor, Visibility visibility, VisibilityProvenance provenance,
+                                          Style.StylesheetPackage? containingPackage, Style.StylesheetPackage? declaringPackage)
     {
         Component c = actor is Mode ? new M() : new Component();
         c._actor = actor ?? throw new ArgumentNullException(nameof(actor));
         c.Visibility = visibility;
         c.VisibilityProvenance = provenance;
+        c.ContainingPackage = containingPackage;
+        c.DeclaringPackage = declaringPackage;
         return c;
     }
+
+    /// <summary>The package the component is in, or null outside XSLT.</summary>
+    public Style.StylesheetPackage? ContainingPackage { get; private set; }
+
+    /// <summary>The package that declares the component, or null outside XSLT.</summary>
+    public Style.StylesheetPackage? DeclaringPackage { get; private set; }
 
     /// <summary>The bindings of the references the component makes to other components,
     /// indexed by binding slot.</summary>

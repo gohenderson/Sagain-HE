@@ -1,0 +1,88 @@
+// Ported from net/sf/saxon/style/UseWhenStaticContext.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Expr;
+using Saxon.Expr.Parser;
+using Saxon.Functions;
+using Saxon.Functions.Registry;
+using Saxon.Lib;
+using Saxon.Om;
+using Saxon.Sxpath;
+using Saxon.Trans;
+
+namespace Saxon.Style;
+
+/// <summary>
+/// The static context for an XPath expression evaluated while a stylesheet is read: a
+/// <c>use-when</c> attribute, a shadow attribute, or a static variable or parameter.
+/// </summary>
+public class UseWhenStaticContext : AbstractStaticContext
+{
+    private readonly INamespaceResolver _namespaceContext;
+
+    /// <summary>Makes the context.</summary>
+    /// <param name="compilation">The compilation.</param>
+    /// <param name="namespaceContext">The namespaces in scope where the expression appears.</param>
+    public UseWhenStaticContext(Compilation compilation, INamespaceResolver namespaceContext)
+    {
+        Compilation = compilation ?? throw new ArgumentNullException(nameof(compilation));
+        var config = compilation.Configuration;
+        SetConfiguration(config);
+        if (compilation.PackageData is { } packageData)
+        {
+            PackageData = packageData;
+        }
+        _namespaceContext = namespaceContext;
+        var version = compilation.CompilerInfo.XsltVersion;
+        SetXPathLanguageLevel(version == 40 ? 40 : 31);
+        var lib = new FunctionLibraryList();
+        lib.AddFunctionLibrary(config.GetUseWhenFunctionLibrary(version));
+        lib.AddFunctionLibrary(config.GetBuiltInExtensionLibraryList(version));
+        lib.AddFunctionLibrary(new ConstructorFunctionLibrary(config));
+        // (The Java adds the integrated function library and extension binders, which aren't ported.)
+        SetFunctionLibrary(lib);
+        DefaultCollationName = NamespaceConstant.CodepointCollationUri;
+        DefaultFunctionNamespace = NamespaceUri.Fn;
+        IsInBackwardsCompatibleMode = false;
+        WarningHandler = (message, code, locator) =>
+        {
+            // (The Java's constructor needs a code; a warning without one is reported without one.)
+            var incident = code is null ? new XmlProcessingIncident(message) : new XmlProcessingIncident(message, code);
+            incident.Location = locator ?? Loc.None;
+            compilation.CompilerInfo.ErrorReporter.Report(incident.AsWarning());
+        };
+    }
+
+    /// <summary>The compilation.</summary>
+    public Compilation Compilation { get; }
+
+    /// <inheritdoc/>
+    public override string? SystemId => StaticBaseUri;
+
+    /// <summary>A reference to a static variable, as a literal holding its value.</summary>
+    /// <exception cref="XPathException">XPST0008: the variable isn't a static variable in scope.</exception>
+    public override Expression BindVariable(StructuredQName qName)
+    {
+        if (qName is null)
+        {
+            throw new ArgumentNullException(nameof(qName));
+        }
+        var val = Compilation.GetStaticVariable(qName);
+        if (val is not null)
+        {
+            return Literal.MakeLiteral(val);
+        }
+        throw new XPathException(
+            "Variables (other than XSLT 3.0 static variables) cannot be used in a static expression: " + qName.DisplayName,
+            "XPST0008").AsStaticError();
+    }
+
+    /// <inheritdoc/>
+    public override INamespaceResolver NamespaceResolver => _namespaceContext;
+
+    /// <inheritdoc/>
+    public override OptimizerOptions OptimizerOptions => Configuration.OptimizerOptions;
+}

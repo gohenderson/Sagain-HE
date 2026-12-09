@@ -164,10 +164,14 @@ public abstract class ElementCreator : ParentNodeConstructor
         }
     }
 
-    /// <summary>Throws if the element would need validating, which needs a schema (Saxon-EE).</summary>
+    /// <summary>
+    /// Throws if the element would need validating, which needs a schema (Saxon-EE). Where the
+    /// Java asks the schema for a validator (when types aren't preserved), Saxon-HE's gives
+    /// none for strip and preserve, so those go on as they are.
+    /// </summary>
     internal void CheckNotValidating()
     {
-        if (!IsPreservingTypes)
+        if (!IsPreservingTypes && (SchemaType is not null || ValidationAction is not (Validation.Strip or Validation.Preserve)))
         {
             throw new NotSupportedException("Validating a constructed element needs a schema (Saxon-EE)");
         }

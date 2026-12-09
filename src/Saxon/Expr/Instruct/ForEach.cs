@@ -89,7 +89,11 @@ public class ForEach : Instruction, IContextSwitchingExpression
         }
         _selectOp.TypeCheck(visitor, contextInfo);
         var selectType = Select.ItemType;
-        if (selectType == ErrorType.Instance)
+        // SAXON-BUGS.md 80: the Java returns an empty sequence whenever the select's item type is
+        // ErrorType, which is also the type of an expression that always fails (fn:error(), or
+        // one the optimizer has found will fail): the error is lost. Only an empty select is
+        // dropped here.
+        if (selectType == ErrorType.Instance && Select.Cardinality == StaticProperty.Empty)
         {
             return Literal.MakeEmptySequence();
         }

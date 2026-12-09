@@ -95,6 +95,8 @@ a test (CLAUDE.md).
 | 76 | `tree/linked/ParentNodeImpl.convertForeignNode` | An element inserted from another tree model has sequence numbers from 1: the same `generate-id()` as another element, and the wrong document order | [#55] | No |
 | 77 | `tree/linked/DocumentImpl.registerID` | Adding an ID attribute before the ID index is built makes an index with only that ID | [#55] | No |
 | 78 | `tree/linked/LinkedTreeBuilder.getCurrentLeafNode` | Is null while the tree is being built, so `LinkedBuilderMonitor` marks no text, comment or processing instruction | [#55] | No |
+| 79 | `style/XSLTemplate.prepareAttributes` | The XTSE0530 message for an invalid `priority` shows 0.0, not the value given | [#56] | No |
+| 80 | `expr/instruct/ForEach.typeCheck` | A `select` that always fails (`error()`, or one the optimizer finds will fail) is dropped, so the error is lost and nothing is output | [#56] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1202,6 +1204,25 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `XQueryTests.AComputedNamespacePrefixHasItsWhitespaceRemoved`.
 - **Reported to Saxonica:** no.
 
+### 80. `ForEach.typeCheck` drops a `select` that always fails
+
+- **Java:** `expr/instruct/ForEach.java`, `typeCheck()`, lines 313-316.
+- **What goes wrong:** when the `select` expression's static item type is `ErrorType`, the
+  instruction is replaced by an empty sequence. That is the type of an empty sequence, which is
+  what the check is for, but also of an expression that can only raise an error: a call of
+  `fn:error`, or the `ErrorExpression` the optimizer puts in place of one it has found will
+  always fail (an `xsl:sort` with `data-type="date"`, say). The error is lost and the
+  instruction quietly outputs nothing.
+- **Confirmed:** on the Java reference build: `<xsl:for-each select="error(xs:QName('xs:E1'))">`
+  gives an empty result and no error; so does a for-each with `<xsl:sort data-type="date"/>`
+  (after warning SXWN9027 "Evaluation will always throw a dynamic error"), while the same sort
+  with `data-type="{$d}"`, `$d` being "date", fails with XTDE0030.
+- **Port:** drops the instruction only when the `select` is empty (its cardinality is empty
+  too); otherwise the error is raised when it runs.
+- **Test:** `XsltTests.AForEachWhoseSelectAlwaysFailsRaisesTheError` (and
+  `XsltTests.AForEachOverNothingGivesNothing`).
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.query`
 
 ### 64. `StaticQueryContext.declareGlobalVariable` gives a node value no static context
@@ -1330,6 +1351,22 @@ changes linked trees through the API.
 - **Test:** `LinkedTreeTests.TheBuilderMonitorMarksTextCommentsAndProcessingInstructions`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.style`
+
+### 79. `XSLTemplate.prepareAttributes` shows 0.0 for an invalid priority
+
+- **Java:** `style/XSLTemplate.java`, `prepareAttributes()`, lines 342-351.
+- **What goes wrong:** when the `priority` attribute isn't a valid decimal, the XTSE0530 message
+  is built from the `priority` field, which hasn't been set yet (it is parsed from the
+  attribute on the next line), so it always says "Invalid numeric value for priority (0.0)"
+  rather than showing the value that is wrong.
+- **Confirmed:** on the Java reference build: `<xsl:template match="a" priority="x"/>` fails with
+  "Invalid numeric value for priority (0.0)" (`XsltReference.expected.txt`).
+- **Port:** shows the attribute's value: "Invalid numeric value for priority (x)".
+- **Test:** `XsltTests.AnInvalidPriorityIsShownInTheError`, and `XsltReferenceTests`, which
+  expects the attribute's value on that line.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1376,3 +1413,4 @@ owner of this repository.
 [#51]: https://github.com/gohenderson/XsltSharp/pull/51
 [#52]: https://github.com/gohenderson/XsltSharp/pull/52
 [#55]: https://github.com/gohenderson/XsltSharp/pull/55
+[#56]: https://github.com/gohenderson/XsltSharp/pull/56

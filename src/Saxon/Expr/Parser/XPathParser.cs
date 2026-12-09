@@ -1129,6 +1129,69 @@ public class XPathParser
         return SequenceType.MakeSequenceType(primaryType, occurrenceFlag);
     }
 
+    /// <summary>
+    /// Parses a SequenceType written on its own, such as an XSLT <c>as</c> attribute.
+    /// (Java <c>parseSequenceType(String, StaticContext)</c>.)
+    /// </summary>
+    /// <param name="input">The text of the sequence type.</param>
+    /// <param name="env">The static context.</param>
+    /// <returns>The sequence type.</returns>
+    /// <exception cref="XPathException">A syntax or static error.</exception>
+    public SequenceType ParseSequenceType(string input, IStaticContext env)
+    {
+        _env = env ?? throw new ArgumentNullException(nameof(env));
+        SetLanguage(ParsedLanguage.SequenceType, env.XPathVersion);
+        if (_qNameParser is null)
+        {
+            _qNameParser = new QNameParser(env.NamespaceResolver);
+            if (LanguageVersion >= 30)
+            {
+                _qNameParser = _qNameParser.WithAcceptEQName(true, LanguageVersion);
+            }
+        }
+        _t = new Tokenizer
+        {
+            LanguageLevel = LanguageVersion,
+            AllowSaxonExtensions = env.Configuration.AllowSyntaxExtensions || LanguageVersion == 40,
+        };
+        return ParseWholeSequenceType(input);
+    }
+
+    /// <summary>
+    /// Parses a SequenceType that may use Saxon's extended item types, such as a
+    /// <c>saxon:as</c> attribute. (Java <c>parseExtendedSequenceType</c>.)
+    /// </summary>
+    /// <param name="input">The text of the sequence type.</param>
+    /// <param name="env">The static context.</param>
+    /// <returns>The sequence type.</returns>
+    /// <exception cref="XPathException">A syntax or static error.</exception>
+    public SequenceType ParseExtendedSequenceType(string input, IStaticContext env)
+    {
+        _env = env ?? throw new ArgumentNullException(nameof(env));
+        Language = ParsedLanguage.ExtendedItemType;
+        LanguageVersion = 40;
+        _t = new Tokenizer { LanguageLevel = 40, AllowSaxonExtensions = true };
+        return ParseWholeSequenceType(input);
+    }
+
+    private SequenceType ParseWholeSequenceType(string input)
+    {
+        try
+        {
+            _t!.Tokenize(input, 0, -1);
+        }
+        catch (XPathException err)
+        {
+            Grumble(err.Message);
+        }
+        var req = ParseSequenceType();
+        if (_t!.CurrentToken != Token.Eof)
+        {
+            Grumble("Unexpected token " + CurrentTokenDisplay() + " beyond end of SequenceType");
+        }
+        return req;
+    }
+
     /// <summary>Parses an optional occurrence indicator (<c>*</c>, <c>+</c> or <c>?</c>).</summary>
     /// <returns>The cardinality it stands for (exactly one if there is none).</returns>
     public int ParseOccurrenceIndicator()

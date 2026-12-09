@@ -15,7 +15,7 @@ namespace Saxon.Functions.Registry;
 /// The functions available in XSLT 3.0: XPath 3.1's and XSLT's own. Built-in functions that
 /// the optimizer calls are made from this set, as in the Java.
 /// </summary>
-/// <remarks>XSLT isn't ported yet, so its own functions are registered as <see cref="BuiltInFunctionSet.NotPorted"/>.</remarks>
+/// <remarks>XSLT functions not ported yet are registered as <see cref="BuiltInFunctionSet.NotPorted"/>.</remarks>
 public sealed class Xslt30FunctionSet : BuiltInFunctionSet
 {
     /// <summary>The function set.</summary>
@@ -29,9 +29,9 @@ public sealed class Xslt30FunctionSet : BuiltInFunctionSet
 
         Register("accumulator-before", 1, NotPorted("XSLT"));
 
-        Register("available-system-properties", 0, NotPorted("XSLT"));
+        Register("available-system-properties", 0, e => e.Populate(() => new AvailableSystemProperties(), BuiltInAtomicType.QName, Star, Late));
 
-        Register("current", 0, NotPorted("XSLT"));
+        Register("current", 0, e => e.Populate(() => new Current(), AnyItemType.Instance, One, Late));
 
         Register("current-group", 0, NotPorted("XSLT"));
 
@@ -49,11 +49,15 @@ public sealed class Xslt30FunctionSet : BuiltInFunctionSet
 
         Register("document", 2, NotPorted("XSLT"));
 
-        Register("element-available", 1, NotPorted("XSLT"));
+        Register("element-available", 1, e => e.Populate(() => new ElementAvailable(), BuiltInAtomicType.Boolean, One, Ns)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
-        Register("function-available", 1, NotPorted("XSLT"));
+        Register("function-available", 1, e => e.Populate(() => new FunctionAvailable(), BuiltInAtomicType.Boolean, One, Ns | Late)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
-        Register("function-available", 2, NotPorted("XSLT"));
+        Register("function-available", 2, e => e.Populate(() => new FunctionAvailable(), BuiltInAtomicType.Boolean, One, Ns | Late)
+                .Arg(0, BuiltInAtomicType.String, One, null)
+                .Arg(1, BuiltInAtomicType.Integer, One, null));
 
         Register("key", 2, NotPorted("XSLT"));
 
@@ -63,16 +67,24 @@ public sealed class Xslt30FunctionSet : BuiltInFunctionSet
 
         Register("stream-available", 1, NotPorted("XSLT"));
 
-        Register("system-property", 1, NotPorted("XSLT"));
+        Register("system-property", 1, e => e.Populate(() => new SystemProperty(), BuiltInAtomicType.String, One, Ns | Late)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
-        Register("type-available", 1, NotPorted("XSLT"));
+        Register("type-available", 1, e => e.Populate(() => new TypeAvailable(), BuiltInAtomicType.Boolean, One, Ns)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
-        Register("unparsed-entity-public-id", 1, NotPorted("XSLT"));
+        Register("unparsed-entity-public-id", 1, e => e.Populate(() => new UnparsedEntity.UnparsedEntityPublicId(), BuiltInAtomicType.String, One, CDoc | Late)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
-        Register("unparsed-entity-public-id", 2, NotPorted("XSLT"));
+        Register("unparsed-entity-public-id", 2, e => e.Populate(() => new UnparsedEntity.UnparsedEntityPublicId(), BuiltInAtomicType.String, One, 0)
+                .Arg(0, BuiltInAtomicType.String, One, null)
+                .Arg(1, AnyXNodeType.Instance, One, null));
 
-        Register("unparsed-entity-uri", 1, NotPorted("XSLT"));
+        Register("unparsed-entity-uri", 1, e => e.Populate(() => new UnparsedEntity.UnparsedEntityUri(), BuiltInAtomicType.AnyUri, One, CDoc | Late)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
-        Register("unparsed-entity-uri", 2, NotPorted("XSLT"));
+        Register("unparsed-entity-uri", 2, e => e.Populate(() => new UnparsedEntity.UnparsedEntityUri(), BuiltInAtomicType.AnyUri, One, 0)
+                .Arg(0, BuiltInAtomicType.String, One, null)
+                .Arg(1, AnyXNodeType.Instance, One, null));
     }
 }

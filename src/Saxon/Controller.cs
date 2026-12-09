@@ -17,10 +17,12 @@ namespace Saxon;
 /// current date and time, the implicit timezone, and how the focus is tracked.
 /// </summary>
 /// <remarks>
-/// Ported so far: what XPath evaluation needs, and the global variables, parameters and context
-/// item of XQuery. The rest of the Java class (the principal result, space stripping of the
-/// source, resource resolvers, error reporting, tracing and pre-evaluation of globals for it)
-/// comes with XSLT and the APIs. A supplied global context item isn't checked against the
+/// Ported so far: what XPath evaluation needs, the global variables, parameters and context
+/// item of XQuery, and space stripping of source documents built by
+/// <see cref="MakeSourceTree"/> or <c>doc()</c>. The rest of the Java class (the principal
+/// result, resource resolvers, error reporting, tracing and pre-evaluation of globals) comes
+/// with the XSLT API. Supplied trees aren't wrapped to strip them (the Java's
+/// <c>SpaceStrippedDocument</c> isn't ported). A supplied global context item isn't checked against the
 /// configuration (there is one configuration class) or for schema validation (Saxon-EE).
 /// </remarks>
 public class Controller : IContextOriginator
@@ -247,6 +249,69 @@ public class Controller : IContextOriginator
             }
         }
         GlobalContextValue = contextItem;
+    }
+
+    /// <summary>
+    /// Whether the executable is a stylesheet whose top-level package strips whitespace from
+    /// source documents (<c>xsl:strip-space</c>).
+    /// </summary>
+    public bool IsStylesheetContainingStripSpace =>
+        Executable is PreparedStylesheet pss &&
+        pss.TopLevelStylesheetPackage?.SpaceStrippingRule is { } rule &&
+        rule != NoElementsSpaceStrippingRule.Instance;
+
+    /// <summary>
+    /// The whitespace-stripping rule for source documents: the stylesheet's, or none. (The
+    /// Java's configuration-wide option to strip all whitespace isn't ported.)
+    /// </summary>
+    public ISpaceStrippingRule SpaceStrippingRule =>
+        (Executable as PreparedStylesheet)?.TopLevelStylesheetPackage?.SpaceStrippingRule
+        ?? NoElementsSpaceStrippingRule.Instance;
+
+    /// <summary>A filter that strips whitespace as <see cref="SpaceStrippingRule"/> says.</summary>
+    /// <param name="next">The receiver that gets the stripped events.</param>
+    public ProxyReceiver MakeStripper(IReceiver next) => new Stripper(SpaceStrippingRule, next);
+
+    /// <summary>
+    /// Builds a source document from a stream source, stripping whitespace as the stylesheet
+    /// says, and registers it in the document pool under its system ID. (Java
+    /// <c>makeSourceTree</c>, for a <see cref="Lib.StreamSource"/>.)
+    /// </summary>
+    /// <param name="source">The source: a stream, a reader, or a system ID to read from.</param>
+    /// <returns>The document node.</returns>
+    /// <exception cref="Trans.XPathException">The document can't be read or isn't well-formed.</exception>
+    public INodeInfo MakeSourceTree(Lib.StreamSource source)
+    {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+        var systemId = source.SystemId;
+        if (source.Stream is null && source.Reader is null && systemId is not null)
+        {
+            var existing = DocumentPool.Find(new DocumentKey(systemId));
+            if (existing is not null)
+            {
+                return existing.RootNode;
+            }
+        }
+        var rule = IsStylesheetContainingStripSpace ? SpaceStrippingRule : null;
+        ITreeInfo doc;
+        if (source.Stream is null && source.Reader is null)
+        {
+            using var stream = Resource.ResourceLoader.UrlStream(Configuration,
+                systemId ?? throw new Trans.XPathException("The source has no input and no system ID"));
+            doc = Configuration.BuildDocumentTree(null, stream, systemId, rule);
+        }
+        else
+        {
+            doc = Configuration.BuildDocumentTree(source.Reader, source.Stream, systemId, rule);
+        }
+        if (systemId is not null)
+        {
+            RegisterDocument(doc, new DocumentKey(systemId));
+        }
+        return doc.RootNode;
     }
 
     /// <summary>Removes the global context item.</summary>
