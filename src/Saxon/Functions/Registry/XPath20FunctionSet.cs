@@ -213,9 +213,12 @@ public sealed class XPath20FunctionSet : BuiltInFunctionSet
                 .Arg(0, BuiltInAtomicType.String, Star, Empty)
                 .Arg(1, AnyXNodeType.Instance, One | Nav, null));
 
-        Register("idref", 1, NotPorted("keys (xsl:key)"));
+        Register("idref", 1, e => e.Populate(() => new Idref(), AnyXNodeType.Instance, Star, CDoc | Late)
+                .Arg(0, BuiltInAtomicType.String, Star, Empty));
 
-        Register("idref", 2, NotPorted("keys (xsl:key)"));
+        Register("idref", 2, e => e.Populate(() => new Idref(), AnyXNodeType.Instance, Star, Late)
+                .Arg(0, BuiltInAtomicType.String, Star, Empty)
+                .Arg(1, AnyXNodeType.Instance, One | Nav, null));
 
         Register("implicit-timezone", 0, e => e.Populate(() => new DynamicContextAccessor.ImplicitTimezone(), BuiltInAtomicType.DayTimeDuration, One, Late));
 

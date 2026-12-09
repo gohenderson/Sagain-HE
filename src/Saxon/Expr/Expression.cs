@@ -734,8 +734,7 @@ public abstract class Expression : IIdentityComparable
         {
             return new Pattern.NodeSetPattern(this);
         }
-        // The Java also takes key() here; KeyFn comes with xsl:key.
-        if (IsCallOn<Functions.SuperId>())
+        if (IsCallOn<Functions.KeyFn>() || IsCallOn<Functions.SuperId>())
         {
             return new Pattern.NodeSetPattern(this);
         }

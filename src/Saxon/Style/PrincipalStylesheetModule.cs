@@ -25,7 +25,7 @@ namespace Saxon.Style;
 /// </summary>
 /// <remarks>
 /// Not ported yet: <c>xsl:use-package</c>, <c>xsl:override</c> and <c>xsl:expose</c> (which
-/// come with packages); keys, attribute sets, character maps and accumulators (which come with
+/// come with packages); attribute sets, character maps and accumulators (which come with
 /// their instructions); <c>saxon:import-query</c>; XSLT 4.0 type aliases; and timing.
 /// </remarks>
 public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManager
@@ -93,6 +93,9 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
 
     /// <summary>The package being compiled.</summary>
     public StylesheetPackage StylesheetPackage { get; }
+
+    /// <summary>The package's keys.</summary>
+    public KeyManager KeyManager => StylesheetPackage.KeyManager;
 
     /// <summary>The decimal formats.</summary>
     public DecimalFormatManager DecimalFormatManager { get; }
@@ -792,8 +795,17 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
             {
                 decl.Actor?.AllocateAllBindingSlots(StylesheetPackage);
             }
-            // (The Java then allocates binding slots in keys and accumulators, which come with
-            // their declarations.)
+            // Allocate binding slots in key definitions
+            foreach (var keySet in KeyManager.AllKeyDefinitionSets)
+            {
+                foreach (var keyDef in keySet.KeyDefinitions)
+                {
+                    keyDef.MakeDeclaringComponent(Visibility.Private, StylesheetPackage);
+                    keyDef.AllocateAllBindingSlots(StylesheetPackage);
+                }
+            }
+            // (The Java then allocates binding slots in accumulators, which come with their
+            // declarations.)
         }
         catch (Exception err) when (err is not XPathException && compilation.ErrorCount > 0)
         {

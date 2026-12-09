@@ -23,8 +23,7 @@ namespace Saxon.Expr;
 /// (<c>GNodeSequenceConverter</c>) isn't ported: in 4.0 mode the left operand is type-checked
 /// against <c>gnode()*</c> as in the Java, without the conversion. The warning for an array
 /// constructor after <c>/</c> comes with arrays (PR 5).</para>
-/// <para>The XSLT-only rewrites in <see cref="Optimize"/> (<c>key()</c>, <c>copy-of</c> when
-/// streaming), export and streaming aren't ported. Nor is the check that keeps
+/// <para>The rewrite of <c>copy-of</c> when streaming in <see cref="Optimize"/>, export and streaming aren't ported. Nor is the check that keeps
 /// a path starting with <c>doc()</c> or <c>document()</c> from having its last predicate moved
 /// outside it: those functions aren't ported yet.</para>
 /// </remarks>
@@ -305,6 +304,19 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
                 return sse;
             }
             _contextFree = true;
+        }
+
+        if (Start is RootExpression && Step.IsCallOn<Functions.KeyFn>())
+        {
+            // This happens after optimizations to convert filter expressions to key() calls
+            var keyCall = (SystemFunctionCall)Step;
+            if (keyCall.Arity == 3 && keyCall.GetArg(2) is ContextItemExpression)
+            {
+                keyCall.SetArg(2, new RootExpression());
+                keyCall.ParentExpression = ParentExpression;
+                ExpressionTool.ResetStaticProperties(keyCall);
+                return keyCall;
+            }
         }
         return this;
     }

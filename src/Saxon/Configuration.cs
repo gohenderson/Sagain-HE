@@ -174,6 +174,7 @@ public class Configuration
     }
 
     private readonly Expr.Parser.TypeChecker _typeChecker = new();
+    private readonly Expr.Compat.TypeChecker10 _typeChecker10 = new();
 
     private readonly Dictionary<Om.NamespaceUri, Lib.IFunctionAnnotationHandler> _functionAnnotationHandlers =
         new() { [Om.NamespaceUri.Xquery] = new Lib.XQueryFunctionAnnotationHandler() };
@@ -212,11 +213,8 @@ public class Configuration
 
     /// <summary>The type checker.</summary>
     /// <param name="backwardsCompatible">Whether XPath 1.0 compatibility mode is on.</param>
-    /// <exception cref="NotSupportedException">XPath 1.0 compatibility mode, which isn't ported yet.</exception>
     public Expr.Parser.TypeChecker GetTypeChecker(bool backwardsCompatible) =>
-        backwardsCompatible
-            ? throw new NotSupportedException("XPath 1.0 compatibility mode isn't ported yet")
-            : _typeChecker;
+        backwardsCompatible ? _typeChecker10 : _typeChecker;
 
     /// <summary>Static information about a context item of a known type, which must be present.</summary>
     /// <param name="itemType">The type.</param>

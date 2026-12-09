@@ -75,6 +75,24 @@ public class Controller : IContextOriginator
     /// <summary>The configuration.</summary>
     public Configuration Configuration { get; }
 
+    private Dictionary<int, Dictionary<long, Trans.KeyIndex>>? _localIndexes;
+    private readonly object _localIndexesLock = new();
+
+    /// <summary>
+    /// The indexes of keys that can't be shared across transformations, by key number and then
+    /// by document number.
+    /// </summary>
+    public Dictionary<int, Dictionary<long, Trans.KeyIndex>> LocalIndexes
+    {
+        get
+        {
+            lock (_localIndexesLock)
+            {
+                return _localIndexes ??= [];
+            }
+        }
+    }
+
     /// <summary>The documents this evaluation has loaded (by <c>doc()</c>), by their URIs.</summary>
     public DocumentPool DocumentPool { get; } = new();
 

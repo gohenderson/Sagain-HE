@@ -59,9 +59,14 @@ public sealed class Xslt30FunctionSet : BuiltInFunctionSet
                 .Arg(0, BuiltInAtomicType.String, One, null)
                 .Arg(1, BuiltInAtomicType.Integer, One, null));
 
-        Register("key", 2, NotPorted("XSLT"));
+        Register("key", 2, e => e.Populate(() => new KeyFn(), AnyXNodeType.Instance, Star, CDoc | Ns | Late)
+                .Arg(0, BuiltInAtomicType.String, One, null)
+                .Arg(1, BuiltInAtomicType.AnyAtomic, Star, Empty));
 
-        Register("key", 3, NotPorted("XSLT"));
+        Register("key", 3, e => e.Populate(() => new KeyFn(), AnyXNodeType.Instance, Star, Ns | Late)
+                .Arg(0, BuiltInAtomicType.String, One, null)
+                .Arg(1, BuiltInAtomicType.AnyAtomic, Star, Empty)
+                .Arg(2, AnyXNodeType.Instance, One, null));
 
         Register("regex-group", 1, NotPorted("XSLT"));
 

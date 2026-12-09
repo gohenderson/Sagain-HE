@@ -1994,7 +1994,10 @@ Ported: the compiler's frame, `Compilation`, `CompilerInfo`, `StylesheetModule`,
 `xsl:value-of`, `xsl:text`, `xsl:element`, `xsl:attribute`, `xsl:comment`,
 `xsl:processing-instruction`, `xsl:namespace`, `xsl:document`, `xsl:copy`, `xsl:copy-of`,
 `xsl:message`, `xsl:assert`, `xsl:try`/`xsl:catch`, `xsl:map`, `xsl:map-entry`,
-`xsl:context-item` and `xsl:fallback`; `PreparedStylesheet`; and the instructions they compile
+`xsl:context-item` and `xsl:fallback`; keys (`xsl:key`, with `KeyDefinition`,
+`KeyDefinitionSet`, `KeyIndex`, `KeyManager`, and the functions `key()` and `idref()`); XPath 1.0
+compatibility mode (`TypeChecker10`, `GeneralComparison10`, `ArithmeticExpression10`), used by
+a stylesheet or an instruction with `version="1.0"`; `PreparedStylesheet`; and the instructions they compile
 to that weren't ported yet (`Copy`, `MessageInstr`, `SequenceInstr`, `SortExpression`, the
 XSLT functions `current()`, `system-property()`, `element-available()` and the rest). The
 `XsltController` gets the initial template and its parameters, `applyTemplates` to a sequence
@@ -2019,30 +2022,45 @@ Shape (idiomatic .NET, same behaviour):
   new context starts with its own component current (`UserFunction.makeNewContext`), and so
   does a global variable's evaluation: references to global variables have no binding slots
   here, so the target is the variable's own component, as the Java's is without one.
+- A key's index that can be shared between transformations is held against its document in a
+  `ConditionalWeakTable`, which keeps it while the document lives; the Java uses a weak hash
+  map and keeps the index alive with the document's (or the document pool's) user data.
+  `saxon:range-key` is a static error, as in SaxonCS.
+- The key behind `idref()` selects nodes with the predicate `saxon:is-idref()`, which the Java
+  calls as an integrated extension function; extension functions aren't ported, so it is a
+  plain expression (`Functions.IsIdRef`). `idref()` only finds attributes that the parser marks
+  as IDREF, and the .NET parser doesn't report the types a DTD gives (see `tree.tiny`), so
+  `idref()` finds nodes only in trees whose types come from elsewhere.
+- `KeyFn.getOrigin` turns XPDY0002 into XTDE1270 when the third argument "is a
+  `RootExpression`": the argument is a value, never an expression, so the branch never runs and
+  isn't ported. `KeyFn.search` makes and drops a filtered sequence for a single sought value
+  when the origin isn't the document node, then finds the same nodes by the general route,
+  which the port does directly.
+- `Block.staticTypeCheck` in compatibility mode takes the first item of a sequence where one
+  item is wanted; the earlier port of `Block` had left that branch out.
 - An element not ported yet is an `AbsentExtensionElement` that reports SXNP0001 ("not
   supported yet by XsltSharp", `StyleNodeFactory.NotPortedErrorCode`) when compiled; at the top
   level it isn't also reported as misplaced (XTSE0010).
 
 Not ported yet, each failing with SXNP0001 when a stylesheet uses it: `xsl:for-each-group`,
-`xsl:number`, `xsl:key`, `xsl:analyze-string`, `xsl:iterate`, `xsl:merge`,
+`xsl:number`, `xsl:analyze-string`, `xsl:iterate`, `xsl:merge`,
 `xsl:result-document`, `xsl:source-document`, `xsl:perform-sort`, `xsl:where-populated`,
 `xsl:on-empty`/`xsl:on-non-empty`, `xsl:fork`, `xsl:evaluate`, `xsl:break`/`xsl:next-iteration`,
 accumulators (and `use-accumulators` on `xsl:mode`), attribute sets (and `use-attribute-sets`),
 character maps (and `use-character-maps`), `xsl:import-schema`, packages (`xsl:package` with
 `xsl:use-package`, `xsl:override`, `xsl:expose`, `xsl:accept`, `xsl:original`), the
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
-parameters. The XSLT functions that need those (`key()`, `current-group()`, `regex-group()`,
-`document()`, `accumulator-before()` and the rest) throw `NotSupportedException`. XPath 1.0
-compatibility mode (a stylesheet with `version="1.0"`: `TypeChecker10`, `GeneralComparison10`,
-`ArithmeticExpression10`) throws `NotSupportedException` when an expression needs it. Also
+parameters. The XSLT functions that need those (`current-group()`, `regex-group()`,
+`document()`, `accumulator-before()` and the rest) throw `NotSupportedException`. Also
 not ported: memo functions (`cache="yes"` and `new-each-time="no"` give an ordinary function),
 streaming (`streamable="yes"` is checked as a value and ignored), schema-aware processing,
 tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 110 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 130 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
-modes, parameters and tunnel parameters, functions, variables, sorting, whitespace stripping,
+modes, parameters and tunnel parameters, functions, variables, sorting, keys, XPath 1.0
+compatibility mode, whitespace stripping,
 serialization, and static and dynamic errors) and compares the serialized result or the first
 error with what `tools/reference/XsltReference.java` gets from Saxon's Java, every one the same
 except for bug 79; `XsltTests`; and the W3C XSLT 3.0 test suite (TESTING.md), which the
