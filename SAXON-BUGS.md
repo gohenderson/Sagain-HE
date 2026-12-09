@@ -110,10 +110,10 @@ a test (CLAUDE.md).
 | 91 | `s9api/Processor.declareCollation` | Refusing to redeclare the Unicode case-blind collation, the message names the HTML5 case-blind one | [#68] | No |
 | 92 | `s9api/XQueryEvaluator.getReceiver` | Used as a destination, the evaluator closes and notifies its own destination twice, so that destination's close listeners run twice | [#69] | No |
 | 93 | `s9api/XQueryCompiler.compile(File)`, `compileLibrary(File)` | When the query fails to compile, the file's URI stays as the compiler's base URI for every later query | [#69] | No |
-| 94 | `value/SequenceType.SINGLE_MAP` | When `MapType` is initialized before `SequenceType`, `SINGLE_MAP` has no item type, and `fn:transform` with a map-valued option fails with a `NullPointerException` | [#70] | No |
-| 95 | `functions/TransformFn.setRequestedProperties` | Refusing a requested `product-name`, the error names the property `vendor-url` | [#70] | No |
-| 96 | `functions/TransformFn.setRequestedProperties` | `supports-dynamic-evaluation` = false disables `xsl:evaluate` in the caller's whole configuration, for every later compilation | [#70] | No |
-| 97 | `functions/TransformFn.exactlyOneOf` | With none of the stylesheet options, the error has no error code (the specification's is FOXT0002) | [#70] | No |
+| 94 | `value/SequenceType.SINGLE_MAP` | When `MapType` is initialized before `SequenceType`, `SINGLE_MAP` has no item type, and `fn:transform` with a map-valued option fails with a `NullPointerException` | [#71] | No |
+| 95 | `functions/TransformFn.setRequestedProperties` | Refusing a requested `product-name`, the error names the property `vendor-url` | [#71] | No |
+| 96 | `functions/TransformFn.setRequestedProperties` | `supports-dynamic-evaluation` = false disables `xsl:evaluate` in the caller's whole configuration, for every later compilation | [#71] | No |
+| 97 | `functions/TransformFn.exactlyOneOf` | With none of the stylesheet options, the error has no error code (the specification's is FOXT0002) | [#71] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1706,4 +1706,4 @@ owner of this repository.
 [#67]: https://github.com/gohenderson/XsltSharp/pull/67
 [#68]: https://github.com/gohenderson/XsltSharp/pull/68
 [#69]: https://github.com/gohenderson/XsltSharp/pull/69
-[#70]: https://github.com/gohenderson/XsltSharp/pull/70
+[#71]: https://github.com/gohenderson/XsltSharp/pull/71
