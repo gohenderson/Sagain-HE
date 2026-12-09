@@ -20,9 +20,7 @@ namespace Saxon.Functions.Registry;
 /// <remarks>
 /// <para>
 /// The subclasses register each function with a populator, which fills in its
-/// <see cref="Entry"/> the first time the function is used. A function whose implementation
-/// isn't ported yet is registered with <see cref="NotPorted"/>, which throws
-/// <see cref="NotSupportedException"/> when a call on it is compiled.
+/// <see cref="Entry"/> the first time the function is used.
 /// </para>
 /// <para>
 /// Not ported: record types (<c>field</c>), an XPath 4.0 feature.
@@ -119,12 +117,6 @@ public abstract class BuiltInFunctionSet : IFunctionLibrary
 
     private readonly Dictionary<string, Entry> _functionTable = new(200);
     private readonly Dictionary<string, int> _sequenceVariadicFunctions = new(10);
-
-    /// <summary>A populator for a function that isn't ported yet: it throws when the function is used.</summary>
-    /// <param name="what">What the function needs, for the message.</param>
-    protected static Func<Entry, Entry> NotPorted(string what) =>
-        e => throw new NotSupportedException(
-            e.Name.DisplayName + "#" + e.MinArity + " isn't ported yet (it needs " + what + ")");
 
     /// <summary>Adds every function of another set (in the same namespace) to this one.</summary>
     /// <param name="importee">The other set.</param>

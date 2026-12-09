@@ -102,6 +102,42 @@ public class Controller : IContextOriginator
     private INodeInfo? _lastRememberedNode;
     private int _lastRememberedNumber = -1;
 
+    private string? _defaultCollectionUri;
+    private Lib.CollectionFinder? _collectionFinder;
+
+    /// <summary>
+    /// The URI of the default collection, for <c>fn:collection()</c> with no argument: the one
+    /// set here, or else the configuration's (<see cref="Configuration.DefaultCollection"/>).
+    /// </summary>
+    public string? DefaultCollection
+    {
+        get => _defaultCollectionUri ?? Configuration.DefaultCollection;
+        set => _defaultCollectionUri = value;
+    }
+
+    /// <summary>
+    /// What finds collections for this execution: the one set here, or else the configuration's
+    /// (<see cref="Configuration.CollectionFinder"/>).
+    /// </summary>
+    public Lib.CollectionFinder? CollectionFinder
+    {
+        get => _collectionFinder ??= Configuration.CollectionFinder;
+        set => _collectionFinder = value;
+    }
+
+    /// <summary>Reports a warning to the controller's error reporter. (Java <c>warning</c>.)</summary>
+    /// <param name="message">The message (if null, "Unspecified warning").</param>
+    /// <param name="errorCode">The error code (if null, SXWN9000).</param>
+    /// <param name="locator">Where, or null.</param>
+    public void Warning(string? message, string? errorCode, Api.ILocation? locator)
+    {
+        locator ??= Expr.Parser.Loc.None;
+        errorCode ??= Trans.SaxonErrorCode.SXWN9000;
+        message ??= "Unspecified warning";
+        var warning = new Trans.XmlProcessingIncident(message, errorCode, locator).AsWarning();
+        ErrorReporter.Report(warning);
+    }
+
     /// <summary>
     /// Data held for this transformation against an object and a name, such as the last number
     /// that an <c>xsl:number</c> instruction gave (keyed, as in the Java, by the object's hash code

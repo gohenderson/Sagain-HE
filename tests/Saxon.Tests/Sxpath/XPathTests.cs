@@ -449,14 +449,6 @@ public class XPathTests
         Assert.Equal(expected, count);
     }
 
-    [Theory]
-    [InlineData("collection()")]
-    public void FunctionsNotPortedYetSaySo(string xpath)
-    {
-        var e = Assert.Throws<NotSupportedException>(() => Compile(xpath));
-        Assert.Contains("isn't ported yet", e.Message, StringComparison.Ordinal);
-    }
-
     [Fact]
     public void AnUnknownFunctionIsAStaticError()
     {

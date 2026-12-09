@@ -27,6 +27,24 @@ public class FunctionReferenceTests
         ["muc.noMaps"] = "false",
         // Bug 100: the Java keeps the key types of the first map it sees, so 1 isn't found in the second.
         ["muc.loop"] = "false()\\ntrue()",
+        // The port's parser is System.Xml's, whose messages differ from Xerces's.
+        ["coll.badParse"] = "!SXXP0003 collection(): failed to parse XML file DIR/coll/e/bad.xml: *",
+        ["coll.badParseFail"] = "!SXXP0003 collection(): failed to parse XML file DIR/coll/e/bad.xml: *",
+        ["coll.badOnError"] = "!SXXP0003 collection(): failed to parse XML file DIR/coll/e/bad.xml: *",
+        ["coll.notXml"] = "!SXXP0003 *",
+        // System.Xml has no XInclude, so the port refuses xinclude=yes (as SaxonCS does).
+        ["coll.xinclude"] = "!SaxonApiException XInclude is not supported by this port's XML parser",
+        // Bug 101: the Java fails with a NullPointerException for content of a media type with
+        // no resource factory (here PNG); the port reads it as binary.
+        ["coll.unknownType"] = "\"xs:base64Binary(\"\"cGxhaW4K\"\")\"\\n\"xs:base64Binary(\"\"iVBORw0KGgoAAAANSUhEUg==\"\")\"",
+        // Bug 102: the Java skips every other entry of a ZIP file in uri-collection().
+        ["coll.zipUris"] = "\"jar:DIR/coll/z.zip!/a.xml\"\\n\"jar:DIR/coll/z.zip!/b.xml\"\\n\"jar:DIR/coll/z.zip!/t.txt\"\\n\"jar:DIR/coll/z.zip!/j.json\"\\n\"jar:DIR/coll/z.zip!/sub/s.xml\"\\n\"jar:DIR/coll/z.zip!/big.xml\"",
+        ["coll.zipUrisSelect"] = "\"jar:DIR/coll/z.zip!/a.xml\"\\n\"jar:DIR/coll/z.zip!/b.xml\"\\n\"jar:DIR/coll/z.zip!/sub/s.xml\"\\n\"jar:DIR/coll/z.zip!/big.xml\"",
+        ["coll.zipDescriptorUris"] = "\"jar:DIR/coll/dd.zip!/p.xml\"\\n\"jar:DIR/coll/dd.zip!/q.txt\"",
+        // Bug 103: the Java's IllegalArgumentException escapes; the port raises FODC0002.
+        ["coll.fileAuthority"] = "!FODC0002 URI has an authority component",
+        ["coll.fileOpaque"] = "!FODC0002 URI is not hierarchical",
+        ["coll.fileFragment"] = "!FODC0002 URI has a fragment component",
     };
 
     // The Java's reporters print nothing for these tests either.

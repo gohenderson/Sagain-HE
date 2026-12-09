@@ -117,6 +117,9 @@ a test (CLAUDE.md).
 | 98 | `functions/StreamAvailable.call` | With an empty sequence, which its signature allows, `stream-available` fails with a `NullPointerException` | [#73] | No |
 | 99 | `ma/map/MapUntypedContains.call` | With an empty sequence of maps, which its signature allows, `saxon:map-untyped-contains` fails with a `NullPointerException` | [#73] | No |
 | 100 | `ma/map/MapUntypedContains.call` | Remembers the key types of the first map it is given, and uses them for every later map, so an untyped key can be missed | [#73] | No |
+| 101 | `resource/UnknownResource.getItem` | A collection resource whose content shows a media type with no resource factory (such as a PNG image) fails with a `NullPointerException` | [#75] | No |
+| 102 | `resource/JarCollection.getResourceURIs` | `uri-collection()` on a ZIP or JAR file skips every other entry | [#75] | No |
+| 103 | `resource/StandardCollectionFinder.findCollection` | A `file:` collection URI with an authority, a fragment or no hierarchical path fails with a Java `IllegalArgumentException`, not an XPath error | [#75] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1694,6 +1697,52 @@ changes linked trees through the API.
 - **Test:** `FunctionReferenceTests`.
 - **Reported to Saxonica:** no.
 
+## Collections (`net.sf.saxon.resource`)
+
+### 101. `UnknownResource.getItem` fails for a media type with no factory
+
+- **Java:** `resource/UnknownResource.java`, `getItem`, lines 90-91.
+- **What goes wrong:** a resource whose type the collection can't tell from its name is an
+  `UnknownResource`, which guesses the media type from the first bytes
+  (`URLConnection.guessContentTypeFromStream`) and asks the configuration for that type's
+  factory. For a type with none, such as image/png, the factory is null and `delegee.makeResource`
+  throws a `NullPointerException`, so `collection()` on a directory holding a PNG file named
+  `x.foo` fails.
+- **Confirmed:** on the Java reference build (`FunctionReference.expected.txt`,
+  `coll.unknownType`).
+- **Port:** reads the resource as binary (`xs:base64Binary`), as
+  `AbstractResourceCollection.makeResource` does for a type with no factory.
+- **Test:** `FunctionReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 102. `JarCollection.getResourceURIs` skips every other entry
+
+- **Java:** `resource/JarCollection.java`, `getResourceURIs`, lines 125 and 147.
+- **What goes wrong:** the loop reads the next entry in its condition
+  (`while ((entry = zipInputStream.getNextEntry()) != null)`) and again at the end of its
+  body, so the entry read at the end is never looked at. `uri-collection()` on a ZIP file of
+  `a.xml`, `b.xml`, `t.txt`, `j.json`, `sub/`, `sub/s.xml` and `big.xml` gives `a.xml`,
+  `t.txt` and `big.xml`, while `collection()` (which uses `JarIterator`) gives all six files.
+- **Confirmed:** on the Java reference build (`FunctionReference.expected.txt`,
+  `coll.zipUris`, `coll.zipUrisSelect` and `coll.zipDescriptorUris`).
+- **Port:** reads every entry, so `uri-collection()` names the same resources as
+  `collection()` reads.
+- **Test:** `FunctionReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 103. `StandardCollectionFinder` lets an `IllegalArgumentException` escape
+
+- **Java:** `resource/StandardCollectionFinder.java`, `findCollection`, line 93.
+- **What goes wrong:** for a `file:` URI, the finder calls `new File(resolvedURI)`, which
+  throws an `IllegalArgumentException` for a URI with an authority (`file://host/x`), a
+  fragment, or no hierarchical path (`file:x`). Nothing catches it, so `collection()` fails
+  with a Java exception rather than an XPath error that `try`/`catch` could handle.
+- **Confirmed:** on the Java reference build (`FunctionReference.expected.txt`,
+  `coll.fileAuthority`, `coll.fileOpaque` and `coll.fileFragment`).
+- **Port:** raises FODC0002 (the resource can't be retrieved), with the same message.
+- **Test:** `FunctionReferenceTests`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1750,3 +1799,4 @@ owner of this repository.
 [#69]: https://github.com/gohenderson/XsltSharp/pull/69
 [#71]: https://github.com/gohenderson/XsltSharp/pull/71
 [#73]: https://github.com/gohenderson/XsltSharp/pull/73
+[#75]: https://github.com/gohenderson/XsltSharp/pull/75

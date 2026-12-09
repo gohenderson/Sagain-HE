@@ -308,9 +308,9 @@ internal sealed class XsltDriver
         {
             throw new DriverException("schemas");
         }
-        if (scopes.Any(s => s.Element(Cat + "collection") is not null))
+        foreach (var collection in scopes.SelectMany(s => s.Elements(Cat + "collection")))
         {
-            throw new DriverException("collections");
+            RegisterCollection(config, collection, dir);
         }
         if (test.Element(Cat + "initial-function") is not null)
         {
@@ -536,6 +536,54 @@ internal sealed class XsltDriver
 
     private static string ResolveUri(XElement source, string uri, string dir) =>
         new Uri(new Uri(Path.Combine(dir, "x")), uri).AbsoluteUri;
+
+    // Registers a collection of the environment with the configuration: its sources parsed,
+    // with their URIs as base URIs, as in Saxonica's runner. uri="" is the default collection.
+    // Saxon writes file:/x where System.Uri writes file:///x, so it's registered under both.
+    private static void RegisterCollection(Configuration config, XElement collection, string dir)
+    {
+        var items = new List<IItem>();
+        foreach (var source in collection.Elements(Cat + "source"))
+        {
+            var file = (string?)source.Attribute("file") ?? throw new DriverException("collection with a source that isn't a file");
+            // A file with a fragment is the element of that ID in the file.
+            var hash = file.IndexOf('#');
+            var fragment = hash < 0 ? null : file[(hash + 1)..];
+            var path = Path.Combine(dir, hash < 0 ? file : file[..hash]);
+            var docUri = source.Attribute("uri") is { } u ? ResolveUri(source, (string)u, dir) : new Uri(path).AbsoluteUri;
+            using var stream = File.OpenRead(path);
+            var tree = config.BuildDocumentTree(stream, docUri.Split('#')[0]);
+            items.Add(fragment is null ? tree.RootNode
+                : tree.SelectId(fragment, false) ?? throw new DriverException("collection with a missing fragment"));
+        }
+        if (collection.Elements().Any(e => e.Name.LocalName is not ("source" or "description" or "created" or "modified")))
+        {
+            throw new DriverException("collection with something other than sources");
+        }
+        var uriAttr = (string?)collection.Attribute("uri") ?? "";
+        var uris = new List<string>();
+        if (uriAttr.Length == 0)
+        {
+            const string defaultUri = "http://www.w3.org/xslts/default-collection";
+            uris.Add(defaultUri);
+            config.DefaultCollection = defaultUri;
+        }
+        else
+        {
+            var absolute = ResolveUri(collection, uriAttr, dir);
+            uris.Add(absolute);
+            if (absolute.StartsWith("file:///", StringComparison.Ordinal))
+            {
+                uris.Add("file:/" + absolute["file:///".Length..]);
+            }
+        }
+        foreach (var uri in uris)
+        {
+            var resources = items.Select(item => (Saxon.Lib.IResource)new Saxon.Resource.SuppliedItemResource(
+                () => item, ((INodeInfo)item).SystemId)).ToList();
+            config.RegisterCollection(uri, new Saxon.Resource.ExplicitCollection(config, uri, resources));
+        }
+    }
 
     private static INodeInfo BuildSource(Controller controller, XElement source, string dir)
     {

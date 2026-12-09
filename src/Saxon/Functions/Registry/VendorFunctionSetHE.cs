@@ -17,10 +17,6 @@ using Saxon.Value;
 namespace Saxon.Functions.Registry;
 
 /// <summary>Saxon's own functions in the <c>saxon:</c> namespace that Saxon-HE has.</summary>
-/// <remarks>
-/// <c>saxon:doc#2</c> and <c>saxon:map-untyped-contains</c> (which need maps) are registered as
-/// <see cref="BuiltInFunctionSet.NotPorted"/>.
-/// </remarks>
 public sealed class VendorFunctionSetHE : BuiltInFunctionSet
 {
     /// <summary>The function set.</summary>

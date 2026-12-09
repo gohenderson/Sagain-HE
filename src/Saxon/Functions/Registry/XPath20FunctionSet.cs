@@ -12,10 +12,6 @@ using Saxon.Value;
 namespace Saxon.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions of XPath 2.0.</summary>
-/// <remarks>
-/// The functions that need what isn't ported yet (<c>doc()</c> and collections) are
-/// registered as <see cref="BuiltInFunctionSet.NotPorted"/>.
-/// </remarks>
 public sealed class XPath20FunctionSet : BuiltInFunctionSet
 {
     /// <summary>The function set.</summary>
@@ -70,9 +66,10 @@ public sealed class XPath20FunctionSet : BuiltInFunctionSet
         Register("codepoints-to-string", 1, e => e.Populate(() => new CodepointsToString(), BuiltInAtomicType.String, One, 0)
                 .Arg(0, BuiltInAtomicType.Integer, Star, null));
 
-        Register("collection", 0, NotPorted("collections"));
+        Register("collection", 0, e => e.Populate(() => new CollectionFn(), AnyItemType.Instance, Star, Base | Late));
 
-        Register("collection", 1, NotPorted("collections"));
+        Register("collection", 1, e => e.Populate(() => new CollectionFn(), AnyItemType.Instance, Star, Base | Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, null));
 
         Register("compare", 2, e => e.Populate(() => new Compare(), BuiltInAtomicType.Integer, Opt, DColl)
                 .Arg(0, BuiltInAtomicType.String, Opt, Empty)

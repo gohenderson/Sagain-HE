@@ -94,6 +94,16 @@ public class Processor : Configuration.IApiProvider
         return s;
     }
 
+    /// <summary>
+    /// Registers a collection for a URI. <c>collection()</c> and <c>uri-collection()</c> find
+    /// registered collections before asking the collection finder. Register collections while
+    /// setting the processor up, not while it's in use.
+    /// </summary>
+    /// <param name="collectionUri">The collection URI.</param>
+    /// <param name="collection">The collection.</param>
+    public void RegisterCollection(string collectionUri, Lib.IResourceCollection collection) =>
+        UnderlyingConfiguration.RegisterCollection(collectionUri, collection);
+
     /// <summary>Registers a simple extension function.</summary>
     /// <param name="function">The function.</param>
     public void RegisterExtensionFunction(IExtensionFunction function) =>

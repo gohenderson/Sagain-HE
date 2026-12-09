@@ -742,6 +742,169 @@ public class Configuration
     /// </summary>
     public IResourceResolver? ResourceResolver { get; set; }
 
+    private readonly Dictionary<string, IResourceCollection> _registeredCollections = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _fileExtensions = new(StringComparer.Ordinal)
+    {
+        ["xml"] = "application/xml",
+        ["html"] = "application/html",
+        ["atom"] = "application/atom",
+        ["xsl"] = "application/xml+xslt",
+        ["xslt"] = "application/xml+xslt",
+        ["xsd"] = "application/xml+xsd",
+        ["txt"] = "text/plain",
+        ["MF"] = "text/plain",
+        ["class"] = "application/java",
+        ["json"] = "application/json",
+        [""] = "application/unknown",
+    };
+    private readonly Dictionary<string, ResourceFactory> _resourceFactoryMapping = new(StringComparer.Ordinal)
+    {
+        ["application/xml"] = Resource.XmlResource.Factory,
+        ["text/xml"] = Resource.XmlResource.Factory,
+        ["application/html"] = Resource.XmlResource.Factory,
+        ["text/html"] = Resource.XmlResource.Factory,
+        ["application/atom"] = Resource.XmlResource.Factory,
+        ["application/xml+xslt"] = Resource.XmlResource.Factory,
+        ["application/xml+xsd"] = Resource.XmlResource.Factory,
+        ["application/rdf+xml"] = Resource.XmlResource.Factory,
+        ["text/plain"] = Resource.UnparsedTextResource.Factory,
+        ["application/java"] = Resource.BinaryResource.Factory,
+        ["application/binary"] = Resource.BinaryResource.Factory,
+        ["application/json"] = Resource.JSONResource.Factory,
+        ["application/unknown"] = Resource.UnknownResource.Factory,
+    };
+
+    /// <summary>
+    /// The URI of the default collection, for <c>fn:collection()</c> with no argument (or an
+    /// empty one), or null if there is none.
+    /// </summary>
+    public string? DefaultCollection { get; set; }
+
+    /// <summary>
+    /// What finds the collection for a collection URI; a <see cref="Resource.StandardCollectionFinder"/>
+    /// unless set (the Java's platform sets it). Registered collections
+    /// (<see cref="RegisterCollection"/>) are found first.
+    /// </summary>
+    public CollectionFinder? CollectionFinder { get; set; } = new Resource.StandardCollectionFinder().FindCollection;
+
+    /// <summary>
+    /// Whether every collection is stable, so that two calls of <c>fn:collection</c> with the same
+    /// URI give the same nodes (Java <c>Feature.STABLE_COLLECTION_URI</c>). False by default.
+    /// </summary>
+    public bool StableCollectionUri { get; set; }
+
+    /// <summary>
+    /// Registers a collection, to be found by its URI before the <see cref="CollectionFinder"/> is asked.
+    /// </summary>
+    /// <param name="collectionUri">The collection's URI.</param>
+    /// <param name="collection">The collection, or null to remove the registration.</param>
+    public void RegisterCollection(string collectionUri, IResourceCollection? collection)
+    {
+        if (collectionUri is null)
+        {
+            throw new ArgumentNullException(nameof(collectionUri));
+        }
+        lock (_registeredCollections)
+        {
+            if (collection is null)
+            {
+                // The Java puts null in its map, which makes the URI unregistered.
+                _registeredCollections.Remove(collectionUri);
+            }
+            else
+            {
+                _registeredCollections[collectionUri] = collection;
+            }
+        }
+    }
+
+    /// <summary>The collection registered for a URI, or null.</summary>
+    /// <param name="uri">The collection URI, or null (which has none).</param>
+    public IResourceCollection? GetRegisteredCollection(string? uri)
+    {
+        if (uri is null)
+        {
+            return null;
+        }
+        lock (_registeredCollections)
+        {
+            return _registeredCollections.TryGetValue(uri, out var c) ? c : null;
+        }
+    }
+
+    /// <summary>Says which media type a file extension (without its dot) means, for collections.</summary>
+    /// <param name="extension">The extension, such as "xml"; "" for files whose type isn't known.</param>
+    /// <param name="mediaType">The media type.</param>
+    public void RegisterFileExtension(string extension, string mediaType)
+    {
+        if (extension is null)
+        {
+            throw new ArgumentNullException(nameof(extension));
+        }
+        lock (_fileExtensions)
+        {
+            _fileExtensions[extension] = mediaType;
+        }
+    }
+
+    /// <summary>Says how to make a resource of a media type, for collections.</summary>
+    /// <param name="contentType">The media type.</param>
+    /// <param name="factory">What makes the resources.</param>
+    public void RegisterMediaType(string contentType, ResourceFactory factory)
+    {
+        if (contentType is null)
+        {
+            throw new ArgumentNullException(nameof(contentType));
+        }
+        lock (_resourceFactoryMapping)
+        {
+            _resourceFactoryMapping[contentType] = factory;
+        }
+    }
+
+    /// <summary>
+    /// The media type of a file extension, or, if it isn't registered, the media type registered
+    /// for "" (application/unknown, unless changed).
+    /// </summary>
+    /// <param name="extension">The extension, without its dot.</param>
+    public string? GetMediaTypeForFileExtension(string extension)
+    {
+        lock (_fileExtensions)
+        {
+            if (_fileExtensions.TryGetValue(extension, out var mediaType))
+            {
+                return mediaType;
+            }
+            return _fileExtensions.TryGetValue("", out mediaType) ? mediaType : null;
+        }
+    }
+
+    /// <summary>What makes resources of a media type, or null if none is registered.</summary>
+    /// <param name="mediaType">The media type.</param>
+    public ResourceFactory? GetResourceFactoryForMediaType(string? mediaType)
+    {
+        if (mediaType is null)
+        {
+            return null;
+        }
+        lock (_resourceFactoryMapping)
+        {
+            return _resourceFactoryMapping.TryGetValue(mediaType, out var f) ? f : null;
+        }
+    }
+
+    /// <summary>
+    /// The default options for parsing source documents (Java <c>getParseOptions</c>): none
+    /// set, unless changed.
+    /// </summary>
+    public ParseOptions ParseOptions
+    {
+        get => _parseOptions;
+        set => _parseOptions = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    private ParseOptions _parseOptions = new();
+
     /// <summary>
     /// What reads the text of <c>unparsed-text()</c> and its relatives, unless a controller
     /// is given another; a <see cref="StandardUnparsedTextResolver"/> unless set.
@@ -894,5 +1057,44 @@ public class Configuration
     {
         using var reader = XmlReader.Create(input, XmlReaderSender.MakeReaderSettings(), systemId);
         return BuildDocumentTree(reader, systemId);
+    }
+
+    /// <summary>
+    /// Builds a tiny tree from a source, with parsing options. (Java
+    /// <c>buildDocumentTree(Source, ParseOptions)</c>.)
+    /// </summary>
+    /// <param name="source">A <see cref="StreamSource"/> (read from its stream, its reader or its
+    /// system ID) or a <see cref="NodeSource"/> (whose tree is returned as it is).</param>
+    /// <param name="options">The options; their space-stripping rule applies.</param>
+    /// <returns>The tree.</returns>
+    /// <exception cref="Trans.XPathException">The document can't be read or isn't well-formed
+    /// (SXXP0003), or the options ask for DTD validation or XInclude, which the port's parser
+    /// can't do.</exception>
+    public ITreeInfo BuildDocumentTree(Source source, ParseOptions options)
+    {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+        if (options is null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+        if (options.DtdValidationMode == Validation.Strict)
+        {
+            throw new Trans.XPathException("DTD validation isn't supported by this port's XML parser", "SXXP0003");
+        }
+        // A schema validation mode makes no difference: Saxon-HE has no schema validator, and
+        // its getDocumentValidator passes the events on as they are.
+        if (options.IsXIncludeAware)
+        {
+            throw new Trans.XPathException("XInclude is not supported by this port's XML parser", "SXXP0003");
+        }
+        if (source is NodeSource ns)
+        {
+            return ns.Node.TreeInfo;
+        }
+        var rule = options.SpaceStrippingRule;
+        return Functions.DocumentFn.Parse(source, this, rule is NoElementsSpaceStrippingRule ? null : rule, "SXXP0003");
     }
 }

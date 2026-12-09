@@ -795,10 +795,8 @@ resolvers, below), `parse-xml` and `parse-xml-fragment`, `resolve-uri`
 static context's function library (`fn:`, then `math:` and `saxon:`, then constructors), uses
 `concat#2` for `||` and `reverse()` around reverse-axis steps, as the Java does.
 
-A function whose implementation needs something still to come is registered with
-`BuiltInFunctionSet.NotPorted(what)`: compiling a call on it throws `NotSupportedException`
-naming what it waits for. Only `fn:collection` and `fn:uri-collection` are left, which come with
-collections.
+Every built-in function of Saxon-HE's XPath 3.1, XSLT 3.0 and `saxon:` sets is ported (the
+last, `fn:collection` and `fn:uri-collection`, came with collections, below).
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -2351,7 +2349,7 @@ Differences:
   parser's errors are exceptions). `XPathSelector` has no resource or URI resolver of its own:
   `doc()` uses the configuration's.
 - `JsonBuilder`, `XdmExternalObject`, `XdmJNode` and the push API (`s9api.push`) come with the
-  rest of `ma`; registered collections (`Processor.registerCollection`) with `fn:collection`.
+  rest of `ma`.
 - The XSLT API has no `explain`, `export`, `save` or loading of exported (SEF) packages
   (`LoadLibraryPackage` and `LoadExecutablePackage` fail, as they do in the Java's Saxon-HE),
   no tracing (`CompileWithTracing` and trace listeners), streaming, just-in-time compilation
@@ -2478,4 +2476,69 @@ Saxon-EE only), so it isn't ported. The Java's static `RESULT_TYPE` is `ResultRe
 because `SystemFunction.ResultType` is taken. Checked against the Java in
 `QueryReferenceTests`. QT3's `fn-load-xquery-module` tests need the feature of that name,
 which Saxon-HE doesn't claim, so the driver skips them, as Saxon's own driver does.
+
+### Collections (`functions.CollectionFn`, `functions.UriCollection` and `resource`)
+
+Ported: `fn:collection` (`CollectionFn`) and `fn:uri-collection` (`UriCollection`);
+`lib.ResourceCollection`, `Resource`, `ResourceFactory` and `CollectionFinder` (as
+`IResourceCollection`, `IResource` and the delegates `ResourceFactory` and `CollectionFinder`);
+`lib.ParseOptions` (the settings collections use); `functions.URIQueryParameters`; and in
+`resource`, `StandardCollectionFinder`, `AbstractResourceCollection`, `DirectoryCollection`,
+`CatalogCollection`, `JarCollection`, `ExplicitCollection`, `DataURIScheme` and the resources
+`XmlResource`, `UnparsedTextResource`, `JSONResource`, `BinaryResource`, `UnknownResource`,
+`MetadataResource`, `FailedResource` and `SuppliedItemResource`. The configuration has the
+Java's registries of collections (`RegisterCollection`, also on `Processor`), of media types
+by file extension, and of resource factories by media type, with the Java's defaults, and a
+default collection (`DefaultCollection`, also on the controller) and collection finder
+(`CollectionFinder`, a `StandardCollectionFinder`'s by default).
+
+So `collection()` reads a directory (`?select=`, `match=`, `recurse=`, `metadata=`,
+`content-type=`, `on-error=`, `strip-space=`, `stable=`), a catalog file, or a ZIP or JAR file
+(by the Java's pattern `^jar:|\.jar$|\.zip$|\.docx$|\.xlsx$`), and makes each resource an XML
+document, a string, a map or array from JSON, or `xs:base64Binary`, by its media type.
+Documents are stripped by the stylesheet's `xsl:strip-space` as the Java does, and a stable
+collection is kept for the transformation and its documents put in the document pool.
+
+New in the port, for what the Java gets from the JDK:
+
+- `JavaContentTypes`: `URLConnection.guessContentTypeFromName` (the JDK 21
+  `content-types.properties` table) and `guessContentTypeFromStream` (its magic numbers), which
+  decide each resource's media type.
+- `JavaFile`: `new File(URI)` (with its checks) and `File.toURI()`.
+- `JavaZipInputStream`: `java.util.zip.ZipInputStream`, reading a ZIP file's entries in file
+  order from their local headers, with the names, sizes, CRC, method, extra field and times
+  `ZipEntry` gives (DOS times in the local time zone, extended and NTFS timestamps when
+  present), and the same CRC and size checks. `System.IO.Compression.ZipArchive` reads the
+  central directory instead, and doesn't give the extra field, method or CRC on .NET Framework.
+
+Differences:
+
+- Only `file:` resources are read from a directory or catalog: the Java opens any URL (and
+  asks an HTTP server for the media type). A `jar:` collection URI is read by the port's ZIP
+  reader, as `java.net.JarURLConnection` would (one with no entry name fails as in the Java).
+- `select=` globs become .NET regular expressions, as the Java makes `java.util.regex` ones; a
+  `{` that doesn't start a repetition is an error, as in Java.
+- `xinclude=yes` fails: the port's parser (System.Xml) has no XInclude, as SaxonCS's hasn't.
+- With `metadata=yes`, a file's `canonical-path` is its full path (symbolic links aren't
+  resolved), and `can-execute` is true on Windows and before .NET 7 (where the execute bits
+  can't be read).
+- The Java's protocol restrictor (`Feature.ALLOWED_PROTOCOLS`) isn't ported, as for `doc()`.
+- Resources are made as they are read: the Java makes the first when `collection()` is called
+  (`MappingJavaIterator` looks one ahead), so an error in it comes a step later in the port.
+
+Checked against the Java: the `coll.*` cases of `FunctionReferenceTests` (directories,
+catalogs, ZIP files with stored and deflated entries and data descriptors, metadata, query
+parameters, media types and errors, on the files in
+`tests/Saxon.Tests/Functions/FunctionReference/coll`), and `CollectionTests` (registered
+collections, a collection finder, the default collection, XPath, and `xsl:strip-space`).
+
+Java bugs not kept (each has a test in `FunctionReferenceTests`, and each was checked against
+the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `UnknownResource` fails with a `NullPointerException` for content of a media type with no
+  resource factory, such as PNG (101); the port reads it as binary.
+- `uri-collection()` on a ZIP or JAR file skips every other entry (102); the port names them
+  all.
+- A `file:` collection URI with an authority, a fragment or no hierarchical path fails with a
+  Java `IllegalArgumentException` (103); the port raises FODC0002.
 

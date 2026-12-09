@@ -278,14 +278,17 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   and `file:///base/q.xpath` as the static base URI; a failure is its error code and message).
   `TransformReferenceTests` runs the same expressions on the port, except for the Java bugs it
   lists (95-97) and a parser's own message.
-- `fn:path`, `stream-available`, `saxon:doc` and `saxon:map-untyped-contains`:
+- `fn:path`, `stream-available`, `saxon:doc`, `saxon:map-untyped-contains`, and
+  `collection()` and `uri-collection()` (the `coll.*` cases, on the directories, catalogs and
+  ZIP files in `FunctionReference/coll`):
   `tools/reference/FunctionReference.java`, with
   `tests/Saxon.Tests/Functions/FunctionReference.inputs.txt` (one `name<tab>expression` line
   each) and `FunctionReference.expected.txt` (what each gives, evaluated in an XSLT stylesheet
   whose base URI is in `tests/Saxon.Tests/Functions/FunctionReference`, the folder of the
   documents the expressions read; that folder's URI is printed as `DIR/`).
   `FunctionReferenceTests` evaluates the same expressions in the port, except for the Java
-  bugs it lists (98-100).
+  bugs it lists (98-103), a parser's own messages, and XInclude, which the port's parser
+  hasn't got.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
@@ -309,7 +312,7 @@ XQuery API (`Saxon.Query`), and counts, for each test set:
 - *N/A*: the test case's dependencies leave it out of Saxon-HE's XPath 3.1 (XQuery only,
   XPath 4.0, or with `--xquery`, XPath only and XQuery 4.0, schema awareness and other features HE hasn't got, XML 1.1 and the older editions of XML 1.0, and for now the
   dependencies the driver doesn't check, such as languages and calendars);
-- *not run*: the driver can't set up its environment (schemas, collections) or check its
+- *not run*: the driver can't set up its environment (schemas) or check its
   assertion (`serialization-matches`, and `assert-serialization-error` and `assert-xml` with
   a file) yet. It lists
   why, most common first. An environment's resources (for `unparsed-text()` and `json-doc()`)
@@ -317,7 +320,9 @@ XQuery API (`Saxon.Query`), and counts, for each test set:
   environment's file, to its file. An environment's source documents go into each
   evaluation's document pool under their URIs (the `uri` attribute, or the file's), as Saxon's
   `Controller` registers a context item or parameter, so that `doc()` and `document-uri()`
-  find them. Test sets are read keeping whitespace, as an expected string
+  find them. An environment's collections are registered with the configuration for the test
+  (`uri=""` as the default collection): their sources parsed with their URIs as base URIs,
+  and their queries run, as in Saxonica's runner. Test sets are read keeping whitespace, as an expected string
   can be all whitespace. `assert-deep-eq` uses the port's
   `fn:deep-equal`. `assert-xml` serializes the result (`fn:serialize`, method xml, no XML
   declaration) and passes if the text is the expected text, or if both, without whitespace at
@@ -370,7 +375,9 @@ with the same counts and options as the QT3 driver:
   XML 1.0 only) and the `dtd` feature (an `XmlReader` doesn't report the attribute types a DTD
   declares, so DTD-declared IDs aren't IDs: ARCHITECTURE.md, the tiny tree), and the test
   cases Saxonica's runner leaves out. A `spec` dependency must include XSLT 3.0.
-- *not run*: `initial-function`, collections and schemas.
+- *not run*: `initial-function` and schemas. An environment's collections are registered
+  with the configuration (`uri=""` as the default collection), their sources parsed with
+  their URIs as base URIs (a source `file#id` is the element with that ID).
 
 A test's static parameters (its own and its environment's) are set on the compiler, the others
 on the controller. A principal package is compiled as the stylesheet; secondary packages go
