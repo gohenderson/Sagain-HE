@@ -1,0 +1,169 @@
+// Ported from net/sf/saxon/expr/instruct/SourceDocument.java (in part) (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+
+
+using Saxon.Expr.Accum;
+using Saxon.Expr.Elab;
+using Saxon.Expr.Parser;
+using Saxon.Functions;
+using Saxon.Om;
+using Saxon.Trans;
+using Saxon.Tree.Iter;
+using Saxon.Type;
+using Saxon.Type.GNode;
+using Saxon.Value;
+
+namespace Saxon.Expr.Instruct;
+
+/// <summary>
+/// The instruction <c>xsl:source-document</c> (without streaming): it reads the document at a
+/// URI and evaluates its body with the document node as the context item.
+/// </summary>
+/// <remarks>
+/// The Java keeps the parse options; the port keeps the only ones it can apply, the space
+/// stripping rule and the accumulators. Export isn't ported.
+/// </remarks>
+public class SourceDocument : Instruction
+{
+    private readonly Operand _hrefOp;
+    private readonly Operand _bodyOp;
+
+    /// <summary>Makes the instruction.</summary>
+    /// <param name="hrefExp">The document's URI.</param>
+    /// <param name="body">What to evaluate with the document as the context item.</param>
+    /// <param name="spaceStrippingRule">The rule for stripping whitespace text nodes, or null
+    /// for the stylesheet's.</param>
+    /// <param name="accumulators">The accumulators that apply to the document, or null.</param>
+    public SourceDocument(Expression hrefExp, Expression body, ISpaceStrippingRule? spaceStrippingRule,
+                          ISet<Accumulator>? accumulators)
+    {
+        _hrefOp = new Operand(this, hrefExp, OperandRole.SingleAtomic);
+        _bodyOp = new Operand(this, body, new OperandRole(OperandRole.HasSpecialFocusRules, OperandUsage.Transmission));
+        SpaceStrippingRule = spaceStrippingRule;
+        Accumulators = accumulators;
+    }
+
+    /// <summary>The rule for stripping whitespace text nodes, or null for the stylesheet's.</summary>
+    public ISpaceStrippingRule? SpaceStrippingRule { get; set; }
+
+    /// <summary>The accumulators that apply to the document (<c>use-accumulators</c>), or null.</summary>
+    public ISet<Accumulator>? Accumulators { get; set; }
+
+    /// <inheritdoc/>
+    public override string ExpressionName => "xsl:source-document";
+
+    /// <summary>The document's URI.</summary>
+    public Expression Href
+    {
+        get => _hrefOp.ChildExpression;
+        set => _hrefOp.ChildExpression = value;
+    }
+
+    /// <summary>What is evaluated with the document as the context item.</summary>
+    public Expression Body
+    {
+        get => _bodyOp.ChildExpression;
+        set => _bodyOp.ChildExpression = value;
+    }
+
+    /// <inheritdoc/>
+    public override IEnumerable<Operand> Operands() => [_hrefOp, _bodyOp];
+
+    /// <inheritdoc/>
+    public override bool AllowExtractingCommonSubexpressions => false;
+
+    /// <inheritdoc/>
+    public override Expression TypeCheck(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
+    {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+        _hrefOp.TypeCheck(visitor, contextInfo);
+        static RoleDiagnostic Role() => new(RoleDiagnostic.Instruction, "xsl:stream/href", 0);
+        var tc = visitor.Configuration.GetTypeChecker(false);
+        Href = tc.StaticTypeCheck(Href, SequenceType.SingleString, Role, visitor);
+        var newType = Configuration.MakeContextItemStaticInfo(NodeKindType.Document);
+        _bodyOp.TypeCheck(visitor, newType);
+        return this;
+    }
+
+    /// <inheritdoc/>
+    public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
+    {
+        var newType = Configuration.MakeContextItemStaticInfo(NodeKindType.Document);
+        _hrefOp.Optimize(visitor, contextInfo);
+        _bodyOp.Optimize(visitor, newType);
+        return this;
+    }
+
+    /// <inheritdoc/>
+    public override bool MayCreateNewNodes => !Body.HasSpecialProperty(StaticProperty.NoNodesNewlyCreated);
+
+    /// <inheritdoc/>
+    public override int ComputeDependencies()
+    {
+        var dependencies = 0;
+        dependencies |= Href.Dependencies;
+        dependencies |= Body.Dependencies & ~StaticProperty.DependsOnFocus;
+        return dependencies;
+    }
+
+    /// <inheritdoc/>
+    protected override int ComputeSpecialProperties()
+    {
+        if ((Body.SpecialProperties & StaticProperty.AllNodesNewlyCreated) != 0)
+        {
+            return StaticProperty.OrderedNodeset | StaticProperty.PeerNodeset;
+        }
+        return base.ComputeSpecialProperties();
+    }
+
+    /// <inheritdoc/>
+    public override Expression Copy(RebindingMap rebindings)
+    {
+        var exp = new SourceDocument(Href.Copy(rebindings), Body.Copy(rebindings), SpaceStrippingRule, Accumulators);
+        exp.SetRetainedStaticContext(RetainedStaticContext);
+        ExpressionTool.CopyLocationInfo(this, exp);
+        return exp;
+    }
+
+    /// <inheritdoc/>
+    public override Elaborator GetElaborator() => new SourceDocumentElaborator();
+
+    // Reads the document and sets its accumulators; null if the resolver gave nothing.
+    private INodeInfo? ReadDocument(string href, IXPathContext context)
+    {
+        var doc = DocumentFn.MakeDoc(href, StaticBaseUriString, true, context, false, SpaceStrippingRule);
+        if (doc is not null && Accumulators is not null && context.Controller is XsltController controller)
+        {
+            controller.AccumulatorManager.SetApplicableAccumulators(doc.TreeInfo, Accumulators);
+        }
+        return doc;
+    }
+
+    private sealed class SourceDocumentElaborator : PushElaborator
+    {
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (SourceDocument)Expression;
+            var hrefEval = expr.Href.MakeElaborator().ElaborateForString(false);
+            var bodyPush = expr.Body.MakeElaborator().ElaborateForPush();
+            return (output, context) =>
+            {
+                var href = hrefEval(context);
+                var doc = expr.ReadDocument(href!, context);
+                if (doc is not null)
+                {
+                    var c2 = context.NewMinorContext();
+                    c2.CurrentIterator = new ManualIterator(doc);
+                    bodyPush(output, c2);
+                }
+            };
+        }
+    }
+}

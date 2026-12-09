@@ -191,7 +191,7 @@ Bottom-up, so each step can be tested on its own against the Java:
       compiler with the core instructions and declarations (done).
    4. The rest of the instructions: grouping, numbering, keys, `analyze-string`, `iterate`,
       `result-document`, attribute sets, character maps, and XPath 1.0 compatibility mode
-      (done); accumulators (done); `merge` (done).
+      (done); accumulators (done); `merge` (done); `source-document` and `evaluate` (done).
    5. Packages and the XSLT API.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
@@ -2118,7 +2118,7 @@ Shape (idiomatic .NET, same behaviour):
   level it isn't also reported as misplaced (XTSE0010).
 
 Not ported yet, each failing with SXNP0001 when a stylesheet uses it:
-`xsl:source-document`, `xsl:evaluate`, `xsl:import-schema`, packages (`xsl:package` with
+`xsl:import-schema`, packages (`xsl:package` with
 `xsl:use-package`, `xsl:override`, `xsl:expose`, `xsl:accept`, `xsl:original`), the
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
 parameters. Also not ported: memo functions (`cache="yes"` and `new-each-time="no"` give an ordinary function),
@@ -2126,13 +2126,13 @@ streaming (`streamable="yes"` is checked as a value and ignored), schema-aware p
 tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 298 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 353 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
 modes, parameters and tunnel parameters, functions, variables, sorting, keys, XPath 1.0
 compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
 `xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, attribute sets, character maps,
 `copy-of()`, `snapshot()`, `xsl:fork`, `xsl:result-document` and `current-output-uri()`, accumulators, `xsl:merge`,
-whitespace stripping, serialization, and static and dynamic errors) and compares the
+`xsl:source-document`, `xsl:evaluate`, whitespace stripping, serialization, and static and dynamic errors) and compares the
 serialized result (with any secondary results after it) or the first error with what `tools/reference/XsltReference.java` gets from Saxon's Java, every one the same
 except for bugs 79, 82 and 84; `XsltTests`, `ResultDocumentTests` and `AccumulatorTests`; and the W3C XSLT 3.0 test
 suite (TESTING.md), which the `Saxon.Xslt30` driver runs.
@@ -2212,3 +2212,40 @@ Java bugs not kept:
 
 - `XSLMerge.validate` reports non-whitespace text in `xsl:merge` with the code XXXX; the port
   reports XTSE0010 (SAXON-BUGS.md, 84).
+
+### `xsl:source-document`
+
+Ported: `expr/instruct/SourceDocument` and `style/XSLSourceDocument`, without streaming:
+`streamable="yes"` reads the whole document first, as Saxon-HE does. The document is read with
+`DocumentFn.makeDoc`, so it shares the transformation's document pool with `doc()`.
+
+Differences:
+
+- The Java keeps the instruction's `ParseOptions`; the port has no `ParseOptions` yet, and
+  keeps the two it can apply: the space stripping rule and the accumulators. So
+  `DocumentFn.MakeDoc` has an overload with a space stripping rule (null for the
+  stylesheet's), for the Java's overload with parse options.
+- `saxon:strip-space` takes `#all`, `#none` and `#default`. `#ignorable`, which needs
+  `IgnorableWhitespaceStripper`, isn't ported and is reported with SXNP0001, as are
+  `saxon:dtd-validation="yes"`, `saxon:xinclude="yes"` and
+  `saxon:expand-attribute-defaults="no"`. `saxon:line-numbering` is accepted, since the port's
+  trees keep the parser's line numbers anyway.
+- The Java's document key adds `?StripAll` or `?StripNone` to the URI for every request whose
+  options set a rule, `doc()` too. The port adds it only when `saxon:strip-space` asks for
+  different stripping from the stylesheet's, so `doc()` keys stay the bare URI (see `DocumentFn`
+  above). Either way, a document stripped differently is a different tree, and one stripped
+  the same way is shared.
+
+### `xsl:evaluate`
+
+Ported: `expr/instruct/EvaluateInstr`, `style/XSLEvaluate`, and with them
+`style/PublicStylesheetFunctionLibrary` (the expression can call only the stylesheet's public
+and final functions) and `expr/sort/LFUCache` (the cache of compiled expressions).
+
+Differences:
+
+- The cache key is a value tuple of the expression's text, base URI, schema awareness and
+  namespace context node, for the Java's record with an `Optional` node.
+- `schema-aware="yes"` compiles the expression as any other, as Saxon-HE has no imported
+  schema to give it.
+- As in Saxon-HE, `saxon:options` is ignored with a warning (SXWN9021), since it needs Saxon-PE.

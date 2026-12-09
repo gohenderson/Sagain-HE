@@ -114,7 +114,31 @@ public class DocumentFn : SystemFunction
     /// there's no element with that ID.</returns>
     /// <exception cref="XPathException">The document can't be read (FODC0002), the URI isn't
     /// valid (FODC0005), or the fragment identifier isn't an NCName (XTDE1160).</exception>
-    public static INodeInfo? MakeDoc(string href, string? baseUri, bool stable, IXPathContext c, bool silent)
+    public static INodeInfo? MakeDoc(string href, string? baseUri, bool stable, IXPathContext c, bool silent) =>
+        MakeDoc(href, baseUri, stable, c, silent, null);
+
+    /// <summary>
+    /// Loads the document at a URI, or the element that the URI's fragment identifier names
+    /// in it, stripping whitespace text nodes by a given rule (Java
+    /// <c>makeDoc(href, baseURI, packageData, options, c, locator, silent)</c>, with the
+    /// options' space stripping rule).
+    /// </summary>
+    /// <param name="href">The URI, perhaps relative, with any fragment identifier.</param>
+    /// <param name="baseUri">The base URI, or null.</param>
+    /// <param name="stable">Whether a second request for the same URI must give the same
+    /// document.</param>
+    /// <param name="c">The dynamic context.</param>
+    /// <param name="silent">Whether parsing errors go unreported.</param>
+    /// <param name="spaceStrippingRule">The rule for stripping whitespace text nodes, or null
+    /// for the stylesheet's (as for <c>doc()</c>). A document stripped by a rule other than
+    /// the stylesheet's is kept apart from the one <c>doc()</c> loads, its key marked
+    /// <c>?StripAll</c> or <c>?StripNone</c> as in the Java.</param>
+    /// <returns>The document node, or the element the fragment identifier names; null if
+    /// there's no element with that ID.</returns>
+    /// <exception cref="XPathException">The document can't be read (FODC0002), the URI isn't
+    /// valid (FODC0005), or the fragment identifier isn't an NCName (XTDE1160).</exception>
+    public static INodeInfo? MakeDoc(string href, string? baseUri, bool stable, IXPathContext c, bool silent,
+                                     ISpaceStrippingRule? spaceStrippingRule)
     {
         if (href is null)
         {
@@ -134,7 +158,20 @@ public class DocumentFn : SystemFunction
         var controller = c.Controller ?? throw new XPathException("doc() function is not available in this environment");
 
         // Resolve relative URI
+        var defaultRule = controller.IsStylesheetContainingStripSpace ? controller.SpaceStrippingRule : null;
+        var rule = spaceStrippingRule ?? defaultRule;
         var documentKey = ComputeDocumentKey(href, baseUri);
+        if (spaceStrippingRule is not null && !IsSameStripping(spaceStrippingRule, defaultRule))
+        {
+            if (spaceStrippingRule is AllElementsSpaceStrippingRule)
+            {
+                documentKey = new DocumentKey(documentKey + "?StripAll");
+            }
+            else if (spaceStrippingRule is NoElementsSpaceStrippingRule)
+            {
+                documentKey = new DocumentKey(documentKey + "?StripNone");
+            }
+        }
 
         // see if the document is already loaded
         var pool = controller.DocumentPool;
@@ -175,7 +212,7 @@ public class DocumentFn : SystemFunction
         {
             // Get a Source from the resource resolvers
             var source = ResolveUri(href, baseUri, documentKey.ToString(), c);
-            var newDoc = Parse(source, config, controller.IsStylesheetContainingStripSpace ? controller.SpaceStrippingRule : null);
+            var newDoc = Parse(source, config, rule is NoElementsSpaceStrippingRule ? null : rule);
 
             // Another thread may have built the same document and put it in the pool: if so,
             // use that one.
@@ -251,6 +288,10 @@ public class DocumentFn : SystemFunction
             stream?.Dispose();
         }
     }
+
+    // Whether two rules strip the same text nodes (null strips none).
+    private static bool IsSameStripping(ISpaceStrippingRule rule, ISpaceStrippingRule? defaultRule) =>
+        ReferenceEquals(rule, defaultRule) || (rule is NoElementsSpaceStrippingRule && defaultRule is null);
 
     // Splits off a fragment identifier, which must be an NCName; a "#" at the end is ignored.
     private static (string Href, string? FragmentId) ExtractFragment(string href)

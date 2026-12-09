@@ -233,20 +233,21 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   requirements, parameter sets and mode properties.
 
 - The XSLT stylesheet compiler (`style`, and `XsltController`): `tools/reference/XsltReference.java`,
-  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (298 stylesheets, one a line: literal
+  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (353 stylesheets, one a line: literal
   result elements and attribute value templates, text value templates, the core instructions
   and declarations, modes and `on-no-match`, named templates, parameters and tunnel parameters,
   functions, global and local variables and their circularities, sorting, keys, XPath 1.0
   compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
   `xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, attribute sets, character maps,
   `copy-of()`, `snapshot()`, `xsl:fork`, `xsl:result-document` and `current-output-uri()`,
-  accumulators, `xsl:merge`, whitespace stripping, `use-when`, simplified stylesheets, `xsl:output` and the
+  accumulators, `xsl:merge`, `xsl:source-document`, `xsl:evaluate`, whitespace stripping, `use-when`, simplified stylesheets, `xsl:output` and the
   serializer with no method, and static and dynamic errors; each run against the source
   document of the `doc` line before it, or with `xsl:initial-template` after `nodoc`) and
   `XsltReference.expected.txt` (the serialized result, or the first error's code and message).
   The base output URI is `file:///reference/out/principal.xml`, and each secondary result is
   kept in memory by a result document resolver and shown after the principal result, as
-  `[uri]` on a line and then its serialization.
+  `[uri]` on a line and then its serialization. Both sides' resource resolvers serve one input
+  document, `file:///reference/in/a.xml`, from memory, for `xsl:source-document` and `doc()`.
   Both sides write to a serializer made with the controller's pipeline configuration, as the
   Java's API does, so the output knows it is XSLT (a repeated attribute replaces the first,
   rather than failing with XQDY0025).
