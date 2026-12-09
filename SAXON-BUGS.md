@@ -99,7 +99,7 @@ a test (CLAUDE.md).
 | 80 | `expr/instruct/ForEach.typeCheck` | A `select` that always fails (`error()`, or one the optimizer finds will fail) is dropped, so the error is lost and nothing is output | [#56] | No |
 | 81 | `style/XSLPerformSort.validate` | A whitespace text child kept by `xml:space="preserve"` beside a `select` attribute fails with a `ClassCastException` | [#59] | No |
 | 82 | `style/XSLCharacterMap.assemble` | A child other than `xsl:output-character` fails with a `ClassCastException` before validation reports XTSE0010 | [#60] | No |
-| 83 | `expr/accum/AccumulatorManager.getAccumulatorData` | For a tree copied with its accumulator values (a tiny tree that records where it was copied from), the second request for an accumulator's values fails with XTDE3400 | [#62] | No |
+| 83 | `expr/accum/AccumulatorManager.getAccumulatorData` | For a tree copied with its accumulator values (a tiny tree that records where it was copied from), the second request for an accumulator's values fails with XTDE3400 | [#63] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1474,4 +1474,4 @@ owner of this repository.
 [#56]: https://github.com/gohenderson/XsltSharp/pull/56
 [#59]: https://github.com/gohenderson/XsltSharp/pull/59
 [#60]: https://github.com/gohenderson/XsltSharp/pull/60
-[#62]: https://github.com/gohenderson/XsltSharp/pull/62
+[#63]: https://github.com/gohenderson/XsltSharp/pull/63
