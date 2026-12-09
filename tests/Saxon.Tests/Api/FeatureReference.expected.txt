@@ -1,0 +1,109 @@
+ext.get: true
+ext.false: false
+ext.no: false
+ext.zero: false
+ext.on: true
+ext.bad: !IllegalArgumentException http://saxon.sf.net/feature/allow-external-functions must be 'true' or 'false' (or on|off, yes|no, 1|0)
+ext.int: !IllegalArgumentException http://saxon.sf.net/feature/allow-external-functions must be a boolean (or a string representing a boolean)
+stable.get: false
+stable.yes: true
+eval.true: true
+implausible.true: true
+dtd.false: false
+dtd.get: false
+expand.get: false
+mark.true: true
+lineNumbering.true: true
+lineNumbering.bad: !IllegalArgumentException http://saxon.sf.net/feature/linenumbering must be a boolean (or a string representing a boolean)
+timing.true: true
+strip.all: all
+strip.none: none
+strip.ignorable: ignorable
+strip.get: ignorable
+strip.bad: !IllegalArgumentException Unrecognized value STRIP_WHITESPACE = 'some': must be 'all', 'none', or 'ignorable'
+tree.linked: linkedTree
+tree.condensed: tinyTreeCondensed
+tree.get: tinyTree
+tree.bad: !IllegalArgumentException Unrecognized value TREE_MODEL_NAME = 'domTree': must be linkedTree|tinyTree|tinyTreeCondensed
+treeModel.int: 0
+treeModel.get: 1
+treeModel.str: 2
+treeModel.bad: !IllegalArgumentException http://saxon.sf.net/feature/treeModel must be an integer
+xsltVersion.get: 3.0
+xsltVersion.30: 3.0
+xsltVersion.20: 3.0
+xqueryVersion.get: 3.1
+xqueryVersion.31: 3.1
+xsdVersion.get: 1.1
+xsdVersion.10: 1.0
+xsdVersion.bad: !IllegalArgumentException XSD_VERSION value must be "1.0" or "1.1" as a String
+xmlVersion.get: 1.0
+xmlVersion.10: 1.0
+xmlVersion.bad: !IllegalArgumentException XML_VERSION value must be "1.0" or "1.1" as a String
+opt.get: lmtv
+opt.0: 
+opt.10: lmtv
+opt.int0: 
+opt.letters: lv
+regex.get: 10000000
+regex.set: 500
+regex.int: -1
+regex.bad: !IllegalArgumentException http://saxon.sf.net/feature/regexBacktrackingLimit must be an integer
+regex.plus: 5
+collation.set: http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive
+collation.get: http://www.w3.org/2005/xpath-functions/collation/codepoint
+collection.set: file:///x/
+collection.get: null
+country.set: FR
+language.set: de
+xpathXslt.get: 31
+xpathXslt.30: 30
+xpathXslt.bad: !IllegalArgumentException XPath version for XSLT must be  must be 20, 30, 31, or 40 (for XPath 2.0, 3.0, 3.1, 4.0), or 305 (XPath 3.0 with XSLT-defined extensions)
+xpathXsd.get: 20
+xpathXsd.20: 20
+xpathXsd.bad: !IllegalArgumentException XPath version for XSD must be 20, 30, 31, or 40 (for XPath 2.0, 3.0, 3.1, 4.0)
+initialTemplate.set: {urn:x}main
+initialTemplate.local: main
+initialMode.set: {urn:x}m
+assertions.true: true
+emptyLeast.false: false
+emptyLeast.get: true
+inherit.false: false
+preserveBoundary.true: true
+preserveNs.get: true
+construction.strip: 4
+construction.get: 3
+elementNs.set: urn:e
+functionNs.get: http://www.w3.org/2005/xpath-functions
+contextType.set: document-node()
+contextType.get: item()
+contextType.star: !IllegalArgumentException Context item type must have no occurrence indicator
+contextType.bad: !IllegalArgumentException net.sf.saxon.trans.XPathException: Unknown item kind nonsense
+recovery.get: 0
+recoveryName.get: recoverWithWarnings
+version.get: false
+schemaMode.get: invalid
+schemaMode.skip: invalid
+schemaMode.strip: skip
+schemaValidation.get: 0
+zip.get: null
+zip.set: \.zap$
+unknown.set: !IllegalArgumentException Unrecognized configuration feature: http://saxon.sf.net/feature/no-such-feature
+unknown.get: !IllegalArgumentException Unknown configuration property http://saxon.sf.net/feature/no-such-feature
+traceClass.set: !IllegalArgumentException x.Y: Failed to load required class
+traceFile.set: /tmp/t.txt
+streaming.true: true
+multithreading.get: false
+contextType.attr: attribute()
+traceFile.get: null
+xinclude.false: false
+xinclude.get: false
+expand.false: false
+schemaMode.strict: strict
+schemaMode.lax: lax
+schemaValidation.skip: 4
+xquerySchemaAware.true: !UnsupportedOperationException Schema-awareness requires Saxon-EE
+xsltSchemaAware.true: true
+xqueryUpdate.true: true
+dtdRecoverable.false: false
+outputResolverClass.get: net.sf.saxon.lib.StandardOutputResolver

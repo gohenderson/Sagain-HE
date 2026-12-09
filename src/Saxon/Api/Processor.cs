@@ -94,6 +94,58 @@ public class Processor : Configuration.IApiProvider
         return s;
     }
 
+    /// <summary>Sets a configuration feature by its name (Java <c>setConfigurationProperty(String, Object)</c>).</summary>
+    /// <param name="name">The feature's name, from <see cref="FeatureKeys"/>.</param>
+    /// <param name="value">Its value.</param>
+    /// <exception cref="ArgumentException">The name isn't a feature, or the value is wrong for it; or
+    /// it is the configuration itself, which the port's processor keeps.</exception>
+    /// <exception cref="NotSupportedException">The feature needs something the port hasn't got.</exception>
+    public void SetConfigurationProperty(string name, object value)
+    {
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name));
+        }
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+        if (name == FeatureKeys.Configuration)
+        {
+            throw new ArgumentException("A processor's configuration can't be replaced in the port", nameof(name));
+        }
+        UnderlyingConfiguration.SetConfigurationProperty(name, value);
+    }
+
+    /// <summary>Sets a configuration feature (Java <c>setConfigurationProperty(Feature, T)</c>).</summary>
+    /// <typeparam name="T">The type of the feature's value.</typeparam>
+    /// <param name="feature">The feature.</param>
+    /// <param name="value">Its value.</param>
+    /// <exception cref="ArgumentException">The value is wrong for the feature, or the feature is
+    /// the configuration itself.</exception>
+    /// <exception cref="NotSupportedException">The feature needs something the port hasn't got.</exception>
+    public void SetConfigurationProperty<T>(Feature<T> feature, T value)
+    {
+        if (feature is null)
+        {
+            throw new ArgumentNullException(nameof(feature));
+        }
+        if (feature.Code == FeatureCode.Configuration)
+        {
+            throw new ArgumentException("A processor's configuration can't be replaced in the port", nameof(feature));
+        }
+        UnderlyingConfiguration.SetConfigurationProperty(feature, value);
+    }
+
+    /// <summary>A configuration feature's value by its name (Java <c>getConfigurationProperty(String)</c>).</summary>
+    /// <param name="name">The feature's name.</param>
+    public object? GetConfigurationProperty(string name) => UnderlyingConfiguration.GetConfigurationProperty(name);
+
+    /// <summary>A configuration feature's value (Java <c>getConfigurationProperty(Feature)</c>).</summary>
+    /// <typeparam name="T">The type of the feature's value.</typeparam>
+    /// <param name="feature">The feature.</param>
+    public T GetConfigurationProperty<T>(Feature<T> feature) => UnderlyingConfiguration.GetConfigurationProperty(feature);
+
     /// <summary>
     /// Registers a collection for a URI. <c>collection()</c> and <c>uri-collection()</c> find
     /// registered collections before asking the collection finder. Register collections while
