@@ -610,14 +610,13 @@ public static class ExpressionTool
     /// <c>current-group()</c>.
     /// </summary>
     /// <param name="exp">The expression.</param>
-    /// <remarks>The Java's check for <c>xsl:result-document</c> comes with that instruction.</remarks>
     public static bool ChangesXsltContext(Expression exp)
     {
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
         }
-        if (exp is CallTemplate or ApplyTemplates or NextMatch or ApplyImports or DynamicFunctionCall
+        if (exp is ResultDocument or CallTemplate or ApplyTemplates or NextMatch or ApplyImports or DynamicFunctionCall
             || exp.IsCallOn<RegexGroup>() || exp.IsCallOn<CurrentGroup>())
         {
             return true;

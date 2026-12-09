@@ -48,6 +48,22 @@ public class XsltReferenceTests
         }
     }
 
+    private sealed class SecondaryResults : IResultDocumentResolver
+    {
+        public List<(string Uri, StringWriter Writer)> Results { get; } = [];
+
+        public Event.IReceiver Resolve(Expr.IXPathContext context, string href, string? baseUri, SerializationProperties properties)
+        {
+            var uri = StandardResultDocumentResolver.ResolveUri(href, baseUri);
+            var writer = new StringWriter();
+            Results.Add((uri, writer));
+            var receiver = Config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(writer), properties,
+                context.Controller!.MakePipelineConfiguration());
+            receiver.SystemId = uri;
+            return receiver;
+        }
+    }
+
     private static string Run(string xsl, string? docText)
     {
         var first = new FirstError();
@@ -58,6 +74,11 @@ public class XsltReferenceTests
                 new StreamSource(new StringReader(xsl), "file:///reference/s.xsl"));
             var controller = pss.NewController();
             controller.MessageHandler = _ => { };
+            // Secondary results (xsl:result-document) are kept in memory and shown after the
+            // principal result.
+            controller.BaseOutputUri = "file:///reference/out/principal.xml";
+            var secondary = new SecondaryResults();
+            controller.ResultDocumentResolver = secondary;
             var parameters = new GlobalParameterSet();
             parameters.Put(new StructuredQName("", NamespaceUri.Null, "p"), Int64Value.MakeIntegerValue(42));
             INodeInfo? doc = null;
@@ -78,7 +99,12 @@ public class XsltReferenceTests
             {
                 controller.CallTemplate(new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template"), output);
             }
-            return sw.ToString().Replace("\r", "");
+            var result = new StringBuilder(sw.ToString());
+            foreach (var (uri, writer) in secondary.Results)
+            {
+                result.Append("\n[").Append(uri).Append("]\n").Append(writer);
+            }
+            return result.ToString().Replace("\r", "");
         }
         catch (XPathException e)
         {

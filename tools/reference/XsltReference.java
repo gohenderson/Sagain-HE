@@ -46,6 +46,8 @@ import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.net.URI;
+import java.util.ArrayList;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -85,6 +87,25 @@ public class XsltReference {
                     new StreamSource(new StringReader(xsl), "file:///reference/s.xsl"));
             XsltController controller = pss.newController();
             controller.setMessageHandler(m -> { });
+            // Secondary results (xsl:result-document) are kept in memory and shown after the
+            // principal result.
+            controller.setBaseOutputURI("file:///reference/out/principal.xml");
+            List<String> uris = new ArrayList<>();
+            List<StringWriter> writers = new ArrayList<>();
+            controller.setResultDocumentResolver((context, href, base, props) -> {
+                String uri;
+                try {
+                    uri = href.isEmpty() ? new URI(base).toString() : new URI(base).resolve(href).toString();
+                } catch (Exception e) {
+                    throw new XPathException("Invalid URI " + href);
+                }
+                StringWriter w = new StringWriter();
+                uris.add(uri);
+                writers.add(w);
+                Receiver r = config.getSerializerFactory().getReceiver(new StreamResult(w), props, controller.makePipelineConfiguration());
+                r.setSystemId(uri);
+                return r;
+            });
             GlobalParameterSet params = new GlobalParameterSet();
             params.put(new StructuredQName("", NamespaceUri.NULL, "p"), Int64Value.makeIntegerValue(42));
             NodeInfo doc = null;
@@ -100,7 +121,11 @@ public class XsltReference {
             } else {
                 controller.callTemplate(new StructuredQName("xsl", NamespaceUri.XSLT, "initial-template"), out);
             }
-            return sw.toString().replace("\r", "");
+            StringBuilder result = new StringBuilder(sw.toString());
+            for (int i = 0; i < uris.size(); i++) {
+                result.append("\n[").append(uris.get(i)).append("]\n").append(writers.get(i).toString());
+            }
+            return result.toString().replace("\r", "");
         } catch (XPathException e) {
             return first.message != null ? err(first.code, first.message)
                     : err(e.getErrorCodeQName() == null ? null : e.getErrorCodeQName().getLocalPart(), e.getMessage());

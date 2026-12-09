@@ -59,7 +59,7 @@ public class DocumentInstr : ParentNodeConstructor
     /// <param name="content">The content operand.</param>
     /// <param name="validation">The validation mode.</param>
     /// <param name="type">The type to validate against, or null.</param>
-    protected static void CheckContentSequence(Operand content, int validation, ISchemaType? type)
+    protected internal static void CheckContentSequence(Operand content, int validation, ISchemaType? type)
     {
         if (content is null)
         {
