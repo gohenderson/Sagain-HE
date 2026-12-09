@@ -98,6 +98,22 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
     /// <summary>The package's keys.</summary>
     public KeyManager KeyManager => StylesheetPackage.KeyManager;
 
+    private Expr.Accum.AccumulatorRegistry? _accumulatorManager;
+
+    /// <summary>
+    /// The registry of the package's accumulators: null until the first <c>xsl:accumulator</c>
+    /// is indexed. Setting it sets the package's registry too.
+    /// </summary>
+    public Expr.Accum.AccumulatorRegistry? AccumulatorManager
+    {
+        get => _accumulatorManager;
+        set
+        {
+            _accumulatorManager = value;
+            StylesheetPackage.AccumulatorRegistry = value;
+        }
+    }
+
     /// <summary>The decimal formats.</summary>
     public DecimalFormatManager DecimalFormatManager { get; }
 
@@ -951,8 +967,14 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
                     keyDef.AllocateAllBindingSlots(StylesheetPackage);
                 }
             }
-            // (The Java then allocates binding slots in accumulators, which come with their
-            // declarations.)
+            // Allocate binding slots in accumulators
+            if (AccumulatorManager is { } accMan)
+            {
+                foreach (var acc in accMan.AllAccumulators)
+                {
+                    acc.AllocateAllBindingSlots(StylesheetPackage);
+                }
+            }
         }
         catch (Exception err) when (err is not XPathException && compilation.ErrorCount > 0)
         {

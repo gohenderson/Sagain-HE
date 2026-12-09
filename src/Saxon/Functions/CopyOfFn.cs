@@ -18,7 +18,6 @@ namespace Saxon.Functions;
 /// The function <c>copy-of()</c>. A static call compiles to a <see cref="CopyOf"/> instruction;
 /// a dynamic call makes virtual copies.
 /// </summary>
-/// <remarks>Copying accumulator values isn't ported (accumulators aren't ported yet).</remarks>
 public class CopyOfFn : SystemFunction
 {
     /// <inheritdoc/>
@@ -55,7 +54,7 @@ public class CopyOfFn : SystemFunction
     {
         var arg = arguments is null || arguments.Length == 0 ? new ContextItemExpression() : arguments[0];
         var fn = new CopyOf(arg, true, Validation.Preserve, null, false);
-        // (The Java also asks the copy to copy accumulator values: accumulators aren't ported.)
+        fn.IsCopyAccumulators = true;
         fn.SetSchemaAware(false);
         return fn;
     }

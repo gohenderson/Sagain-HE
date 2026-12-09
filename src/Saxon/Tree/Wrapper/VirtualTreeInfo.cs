@@ -25,7 +25,7 @@ public class VirtualTreeInfo : GenericTreeInfo
     {
     }
 
-    /// <summary>Whether accumulator values are copied with the tree (accumulators aren't ported yet).</summary>
+    /// <summary>Whether accumulator values are copied with the tree .</summary>
     public bool IsCopyAccumulators { get; set; }
 
     /// <inheritdoc/>

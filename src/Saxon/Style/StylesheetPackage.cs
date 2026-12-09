@@ -27,7 +27,7 @@ namespace Saxon.Style;
 /// </summary>
 /// <remarks>
 /// Not ported yet: using other packages (<c>addComponentsFromUsedPackage</c>), which comes
-/// with <c>xsl:use-package</c>; accumulators; the <c>xsl:original</c> function library; and
+/// with <c>xsl:use-package</c>; the <c>xsl:original</c> function library; and
 /// exporting packages.
 /// </remarks>
 public class StylesheetPackage : PackageData
@@ -50,6 +50,7 @@ public class StylesheetPackage : PackageData
         : base(config)
     {
         SetHostLanguage(HostLanguage.Xslt, 30);
+        AccumulatorRegistry = config.MakeAccumulatorRegistry();
     }
 
     /// <summary>The package's components, by name.</summary>

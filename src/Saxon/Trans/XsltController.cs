@@ -19,7 +19,7 @@ namespace Saxon.Trans;
 /// The rule manager is given to the controller (by <see cref="PreparedStylesheet.NewController"/>
 /// or by a test), and the initial mode is a mode of the rule manager. Not ported yet:
 /// the Java's <c>OutputURIResolver</c> (superseded by <see cref="Lib.IResultDocumentResolver"/>),
-/// accumulators, streaming, multithreading and tracing.
+/// streaming, multithreading and tracing.
 /// </remarks>
 public class XsltController : Controller
 {
@@ -152,8 +152,8 @@ public class XsltController : Controller
     /// items, sending the principal result to a receiver, which is opened and closed.
     /// </summary>
     /// <remarks>
-    /// The Java's input preprocessing does nothing here: there is one configuration class, no
-    /// schema validation, no accumulators, and supplied trees aren't wrapped to strip
+    /// Of the Java's input preprocessing, only the applicable accumulators are set: there is one
+    /// configuration class, no schema validation, and supplied trees aren't wrapped to strip
     /// whitespace (build them with <see cref="Controller.MakeSourceTree"/> instead).
     /// </remarks>
     /// <param name="source">The items to apply templates to.</param>
@@ -176,7 +176,16 @@ public class XsltController : Controller
         }
         var ordinaryParams = _initialTemplateParams is null ? null : new ParameterSet(_initialTemplateParams);
         var tunnelParams = _initialTemplateTunnelParams is null ? null : new ParameterSet(_initialTemplateTunnelParams);
-        initialContext.TrackFocus(source.Iterate());
+        // The applicable accumulators of a source document are those of the initial mode
+        var finalMode = mode;
+        initialContext.TrackFocus(new ItemMappingIterator(source.Iterate(), item =>
+        {
+            if (item is INodeInfo node)
+            {
+                AccumulatorManager.SetApplicableAccumulators(node.TreeInfo, finalMode.Accumulators);
+            }
+            return item;
+        }, true));
         initialContext.SetCurrentMode(_initialMode);
         initialContext.SetCurrentComponent(_initialMode);
         mode.ApplyTemplates(ordinaryParams, tunnelParams, null, dest, initialContext, Expr.Parser.Loc.None);
@@ -248,6 +257,12 @@ public class XsltController : Controller
     /// writes no secondary results or the transformation hasn't started.
     /// </summary>
     public Serialize.PrincipalOutputGatekeeper? Gatekeeper { get; private set; }
+
+    /// <summary>
+    /// The accumulator manager for the transformation, which holds the values of each
+    /// accumulator for each document.
+    /// </summary>
+    public Expr.Accum.AccumulatorManager AccumulatorManager { get; } = new();
 
     /// <summary>
     /// Where <c>xsl:result-document</c> sends its secondary results; null means the

@@ -17,8 +17,7 @@ namespace Saxon.Style;
 
 /// <summary>An <c>xsl:mode</c> declaration.</summary>
 /// <remarks>
-/// Accumulators aren't ported, so a non-empty <c>use-accumulators</c> attribute is a
-/// not-ported error, and the <c>saxon:trace</c> extension is accepted but has no effect.
+/// The <c>saxon:trace</c> extension is accepted but has no effect.
 /// </remarks>
 public sealed class XSLMode : StyleElement
 {
@@ -26,6 +25,7 @@ public sealed class XSLMode : StyleElement
     private bool _prepared;
     private bool _streamable;
     private SequenceType? _requiredType;
+    private ISet<Expr.Accum.Accumulator>? _accumulators;
 
     /// <inheritdoc/>
     public override bool IsDeclaration => true;
@@ -137,10 +137,8 @@ public sealed class XSLMode : StyleElement
                     }
                     break;
                 case "use-accumulators":
-                    if (Whitespace.Trim(value).Length != 0)
-                    {
-                        CompileError("Accumulators are not yet supported", StyleNodeFactory.NotPortedErrorCode);
-                    }
+                    _accumulators = PrincipalStylesheetModule!.StylesheetPackage
+                        .AccumulatorRegistry!.GetUsedAccumulators(value, this);
                     break;
                 case "on-multiple-match":
                     switch (Whitespace.Trim(value))
@@ -294,6 +292,12 @@ public sealed class XSLMode : StyleElement
                     normalizedAtt = "no";
                 }
                 _mode!.ActivePart.SetExplicitProperty(f, normalizedAtt!, decl.Precedence);
+            }
+            else if (f == "use-accumulators" && _accumulators is not null /* can be null after an error */)
+            {
+                var names = _accumulators.Select(acc => acc.AccumulatorName!.EQName).ToArray();
+                Array.Sort(names, string.CompareOrdinal);
+                _mode!.ActivePart.SetExplicitProperty(f, string.Join(" ", names), decl.Precedence);
             }
             else if (f == "as")
             {
