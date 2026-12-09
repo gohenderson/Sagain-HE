@@ -233,11 +233,11 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   requirements, parameter sets and mode properties.
 
 - The XSLT stylesheet compiler (`style`, and `XsltController`): `tools/reference/XsltReference.java`,
-  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (130 stylesheets, one a line: literal
+  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (159 stylesheets, one a line: literal
   result elements and attribute value templates, text value templates, the core instructions
   and declarations, modes and `on-no-match`, named templates, parameters and tunnel parameters,
   functions, global and local variables and their circularities, sorting, keys, XPath 1.0
-  compatibility mode, whitespace
+  compatibility mode, grouping, `xsl:analyze-string`, whitespace
   stripping, `use-when`, simplified stylesheets, `xsl:output` and the
   serializer with no method, and static and dynamic errors; each run against the source
   document of the `doc` line before it, or with `xsl:initial-template` after `nodoc`) and

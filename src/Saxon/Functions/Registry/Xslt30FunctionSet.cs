@@ -68,7 +68,9 @@ public sealed class Xslt30FunctionSet : BuiltInFunctionSet
                 .Arg(1, BuiltInAtomicType.AnyAtomic, Star, Empty)
                 .Arg(2, AnyXNodeType.Instance, One, null));
 
-        Register("regex-group", 1, NotPorted("XSLT"));
+        Register("regex-group", 1, e => e.Populate(() => new RegexGroup(), BuiltInAtomicType.String, One, Late | Side)
+                .Arg(0, BuiltInAtomicType.Integer, One, null));
+        // Mark it as having side-effects to prevent loop-lifting
 
         Register("stream-available", 1, NotPorted("XSLT"));
 

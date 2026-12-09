@@ -566,6 +566,24 @@ public class LetExpression : Assignation
         }
 
         /// <inheritdoc/>
+        /// <remarks>
+        /// The action is pushed, not pulled, so that what it writes keeps its options, such as
+        /// disabled output escaping. (The Java also sets the temporary output state while it
+        /// evaluates the variables; that comes with <c>xsl:result-document</c>.)
+        /// </remarks>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (LetExpression)Expression;
+            var setter = SetAllVariables(expr, out var finalAction);
+            var actionPush = finalAction.MakeElaborator().ElaborateForPush();
+            return (output, context) =>
+            {
+                setter(context);
+                actionPush(output, context);
+            };
+        }
+
+        /// <inheritdoc/>
         public override ItemEvaluator ElaborateForItem()
         {
             var expr = (LetExpression)Expression;

@@ -2238,6 +2238,13 @@ public class XPathParser
                 SetLocation(targetExp, offset);
                 return new DynamicPartialApply(targetExp, fc.GetArguments());
             }
+
+            // There are special rules for certain functions appearing in a pattern. (The Java's
+            // rules for the current-merge-* functions come with xsl:merge.)
+            if (Language == ParsedLanguage.XsltPattern && exp.IsCallOn<RegexGroup>())
+            {
+                return Literal.MakeEmptySequence();
+            }
         }
         else if (placeHolderSequence > 0)
         {

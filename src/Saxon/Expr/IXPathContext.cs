@@ -103,6 +103,12 @@ public interface IXPathContext
     /// </summary>
     Sort.IGroupIterator? CurrentGroupIterator { get; }
 
+    /// <summary>
+    /// The iterator over the substrings of the innermost <c>xsl:analyze-string</c>, for
+    /// <c>regex-group()</c>, or null.
+    /// </summary>
+    Regex.IRegexIterator? CurrentRegexIterator { get; }
+
     /// <summary>The parameters passed to the current template, or null.</summary>
     Instruct.ParameterSet? LocalParameters { get; }
 

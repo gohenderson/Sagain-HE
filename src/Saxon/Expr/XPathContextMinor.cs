@@ -195,6 +195,9 @@ public class XPathContextMinor : IXPathContext
     public virtual Sort.IGroupIterator? CurrentGroupIterator => MajorContext.CurrentGroupIterator;
 
     /// <inheritdoc/>
+    public virtual Regex.IRegexIterator? CurrentRegexIterator => MajorContext.CurrentRegexIterator;
+
+    /// <inheritdoc/>
     public virtual Instruct.ParameterSet? LocalParameters => MajorContext.LocalParameters;
 
     /// <inheritdoc/>

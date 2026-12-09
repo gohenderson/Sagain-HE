@@ -4,6 +4,8 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Expr.Instruct;
+using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type;
@@ -608,15 +610,17 @@ public static class ExpressionTool
     /// <c>current-group()</c>.
     /// </summary>
     /// <param name="exp">The expression.</param>
-    /// <remarks>
-    /// The XSLT instructions, those functions and dynamic function calls, which the Java checks
-    /// for, aren't ported yet, so only the search of the operands is.
-    /// </remarks>
+    /// <remarks>The Java's check for <c>xsl:result-document</c> comes with that instruction.</remarks>
     public static bool ChangesXsltContext(Expression exp)
     {
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
+        }
+        if (exp is CallTemplate or ApplyTemplates or NextMatch or ApplyImports or DynamicFunctionCall
+            || exp.IsCallOn<RegexGroup>() || exp.IsCallOn<CurrentGroup>())
+        {
+            return true;
         }
         foreach (var o in exp.Operands())
         {

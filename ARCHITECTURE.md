@@ -1997,7 +1997,10 @@ Ported: the compiler's frame, `Compilation`, `CompilerInfo`, `StylesheetModule`,
 `xsl:context-item` and `xsl:fallback`; keys (`xsl:key`, with `KeyDefinition`,
 `KeyDefinitionSet`, `KeyIndex`, `KeyManager`, and the functions `key()` and `idref()`); XPath 1.0
 compatibility mode (`TypeChecker10`, `GeneralComparison10`, `ArithmeticExpression10`), used by
-a stylesheet or an instruction with `version="1.0"`; `PreparedStylesheet`; and the instructions they compile
+a stylesheet or an instruction with `version="1.0"`; grouping (`xsl:for-each-group`, with the
+group iterators of `expr.sort` and the functions `current-group()` and
+`current-grouping-key()`); `xsl:analyze-string` with `xsl:matching-substring` and
+`xsl:non-matching-substring`, and `regex-group()`; `PreparedStylesheet`; and the instructions they compile
 to that weren't ported yet (`Copy`, `MessageInstr`, `SequenceInstr`, `SortExpression`, the
 XSLT functions `current()`, `system-property()`, `element-available()` and the rest). The
 `XsltController` gets the initial template and its parameters, `applyTemplates` to a sequence
@@ -2038,29 +2041,40 @@ Shape (idiomatic .NET, same behaviour):
   which the port does directly.
 - `Block.staticTypeCheck` in compatibility mode takes the first item of a sequence where one
   item is wanted; the earlier port of `Block` had left that branch out.
+- `SortedIterator` exposes what `SortedGroupIterator` needs (its base iterator, context,
+  comparers and sort-key evaluator, and building its array) as protected members, where the
+  Java uses package-private fields.
+- `LetExpression` gets a push elaborator, as in the Java, so that an instruction after a local
+  variable writes to the output with its options, such as disabled output escaping (the earlier
+  port pulled the action, which lost them). The Java's temporary output state, set while the
+  variable is evaluated, comes with `xsl:result-document`.
+- `AnalyzeString.precomputeRegex` puts the regex compiler's exception in the message with
+  Java's `toString()`, its class name and message; the port's class name is
+  `Saxon.Trans.XPathException`.
+- `ExpressionTool.changesXsltContext` checks for `xsl:result-document` when that is ported; the
+  rest of its checks are.
 - An element not ported yet is an `AbsentExtensionElement` that reports SXNP0001 ("not
   supported yet by XsltSharp", `StyleNodeFactory.NotPortedErrorCode`) when compiled; at the top
   level it isn't also reported as misplaced (XTSE0010).
 
-Not ported yet, each failing with SXNP0001 when a stylesheet uses it: `xsl:for-each-group`,
-`xsl:number`, `xsl:analyze-string`, `xsl:iterate`, `xsl:merge`,
+Not ported yet, each failing with SXNP0001 when a stylesheet uses it:
+`xsl:number`, `xsl:iterate`, `xsl:merge`,
 `xsl:result-document`, `xsl:source-document`, `xsl:perform-sort`, `xsl:where-populated`,
 `xsl:on-empty`/`xsl:on-non-empty`, `xsl:fork`, `xsl:evaluate`, `xsl:break`/`xsl:next-iteration`,
 accumulators (and `use-accumulators` on `xsl:mode`), attribute sets (and `use-attribute-sets`),
 character maps (and `use-character-maps`), `xsl:import-schema`, packages (`xsl:package` with
 `xsl:use-package`, `xsl:override`, `xsl:expose`, `xsl:accept`, `xsl:original`), the
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
-parameters. The XSLT functions that need those (`current-group()`, `regex-group()`,
-`document()`, `accumulator-before()` and the rest) throw `NotSupportedException`. Also
+parameters. The XSLT functions that need those (`document()`, `accumulator-before()` and the rest) throw `NotSupportedException`. Also
 not ported: memo functions (`cache="yes"` and `new-each-time="no"` give an ordinary function),
 streaming (`streamable="yes"` is checked as a value and ignored), schema-aware processing,
 tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 130 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 159 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
 modes, parameters and tunnel parameters, functions, variables, sorting, keys, XPath 1.0
-compatibility mode, whitespace stripping,
+compatibility mode, grouping, `xsl:analyze-string`, whitespace stripping,
 serialization, and static and dynamic errors) and compares the serialized result or the first
 error with what `tools/reference/XsltReference.java` gets from Saxon's Java, every one the same
 except for bug 79; `XsltTests`; and the W3C XSLT 3.0 test suite (TESTING.md), which the

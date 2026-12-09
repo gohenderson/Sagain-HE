@@ -123,6 +123,13 @@ public class XPathContextMajor : XPathContextMinor
     /// <param name="iterator">The iterator.</param>
     public void SetCurrentGroupIterator(Sort.IGroupIterator? iterator) => _currentGroupIterator = iterator;
 
+    /// <inheritdoc/>
+    public override Regex.IRegexIterator? CurrentRegexIterator => _currentRegexIterator;
+
+    /// <summary>Sets the iterator over the substrings of the innermost <c>xsl:analyze-string</c>.</summary>
+    /// <param name="iterator">The iterator.</param>
+    public void SetCurrentRegexIterator(Regex.IRegexIterator? iterator) => _currentRegexIterator = iterator;
+
     /// <summary>What created this context (a closure, the controller, and so on), for diagnostics.</summary>
     public IContextOriginator? Origin { get; set; }
 
@@ -198,6 +205,7 @@ public class XPathContextMajor : XPathContextMinor
     private Trans.Rules.Rule? _currentTemplate;
     private Component? _currentComponent;
     private Sort.IGroupIterator? _currentGroupIterator;
+    private Regex.IRegexIterator? _currentRegexIterator;
     private Instruct.ParameterSet? _localParameters;
     private Instruct.ParameterSet? _tunnelParameters;
 
@@ -209,6 +217,7 @@ public class XPathContextMajor : XPathContextMinor
         _currentTemplate = p._currentTemplate;
         _currentComponent = p._currentComponent;
         _currentGroupIterator = p._currentGroupIterator;
+        _currentRegexIterator = p._currentRegexIterator;
     }
 
     /// <inheritdoc/>
