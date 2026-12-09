@@ -168,6 +168,34 @@ public class XsltController : Controller
         mode.ApplyTemplates(parameters, tunnelParameters, null, output, context, Expr.Parser.Loc.None);
     }
 
+    // The Java's getInputPreprocessor: checks a supplied node, wraps it to strip whitespace as
+    // the stylesheet asks (unless its tree was built that way), and sets its applicable
+    // accumulators. Null drops a node that stripping removes.
+    private IItem? PreprocessInput(IItem item, Mode finalMode)
+    {
+        if (item is not INodeInfo node)
+        {
+            return item;
+        }
+        if (!node.Configuration.IsCompatible(Executable!.Configuration))
+        {
+            throw new XPathException("Source document and stylesheet must use the same or compatible Configurations", "SXXP0004");
+        }
+        var spaceStrippingRule = SpaceStrippingRule;
+        if (IsStylesheetContainingStripSpace && node is not Tree.Wrapper.SpaceStrippedNode
+            && !ReferenceEquals(node, GlobalContextValue) && node.TreeInfo.SpaceStrippingRule != spaceStrippingRule)
+        {
+            var strippedDoc = new Tree.Wrapper.SpaceStrippedDocument(node.TreeInfo, spaceStrippingRule);
+            if (!Tree.Wrapper.SpaceStrippedNode.IsPreservedNode(node, strippedDoc, node.Parent as INodeInfo))
+            {
+                return null;
+            }
+            node = strippedDoc.Wrap(node);
+        }
+        AccumulatorManager.SetApplicableAccumulators(node.TreeInfo, finalMode.Accumulators);
+        return node;
+    }
+
     private Dictionary<StructuredQName, ISequence>? _initialTemplateParams;
     private Dictionary<StructuredQName, ISequence>? _initialTemplateTunnelParams;
 
@@ -197,9 +225,9 @@ public class XsltController : Controller
     /// items, sending the principal result to a receiver, which is opened and closed.
     /// </summary>
     /// <remarks>
-    /// Of the Java's input preprocessing, only the applicable accumulators are set: there is one
-    /// configuration class, no schema validation, and supplied trees aren't wrapped to strip
-    /// whitespace (build them with <see cref="Controller.MakeSourceTree"/> instead).
+    /// A supplied node is wrapped to strip whitespace if the stylesheet asks for it and its tree
+    /// wasn't built that way, as in the Java; there is no schema validation, so no stripping of
+    /// type annotations.
     /// </remarks>
     /// <param name="source">The items to apply templates to.</param>
     /// <param name="destination">Where the principal result goes.</param>
@@ -223,14 +251,7 @@ public class XsltController : Controller
         var tunnelParams = _initialTemplateTunnelParams is null ? null : new ParameterSet(_initialTemplateTunnelParams);
         // The applicable accumulators of a source document are those of the initial mode
         var finalMode = mode;
-        initialContext.TrackFocus(new ItemMappingIterator(source.Iterate(), item =>
-        {
-            if (item is INodeInfo node)
-            {
-                AccumulatorManager.SetApplicableAccumulators(node.TreeInfo, finalMode.Accumulators);
-            }
-            return item;
-        }, true));
+        initialContext.TrackFocus(new ItemMappingIterator(source.Iterate(), item => PreprocessInput(item, finalMode)));
         initialContext.SetCurrentMode(_initialMode);
         initialContext.SetCurrentComponent(_initialMode);
         mode.ApplyTemplates(ordinaryParams, tunnelParams, null, dest, initialContext, Expr.Parser.Loc.None);

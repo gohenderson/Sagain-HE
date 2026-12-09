@@ -28,10 +28,9 @@ namespace Saxon.Query;
 /// starts with those defaults (the configuration has no default context to change).
 /// </para>
 /// <para>
-/// Not ported: compiling from a <c>Reader</c> or <c>InputStream</c> (with
-/// <c>QueryReader</c>'s decoding), schema-awareness, streaming and XQuery Update (Saxon-EE),
-/// separately compiled libraries, tracing (code injectors), the error reporter and error listener (static errors are thrown, and
-/// warnings go to <see cref="WarningHandler"/>), the name pool, and preloaded schemas.
+/// Not ported: schema-awareness, streaming and XQuery Update (Saxon-EE),
+/// separately compiled libraries, tracing (code injectors), the error listener, reporting warnings
+/// to the error reporter (they go to <see cref="WarningHandler"/>), the name pool, and preloaded schemas.
 /// </para>
 /// </remarks>
 public class StaticQueryContext
@@ -85,6 +84,7 @@ public class StaticQueryContext
         IsPreserveBoundarySpace = c.IsPreserveBoundarySpace;
         IsEmptyLeast = c.IsEmptyLeast;
         WarningHandler = c.WarningHandler;
+        ErrorReporter = c.ErrorReporter;
         OptimizerOptions = c.OptimizerOptions;
         UnprefixedElementMatchingPolicy = c.UnprefixedElementMatchingPolicy;
     }
@@ -183,6 +183,29 @@ public class StaticQueryContext
         var qp = new XQueryParser(mainModule);
         return qp.MakeXQueryExpression(query ?? throw new ArgumentNullException(nameof(query)), mainModule, Configuration);
     }
+
+    /// <summary>Compiles a query read from characters.</summary>
+    /// <param name="source">The text of the query.</param>
+    /// <returns>The compiled query.</returns>
+    /// <exception cref="XPathException">A static error in the query.</exception>
+    public XQueryExpression CompileQuery(TextReader source) =>
+        CompileQuery((source ?? throw new ArgumentNullException(nameof(source))).ReadToEnd());
+
+    /// <summary>Compiles a query read from bytes, decoded as its encoding declaration says, or
+    /// with the given encoding.</summary>
+    /// <param name="source">The bytes of the query.</param>
+    /// <param name="encoding">The encoding, or null to use the declaration (or UTF-8).</param>
+    /// <returns>The compiled query.</returns>
+    /// <exception cref="XPathException">A static error in the query, or it can't be decoded.</exception>
+    public XQueryExpression CompileQuery(Stream source, string? encoding) =>
+        CompileQuery(QueryReader.ReadInputStream(source, encoding, Configuration.ValidCharacterChecker));
+
+    /// <summary>
+    /// Where static errors are reported, as well as being thrown. Null (the default) reports
+    /// them nowhere; the Java's default is the configuration's error reporter, writing to the
+    /// standard error stream. Warnings go to <see cref="WarningHandler"/>.
+    /// </summary>
+    public IErrorReporter? ErrorReporter { get; set; }
 
     /// <summary>Declares a namespace prefix for the queries compiled, as if declared in the prolog.</summary>
     /// <param name="prefix">The prefix, or "" for the default element namespace.</param>

@@ -105,7 +105,7 @@ public class ExpressionContext : IStaticContext
         StyleElement.Compilation.PrincipalStylesheetModule!.DecimalFormatManager;
 
     /// <inheritdoc/>
-    public OptimizerOptions OptimizerOptions => Configuration.OptimizerOptions;
+    public OptimizerOptions OptimizerOptions => StyleElement.Compilation.CompilerInfo.OptimizerOptions;
 
     /// <summary>
     /// A reference to a variable: a local or global variable or parameter declared in the

@@ -194,7 +194,7 @@ Bottom-up, so each step can be tested on its own against the Java:
       (done); accumulators (done); `merge` (done); `source-document` and `evaluate` (done).
    5. Packages (done) and the API: first the core (`Processor`, the XDM values and types,
       `DocumentBuilder`, destinations, `Serializer`, the XPath API and streams: done), then
-      the XSLT and XQuery APIs and `fn:transform`.
+      the XSLT and XQuery APIs (done) and `fn:transform`.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
 ## Differences
@@ -1552,7 +1552,8 @@ Shape (idiomatic .NET, same behaviour):
   default), as for XPath. Without an error reporter, a static error is thrown with its own
   message: the Java reports some (a duplicate namespace prefix, say) to the error reporter
   and throws "One or more static errors were reported during query analysis" with the first
-  one's code. The codes are the same.
+  one's code. The codes are the same. With an error reporter (`StaticQueryContext.ErrorReporter`,
+  which `XQueryCompiler` sets), the error that ends compilation is reported to it once.
 - `Annotation.GetHashCode` uses the name only (parameters are compared by `Equals`), so that
   annotations with equal parameters hash alike.
 - The context value is a single item, as in XQuery 3.1; XQuery 4.0's sequences as the context
@@ -2292,7 +2293,10 @@ Ported: `Processor`, `DocumentBuilder`, `QName`, the XDM values (`XdmValue`, `Xd
 `DestinationHelper`, `XdmDestination`, `RawDestination`, `NullDestination`,
 `TeeDestination`, `Serializer`), `ExtensionFunction`, the XPath API (`XPathCompiler`,
 `XPathExecutable`, `XPathSelector`), `SaxonApiException` and `SaxonApiUncheckedException`,
-and `streams` (`Step`, `Steps`, `Predicates`, `XdmStream`, `XdmCollectors`). With them:
+`streams` (`Step`, `Steps`, `Predicates`, `XdmStream`, `XdmCollectors`), the XSLT API
+(`XsltCompiler`, `XsltExecutable`, `XsltPackage`, `AbstractXsltTransformer`,
+`Xslt30Transformer`, `XsltTransformer`) and the XQuery API (`XQueryCompiler`,
+`XQueryExecutable`, `XQueryEvaluator`). With them:
 `lib.ExtensionFunctionDefinition` and `ExtensionFunctionCall`,
 `functions.IntegratedFunctionLibrary` and `IntegratedFunctionCall` (extension functions are
 bound in XPath, XQuery and XSLT, after the constructor functions, as in the Java),
@@ -2300,7 +2304,15 @@ bound in XPath, XQuery and XSLT, after the constructor functions, as in the Java
 `om.IgnorableSpaceStrippingRule`, `sxpath.XPathEvaluator.createPattern`, and, in
 `Configuration`, the processor it belongs to, the default serialization properties,
 `registerExtensionFunction` and `getSystemFunction`. `xsl:message` now gives its message
-handler an `XdmNode` and a `QName`, as the Java does.
+handler an `XdmNode` and a `QName`, as the Java does. For the XSLT and XQuery APIs:
+`tree.wrapper` (`VirtualNode`, `WrappingFunction`, `WrappingIterator`, `AbstractVirtualNode`,
+`SpaceStrippedDocument`, `SpaceStrippedNode`), so a tree supplied to a stylesheet that strips
+whitespace is stripped as the Java does it, through a wrapper (`TreeInfo` has its
+`SpaceStrippingRule`, and the controller's `prepareInputTree` and the input preprocessor of
+`applyTemplates` are ported); `om.NodeSource` and `XdmNode.asSource`, which `Sender` and
+`Controller.makeSourceTree` take; `event.LocationCopier`; `XQueryExpression.run` (to a
+receiver); compiling a query from a `TextReader` or a `Stream`; and the static context's
+error reporter for queries.
 
 Differences:
 
@@ -2334,6 +2346,22 @@ Differences:
   `doc()` uses the configuration's.
 - `JsonBuilder`, `XdmExternalObject`, `XdmJNode` and the push API (`s9api.push`) come with the
   rest of `ma`; registered collections (`Processor.registerCollection`) with `fn:collection`.
+- The XSLT API has no `explain`, `export`, `save` or loading of exported (SEF) packages
+  (`LoadLibraryPackage` and `LoadExecutablePackage` fail, as they do in the Java's Saxon-HE),
+  no tracing (`CompileWithTracing` and trace listeners), streaming, just-in-time compilation
+  or schemas, no `getAssociatedStylesheet`, no `MessageListener2`, and no resource or URI
+  resolver per transformer: `doc()` uses the configuration's. A source is a `StreamSource` or
+  a `NodeSource` (`XdmNode.AsSource()`); `Compile` and `CompilePackage` also take an
+  `XdmNode`. A transformer used as a destination (`AsDocumentDestination`, `XsltTransformer`)
+  builds the document with a receiver that runs the transformation when it is closed, in
+  place of the Java's `TreeReceiver`.
+- The XQuery API has no schemas, streaming, XQuery Update or separately compiled libraries
+  (those settings throw `NotSupportedException` when turned on, and `CompileLibrary` fails as
+  in the Java's Saxon-HE), no tracing, no `explain`, no resource resolver per evaluator, and
+  its context value is a single item (XQuery 4.0's context sequences need the Java's
+  `Parcel`). A query compiler's warnings go to its error reporter through the static
+  context's warning handler; a `StaticQueryContext` made directly has no error reporter
+  (static errors are thrown), where the Java's reports them to the standard error stream too.
 - A collation declared with `DeclareCollation` is a `SimpleCollation` over an
   `IComparer<string>`; a comparer can't give collation keys, so grouping or
   `distinct-values` with one is an error (see the bugs below).
@@ -2342,8 +2370,8 @@ Checked against the Java: `ApiReferenceTests` makes the same calls as
 `tools/reference/ApiReference.java` does on the Java s9api, and expects the same answers
 (`ApiReference.expected.txt`), apart from the bugs below; `ApiTests` checks the rest.
 
-Java bugs not kept (each has a test in `ApiTests`, and each was checked against the Java
-reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+Java bugs not kept (each has a test in `ApiTests` or `ApiReferenceTests`, and each was
+checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 - `QName.fromClarkName` and `fromEQName` never find a missing local part (86); the port
   reports it.
@@ -2358,4 +2386,8 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   keys (90); the port reports an `XPathException`.
 - `Processor.declareCollation` names the HTML5 case-blind collation when refusing to
   redeclare the Unicode case-blind one (91).
+- `XQueryEvaluator`, used as a destination, closes and notifies its own destination twice, so
+  that destination's close listeners run twice (92); the port does it once.
+- `XQueryCompiler.compile(File)` leaves the file's URI as the compiler's base URI when the
+  query has errors (93); the port restores it.
 

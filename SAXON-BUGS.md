@@ -108,6 +108,8 @@ a test (CLAUDE.md).
 | 89 | `s9api/ItemTypeFactory.getItemType` | Rejects every processing-instruction name in no namespace, and accepts names in one | [#68] | No |
 | 90 | `java/JavaPlatform.getCollationKey` (for `SimpleCollation`) | A collation declared with a plain `Comparator` fails with a `ClassCastException` when it needs keys (`distinct-values`, grouping) | [#68] | No |
 | 91 | `s9api/Processor.declareCollation` | Refusing to redeclare the Unicode case-blind collation, the message names the HTML5 case-blind one | [#68] | No |
+| 92 | `s9api/XQueryEvaluator.getReceiver` | Used as a destination, the evaluator closes and notifies its own destination twice, so that destination's close listeners run twice | [#69] | No |
+| 93 | `s9api/XQueryCompiler.compile(File)`, `compileLibrary(File)` | When the query fails to compile, the file's URI stays as the compiler's base URI for every later query | [#69] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1553,6 +1555,36 @@ changes linked trees through the API.
 - **Test:** `ApiTests.RedeclaringTheUnicodeCaseBlindCollationNamesIt`, and `ApiReferenceTests`.
 - **Reported to Saxonica:** no.
 
+### 92. `XQueryEvaluator`, as a destination, notifies its destination twice
+
+- **Java:** `s9api/XQueryEvaluator.java`, `getReceiver`, lines 715-725.
+- **What goes wrong:** when the document sent to the evaluator is complete, the close action
+  calls `run(destination)`, which already ends with `destination.closeAndNotify()`, and then
+  calls `destination.closeAndNotify()` again; so the destination is closed twice and every
+  listener registered with its `onClose` runs twice.
+- **Confirmed:** on the Java reference build: a `RawDestination` with one `onClose` listener,
+  set as the evaluator's destination, with a document parsed into the evaluator, has its
+  listener run once more than the port's (`ApiReference.expected.txt`, `xq.asDest`).
+- **Port:** closes and notifies the destination once, in `Run`.
+- **Test:** `ApiReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 93. `XQueryCompiler.compile(File)` keeps the file's base URI after an error
+
+- **Java:** `s9api/XQueryCompiler.java`, `compile(File)`, lines 689-701, and
+  `compileLibrary(File)`, lines 597-606.
+- **What goes wrong:** the method sets the static context's base URI to the file's URI,
+  compiles, and puts the old base URI back only if compiling succeeds; when the query has a
+  static error, the file's URI stays, and every later query compiled with the same compiler
+  has it as its static base URI.
+- **Confirmed:** on the Java reference build: after `compile(f)` of a file holding `1 +` fails,
+  `getBaseURI()` gives the file's URI where it was null before (`ApiReference.expected.txt`,
+  `xq.fileBase`).
+- **Port:** restores the base URI whether or not the query compiles. (`compileLibrary` with a
+  file isn't ported: separate compilation of libraries needs Saxon-EE.)
+- **Test:** `ApiReferenceTests`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1606,3 +1638,4 @@ owner of this repository.
 [#64]: https://github.com/gohenderson/XsltSharp/pull/64
 [#67]: https://github.com/gohenderson/XsltSharp/pull/67
 [#68]: https://github.com/gohenderson/XsltSharp/pull/68
+[#69]: https://github.com/gohenderson/XsltSharp/pull/69

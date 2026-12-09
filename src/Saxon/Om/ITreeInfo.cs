@@ -14,8 +14,7 @@ namespace Saxon.Om;
 /// The Java's defaults, which implementations write out (.NET Framework has no default
 /// interface methods): <see cref="IsTyped"/> and <see cref="IsMutable"/> are false, and
 /// <see cref="Durability"/> is <see cref="Om.Durability.Mutable"/> for a mutable tree and
-/// <see cref="Om.Durability.Lasting"/> otherwise. Not ported yet: the space-stripping rule
-/// (<c>setSpaceStrippingRule</c>/<c>getSpaceStrippingRule</c>), which needs the push pipeline.
+/// <see cref="Om.Durability.Lasting"/> otherwise.
 /// </remarks>
 public interface ITreeInfo
 {
@@ -72,4 +71,11 @@ public interface ITreeInfo
 
     /// <summary>How long the tree's nodes are expected to last.</summary>
     Durability Durability { get; }
+
+    /// <summary>
+    /// The space-stripping rule applied while the tree was built, so that it isn't applied
+    /// twice: <see cref="NoElementsSpaceStrippingRule"/> unless set.
+    /// (Java <c>get/setSpaceStrippingRule</c>.)
+    /// </summary>
+    ISpaceStrippingRule SpaceStrippingRule { get; set; }
 }

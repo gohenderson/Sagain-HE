@@ -751,6 +751,29 @@ public class QueryModule : IStaticContext
     public DecimalFormatManager DecimalFormatManager =>
         _decimalFormatManager ??= new DecimalFormatManager(HostLanguage.XQuery, XPathVersion);
 
+    /// <summary>Reports a static error to the user's error reporter, unless it has been
+    /// reported already.</summary>
+    /// <param name="err">The error.</param>
+    /// <exception cref="XPathException">The reporter asks for compilation to stop. (The Java
+    /// throws an <c>XmlProcessingAbort</c>, which the port doesn't have.)</exception>
+    public void ReportStaticError(XPathException err)
+    {
+        if (err is null)
+        {
+            throw new ArgumentNullException(nameof(err));
+        }
+        if (!err.HasBeenReported)
+        {
+            var error = new XmlProcessingException(err);
+            UserQueryContext?.ErrorReporter?.Report(error);
+            err.HasBeenReported = true;
+            if (error.TerminationMessage is not null)
+            {
+                throw new XPathException(error.TerminationMessage) { HasBeenReported = true };
+            }
+        }
+    }
+
     /// <inheritdoc/>
     public void IssueWarning(string message, string? errorCode, ILocation? locator) =>
         UserQueryContext?.WarningHandler(message, errorCode, locator);

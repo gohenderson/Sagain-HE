@@ -140,11 +140,24 @@ public partial class XQueryParser : XPathParser
         // which holds XSLT's functions: for a query it's empty.
         exec.FunctionLibrary = new FunctionLibraryList();
         Executable = exec;
-        var exp = ParseQuery(query, mainModule);
-        exec.FixupQueryModules(mainModule);
-        var queryExp = new XQueryExpression(exp, mainModule);
-        CreateRunTimeFunctionLibrary(mainModule, config, exec);
-        return queryExp;
+        try
+        {
+            var exp = ParseQuery(query, mainModule);
+            exec.FixupQueryModules(mainModule);
+            var queryExp = new XQueryExpression(exp, mainModule);
+            CreateRunTimeFunctionLibrary(mainModule, config, exec);
+            return queryExp;
+        }
+        catch (XPathException e)
+        {
+            // The Java reports each error as it's raised (reportError), and here; the error
+            // is reported once either way.
+            if (!e.HasBeenReported)
+            {
+                mainModule.ReportStaticError(e);
+            }
+            throw;
+        }
     }
 
     /// <summary>

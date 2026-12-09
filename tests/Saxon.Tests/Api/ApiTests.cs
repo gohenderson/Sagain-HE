@@ -272,4 +272,33 @@ public class ApiTests
                 new Saxon.Value.StringValue(string.Concat(arguments.Select(a => a.Head()!.StringValue)));
         }
     }
+
+    [Fact]
+    public void ASuppliedTreeIsStrippedAsTheStylesheetAsks()
+    {
+        var doc = _proc.NewDocumentBuilder().Build(new StreamSource(new StringReader("<a> <b> x </b> <c xml:space='preserve'> </c> </a>"), null));
+        var xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>"
+            + "<xsl:strip-space elements='*'/><xsl:preserve-space elements='c'/><xsl:output omit-xml-declaration='yes'/>"
+            + "<xsl:template match='/'><r n='{count(//text())}' p='{name(//c/text()/..)}'><xsl:copy-of select='/a'/></r></xsl:template>"
+            + "</xsl:stylesheet>";
+        var tr = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(xsl), null)).Load30();
+        var w = new StringWriter();
+        tr.ApplyTemplates(doc.AsSource(), tr.NewSerializer(w));
+        Assert.Equal("<r n=\"2\" p=\"c\"><a><b> x </b><c xml:space=\"preserve\"> </c></a></r>", w.ToString());
+    }
+
+    [Fact]
+    public void AQueryRunsWithACompiledFileAndAnErrorList()
+    {
+        var c = _proc.NewXQueryCompiler();
+        var errors = new List<IXmlProcessingError>();
+        c.SetErrorList(errors);
+        var e = Assert.Throws<SaxonApiException>(() => c.Compile("declare variable $x := 1; $y"));
+        Assert.Equal("XPST0008", e.ErrorCode!.LocalName);
+        Assert.Single(errors);
+        var ev = c.Compile("declare variable $x external := 2; $x * 10").Load();
+        Assert.Equal("20", ev.EvaluateSingle()!.ToString());
+        ev.SetExternalVariable(new QName("x"), new XdmAtomicValue(3));
+        Assert.Equal("30", ev.Evaluate().ToString());
+    }
 }

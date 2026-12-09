@@ -47,6 +47,10 @@ public class ApiReferenceTests
         ["coll.redeclare"] = "!ArgumentException Cannot redeclare the Unicode case-blind collation URI*",
         // The port's parser is System.Xml's, whose messages differ from Xerces's.
         ["db.notWf"] = "!SaxonApiException *",
+        // Bug 92: the Java closes and notifies the final destination again, so its listeners run more than once.
+        ["xq.asDest"] = "2 2",
+        // Bug 93: the Java leaves the file's URI as the compiler's base URI when the query has errors.
+        ["xq.fileBase"] = "null",
     };
 
     private readonly List<string> _out = [];
@@ -280,6 +284,196 @@ public class ApiReferenceTests
         });
         T("node.parent", () => doc.OutermostElement!.Parent!.NodeKind);
         T("node.typed", () => doc.OutermostElement!.TypedValue);
+        RunXsltAndXQuery(proc, db, doc, xml);
+    }
+
+    private const string Xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:f' exclude-result-prefixes='#all'>"
+        + "<xsl:param name='p' select='0'/><xsl:strip-space elements='*'/><xsl:output omit-xml-declaration='yes'/>"
+        + "<xsl:template match='/'><out n='{count(//b)}' p='{$p}' t='{count(//text())}'/></xsl:template>"
+        + "<xsl:template name='main'><m><xsl:value-of select='$p + 1'/></m></xsl:template>"
+        + "<xsl:function name='f:double' visibility='public'><xsl:param name='x' as='xs:integer'/><xsl:sequence select='$x * 2'/></xsl:function>"
+        + "</xsl:stylesheet>";
+
+    private const string Local = "http://www.w3.org/2005/xquery-local-functions";
+
+    private static StreamSource Src(string text) => new(new StringReader(text), null);
+
+    private void RunXsltAndXQuery(Processor proc, DocumentBuilder db, XdmNode doc, string xml)
+    {
+        var xc = proc.NewXsltCompiler();
+        var xe = xc.Compile(Src(Xsl));
+        T("xslt.apply", () =>
+        {
+            var tr = xe.Load30();
+            var w = new StringWriter();
+            tr.ApplyTemplates(doc.AsSource(), tr.NewSerializer(w));
+            return w;
+        });
+        T("xslt.globalItem", () =>
+        {
+            var tr = xe.Load30();
+            tr.SetGlobalContextItem(doc);
+            var w = new StringWriter();
+            tr.ApplyTemplates(doc, tr.NewSerializer(w));
+            return w;
+        });
+        T("xslt.param", () =>
+        {
+            var tr = xe.Load30();
+            tr.SetStylesheetParameters(new Dictionary<QName, XdmValue> { [new QName("p")] = new XdmAtomicValue(5) });
+            var w = new StringWriter();
+            tr.ApplyTemplates(doc.AsSource(), tr.NewSerializer(w));
+            return w;
+        });
+        T("xslt.callTemplate", () => xe.Load30().CallTemplate(new QName("main")));
+        T("xslt.callFunction", () => xe.Load30().CallFunction(new QName("urn:f", "double"), [new XdmAtomicValue(21)]));
+        T("xslt.callFunctionBad", () => xe.Load30().CallFunction(new QName("urn:f", "triple"), [new XdmAtomicValue(21)]));
+        T("xslt.params", () => xe.GlobalParameters.Keys.Select(q => q.ToString()).OrderBy(q => q, StringComparer.Ordinal).ToList());
+        T("xslt.legacy", () =>
+        {
+            var tr = xe.Load();
+            tr.Source = Src(xml);
+            tr.SetParameter(new QName("p"), new XdmAtomicValue(2));
+            var d = new XdmDestination();
+            tr.Destination = d;
+            tr.Transform();
+            return d.XdmNode;
+        });
+        T("xslt.docDest", () =>
+        {
+            var tr = xe.Load30();
+            var d = new XdmDestination();
+            db.Parse(Src(xml), tr.AsDocumentDestination(d));
+            return d.XdmNode;
+        });
+        T("xslt.static", () =>
+        {
+            var c = proc.NewXsltCompiler();
+            var errs = new List<IXmlProcessingError>();
+            c.SetErrorList(errs);
+            try
+            {
+                c.Compile(Src("<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template match='/'><xsl:value-of select='1 +'/></xsl:template></xsl:stylesheet>"));
+                return "ok";
+            }
+            catch (SaxonApiException)
+            {
+                return errs.Count + " " + errs[0].ErrorCode!.LocalPart;
+            }
+        });
+        T("xslt.version", () => xc.XsltLanguageVersion);
+        T("xslt.edition", () =>
+        {
+            proc.NewXsltCompiler().TargetEdition = "XX";
+            return "ok";
+        });
+        T("xslt.package", () =>
+        {
+            var c = proc.NewXsltCompiler();
+            var pk = c.CompilePackage(Src("<xsl:package name='urn:pk' package-version='1.2' version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:g='urn:g'><xsl:function name='g:hi' visibility='public'><xsl:sequence select='\"hi\"'/></xsl:function></xsl:package>"));
+            c.ImportPackage(pk);
+            var e = c.Compile(Src("<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:g='urn:g'><xsl:use-package name='urn:pk' package-version='1.*'/><xsl:template name='xsl:initial-template'><r><xsl:value-of select='g:hi()'/></r></xsl:template></xsl:stylesheet>"));
+            return pk.Name + " " + pk.Version + " " + e.Load30().CallTemplate(null);
+        });
+        var xq = proc.NewXQueryCompiler();
+        T("xq.eval", () =>
+        {
+            var ev = xq.Compile("for $b in //b return string($b)").Load();
+            ev.SetContextItem(doc);
+            return ev.Evaluate();
+        });
+        T("xq.ext", () =>
+        {
+            var ev = xq.Compile("declare variable $v external; $v + 1").Load();
+            ev.SetExternalVariable(new QName("v"), new XdmAtomicValue(41));
+            return ev.EvaluateSingle();
+        });
+        T("xq.run", () =>
+        {
+            var ev = xq.Compile("<r>{1 to 3}</r>").Load();
+            var w = new StringWriter();
+            var s = proc.NewSerializer(w);
+            s.SetOutputProperty(Serializer.Property.OmitXmlDeclaration, "yes");
+            ev.Run(s);
+            return w;
+        });
+        T("xq.static", () =>
+        {
+            var c = proc.NewXQueryCompiler();
+            var errs = new List<IXmlProcessingError>();
+            c.SetErrorList(errs);
+            try
+            {
+                c.Compile("1 +");
+                return "ok";
+            }
+            catch (SaxonApiException e)
+            {
+                return errs.Count + " " + e.ErrorCode!.LocalName;
+            }
+        });
+        T("xq.dynamic", () => xq.Compile("1 div 0").Load().Evaluate());
+        T("xq.call", () => xq.Compile("declare function local:f($x as xs:integer) { $x * 2 }; 0").Load()
+            .CallFunction(new QName(Local, "f"), new XdmAtomicValue("4", XdmItemType.UntypedAtomic)));
+        T("xq.callMissing", () => xq.Compile("1").Load().CallFunction(new QName(Local, "g")));
+        T("xq.resultType", () =>
+        {
+            var e = xq.Compile("1 to 3");
+            return e.ResultItemType + " " + e.ResultCardinality;
+        });
+        T("xq.version", () => xq.LanguageVersion);
+        T("xq.notExternal", () =>
+        {
+            var ev = xq.Compile("declare context item := 1; .").Load();
+            ev.SetContextItem(new XdmAtomicValue(2));
+            return "ok";
+        });
+        T("xq.iter", () =>
+        {
+            var l = new List<string>();
+            foreach (var i in xq.Compile("('x', 'y')").Load())
+            {
+                l.Add(i.StringValue);
+            }
+            return l;
+        });
+        T("xq.asDest", () =>
+        {
+            var ev = xq.Compile("count(//b)").Load();
+            var d = new RawDestination();
+            var n = 0;
+            d.OnClose(() => n++);
+            ev.Destination = d;
+            db.Parse(Src(xml), ev);
+            return d.XdmValue + " " + n;
+        });
+        T("xq.library", () =>
+        {
+            xq.CompileLibrary("module namespace m = 'urn:m'; declare function m:f() { 1 };");
+            return "ok";
+        });
+        T("xq.fileBase", () =>
+        {
+            var c = proc.NewXQueryCompiler();
+            var f = System.IO.Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(f, "1 +");
+                try
+                {
+                    c.Compile(new FileInfo(f));
+                }
+                catch (SaxonApiException)
+                {
+                    // expected
+                }
+                return c.BaseUri is null ? "null" : "file";
+            }
+            finally
+            {
+                File.Delete(f);
+            }
+        });
     }
 
     [Fact]
@@ -293,7 +487,11 @@ public class ApiReferenceTests
         for (var i = 0; i < expected.Length; i++)
         {
             var key = expected[i].Substring(0, expected[i].IndexOf(": ", StringComparison.Ordinal));
-            var want = expected[i];
+            // The Java's exceptions have .NET names in the port.
+            var want = expected[i]
+                .Replace("!IllegalArgumentException ", "!ArgumentException ")
+                .Replace("!IllegalStateException ", "!InvalidOperationException ")
+                .Replace("!UnsupportedOperationException ", "!NotSupportedException ");
             var got = _out[i];
             if (Differences.TryGetValue(key, out var diff))
             {

@@ -12,8 +12,7 @@ namespace Saxon.Om;
 /// <c>GenericTreeInfo</c>.)
 /// </summary>
 /// <remarks>
-/// It isn't a JAXP <c>Source</c> as in the Java, and its space-stripping rule isn't ported yet
-/// (see <see cref="ITreeInfo"/>).
+/// It isn't a JAXP <c>Source</c> as in the Java.
 /// </remarks>
 public class GenericTreeInfo : ITreeInfo
 {
@@ -119,6 +118,9 @@ public class GenericTreeInfo : ITreeInfo
             : _durability;
         set => _durability = value;
     }
+
+    /// <inheritdoc/>
+    public ISpaceStrippingRule SpaceStrippingRule { get; set; } = NoElementsSpaceStrippingRule.Instance;
 
     /// <summary>Whether the durability has been set to <see cref="Om.Durability.Mutable"/>.</summary>
     public bool IsMutable => _durability == Durability.Mutable;

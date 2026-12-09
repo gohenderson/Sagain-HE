@@ -72,3 +72,30 @@ seqtype: *
 node.axis: [ELEMENT, TEXT, ELEMENT, COMMENT]
 node.parent: DOCUMENT
 node.typed: t u
+xslt.apply: <out n="2" p="0" t="2"/>
+xslt.globalItem: <out n="2" p="0" t="2"/>
+xslt.param: <out n="2" p="5" t="2"/>
+xslt.callTemplate: <m>1</m>
+xslt.callFunction: 42
+xslt.callFunctionBad: !SaxonApiException No public function with name Q{urn:f}triple and arity 1 has been declared in the stylesheet
+xslt.params: [p]
+xslt.legacy: <out n="2" p="2" t="2"/>
+xslt.docDest: <out n="2" p="0" t="2"/>
+xslt.static: 1 XPST0003
+xslt.version: 3.0
+xslt.edition: !IllegalArgumentException Unknown Saxon edition XX
+xslt.package: urn:pk 1.2 <r xmlns:g="urn:g">hi</r>
+xq.eval: "t"\n"u"
+xq.ext: 42
+xq.run: <r>1 2 3</r>
+xq.static: 1 XPST0003
+xq.dynamic: !SaxonApiException Integer division by zero
+xq.call: 8
+xq.callMissing: !SaxonApiException No function with name Q{http://www.w3.org/2005/xquery-local-functions}g and arity 0 has been declared in the query
+xq.resultType: Q{http://www.w3.org/2001/XMLSchema}integer *
+xq.version: 3.1
+xq.notExternal: !SaxonApiException The context item for the query is not defined as external
+xq.iter: [x, y]
+xq.asDest: 2 3
+xq.library: !SaxonApiException Separate compilation of query libraries requires Saxon-EE
+xq.fileBase: file

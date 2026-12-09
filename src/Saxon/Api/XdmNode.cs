@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Api.Streams;
+using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Tree.Util;
@@ -158,6 +159,11 @@ public class XdmNode : XdmItem
         var @base = Navigator.IterateAxis(node, axis.AxisNumber(), test);
         return XdmSequenceIterator<XdmNode>.OfNodes(@base);
     }
+
+    /// <summary>The node as a source, which an API method given it uses as it is, without
+    /// parsing or copying.</summary>
+    /// <returns>The source.</returns>
+    public Source AsSource() => new NodeSource(UnderlyingNode);
 
     /// <summary>The node's parent, or null.</summary>
     public XdmNode? Parent => UnderlyingNode.Parent is INodeInfo p ? (XdmNode)Wrap(p) : null;
