@@ -804,9 +804,16 @@ public static class ExpressionTool
                     decl.VariableName + ")");
             }
         }
-        foreach (var o in exp.Operands())
+        if (exp is Pattern.MatchPattern pattern)
         {
-            nextFree = AllocateSlots(o.ChildExpression, nextFree, frame);
+            nextFree = pattern.AllocateSlots(frame!, nextFree);
+        }
+        else
+        {
+            foreach (var o in exp.Operands())
+            {
+                nextFree = AllocateSlots(o.ChildExpression, nextFree, frame);
+            }
         }
         return nextFree;
     }
