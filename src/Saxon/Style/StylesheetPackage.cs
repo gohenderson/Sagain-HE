@@ -486,7 +486,7 @@ public class StylesheetPackage : PackageData
         functionLibrary.AddFunctionLibrary(new ConstructorFunctionLibrary(Configuration));
         XQueryFunctionLibrary = new XQueryFunctionLibrary(Configuration);
         functionLibrary.AddFunctionLibrary(XQueryFunctionLibrary);
-        // (The Java adds the integrated function library and extension binders here.)
+        functionLibrary.AddFunctionLibrary(Configuration.IntegratedFunctionLibrary);
         functionLibrary.AddFunctionLibrary(XSLOriginalLibrary.Instance);
         functionLibrary.AddFunctionLibrary(new StylesheetFunctionLibrary(this, false));
         FunctionLibrary = functionLibrary;

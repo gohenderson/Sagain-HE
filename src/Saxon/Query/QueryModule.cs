@@ -161,8 +161,9 @@ public class QueryModule : IStaticContext
         _localFunctionLibraryNr = _functionLibraryList.AddFunctionLibrary(new XQueryFunctionLibrary(config));
         _importedFunctionLibraryNr = _functionLibraryList.AddFunctionLibrary(
             new ImportedFunctionLibrary(this, TopLevelModule.GlobalFunctionLibrary));
-        // The Java then adds the user's extension functions, the integrated (Java extension)
-        // functions and the configuration's extension binders, which aren't ported.
+        // The Java then adds the static context's extension function library, which isn't
+        // ported, before the integrated extension functions; Saxon-HE has no extension binders.
+        _functionLibraryList.AddFunctionLibrary(config.IntegratedFunctionLibrary);
     }
 
     /// <summary>The built-in functions (XQuery Update's functions aren't ported).</summary>

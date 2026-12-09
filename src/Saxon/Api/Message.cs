@@ -4,16 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-
 namespace Saxon.Api;
 
 /// <summary>A message written by <c>xsl:message</c> or <c>xsl:assert</c>, as a message handler receives it.</summary>
-/// <remarks>
-/// The Java's s9api <c>Message</c> holds an <c>XdmNode</c> and a <c>QName</c>; the port's API layer
-/// isn't written yet, so this one holds the document node and the error code's
-/// <see cref="StructuredQName"/>.
-/// </remarks>
 public class Message
 {
     /// <summary>Makes a message.</summary>
@@ -21,7 +14,7 @@ public class Message
     /// <param name="errorCode">The error code.</param>
     /// <param name="terminate">Whether the message ends the transformation.</param>
     /// <param name="location">Where the instruction is.</param>
-    public Message(INodeInfo content, StructuredQName errorCode, bool terminate, ILocation location)
+    public Message(XdmNode content, QName errorCode, bool terminate, ILocation location)
     {
         Content = content;
         ErrorCode = errorCode;
@@ -30,7 +23,7 @@ public class Message
     }
 
     /// <summary>The message, as a document node.</summary>
-    public INodeInfo Content { get; }
+    public XdmNode Content { get; }
 
     /// <summary>The message's string value.</summary>
     public string StringValue => Content.StringValue;
@@ -39,7 +32,7 @@ public class Message
     public override string ToString() => Content.ToString() ?? "";
 
     /// <summary>The error code (<c>err:XTMM9000</c> unless <c>error-code</c> was given).</summary>
-    public StructuredQName ErrorCode { get; }
+    public QName ErrorCode { get; }
 
     /// <summary>Makes the message end the transformation with a dynamic error, as if <c>terminate="yes"</c>.</summary>
     public void RaiseDynamicError() => IsTerminate = true;

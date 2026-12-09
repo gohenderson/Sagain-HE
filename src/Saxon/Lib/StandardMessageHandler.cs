@@ -58,7 +58,7 @@ public class StandardMessageHandler
             try
             {
                 UnicodeWriter ??= new UnicodeWriterToWriter(_config.Logger.AsWriter());
-                QueryResult.Serialize(message.Content, UnicodeWriter, SerializationProperties);
+                QueryResult.Serialize(message.Content.UnderlyingNode, UnicodeWriter, SerializationProperties);
             }
             catch (XPathException)
             {

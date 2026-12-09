@@ -188,7 +188,7 @@ public class StandardResultDocumentResolver : IResultDocumentResolver
         }
     }
 
-    private static Encoding GetEncoding(string? name)
+    internal static Encoding GetEncoding(string? name)
     {
         if (name is null || string.Equals(name, "UTF-8", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(name, "UTF8", StringComparison.OrdinalIgnoreCase))

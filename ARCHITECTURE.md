@@ -172,7 +172,7 @@ Bottom-up, so each step can be tested on its own against the Java:
    5. Formatting, the largest groups of QT3 failures left: `format-number` (done), then
       `format-integer` and the numberers (done), then `format-date`, `format-time` and
       `format-dateTime` (done), then JSON (`parse-json`, `json-to-xml` and `xml-to-json`: done).
-   6. The `Saxon.Api` XPath API.
+   6. The `Saxon.Api` XPath API (done, with the core API in step 5.5).
 3. Serialization: `serialize`, `event`. The xml and text output methods and `fn:serialize`
    (done), then JSON and adaptive (done), then HTML and XHTML (done).
 4. XQuery: `query`, one pull request each:
@@ -192,7 +192,9 @@ Bottom-up, so each step can be tested on its own against the Java:
    4. The rest of the instructions: grouping, numbering, keys, `analyze-string`, `iterate`,
       `result-document`, attribute sets, character maps, and XPath 1.0 compatibility mode
       (done); accumulators (done); `merge` (done); `source-document` and `evaluate` (done).
-   5. Packages (done) and the XSLT API.
+   5. Packages (done) and the API: first the core (`Processor`, the XDM values and types,
+      `DocumentBuilder`, destinations, `Serializer`, the XPath API and streams: done), then
+      the XSLT and XQuery APIs and `fn:transform`.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
 ## Differences
@@ -2279,3 +2281,81 @@ Java bugs not kept:
 - `XSLAccept.validate` and `XSLExpose.validate` fail with an `ArrayIndexOutOfBoundsException`
   after reporting `component="*"` with a name that isn't a wildcard (SAXON-BUGS.md, 85; see
   `net.sf.saxon.style` above).
+
+### `net.sf.saxon.s9api` and `s9api.streams`: the API (`Saxon.Api`)
+
+Ported: `Processor`, `DocumentBuilder`, `QName`, the XDM values (`XdmValue`, `XdmItem`,
+`XdmNode`, `XdmAtomicValue`, `XdmFunctionItem`, `XdmMap`, `XdmArray`, `XdmEmptySequence`,
+`XdmSequenceIterator`), their types (`ItemType`, `SequenceType`, `ItemTypeFactory`,
+`ConstructedItemType`, `OccurrenceIndicator`), `XdmNodeKind`, `Axis`,
+`WhitespaceStrippingPolicy`, the destinations (`Destination`, `AbstractDestination`,
+`DestinationHelper`, `XdmDestination`, `RawDestination`, `NullDestination`,
+`TeeDestination`, `Serializer`), `ExtensionFunction`, the XPath API (`XPathCompiler`,
+`XPathExecutable`, `XPathSelector`), `SaxonApiException` and `SaxonApiUncheckedException`,
+and `streams` (`Step`, `Steps`, `Predicates`, `XdmStream`, `XdmCollectors`). With them:
+`lib.ExtensionFunctionDefinition` and `ExtensionFunctionCall`,
+`functions.IntegratedFunctionLibrary` and `IntegratedFunctionCall` (extension functions are
+bound in XPath, XQuery and XSLT, after the constructor functions, as in the Java),
+`expr.sort.SimpleCollation`, `event.SequenceCopier`, `CloseNotifier` and `TeeOutputter`,
+`om.IgnorableSpaceStrippingRule`, `sxpath.XPathEvaluator.createPattern`, and, in
+`Configuration`, the processor it belongs to, the default serialization properties,
+`registerExtensionFunction` and `getSystemFunction`. `xsl:message` now gives its message
+handler an `XdmNode` and a `QName`, as the Java does.
+
+Differences:
+
+- Names follow .NET and SaxonCS: Java getters are properties (`getNodeKind()` is
+  `NodeKind`, `size()` is `Count`); s9api's `ItemType` and `SequenceType` are `XdmItemType`
+  and `XdmSequenceType`, as in SaxonCS, so they don't clash with `Saxon.Type` and
+  `Saxon.Value`; interfaces take an `I` (`IDestination`, `IExtensionFunction`).
+- Java types become .NET ones: `java.time` values are `DateTimeOffset` and `DateTime`,
+  `java.net.URI` is `System.Uri`, `File` is `FileInfo`, `Writer` and `OutputStream` are
+  `TextWriter` and `Stream`, `Properties` are `OutputProperties`, `Comparator<String>` is
+  `IComparer<string>`, `Predicate` is `Func<T, bool>`, `Action` is `System.Action`, an
+  `Optional` is a nullable result, and `NoSuchElementException` is
+  `InvalidOperationException`. `.NET Framework` has no default interface methods, so
+  `IExtensionFunction.ResultType` is implemented by each class.
+- `streams` uses `IEnumerable` and LINQ in place of `java.util.stream`: a `Step<T>` gives an
+  `IEnumerable<T>` from an item, `XdmStream<T>` is an `IEnumerable<T>` with the Java's extra
+  operations, and the collectors are methods of `XdmStream`.
+- A covariant `getUnderlyingValue()` is a property that hides the base class's
+  (`public new MapItem UnderlyingValue`).
+- Saxon-HE has no schema, so there is no `SchemaManager`, `SchemaValidator`, `XsdCompiler` or
+  `useSchema`; `ItemTypeFactory`'s schema methods throw, and asking an `XPathCompiler` to be
+  schema-aware throws `NotSupportedException`. The port's parser reads XML 1.0 only and
+  can't validate against a DTD: setting `Processor.XmlVersion` to "1.1" or
+  `DocumentBuilder.DtdValidation` to true throws `NotSupportedException`. There is no
+  configuration file (`Processor(Source)`), and no `Feature` properties yet (they come with
+  the command line).
+- There are no SAX, StAX or DOM bridges (`BuildingContentHandler`, `BuildingStreamWriter`,
+  `SAXDestination`, `DOMDestination`), and `DocumentBuilder.Wrap` takes only an
+  `INodeInfo`. `DocumentBuilder` reads a `StreamSource`, and has no error reporter (the
+  parser's errors are exceptions). `XPathSelector` has no resource or URI resolver of its own:
+  `doc()` uses the configuration's.
+- `JsonBuilder`, `XdmExternalObject`, `XdmJNode` and the push API (`s9api.push`) come with the
+  rest of `ma`; registered collections (`Processor.registerCollection`) with `fn:collection`.
+- A collation declared with `DeclareCollation` is a `SimpleCollation` over an
+  `IComparer<string>`; a comparer can't give collation keys, so grouping or
+  `distinct-values` with one is an error (see the bugs below).
+
+Checked against the Java: `ApiReferenceTests` makes the same calls as
+`tools/reference/ApiReference.java` does on the Java s9api, and expects the same answers
+(`ApiReference.expected.txt`), apart from the bugs below; `ApiTests` checks the rest.
+
+Java bugs not kept (each has a test in `ApiTests`, and each was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `QName.fromClarkName` and `fromEQName` never find a missing local part (86); the port
+  reports it.
+- `XdmAtomicValue.getLongValue`, `getDoubleValue` and `getDecimalValue` give 0 for true and 1
+  for false (87); the port gives 1 for true.
+- `XdmStream.untilFirstInclusive` and `untilFirstExclusive` don't stop at the first match
+  (88); the port's do.
+- `ItemTypeFactory.getItemType` rejects every processing-instruction name in no namespace,
+  and accepts names in one (89); the port does the opposite.
+- `SimpleCollation.getCollationKey` casts any comparator to `java.text.Collator`, so a
+  collation declared with a plain `Comparator` fails with a `ClassCastException` when it needs
+  keys (90); the port reports an `XPathException`.
+- `Processor.declareCollation` names the HTML5 case-blind collation when refusing to
+  redeclare the Unicode case-blind one (91).
+
