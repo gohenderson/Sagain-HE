@@ -65,6 +65,11 @@ public class CommandLineReferenceTests
         return s.Replace("\\", "\\\\").Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t");
     }
 
+    // Messages end their lines with Environment.NewLine, as the Java's println ends them with
+    // line.separator, so on Windows both write "\r\n"; the answers were made on Linux.
+    private static string NormalizeNewLines(string s) =>
+        Environment.NewLine == "\n" ? s : s.Replace(Environment.NewLine, "\n");
+
     private static List<string> RunAll(IEnumerable<string> lines, string dir)
     {
         var output = new List<string>();
@@ -108,7 +113,7 @@ public class CommandLineReferenceTests
                 }
                 output.Add(f[0] + ": exit=" + code
                            + "|out=" + Show(Encoding.UTF8.GetString(stdout.ToArray()), dir)
-                           + "|err=" + Show(stderr.ToString(), dir)
+                           + "|err=" + Show(NormalizeNewLines(stderr.ToString()), dir)
                            + "|file=" + Show(file, dir));
             }
         }
