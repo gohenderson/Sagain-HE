@@ -1,0 +1,37 @@
+tr.doc	let $r := transform(map{'stylesheet-text': $ss}) return (sort(map:keys($r)), $r?output, $r?('file:///base/two.xml'))
+tr.serialized	transform(map{'stylesheet-text': $ss, 'delivery-format': 'serialized', 'serialization-params': map{'omit-xml-declaration': true()}})?output
+tr.serializedTwo	transform(map{'stylesheet-text': $ss, 'delivery-format': 'serialized', 'base-output-uri': 'file:///out/main.xml'})?('file:///out/two.xml')
+tr.raw	transform(map{'stylesheet-text': $ss, 'delivery-format': 'raw', 'stylesheet-params': map{QName('', 'p'): 7}})?output
+tr.source	transform(map{'stylesheet-text': $ss, 'source-node': .})?output
+tr.match	transform(map{'stylesheet-text': $ss, 'initial-match-selection': //b})?output
+tr.baseOut	sort(map:keys(transform(map{'stylesheet-text': $ss, 'base-output-uri': 'out/main.xml'})))
+tr.post	transform(map{'stylesheet-text': $ss, 'post-process': function($u, $v) { $u }})?output
+tr.template	transform(map{'stylesheet-text': $ss, 'initial-template': QName('', 'named'), 'template-params': map{QName('', 'q'): 'x'}})?output
+tr.function	transform(map{'stylesheet-text': $ss, 'initial-function': QName('urn:f', 'f'), 'function-params': [20]})?output
+tr.mode	transform(map{'stylesheet-text': $ss, 'source-node': ., 'initial-mode': QName('', 'm')})?output
+tr.global	transform(map{'stylesheet-text': $ss, 'initial-template': QName('', 'gci'), 'global-context-item': 42})?output
+tr.static	transform(map{'stylesheet-text': $ss, 'initial-template': QName('', 'stat'), 'static-params': map{QName('', 's'): 'yes'}})?output
+tr.version	transform(map{'stylesheet-text': $ss, 'xslt-version': 3.0})?output
+tr.cache	let $a := transform(map{'stylesheet-text': $ss, 'cache': false()})?output return $a
+tr.messagesOff	transform(map{'stylesheet-text': $ss, 'initial-template': QName('', 'msg'), 'enable-messages': false()})?output
+tr.none	transform(map{})
+tr.noStylesheet	transform(map{'source-node': .})
+tr.two	transform(map{'stylesheet-text': $ss, 'stylesheet-location': 'x.xsl'})
+tr.modeAndTemplate	transform(map{'stylesheet-text': $ss, 'initial-mode': QName('', 'm'), 'initial-template': QName('', 'named')})
+tr.badDelivery	transform(map{'stylesheet-text': $ss, 'delivery-format': 'json'})
+tr.funcParamsAlone	transform(map{'stylesheet-text': $ss, 'function-params': []})
+tr.funcNoParams	transform(map{'stylesheet-text': $ss, 'initial-function': QName('urn:f', 'f')})
+tr.packageLocation	transform(map{'package-location': 'x.xsl'})
+tr.packageMissing	transform(map{'package-name': 'urn:none', 'package-version': '1'})
+tr.highVersion	transform(map{'stylesheet-text': $ss, 'xslt-version': 4.0})
+tr.staticError	transform(map{'stylesheet-text': '<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template name="xsl:initial-template"><xsl:value-of select="1 +"/></xsl:template></xsl:stylesheet>'})
+tr.notWellFormed	transform(map{'stylesheet-text': '<xsl:stylesheet'})
+tr.dynamicError	transform(map{'stylesheet-text': $ss, 'initial-template': QName('', 'boom')})
+tr.badParamName	transform(map{'stylesheet-text': $ss, 'stylesheet-params': map{'p': 1}})
+tr.productName	transform(map{'stylesheet-text': $ss, 'requested-properties': map{QName('http://www.w3.org/1999/XSL/Transform', 'product-name'): 'OTHER'}})
+tr.vendorUrl	transform(map{'stylesheet-text': $ss, 'requested-properties': map{QName('http://www.w3.org/1999/XSL/Transform', 'vendor-url'): 'http://example.com/'}})
+tr.schemaAware	transform(map{'stylesheet-text': $ss, 'requested-properties': map{QName('http://www.w3.org/1999/XSL/Transform', 'is-schema-aware'): true()}})
+tr.xpathVersion	transform(map{'stylesheet-text': $ss, 'requested-properties': map{QName('http://www.w3.org/1999/XSL/Transform', 'xpath-version'): '4.0'}})
+tr.okProps	transform(map{'stylesheet-text': $ss, 'requested-properties': map{QName('http://www.w3.org/1999/XSL/Transform', 'product-name'): 'SAXON', QName('http://www.w3.org/1999/XSL/Transform', 'supports-serialization'): 'yes'}})?output
+tr.evalOff	transform(map{'stylesheet-text': $ss, 'requested-properties': map{QName('http://www.w3.org/1999/XSL/Transform', 'supports-dynamic-evaluation'): false()}})?output
+tr.evalAfter	transform(map{'stylesheet-text': $ss, 'initial-template': QName('', 'eval')})?output

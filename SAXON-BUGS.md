@@ -110,6 +110,10 @@ a test (CLAUDE.md).
 | 91 | `s9api/Processor.declareCollation` | Refusing to redeclare the Unicode case-blind collation, the message names the HTML5 case-blind one | [#68] | No |
 | 92 | `s9api/XQueryEvaluator.getReceiver` | Used as a destination, the evaluator closes and notifies its own destination twice, so that destination's close listeners run twice | [#69] | No |
 | 93 | `s9api/XQueryCompiler.compile(File)`, `compileLibrary(File)` | When the query fails to compile, the file's URI stays as the compiler's base URI for every later query | [#69] | No |
+| 94 | `value/SequenceType.SINGLE_MAP` | When `MapType` is initialized before `SequenceType`, `SINGLE_MAP` has no item type, and `fn:transform` with a map-valued option fails with a `NullPointerException` | [#71] | No |
+| 95 | `functions/TransformFn.setRequestedProperties` | Refusing a requested `product-name`, the error names the property `vendor-url` | [#71] | No |
+| 96 | `functions/TransformFn.setRequestedProperties` | `supports-dynamic-evaluation` = false disables `xsl:evaluate` in the caller's whole configuration, for every later compilation | [#71] | No |
+| 97 | `functions/TransformFn.exactlyOneOf` | With none of the stylesheet options, the error has no error code (the specification's is FOXT0002) | [#71] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1585,6 +1589,69 @@ changes linked trees through the API.
 - **Test:** `ApiReferenceTests`.
 - **Reported to Saxonica:** no.
 
+## `fn:transform` (`net.sf.saxon.functions.TransformFn`)
+
+### 94. `SequenceType.SINGLE_MAP` can have no item type
+
+- **Java:** `value/SequenceType.java`, the field `SINGLE_MAP`, line 416, with
+  `ma/map/MapType.java`, the field `ANY_MAP_TYPE`, line 32.
+- **What goes wrong:** the two classes' static fields refer to each other. If `MapType` is
+  initialized first, its `ANY_MAP_TYPE` initializer reads `SequenceType.ANY_SEQUENCE`, which
+  initializes `SequenceType`, whose `SINGLE_MAP = one(MapType.ANY_MAP_TYPE)` then reads
+  `ANY_MAP_TYPE` while it is still null. `SINGLE_MAP` is left with no item type, so checking a
+  value against it (as `fn:transform` does for `stylesheet-params`, `serialization-params`,
+  `requested-properties` and its other map-valued options) throws a `NullPointerException`.
+  Which class is initialized first depends on what the program did before.
+- **Confirmed:** on the Java reference build: after the s9api calls that make maps,
+  `transform(map{'stylesheet-text': ..., 'stylesheet-params': map{}})` fails with "Cannot
+  invoke ItemType.matches(Item) because this.primaryType is null" (`ApiReference.expected.txt`,
+  `tr.mapOption`). `TransformReference.java` initializes `SequenceType` first to avoid it.
+- **Port:** the port's sequence types are properties made when read, so there is no
+  initialization cycle; the options are checked as the Java means to.
+- **Test:** `ApiReferenceTests` (`tr.mapOption`).
+- **Reported to Saxonica:** no.
+
+### 95. `fn:transform` names the wrong property when refusing a product name
+
+- **Java:** `functions/TransformFn.java`, `setRequestedProperties`, lines 249-253.
+- **What goes wrong:** when the requested `xsl:product-name` isn't "SAXON", the error is
+  raised with `unsuitable("vendor-url", val)`, copied from the case before, so the message says
+  "No XSLT processor is available with xsl:vendor-url = OTHER".
+- **Confirmed:** on the Java reference build (`TransformReference.expected.txt`,
+  `tr.productName`).
+- **Port:** names `xsl:product-name`.
+- **Test:** `TransformReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 96. `supports-dynamic-evaluation` = false disables `xsl:evaluate` for the caller
+
+- **Java:** `functions/TransformFn.java`, `setRequestedProperties`, lines 308-314.
+- **What goes wrong:** the property is applied with
+  `processor.setConfigurationProperty(Feature.DISABLE_XSL_EVALUATE, true)`, but the processor
+  `fn:transform` makes is over the caller's own configuration. So `xsl:evaluate` stays disabled
+  in that configuration: every stylesheet compiled after it, by later `fn:transform` calls or by
+  the application, finds `xsl:evaluate` unavailable (XTDE3175).
+- **Confirmed:** on the Java reference build: after one `fn:transform` call with the property,
+  a second call, without it, whose stylesheet uses `xsl:evaluate`, fails with XTDE3175
+  (`TransformReference.expected.txt`, `tr.evalOff` then `tr.evalAfter`).
+- **Port:** disables `xsl:evaluate` only in the stylesheet that call compiles
+  (`CompilerInfo.IsXslEvaluateDisabled`, new in the port).
+- **Test:** `TransformReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 97. `fn:transform` with no stylesheet option gives an error with no code
+
+- **Java:** `functions/TransformFn.java`, `exactlyOneOf`, lines 189-195.
+- **What goes wrong:** when none of `stylesheet-location`, `stylesheet-node`,
+  `stylesheet-text`, `package-name`, `package-node` or `package-location` is given, the
+  `XPathException` is made without an error code; the specification's code for invalid options
+  is FOXT0002, which the method's other error (two of them given) has.
+- **Confirmed:** on the Java reference build (`TransformReference.expected.txt`,
+  `tr.noStylesheet`).
+- **Port:** raises FOXT0002.
+- **Test:** `TransformReferenceTests`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1639,3 +1706,4 @@ owner of this repository.
 [#67]: https://github.com/gohenderson/XsltSharp/pull/67
 [#68]: https://github.com/gohenderson/XsltSharp/pull/68
 [#69]: https://github.com/gohenderson/XsltSharp/pull/69
+[#71]: https://github.com/gohenderson/XsltSharp/pull/71

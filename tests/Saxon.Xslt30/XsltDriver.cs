@@ -352,11 +352,13 @@ internal sealed class XsltDriver
         var errors = new CollectingErrorReporter();
         try
         {
-            var info = new CompilerInfo(config) { ErrorReporter = errors };
+            // Secondary packages go in the configuration's package library, so that a
+            // stylesheet compiled by fn:transform can use them too.
             foreach (var file in secondaryPackages)
             {
-                info.PackageLibrary.AddPackage(new FileInfo(file));
+                config.DefaultXsltCompilerInfo.PackageLibrary.AddPackage(new FileInfo(file));
             }
+            var info = new CompilerInfo(config.DefaultXsltCompilerInfo) { ErrorReporter = errors };
             foreach (var p in (env?.Elements(Cat + "param") ?? []).Concat(test.Elements(Cat + "param")).Where(IsStatic))
             {
                 info.SetParameter(ParamName(p), Evaluate(config, p, (string)p.Attribute("select")!, null));

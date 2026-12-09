@@ -54,7 +54,7 @@ internal sealed class Qt3Driver
     private static readonly HashSet<string> UnsupportedFeatures = new(StringComparer.Ordinal)
     {
         "schemaImport", "schemaValidation", "schemaAware", "staticTyping", "typedData",
-        "xpath-1.0-compatibility", "namespace-axis", "fn-transform-XSLT", "fn-transform-XSLT30",
+        "xpath-1.0-compatibility", "namespace-axis",
         "fn-load-xquery-module", "infoset-dtd", "advanced-uca-fallback", "non_empty_sequence_collection",
         "non_unicode_codepoint_collation", "remote_http", "olson-timezone", "fn-format-integer-CLDR",
         "simple-uca-fallback", "moduleImport", "serialization", "collection-stability",
@@ -654,6 +654,12 @@ internal sealed class TestEnvironment
         // As Saxon's Controller does for the context item and global parameters, the document
         // goes into the document pool, under its URI, so that doc() and document-uri() find it.
         _documents.Add((((INodeInfo)doc).TreeInfo, (string?)source.Attribute("uri") ?? new Uri(path).AbsoluteUri));
+        // A source with a URI can also be read through the resource resolver by that URI (as
+        // fn:transform's stylesheet-location reads it), as in Saxonica's runner.
+        if (source.Attribute("uri") is { } sourceUri)
+        {
+            _resources[new Uri(new Uri(Path.Combine(dir, "x")), (string)sourceUri).AbsoluteUri] = path;
+        }
         if (role == ".")
         {
             ContextItem = doc;

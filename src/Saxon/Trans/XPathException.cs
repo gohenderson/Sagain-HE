@@ -19,8 +19,7 @@ namespace Saxon.Trans;
 /// through methods that can't throw checked exceptions, isn't ported: .NET has no checked
 /// exceptions, so the port throws the <see cref="XPathException"/> itself
 /// (ARCHITECTURE.md, "Differences"). JAXP's <c>TransformerException.getLocator()</c> is
-/// <see cref="Location"/>. Not yet ported: <c>makeXPathException</c> and
-/// <c>fromXmlProcessingError</c>.
+/// <see cref="Location"/>. Not yet ported: <c>makeXPathException</c>.
 /// </remarks>
 public class XPathException : Exception
 {
@@ -284,6 +283,32 @@ public class XPathException : Exception
         {
             ErrorCodeQName = new StructuredQName("err", NamespaceUri.Err, code);
         }
+    }
+
+    /// <summary>The exception for an error reported as an <see cref="Api.IXmlProcessingError"/>:
+    /// the exception it wraps, or a new one with its message, location and code.</summary>
+    /// <param name="error">The error.</param>
+    /// <returns>The exception.</returns>
+    public static XPathException FromXmlProcessingError(Api.IXmlProcessingError error)
+    {
+        if (error is null)
+        {
+            throw new ArgumentNullException(nameof(error));
+        }
+        if (error is XmlProcessingException xpe)
+        {
+            return xpe.XPathException;
+        }
+        var e = new XPathException(error.Message);
+        e.SetLocation(error.Location);
+        e.SetHostLanguage(error.HostLanguage);
+        e.IsStaticError = error.IsStaticError;
+        e.IsTypeError = error.IsTypeError;
+        if (error.ErrorCode is { } code)
+        {
+            e.ErrorCodeQName = code;
+        }
+        return e;
     }
 
     /// <summary>Sets the error code if there isn't one already, and returns this error.</summary>

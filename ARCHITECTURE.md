@@ -194,7 +194,7 @@ Bottom-up, so each step can be tested on its own against the Java:
       (done); accumulators (done); `merge` (done); `source-document` and `evaluate` (done).
    5. Packages (done) and the API: first the core (`Processor`, the XDM values and types,
       `DocumentBuilder`, destinations, `Serializer`, the XPath API and streams: done), then
-      the XSLT and XQuery APIs (done) and `fn:transform`.
+      the XSLT and XQuery APIs (done) and `fn:transform` (done).
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
 ## Differences
@@ -2390,4 +2390,42 @@ checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.
   that destination's close listeners run twice (92); the port does it once.
 - `XQueryCompiler.compile(File)` leaves the file's URI as the compiler's base URI when the
   query has errors (93); the port restores it.
+
+### `fn:transform` (`functions.TransformFn`)
+
+Ported: `TransformFn` (every option, the three delivery formats, `post-process`, secondary
+results by their absolute URIs, the stylesheet cache), with `trans.StylesheetCache` (the
+controller's `getStylesheetCache`), `tree.wrapper.RebasedDocument` and `RebasedNode` (for
+`stylesheet-base-uri` with a stylesheet node), and `XPathException.fromXmlProcessingError`.
+`fn:transform` is available in XPath, XQuery and XSLT, as in Saxon-HE.
+
+Differences:
+
+- The transformation runs in the caller's configuration, and reads documents through the
+  configuration's resource resolver: there is no resolver per controller to pass on. The vendor
+  option `saxon:configuration` fails with FOXT0002 (there are no configuration files), and
+  `saxon:schema-validation` with "strict" or "lax" fails (Saxon-HE has no schemas). There is no
+  timing output.
+- A requested property `supports-dynamic-evaluation` = false disables `xsl:evaluate` in the
+  stylesheet `fn:transform` compiles (through `CompilerInfo.IsXslEvaluateDisabled`, new in the
+  port), not in the caller's configuration; `element-available` and `system-property` in that
+  stylesheet still answer for the configuration (see bug 96).
+- A relative `stylesheet-location`, `source-location` or secondary result with no static base
+  URI fails as `ResolveURI.makeAbsolute` does in the port, until resolving against the current
+  directory is ported (with the command line).
+
+Checked against the Java: `TransformReferenceTests` runs the expressions in
+`TransformReference.inputs.txt` and expects what `tools/reference/TransformReference.java`
+gets from the Java (`TransformReference.expected.txt`), apart from the bugs below.
+
+Java bugs not kept (each has a test in `TransformReferenceTests` or `ApiReferenceTests`, and
+each was checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `value.SequenceType.SINGLE_MAP` has no item type when `MapType` is initialized before
+  `SequenceType`, so any map-valued option of `fn:transform` fails with a
+  `NullPointerException` (94); the port's types have no initialization cycle.
+- Refusing a requested `product-name`, `fn:transform` names the property `vendor-url` (95).
+- A requested `supports-dynamic-evaluation` = false disables `xsl:evaluate` in the caller's
+  configuration, for every later compilation (96); the port disables it for the one stylesheet.
+- With none of the stylesheet options, the error has no code (97); the port's is FOXT0002.
 

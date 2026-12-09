@@ -161,6 +161,7 @@ public class ApiReference {
         t("xq.iter", () -> { List<String> l = new ArrayList<>(); for (XdmItem i : xq.compile("('x', 'y')").load()) l.add(i.getStringValue()); return l; });
         t("xq.asDest", () -> { XQueryEvaluator ev = xq.compile("count(//b)").load(); RawDestination d = new RawDestination(); int[] n = {0}; d.onClose(() -> n[0]++); ev.setDestination(d); db.parse(new StreamSource(new StringReader(xml)), ev); return d.getXdmValue() + " " + n[0]; });
         t("xq.library", () -> { xq.compileLibrary("module namespace m = 'urn:m'; declare function m:f() { 1 };"); return "ok"; });
+        t("tr.mapOption", () -> proc.newXPathCompiler().evaluate("transform(map{'stylesheet-text': '<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template name=\"xsl:initial-template\"><r/></xsl:template></xsl:stylesheet>', 'stylesheet-params': map{}})?output", null));
         t("xq.fileBase", () -> { XQueryCompiler c = proc.newXQueryCompiler(); File f = File.createTempFile("bad", ".xq"); f.deleteOnExit(); Files.writeString(f.toPath(), "1 +"); try { c.compile(f); } catch (SaxonApiException e) { } return c.getBaseURI() == null ? "null" : "file"; });
     }
 }

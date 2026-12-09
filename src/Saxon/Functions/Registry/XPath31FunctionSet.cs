@@ -163,7 +163,9 @@ public sealed class XPath31FunctionSet : BuiltInFunctionSet
         Register("trace", 1, e => e.Populate(() => new Trace(), AnyItemType.Instance, Star, AsArg0 | Late)
                 .Arg(0, AnyItemType.Instance, Star | Tra, null));
 
-        Register("transform", 1, NotPorted("XSLT"));
+        Register("transform", 1, e => e.Populate(() => new TransformFn(), MapType.AnyMapType, One, Late)
+                .Arg(0, MapType.AnyMapType, One, Empty)
+                .SetOptionDetails(TransformFn.MakeOptionsParameter(31)));
 
         Register("xml-to-json", 1, e => e.Populate(() => new XmlToJsonFn(), BuiltInAtomicType.String, Opt, Late)
                 .Arg(0, AnyXNodeType.Instance, Opt | Abs, Empty));

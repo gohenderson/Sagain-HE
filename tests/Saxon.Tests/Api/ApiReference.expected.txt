@@ -98,4 +98,5 @@ xq.notExternal: !SaxonApiException The context item for the query is not defined
 xq.iter: [x, y]
 xq.asDest: 2 3
 xq.library: !SaxonApiException Separate compilation of query libraries requires Saxon-EE
+tr.mapOption: !NullPointerException Cannot invoke "net.sf.saxon.type.ItemType.matches(net.sf.saxon.om.Item)" because "this.primaryType" is null
 xq.fileBase: file
