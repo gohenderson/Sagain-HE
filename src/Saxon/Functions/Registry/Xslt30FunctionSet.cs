@@ -77,7 +77,8 @@ public sealed class Xslt30FunctionSet : BuiltInFunctionSet
                 .Arg(0, BuiltInAtomicType.Integer, One, null));
         // Mark it as having side-effects to prevent loop-lifting
 
-        Register("stream-available", 1, NotPorted("XSLT"));
+        Register("stream-available", 1, e => e.Populate(() => new StreamAvailable(), BuiltInAtomicType.Boolean, One, Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, null));
 
         Register("system-property", 1, e => e.Populate(() => new SystemProperty(), BuiltInAtomicType.String, One, Ns | Late)
                 .Arg(0, BuiltInAtomicType.String, One, null));

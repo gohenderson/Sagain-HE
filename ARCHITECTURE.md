@@ -194,7 +194,8 @@ Bottom-up, so each step can be tested on its own against the Java:
       (done); accumulators (done); `merge` (done); `source-document` and `evaluate` (done).
    5. Packages (done) and the API: first the core (`Processor`, the XDM values and types,
       `DocumentBuilder`, destinations, `Serializer`, the XPath API and streams: done), then
-      the XSLT and XQuery APIs (done), `fn:transform` (done) and `fn:load-xquery-module` (done).
+      the XSLT and XQuery APIs (done), `fn:transform` (done), `fn:load-xquery-module` (done), and `fn:path`, `stream-available`,
+      `saxon:doc` and `saxon:map-untyped-contains` (done).
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
 ## Differences
@@ -796,7 +797,8 @@ static context's function library (`fn:`, then `math:` and `saxon:`, then constr
 
 A function whose implementation needs something still to come is registered with
 `BuiltInFunctionSet.NotPorted(what)`: compiling a call on it throws `NotSupportedException`
-naming what it waits for (collections, serialization, `path()`, keys, and so on).
+naming what it waits for. Only `fn:collection` and `fn:uri-collection` are left, which come with
+collections.
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -1228,9 +1230,13 @@ and `SimpleUnaryFunction`, with record types in `MapType`'s equality and relatio
 `Numerics.JavaRandom` (new in the port: the same 48-bit generator, so a seed gives the Java's
 numbers).
 
-Not yet: the rest of XPath 4.0's records (the parser's `record(...)` types, named records
-such as `RecordType.SCHEMA_TYPE_RECORD`, records in `AlphaCode`), `SparseShapedMap`,
-`LookupPlan`, `RangeKey` and `MapUntypedContains`.
+`MapUntypedContains` (`saxon:map-untyped-contains`) is ported with the other functions
+(below, "`fn:path`, `stream-available` and Saxon's `doc` and `map-untyped-contains`").
+
+Not ported: the rest of XPath 4.0's records (the parser's `record(...)` types, named records
+such as `RecordType.SCHEMA_TYPE_RECORD`, records in `AlphaCode`), which need XPath 4.0, and
+so Saxon-PE; and `SparseShapedMap`, `LookupPlan` (with `getWithPlan`, which the Java marks as
+not used) and `RangeKey`, which nothing in Saxon-HE makes or calls.
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -2428,6 +2434,39 @@ each was checked against the Java reference build; details in [SAXON-BUGS.md](SA
 - A requested `supports-dynamic-evaluation` = false disables `xsl:evaluate` in the caller's
   configuration, for every later compilation (96); the port disables it for the one stylesheet.
 - With none of the stylesheet options, the error has no code (97); the port's is FOXT0002.
+
+### `fn:path`, `stream-available` and Saxon's `doc` and `map-untyped-contains`
+
+Ported: `functions.PathFn` (`fn:path#1`; `fn:path#0` is a `ContextItemAccessorFunction`, as
+in the Java), `functions.StreamAvailable`, with `DocumentFn.sendDoc` (as `SendDoc`),
+`event.IDFilter` and `trans.QuitParsingException`, `functions.SaxonDoc` (`saxon:doc#2`), and
+`ma.map.MapUntypedContains`.
+
+Differences:
+
+- `PathFn`'s XPath 4.0 options (`getOptionDetails`, which needs `LocalUnionType`) and paths
+  to JNodes (`makeJPath`) aren't ported: Saxon-HE has no XPath 4.0. `MakePath` takes the
+  options' values, as the Java's does.
+- `saxon:doc` parses with the port's parser, which can't validate against a DTD:
+  `dtd-validation` = true fails with SXXP0003. As in Saxon-HE, `validation` and `type` make no
+  difference (there is no schema), nor do `base-uri`, `stable` and
+  `use-xsi-schema-location`, which the Java accepts but doesn't read. Like the Java's, the
+  function reads the document afresh each time and doesn't put it in the document pool.
+
+Checked against the Java: `FunctionReferenceTests` evaluates the expressions in
+`FunctionReference.inputs.txt` in a stylesheet, reading the documents in
+`tests/Saxon.Tests/Functions/FunctionReference`, and expects what
+`tools/reference/FunctionReference.java` gets from the Java (`FunctionReference.expected.txt`),
+apart from the bugs below.
+
+Java bugs not kept (each has a test in `FunctionReferenceTests`, and each was checked against
+the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `stream-available(())` fails with a `NullPointerException` (98); the port returns false.
+- `saxon:map-untyped-contains` with an empty sequence of maps fails with a
+  `NullPointerException` (99); the port returns false.
+- `saxon:map-untyped-contains` keeps the key types of the first map it is given and uses them
+  for every later map (100); the port finds each map's key types.
 
 ### `fn:load-xquery-module` (`functions.hof.LoadXqueryModule`)
 

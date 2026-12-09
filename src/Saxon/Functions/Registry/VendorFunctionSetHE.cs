@@ -6,6 +6,7 @@
 
 using Saxon.Expr;
 using Saxon.Expr.Parser;
+using Saxon.Ma.Map;
 using Saxon.Ma.Zeno;
 using Saxon.Om;
 using Saxon.Trans;
@@ -36,7 +37,10 @@ public sealed class VendorFunctionSetHE : BuiltInFunctionSet
                 .Arg(0, BuiltInAtomicType.String, One, null));
 
         // Variant of the doc() function with an options parameter
-        Register("doc", 2, NotPorted("maps, for its options"));
+        Register("doc", 2, e => e.Populate(() => new SaxonDoc(), NodeKindType.Document, One, Late)
+                .Arg(0, BuiltInAtomicType.String, One, null)
+                .Arg(1, MapType.AnyMapType, One, Empty)
+                .SetOptionDetails(SaxonDoc.MakeOptionsParameter(31)));
 
         // Ask whether the supplied element node has any local namespace declarations
         Register("has-local-namespaces", 1, e => e.Populate(() => new HasLocalNamespaces(), BuiltInAtomicType.Boolean, One, 0)
@@ -47,7 +51,9 @@ public sealed class VendorFunctionSetHE : BuiltInFunctionSet
                 .Arg(0, NodeKindType.Element, One, null));
 
         // Function analogous to map:contains except in the way it handles untyped key values
-        Register("map-untyped-contains", 2, NotPorted("maps"));
+        Register("map-untyped-contains", 2, e => e.Populate(() => new MapUntypedContains(), BuiltInAtomicType.Boolean, One, 0)
+                .Arg(0, MapType.AnyMapType, Star, null)
+                .Arg(1, BuiltInAtomicType.AnyAtomic, One, null));
 
         Register("yes-no-boolean", 1, e => e.Populate(() => new YesNoBoolean(), BuiltInAtomicType.Boolean, One, 0)
                 .Arg(0, BuiltInAtomicType.String, One, null));

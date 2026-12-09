@@ -193,9 +193,10 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
         Register("parse-xml-fragment", 1, e => e.Populate(() => new ParseXmlFragment(), NodeKindType.Document, Opt, Late | New)
                 .Arg(0, BuiltInAtomicType.String, Opt, Empty));
 
-        Register("path", 0, NotPorted("maps and JNodes, for its XPath 4.0 options"));
+        Register("path", 0, e => e.Populate(() => new ContextItemAccessorFunction(), BuiltInAtomicType.String, Opt, CItem | Late));
 
-        Register("path", 1, NotPorted("maps and JNodes, for its XPath 4.0 options"));
+        Register("path", 1, e => e.Populate(() => new PathFn(), BuiltInAtomicType.String, Opt, 0)
+                .Arg(0, AnyXNodeType.Instance, Opt | Nav, null));
 
         Register("round", 2, e => e.Populate(() => new Round(), NumericType.Instance, Opt, AsNumArg0)
                 .Arg(0, NumericType.Instance, Opt, Empty)

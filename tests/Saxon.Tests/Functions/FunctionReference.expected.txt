@@ -1,0 +1,59 @@
+path.doc: /
+path.elem: /Q{}a[1]/Q{}b[1]
+path.text: /Q{}a[1]/Q{}b[1]/text()[1]
+path.ws: /Q{}a[1]/text()[2]
+path.attr: /Q{}a[1]/Q{}c[1]/@id
+path.xmlid: /Q{}a[1]/Q{}b[1]/@Q{http://www.w3.org/XML/1998/namespace}id
+path.ns: /Q{}a[1]/namespace::xml
+path.empty: 
+path.fragment: /Q{urn:x}x[1]/Q{urn:x}y[2] /Q{urn:x}x[1]/comment()[1] /Q{urn:x}x[1]/processing-instruction(pi)[1] /Q{}z[1]
+path.prefixed: /Q{urn:p}x[1]/Q{urn:p}y[1]/@q /Q{urn:p}x[1]/Q{urn:p}y[1]/@Q{urn:p}r
+path.parentless: Q{http://www.w3.org/2005/xpath-functions}root()
+path.parentlessElem: Q{http://www.w3.org/2005/xpath-functions}root()
+path.parentlessAttr: Q{http://www.w3.org/2005/xpath-functions}root()
+path.ctx: /Q{}a[1]/Q{}b[1]
+path.ref: !XPDY0002 Context item for fn:path is absent
+path.lookup: true
+sa.ok: true
+sa.unclosed: true
+sa.late: false
+sa.missing: false
+sa.idb: true
+sa.idc: false
+sa.hash: false
+sa.badfrag: false
+sa.empty: !NullPointerException Cannot invoke "net.sf.saxon.om.Item.getStringValue()" because the return value of "net.sf.saxon.om.Sequence.head()" is null
+sa.loaded: true
+muc.int: true
+muc.space: true
+muc.dec: true
+muc.double: true
+muc.mixed: true
+muc.no: false
+muc.date: true
+muc.untyped: true
+muc.nan: false
+muc.typed: true
+muc.emptyMap: false
+muc.twoMaps: false
+muc.noMaps: !NullPointerException Cannot invoke "net.sf.saxon.ma.map.MapItem.get(net.sf.saxon.value.AtomicValue)" because "map" is null
+muc.loop: false()\nfalse()
+doc.texts: 3
+doc.all: 1
+doc.none: 3
+doc.ignorable: 3
+doc.default: 3
+doc.badStrip: !SXZZ0001 Invalid option strip-space="bogus". Valid values are: all, package-defined, default, none, ignorable
+doc.strict: 2
+doc.skip: 3
+doc.badValidation: !SXZZ0001 Invalid option validation="bogus". Valid values are: lax, strip, skip, preserve, strict
+doc.type: 2
+doc.noDtd: 2
+doc.acc: 2
+doc.baseUri: true
+doc.stable: false
+doc.notPooled: false
+doc.bogus: !XPTY0004 Unrecognized option: "bogus"
+doc.fragment: 3
+doc.emptyMap: !SaxonApiException Errors were reported during stylesheet compilation
+doc.missing: !SXXP0003 I/O error reported by XML parser processing DIR/missing.xml
