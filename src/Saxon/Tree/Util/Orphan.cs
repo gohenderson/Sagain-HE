@@ -23,12 +23,12 @@ namespace Saxon.Tree.Util;
 /// adjacent text nodes). (Java <c>Orphan</c>.)
 /// </summary>
 /// <remarks>
-/// The Java class implements <c>MutableNodeInfo</c>, which isn't ported yet (it comes with
-/// XQuery Update and the linked tree): of its methods, only those that change the node itself
-/// are here (<see cref="ReplaceStringValue"/>, <see cref="Rename"/>, <see cref="Delete"/>,
-/// <see cref="RemoveTypeAnnotation"/>); the rest do nothing or throw on an orphan.
+/// Of the <see cref="IMutableNodeInfo"/> operations, only those that change the node itself do
+/// anything (<see cref="ReplaceStringValue"/>, <see cref="Rename"/>, <see cref="Delete"/>,
+/// <see cref="RemoveTypeAnnotation"/>, <see cref="SetTypeAnnotation"/>); the rest do nothing
+/// or throw, as an orphan has no parent, children or attributes.
 /// </remarks>
-public sealed class Orphan : INodeInfo
+public sealed class Orphan : IMutableNodeInfo
 {
     private short _kind;
     private INodeName? _nodeName;
@@ -75,8 +75,8 @@ public sealed class Orphan : INodeInfo
         _stringValue = stringValue ?? throw new ArgumentNullException(nameof(stringValue));
 
     /// <summary>Sets the node's type annotation.</summary>
-    /// <param name="typeAnnotation">The type.</param>
-    public void SetTypeAnnotation(ISchemaType? typeAnnotation) => _typeAnnotation = typeAnnotation;
+    /// <param name="type">The type.</param>
+    public void SetTypeAnnotation(ISchemaType? type) => _typeAnnotation = type;
 
     /// <summary>Sets whether the node is an ID.</summary>
     /// <param name="id">Whether it is.</param>
@@ -328,18 +328,86 @@ public sealed class Orphan : INodeInfo
     public void ReplaceStringValue(UnicodeString stringValue) => SetStringValue(stringValue);
 
     /// <summary>Renames an attribute or processing instruction; does nothing to other kinds.</summary>
-    /// <param name="newNameCode">The new name.</param>
+    /// <param name="newName">The new name.</param>
     /// <param name="inherit">Ignored.</param>
-    public void Rename(INodeName newNameCode, bool inherit)
+    public void Rename(INodeName newName, bool inherit)
     {
         if (_kind == SaxonType.Attribute || _kind == SaxonType.ProcessingInstruction)
         {
-            _nodeName = newNameCode;
+            _nodeName = newName;
         }
     }
 
     /// <summary>Sets the type annotation to xs:untypedAtomic.</summary>
     public void RemoveTypeAnnotation() => _typeAnnotation = BuiltInAtomicType.UntypedAtomic;
+
+    /// <summary>Does nothing: an orphan has no children.</summary>
+    /// <param name="source">Ignored.</param>
+    /// <param name="atStart">Ignored.</param>
+    /// <param name="inherit">Ignored.</param>
+    public void InsertChildren(INodeInfo[] source, bool atStart, bool inherit)
+    {
+    }
+
+    /// <summary>Does nothing: an orphan has no siblings.</summary>
+    /// <param name="source">Ignored.</param>
+    /// <param name="before">Ignored.</param>
+    /// <param name="inherit">Ignored.</param>
+    public void InsertSiblings(INodeInfo[] source, bool before, bool inherit)
+    {
+    }
+
+    /// <summary>Throws: an orphan has no attributes.</summary>
+    /// <param name="attributes">Ignored.</param>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public void SetAttributes(IAttributeMap attributes) => throw new NotSupportedException();
+
+    /// <summary>Does nothing: an orphan has no attributes.</summary>
+    /// <param name="attribute">Ignored.</param>
+    public void RemoveAttribute(INodeInfo attribute)
+    {
+    }
+
+    /// <summary>Does nothing: an orphan has no attributes.</summary>
+    /// <param name="name">Ignored.</param>
+    /// <param name="attType">Ignored.</param>
+    /// <param name="value">Ignored.</param>
+    /// <param name="properties">Ignored.</param>
+    /// <param name="inheritNamespaces">Ignored.</param>
+    public void AddAttribute(INodeName name, ISimpleType attType, string value, int properties, bool inheritNamespaces)
+    {
+    }
+
+    /// <summary>Does nothing: an orphan has no namespaces.</summary>
+    /// <param name="prefix">Ignored.</param>
+    public void RemoveNamespace(string prefix)
+    {
+    }
+
+    /// <summary>Does nothing: an orphan has no namespaces.</summary>
+    /// <param name="prefix">Ignored.</param>
+    /// <param name="uri">Ignored.</param>
+    public void AddNamespace(string prefix, NamespaceUri uri)
+    {
+    }
+
+    /// <summary>Does nothing: an orphan has no namespaces.</summary>
+    /// <param name="binding">Ignored.</param>
+    /// <param name="inherit">Ignored.</param>
+    public void AddNamespace(NamespaceBinding binding, bool inherit)
+    {
+    }
+
+    /// <summary>Throws: an orphan has no parent to hold its replacement.</summary>
+    /// <param name="replacement">Ignored.</param>
+    /// <param name="inherit">Ignored.</param>
+    /// <exception cref="InvalidOperationException">Always.</exception>
+    public void Replace(INodeInfo[] replacement, bool inherit) =>
+        throw new InvalidOperationException("Cannot replace a parentless node");
+
+    /// <summary>Throws: an orphan can't have children.</summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public Builder NewBuilder() => throw new NotSupportedException("Cannot create children for an Orphan node");
 
     /// <inheritdoc/>
     public Genre Genre => Genre.XNode;
