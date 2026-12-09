@@ -253,11 +253,11 @@ public class StyleNodeFactory : INodeFactory
     /// <param name="f">The element name's fingerprint.</param>
     public static bool IsNotPorted(int f) => f is
         StandardNames.XslAccept or
-        StandardNames.XslEvaluate or StandardNames.XslExpose or
+        StandardNames.XslExpose or
         StandardNames.XslImportSchema or
         StandardNames.XslItemType or
         StandardNames.XslOverride or
-        StandardNames.XslSourceDocument or StandardNames.XslUsePackage;
+        StandardNames.XslUsePackage;
 
     /// <summary>Makes the element for a name in the XSLT namespace, or null if it isn't an XSLT element.</summary>
     /// <param name="f">The name's fingerprint.</param>
@@ -311,6 +311,8 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslKey => new XSLKey(),
             StandardNames.XslAccumulator => new XSLAccumulator(),
             StandardNames.XslMerge => new XSLMerge(),
+            StandardNames.XslSourceDocument => new XSLSourceDocument(),
+            StandardNames.XslEvaluate => new XSLEvaluate(),
             StandardNames.XslMergeAction => new XSLMergeAction(),
             StandardNames.XslMergeKey => new XSLMergeKey(),
             StandardNames.XslMergeSource => new XSLMergeSource(),
