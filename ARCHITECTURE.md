@@ -190,8 +190,8 @@ Bottom-up, so each step can be tested on its own against the Java:
       linked tree (`tree.linked`) that the compiler reads stylesheets into (done), then the
       compiler with the core instructions and declarations (done).
    4. The rest of the instructions: grouping, numbering, keys, `analyze-string`, `iterate`,
-      `merge`, `result-document`, accumulators, attribute sets, character maps, and XPath 1.0
-      compatibility mode.
+      `result-document`, attribute sets, character maps, and XPath 1.0 compatibility mode
+      (done); `merge` and accumulators.
    5. Packages and the XSLT API.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
@@ -1001,9 +1001,8 @@ functions `Doc`, `DocAvailable` and `DocumentUri_1` (and `document-uri#0`).
 Shape (idiomatic .NET, same behaviour):
 
 - `DocumentFn` is also XSLT's `document()` function, as in the Java (see `net.sf.saxon.style`
-  below). The check that a document wasn't written by the same transformation (XTRE1500)
-  comes with `xsl:result-document`; type-annotation stripping, `preLoadDoc` and `sendDoc`
-  aren't ported. `DocumentKey` has no package name and version, which
+  below), and checks that a document wasn't written by the same transformation (XTRE1500);
+  type-annotation stripping, `preLoadDoc` and `sendDoc` aren't ported. `DocumentKey` has no package name and version, which
   come with packages.
 - A document is parsed as `Configuration.BuildDocumentTree` parses
   ([SECURITY.md](SECURITY.md)): the internal DTD subset is read, but no external entity or
@@ -2009,7 +2008,11 @@ group iterators of `expr.sort` and the functions `current-group()` and
 `SignificantItemDetector`); attribute sets (`xsl:attribute-set`, `AttributeSet`,
 `UseAttributeSet`, and `use-attribute-sets` on literal result elements, `xsl:element` and
 `xsl:copy`); character maps (`xsl:character-map`, `xsl:output-character`, and
-`use-character-maps` on `xsl:output`); `xsl:fork` (`Fork`); the functions `copy-of()`,
+`use-character-maps` on `xsl:output`); `xsl:fork` (`Fork`); `xsl:result-document`
+(`ResultDocument`, `XSLResultDocument`, with `lib`'s `ResultDocumentResolver` and
+`StandardResultDocumentResolver`, `serialize.PrincipalOutputGatekeeper`, the temporary output
+state and current output URI of the dynamic context, and the function `current-output-uri()`);
+the functions `copy-of()`,
 `snapshot()` (with `tree.wrapper`'s `VirtualCopy`, `SnapshotNode` and `VirtualTreeInfo`) and
 `document()`; `PreparedStylesheet`; and the instructions they compile
 to that weren't ported yet (`Copy`, `MessageInstr`, `SequenceInstr`, `SortExpression`, the
@@ -2057,8 +2060,7 @@ Shape (idiomatic .NET, same behaviour):
   Java uses package-private fields.
 - `LetExpression` gets a push elaborator, as in the Java, so that an instruction after a local
   variable writes to the output with its options, such as disabled output escaping (the earlier
-  port pulled the action, which lost them). The Java's temporary output state, set while the
-  variable is evaluated, comes with `xsl:result-document`.
+  port pulled the action, which lost them).
 - `ParentNodeConstructor.Operands()` returns the content, as the Java's does; the earlier port
   had it only in some subclasses, so a local variable used inside `xsl:copy` got no slot.
 - `AnalyzeString.precomputeRegex` puts the regex compiler's exception in the message with
@@ -2076,8 +2078,28 @@ Shape (idiomatic .NET, same behaviour):
   to got no slot. `LoopLifter` doesn't lift out of a pattern (`PseudoExpression`), and a
   reference to a parameter of `xsl:iterate` is scoped to the `xsl:iterate`, as in the Java;
   the earlier port had neither.
-- `ExpressionTool.changesXsltContext` checks for `xsl:result-document` when that is ported; the
-  rest of its checks are.
+- The dynamic context's temporary output state and current output URI, which the earlier port
+  left out, are set where the Java sets them (variables, parameters, functions, keys, sort keys
+  and patterns), so `xsl:result-document` fails with XTDE1480 where the Java's does.
+  `DynamicFunctionCall` before XSLT 4.0 also clears the current regex iterator, as the Java
+  does; the earlier port didn't.
+- The principal destination that `xsl:result-document` with the base output URI writes to is
+  `XsltController.PrincipalDestination`, a function that makes a receiver from a pipeline
+  configuration and serialization parameters; the Java's is an s9api `Destination`, which comes
+  with the XSLT API. Without one, the result goes to the result document resolver, as in the
+  Java. The Java's `OutputURIResolver` (superseded in Saxon by `ResultDocumentResolver`) isn't
+  ported.
+- `StandardResultDocumentResolver` writes only `file:` URIs (SECURITY.md); the Java also opens
+  a connection for other schemes. It creates the file's folder, and writes the file with a
+  .NET `StreamWriter` in the serialization's encoding, so a character the encoding can't
+  represent isn't written as a character reference (the byte-level encoders of `serialize`
+  aren't ported).
+- `ResultDocument` adds no validation filter: Saxon-HE's schema (`MinimalSchema`) passes events
+  straight through. `saxon:asynchronous` is ignored with a warning, as in Saxon-HE.
+- `PipelineConfiguration.Abort` is static, as it uses nothing of the pipeline; `IAbortable` is
+  the Java's `Abortable`, implemented by `Emitter` and `UncommittedSerializer`.
+- `Controller` gets an `ErrorReporter` (from `Configuration.MakeErrorReporter`), for the
+  warnings of `xsl:result-document`'s serialization parameters.
 - `use-attribute-sets="xsl:original"` is a not-ported error (SXNP0001), as packages aren't
   ported.
 - Like-named attribute sets are combined into one component after fixup
@@ -2093,7 +2115,7 @@ Shape (idiomatic .NET, same behaviour):
   level it isn't also reported as misplaced (XTSE0010).
 
 Not ported yet, each failing with SXNP0001 when a stylesheet uses it: `xsl:merge`,
-`xsl:result-document`, `xsl:source-document`, `xsl:evaluate`, accumulators (and
+`xsl:source-document`, `xsl:evaluate`, accumulators (and
 `use-accumulators` on `xsl:mode`), `xsl:import-schema`, packages (`xsl:package` with
 `xsl:use-package`, `xsl:override`, `xsl:expose`, `xsl:accept`, `xsl:original`), the
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
@@ -2103,16 +2125,16 @@ streaming (`streamable="yes"` is checked as a value and ignored), schema-aware p
 tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 221 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 247 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
 modes, parameters and tunnel parameters, functions, variables, sorting, keys, XPath 1.0
 compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
 `xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, attribute sets, character maps,
-`copy-of()`, `snapshot()`, `xsl:fork`, whitespace stripping,
-serialization, and static and dynamic errors) and compares the serialized result or the first
-error with what `tools/reference/XsltReference.java` gets from Saxon's Java, every one the same
-except for bugs 79 and 82; `XsltTests`; and the W3C XSLT 3.0 test suite (TESTING.md), which the
-`Saxon.Xslt30` driver runs.
+`copy-of()`, `snapshot()`, `xsl:fork`, `xsl:result-document` and `current-output-uri()`,
+whitespace stripping, serialization, and static and dynamic errors) and compares the
+serialized result (with any secondary results after it) or the first error with what `tools/reference/XsltReference.java` gets from Saxon's Java, every one the same
+except for bugs 79 and 82; `XsltTests` and `ResultDocumentTests`; and the W3C XSLT 3.0 test
+suite (TESTING.md), which the `Saxon.Xslt30` driver runs.
 
 Java bugs not kept:
 

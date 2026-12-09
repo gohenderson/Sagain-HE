@@ -233,22 +233,27 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   requirements, parameter sets and mode properties.
 
 - The XSLT stylesheet compiler (`style`, and `XsltController`): `tools/reference/XsltReference.java`,
-  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (221 stylesheets, one a line: literal
+  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (247 stylesheets, one a line: literal
   result elements and attribute value templates, text value templates, the core instructions
   and declarations, modes and `on-no-match`, named templates, parameters and tunnel parameters,
   functions, global and local variables and their circularities, sorting, keys, XPath 1.0
   compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
   `xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, attribute sets, character maps,
-  `copy-of()`, `snapshot()`, `xsl:fork`, whitespace stripping, `use-when`, simplified stylesheets, `xsl:output` and the
+  `copy-of()`, `snapshot()`, `xsl:fork`, `xsl:result-document` and `current-output-uri()`,
+  whitespace stripping, `use-when`, simplified stylesheets, `xsl:output` and the
   serializer with no method, and static and dynamic errors; each run against the source
   document of the `doc` line before it, or with `xsl:initial-template` after `nodoc`) and
   `XsltReference.expected.txt` (the serialized result, or the first error's code and message).
+  The base output URI is `file:///reference/out/principal.xml`, and each secondary result is
+  kept in memory by a result document resolver and shown after the principal result, as
+  `[uri]` on a line and then its serialization.
   Both sides write to a serializer made with the controller's pipeline configuration, as the
   Java's API does, so the output knows it is XSLT (a repeated attribute replaces the first,
   rather than failing with XQDY0025).
   `XsltReferenceTests` compiles and runs each with the port and expects the same, except where
   SAXON-BUGS.md records a Java bug the port doesn't keep (79); `XsltTests` covers those
-  differences and the parts added for it.
+  differences and the parts added for it, and `ResultDocumentTests` the result document
+  resolvers and the principal output gatekeeper.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
@@ -344,7 +349,13 @@ too, with the stylesheet's `xsl:output`, when the test asks for it or an asserti
 the serialization. `assert-xml` (with or without a file) passes when the serialized result and
 the expected XML, without whitespace at their ends, parse to deep-equal fragments, or do so
 once whitespace between tags is dropped from both (as Saxonica's own runner allows);
-`assert-serialization` compares the text, also without whitespace at the ends. Each test runs
+`assert-serialization` compares the text, also without whitespace at the ends. As in
+Saxonica's runner, the base output URI is `principal-output.xml` in a folder for the test (or
+the test's `output/@file` in that folder; `#absent` gives none). Secondary results
+(`xsl:result-document`) are kept in memory, serialized, by a result document resolver, and
+`assert-result-document` checks the one at its URI (resolved against the base output URI) as
+a document parsed from that serialization (or the text, if it isn't XML); `xsl:result-document`
+to the base output URI replaces the principal result. Each test runs
 on a thread with a 256 MB stack and is failed after 30 seconds. `XSLT30_STACK=1` adds the
 stack trace to a crash's message. CI's *XSLT 3.0 conformance* job runs it all at a fixed
 commit. To run it yourself:
