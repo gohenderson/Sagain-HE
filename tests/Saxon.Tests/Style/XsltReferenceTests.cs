@@ -78,7 +78,7 @@ public class XsltReferenceTests
             {
                 controller.CallTemplate(new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template"), output);
             }
-            return sw.ToString().Replace("\r", "", StringComparison.Ordinal);
+            return sw.ToString().Replace("\r", "");
         }
         catch (XPathException e)
         {
@@ -96,13 +96,13 @@ public class XsltReferenceTests
         string? doc = null;
         foreach (var line in lines)
         {
-            if (line.Length == 0 || line.StartsWith('#'))
+            if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal))
             {
                 continue;
             }
             if (line.StartsWith("doc\t", StringComparison.Ordinal))
             {
-                doc = line.Substring(4).Replace("\\n", "\n", StringComparison.Ordinal);
+                doc = line.Substring(4).Replace("\\n", "\n");
                 continue;
             }
             if (line == "nodoc")
@@ -110,7 +110,7 @@ public class XsltReferenceTests
                 doc = null;
                 continue;
             }
-            yield return Esc(line) + "\t" + Esc(Run(line.Replace("\\n", "\n", StringComparison.Ordinal), doc));
+            yield return Esc(line) + "\t" + Esc(Run(line.Replace("\\n", "\n"), doc));
         }
     }
 
@@ -118,8 +118,8 @@ public class XsltReferenceTests
     // the attribute value that was wrong; the port shows the value.
     private static string Corrected(string javaLine) =>
         javaLine.EndsWith("!XTSE0530 Invalid numeric value for priority (0.0)", StringComparison.Ordinal)
-        && javaLine.Contains("priority=\"x\"", StringComparison.Ordinal)
-            ? javaLine.Replace("(0.0)", "(x)", StringComparison.Ordinal)
+        && javaLine.IndexOf("priority=\"x\"", StringComparison.Ordinal) >= 0
+            ? javaLine.Replace("(0.0)", "(x)")
             : javaLine;
 
     [Fact]
