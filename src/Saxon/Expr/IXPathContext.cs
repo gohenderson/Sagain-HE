@@ -97,6 +97,18 @@ public interface IXPathContext
     /// </summary>
     XPathException? CurrentException { get; }
 
+    /// <summary>
+    /// The iterator over the groups of the innermost <c>xsl:for-each-group</c>, for
+    /// <c>current-group()</c> and <c>current-grouping-key()</c>, or null.
+    /// </summary>
+    Sort.IGroupIterator? CurrentGroupIterator { get; }
+
+    /// <summary>
+    /// The iterator over the substrings of the innermost <c>xsl:analyze-string</c>, for
+    /// <c>regex-group()</c>, or null.
+    /// </summary>
+    Regex.IRegexIterator? CurrentRegexIterator { get; }
+
     /// <summary>The parameters passed to the current template, or null.</summary>
     Instruct.ParameterSet? LocalParameters { get; }
 

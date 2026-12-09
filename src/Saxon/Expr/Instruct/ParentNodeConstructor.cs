@@ -27,6 +27,9 @@ public abstract class ParentNodeConstructor : Instruction
     /// <summary>The content expression's operand, once it is set.</summary>
     protected Operand? ContentOp { get; private set; }
 
+    /// <inheritdoc/>
+    public override IEnumerable<Operand> Operands() => ContentOp is null ? [] : [ContentOp];
+
     /// <summary>Whether type annotations are kept (the validation action is preserve, or nothing
     /// needs stripping).</summary>
     public bool IsPreservingTypes { get; protected set; } = true;

@@ -112,6 +112,12 @@ public class EarlyEvaluationContext : IXPathContext
     public XPathException? CurrentException => null;
 
     /// <inheritdoc/>
+    public Sort.IGroupIterator? CurrentGroupIterator => throw NotAllowed();
+
+    /// <inheritdoc/>
+    public Regex.IRegexIterator? CurrentRegexIterator => throw NotAllowed();
+
+    /// <inheritdoc/>
     public Instruct.ParameterSet? LocalParameters => throw NotAllowed();
 
     /// <inheritdoc/>

@@ -22,9 +22,7 @@ namespace Saxon.Pattern;
 /// then converted to a pattern (<see cref="Expression.ToPattern"/>); this class overrides the
 /// parts of the XPath parser where pattern syntax is narrower.
 /// </summary>
-/// <remarks>Not ported yet: the checks on <c>current-group()</c> and
-/// <c>current-grouping-key()</c> (XTSE1060, XTSE1070), which come with <c>xsl:for-each-group</c>.
-/// XPath 4.0's keyword arguments aren't ported in the XPath parser either.</remarks>
+/// <remarks>XPath 4.0's keyword arguments aren't ported in the XPath parser either.</remarks>
 public class PatternParser : XPathParser
 {
     private int _inPredicate;
@@ -347,6 +345,16 @@ public class PatternParser : XPathParser
             !(fn.IsCallOn<Root_1>() && _argumentsParsed == 0))
         {
             Grumble("The " + fn + " function is not allowed in a pattern (unless in a predicate)", "XTSE0340", offset);
+        }
+        if (fn is CurrentGroupCall)
+        {
+            Grumble("The current-group() function cannot be used in a pattern", "XTSE1060", offset);
+            return new ErrorExpression();
+        }
+        if (fn is CurrentGroupingKeyCall)
+        {
+            Grumble("The current-grouping-key() function cannot be used in a pattern", "XTSE1070", offset);
+            return new ErrorExpression();
         }
         return fn;
     }

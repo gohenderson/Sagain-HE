@@ -116,6 +116,20 @@ public class XPathContextMajor : XPathContextMinor
     /// <param name="exception">The error.</param>
     public void SetCurrentException(XPathException exception) => _currentException = exception;
 
+    /// <inheritdoc/>
+    public override Sort.IGroupIterator? CurrentGroupIterator => _currentGroupIterator;
+
+    /// <summary>Sets the iterator over the groups of the innermost <c>xsl:for-each-group</c>.</summary>
+    /// <param name="iterator">The iterator.</param>
+    public void SetCurrentGroupIterator(Sort.IGroupIterator? iterator) => _currentGroupIterator = iterator;
+
+    /// <inheritdoc/>
+    public override Regex.IRegexIterator? CurrentRegexIterator => _currentRegexIterator;
+
+    /// <summary>Sets the iterator over the substrings of the innermost <c>xsl:analyze-string</c>.</summary>
+    /// <param name="iterator">The iterator.</param>
+    public void SetCurrentRegexIterator(Regex.IRegexIterator? iterator) => _currentRegexIterator = iterator;
+
     /// <summary>What created this context (a closure, the controller, and so on), for diagnostics.</summary>
     public IContextOriginator? Origin { get; set; }
 
@@ -190,6 +204,8 @@ public class XPathContextMajor : XPathContextMinor
     private Component.M? _currentMode;
     private Trans.Rules.Rule? _currentTemplate;
     private Component? _currentComponent;
+    private Sort.IGroupIterator? _currentGroupIterator;
+    private Regex.IRegexIterator? _currentRegexIterator;
     private Instruct.ParameterSet? _localParameters;
     private Instruct.ParameterSet? _tunnelParameters;
 
@@ -200,6 +216,8 @@ public class XPathContextMajor : XPathContextMinor
         _currentMode = p._currentMode;
         _currentTemplate = p._currentTemplate;
         _currentComponent = p._currentComponent;
+        _currentGroupIterator = p._currentGroupIterator;
+        _currentRegexIterator = p._currentRegexIterator;
     }
 
     /// <inheritdoc/>

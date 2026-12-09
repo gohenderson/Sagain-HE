@@ -101,8 +101,11 @@ public class SystemFunctionCall : StaticFunctionCall, INegatable
             {
                 dep |= StaticProperty.DependsOnStaticContext;
             }
-            // (The Java adds DEPENDS_ON_CURRENT_GROUP for regex-group() and the
-            // current-merge-* functions of XSLT, which aren't ported.)
+            // (The Java also adds it for the current-merge-* functions, which come with xsl:merge.)
+            if (IsCallOn<RegexGroup>())
+            {
+                dep |= StaticProperty.DependsOnCurrentGroup;
+            }
             return dep;
         }
     }
@@ -115,6 +118,29 @@ public class SystemFunctionCall : StaticFunctionCall, INegatable
 
     /// <inheritdoc/>
     public override int NetCost => TargetFunction.NetCost;
+
+    /// <inheritdoc/>
+    /// <remarks>A call on <c>regex-group()</c> is scoped by the innermost <c>xsl:analyze-string</c>.</remarks>
+    public override Expression? ScopingExpression
+    {
+        get
+        {
+            if (!IsCallOn<RegexGroup>())
+            {
+                return base.ScopingExpression;
+            }
+            var parent = ParentExpression;
+            while (parent is not null)
+            {
+                if (parent is Instruct.AnalyzeString)
+                {
+                    return parent;
+                }
+                parent = parent.ParentExpression;
+            }
+            return null;
+        }
+    }
 
     /// <inheritdoc/>
     public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)

@@ -253,13 +253,13 @@ public class StyleNodeFactory : INodeFactory
     /// <param name="f">The element name's fingerprint.</param>
     public static bool IsNotPorted(int f) => f is
         StandardNames.XslAccept or StandardNames.XslAccumulator or StandardNames.XslAccumulatorRule or
-        StandardNames.XslAnalyzeString or StandardNames.XslAttributeSet or StandardNames.XslBreak or
+        StandardNames.XslAttributeSet or StandardNames.XslBreak or
         StandardNames.XslCharacterMap or StandardNames.XslEvaluate or StandardNames.XslExpose or
-        StandardNames.XslForEachGroup or StandardNames.XslFork or StandardNames.XslImportSchema or
+        StandardNames.XslFork or StandardNames.XslImportSchema or
         StandardNames.XslItemType or StandardNames.XslIterate or
-        StandardNames.XslMatchingSubstring or StandardNames.XslMerge or StandardNames.XslMergeAction or
+        StandardNames.XslMerge or StandardNames.XslMergeAction or
         StandardNames.XslMergeKey or StandardNames.XslMergeSource or StandardNames.XslNextIteration or
-        StandardNames.XslNonMatchingSubstring or StandardNames.XslNumber or StandardNames.XslOnCompletion or
+        StandardNames.XslNumber or StandardNames.XslOnCompletion or
         StandardNames.XslOnEmpty or StandardNames.XslOnNonEmpty or StandardNames.XslOutputCharacter or
         StandardNames.XslOverride or StandardNames.XslPerformSort or StandardNames.XslResultDocument or
         StandardNames.XslSourceDocument or StandardNames.XslUsePackage or
@@ -292,6 +292,9 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslElement => new XSLElement(),
             StandardNames.XslFallback => new XSLFallback(),
             StandardNames.XslForEach => new XSLForEach(),
+            StandardNames.XslForEachGroup => new XSLForEachGroup(),
+            StandardNames.XslAnalyzeString => new XSLAnalyzeString(),
+            StandardNames.XslMatchingSubstring or StandardNames.XslNonMatchingSubstring => new XSLMatchingSubstring(),
             StandardNames.XslFunction => new XSLFunction(),
             StandardNames.XslGlobalContextItem => new XSLGlobalContextItem(),
             StandardNames.XslIf => new XSLIf(),

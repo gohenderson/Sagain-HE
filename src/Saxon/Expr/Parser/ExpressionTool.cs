@@ -4,6 +4,8 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Expr.Instruct;
+using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type;
@@ -350,7 +352,7 @@ public static class ExpressionTool
     /// </summary>
     /// <param name="reference">The reference.</param>
     /// <param name="binding">The variable's binding.</param>
-    /// <remarks>The branches for FLWOR expressions and <c>xsl:for-each-group</c> aren't ported yet.</remarks>
+    /// <remarks>The branch for FLWOR expressions isn't ported yet.</remarks>
     public static bool IsLoopingReference(VariableReference reference, IBinding? binding)
     {
         if (reference is null)
@@ -369,6 +371,10 @@ public static class ExpressionTool
             {
                 // Not actually a loop, but a simple way to prevent inlining of variables (QT3 try-007).
                 return true;
+            }
+            if (parent is Instruct.ForEachGroup && binding is not null && parent.HasVariableBinding(binding))
+            {
+                return false;
             }
             if (HasLoopingSubexpression(parent, child))
             {
@@ -604,15 +610,17 @@ public static class ExpressionTool
     /// <c>current-group()</c>.
     /// </summary>
     /// <param name="exp">The expression.</param>
-    /// <remarks>
-    /// The XSLT instructions, those functions and dynamic function calls, which the Java checks
-    /// for, aren't ported yet, so only the search of the operands is.
-    /// </remarks>
+    /// <remarks>The Java's check for <c>xsl:result-document</c> comes with that instruction.</remarks>
     public static bool ChangesXsltContext(Expression exp)
     {
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
+        }
+        if (exp is CallTemplate or ApplyTemplates or NextMatch or ApplyImports or DynamicFunctionCall
+            || exp.IsCallOn<RegexGroup>() || exp.IsCallOn<CurrentGroup>())
+        {
+            return true;
         }
         foreach (var o in exp.Operands())
         {
