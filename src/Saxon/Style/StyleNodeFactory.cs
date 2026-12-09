@@ -259,7 +259,6 @@ public class StyleNodeFactory : INodeFactory
         StandardNames.XslItemType or
         StandardNames.XslMerge or StandardNames.XslMergeAction or
         StandardNames.XslMergeKey or StandardNames.XslMergeSource or
-        StandardNames.XslNumber or
         StandardNames.XslOutputCharacter or
         StandardNames.XslOverride or StandardNames.XslResultDocument or
         StandardNames.XslSourceDocument or StandardNames.XslUsePackage;
@@ -296,6 +295,7 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslBreak => new XSLBreak(),
             StandardNames.XslIterate => new XSLIterate(),
             StandardNames.XslNextIteration => new XSLNextIteration(),
+            StandardNames.XslNumber => new XSLNumber(),
             StandardNames.XslOnCompletion => new XSLOnCompletion(),
             StandardNames.XslOnEmpty => new XSLOnEmpty(),
             StandardNames.XslOnNonEmpty => new XSLOnNonEmpty(),
