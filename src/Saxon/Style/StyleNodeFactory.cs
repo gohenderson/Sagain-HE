@@ -254,7 +254,7 @@ public class StyleNodeFactory : INodeFactory
     public static bool IsNotPorted(int f) => f is
         StandardNames.XslAccept or StandardNames.XslAccumulator or StandardNames.XslAccumulatorRule or
         StandardNames.XslEvaluate or StandardNames.XslExpose or
-        StandardNames.XslFork or StandardNames.XslImportSchema or
+        StandardNames.XslImportSchema or
         StandardNames.XslItemType or
         StandardNames.XslMerge or StandardNames.XslMergeAction or
         StandardNames.XslMergeKey or StandardNames.XslMergeSource or
@@ -289,6 +289,7 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslFallback => new XSLFallback(),
             StandardNames.XslForEach => new XSLForEach(),
             StandardNames.XslForEachGroup => new XSLForEachGroup(),
+            StandardNames.XslFork => new XSLFork(),
             StandardNames.XslAnalyzeString => new XSLAnalyzeString(),
             StandardNames.XslAttributeSet => new XSLAttributeSet(),
             StandardNames.XslBreak => new XSLBreak(),
