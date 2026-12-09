@@ -28,6 +28,121 @@ namespace Saxon;
 /// </remarks>
 public class Configuration
 {
+    /// <summary>
+    /// A marker for the API object (in the port, <c>Saxon.Api.Processor</c>) that made a
+    /// configuration. (Java <c>Configuration.ApiProvider</c>.)
+    /// </summary>
+#pragma warning disable CA1034, CA1040 // A nested marker interface, as in the Java
+    public interface IApiProvider
+    {
+    }
+#pragma warning restore CA1034, CA1040
+
+    /// <summary>The API object that made this configuration, or null.</summary>
+    public IApiProvider? Processor { get; set; }
+
+    private Query.StaticQueryContext? _defaultStaticQueryContext;
+    private Trans.CompilerInfo? _defaultXsltCompilerInfo;
+    private readonly HashSet<Om.StructuredQName> _disabledFunctionNames = [];
+    private Sxpath.IndependentContext? _staticContextForSystemFunctions;
+
+    /// <summary>
+    /// The default static context for queries, whose settings each new query compiler copies.
+    /// </summary>
+    public Query.StaticQueryContext DefaultStaticQueryContext =>
+        _defaultStaticQueryContext ??= new Query.StaticQueryContext(this);
+
+    /// <summary>A new static context for a query, copying <see cref="DefaultStaticQueryContext"/>.</summary>
+    public Query.StaticQueryContext NewStaticQueryContext() => new(DefaultStaticQueryContext);
+
+    /// <summary>
+    /// The default options for compiling stylesheets, which each new XSLT compiler copies.
+    /// </summary>
+    public Trans.CompilerInfo DefaultXsltCompilerInfo => _defaultXsltCompilerInfo ??= new Trans.CompilerInfo(this);
+
+    /// <summary>The integrated extension functions registered with this configuration.</summary>
+    public Functions.IntegratedFunctionLibrary IntegratedFunctionLibrary { get; } = new();
+
+    /// <summary>Registers an integrated extension function.</summary>
+    /// <param name="function">The function.</param>
+    public void RegisterExtensionFunction(Lib.ExtensionFunctionDefinition function) =>
+        IntegratedFunctionLibrary.RegisterFunction(function);
+
+    /// <summary>The default serialization properties, used where a query or stylesheet sets
+    /// none. (Java <c>get/setDefaultSerializationProperties</c>.)</summary>
+    public OutputProperties DefaultSerializationProperties { get; set; } = new();
+
+    /// <summary>A new set of serialization properties holding the defaults.</summary>
+    public Serialize.SerializationProperties ObtainDefaultSerializationProperties() =>
+        new(DefaultSerializationProperties);
+
+    /// <summary>Disables a function, so <see cref="GetSystemFunction"/> doesn't find it.</summary>
+    /// <param name="functionName">The function's name.</param>
+    public void DisableFunction(Om.StructuredQName functionName) => _disabledFunctionNames.Add(functionName);
+
+    /// <summary>Whether a function has been disabled by <see cref="DisableFunction"/>.</summary>
+    /// <param name="functionName">The function's name.</param>
+    public bool IsDisabledFunction(Om.StructuredQName functionName) => _disabledFunctionNames.Contains(functionName);
+
+    /// <summary>
+    /// A built-in function (in the <c>fn</c>, <c>xs</c>, <c>math</c>, <c>map</c> or
+    /// <c>array</c> namespace, a Saxon extension, or an integrated extension function) as a
+    /// function item, or null if there's none with that name and arity.
+    /// </summary>
+    /// <param name="name">The function's name.</param>
+    /// <param name="arity">The arity.</param>
+    public Om.IFunctionItem? GetSystemFunction(Om.StructuredQName name, int arity)
+    {
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name));
+        }
+        try
+        {
+            if (IsDisabledFunction(name))
+            {
+                return null;
+            }
+            _staticContextForSystemFunctions ??= new Sxpath.IndependentContext(this);
+            Functions.IFunctionLibrary lib;
+            var ns = name.NamespaceUri;
+            var version = DefaultStaticQueryContext.LanguageVersion;
+            if (ns == Om.NamespaceUri.Fn)
+            {
+                lib = GetXPathFunctionSet(version);
+            }
+            else if (ns == Om.NamespaceUri.Schema)
+            {
+                lib = new Functions.Registry.ConstructorFunctionLibrary(this);
+            }
+            else if (ns == Om.NamespaceUri.Math)
+            {
+                lib = Functions.MathFunctionSet.GetInstance(version);
+            }
+            else if (ns == Om.NamespaceUri.MapFunctions)
+            {
+                lib = Ma.Map.MapFunctionSet.GetInstance(version);
+            }
+            else if (ns == Om.NamespaceUri.ArrayFunctions)
+            {
+                lib = Ma.Arrays.ArrayFunctionSet.GetInstance(version);
+            }
+            else
+            {
+                var fll = new Functions.FunctionLibraryList();
+                fll.AddFunctionLibrary(GetBuiltInExtensionLibraryList(31));
+                fll.AddFunctionLibrary(new Functions.Registry.ConstructorFunctionLibrary(this));
+                fll.AddFunctionLibrary(IntegratedFunctionLibrary);
+                lib = fll;
+            }
+            return lib.GetFunctionItem(new Trans.SymbolicName.F(name, arity), _staticContextForSystemFunctions);
+        }
+        catch (Trans.XPathException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>The name pool this configuration's documents, queries and stylesheets share.</summary>
     public NamePool NamePool { get; } = new();
 

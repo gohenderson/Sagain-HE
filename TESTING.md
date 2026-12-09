@@ -259,6 +259,17 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   resolvers and the principal output gatekeeper, and `AccumulatorTests` the accumulator
   manager (with bug 83) and `use-accumulators`.
 
+- The API (`Saxon.Api`, the port of `s9api` and `s9api.streams`): `tools/reference/ApiReference.java`,
+  with `tests/Saxon.Tests/Api/ApiReference.inputs.txt` (the document most calls work on) and
+  `ApiReference.expected.txt` (one `name: result` line for each of a fixed list of calls:
+  names, atomic values, documents and their nodes, the XPath compiler, executable and selector,
+  serializers, maps and arrays, streams, extension functions, item types, function items,
+  destinations, whitespace stripping, line numbers and collations; a failure is the
+  exception's class and message). `ApiReferenceTests` makes the same calls on the port and
+  expects the same, except for the Java bugs it lists (47, 86-91) and a parser's own message;
+  `ApiTests` covers those bugs by name and the .NET shapes (streams, files, `TeeDestination`,
+  caching, base URIs, extension function definitions).
+
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
 
@@ -268,7 +279,7 @@ Once XPath runs, the W3C test suites decide what "done" means:
 [QT3](https://github.com/w3c/qt3tests) for XPath and XQuery, and the
 [XSLT 3.0 test suite](https://github.com/w3c/xslt30-test). Saxonica's test drivers are in
 `saxon-resources-13.zip` (`drivers/java`), an asset of the `saxon-he-13.1-archive` release.
-They run Saxon through s9api, which isn't ported yet, so the port has its own driver.
+They run Saxon through s9api, which was ported after the port's own drivers were written.
 
 ### QT3 (XPath 3.1 and XQuery 3.1)
 

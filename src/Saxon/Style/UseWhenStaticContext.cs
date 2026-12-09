@@ -42,7 +42,7 @@ public class UseWhenStaticContext : AbstractStaticContext
         lib.AddFunctionLibrary(config.GetUseWhenFunctionLibrary(version));
         lib.AddFunctionLibrary(config.GetBuiltInExtensionLibraryList(version));
         lib.AddFunctionLibrary(new ConstructorFunctionLibrary(config));
-        // (The Java adds the integrated function library and extension binders, which aren't ported.)
+        lib.AddFunctionLibrary(config.IntegratedFunctionLibrary);
         SetFunctionLibrary(lib);
         DefaultCollationName = NamespaceConstant.CodepointCollationUri;
         DefaultFunctionNamespace = NamespaceUri.Fn;

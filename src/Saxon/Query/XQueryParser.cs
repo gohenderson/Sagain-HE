@@ -174,7 +174,7 @@ public partial class XQueryParser : XPathParser
         lib.AddFunctionLibrary(mainModule.BuiltInFunctionSet);
         lib.AddFunctionLibrary(config.GetBuiltInExtensionLibraryList(languageVersion));
         lib.AddFunctionLibrary(new ConstructorFunctionLibrary(config));
-        // The Java adds the integrated (Java extension) functions here, and the extension binders.
+        lib.AddFunctionLibrary(config.IntegratedFunctionLibrary);
         lib.AddFunctionLibrary(mainModule.GlobalFunctionLibrary);
         if (userlib is not null)
         {

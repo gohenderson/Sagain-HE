@@ -66,7 +66,7 @@ public abstract class AbstractStaticContext : IStaticContext
         lib.AddFunctionLibrary(Configuration.GetXPathFunctionSet(version));
         lib.AddFunctionLibrary(Configuration.GetBuiltInExtensionLibraryList(version));
         lib.AddFunctionLibrary(new ConstructorFunctionLibrary(Configuration));
-        // (The Java adds the configuration's integrated function library, which isn't ported.)
+        lib.AddFunctionLibrary(Configuration.IntegratedFunctionLibrary);
         SetFunctionLibrary(lib);
     }
 

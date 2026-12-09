@@ -12,10 +12,6 @@ namespace Saxon.Value;
 /// Operations on cardinalities: the <see cref="StaticProperty"/> bits that say whether a
 /// sequence may be empty, may hold one item, and may hold more.
 /// </summary>
-/// <remarks>
-/// Not yet ported: the conversions to and from s9api's <c>OccurrenceIndicator</c>, which come
-/// with the XPath API.
-/// </remarks>
 public static class Cardinality
 {
     /// <summary>Whether a cardinality allows more than one item.</summary>
@@ -182,5 +178,42 @@ public static class Cardinality
         "1" => StaticProperty.AllowsOne,
         "" => StaticProperty.AllowsOne,
         _ => StaticProperty.AllowsZero,
+    };
+
+    /// <summary>The API's occurrence indicator for a cardinality.</summary>
+    /// <param name="cardinality">The cardinality.</param>
+    public static Api.OccurrenceIndicator GetOccurrenceIndicatorForCardinality(int cardinality) => cardinality switch
+    {
+        StaticProperty.Empty => Api.OccurrenceIndicator.Zero,
+        StaticProperty.AllowsZeroOrOne => Api.OccurrenceIndicator.ZeroOrOne,
+        StaticProperty.AllowsZeroOrMore => Api.OccurrenceIndicator.ZeroOrMore,
+        StaticProperty.AllowsOne => Api.OccurrenceIndicator.One,
+        StaticProperty.AllowsOneOrMore => Api.OccurrenceIndicator.OneOrMore,
+        _ => Api.OccurrenceIndicator.ZeroOrMore,
+    };
+
+    /// <summary>Whether an occurrence indicator allows a sequence of the given size.</summary>
+    /// <param name="indicator">The indicator.</param>
+    /// <param name="size">The sequence's size.</param>
+    public static bool OccurrenceIndicatorAllows(Api.OccurrenceIndicator indicator, int size) => indicator switch
+    {
+        Api.OccurrenceIndicator.Zero => size == 0,
+        Api.OccurrenceIndicator.ZeroOrOne => size <= 1,
+        Api.OccurrenceIndicator.ZeroOrMore => true,
+        Api.OccurrenceIndicator.One => size == 1,
+        Api.OccurrenceIndicator.OneOrMore => size > 0,
+        _ => false,
+    };
+
+    /// <summary>The cardinality for an API occurrence indicator.</summary>
+    /// <param name="indicator">The indicator.</param>
+    public static int StaticPropertyFromOccurrenceIndicator(Api.OccurrenceIndicator indicator) => indicator switch
+    {
+        Api.OccurrenceIndicator.Zero => StaticProperty.Empty,
+        Api.OccurrenceIndicator.ZeroOrOne => StaticProperty.AllowsZeroOrOne,
+        Api.OccurrenceIndicator.ZeroOrMore => StaticProperty.AllowsZeroOrMore,
+        Api.OccurrenceIndicator.One => StaticProperty.AllowsOne,
+        Api.OccurrenceIndicator.OneOrMore => StaticProperty.AllowsOneOrMore,
+        _ => StaticProperty.Empty,
     };
 }

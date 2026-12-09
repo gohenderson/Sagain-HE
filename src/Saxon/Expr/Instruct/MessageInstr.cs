@@ -239,7 +239,7 @@ public class MessageInstr : Instruction
                 rec.Close();
                 builder.Close();
                 var content = builder.CurrentRoot!;
-                var message = new Message(content, errorCode, abort, expr.Location);
+                var message = new Message(new Api.XdmNode(content), new Api.QName(errorCode), abort, expr.Location);
                 try
                 {
                     controller.MessageHandler(message);

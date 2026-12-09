@@ -64,6 +64,8 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
     tests/Saxon.Tests/Trans/ModeReference.inputs.txt > tests/Saxon.Tests/Trans/ModeReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/XsltReference.java \
     tests/Saxon.Tests/Style/XsltReference.inputs.txt > tests/Saxon.Tests/Style/XsltReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/ApiReference.java \
+    tests/Saxon.Tests/Api/ApiReference.inputs.txt > tests/Saxon.Tests/Api/ApiReference.expected.txt
 ```
 
 ## A new Saxon-HE release

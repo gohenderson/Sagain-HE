@@ -1,0 +1,74 @@
+qname.clark: {u}l
+qname.eq: Q{u}l
+qname.str: p:l
+qname.clarkMissing: 0
+qname.eqMissing: 0
+atomic.int: xs:integer
+atomic.lex: 12
+atomic.badlex: !SaxonApiException Cannot convert string "x" to an integer
+atomic.trueLong: 0
+atomic.trueDouble: 0.0
+atomic.trueDecimal: 0
+atomic.str: 3.5
+doc.str: <a x="1">\n   <b>t</b>\n   <b y="2">u</b>\n   <!--c-->\n</a>
+doc.kind: DOCUMENT
+doc.outer: a
+doc.attr: 1
+xp.count: 2
+xp.single: 2
+xp.seq: 1\n2.5\n"a"\ntrue()
+xp.var: 42
+xp.varType: !SaxonApiException Required type is xs:integer; supplied value has type string
+xp.undeclared: !SaxonApiException Variable has not been declared: w
+xp.static: !SaxonApiException Unexpected token <eof> before ...
+xp.dynamic: !SaxonApiException Integer division by zero
+xp.missingVar: !SaxonApiException No value has been supplied for variable $v
+xp.ebv: true
+xp.resultType: element(Q{}b) *
+xp.vars: [v]
+xp.pattern: true false
+xp.iter: !SaxonApiUncheckedException Finding root of tree: the context item is absent
+xp.ns: true
+xp.version: 3.1
+xp.decfmt: 1.234,50
+xp.decfmtBad: !SaxonApiException Value of decimal-format property decimal-separator must either be a single character, or have a colon (:) as its second character
+ser.node: <a x="1"><b>t</b> <b y="2">u</b><!--c--></a>
+ser.json: {"a":[1,"x"]}
+ser.indent: <a x="1">\n   <b>t</b>\n   <b y="2">u</b>\n   <!--c-->\n</a>\n
+ser.prop: indent
+map.get: 1 1 false
+map.str: map{"k":"v"}
+arr.str: [1,\n "b",\n true()]
+arr.get: b
+stream.count: 2
+stream.attr: 2
+stream.path: 2
+stream.text: 3
+stream.untilInc: [ELEMENT, ELEMENT, TEXT, TEXT, ELEMENT, TEXT, COMMENT]
+stream.untilExc: [ELEMENT, TEXT, TEXT, TEXT, COMMENT]
+stream.atomize: [t, u]
+ext.call: 42
+ext.untyped: 8
+ext.badArg: !SaxonApiException The required item type of the first argument of twice() is xs:integer. The supplied value is of type xs:string
+itf.atomic: xs:integer
+itf.matches: true false
+itf.parse: element(Q{}b)
+itf.piNoNs: !IllegalArgumentException The name of a processing instruction must not be in a namespace
+itf.piNs: processing-instruction(Q{urn:x}pi)
+itf.map: map(xs:string, xs:integer)
+fn.call: ABC
+value.str: 1\n"a"\n<e/>
+value.size: 3
+dest.xdm: <z>1</z>
+dest.raw: 1 2
+ws.all: <a>\n   <b/>\n</a>
+ws.custom: <a>\n   <b> </b>\n</a>
+db.notWf: !SaxonApiException SXXP0003   Error reported by XML parser: XML document structures must start and end within the same entity.
+db.lines: 2
+coll.compare: 0
+coll.distinct: !ClassCastException class java.lang.String$CaseInsensitiveComparator cannot be cast to class java.text.Collator (java.lang.String$CaseInsensitiveComparator and java.text.Collator are in module java.base of loader 'bootstrap')
+coll.redeclare: !IllegalArgumentException Cannot redeclare the HTML5 case-blind collation URI
+seqtype: *
+node.axis: [ELEMENT, TEXT, ELEMENT, COMMENT]
+node.parent: DOCUMENT
+node.typed: t u

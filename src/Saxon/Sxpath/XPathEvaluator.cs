@@ -10,7 +10,9 @@ using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Functions.Registry;
+using Saxon.Pattern;
 using Saxon.Trans;
+using Saxon.Type.GNode;
 
 namespace Saxon.Sxpath;
 
@@ -19,7 +21,7 @@ namespace Saxon.Sxpath;
 /// static context.
 /// </summary>
 /// <remarks>
-/// Not yet ported: <c>createPattern</c>, and the executable's library of user functions.
+/// Not yet ported: the executable's library of user functions.
 /// </remarks>
 public class XPathEvaluator
 {
@@ -57,8 +59,7 @@ public class XPathEvaluator
         lib.AddFunctionLibrary(config.GetXPathFunctionSet(version));
         lib.AddFunctionLibrary(config.GetBuiltInExtensionLibraryList(version));
         lib.AddFunctionLibrary(new ConstructorFunctionLibrary(config));
-        // (The Java adds the configuration's integrated function library and extension binders,
-        // which aren't ported.)
+        lib.AddFunctionLibrary(config.IntegratedFunctionLibrary);
         if (userlib is not null)
         {
             lib.AddFunctionLibrary(userlib);
@@ -93,6 +94,26 @@ public class XPathEvaluator
         ExpressionTool.AllocateSlots(exp, numberOfExternalVariables, map);
         var xpe = new XPathExpression(StaticContext, exp, exec);
         xpe.SetStackFrameMap(map, numberOfExternalVariables);
+        return xpe;
+    }
+
+    /// <summary>Compiles an XSLT pattern, for testing whether an item matches it: the
+    /// expression's effective boolean value says whether the context item matches.</summary>
+    /// <param name="pattern">The pattern's text.</param>
+    /// <returns>The compiled pattern.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+    public XPathExpression CreatePattern(string pattern)
+    {
+        var config = Configuration;
+        var exec = new Executable(config);
+        var pat = MatchPattern.Make(pattern, StaticContext, new PackageData(config));
+        var visitor = ExpressionVisitor.Make(StaticContext);
+        pat.TypeCheck(visitor, config.MakeContextItemStaticInfo(AnyXNodeType.Instance, Optionality.Optional));
+        var map = StaticContext.GetStackFrameMap();
+        var slots = map.NumberOfVariables;
+        slots = pat.AllocateSlots(map, slots);
+        var xpe = new XPathExpression(StaticContext, pat, exec);
+        xpe.SetStackFrameMap(map, slots);
         return xpe;
     }
 

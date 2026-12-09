@@ -102,6 +102,12 @@ a test (CLAUDE.md).
 | 83 | `expr/accum/AccumulatorManager.getAccumulatorData` | For a tree copied with its accumulator values (a tiny tree that records where it was copied from), the second request for an accumulator's values fails with XTDE3400 | [#63] | No |
 | 84 | `style/XSLMerge.validate` | Text in `xsl:merge` (kept by `xml:space="preserve"`) is reported with the placeholder error code XXXX, not XTSE0010 | [#64] | No |
 | 85 | `style/XSLAccept.validate`, `style/XSLExpose.validate` | After reporting `component="*"` with a name that isn't a wildcard, the check of the name fails with an `ArrayIndexOutOfBoundsException` | [#67] | No |
+| 86 | `s9api/QName.fromClarkName`, `fromEQName` | The test for a missing local part can never succeed, so `{u}` and `Q{u}` make a name with an empty local part | [#68] | No |
+| 87 | `s9api/XdmAtomicValue.getLongValue`, `getDoubleValue`, `getDecimalValue` | A boolean gives 0 for true and 1 for false | [#68] | No |
+| 88 | `s9api/streams/XdmStream.untilFirstInclusive`, `untilFirstExclusive` | Don't stop at the first item that matches: closing the stream doesn't end it | [#68] | No |
+| 89 | `s9api/ItemTypeFactory.getItemType` | Rejects every processing-instruction name in no namespace, and accepts names in one | [#68] | No |
+| 90 | `java/JavaPlatform.getCollationKey` (for `SimpleCollation`) | A collation declared with a plain `Comparator` fails with a `ClassCastException` when it needs keys (`distinct-values`, grouping) | [#68] | No |
+| 91 | `s9api/Processor.declareCollation` | Refusing to redeclare the Unicode case-blind collation, the message names the HTML5 case-blind one | [#68] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1461,6 +1467,92 @@ changes linked trees through the API.
   which expects XTSE3032 and XTSE3022 on those lines.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.s9api`
+
+### 86. `QName.fromClarkName` and `fromEQName` never find a missing local part
+
+- **Java:** `s9api/QName.java`, `fromClarkName` and `fromEQName`, lines 182 and 215.
+- **What goes wrong:** both test `closeBrace == expandedName.length()` to report a name with
+  nothing after the `}`, but the brace is at most at `length() - 1`, so the test never
+  succeeds: `fromClarkName("{u}")` and `fromEQName("Q{u}")` make a name whose local part is
+  the empty string, which isn't a valid name.
+- **Confirmed:** on the Java reference build: both give a name whose local part has length 0
+  (`ApiReference.expected.txt`, `qname.clarkMissing` and `qname.eqMissing`).
+- **Port:** tests for the brace at the last position, so both throw `ArgumentException`
+  ("Missing local part in Clark name", "Missing local part in EQName").
+- **Test:** `ApiTests.AClarkNameWithNoLocalPartIsAnError`, `ApiTests.AnEQNameWithNoLocalPartIsAnError`,
+  and `ApiReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 87. `XdmAtomicValue.getLongValue`, `getDoubleValue` and `getDecimalValue` turn true into 0
+
+- **Java:** `s9api/XdmAtomicValue.java`, lines 446, 473 and 498.
+- **What goes wrong:** a boolean is converted with `getBooleanValue() ? 0L : 1L` (and `0.0 :
+  1.0`, `ZERO : ONE`), the wrong way round: true gives 0 and false gives 1, where XPath's
+  `number(true())` is 1 and the methods' documentation says the value is converted.
+- **Confirmed:** on the Java reference build: `new XdmAtomicValue(true).getLongValue()` is 0,
+  `getDoubleValue()` 0.0 and `getDecimalValue()` 0 (`ApiReference.expected.txt`).
+- **Port:** gives 1 for true and 0 for false.
+- **Test:** `ApiTests.TrueAsANumberIsOne`, and `ApiReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 88. `XdmStream.untilFirstInclusive` and `untilFirstExclusive` don't stop
+
+- **Java:** `s9api/streams/XdmStream.java`, `untilFirstInclusive` and `untilFirstExclusive`,
+  lines 928 and 946.
+- **What goes wrong:** both `peek` at each item and call `base.close()` when the predicate
+  matches, meaning the stream to end there; but closing a `java.util.stream.Stream` only runs
+  its close handlers, and the pipeline goes on. So the "inclusive" stream gives every item, and
+  the "exclusive" one every item that doesn't match, rather than the items up to the first
+  match.
+- **Confirmed:** on the Java reference build: over the descendants of
+  `<a><b>t</b> <b y='2'>u</b><!--c--></a>`, stopping at the first `b`, the inclusive stream
+  gives all seven nodes and the exclusive one five (`ApiReference.expected.txt`).
+- **Port:** stops at the first match: the inclusive stream gives `a` and the first `b`, the
+  exclusive one `a`.
+- **Test:** `ApiTests.UntilFirstStopsAtTheFirstMatch`, and `ApiReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 89. `ItemTypeFactory.getItemType` tests a processing-instruction name the wrong way round
+
+- **Java:** `s9api/ItemTypeFactory.java`, `getItemType(XdmNodeKind, QName)`, line 341.
+- **What goes wrong:** it throws "The name of a processing instruction must not be in a
+  namespace" when `name.getNamespaceUri().isEmpty()`, that is when the name is in no
+  namespace; so every valid name is refused, and a name in a namespace is accepted.
+- **Confirmed:** on the Java reference build: `getItemType(PROCESSING_INSTRUCTION, new
+  QName("pi"))` throws, and `new QName("urn:x", "pi")` gives
+  `processing-instruction(Q{urn:x}pi)` (`ApiReference.expected.txt`).
+- **Port:** refuses a name in a namespace, and accepts one in no namespace.
+- **Test:** `ApiTests.AProcessingInstructionNameMustBeInNoNamespace`, and `ApiReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 90. A collation declared with a plain `Comparator` fails when it needs keys
+
+- **Java:** `java/JavaPlatform.java`, `getCollationKey(SimpleCollation, String)`, line 393,
+  called by `expr/sort/SimpleCollation.getCollationKey`.
+- **What goes wrong:** `Processor.declareCollation` accepts any `Comparator<? super String>`
+  and wraps it in a `SimpleCollation`; when a key is needed (`distinct-values`, grouping,
+  `collation-key`), the platform casts the comparator to `java.text.Collator`, so any other
+  comparator fails with a `ClassCastException`.
+- **Confirmed:** on the Java reference build: after `declareCollation("urn:ci",
+  String.CASE_INSENSITIVE_ORDER)`, `count(distinct-values(('a', 'A'), 'urn:ci'))` fails with
+  "class java.lang.String$CaseInsensitiveComparator cannot be cast to class java.text.Collator"
+  (`ApiReference.expected.txt`).
+- **Port:** a comparer can't give keys, so `SimpleCollation.GetCollationKey` throws an
+  `XPathException` saying so (unless the comparer is itself a collation).
+- **Test:** `ApiTests.AComparerCollationThatNeedsKeysIsReported`, and `ApiReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 91. `Processor.declareCollation` names the wrong collation
+
+- **Java:** `s9api/Processor.java`, `declareCollation`, line 516.
+- **What goes wrong:** refusing to redeclare the Unicode case-blind collation URI, the message
+  says "Cannot redeclare the HTML5 case-blind collation URI", copied from the test before it.
+- **Confirmed:** on the Java reference build (`ApiReference.expected.txt`, `coll.redeclare`).
+- **Port:** says "Cannot redeclare the Unicode case-blind collation URI".
+- **Test:** `ApiTests.RedeclaringTheUnicodeCaseBlindCollationNamesIt`, and `ApiReferenceTests`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1513,3 +1605,4 @@ owner of this repository.
 [#63]: https://github.com/gohenderson/XsltSharp/pull/63
 [#64]: https://github.com/gohenderson/XsltSharp/pull/64
 [#67]: https://github.com/gohenderson/XsltSharp/pull/67
+[#68]: https://github.com/gohenderson/XsltSharp/pull/68
