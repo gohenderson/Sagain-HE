@@ -76,7 +76,7 @@ coll.badParseIgnore: DIR/coll/e/ok.xml
 coll.badParseWarning: DIR/coll/e/ok.xml
 coll.badOnError: !SXXP0003 collection(): failed to parse XML file DIR/coll/e/bad.xml: SXXP0003   Error reported by XML parser: XML document structures must start and end within the same entity.
 coll.unknownParam: 4
-coll.xinclude: <b>\n   <c/>\n</b>\n\n"hello\n"\nmap{"x":1.0e0}\n<a>1</a>
+coll.xinclude: """hello\n"""\n"<a>1</a>"\n"<b> <c/> </b>"\n"map{""x"":1.0e0}"
 coll.stripSpace: <b> <c/> </b>
 coll.validation: <b> <c/> </b>
 coll.unknownType: !NullPointerException Cannot invoke "net.sf.saxon.lib.ResourceFactory.makeResource(net.sf.saxon.expr.XPathContext, net.sf.saxon.resource.AbstractResourceCollection$InputDetails)" because "delegee" is null
