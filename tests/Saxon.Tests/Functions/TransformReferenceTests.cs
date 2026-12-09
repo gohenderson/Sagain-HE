@@ -64,7 +64,7 @@ public class TransformReferenceTests
             {
                 continue;
             }
-            var tab = line.IndexOf('\t', StringComparison.Ordinal);
+            var tab = line.IndexOf('\t');
             var name = line.Substring(0, tab);
             string result;
             try
