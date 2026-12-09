@@ -117,9 +117,9 @@ a test (CLAUDE.md).
 | 98 | `functions/StreamAvailable.call` | With an empty sequence, which its signature allows, `stream-available` fails with a `NullPointerException` | [#73] | No |
 | 99 | `ma/map/MapUntypedContains.call` | With an empty sequence of maps, which its signature allows, `saxon:map-untyped-contains` fails with a `NullPointerException` | [#73] | No |
 | 100 | `ma/map/MapUntypedContains.call` | Remembers the key types of the first map it is given, and uses them for every later map, so an untyped key can be missed | [#73] | No |
-| 101 | `resource/UnknownResource.getItem` | A collection resource whose content shows a media type with no resource factory (such as a PNG image) fails with a `NullPointerException` | [#74] | No |
-| 102 | `resource/JarCollection.getResourceURIs` | `uri-collection()` on a ZIP or JAR file skips every other entry | [#74] | No |
-| 103 | `resource/StandardCollectionFinder.findCollection` | A `file:` collection URI with an authority, a fragment or no hierarchical path fails with a Java `IllegalArgumentException`, not an XPath error | [#74] | No |
+| 101 | `resource/UnknownResource.getItem` | A collection resource whose content shows a media type with no resource factory (such as a PNG image) fails with a `NullPointerException` | [#75] | No |
+| 102 | `resource/JarCollection.getResourceURIs` | `uri-collection()` on a ZIP or JAR file skips every other entry | [#75] | No |
+| 103 | `resource/StandardCollectionFinder.findCollection` | A `file:` collection URI with an authority, a fragment or no hierarchical path fails with a Java `IllegalArgumentException`, not an XPath error | [#75] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1799,4 +1799,4 @@ owner of this repository.
 [#69]: https://github.com/gohenderson/XsltSharp/pull/69
 [#71]: https://github.com/gohenderson/XsltSharp/pull/71
 [#73]: https://github.com/gohenderson/XsltSharp/pull/73
-[#74]: https://github.com/gohenderson/XsltSharp/pull/74
+[#75]: https://github.com/gohenderson/XsltSharp/pull/75
