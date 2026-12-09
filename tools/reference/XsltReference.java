@@ -94,7 +94,7 @@ public class XsltReference {
             }
             controller.initializeController(params);
             StringWriter sw = new StringWriter();
-            Receiver out = config.getSerializerFactory().getReceiver(new StreamResult(sw), pss.getDeclaredSerializationProperties());
+            Receiver out = config.getSerializerFactory().getReceiver(new StreamResult(sw), pss.getDeclaredSerializationProperties(), controller.makePipelineConfiguration());
             if (doc != null) {
                 controller.applyTemplates(doc, out);
             } else {

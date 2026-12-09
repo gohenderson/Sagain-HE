@@ -115,12 +115,18 @@ public class XsltReferenceTests
     }
 
     // SAXON-BUGS.md 79: the Java's XTSE0530 message shows the priority field (still 0.0), not
-    // the attribute value that was wrong; the port shows the value.
+    // the attribute value that was wrong; the port shows the value. And 82, below.
     private static string Corrected(string javaLine) =>
         javaLine.EndsWith("!XTSE0530 Invalid numeric value for priority (0.0)", StringComparison.Ordinal)
         && javaLine.IndexOf("priority=\"x\"", StringComparison.Ordinal) >= 0
             ? javaLine.Replace("(0.0)", "(x)")
-            : javaLine;
+            : javaLine.EndsWith("\t!other", StringComparison.Ordinal)
+              && javaLine.IndexOf("<xsl:character-map name=\"c\"><xsl:sequence", StringComparison.Ordinal) >= 0
+                // SAXON-BUGS.md 82: the Java casts the xsl:sequence child to XSLOutputCharacter and
+                // fails; the port reports it as validation does.
+                ? javaLine.Substring(0, javaLine.Length - "!other".Length)
+                  + "!XTSE0010 Only xsl:output-character is allowed within xsl:character-map"
+                : javaLine;
 
     [Fact]
     public void ThePortAnswersAsTheJavaDoes()
