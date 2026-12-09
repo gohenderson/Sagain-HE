@@ -39,7 +39,11 @@ public class Controller : IContextOriginator
         Executable = executable;
         TraceFunctionDestination = config.Logger;
         UnparsedTextUriResolver = config.UnparsedTextUriResolver;
+        ErrorReporter = config.MakeErrorReporter();
     }
+
+    /// <summary>Where warnings and recoverable errors at run time are reported; the configuration's unless set.</summary>
+    public Lib.IErrorReporter ErrorReporter { get; set; }
 
     /// <summary>
     /// Where <c>fn:trace</c> writes, or null to write nothing; the configuration's logger
@@ -229,8 +233,31 @@ public class Controller : IContextOriginator
     public void SetFocusTrackerFactory(Func<ISequenceIterator, IFocusIterator> factory) =>
         _focusTrackerFactory = factory ?? throw new ArgumentNullException(nameof(factory));
 
-    /// <summary>A new dynamic context for evaluating expressions under this controller.</summary>
-    public XPathContextMajor NewXPathContext() => new(this);
+    /// <summary>
+    /// The URI standing for the principal output destination when its URI isn't known.
+    /// </summary>
+    public const string AnonymousPrincipalOutputUri = "dummy:/anonymous/principal/result";
+
+    /// <summary>
+    /// The base output URI: the URI of the principal result, against which the relative URIs
+    /// of <c>xsl:result-document</c> are resolved. Null if unknown, when it is taken from the
+    /// principal result's system ID once the transformation starts.
+    /// </summary>
+    public string? BaseOutputUri { get; set; }
+
+    /// <summary>The receiver of the principal result once the transformation has started, or null.</summary>
+    public IReceiver? PrincipalResult { get; protected set; }
+
+    /// <summary>
+    /// A new dynamic context for evaluating expressions under this controller, whose current
+    /// output URI is the base output URI.
+    /// </summary>
+    public XPathContextMajor NewXPathContext()
+    {
+        var c = new XPathContextMajor(this);
+        c.CurrentOutputUri = BaseOutputUri;
+        return c;
+    }
 
     /// <summary>The rule manager of the stylesheet (XSLT), which holds its modes; null for XQuery and XPath.</summary>
     public virtual Trans.Rules.RuleManager? RuleManager => null;

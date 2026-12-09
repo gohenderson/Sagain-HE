@@ -19,11 +19,10 @@ namespace Saxon.Serialize;
 /// <see cref="IUnicodeWriter"/>, according to the serialization parameters.
 /// </summary>
 /// <remarks>
-/// The Java's <c>Abortable</c> and <c>ReceiverWithOutputProperties</c> interfaces have one
-/// implementation each here, so they are just <see cref="Abort"/> and
-/// <see cref="OutputProperties"/>.
+/// The Java's <c>ReceiverWithOutputProperties</c> interface has one implementation here, so it
+/// is just <see cref="OutputProperties"/>.
 /// </remarks>
-public abstract class Emitter : SequenceReceiver
+public abstract class Emitter : SequenceReceiver, IAbortable
 {
     private bool _mustClose;
 

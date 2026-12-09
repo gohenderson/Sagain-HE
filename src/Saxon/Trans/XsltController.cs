@@ -18,8 +18,8 @@ namespace Saxon.Trans;
 /// <remarks>
 /// The rule manager is given to the controller (by <see cref="PreparedStylesheet.NewController"/>
 /// or by a test), and the initial mode is a mode of the rule manager. Not ported yet:
-/// <c>xsl:result-document</c> and output URI resolvers, attribute sets, accumulators, the
-/// principal output gatekeeper, streaming, multithreading and tracing.
+/// the Java's <c>OutputURIResolver</c> (superseded by <see cref="Lib.IResultDocumentResolver"/>),
+/// accumulators, streaming, multithreading and tracing.
 /// </remarks>
 public class XsltController : Controller
 {
@@ -225,17 +225,91 @@ public class XsltController : Controller
         dest.Close();
     }
 
-    // The Java wraps the destination in a PrincipalOutputGatekeeper when the stylesheet writes
-    // secondary results; xsl:result-document isn't ported yet.
-    private static Event.ComplexContentOutputter PrepareOutputReceiver(Event.IReceiver destination)
+    private Event.ComplexContentOutputter PrepareOutputReceiver(Event.IReceiver destination)
     {
         if (destination is null)
         {
             throw new ArgumentNullException(nameof(destination));
         }
-        var cco = new Event.ComplexContentOutputter(destination) { SystemId = destination.SystemId };
+        PrincipalResult = destination;
+        BaseOutputUri ??= destination.SystemId;
+        var output = destination;
+        if (Executable is { CreatesSecondaryResult: true })
+        {
+            output = Gatekeeper = new Serialize.PrincipalOutputGatekeeper(this, destination);
+        }
+        var cco = new Event.ComplexContentOutputter(output) { SystemId = output.SystemId };
         cco.Open();
         return cco;
+    }
+
+    /// <summary>
+    /// The gatekeeper in front of the principal output destination, or null if the stylesheet
+    /// writes no secondary results or the transformation hasn't started.
+    /// </summary>
+    public Serialize.PrincipalOutputGatekeeper? Gatekeeper { get; private set; }
+
+    /// <summary>
+    /// Where <c>xsl:result-document</c> sends its secondary results; null means the
+    /// <see cref="Lib.StandardResultDocumentResolver"/>, which writes files.
+    /// </summary>
+    public Lib.IResultDocumentResolver? ResultDocumentResolver { get; set; }
+
+    /// <summary>
+    /// Makes a receiver for the principal destination when <c>xsl:result-document</c> writes
+    /// to the base output URI, given a pipeline configuration and the serialization
+    /// parameters; null if there's none (the result then goes to the
+    /// <see cref="ResultDocumentResolver"/>).
+    /// </summary>
+    /// <remarks>The Java's is an s9api <c>Destination</c>, which comes with the XSLT API.</remarks>
+    public Func<Event.PipelineConfiguration, Serialize.SerializationProperties, Event.IReceiver?>? PrincipalDestination { get; set; }
+
+    private HashSet<DocumentKey>? _allOutputDestinations;
+
+    /// <summary>Whether no result document has been written to a URI yet.</summary>
+    /// <param name="uri">The URI, or null (an anonymous destination, always unique).</param>
+    public bool CheckUniqueOutputDestination(DocumentKey? uri)
+    {
+        if (uri is null)
+        {
+            return true;
+        }
+        lock (this)
+        {
+            _allOutputDestinations ??= [];
+            return !_allOutputDestinations.Contains(uri);
+        }
+    }
+
+    /// <summary>Records that a URI has been written to, so it can't be written or read again.</summary>
+    /// <param name="uri">The URI.</param>
+    public void AddUnavailableOutputDestination(DocumentKey uri)
+    {
+        lock (this)
+        {
+            _allOutputDestinations ??= [];
+            _allOutputDestinations.Add(uri);
+        }
+    }
+
+    /// <summary>Makes a URI available again, for a result that was abandoned.</summary>
+    /// <param name="uri">The URI.</param>
+    public void RemoveUnavailableOutputDestination(DocumentKey uri)
+    {
+        lock (this)
+        {
+            _allOutputDestinations?.Remove(uri);
+        }
+    }
+
+    /// <summary>Whether no result document has been written to a URI, so it may be read.</summary>
+    /// <param name="uri">The URI.</param>
+    public bool IsUnusedOutputDestination(DocumentKey uri)
+    {
+        lock (this)
+        {
+            return _allOutputDestinations is null || !_allOutputDestinations.Contains(uri);
+        }
     }
 
     private readonly Dictionary<int, Stack<AttributeSet>> _attributeSetEvaluationStacks = [];

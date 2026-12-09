@@ -91,4 +91,29 @@ public class PipelineConfiguration
     /// <summary>The dynamic context, used for diagnostics during validation to identify the
     /// source node being processed. Null if not known.</summary>
     public Expr.IXPathContext? XPathContext { get; set; }
+
+    /// <summary>
+    /// Abandons the output of a pipeline: aborts each <see cref="IAbortable"/> receiver from
+    /// the given one down a chain of <see cref="ProxyReceiver"/>s.
+    /// </summary>
+    /// <param name="receiver">The first receiver of the pipeline.</param>
+    public static void Abort(IReceiver receiver)
+    {
+        var r = receiver;
+        while (true)
+        {
+            if (r is IAbortable abortable)
+            {
+                abortable.Abort();
+            }
+            if (r is ProxyReceiver proxy)
+            {
+                r = proxy.NextReceiver;
+            }
+            else
+            {
+                break;
+            }
+        }
+    }
 }

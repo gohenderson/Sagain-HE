@@ -23,9 +23,9 @@ namespace Saxon.Serialize;
 /// </summary>
 /// <remarks>
 /// The destination is an <see cref="IUnicodeWriter"/>, as for <see cref="SerializerFactory"/>
-/// (the Java's <c>Result</c>). The Java's <c>Abortable</c> interface is just <see cref="Abort"/>.
+/// (the Java's <c>Result</c>).
 /// </remarks>
-public class UncommittedSerializer : ProxyReceiver
+public class UncommittedSerializer : ProxyReceiver, IAbortable
 {
     private readonly IUnicodeWriter _finalResult;
     private readonly SerializationProperties _properties;
