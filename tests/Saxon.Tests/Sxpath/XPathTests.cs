@@ -450,7 +450,7 @@ public class XPathTests
     }
 
     [Theory]
-    [InlineData("path()")]
+    [InlineData("collection()")]
     public void FunctionsNotPortedYetSaySo(string xpath)
     {
         var e = Assert.Throws<NotSupportedException>(() => Compile(xpath));

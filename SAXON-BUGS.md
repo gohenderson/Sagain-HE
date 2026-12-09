@@ -114,6 +114,9 @@ a test (CLAUDE.md).
 | 95 | `functions/TransformFn.setRequestedProperties` | Refusing a requested `product-name`, the error names the property `vendor-url` | [#71] | No |
 | 96 | `functions/TransformFn.setRequestedProperties` | `supports-dynamic-evaluation` = false disables `xsl:evaluate` in the caller's whole configuration, for every later compilation | [#71] | No |
 | 97 | `functions/TransformFn.exactlyOneOf` | With none of the stylesheet options, the error has no error code (the specification's is FOXT0002) | [#71] | No |
+| 98 | `functions/StreamAvailable.call` | With an empty sequence, which its signature allows, `stream-available` fails with a `NullPointerException` | [#73] | No |
+| 99 | `ma/map/MapUntypedContains.call` | With an empty sequence of maps, which its signature allows, `saxon:map-untyped-contains` fails with a `NullPointerException` | [#73] | No |
+| 100 | `ma/map/MapUntypedContains.call` | Remembers the key types of the first map it is given, and uses them for every later map, so an untyped key can be missed | [#73] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1652,6 +1655,45 @@ changes linked trees through the API.
 - **Test:** `TransformReferenceTests`.
 - **Reported to Saxonica:** no.
 
+## Functions (`net.sf.saxon.functions.StreamAvailable`, `net.sf.saxon.ma.map.MapUntypedContains`)
+
+### 98. `stream-available(())` fails with a `NullPointerException`
+
+- **Java:** `functions/StreamAvailable.java`, `call`, line 58.
+- **What goes wrong:** the function's signature (`XSLT30FunctionSet`) declares its argument
+  `xs:string?`, but `call` reads it with `arguments[0].head().getStringValue()`, so an empty
+  sequence throws a `NullPointerException` rather than giving an answer.
+- **Confirmed:** on the Java reference build (`FunctionReference.expected.txt`, `sa.empty`).
+- **Port:** returns false: there is no document to read.
+- **Test:** `FunctionReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 99. `saxon:map-untyped-contains((), $key)` fails with a `NullPointerException`
+
+- **Java:** `ma/map/MapUntypedContains.java`, `call`, lines 38 and 69.
+- **What goes wrong:** the function's signature (`VendorFunctionSetHE`) allows any number of
+  maps as the first argument, but `call` takes `arguments[0].head()` as the map and calls
+  `map.get` on it, so an empty sequence throws a `NullPointerException`.
+- **Confirmed:** on the Java reference build (`FunctionReference.expected.txt`, `muc.noMaps`).
+- **Port:** returns false. With more than one map, it uses the first, as the Java does.
+- **Test:** `FunctionReferenceTests`.
+- **Reported to Saxonica:** no.
+
+### 100. `saxon:map-untyped-contains` keeps the key types of the first map
+
+- **Java:** `ma/map/MapUntypedContains.java`, the field `typesPresent` (line 34) and `call`,
+  lines 41-46.
+- **What goes wrong:** to match an untyped key, the function casts it to each type of key in
+  the map. It finds those types once, the first time it is called with an untyped key, and
+  keeps them in a field of the function, which the same call site uses for every later map.
+  So in `for $m in (map{'a':1}, map{1:2}) return saxon:map-untyped-contains($m,
+  xs:untypedAtomic('1'))`, the second map's integer key 1 is never tried, and the answer is
+  false, false rather than false, true.
+- **Confirmed:** on the Java reference build (`FunctionReference.expected.txt`, `muc.loop`).
+- **Port:** finds the key types of each map it is given.
+- **Test:** `FunctionReferenceTests`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1707,3 +1749,4 @@ owner of this repository.
 [#68]: https://github.com/gohenderson/XsltSharp/pull/68
 [#69]: https://github.com/gohenderson/XsltSharp/pull/69
 [#71]: https://github.com/gohenderson/XsltSharp/pull/71
+[#73]: https://github.com/gohenderson/XsltSharp/pull/73

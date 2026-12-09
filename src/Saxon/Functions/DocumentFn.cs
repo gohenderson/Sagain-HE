@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Api;
+using Saxon.Event;
 using Saxon.Expr;
 using Saxon.Expr.Sort;
 using Saxon.Lib;
@@ -273,7 +274,10 @@ public class DocumentFn : SystemFunction
     // Java: Sender.send(source, builder, options), for a StreamSource, and the conversion of
     // the parser's errors to FODC0002. A source with neither stream nor reader is read from
     // its system ID, as the Java's XML parser does.
-    private static ITreeInfo Parse(Source source, Configuration config, ISpaceStrippingRule? spaceStrippingRule)
+    // parserErrorCode is the code for the parser's errors: doc()'s FODC0002, or saxon:doc()'s
+    // SXXP0003, which the Java's saxon:doc leaves as the parser reports it.
+    internal static ITreeInfo Parse(Source source, Configuration config, ISpaceStrippingRule? spaceStrippingRule,
+                                    string parserErrorCode = "FODC0002")
     {
         var systemId = source.SystemId;
         var ss = source as StreamSource ?? throw new XPathException(
@@ -301,13 +305,13 @@ public class DocumentFn : SystemFunction
         }
         catch (IOException e)
         {
-            throw new XPathException("I/O error reported by XML parser processing " + systemId, e).WithErrorCode("FODC0002");
+            throw new XPathException("I/O error reported by XML parser processing " + systemId, e).WithErrorCode(parserErrorCode);
         }
         catch (XPathException err)
         {
             if (err.ErrorCodeQName is null || err.HasErrorCode("SXXP0003"))
             {
-                err.SetErrorCode("FODC0002");
+                err.SetErrorCode(parserErrorCode);
             }
             throw;
         }
@@ -447,6 +451,90 @@ public class DocumentFn : SystemFunction
         {
             throw new XPathException("Exception thrown by resource resolver resolving `"
                 + href + (string.IsNullOrEmpty(baseUri) ? "" : "` with base URI `" + baseUri) + "`", ex);
+        }
+    }
+
+    /// <summary>
+    /// Sends a document, by its URI, to a receiver as events, without building a tree when it
+    /// isn't already loaded. (Java <c>sendDoc</c>, used for streaming and by
+    /// <c>stream-available</c>.)
+    /// </summary>
+    /// <param name="href">The URI, perhaps relative.</param>
+    /// <param name="baseUri">The base URI, or null.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="locator">The location of the call, for errors.</param>
+    /// <param name="output">The receiver of the events.</param>
+    /// <exception cref="XPathException">The document can't be read (FODC0005 or FODC0002).</exception>
+    /// <remarks>
+    /// With a fragment identifier, only the element with that ID is sent (<see cref="IDFilter"/>).
+    /// There is no streaming, so the Java's <c>request.streamable</c> makes no difference.
+    /// </remarks>
+    public static void SendDoc(string href, string? baseUri, IXPathContext context, ILocation? locator, IReceiver output)
+    {
+        if (href is null)
+        {
+            throw new ArgumentNullException(nameof(href));
+        }
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        if (output is null)
+        {
+            throw new ArgumentNullException(nameof(output));
+        }
+        var controller = context.Controller ?? throw new XPathException("doc() function is not available in this environment");
+        var pipe = output.PipelineConfiguration;
+        if (pipe is null)
+        {
+            pipe = controller.MakePipelineConfiguration();
+            pipe.XPathContext = context;
+            output.PipelineConfiguration = pipe;
+        }
+
+        // As in the Java, the href loses its "#" only when there is a fragment identifier: a
+        // "#" at the end stays.
+        var (hrefOnly, fragmentId) = ExtractFragment(href);
+        if (fragmentId is not null)
+        {
+            href = hrefOnly;
+            output = new IDFilter(output, fragmentId);
+        }
+
+        var documentKey = ComputeDocumentKey(href, baseUri);
+        var doc = controller.DocumentPool.Find(documentKey);
+        Source source;
+        if (doc is not null)
+        {
+            source = new NodeSource(doc.RootNode);
+        }
+        else
+        {
+            try
+            {
+                source = ResolveUri(href, baseUri, documentKey.ToString(), context);
+            }
+            catch (XPathException err)
+            {
+                err.MaybeSetLocation(locator);
+                err.MaybeSetErrorCode("FODC0005");
+                throw;
+            }
+            if (source is NodeSource ns)
+            {
+                var startNode = controller.PrepareInputTree(ns.Node) ?? ns.Node;
+                source = new NodeSource(startNode.Root);
+            }
+        }
+        output.PipelineConfiguration = pipe;
+        try
+        {
+            Sender.Send(source, output);
+        }
+        catch (XPathException e)
+        {
+            e.MaybeWithLocation(locator).MaybeWithErrorCode("FODC0002").ReplacingErrorCode("SXXP0003", "FODC0002");
+            throw;
         }
     }
 

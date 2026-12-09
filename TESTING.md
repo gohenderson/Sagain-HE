@@ -278,6 +278,14 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   and `file:///base/q.xpath` as the static base URI; a failure is its error code and message).
   `TransformReferenceTests` runs the same expressions on the port, except for the Java bugs it
   lists (95-97) and a parser's own message.
+- `fn:path`, `stream-available`, `saxon:doc` and `saxon:map-untyped-contains`:
+  `tools/reference/FunctionReference.java`, with
+  `tests/Saxon.Tests/Functions/FunctionReference.inputs.txt` (one `name<tab>expression` line
+  each) and `FunctionReference.expected.txt` (what each gives, evaluated in an XSLT stylesheet
+  whose base URI is in `tests/Saxon.Tests/Functions/FunctionReference`, the folder of the
+  documents the expressions read; that folder's URI is printed as `DIR/`).
+  `FunctionReferenceTests` evaluates the same expressions in the port, except for the Java
+  bugs it lists (98-100).
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
