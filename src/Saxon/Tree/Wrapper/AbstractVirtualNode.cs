@@ -83,14 +83,14 @@ public abstract class AbstractVirtualNode : IVirtualNode
     public override int GetHashCode() => _node.GetHashCode() ^ 0x3c3c3c3c;
 
     /// <inheritdoc/>
-    public string? SystemId
+    public virtual string? SystemId
     {
         get => _node.SystemId;
         set => _node.SystemId = value;
     }
 
     /// <inheritdoc/>
-    public string? BaseUri => _node.BaseUri;
+    public virtual string? BaseUri => _node.BaseUri;
 
     /// <inheritdoc/>
     public int LineNumber => _node.LineNumber;

@@ -49,6 +49,8 @@ public class ApiReferenceTests
         ["db.notWf"] = "!SaxonApiException *",
         // Bug 92: the Java closes and notifies the final destination again, so its listeners run more than once.
         ["xq.asDest"] = "2 2",
+        // Bug 94: when MapType is initialized before SequenceType, the Java's SINGLE_MAP has no item type.
+        ["tr.mapOption"] = "<r/>",
         // Bug 93: the Java leaves the file's URI as the compiler's base URI when the query has errors.
         ["xq.fileBase"] = "null",
     };
@@ -452,6 +454,7 @@ public class ApiReferenceTests
             xq.CompileLibrary("module namespace m = 'urn:m'; declare function m:f() { 1 };");
             return "ok";
         });
+        T("tr.mapOption", () => proc.NewXPathCompiler().Evaluate("transform(map{'stylesheet-text': '<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template name=\"xsl:initial-template\"><r/></xsl:template></xsl:stylesheet>', 'stylesheet-params': map{}})?output", null));
         T("xq.fileBase", () =>
         {
             var c = proc.NewXQueryCompiler();

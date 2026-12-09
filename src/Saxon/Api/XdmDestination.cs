@@ -53,7 +53,7 @@ public class XdmDestination : AbstractDestination
         // doesn't have, and then to the tiny tree.
         var model = TreeModel ?? TreeModel.TinyTree;
         _builder = model.MakeBuilder(pipe);
-        var systemId = BaseUri?.AbsoluteUri;
+        var systemId = BaseUri is null ? null : BaseUri.IsAbsoluteUri ? BaseUri.AbsoluteUri : BaseUri.OriginalString;
         if (systemId is not null)
         {
             _builder.UseEventLocation = false;

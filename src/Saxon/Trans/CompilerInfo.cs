@@ -64,7 +64,16 @@ public class CompilerInfo
         StubFunctionLibrary = info.StubFunctionLibrary;
         IsCompileForExport = info.IsCompileForExport;
         OptimizerOptions = info.OptimizerOptions;
+        IsXslEvaluateDisabled = info.IsXslEvaluateDisabled;
     }
+
+    /// <summary>
+    /// Whether <c>xsl:evaluate</c> is unavailable in the stylesheets compiled, as well as when
+    /// the configuration disables it. New in the port: <c>fn:transform</c> sets it for the
+    /// requested property <c>supports-dynamic-evaluation</c> = false, where the Java disables
+    /// <c>xsl:evaluate</c> in the caller's whole configuration (SAXON-BUGS.md).
+    /// </summary>
+    public bool IsXslEvaluateDisabled { get; set; }
 
     /// <summary>The optimizations to make: the configuration's unless set.</summary>
     public Expr.Parser.OptimizerOptions OptimizerOptions { get; set; } = null!;

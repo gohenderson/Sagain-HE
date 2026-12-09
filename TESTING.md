@@ -264,11 +264,20 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   `ApiReference.expected.txt` (one `name: result` line for each of a fixed list of calls:
   names, atomic values, documents and their nodes, the XPath compiler, executable and selector,
   serializers, maps and arrays, streams, extension functions, item types, function items,
-  destinations, whitespace stripping, line numbers and collations; a failure is the
-  exception's class and message). `ApiReferenceTests` makes the same calls on the port and
-  expects the same, except for the Java bugs it lists (47, 86-91) and a parser's own message;
-  `ApiTests` covers those bugs by name and the .NET shapes (streams, files, `TeeDestination`,
-  caching, base URIs, extension function definitions).
+  destinations, whitespace stripping, line numbers and collations, and the XSLT and XQuery
+  compilers, executables, transformers and evaluators; a failure is the exception's class and
+  message). `ApiReferenceTests` makes the same calls on the port and expects the same, except
+  for the Java bugs it lists (47, 86-94) and a parser's own message; `ApiTests` covers those
+  bugs by name and the .NET shapes (streams, files, `TeeDestination`, caching, base URIs,
+  extension function definitions, stripping a supplied tree, a query's error list).
+- `fn:transform`: `tools/reference/TransformReference.java`, with
+  `tests/Saxon.Tests/Functions/TransformReference.inputs.txt` (one `name<tab>expression` line
+  for each call: the delivery formats, secondary results, parameters, invocations, the option
+  errors and requested properties) and `TransformReference.expected.txt` (what each gives,
+  evaluated as XPath with a fixed stylesheet as `$ss`, a small document as the context item,
+  and `file:///base/q.xpath` as the static base URI; a failure is its error code and message).
+  `TransformReferenceTests` runs the same expressions on the port, except for the Java bugs it
+  lists (95-97) and a parser's own message.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
@@ -306,7 +315,8 @@ XQuery API (`Saxon.Query`), and counts, for each test set:
   declaration) and passes if the text is the expected text, or if both, without whitespace at
   their ends, parse (`fn:parse-xml-fragment`) to deep-equal fragments, which ignores namespace
   prefixes. `assert-serialization-error` passes when the query fails with an error, as `error` does.
-  Saxon reads XML 1.0, fifth edition, so the `xml-version` dependencies "1.0" and "1.0:5+" are
+  A source with a URI can also be read by that URI through the resource resolver (as
+  `fn:transform`'s `stylesheet-location` reads it). Saxon reads XML 1.0, fifth edition, so the `xml-version` dependencies "1.0" and "1.0:5+" are
   met and "1.1" and "1.0:4-" aren't. An environment's collations are the port's; the catalogue's own
   `…/collation/caseblind` is registered as a secondary-strength collation, which ignores case.
   An environment's decimal formats are declared on the static context, as XQuery's
@@ -356,7 +366,8 @@ with the same counts and options as the QT3 driver:
 
 A test's static parameters (its own and its environment's) are set on the compiler, the others
 on the controller. A principal package is compiled as the stylesheet; secondary packages go
-in the compiler's package library, and are compiled when a package uses them. The principal source (role ".") becomes the global context item and the
+in the configuration's package library (so `fn:transform` finds them too), and are compiled
+when a package uses them. The principal source (role ".") becomes the global context item and the
 initial match selection; other sources with a URI are found by `doc()` through an
 `IResourceResolver`. The initial template, initial mode and its `select` are used as given;
 with none, templates are applied to the source, or `xsl:initial-template` is called. Messages

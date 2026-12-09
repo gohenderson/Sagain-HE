@@ -533,7 +533,7 @@ public class Serializer : AbstractDestination
             target = new CloseNotifier(target, Helper.Listeners);
             if (target.SystemId is null && DestinationBaseUri is not null)
             {
-                target.SystemId = DestinationBaseUri.AbsoluteUri;
+                target.SystemId = DestinationBaseUri.IsAbsoluteUri ? DestinationBaseUri.AbsoluteUri : DestinationBaseUri.OriginalString;
             }
             return target;
         }

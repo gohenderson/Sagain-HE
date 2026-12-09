@@ -164,6 +164,20 @@ public class Controller : IContextOriginator
     /// <summary>The documents this evaluation has loaded (by <c>doc()</c>), by their URIs.</summary>
     public DocumentPool DocumentPool { get; } = new();
 
+    private Trans.StylesheetCache? _stylesheetCache;
+
+    /// <summary>The stylesheets <c>fn:transform</c> has compiled while this controller ran.</summary>
+    public Trans.StylesheetCache StylesheetCache
+    {
+        get
+        {
+            lock (DocumentPool)
+            {
+                return _stylesheetCache ??= new Trans.StylesheetCache();
+            }
+        }
+    }
+
     /// <summary>Adds a document to the document pool, under a URI (or none).</summary>
     /// <param name="doc">The document.</param>
     /// <param name="uri">The URI, or null.</param>

@@ -195,7 +195,7 @@ public sealed class XSLEvaluate : StyleElement
     /// <inheritdoc/>
     public override Expression? Compile(Compilation compilation, ComponentDeclaration decl)
     {
-        if (Configuration.DisableXslEvaluate)
+        if (Configuration.DisableXslEvaluate || compilation.CompilerInfo.IsXslEvaluateDisabled)
         {
             ValidationError = new XmlProcessingIncident("xsl:evaluate is not available in this configuration", "XTDE3175");
             return FallbackProcessing(compilation, decl, this);

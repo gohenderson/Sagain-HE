@@ -1,0 +1,37 @@
+tr.doc: "file:/base/two.xml"\n"output"\n<r p="0"/>
+tr.serialized: <r p="0"/>
+tr.serializedTwo: 
+tr.raw: <r p="7"/>
+tr.source: <n>2</n>
+tr.match: <b2>t</b2>\n<b2>u</b2>
+tr.baseOut: "file:/base/out/two.xml"\n"out/main.xml"
+tr.post: file:///base/q.xpath
+tr.template: <q>x</q>
+tr.function: 40
+tr.mode: <m/>
+tr.global: <g>43</g>
+tr.static: <s>yes</s>
+tr.version: <r p="0"/>
+tr.cache: <r p="0"/>
+tr.messagesOff: <done/>
+tr.none: !FOXT0002 No transformation options supplied
+tr.noStylesheet: !SaxonApiException One of the following transform options must be present: stylesheet-location | stylesheet-node | stylesheet-text | package-name | package-node | package-location
+tr.two: !FOXT0002 The following transform options are mutually exclusive: stylesheet-location | stylesheet-node | stylesheet-text | package-name | package-node | package-location
+tr.modeAndTemplate: !FOXT0002 The following transform options are mutually exclusive: initial-mode | initial-template | initial-function
+tr.badDelivery: !FOXT0002 The transform option delivery-format should be one of: document|serialized|raw 
+tr.funcParamsAlone: !FOXT0002 The transform option function-params can only be used if the option initial-function is also used
+tr.funcNoParams: !FOXT0002 Use of the transform option initial-function requires the function parameters to be supplied using the option function-params
+tr.packageLocation: !FOXT0002 The transform option package-location is not implemented in Saxon
+tr.packageMissing: !FOXT0002 Cannot locate package urn:none version 1
+tr.highVersion: !FOXT0002 The transform option xslt-version is higher than the language version supported by the calling transformation
+tr.staticError: !XPST0003 Unexpected token <eof> before ...
+tr.notWellFormed: !FOXT0002  Error reported by XML parser: XML document structures must start and end within the same entity.
+tr.dynamicError: !BOOM boom
+tr.badParamName: !FOXT0002 The names of parameters must be supplied as QNames
+tr.productName: !FOXT0001 No XSLT processor is available with xsl:vendor-url = OTHER
+tr.vendorUrl: !FOXT0001 No XSLT processor is available with xsl:vendor-url = http://example.com/
+tr.schemaAware: !FOXT0001 No XSLT processor is available with xsl:is-schema-aware = true
+tr.xpathVersion: !FOXT0001 No XSLT processor is available with xsl:xpath-version = 4.0
+tr.okProps: <r p="0"/>
+tr.evalOff: <r p="0"/>
+tr.evalAfter: !XTDE3175 xsl:evaluate is not available in this configuration
