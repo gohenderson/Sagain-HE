@@ -68,6 +68,7 @@ public class BooleanExpressionPattern : MatchPattern, IPatternWithPredicate
         _predicateEvaluator ??= Predicate.MakeElaborator().ElaborateForBoolean();
         var c2 = context.NewMinorContext();
         c2.CurrentIterator = new ManualIterator(item);
+        c2.CurrentOutputUri = null;
         try
         {
             return _predicateEvaluator(c2);

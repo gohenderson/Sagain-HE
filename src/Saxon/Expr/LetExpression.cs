@@ -22,8 +22,6 @@ namespace Saxon.Expr;
 /// <para>Not yet ported: push and update evaluation,
 /// <c>checkPermittedContents</c>, <c>markTailFunctionCalls</c>, <c>gatherProperties</c> and
 /// export.</para>
-/// <para>The Java sets the "temporary output state" around evaluating the variable, for XSLT's
-/// rules on <c>xsl:result-document</c>; that state isn't ported, as XSLT isn't.</para>
 /// <para>Indexed variables (an optimization) use eager evaluation until indexing is ported.</para>
 /// </remarks>
 public class LetExpression : Assignation
@@ -402,7 +400,11 @@ public class LetExpression : Assignation
                 : LearningEvaluator.MakeLearningEvaluator(
                     Sequence, Sequence.MakeElaborator().Lazily(NominalReferenceCount > 1, false));
         }
-        return _evaluator.Evaluate(context);
+        var savedOutputState = context.TemporaryOutputState;
+        context.TemporaryOutputState = StandardNames.XslVariable;
+        var result = _evaluator.Evaluate(context);
+        context.TemporaryOutputState = savedOutputState;
+        return result;
     }
 
     /// <inheritdoc/>
@@ -560,7 +562,10 @@ public class LetExpression : Assignation
             var actionPull = finalAction.MakeElaborator().ElaborateForPull();
             return context =>
             {
+                var savedOutputState = context.TemporaryOutputState;
+                context.TemporaryOutputState = StandardNames.XslVariable;
                 setter(context);
+                context.TemporaryOutputState = savedOutputState;
                 return actionPull(context);
             };
         }
@@ -568,8 +573,7 @@ public class LetExpression : Assignation
         /// <inheritdoc/>
         /// <remarks>
         /// The action is pushed, not pulled, so that what it writes keeps its options, such as
-        /// disabled output escaping. (The Java also sets the temporary output state while it
-        /// evaluates the variables; that comes with <c>xsl:result-document</c>.)
+        /// disabled output escaping.
         /// </remarks>
         public override PushEvaluator ElaborateForPush()
         {
@@ -578,7 +582,10 @@ public class LetExpression : Assignation
             var actionPush = finalAction.MakeElaborator().ElaborateForPush();
             return (output, context) =>
             {
+                var savedOutputState = context.TemporaryOutputState;
+                context.TemporaryOutputState = StandardNames.XslVariable;
                 setter(context);
+                context.TemporaryOutputState = savedOutputState;
                 actionPush(output, context);
             };
         }
@@ -591,7 +598,10 @@ public class LetExpression : Assignation
             var actionEval = finalAction.MakeElaborator().ElaborateForItem();
             return context =>
             {
+                var savedOutputState = context.TemporaryOutputState;
+                context.TemporaryOutputState = StandardNames.XslVariable;
                 setter(context);
+                context.TemporaryOutputState = savedOutputState;
                 return actionEval(context);
             };
         }
@@ -602,8 +612,11 @@ public class LetExpression : Assignation
     {
         public ISequence Evaluate(IXPathContext context)
         {
+            var savedOutputState = context.TemporaryOutputState;
+            context.TemporaryOutputState = StandardNames.XslVariable;
             var value = selectEval.Evaluate(context);
             context.SetLocalVariable(slot, value);
+            context.TemporaryOutputState = savedOutputState;
             return actionEval.Evaluate(context).Materialize();
         }
     }

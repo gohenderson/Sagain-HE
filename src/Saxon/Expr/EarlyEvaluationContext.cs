@@ -117,6 +117,20 @@ public class EarlyEvaluationContext : IXPathContext
     /// <inheritdoc/>
     public Regex.IRegexIterator? CurrentRegexIterator => throw NotAllowed();
 
+    /// <summary>Zero: setting it does nothing.</summary>
+    public int TemporaryOutputState
+    {
+        get => 0;
+        set { }
+    }
+
+    /// <summary>Null: setting it does nothing.</summary>
+    public string? CurrentOutputUri
+    {
+        get => null;
+        set { }
+    }
+
     /// <inheritdoc/>
     public Instruct.ParameterSet? LocalParameters => throw NotAllowed();
 

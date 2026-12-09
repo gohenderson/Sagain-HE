@@ -20,6 +20,8 @@ public class XPathContextMinor : IXPathContext
     private Controller? _controller;
     private IFocusIterator? _currentIterator;
     private int? _last;
+    private string? _currentDestination = "";
+    private int _temporaryOutputState;
 
     /// <summary>An empty minor context, for subclasses.</summary>
     protected XPathContextMinor()
@@ -49,7 +51,23 @@ public class XPathContextMinor : IXPathContext
         _currentIterator = _currentIterator,
         _last = _last,
         _stackFrame = _stackFrame,
+        _currentDestination = _currentDestination,
+        _temporaryOutputState = _temporaryOutputState,
     };
+
+    /// <inheritdoc/>
+    public int TemporaryOutputState
+    {
+        get => _temporaryOutputState;
+        set => _temporaryOutputState = value;
+    }
+
+    /// <inheritdoc/>
+    public string? CurrentOutputUri
+    {
+        get => _currentDestination;
+        set => _currentDestination = value;
+    }
 
     /// <inheritdoc/>
     public IXPathContext? Caller { get; set; }

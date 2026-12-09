@@ -47,6 +47,7 @@ public class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookahead
         if (createNewContext)
         {
             var minor = context.NewMinorContext();
+            minor.TemporaryOutputState = StandardNames.XslSort;
             _context = minor;
             _base = minor.TrackFocus(@base);
         }

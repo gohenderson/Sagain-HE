@@ -100,7 +100,7 @@ public class KeyIndex
         var xc = context.NewContext();
         xc.Origin = keydef;
         xc.SetCurrentComponent(keydef.DeclaringComponent);
-        // (The Java also sets the temporary output state to xsl:key; that comes with xsl:result-document.)
+        xc.TemporaryOutputState = StandardNames.XslKey;
         var map = keydef.StackFrameMap;
         if (map is not null)
         {

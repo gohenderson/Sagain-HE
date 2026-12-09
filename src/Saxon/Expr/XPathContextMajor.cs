@@ -72,6 +72,8 @@ public class XPathContextMajor : XPathContextMinor
         };
         c.StackFrame = StackFrame;
         c._currentException = _currentException;
+        c.CurrentOutputUri = CurrentOutputUri;
+        c.TemporaryOutputState = TemporaryOutputState;
         c.CopyXsltState(this);
         return c;
     }
@@ -94,6 +96,8 @@ public class XPathContextMajor : XPathContextMinor
         c.Last = prev.CachedLast;
         c.StackFrame = prev.StackFrame;
         c._currentException = p._currentException;
+        c.CurrentOutputUri = prev.CurrentOutputUri;
+        c.TemporaryOutputState = prev.TemporaryOutputState;
         c.CopyXsltState(p);
         return c;
     }

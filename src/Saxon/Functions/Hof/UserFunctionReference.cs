@@ -219,8 +219,9 @@ public class UserFunctionReference : Expression, ICallable, IUserFunctionResolva
                     "A function created under one Configuration cannot be called under a different Configuration");
             }
             var c2 = Controller.NewXPathContext();
-            // The Java also sets XSLT's temporary output state, output URI, current component
-            // and resource resolver.
+            c2.TemporaryOutputState = StandardNames.XslFunction;
+            c2.CurrentOutputUri = null;
+            // The Java also sets the current component and resource resolver.
             c2.Origin = originator;
             c2.Caller = callingContext;
             return TargetFunction.MakeNewContext(c2, originator);
