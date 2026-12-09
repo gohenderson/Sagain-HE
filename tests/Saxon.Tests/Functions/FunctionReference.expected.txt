@@ -57,3 +57,62 @@ doc.bogus: !XPTY0004 Unrecognized option: "bogus"
 doc.fragment: 3
 doc.emptyMap: !SaxonApiException Errors were reported during stylesheet compilation
 doc.missing: !SXXP0003 I/O error reported by XML parser processing DIR/missing.xml
+coll.dir: """hello\n"""\n"DIR/coll/d/a.xml=<a>1</a>"\n"DIR/coll/d/b.xml=<b> <c/> </b>"\n"map{""x"":1.0e0}"
+coll.recurse: """hello\n"""\n"DIR/coll/d/a.xml"\n"DIR/coll/d/b.xml"\n"DIR/coll/d/sub/s.xml"\n"map{""x"":1.0e0}"
+coll.select: "DIR/coll/d/a.xml"\n"DIR/coll/d/b.xml"\n"DIR/coll/d/sub/s.xml"
+coll.selectBraces: !FODC0004 Invalid glob *.{txt,json} in collection URI
+coll.match: 
+coll.badMatch: !FORX0002 Syntax error at char 1 in regular expression: Missing ']'
+coll.uris: "DIR/coll/d/a.xml"\n"DIR/coll/d/b.xml"\n"DIR/coll/d/j.json"\n"DIR/coll/d/sub/s.xml"\n"DIR/coll/d/t.txt"
+coll.urisSelect: "DIR/coll/d/a.xml"\n"DIR/coll/d/b.xml"
+coll.metaKeys: absolute-path can-execute can-read can-write canonical-path content-type fetch is-hidden last-modified length name path
+coll.metaValues: "DIR/coll/d/a.xml"\n"application/xml"\n9\ntrue()\nfalse()\n<a>1</a>
+coll.metaText: "text/plain"\n"hello\n"
+coll.contentType: <a>1</a>\n
+coll.contentTypeJson: !FOJS0001 Invalid JSON input on line 1: Unexpected symbol: hello
+coll.badParse: !SXXP0003 collection(): failed to parse XML file DIR/coll/e/bad.xml: SXXP0003   Error reported by XML parser: XML document structures must start and end within the same entity.
+coll.badParseFail: !SXXP0003 collection(): failed to parse XML file DIR/coll/e/bad.xml: SXXP0003   Error reported by XML parser: XML document structures must start and end within the same entity.
+coll.badParseIgnore: DIR/coll/e/ok.xml
+coll.badParseWarning: DIR/coll/e/ok.xml
+coll.badOnError: !SXXP0003 collection(): failed to parse XML file DIR/coll/e/bad.xml: SXXP0003   Error reported by XML parser: XML document structures must start and end within the same entity.
+coll.unknownParam: 4
+coll.xinclude: <b>\n   <c/>\n</b>\n\n"hello\n"\nmap{"x":1.0e0}\n<a>1</a>
+coll.stripSpace: <b> <c/> </b>
+coll.validation: <b> <c/> </b>
+coll.unknownType: !NullPointerException Cannot invoke "net.sf.saxon.lib.ResourceFactory.makeResource(net.sf.saxon.expr.XPathContext, net.sf.saxon.resource.AbstractResourceCollection$InputDetails)" because "delegee" is null
+coll.unknownTypeName: xs:base64Binary("cGxhaW4K")
+coll.stable: false
+coll.stableNo: false
+coll.docPool: true
+coll.catalog: "DIR/coll/d/a.xml=<a>1</a>"\n"DIR/coll/d/sub/s.xml=<s/>"\n"""hello world"""\n"data:application/xml,%3Cq/%3E=<q/>"
+coll.catalogUris: "DIR/coll/d/a.xml"\n"DIR/coll/d/sub/s.xml"\n"data:,hello%20world"\n"data:application/xml,%3Cq/%3E"
+coll.catalogStable: true
+coll.badCatalog: !FODC0004 Children of <collection> element must be <doc> elements
+coll.wrongCatalog: !FODC0004 Outermost element of collection catalog should be Q{}collection (found Q{}docs)
+coll.stableCatalog: !FODC0004 The 'stable' attribute of element <collection> must be true or false
+coll.notXml: !SXXP0003 SXXP0003   Error reported by XML parser: Content is not allowed in prolog.
+coll.missing: !FODC0002 The file or directory DIR/coll/nope does not exist
+coll.missingUris: !FODC0002 The file or directory DIR/coll/nope does not exist
+coll.iri: !FODC0002 The file or directory DIR/coll/d%20%C3%A9 does not exist
+coll.badUri: !FODC0004 Expected closing bracket for IPv6 address at index 9: http://[x
+coll.default: !FODC0002 No default collection has been defined
+coll.defaultEmpty: !FODC0002 No default collection has been defined
+coll.urisDefault: !FODC0002 No default collection has been defined
+coll.urn: !SXXP0003 I/O error reported by XML parser processing urn:x:y
+coll.urisUrn: !SXXP0003 I/O error reported by XML parser processing urn:x:y
+coll.zip: "jar:DIR/coll/z.zip!/a.xml=<a>1</a>"\n"jar:DIR/coll/z.zip!/b.xml=<b> <c/> </b>"\n"""hello\n"""\n"map{""x"":1.0e0}"\n"jar:DIR/coll/z.zip!/sub/s.xml=<s/>"\n"jar:DIR/coll/z.zip!/big.xml=<big><i>x</i><i>x</i><i>x</i><i>x</i><i>"
+coll.zipUris: "jar:DIR/coll/z.zip!/a.xml"\n"jar:DIR/coll/z.zip!/t.txt"\n"jar:DIR/coll/z.zip!/big.xml"
+coll.zipSelect: "jar:DIR/coll/z.zip!/a.xml"\n"jar:DIR/coll/z.zip!/b.xml"\n"jar:DIR/coll/z.zip!/sub/s.xml"\n"jar:DIR/coll/z.zip!/big.xml"
+coll.zipUrisSelect: "jar:DIR/coll/z.zip!/a.xml"\n"jar:DIR/coll/z.zip!/big.xml"
+coll.zipMeta: "comment="""" compressed-size=9 compression-method=0 crc=1907504337 entry-name=""a.xml"" extra=xs:base64Binary(""VVQJAAPagThm2oE4ZnV4CwABBAAAAAAEAAAAAA=="") last-modified=xs:dateTime(""2024-05-06T07:08:10Z"") name=""jar:DIR/coll/z.zip!/a.xml"" size=9"\n"comment="""" compressed-size=14 compression-method=0 crc=4227324496 entry-name=""b.xml"" extra=xs:base64Binary(""VVQJAAPagThm2oE4ZnV4CwABBAAAAAAEAAAAAA=="") last-modified=xs:dateTime(""2024-05-06T07:08:10Z"") name=""jar:DIR/coll/z.zip!/b.xml"" size=14"\n"comment="""" compressed-size=6 compression-method=0 crc=909783072 entry-name=""t.txt"" extra=xs:base64Binary(""VVQJAAPagThm2oE4ZnV4CwABBAAAAAAEAAAAAA=="") last-modified=xs:dateTime(""2024-05-06T07:08:10Z"") name=""jar:DIR/coll/z.zip!/t.txt"" size=6"\n"comment="""" compressed-size=8 compression-method=0 crc=1345450005 entry-name=""j.json"" extra=xs:base64Binary(""VVQJAAPagThm2oE4ZnV4CwABBAAAAAAEAAAAAA=="") last-modified=xs:dateTime(""2024-05-06T07:08:10Z"") name=""jar:DIR/coll/z.zip!/j.json"" size=8"\n"comment="""" compressed-size=5 compression-method=0 crc=1232625238 entry-name=""sub/s.xml"" extra=xs:base64Binary(""VVQJAAPagThm2oE4ZnV4CwABBAAAAAAEAAAAAA=="") last-modified=xs:dateTime(""2024-05-06T07:08:10Z"") name=""jar:DIR/coll/z.zip!/sub/s.xml"" size=5"\n"comment="""" compressed-size=36 compression-method=8 crc=1143455155 entry-name=""big.xml"" extra=xs:base64Binary(""VVQJAAPagThm2oE4ZnV4CwABBAAAAAAEAAAAAA=="") last-modified=xs:dateTime(""2024-05-06T07:08:10Z"") name=""jar:DIR/coll/z.zip!/big.xml"" size=2412"
+coll.zipContentType: <a>1</a>\n
+coll.zipDescriptor: "p.xml"\n207\n12\n925296660\n8\n200\n"q.txt"\n6\n8\n2863802392\n8\n6
+coll.zipDescriptorUris: jar:DIR/coll/dd.zip!/p.xml
+coll.jarNoEntry: !SaxonApiException Unable to get input stream for JAR/ZIP file connection: jar:DIR/coll/z.zip!/
+coll.jarEntry: 
+coll.notZip: !FODC0002 The file or directory DIR/coll/d/a.zip does not exist
+coll.sameTwice: 2
+coll.properties: true
+coll.fileAuthority: !IllegalArgumentException URI has an authority component
+coll.fileOpaque: !IllegalArgumentException URI is not hierarchical
+coll.fileFragment: !IllegalArgumentException URI has a fragment component

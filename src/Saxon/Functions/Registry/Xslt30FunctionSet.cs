@@ -15,7 +15,6 @@ namespace Saxon.Functions.Registry;
 /// The functions available in XSLT 3.0: XPath 3.1's and XSLT's own. Built-in functions that
 /// the optimizer calls are made from this set, as in the Java.
 /// </summary>
-/// <remarks>XSLT functions not ported yet are registered as <see cref="BuiltInFunctionSet.NotPorted"/>.</remarks>
 public sealed class Xslt30FunctionSet : BuiltInFunctionSet
 {
     /// <summary>The function set.</summary>

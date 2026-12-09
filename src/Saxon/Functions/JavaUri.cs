@@ -1338,7 +1338,7 @@ internal sealed class JavaUri
 
     // Decodes the escapes, as Java's decode: each run of escapes is decoded as UTF-8, with
     // U+FFFD for a malformed sequence; a "%" between square brackets is left alone.
-    private static string? Decode(string? s)
+    internal static string? Decode(string? s)
     {
         if (s is null || s.IndexOf('%') < 0)
         {

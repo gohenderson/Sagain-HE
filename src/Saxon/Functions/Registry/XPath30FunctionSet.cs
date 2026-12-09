@@ -15,12 +15,6 @@ using Saxon.Value;
 namespace Saxon.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions XPath 3.0 adds to XPath 2.0's.</summary>
-/// <remarks>
-/// The functions that need what isn't ported yet (formatting, parsing and serializing XML,
-/// resources, collections, the document pool, environment variables, and <c>path()</c>'s
-/// XPath 4.0 options) are
-/// registered as <see cref="BuiltInFunctionSet.NotPorted"/>.
-/// </remarks>
 public sealed class XPath30FunctionSet : BuiltInFunctionSet
 {
     /// <summary>The function set.</summary>
@@ -235,8 +229,9 @@ public sealed class XPath30FunctionSet : BuiltInFunctionSet
                 .Arg(0, BuiltInAtomicType.String, Opt, null)
                 .Arg(1, BuiltInAtomicType.String, One, null));
 
-        Register("uri-collection", 0, NotPorted("collections"));
+        Register("uri-collection", 0, e => e.Populate(() => new UriCollection(), BuiltInAtomicType.AnyUri, Star, Late));
 
-        Register("uri-collection", 1, NotPorted("collections"));
+        Register("uri-collection", 1, e => e.Populate(() => new UriCollection(), BuiltInAtomicType.AnyUri, Star, Late)
+                .Arg(0, BuiltInAtomicType.String, Opt, null));
     }
 }

@@ -236,6 +236,7 @@ internal sealed class Qt3Driver
 
         try
         {
+            environment.RegisterCollections();
             var actual = _xquery ? EvaluateQuery(environment, xpath, modules) : Evaluate(environment, xpath);
             var (ok, why) = Check(result, actual, environment);
             return new TestResult(name, ok ? Outcome.Pass : Outcome.Fail, why);
@@ -248,6 +249,10 @@ internal sealed class Qt3Driver
         {
             // Checking the result failed, as asking for the string value of a function does.
             return new TestResult(name, Outcome.Fail, "checking the result: " + e.Message);
+        }
+        finally
+        {
+            environment.UnregisterCollections();
         }
     }
 
@@ -575,6 +580,8 @@ internal sealed class TestEnvironment
     private readonly Dictionary<string, string> _resources = [];
     private readonly List<(ITreeInfo Doc, string Uri)> _documents = [];
     private readonly List<XElement> _decimalFormats = [];
+    private readonly List<(XElement Collection, string Dir)> _collections = [];
+    private readonly List<string> _registeredCollections = [];
 
     private TestEnvironment(Configuration config) => _config = config;
 
@@ -614,6 +621,9 @@ internal sealed class TestEnvironment
                     break;
                 case "decimal-format":
                     e._decimalFormats.Add(child);
+                    break;
+                case "collection":
+                    e._collections.Add((child, dir));
                     break;
                 case "resource":
                     // A resource read by its URI (unparsed-text and its relatives): the file it is
@@ -842,6 +852,99 @@ internal sealed class TestEnvironment
                 _config.GlobalDocumentPool.Add(doc, uri);
             }
         }
+    }
+
+    // The URI the driver gives an environment's default collection (uri="").
+    private const string DefaultCollectionUri = "http://www.w3.org/2010/09/qt-fots-catalog/default-collection";
+
+    /// <summary>
+    /// Registers the environment's collections with the configuration, for one test;
+    /// <see cref="UnregisterCollections"/> takes them out. A collection's sources are parsed,
+    /// with their URIs as base URIs, and its queries run, as Saxonica's runner does.
+    /// </summary>
+    public void RegisterCollections()
+    {
+        foreach (var (collection, dir) in _collections)
+        {
+            var uriAttr = (string?)collection.Attribute("uri") ?? "";
+            var items = new List<IItem>();
+            foreach (var child in collection.Elements())
+            {
+                switch (child.Name.LocalName)
+                {
+                    case "source":
+                        var file = (string?)child.Attribute("file") ?? throw new DriverException("collection with a source that isn't a file");
+                        if (file.Contains('#'))
+                        {
+                            throw new DriverException("collection with a source that is a fragment");
+                        }
+                        var path = Path.Combine(dir, file);
+                        var docUri = child.Attribute("uri") is { } u
+                            ? new Uri(new Uri(Path.Combine(dir, "x")), (string)u).AbsoluteUri
+                            : new Uri(path).AbsoluteUri;
+                        using (var stream = File.OpenRead(path))
+                        {
+                            var doc = _config.BuildDocumentTree(stream, docUri).RootNode;
+                            items.Add(doc);
+                            if ((string?)child.Attribute("role") == ".")
+                            {
+                                ContextItem = doc;
+                            }
+                        }
+                        break;
+                    case "query":
+                        ((SuiteResources)_config.ResourceResolver!).Files = _resources;
+                        var sqc = new StaticQueryContext(_config) { BaseUri = new Uri(Path.Combine(dir, "x")).AbsoluteUri };
+                        var iterator = sqc.CompileQuery(child.Value).Iterator(new DynamicQueryContext(_config));
+                        for (var item = iterator.Next(); item is not null; item = iterator.Next())
+                        {
+                            items.Add(item);
+                        }
+                        break;
+                    case "description":
+                    case "created":
+                    case "modified":
+                        break;
+                    default:
+                        throw new DriverException("collection with " + child.Name.LocalName);
+                }
+            }
+            // Saxon writes file:/x where System.Uri writes file:///x, so a file collection is
+            // registered under both.
+            var uris = new List<string>();
+            if (uriAttr.Length == 0)
+            {
+                uris.Add(DefaultCollectionUri);
+                _config.DefaultCollection = DefaultCollectionUri;
+            }
+            else
+            {
+                var absolute = new Uri(new Uri(Path.Combine(dir, "x")), uriAttr).AbsoluteUri;
+                uris.Add(absolute);
+                if (absolute.StartsWith("file:///", StringComparison.Ordinal))
+                {
+                    uris.Add("file:/" + absolute["file:///".Length..]);
+                }
+            }
+            foreach (var uri in uris)
+            {
+                var resources = items.Select((item, i) => (IResource)new Saxon.Resource.SuppliedItemResource(
+                    () => item, item is INodeInfo node ? node.SystemId : uri + "#" + i)).ToList();
+                _config.RegisterCollection(uri, new Saxon.Resource.ExplicitCollection(_config, uri, resources));
+                _registeredCollections.Add(uri);
+            }
+        }
+    }
+
+    /// <summary>Takes the environment's collections out of the configuration.</summary>
+    public void UnregisterCollections()
+    {
+        foreach (var uri in _registeredCollections)
+        {
+            _config.RegisterCollection(uri, null);
+        }
+        _registeredCollections.Clear();
+        _config.DefaultCollection = null;
     }
 
     /// <summary>Takes the environment's documents out of the global document pool.</summary>

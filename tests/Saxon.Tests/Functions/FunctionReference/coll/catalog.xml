@@ -1,0 +1,6 @@
+<collection stable="true">
+  <doc href="d/a.xml"/>
+  <doc href="d/sub/s.xml"/>
+  <doc href="data:,hello%20world"/>
+  <doc href="data:application/xml,%3Cq/%3E"/>
+</collection>
