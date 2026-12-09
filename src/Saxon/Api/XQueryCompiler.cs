@@ -156,7 +156,7 @@ public class XQueryCompiler
         {
             if (value)
             {
-                throw new NotSupportedException("Streaming requires a Saxon-EE license");
+                throw new NotSupportedException("Streaming requires Saxon-EE");
             }
         }
     }

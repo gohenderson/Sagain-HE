@@ -289,6 +289,19 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   `FunctionReferenceTests` evaluates the same expressions in the port, except for the Java
   bugs it lists (98-103), a parser's own messages, and XInclude, which the port's parser
   hasn't got.
+- Configuration features (`Processor.GetConfigurationProperty`, `SetConfigurationProperty`,
+  and the feature names, codes and defaults): `tools/reference/FeatureReference.java`, with
+  `tests/Saxon.Tests/Api/FeatureReference.inputs.txt` and `FeatureReference.expected.txt`,
+  checked by `FeatureReferenceTests`, except for the Java bug it lists (104).
+- The command line (`net.sf.saxon.Transform` and `net.sf.saxon.Query`):
+  `tools/reference/CommandLineReference.java`, with
+  `tests/Saxon.Tests/Cmd/CommandLineReference.inputs.txt` (one `name<tab>arguments` line each,
+  `t.` for Transform and `q.` for Query) and `CommandLineReference.expected.txt` (each command's
+  exit code, standard output, standard error and output file, run in
+  `tests/Saxon.Tests/Cmd/CommandLineReference`, printed as `{dir}`).
+  `CommandLineReferenceTests` runs the same commands in the port, which says `SaxonCS-HE` and
+  `xsltsharp transform` where the Java says `SaxonJ-HE` and `net.sf.saxon.Transform`,
+  except for the Java bugs it lists (25, 105), error columns, and Java stack traces.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).

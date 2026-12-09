@@ -167,8 +167,7 @@ public class ResolveUri : SystemFunction
     /// <exception cref="FormatException">A URI isn't valid, or can't be resolved (Java
     /// <c>URISyntaxException</c>).</exception>
     /// <exception cref="NotSupportedException">The base is a <c>jar:</c> or <c>file:////</c>
-    /// URI, or there's no base and the URI is relative (the current directory would be the
-    /// base); these aren't ported yet.</exception>
+    /// URI; these aren't ported yet.</exception>
     internal static JavaUri MakeAbsolute(string? relativeUri, string? @base)
     {
         JavaUri absoluteUri;
@@ -200,8 +199,12 @@ public class ResolveUri : SystemFunction
                 absoluteUri = new JavaUri(relativeUri);
                 if (!absoluteUri.IsAbsolute)
                 {
-                    throw new NotSupportedException(
-                        "Resolving a relative URI against the current directory isn't ported yet");
+                    var expandedBase = TryToExpand(@base);
+                    if (expandedBase != @base)
+                    {
+                        // prevent infinite recursion
+                        return MakeAbsolute(relativeUri, expandedBase);
+                    }
                 }
             }
             else if (@base!.StartsWith("jar:", StringComparison.Ordinal)
@@ -285,4 +288,49 @@ public class ResolveUri : SystemFunction
     /// <param name="uri">The URI.</param>
     public static string UnescapeSpaces(string uri) =>
         (uri ?? throw new ArgumentNullException(nameof(uri))).Replace("%20", " ");
+
+    /// <summary>
+    /// Makes a system ID absolute if it isn't a URL already, by resolving it against the current
+    /// directory; an empty or null system ID becomes the current directory's URI.
+    /// </summary>
+    /// <param name="systemId">The system ID, or null.</param>
+    /// <returns>The URL, or the system ID unchanged if it can't be resolved.</returns>
+    public static string TryToExpand(string? systemId)
+    {
+        if (string.IsNullOrEmpty(systemId))
+        {
+            return ResolveAgainstCurrentDirectory("");
+        }
+        return IsJavaUrl(systemId!) ? systemId! : ResolveAgainstCurrentDirectory(systemId!);
+    }
+
+    // new URL(s) succeeds: s starts with a scheme that java.net.URL has a handler for.
+    private static bool IsJavaUrl(string s)
+    {
+        var colon = s.IndexOf(':');
+        if (colon < 1)
+        {
+            return false;
+        }
+        var scheme = s.Substring(0, colon).ToLowerInvariant();
+        return scheme is "http" or "https" or "ftp" or "file" or "jar" or "mailto" or "jrt";
+    }
+
+    private static string ResolveAgainstCurrentDirectory(string systemId)
+    {
+        var dir = Environment.CurrentDirectory;
+        if (!(dir.EndsWith("/", StringComparison.Ordinal) || systemId.StartsWith("/", StringComparison.Ordinal)))
+        {
+            dir += '/';
+        }
+        try
+        {
+            var currentDirectoryUri = JavaUri.Create(Resource.JavaFile.ToUri(dir));
+            return currentDirectoryUri.Resolve(systemId).ToString();
+        }
+        catch (Exception e) when (e is FormatException or ArgumentException)
+        {
+            return systemId;
+        }
+    }
 }

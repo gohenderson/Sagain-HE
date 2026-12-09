@@ -125,6 +125,35 @@ public class Controller : IContextOriginator
         set => _collectionFinder = value;
     }
 
+    /// <summary>
+    /// Reports a fatal error to the error reporter, unless it has been reported already, and
+    /// marks it as reported.
+    /// </summary>
+    /// <param name="err">The error.</param>
+    public void ReportFatalError(Trans.XPathException err)
+    {
+        if (err is null)
+        {
+            throw new ArgumentNullException(nameof(err));
+        }
+        if (!err.HasBeenReported)
+        {
+            if (err.HostLanguage is null)
+            {
+                if (Executable?.HostLanguage == Api.HostLanguage.Xslt)
+                {
+                    err.HostLanguage = "XSLT";
+                }
+                else if (Executable?.HostLanguage == Api.HostLanguage.XQuery)
+                {
+                    err.HostLanguage = "XQuery";
+                }
+            }
+            ErrorReporter.Report(new Trans.XmlProcessingException(err));
+            err.HasBeenReported = true;
+        }
+    }
+
     /// <summary>Reports a warning to the controller's error reporter. (Java <c>warning</c>.)</summary>
     /// <param name="message">The message (if null, "Unspecified warning").</param>
     /// <param name="errorCode">The error code (if null, SXWN9000).</param>

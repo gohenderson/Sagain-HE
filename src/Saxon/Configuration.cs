@@ -26,7 +26,7 @@ namespace Saxon;
 /// <see cref="XmlReader"/> (Java's version takes a JAXP <c>Source</c>). The rest of the Java class (options, resolvers, the schema and the factories for
 /// parsers, serializers and compilers) comes with the packages that use it.
 /// </remarks>
-public class Configuration
+public partial class Configuration
 {
     /// <summary>
     /// A marker for the API object (in the port, <c>Saxon.Api.Processor</c>) that made a

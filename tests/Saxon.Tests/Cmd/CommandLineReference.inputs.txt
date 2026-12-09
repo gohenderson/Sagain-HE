@@ -1,0 +1,71 @@
+t.basic	transform	-s:a.xml	-xsl:a.xsl	p=hello
+t.positional	transform	a.xml	a.xsl
+t.it	transform	-it	-xsl:a.xsl
+t.itNamed	transform	-it:main	-xsl:a.xsl	-now:2020-02-03T04:05:06Z
+t.badNow	transform	-it:main	-xsl:a.xsl	-now:yesterday
+t.im	transform	-s:a.xml	-xsl:a.xsl	-im:m
+t.badMode	transform	-s:a.xml	-xsl:a.xsl	-im:nomode
+t.paramExpr	transform	-it	-xsl:a.xsl	?p=1+1
+t.paramFile	transform	-it	-xsl:d.xsl	+d=a.xml
+t.paramDir	transform	-it	-xsl:d.xsl	+d=dir
+t.ser	transform	-s:a.xml	-xsl:a.xsl	!indent=yes	!omit-xml-declaration=yes
+t.saxonSer	transform	-s:a.xml	-xsl:a.xsl	!indent=yes	!saxon:indent-spaces=1	!omit-xml-declaration=yes
+t.badSer	transform	-s:a.xml	-xsl:a.xsl	!indent=perhaps
+t.out	transform	-s:a.xml	-xsl:a.xsl	-o:out.xml
+t.json	transform	-json:a.json	-xsl:j.xsl
+t.sAndJson	transform	-s:a.xml	-json:a.json	-xsl:a.xsl
+t.nogo	transform	-xsl:a.xsl	-nogo
+t.tree	transform	-s:a.xml	-xsl:a.xsl	-tree:linked
+t.strip	transform	-s:a.xml	-xsl:a.xsl	-strip:all
+t.ns	transform	-s:a.xml	-xsl:a.xsl	-ns:##any
+t.unknown	transform	-foo
+t.twice	transform	-s:a.xml	-s:a.xml
+t.needsValue	transform	-o
+t.badEnum	transform	-tree:oak
+t.badBool	transform	-t:maybe
+t.noValue	transform	-?:x
+t.help	transform	-tree:?
+t.helpBool	transform	-ea:?
+t.emptyArg	transform	
+t.noSource	transform	-xsl:a.xsl
+t.noStylesheet	transform	-s:a.xml
+t.extra	transform	a.xml	a.xsl	extra
+t.missingSource	transform	-s:nope.xml	-xsl:a.xsl
+t.missingStylesheet	transform	-s:a.xml	-xsl:nope.xsl
+t.badRepeat	transform	-s:a.xml	-xsl:a.xsl	-repeat:many
+t.staticError	transform	-s:a.xml	-xsl:bad.xsl
+t.dynamicError	transform	-s:a.xml	-xsl:err.xsl
+t.message	transform	-s:a.xml	-xsl:msg.xsl
+t.terminate	transform	-s:a.xml	-xsl:msg.xsl	stop=yes
+t.traceNull	transform	-s:a.xml	-xsl:msg.xsl	-traceout:#null
+t.feature	transform	-s:a.xml	-xsl:a.xsl	--linenumbering:true
+t.unknownFeature	transform	-s:a.xml	-xsl:a.xsl	--noSuchFeature:1
+t.xsd	transform	-s:a.xml	-xsl:a.xsl	-xsd:a.xsd
+t.dir	transform	-s:dir	-xsl:a.xsl
+t.dirToFile	transform	-s:dir	-xsl:a.xsl	-o:a.xml
+q.basic	query	-s:a.xml	-q:a.xq	p=q
+q.positional	query	-s:a.xml	a.xq
+q.qs	query	-qs:1+1
+q.wrap	query	-qs:(1,'a',<e a='1'/>,map{1:2},[3],attribute b {4},text{'t'},comment{'c'})	-wrap
+q.ser	query	-qs:(1,2)	!method=text	!item-separator=|
+q.adaptive	query	-qs:map{'a':1}	!method=adaptive
+q.paramExpr	query	-s:a.xml	-q:seq.xq	?p=(10,20)
+q.paramFile	query	-q:seq.xq	+p=a.xml
+q.out	query	-s:a.xml	-q:a.xq	-o:out.xml
+q.json	query	-json:a.json	-qs:?b?2
+q.sAndJson	query	-s:a.xml	-json:a.json	-qs:1
+q.ignoredSource	query	-s:a.xml	-qs:1
+q.now	query	-qs:current-dateTime()	-now:2020-02-03T04:05:06Z
+q.badNow	query	-qs:1	-now:yesterday
+q.static	query	-qs:1+
+q.dynamic	query	-qs:error(QName('http://example.com/','E01'),'It went wrong')
+q.type	query	-qs:1+'a'
+q.noQuery	query
+q.extra	query	a.xq	extra
+q.wrapEmpty	query	-qs:()	-wrap
+q.traceNull	query	-s:a.xml	-q:seq.xq	-traceout:#null
+q.update	query	-qs:1	-update:on
+q.stream	query	-qs:1	-stream:on
+q.qversion	query	-qs:1	-qversion:4.0
+q.help	query	-wrap:?
+q.unknown	query	-xsl:a.xsl

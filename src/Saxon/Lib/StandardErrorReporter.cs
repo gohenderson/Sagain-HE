@@ -256,7 +256,7 @@ public class StandardErrorReporter : IErrorReporter
     {
         if (OutputErrorCodes && error.ErrorCode is { } code)
         {
-            return (code.NamespaceUri == NamespaceUri.Err ? code.LocalPart : code.EQName) + " ";
+            return (code.NamespaceUri == NamespaceUri.Err ? code.LocalPart : code.DisplayName) + " ";
         }
         return "";
     }

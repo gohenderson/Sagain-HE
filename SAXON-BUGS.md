@@ -120,6 +120,8 @@ a test (CLAUDE.md).
 | 101 | `resource/UnknownResource.getItem` | A collection resource whose content shows a media type with no resource factory (such as a PNG image) fails with a `NullPointerException` | [#75] | No |
 | 102 | `resource/JarCollection.getResourceURIs` | `uri-collection()` on a ZIP or JAR file skips every other entry | [#75] | No |
 | 103 | `resource/StandardCollectionFinder.findCollection` | A `file:` collection URI with an authority, a fragment or no hierarchical path fails with a Java `IllegalArgumentException`, not an XPath error | [#75] | No |
+| 104 | `Configuration.getFeature` | Reading `Feature.EXPAND_ATTRIBUTE_DEFAULTS` always gives false, though attribute defaults are expanded unless it is set false | [#76] | No |
+| 105 | `Transform.doTransform` | When the command ends itself with an exit code (a missing file, a bad serialization parameter, ...), the message is printed again with a stack trace, as a fatal error | [#76] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1743,6 +1745,43 @@ changes linked trees through the API.
 - **Test:** `FunctionReferenceTests`.
 - **Reported to Saxonica:** no.
 
+## The configuration and the command line (`net.sf.saxon`)
+
+### 104. `Configuration.getFeature` says attribute defaults aren't expanded
+
+- **Java:** `Configuration.java`, `getFeature`, lines 4918-4920 (and `booleanFeatures`, line
+  4844).
+- **What goes wrong:** `EXPAND_ATTRIBUTE_DEFAULTS` is in `booleanFeatures`, so `getFeature`
+  answers it from `enabledProperties`, which only holds the boolean features without a setter
+  of their own. Setting it goes to `setExpandAttributeDefaults` (the default parse options), so
+  it is never in `enabledProperties`, and `getConfigurationProperty(Feature.EXPAND_ATTRIBUTE_DEFAULTS)`
+  is false whatever its value, while a document's attribute defaults are expanded (the default).
+  The `case FeatureCode.EXPAND_ATTRIBUTE_DEFAULTS` later in `getFeature`, which would give
+  `isExpandAttributeDefaults()`, is never reached.
+- **Confirmed:** on the Java reference build: after `new Processor(false)`, the property is
+  false and a DTD's default attribute is still added (`FeatureReference.expected.txt`,
+  `expand.get`).
+- **Port:** gives `ExpandAttributeDefaults`: true unless set false.
+- **Test:** `FeatureReferenceTests` (`expand.get`).
+- **Reported to Saxonica:** no.
+
+### 105. `Transform` reports its own exit as a fatal error
+
+- **Java:** `Transform.java`, `doTransform`, lines 976-980.
+- **What goes wrong:** `quit` ends the command by throwing `CommandExitException`, a
+  `RuntimeException`. Inside `doTransform`'s main `try`, the last handler, `catch (Exception
+  err2)`, catches it as an unexpected error: it prints the stack trace and calls `quit` again
+  with "Fatal error during transformation: net.sf.saxon.CommandExitException: ...". So
+  `-s:dir` without `-o`, a missing stylesheet file or a bad `!indent=perhaps` prints its
+  message, a Java stack trace, and the message again. (The exit code is still 2.)
+  `Query.doQuery` rethrows `CommandExitException` before its `catch (Exception)`.
+- **Confirmed:** on the Java reference build, by the command-line reference tool
+  (`CommandLineReference.expected.txt`: `t.saxonSer`, `t.badSer`, `t.missingStylesheet`,
+  `t.dir`, `t.dirToFile`).
+- **Port:** rethrows `CommandExitException`, as `Query` does, so the message is printed once.
+- **Test:** `CommandLineReferenceTests`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1800,3 +1839,4 @@ owner of this repository.
 [#71]: https://github.com/gohenderson/XsltSharp/pull/71
 [#73]: https://github.com/gohenderson/XsltSharp/pull/73
 [#75]: https://github.com/gohenderson/XsltSharp/pull/75
+[#76]: https://github.com/gohenderson/XsltSharp/pull/76

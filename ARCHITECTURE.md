@@ -196,7 +196,8 @@ Bottom-up, so each step can be tested on its own against the Java:
       `DocumentBuilder`, destinations, `Serializer`, the XPath API and streams: done), then
       the XSLT and XQuery APIs (done), `fn:transform` (done), `fn:load-xquery-module` (done), and `fn:path`, `stream-available`,
       `saxon:doc` and `saxon:map-untyped-contains` (done).
-6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
+6. The rest of `ma` (JSON, XPath 4.0's records), the configuration features and the command
+   line (`Transform`, `Query`: done).
 
 ## Differences
 
@@ -838,9 +839,9 @@ Shape (idiomatic .NET, same behaviour):
   `java.net.URI`), so its results and messages are the Java's, including Java's RFC 2396
   quirks (`..` segments above the root are kept, an authority that isn't a valid server such
   as `a_b.com` has no host). A `jar:` or `file:////` base, which the Java resolves with
-  `java.net.URL` and its protocol handlers, throws `NotSupportedException`, and so does
-  `ResolveUri.MakeAbsolute` with no base and a relative URI (the Java resolves it against the
-  current directory); `resolve-uri` itself never gets there.
+  `java.net.URL` and its protocol handlers, throws `NotSupportedException`.
+  `ResolveUri.MakeAbsolute` with no base and a relative URI resolves it against the current
+  directory, as the Java does (`tryToExpand`); `resolve-uri` itself never gets there.
 - `function-lookup()` doesn't port the configuration's disabled functions (not ported).
 - Export and import for SEF files (`exportAttributes`, `importAttributes`) and streaming
   (`getStreamerName`) aren't ported.
@@ -2341,15 +2342,15 @@ Differences:
   schema-aware throws `NotSupportedException`. The port's parser reads XML 1.0 only and
   can't validate against a DTD: setting `Processor.XmlVersion` to "1.1" or
   `DocumentBuilder.DtdValidation` to true throws `NotSupportedException`. There is no
-  configuration file (`Processor(Source)`), and no `Feature` properties yet (they come with
-  the command line).
+  configuration file (`Processor(Source)`). Configuration features are in "Configuration
+  features" below.
 - There are no SAX, StAX or DOM bridges (`BuildingContentHandler`, `BuildingStreamWriter`,
   `SAXDestination`, `DOMDestination`), and `DocumentBuilder.Wrap` takes only an
   `INodeInfo`. `DocumentBuilder` reads a `StreamSource`, and has no error reporter (the
   parser's errors are exceptions). `XPathSelector` has no resource or URI resolver of its own:
   `doc()` uses the configuration's.
-- `JsonBuilder`, `XdmExternalObject`, `XdmJNode` and the push API (`s9api.push`) come with the
-  rest of `ma`.
+- `JsonBuilder` (`Processor.NewJsonBuilder`) is ported; `XdmExternalObject`, `XdmJNode` and
+  the push API (`s9api.push`) come with the rest of `ma`.
 - The XSLT API has no `explain`, `export`, `save` or loading of exported (SEF) packages
   (`LoadLibraryPackage` and `LoadExecutablePackage` fail, as they do in the Java's Saxon-HE),
   no tracing (`CompileWithTracing` and trace listeners), streaming, just-in-time compilation
@@ -2414,9 +2415,6 @@ Differences:
   stylesheet `fn:transform` compiles (through `CompilerInfo.IsXslEvaluateDisabled`, new in the
   port), not in the caller's configuration; `element-available` and `system-property` in that
   stylesheet still answer for the configuration (see bug 96).
-- A relative `stylesheet-location`, `source-location` or secondary result with no static base
-  URI fails as `ResolveURI.makeAbsolute` does in the port, until resolving against the current
-  directory is ported (with the command line).
 
 Checked against the Java: `TransformReferenceTests` runs the expressions in
 `TransformReference.inputs.txt` and expects what `tools/reference/TransformReference.java`
@@ -2542,3 +2540,91 @@ the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - A `file:` collection URI with an authority, a fragment or no hierarchical path fails with a
   Java `IllegalArgumentException` (103); the port raises FODC0002.
 
+### Configuration features (`lib.Feature`, `lib.FeatureKeys`, `lib.FeatureIndex`)
+
+Ported: `Feature` (as `Feature<T>`, with a static class `Feature` holding the 127 features as
+`Feature.PascalName`), `FeatureCode`, `FeatureKeys` (the names as string constants),
+`FeatureData`, `FeatureIndex` and `FeatureConfig`, generated from the Java's tables, and
+`Configuration.setConfigurationProperty` and `getConfigurationProperty` (by name or by
+`Feature<T>`, also on `Processor`), with `requireBoolean`, `requireInteger` and
+`requireString`. A feature's value type is the Java's where the port has it, and `object` where
+the Java's type isn't ported (an `OutputURIResolver`, a `TraceListener`, a parser).
+
+Differences:
+
+- Features that need what the port hasn't got throw `NotSupportedException`: the SAX parser's
+  features and properties (`parserFeature?` and `parserProperty?` names), DTD validation and
+  XInclude set to true, XML 1.1, JDOM, schema-aware XQuery, XQuery Update, and replacing the
+  `NamePool`. Asking for `Feature.CONFIGURATION` throws `ArgumentException` (the port doesn't
+  hand out the configuration as a feature value).
+- Schema validation modes are kept and change nothing (Saxon-HE has no schemas);
+  `XSLT_SCHEMA_AWARE` sets `CompilerInfo.IsSchemaAware`, as in the Java.
+- A trace listener's class name (`TRACE_LISTENER_CLASS`) is kept without being loaded, as the
+  port has no trace listeners; `OUTPUT_URI_RESOLVER` reads as null (the port has
+  `IResultDocumentResolver` instead).
+- A class named by a `..._CLASS` feature is loaded with `Type.GetType` (an assembly-qualified
+  .NET name) and `Activator`, not the Java's class loader.
+
+Checked against the Java: `FeatureReferenceTests` sets and reads each feature of
+`FeatureReference.inputs.txt` and expects what `tools/reference/FeatureReference.java` gets
+from the Java (`FeatureReference.expected.txt`), apart from the differences above.
+
+Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- Reading `EXPAND_ATTRIBUTE_DEFAULTS` always gives false, whatever it is set to (104); the port
+  gives the setting, true by default.
+
+### The command line (`Transform`, `Query`, `trans.CommandLineOptions`)
+
+Ported: `Transform` and `Query` (in `Saxon.Cmd`, as the namespace `Saxon.Query` takes the
+name), `CommandExitException`, `trans.CommandLineOptions` (internal, as in SaxonCS),
+`trans.Timer`, and for `-wrap`, `query.SequenceWrapper` and `QueryResult.wrap`. The program
+`src/Saxon.Cmd` (`xsltsharp`) runs them: `xsltsharp transform -s:source -xsl:stylesheet` and
+`xsltsharp query -q:query`, with Saxon's options, parameters (`name=value`, `+name=file`,
+`?name=expr`), serialization parameters (`!name=value`) and configuration features
+(`--name:value`). Fixed on the way, as the commands showed them: a query's dynamic error is
+reported to the error reporter (`Controller.reportFatalError`, from `XQueryExpression.run`); a
+query's `trace()` destination is the configuration's logger unless set, and null sends it
+nowhere, as in the Java; an error code outside the `err` namespace is shown by its lexical name,
+not its EQName; and a stylesheet's text nodes have locations, so `xsl:message terminate="yes"`
+names its line.
+
+Differences:
+
+- The commands are `xsltsharp transform` and `xsltsharp query` (the Java's are classes, and
+  SaxonCS's `saxoncs transform`), and the usage message names them so. The port calls itself
+  "SaxonCS-HE 13.1", as SaxonCS does, and `-t` shows the .NET version.
+- New in the port: `Transform.Output`, `Query.Output` (where the result goes without `-o`) and
+  `ErrorOutput` (where messages go), so a program can run a command in its own process, as the
+  tests do. A usage message and a static error in a query end the command by throwing
+  `CommandExitException` where the Java calls `System.exit`; `Execute` (and `xsltsharp`) turn
+  it into the exit code. With `-quit:off`, they throw `InvalidOperationException` (the Java's
+  `RuntimeException`).
+- Options for what the port hasn't got end the command with exit code 2 and a message:
+  `-config` (no configuration files), `-catalog` (no catalog resolver; the message is the
+  Java's when the resolver isn't configurable), `-a` (no `getAssociatedStylesheet`), `-explain`,
+  `-export`, trace listeners (`-T`, `-TC`, `-TP`, and the query's `-Tout`), `-init` (no
+  `Initializer`), `-or` (no `OutputURIResolver`) and `-stublib`; and as in the Java's
+  Saxon-HE, `-scmin`, `-xsd`, `-stream:on` and `-update:on`. `-x`, `-y`, `-dtd:on` and
+  `-xmlversion:1.1` fail as the features they set do. A `-mr` or `-r` class is a .NET class
+  name.
+- Parameters and features are applied in the order given; the Java keeps them in
+  `Properties`, so in hash order (it only shows when two of them fail).
+- A directory given to `-s` is read in name order; the Java's `File.list()` order is the file
+  system's.
+- Sources are read as streams: the Java makes a SAX source when `-x` names a parser.
+- An unexpected .NET exception is reported with its .NET type name and stack trace.
+
+Checked against the Java: `CommandLineReferenceTests` runs the 70 commands of
+`CommandLineReference.inputs.txt` (options, parameters, serialization, errors, usage messages,
+JSON input, `-wrap`, directories) in the directory `CommandLineReference`, and expects the exit
+code, output, messages and output file that `tools/reference/CommandLineReference.java` got by
+running each in a JVM of its own (`CommandLineReference.expected.txt`), apart from the product
+and command names, the bugs below, and columns: the port's parser puts an element at its name
+(see `tree.tiny`), and Saxon's stack-trace diagnostics ("In template rule ...") aren't ported.
+
+Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `Transform` catches its own exit (`CommandExitException`) as an unexpected exception, so the
+  message comes again, with a stack trace, as a fatal error (105); the port rethrows it, as
+  `Query` does.
