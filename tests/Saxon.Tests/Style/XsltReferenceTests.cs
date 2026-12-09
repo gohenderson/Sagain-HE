@@ -76,12 +76,18 @@ public class XsltReferenceTests
         }
     }
 
-    private static string Run(string xsl, string? docText)
+    private static string Run(string xsl, string? docText, List<string> libs)
     {
         var first = new FirstError();
         try
         {
             var info = new CompilerInfo(Config) { ErrorReporter = first };
+            for (var i = 0; i < libs.Count; i++)
+            {
+                var lib = new Compilation(Config, info).CompilePackage(
+                    new StreamSource(new StringReader(libs[i]), "file:///reference/lib" + i + ".xsl")).StylesheetPackage;
+                info.PackageLibrary.AddPackage(lib);
+            }
             var pss = Compilation.CompileSingletonPackage(Config, info,
                 new StreamSource(new StringReader(xsl), "file:///reference/s.xsl"));
             var controller = pss.NewController();
@@ -132,6 +138,7 @@ public class XsltReferenceTests
     private static IEnumerable<string> RunAll(IEnumerable<string> lines)
     {
         string? doc = null;
+        var libs = new List<string>();
         foreach (var line in lines)
         {
             if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal))
@@ -148,12 +155,22 @@ public class XsltReferenceTests
                 doc = null;
                 continue;
             }
-            yield return Esc(line) + "\t" + Esc(Run(line.Replace("\\n", "\n"), doc));
+            if (line.StartsWith("lib\t", StringComparison.Ordinal))
+            {
+                libs.Add(line.Substring(4).Replace("\\n", "\n"));
+                continue;
+            }
+            if (line == "nolib")
+            {
+                libs.Clear();
+                continue;
+            }
+            yield return Esc(line) + "\t" + Esc(Run(line.Replace("\\n", "\n"), doc, libs));
         }
     }
 
     // SAXON-BUGS.md 79: the Java's XTSE0530 message shows the priority field (still 0.0), not
-    // the attribute value that was wrong; the port shows the value. And 82 and 84, below.
+    // the attribute value that was wrong; the port shows the value. And 82, 84 and 85, below.
     private static string Corrected(string javaLine) =>
         javaLine.EndsWith("!XTSE0530 Invalid numeric value for priority (0.0)", StringComparison.Ordinal)
         && javaLine.IndexOf("priority=\"x\"", StringComparison.Ordinal) >= 0
@@ -167,7 +184,14 @@ public class XsltReferenceTests
                 // SAXON-BUGS.md 84: the Java reports text in xsl:merge with the error code XXXX
                 : javaLine.EndsWith("\t!XXXX No character data is allowed within xsl:merge", StringComparison.Ordinal)
                     ? javaLine.Replace("\t!XXXX ", "\t!XTSE0010 ")
-                    : javaLine;
+                    // SAXON-BUGS.md 85: after reporting component="*" with a name that isn't a
+                    // wildcard, the Java fails making a message for a component of kind -1
+                    : javaLine.EndsWith("\t!other", StringComparison.Ordinal)
+                      && javaLine.IndexOf("component=\"*\" names=\"l:v\"", StringComparison.Ordinal) >= 0
+                        ? javaLine.Substring(0, javaLine.Length - "!other".Length)
+                          + (javaLine.IndexOf("xsl:accept", StringComparison.Ordinal) >= 0 ? "!XTSE3032" : "!XTSE3022")
+                          + " When component='*' is specified, all names must be wildcards"
+                        : javaLine;
 
     [Fact]
     public void ThePortAnswersAsTheJavaDoes()

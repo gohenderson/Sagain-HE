@@ -117,6 +117,11 @@ public class ExpressionContext : IStaticContext
         var sourceBinding = StyleElement.BindVariable(qName, AttributeName);
         if (sourceBinding is null)
         {
+            if (qName.HasUri(NamespaceUri.Xslt) && qName.LocalPart == "original")
+            {
+                StyleElement.GetXslOriginal(StandardNames.XslVariable);
+                return new GlobalVariableReference(qName);
+            }
             var sn = new SymbolicName(StandardNames.XslVariable, qName);
             var comp = StyleElement.Compilation.PrincipalStylesheetModule!.GetComponent(sn);
             if (comp is not null)

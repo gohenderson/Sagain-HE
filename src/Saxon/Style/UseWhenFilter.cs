@@ -31,8 +31,7 @@ namespace Saxon.Style;
 /// modules (so their static variables are known), and records the names of modes.
 /// </summary>
 /// <remarks>
-/// <c>xsl:use-package</c> is not registered as a dependency: packages come later in the
-/// port. An XSLT 4.0 <c>fixed-namespaces</c> attribute that names a document isn't supported.
+/// An XSLT 4.0 <c>fixed-namespaces</c> attribute that names a document isn't supported.
 /// </remarks>
 public class UseWhenFilter : ProxyReceiver
 {
@@ -384,7 +383,20 @@ public class UseWhenFilter : ProxyReceiver
                     {
                         throw new XPathException("xsl:use-package cannot appear in an imported stylesheet", "XTSE3008");
                     }
-                    // (The Java registers the package dependency here; packages come later in the port.)
+                    var name = attributes.GetValue("name");
+                    var pversion = attributes.GetValue("package-version");
+                    if (name is not null)
+                    {
+                        try
+                        {
+                            var use = new Trans.Packages.UsePack(name, pversion, location.SaveLocation());
+                            _compilation.RegisterPackageDependency(use);
+                        }
+                        catch (XPathException)
+                        {
+                            // No action, error will be reported later.
+                        }
+                    }
                     break;
                 case StandardNames.XslMode:
                     RegisterModeName(attributes.GetValue("name"), namespaces);

@@ -15,10 +15,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>A global <c>xsl:variable</c> declaration (and the base of global <c>xsl:param</c>).</summary>
-/// <remarks>
-/// Not ported: the check against a variable this one overrides in <c>xsl:override</c>
-/// (packages aren't ported), and the code injector used for tracing.
-/// </remarks>
+/// <remarks>Not ported: the code injector used for tracing.</remarks>
 public class XSLGlobalVariable : StyleElement, IStylesheetComponent
 {
     private SlotManager? _slotManager;
@@ -204,6 +201,11 @@ public class XSLGlobalVariable : StyleElement, IStylesheetComponent
         inst.RequiredType = RequiredType!;
         SourceBinding.FixupBinding(inst);
         CompiledVariable = inst;
+        var overridden = GetOverriddenComponent();
+        if (overridden is not null)
+        {
+            CheckCompatibility(overridden);
+        }
     }
 
     /// <summary>Type-checks the variable's value and allocates slots for its local variables.</summary>

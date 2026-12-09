@@ -252,12 +252,8 @@ public class StyleNodeFactory : INodeFactory
     /// </summary>
     /// <param name="f">The element name's fingerprint.</param>
     public static bool IsNotPorted(int f) => f is
-        StandardNames.XslAccept or
-        StandardNames.XslExpose or
         StandardNames.XslImportSchema or
-        StandardNames.XslItemType or
-        StandardNames.XslOverride or
-        StandardNames.XslUsePackage;
+        StandardNames.XslItemType;
 
     /// <summary>Makes the element for a name in the XSLT namespace, or null if it isn't an XSLT element.</summary>
     /// <param name="f">The name's fingerprint.</param>
@@ -270,6 +266,10 @@ public class StyleNodeFactory : INodeFactory
         }
         return f switch
         {
+            StandardNames.XslAccept => new XSLAccept(),
+            StandardNames.XslExpose => new XSLExpose(),
+            StandardNames.XslOverride => new XSLOverride(),
+            StandardNames.XslUsePackage => new XSLUsePackage(),
             StandardNames.XslApplyImports => new XSLApplyImports(),
             StandardNames.XslApplyTemplates => new XSLApplyTemplates(),
             StandardNames.XslAssert => new XSLAssert(),
@@ -327,7 +327,7 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslOtherwise => new XSLOtherwise(),
             StandardNames.XslOutput => new XSLOutput(),
             StandardNames.XslPackage => new XSLPackage(),
-            StandardNames.XslParam => parent is XSLModuleRoot ? new XSLGlobalParam() : new XSLLocalParam(),
+            StandardNames.XslParam => parent is XSLModuleRoot or XSLOverride ? new XSLGlobalParam() : new XSLLocalParam(),
             StandardNames.XslPreserveSpace => new XSLPreserveSpace(),
             StandardNames.XslProcessingInstruction => new XSLProcessingInstruction(),
             StandardNames.XslSequence => new XSLSequence(),
@@ -338,7 +338,7 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslText => new XSLText(),
             StandardNames.XslTry => new XSLTry(),
             StandardNames.XslValueOf => new XSLValueOf(),
-            StandardNames.XslVariable => parent is XSLModuleRoot ? new XSLGlobalVariable() : new XSLLocalVariable(),
+            StandardNames.XslVariable => parent is XSLModuleRoot or XSLOverride ? new XSLGlobalVariable() : new XSLLocalVariable(),
             StandardNames.XslWithParam => new XSLWithParam(),
             StandardNames.XslWhen => new XSLWhen(),
             _ => null,

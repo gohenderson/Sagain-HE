@@ -339,10 +339,14 @@ public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator
         referees.RemoveAt(referees.Count - 1);
     }
 
-    /// <summary>Evaluates the initializing expression, with the global context item as its focus.</summary>
+    /// <summary>
+    /// Evaluates the initializing expression, with the global context item as its focus (if the
+    /// component is in the top-level package).
+    /// </summary>
     /// <param name="context">The dynamic context.</param>
+    /// <param name="target">The component being evaluated: the variable's own, or one in a package that uses it.</param>
     /// <exception cref="XPathException">A dynamic error, marked as an error in a global variable.</exception>
-    public IGroundedValue GetSelectValue(IXPathContext context)
+    public IGroundedValue GetSelectValue(IXPathContext context, Component? target)
     {
         if (context is null)
         {
@@ -357,16 +361,19 @@ public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator
         }
         try
         {
+            var hasAccessToGlobalContext = true;
+            if (context.Controller!.Executable is PreparedStylesheet exec)
+            {
+                hasAccessToGlobalContext = target is null || target.DeclaringPackage == exec.TopLevelPackage;
+            }
             var c2 = context.NewCleanContext();
             c2.Origin = this;
-            c2.CurrentIterator = new ManualIterator(context.Controller!.GlobalContextItem);
+            c2.CurrentIterator = hasAccessToGlobalContext ? new ManualIterator(context.Controller.GlobalContextItem) : null;
             if (StackFrameMap is not null)
             {
                 c2.OpenStackFrame(StackFrameMap);
             }
-            // The Java's target component: a reference has no binding slot here (those come with
-            // packages), so it is the variable's own, as in the Java without one.
-            c2.SetCurrentComponent(DeclaringComponent);
+            c2.SetCurrentComponent(target);
             var savedOutputState = c2.TemporaryOutputState;
             c2.TemporaryOutputState = StandardNames.XslVariable;
             c2.CurrentOutputUri = null;
@@ -387,13 +394,24 @@ public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator
     /// <inheritdoc/>
     public virtual ISequence EvaluateVariable(IXPathContext context)
     {
+        // Bug #6236: the target is the current component, if there is one
+        var target = (context ?? throw new ArgumentNullException(nameof(context))).CurrentComponent ?? DeclaringComponent;
+        return EvaluateVariable(context, target);
+    }
+
+    /// <summary>Evaluates the variable as a component: its own, or one in a package that uses it.</summary>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="target">The component.</param>
+    /// <exception cref="XPathException">A dynamic error.</exception>
+    public virtual ISequence EvaluateVariable(IXPathContext context, Component? target)
+    {
         var b = (context ?? throw new ArgumentNullException(nameof(context))).Controller!.GetBindery(PackageData!);
         var failure = b.GetFailure(this);
         if (failure is not null)
         {
             throw failure;
         }
-        return b.GetGlobalVariable(BinderySlotNumber) ?? ActuallyEvaluate(context);
+        return b.GetGlobalVariable(BinderySlotNumber) ?? ActuallyEvaluate(context, target);
     }
 
     /// <summary>
@@ -401,8 +419,9 @@ public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator
     /// dependency on another global variable, and keeps it in the bindery.
     /// </summary>
     /// <param name="context">The dynamic context.</param>
+    /// <param name="target">The component being evaluated.</param>
     /// <exception cref="XPathException">A dynamic error, or a circularity (XQDY0054 or XTDE0640).</exception>
-    protected IGroundedValue ActuallyEvaluate(IXPathContext context)
+    protected IGroundedValue ActuallyEvaluate(IXPathContext context, Component? target)
     {
         var controller = (context ?? throw new ArgumentNullException(nameof(context))).Controller!;
         var b = controller.GetBindery(PackageData!);
@@ -411,7 +430,7 @@ public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator
             // the first reference: check for circular dependencies, then evaluate it
             CheckCircularity(this, context);
             var slot = BinderySlotNumber;
-            var value = GetSelectValue(context);
+            var value = GetSelectValue(context, target);
             lock (b.SyncRoot)
             {
                 // two threads may evaluate it at once; both end up with the same value

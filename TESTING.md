@@ -233,16 +233,18 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   requirements, parameter sets and mode properties.
 
 - The XSLT stylesheet compiler (`style`, and `XsltController`): `tools/reference/XsltReference.java`,
-  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (353 stylesheets, one a line: literal
+  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (379 stylesheets, one a line: literal
   result elements and attribute value templates, text value templates, the core instructions
   and declarations, modes and `on-no-match`, named templates, parameters and tunnel parameters,
   functions, global and local variables and their circularities, sorting, keys, XPath 1.0
   compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
   `xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, attribute sets, character maps,
   `copy-of()`, `snapshot()`, `xsl:fork`, `xsl:result-document` and `current-output-uri()`,
-  accumulators, `xsl:merge`, `xsl:source-document`, `xsl:evaluate`, whitespace stripping, `use-when`, simplified stylesheets, `xsl:output` and the
+  accumulators, `xsl:merge`, `xsl:source-document`, `xsl:evaluate`, packages, whitespace stripping, `use-when`, simplified stylesheets, `xsl:output` and the
   serializer with no method, and static and dynamic errors; each run against the source
-  document of the `doc` line before it, or with `xsl:initial-template` after `nodoc`) and
+  document of the `doc` line before it, or with `xsl:initial-template` after `nodoc`; the
+  packages of the `lib` lines before it, until `nolib`, are compiled first and put in the
+  package library, for `xsl:use-package`) and
   `XsltReference.expected.txt` (the serialized result, or the first error's code and message).
   The base output URI is `file:///reference/out/principal.xml`, and each secondary result is
   kept in memory by a result document resolver and shown after the principal result, as
@@ -339,10 +341,11 @@ with the same counts and options as the QT3 driver:
   XML 1.0 only) and the `dtd` feature (an `XmlReader` doesn't report the attribute types a DTD
   declares, so DTD-declared IDs aren't IDs: ARCHITECTURE.md, the tiny tree), and the test
   cases Saxonica's runner leaves out. A `spec` dependency must include XSLT 3.0.
-- *not run*: packages, `initial-function`, collections and schemas.
+- *not run*: `initial-function`, collections and schemas.
 
 A test's static parameters (its own and its environment's) are set on the compiler, the others
-on the controller. The principal source (role ".") becomes the global context item and the
+on the controller. A principal package is compiled as the stylesheet; secondary packages go
+in the compiler's package library, and are compiled when a package uses them. The principal source (role ".") becomes the global context item and the
 initial match selection; other sources with a URI are found by `doc()` through an
 `IResourceResolver`. The initial template, initial mode and its `select` are used as given;
 with none, templates are applied to the source, or `xsl:initial-template` is called. Messages

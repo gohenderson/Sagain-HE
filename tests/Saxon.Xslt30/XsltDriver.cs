@@ -5,7 +5,7 @@
 // the runner's rules for which tests apply (runner/saxon/test-saxon-ee.xsl, adjusted for
 // Saxon-HE) and how results are checked (runner/assert.xsl).
 //
-// A first slice: stylesheets (no packages), source documents, stylesheet and static parameters,
+// A first slice: stylesheets and packages, source documents, stylesheet and static parameters,
 // initial templates and modes, results as a document, a raw sequence or serialized, and the
 // assertions that don't need streaming or schemas. Tests the driver can't set up yet are
 // counted as "not run", with the reason.
@@ -304,10 +304,6 @@ internal sealed class XsltDriver
         var resources = new SuiteResources();
         config.ResourceResolver = resources;
         var scopes = new[] { test, env }.Where(e => e is not null).Select(e => e!).ToList();
-        if (scopes.Any(s => s.Element(Cat + "package") is not null))
-        {
-            throw new DriverException("packages");
-        }
         if (scopes.Any(s => s.Element(Cat + "schema") is not null))
         {
             throw new DriverException("schemas");
@@ -320,8 +316,14 @@ internal sealed class XsltDriver
         {
             throw new DriverException("initial-function");
         }
-        var stylesheet = scopes.SelectMany(s => s.Elements(Cat + "stylesheet"))
+        // A principal package is compiled as the stylesheet; secondary packages go in the
+        // package library, compiled when a package uses them.
+        var stylesheet = scopes.SelectMany(s => s.Elements(Cat + "stylesheet").Concat(s.Elements(Cat + "package")))
             .LastOrDefault(s => (string?)s.Attribute("role") != "secondary");
+        var secondaryPackages = scopes.SelectMany(s => s.Elements(Cat + "package"))
+            .Where(s => (string?)s.Attribute("role") == "secondary")
+            .Select(s => Path.Combine(dir, (string)s.Attribute("file")!))
+            .ToList();
         XElement? principalSource = null;
         foreach (var source in env?.Elements(Cat + "source") ?? [])
         {
@@ -351,6 +353,10 @@ internal sealed class XsltDriver
         try
         {
             var info = new CompilerInfo(config) { ErrorReporter = errors };
+            foreach (var file in secondaryPackages)
+            {
+                info.PackageLibrary.AddPackage(new FileInfo(file));
+            }
             foreach (var p in (env?.Elements(Cat + "param") ?? []).Concat(test.Elements(Cat + "param")).Where(IsStatic))
             {
                 info.SetParameter(ParamName(p), Evaluate(config, p, (string)p.Attribute("select")!, null));
@@ -522,7 +528,7 @@ internal sealed class XsltDriver
     private static StructuredQName? ResolveModeName(string name, XElement element) => name.Trim() switch
     {
         "#unnamed" => Mode.UnnamedModeName,
-        "#default" => null,
+        "#default" => Mode.DefaultModeName,
         var n => ResolveQNameNoDefault(n, element),
     };
 

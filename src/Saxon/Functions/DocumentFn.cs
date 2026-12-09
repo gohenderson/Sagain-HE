@@ -82,12 +82,17 @@ public class DocumentFn : SystemFunction
         }
         var stylesheetUri = StaticBaseUriString;
         var locator = _location;
+        // document() strips whitespace by the rules of the package it is called from
+        var packageData = RetainedStaticContext?.PackageData;
+        var rule = packageData is Style.StylesheetPackage pack
+            ? pack.SpaceStrippingRule ?? NoElementsSpaceStrippingRule.Instance
+            : null;
         IItem? Map(IItem item)
         {
             var b = baseUri ?? (item is INodeInfo node ? node.BaseUri : stylesheetUri);
             try
             {
-                return MakeDoc(item.StringValue, b, true, context, false);
+                return MakeDoc(item.StringValue, b, true, context, false, rule, packageData);
             }
             catch (XPathException err)
             {
@@ -138,7 +143,28 @@ public class DocumentFn : SystemFunction
     /// <exception cref="XPathException">The document can't be read (FODC0002), the URI isn't
     /// valid (FODC0005), or the fragment identifier isn't an NCName (XTDE1160).</exception>
     public static INodeInfo? MakeDoc(string href, string? baseUri, bool stable, IXPathContext c, bool silent,
-                                     ISpaceStrippingRule? spaceStrippingRule)
+                                     ISpaceStrippingRule? spaceStrippingRule) =>
+        MakeDoc(href, baseUri, stable, c, silent, spaceStrippingRule, null);
+
+    /// <summary>
+    /// Loads a document as <see cref="MakeDoc(string, string?, bool, IXPathContext, bool, ISpaceStrippingRule?)"/>
+    /// does, for a call in a package: a document stripped by the package's own selection of
+    /// elements, when that isn't the stylesheet's, is kept apart under the package's name and
+    /// version, as in the Java.
+    /// </summary>
+    /// <param name="href">The URI, perhaps relative, with any fragment identifier.</param>
+    /// <param name="baseUri">The base URI, or null.</param>
+    /// <param name="stable">Whether a second request for the same URI must give the same document.</param>
+    /// <param name="c">The dynamic context.</param>
+    /// <param name="silent">Whether parsing errors go unreported.</param>
+    /// <param name="spaceStrippingRule">The rule for stripping whitespace text nodes, or null for the stylesheet's.</param>
+    /// <param name="packageData">The package the call is in, or null.</param>
+    /// <returns>The document node, or the element the fragment identifier names; null if
+    /// there's no element with that ID.</returns>
+    /// <exception cref="XPathException">The document can't be read (FODC0002), the URI isn't
+    /// valid (FODC0005), or the fragment identifier isn't an NCName (XTDE1160).</exception>
+    public static INodeInfo? MakeDoc(string href, string? baseUri, bool stable, IXPathContext c, bool silent,
+                                     ISpaceStrippingRule? spaceStrippingRule, PackageData? packageData)
     {
         if (href is null)
         {
@@ -170,6 +196,11 @@ public class DocumentFn : SystemFunction
             else if (spaceStrippingRule is NoElementsSpaceStrippingRule)
             {
                 documentKey = new DocumentKey(documentKey + "?StripNone");
+            }
+            else if (spaceStrippingRule is SelectedElementsSpaceStrippingRule &&
+                     packageData is Style.StylesheetPackage { PackageName: { } packageName } pack)
+            {
+                documentKey = new DocumentKey(documentKey.ToString(), packageName, pack.PackageVersion);
             }
         }
 

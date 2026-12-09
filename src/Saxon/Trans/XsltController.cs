@@ -78,8 +78,9 @@ public class XsltController : Controller
     public void SetRuleManager(RuleManager ruleManager) => _ruleManager = ruleManager;
 
     /// <summary>Sets the initial mode.</summary>
-    /// <param name="expandedModeName">The mode's name, or null for the unnamed mode.</param>
-    /// <exception cref="XPathException">XTDE0045, if there's no such mode.</exception>
+    /// <param name="expandedModeName">The mode's name: null or <c>xsl:unnamed</c> for the unnamed mode,
+    /// <c>xsl:default</c> for the top-level package's default mode.</param>
+    /// <exception cref="XPathException">XTDE0045, if there's no such mode, or it isn't eligible.</exception>
     public void SetInitialMode(StructuredQName? expandedModeName)
     {
         var rm = _ruleManager ?? throw new InvalidOperationException("No rule manager");
@@ -88,17 +89,61 @@ public class XsltController : Controller
             _initialMode = rm.ObtainMode(Mode.UnnamedModeName, true)!.DeclaringComponent;
             return;
         }
-        var mode = rm.ObtainMode(expandedModeName, false)
-            ?? throw new XPathException("Requested initial mode " + expandedModeName + " is not defined in the stylesheet", "XTDE0045");
-        _initialMode = mode.DeclaringComponent;
+        if (Executable?.TopLevelPackage is not Style.StylesheetPackage topLevelPackage)
+        {
+            // New in the port: a controller with a rule manager but no compiled stylesheet.
+            var mode = rm.ObtainMode(expandedModeName, false)
+                ?? throw new XPathException("Requested initial mode " + expandedModeName + " is not defined in the stylesheet", "XTDE0045");
+            _initialMode = mode.DeclaringComponent;
+            return;
+        }
+        if (expandedModeName.Equals(Mode.DefaultModeName))
+        {
+            var defaultModeName = topLevelPackage.DefaultMode;
+            if (!expandedModeName.Equals(defaultModeName))
+            {
+                SetInitialMode(defaultModeName);
+            }
+        }
+        else
+        {
+            var declaredModes = topLevelPackage.IsDeclaredModes;
+            var sn = new SymbolicName(StandardNames.XslMode, expandedModeName);
+            var c = (Component.M?)topLevelPackage.GetComponent(sn)
+                ?? throw new XPathException("Requested initial mode " + expandedModeName + " is not defined in the stylesheet", "XTDE0045");
+            if (!((PreparedStylesheet)Executable).IsEligibleInitialMode(c))
+            {
+                throw new XPathException("Requested initial mode " + expandedModeName + " is private in the top-level package", "XTDE0045");
+            }
+            _initialMode = c;
+            if (!declaredModes && c.Mode.IsEmpty && !expandedModeName.Equals(topLevelPackage.DefaultMode))
+            {
+                throw new XPathException("Requested initial mode " + expandedModeName + " contains no template rules", "XTDE0045");
+            }
+        }
     }
 
     /// <summary>The name of the initial mode, or null if none has been set.</summary>
     public StructuredQName? InitialModeName => _initialMode?.Mode.ModeName;
 
-    /// <summary>The initial mode: the unnamed mode if none has been set.</summary>
-    public Mode InitialMode => (_initialMode ??= (_ruleManager ?? throw new InvalidOperationException("No rule manager"))
-        .UnnamedMode.DeclaringComponent!).Mode;
+    /// <summary>The initial mode: the top-level package's default mode if none has been set.</summary>
+    public Mode InitialMode
+    {
+        get
+        {
+            if (_initialMode is null)
+            {
+                if (Executable?.TopLevelPackage is Style.StylesheetPackage top)
+                {
+                    var defaultMode = top.DefaultMode ?? Mode.UnnamedModeName;
+                    _initialMode = (Component.M?)top.GetComponent(new SymbolicName(StandardNames.XslMode, defaultMode));
+                }
+                // New in the port: a controller with a rule manager but no compiled stylesheet.
+                _initialMode ??= (_ruleManager ?? throw new InvalidOperationException("No rule manager")).UnnamedMode.DeclaringComponent!;
+            }
+            return _initialMode.Mode;
+        }
+    }
 
     /// <summary>
     /// Applies templates in the initial mode to a sequence of items, writing the result to an

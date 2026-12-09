@@ -82,6 +82,11 @@ public class XSLGlobalParam : XSLGlobalVariable
             binding.IsRequiredParam = SourceBinding.HasProperty(SourceBinding.BindingProperty.Required);
             binding.IsImplicitlyRequiredParam = SourceBinding.HasProperty(SourceBinding.BindingProperty.ImplicitlyRequired);
             SourceBinding.FixupBinding(binding);
+            var overridden = GetOverriddenComponent();
+            if (overridden is not null)
+            {
+                CheckCompatibility(overridden);
+            }
         }
     }
 

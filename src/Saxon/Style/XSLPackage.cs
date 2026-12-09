@@ -22,6 +22,7 @@ namespace Saxon.Style;
 public class XSLPackage : XSLModuleRoot
 {
     private string? _nameAtt;
+    private PackageVersion? _packageVersion;
     private bool _declaredModes = true;
     private bool _prepared;
 
@@ -47,8 +48,21 @@ public class XSLPackage : XSLModuleRoot
         }
     }
 
-    /// <summary>The package's <c>package-version</c>, as written; "1" if absent.</summary>
-    public string PackageVersion { get; private set; } = "1";
+    /// <summary>The package's <c>package-version</c>; 1 if absent.</summary>
+    public PackageVersion PackageVersion
+    {
+        get
+        {
+            if (_packageVersion is null)
+            {
+                PrepareAttributes();
+            }
+            return _packageVersion!;
+        }
+    }
+
+    /// <summary>The package's name and version.</summary>
+    public Trans.Packages.VersionedPackageName NameAndVersion => new(PackageName!, PackageVersion);
 
     /// <inheritdoc/>
     protected internal override void PrepareAttributes()
@@ -59,6 +73,7 @@ public class XSLPackage : XSLModuleRoot
         }
         _prepared = true;
         string? inputTypeAnnotationsAtt = null;
+        string? packageVersionAtt = null;
         foreach (var att in Attributes())
         {
             var attName = att.NodeName;
@@ -81,7 +96,7 @@ public class XSLPackage : XSLModuleRoot
             }
             else if (lexicalName == "package-version" && LocalPart == "package")
             {
-                PackageVersion = Whitespace.Trim(value);
+                packageVersionAtt = Whitespace.Trim(value);
             }
             else if (lexicalName == "declared-modes" && LocalPart == "package")
             {
@@ -98,6 +113,22 @@ public class XSLPackage : XSLModuleRoot
             else
             {
                 CheckUnknownAttribute(attName);
+            }
+        }
+        if (packageVersionAtt is null)
+        {
+            _packageVersion = PackageVersion.One;
+        }
+        else
+        {
+            try
+            {
+                _packageVersion = new PackageVersion(packageVersionAtt);
+            }
+            catch (XPathException ex)
+            {
+                CompileErrorInAttribute(ex, "package-version");
+                _packageVersion = PackageVersion.One;
             }
         }
         if (Version == -1)
@@ -136,17 +167,31 @@ public class XSLPackage : XSLModuleRoot
             }
             if (child is StyleElement se)
             {
-                if (!se.IsInXsltNamespace)
+                if (LocalPart == "package" &&
+                    child.Fingerprint is StandardNames.XslUsePackage or StandardNames.XslExpose)
                 {
-                    // not in the XSLT namespace: ignored
+                    // allowed in a package
                 }
-                else if (child is AbsentExtensionElement)
+                else if (!se.IsInXsltNamespace && !se.NodeName!.HasUri(NamespaceUri.Null))
                 {
-                    // reported when the element is validated
+                    // an extension element or literal result element in a namespace: ignored
+                }
+                else if (child is AbsentExtensionElement && se.ForwardsCompatibleModeIsEnabled())
+                {
+                    // an unknown XSLT declaration in forwards-compatible mode: ignored
+                }
+                else if (se.IsInXsltNamespace)
+                {
+                    if (child is not AbsentExtensionElement)
+                    {
+                        se.CompileError("Element " + child.DisplayName + " must not appear directly within " + DisplayName, "XTSE0010");
+                    }
+                    // else reported when the element is validated
                 }
                 else
                 {
-                    se.CompileError("Element " + child.DisplayName + " must not appear directly within " + DisplayName, "XTSE0010");
+                    se.CompileError("Element " + child.DisplayName + " must not appear directly within " + DisplayName +
+                                    " because it is not in a namespace", "XTSE0130");
                 }
             }
         }

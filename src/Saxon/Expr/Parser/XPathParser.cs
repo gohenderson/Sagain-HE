@@ -2641,6 +2641,15 @@ public class XPathParser
         uf.SetResultType(resultType);
         uf.IncrementReferenceCount();
 
+        if (uf.PackageData is Style.StylesheetPackage pack)
+        {
+            // Add the inline function as a private component to the package, so that it can have binding
+            // slots allocated for any references to global variables or functions, and so that it will
+            // be copied as a hidden component into any using packages
+            var comp = Component.MakeComponent(uf, Visibility.Private, VisibilityProvenance.Defaulted, pack, pack);
+            uf.DeclaringComponent = comp;
+        }
+
         Expression result;
         var implicitParams = details.ImplicitParams;
         if (implicitParams.Count > 0)
@@ -2678,6 +2687,10 @@ public class XPathParser
                 var ufp = implicitParams[ip];
                 var binding = details.OuterVariablesUsed[ip];
                 var var = new LocalVariableReference(binding);
+                if (binding is ParserExtension.TemporaryXsltVariableBinding temporary)
+                {
+                    temporary.Declaration.RegisterReference(var);
+                }
                 var.SetStaticType(binding.RequiredType, null, 0);
                 ufp.RequiredType = binding.RequiredType;
                 partialArgs[ip + arity] = var;
@@ -2697,6 +2710,14 @@ public class XPathParser
             uf.StackFrameMap = stackFrame;
             result = new UserFunctionReference(uf);
         }
+
+        if (uf.PackageData is Style.StylesheetPackage stylesheetPackage)
+        {
+            // Note: inline functions in XSLT are registered as components; but not if they
+            // are declared within a static expression, e.g. the initializer of a static
+            // global variable
+            stylesheetPackage.AddComponent(uf.DeclaringComponent!);
+        }
         return result;
     }
 
@@ -2706,7 +2727,6 @@ public class XPathParser
     /// </summary>
     /// <param name="qName">The variable's name.</param>
     /// <returns>The binding to refer to (the innermost implicit parameter), or null.</returns>
-    /// <remarks>Not ported: XSLT's local variables.</remarks>
     public ILocalBinding? FindOuterRangeVariable(StructuredQName qName) =>
         FindOuterRangeVariable(qName, InlineFunctionStack, _env);
 
@@ -2732,7 +2752,51 @@ public class XPathParser
         {
             b2 = FindXPathParameter(qName, inlineFunctionStack, env);
         }
+        // It's not an in-scope range variable. If we're in XSLT, it might be an XSLT-defined local variable
+        var xsltContext = Style.ExpressionContext.GetXsltExpressionContext(env);
+        if (xsltContext is not null && inlineFunctionStack.Count > 0)
+        {
+            b2 = FindOuterXsltVariable(qName, inlineFunctionStack, xsltContext);
+        }
         return b2;
+    }
+
+    // Looks for an XSLT declaration of a variable used inside an inline function, but declared
+    // outside it, and returns a binding to the innermost declaration of the variable.
+    private static ILocalBinding? FindOuterXsltVariable(StructuredQName qName, List<InlineFunctionDetails> inlineFunctionStack,
+                                                        Style.ExpressionContext env)
+    {
+        var attName = env.AttributeName;
+        var decl = env.StyleElement.BindLocalVariable(qName, attName);
+        if (decl is not null)
+        {
+            var details = inlineFunctionStack[0];
+            var found = false;
+            for (var p = 0; p < details.OuterVariablesUsed.Count; p++)
+            {
+                if (details.OuterVariablesUsed[p].VariableQName.Equals(qName))
+                {
+                    // the inner function already uses the outer variable
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+            {
+                // Need to add an implicit parameter to the inner function
+                details.OuterVariablesUsed.Add(new ParserExtension.TemporaryXsltVariableBinding(decl));
+                var ufp = new UserFunctionParameter
+                {
+                    VariableQName = qName,
+                    RequiredType = decl.GetInferredType(true)!,
+                };
+                details.ImplicitParams.Add(ufp);
+            }
+            // Now do the same for all inner inline functions, but this time binding to the
+            // relevant parameter of the next containing function
+            return BindParametersInNestedFunctions(qName, inlineFunctionStack, 0);
+        }
+        return null;
     }
 
     // The Java's loops over the variables already used stop one short of the end

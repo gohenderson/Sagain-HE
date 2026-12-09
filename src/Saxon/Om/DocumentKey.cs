@@ -14,8 +14,8 @@ namespace Saxon.Om;
 /// are the same document.
 /// </summary>
 /// <remarks>
-/// The Java key also carries the name and version of the XSLT package whose space-stripping
-/// rules applied; that comes with XSLT packages.
+/// A key can also carry the name and version of the XSLT package whose space-stripping rules
+/// applied, so that a document stripped by a used package's rules is kept apart.
 /// </remarks>
 public sealed class DocumentKey : IEquatable<DocumentKey>
 {
@@ -27,6 +27,8 @@ public sealed class DocumentKey : IEquatable<DocumentKey>
 
     private readonly string _displayValue;
     private readonly string _normalizedValue;
+    private readonly string _packageName = "";
+    private readonly Style.PackageVersion _packageVersion = Style.PackageVersion.One;
 
     /// <summary>A key for an absolute URI.</summary>
     /// <param name="uri">The URI.</param>
@@ -34,6 +36,17 @@ public sealed class DocumentKey : IEquatable<DocumentKey>
     {
         _displayValue = uri ?? throw new ArgumentNullException(nameof(uri));
         _normalizedValue = NormalizeUri(uri)!;
+    }
+
+    /// <summary>A key for an absolute URI, loaded under the space-stripping rules of a package.</summary>
+    /// <param name="uri">The URI.</param>
+    /// <param name="packageName">The package's name, or null.</param>
+    /// <param name="version">The package's version.</param>
+    public DocumentKey(string uri, string? packageName, Style.PackageVersion version)
+        : this(uri)
+    {
+        _packageName = packageName ?? "";
+        _packageVersion = version ?? throw new ArgumentNullException(nameof(version));
     }
 
     /// <summary>The URI, without any query part.</summary>
@@ -51,7 +64,9 @@ public sealed class DocumentKey : IEquatable<DocumentKey>
     public override string ToString() => _displayValue;
 
     /// <inheritdoc/>
-    public bool Equals(DocumentKey? other) => other is not null && _normalizedValue == other._normalizedValue;
+    public bool Equals(DocumentKey? other) =>
+        other is not null && _normalizedValue == other._normalizedValue &&
+        _packageName == other._packageName && _packageVersion.Equals(other._packageVersion);
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => Equals(obj as DocumentKey);

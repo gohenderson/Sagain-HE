@@ -26,9 +26,7 @@ namespace Saxon.Style;
 /// the global context item).
 /// </summary>
 /// <remarks>
-/// Not ported yet: using other packages (<c>addComponentsFromUsedPackage</c>), which comes
-/// with <c>xsl:use-package</c>; the <c>xsl:original</c> function library; and
-/// exporting packages.
+/// Not ported: exporting packages.
 /// </remarks>
 public class StylesheetPackage : PackageData
 {
@@ -74,8 +72,8 @@ public class StylesheetPackage : PackageData
     /// <summary>The package's name, or null.</summary>
     public string? PackageName { get; set; }
 
-    /// <summary>The package's version (the <c>package-version</c> attribute), or null.</summary>
-    public string? PackageVersion { get; set; }
+    /// <summary>The package's version (the <c>package-version</c> attribute); 1 by default.</summary>
+    public PackageVersion PackageVersion { get; set; } = PackageVersion.One;
 
     /// <summary>Whether the package is implicit: a stylesheet with no <c>xsl:package</c>.</summary>
     public bool IsImplicitPackage { get; set; }
@@ -259,6 +257,215 @@ public class StylesheetPackage : PackageData
     public Component? GetOverriddenComponent(SymbolicName name) =>
         _overriddenComponents.TryGetValue(name, out var c) ? c : null;
 
+    /// <summary>
+    /// Adds the components of a used package: each gets a new component in this package, with
+    /// the visibility its <c>xsl:accept</c> declarations (or the defaults) give it, and,
+    /// once this package is complete, bindings to the new components (or to the overriding
+    /// ones).
+    /// </summary>
+    /// <param name="usedPackage">The used package.</param>
+    /// <param name="acceptors">The <c>xsl:accept</c> declarations of the <c>xsl:use-package</c>.</param>
+    /// <param name="overrides">The names of the components that this package overrides.</param>
+    /// <exception cref="XPathException">A component can't be accepted with the visibility
+    /// asked for (XTSE3040), or has the same name as one already here (XTSE3050).</exception>
+    public void AddComponentsFromUsedPackage(StylesheetPackage usedPackage, IList<XSLAccept> acceptors, ISet<SymbolicName> overrides)
+    {
+        if (usedPackage is null)
+        {
+            throw new ArgumentNullException(nameof(usedPackage));
+        }
+        _usedPackages.Add(usedPackage);
+        var correspondence = new Dictionary<Component, Component>();
+        foreach (var namedComponentEntry in usedPackage.ComponentIndex)
+        {
+            var name = namedComponentEntry.Key;
+            var oldC = namedComponentEntry.Value;
+            var oldV = oldC.Visibility;
+            var newV = Visibility.Undefined;
+            if (overrides.Contains(name) && oldC.Actor is not Mode)
+            {
+                newV = Visibility.Hidden;
+            }
+            else
+            {
+                var acceptedVisibility = ExplicitAcceptedVisibility(name, acceptors);
+                if (acceptedVisibility != Visibility.Undefined)
+                {
+                    if (!XSLAccept.IsCompatible(oldV, acceptedVisibility))
+                    {
+                        throw new XPathException("Cannot accept a " + Err.DescribeVisibility(oldV) +
+                                                 " component (" + name + ") from package " + usedPackage.PackageName
+                                                 + " with visibility " + Err.DescribeVisibility(acceptedVisibility), "XTSE3040")
+                            .MaybeWithLocation(oldC.Actor.Location);
+                    }
+                    newV = acceptedVisibility;
+                }
+                else
+                {
+                    acceptedVisibility = WildcardAcceptedVisibility(name, acceptors);
+                    if (acceptedVisibility != Visibility.Undefined && XSLAccept.IsCompatible(oldV, acceptedVisibility))
+                    {
+                        newV = acceptedVisibility;
+                    }
+                }
+                if (newV == Visibility.Undefined)
+                {
+                    newV = oldV is Visibility.Public or Visibility.Final ? Visibility.Private : Visibility.Hidden;
+                }
+            }
+            var newC = Component.MakeComponent(oldC.Actor, newV, VisibilityProvenance.Derived, this, oldC.DeclaringPackage);
+            correspondence[oldC] = newC;
+            newC.BaseComponent = oldC;
+            if (overrides.Contains(name))
+            {
+                _overriddenComponents[name] = newC;
+                if (newV != Visibility.Abstract)
+                {
+                    _abstractComponents.Remove(name);
+                }
+            }
+            if (newC.Visibility == Visibility.Hidden)
+            {
+                _hiddenComponents.Add(newC);
+            }
+            else if (ComponentIndex.ContainsKey(name))
+            {
+                if (oldC.Actor is not Mode)
+                {
+                    throw new XPathException("Duplicate " + name, "XTSE3050").WithLocation(oldC.Actor.Location);
+                }
+            }
+            else
+            {
+                ComponentIndex[name] = newC;
+                if (oldC.Actor is Mode && oldV is Visibility.Public or Visibility.Final)
+                {
+                    var existing = RuleManager!.ObtainMode(name.ComponentName, false);
+                    if (existing is not null)
+                    {
+                        throw new XPathException("Duplicate " + name, "XTSE3050").WithLocation(oldC.Actor.Location);
+                    }
+                }
+            }
+            if (newC.Actor is Mode && overrides.Contains(name) && newC.Visibility != Visibility.Hidden)
+            {
+                AddCompletionAction(() =>
+                {
+                    var oldBindings = newC.BaseComponent.ComponentBindings;
+                    var newBindings = newC.ComponentBindings;
+                    for (var i = 0; i < oldBindings.Count; i++)
+                    {
+                        var name12 = oldBindings[i].SymbolicName;
+                        Component? target;
+                        if (overrides.Contains(name12))
+                        {
+                            target = GetComponent(name12)
+                                ?? throw new InvalidOperationException("We know there's an override for " + name12 + ", but we can't find it");
+                        }
+                        else if (!correspondence.TryGetValue(oldBindings[i].Target, out target))
+                        {
+                            throw new InvalidOperationException("Saxon can't find the new component corresponding to " + name12);
+                        }
+                        newBindings[i] = new ComponentBinding(name12, target);
+                    }
+                });
+            }
+            else
+            {
+                AddCompletionAction(() =>
+                {
+                    var oldBindings = newC.BaseComponent.ComponentBindings;
+                    var newBindings = new List<ComponentBinding>(oldBindings.Count);
+                    MakeNewComponentBindings(overrides, correspondence, oldBindings, newBindings);
+                    newC.ComponentBindings = newBindings;
+                });
+            }
+        }
+        foreach (var oldC in usedPackage._hiddenComponents)
+        {
+            var newC = Component.MakeComponent(oldC.Actor, Visibility.Hidden, VisibilityProvenance.Derived, this, oldC.DeclaringPackage);
+            correspondence[oldC] = newC;
+            newC.BaseComponent = oldC;
+            _hiddenComponents.Add(newC);
+            AddCompletionAction(() =>
+            {
+                var oldBindings = newC.BaseComponent.ComponentBindings;
+                var newBindings = new List<ComponentBinding>(oldBindings.Count);
+                MakeNewComponentBindings(overrides, correspondence, oldBindings, newBindings);
+                newC.ComponentBindings = newBindings;
+            });
+        }
+        if (usedPackage.CreatesSecondaryResultDocuments)
+        {
+            CreatesSecondaryResultDocuments = true;
+        }
+    }
+
+    private void MakeNewComponentBindings(ISet<SymbolicName> overrides, Dictionary<Component, Component> correspondence,
+                                          IList<ComponentBinding> oldBindings, List<ComponentBinding> newBindings)
+    {
+        foreach (var oldBinding in oldBindings)
+        {
+            var name = oldBinding.SymbolicName;
+            Component? target;
+            if (overrides.Contains(name))
+            {
+                target = GetComponent(name)
+                    ?? throw new InvalidOperationException("We know there's an override for " + name + ", but we can't find it");
+            }
+            else if (!correspondence.TryGetValue(oldBinding.Target, out target))
+            {
+                throw new InvalidOperationException("Saxon can't find the new component corresponding to " + name);
+            }
+            newBindings.Add(new ComponentBinding(name, target));
+        }
+    }
+
+    private static Visibility ExplicitAcceptedVisibility(SymbolicName name, IList<XSLAccept> acceptors)
+    {
+        foreach (var acceptor in acceptors)
+        {
+            foreach (var test in acceptor.ExplicitComponentTests)
+            {
+                if (test.Matches(name))
+                {
+                    return acceptor.Visibility;
+                }
+            }
+        }
+        return Visibility.Undefined;
+    }
+
+    private static Visibility WildcardAcceptedVisibility(SymbolicName name, IList<XSLAccept> acceptors)
+    {
+        var vis = Visibility.Undefined;
+        foreach (var acceptor in acceptors)
+        {
+            foreach (var test in acceptor.WildcardComponentTests)
+            {
+                if (test.IsPartialWildcard && test.Matches(name))
+                {
+                    vis = acceptor.Visibility;
+                }
+            }
+        }
+        if (vis != Visibility.Undefined)
+        {
+            return vis;
+        }
+        foreach (var acceptor in acceptors)
+        {
+            foreach (var test in acceptor.WildcardComponentTests)
+            {
+                if (test.Matches(name))
+                {
+                    vis = acceptor.Visibility;
+                }
+            }
+        }
+        return vis;
+    }
+
     /// <summary>Records a component in a used package that is overridden.</summary>
     /// <param name="comp">The component.</param>
     public void AddOverriddenComponent(Component comp) =>
@@ -279,7 +486,8 @@ public class StylesheetPackage : PackageData
         functionLibrary.AddFunctionLibrary(new ConstructorFunctionLibrary(Configuration));
         XQueryFunctionLibrary = new XQueryFunctionLibrary(Configuration);
         functionLibrary.AddFunctionLibrary(XQueryFunctionLibrary);
-        // (The Java adds the integrated function library, extension binders, and xsl:original's library.)
+        // (The Java adds the integrated function library and extension binders here.)
+        functionLibrary.AddFunctionLibrary(XSLOriginalLibrary.Instance);
         functionLibrary.AddFunctionLibrary(new StylesheetFunctionLibrary(this, false));
         FunctionLibrary = functionLibrary;
     }

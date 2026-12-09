@@ -25,8 +25,8 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>
 /// Saxon-HE validates nothing: its schema is the Java's <c>MinimalSchema</c>, whose validator
 /// passes events straight through, so no validation filter is added to the serializer.
-/// Asynchronous output (<c>saxon:asynchronous</c>) is Saxon-EE's, and the expression export
-/// (SEF files) comes with packages.
+/// Asynchronous output (<c>saxon:asynchronous</c>) is Saxon-EE's. Not ported: the expression
+/// export (SEF files).
 /// </remarks>
 public class ResultDocument : Instruction, IContextOriginator
 {

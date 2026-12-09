@@ -101,6 +101,7 @@ a test (CLAUDE.md).
 | 82 | `style/XSLCharacterMap.assemble` | A child other than `xsl:output-character` fails with a `ClassCastException` before validation reports XTSE0010 | [#60] | No |
 | 83 | `expr/accum/AccumulatorManager.getAccumulatorData` | For a tree copied with its accumulator values (a tiny tree that records where it was copied from), the second request for an accumulator's values fails with XTDE3400 | [#63] | No |
 | 84 | `style/XSLMerge.validate` | Text in `xsl:merge` (kept by `xml:space="preserve"`) is reported with the placeholder error code XXXX, not XTSE0010 | [#64] | No |
+| 85 | `style/XSLAccept.validate`, `style/XSLExpose.validate` | After reporting `component="*"` with a name that isn't a wildcard, the check of the name fails with an `ArrayIndexOutOfBoundsException` | [#67] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1441,6 +1442,25 @@ changes linked trees through the API.
   XTSE0010 on that line.
 - **Reported to Saxonica:** no.
 
+### 85. `XSLAccept.validate` and `XSLExpose.validate` fail on `component="*"` with a name
+
+- **Java:** `style/XSLAccept.java` and `style/XSLExpose.java`, `validate()`; the tests come from
+  `style/XSLAcceptExpose.java`, `prepareAttributes()`.
+- **What goes wrong:** `prepareAttributes` reports `component="*"` with a name that isn't a
+  wildcard (XTSE3032 on `xsl:accept`, XTSE3022 on `xsl:expose`), and then keeps the name as a
+  component test of kind -1. `validate` goes on to look the name up, finds no component of kind
+  -1, and makes the message "No ... exists" from a `SymbolicName` of kind -1, whose `toString`
+  calls `StandardNames.getLocalName(-1)`: an `ArrayIndexOutOfBoundsException`.
+- **Confirmed:** on the Java reference build: `<xsl:accept component="*" names="l:v"
+  visibility="private"/>` and `<xsl:expose component="*" names="l:v" visibility="private"/>`
+  report the error and then fail with "Index -1 out of bounds for length 1023"
+  (`XsltReference.expected.txt` has "!other" for both); so does W3C test `expose-914`.
+- **Port:** skips a component test of kind -1 in `validate`, as its error is already reported.
+- **Test:** `XsltTests.ComponentStarWithANameIsReportedWithoutFailing`,
+  `XsltTests.AComponentStarAcceptWithANameIsReportedWithoutFailing`, and `XsltReferenceTests`,
+  which expects XTSE3032 and XTSE3022 on those lines.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1492,3 +1512,4 @@ owner of this repository.
 [#60]: https://github.com/gohenderson/XsltSharp/pull/60
 [#63]: https://github.com/gohenderson/XsltSharp/pull/63
 [#64]: https://github.com/gohenderson/XsltSharp/pull/64
+[#67]: https://github.com/gohenderson/XsltSharp/pull/67

@@ -6,8 +6,10 @@
 // time). In the inputs, "\n" in a stylesheet stands for a newline. A line "doc<TAB>xml" makes
 // that document the source for the stylesheets that follow (templates are applied to it, and
 // it is the global context item); "nodoc" clears it, and then the template named
-// xsl:initial-template is called. Each stylesheet can declare a parameter $p, which is set to
-// the integer 42.
+// xsl:initial-template is called. A line "lib<TAB>package" adds a library package that the
+// stylesheets that follow can use with xsl:use-package (each stylesheet compiles the library
+// packages afresh, in order, so a library package can use the ones before it); "nolib" clears
+// them. Each stylesheet can declare a parameter $p, which is set to the integer 42.
 // tests/Saxon.Tests/Style/XsltReferenceTests.cs runs the same stylesheets on the C# port and
 // checks it answers the same. CI's Java job runs this and fails if the committed
 // XsltReference.expected.txt differs from what the Java says.
@@ -33,6 +35,7 @@ import net.sf.saxon.om.NodeInfo;
 import net.sf.saxon.om.StructuredQName;
 import net.sf.saxon.s9api.XmlProcessingError;
 import net.sf.saxon.style.Compilation;
+import net.sf.saxon.style.StylesheetPackage;
 import net.sf.saxon.trans.CompilerInfo;
 import net.sf.saxon.trans.UncheckedXPathException;
 import net.sf.saxon.trans.XPathException;
@@ -89,11 +92,16 @@ public class XsltReference {
         }
     }
 
-    static String run(String xsl, String docText) {
+    static String run(String xsl, String docText, List<String> libs) {
         FirstError first = new FirstError();
         try {
             CompilerInfo info = new CompilerInfo(config);
             info.setErrorReporter(first);
+            for (int i = 0; i < libs.size(); i++) {
+                StylesheetPackage lib = new Compilation(config, info).compilePackage(
+                        new StreamSource(new StringReader(libs.get(i)), "file:///reference/lib" + i + ".xsl")).getStylesheetPackage();
+                info.getPackageLibrary().addPackage(lib);
+            }
             PreparedStylesheet pss = Compilation.compileSingletonPackage(config, info,
                     new StreamSource(new StringReader(xsl), "file:///reference/s.xsl"));
             XsltController controller = pss.newController();
@@ -152,6 +160,7 @@ public class XsltReference {
         List<String> lines = Files.readAllLines(Path.of(args[0]), StandardCharsets.UTF_8);
         StringBuilder out = new StringBuilder();
         String doc = null;
+        List<String> libs = new ArrayList<>();
         for (String line : lines) {
             if (line.isEmpty() || line.startsWith("#")) {
                 continue;
@@ -164,8 +173,16 @@ public class XsltReference {
                 doc = null;
                 continue;
             }
+            if (line.startsWith("lib\t")) {
+                libs.add(line.substring(4).replace("\\n", "\n"));
+                continue;
+            }
+            if (line.equals("nolib")) {
+                libs.clear();
+                continue;
+            }
             String xsl = line.replace("\\n", "\n");
-            out.append(esc(line)).append('\t').append(esc(run(xsl, doc))).append('\n');
+            out.append(esc(line)).append('\t').append(esc(run(xsl, doc, libs))).append('\n');
         }
         PrintStream ps = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
         ps.print(out);

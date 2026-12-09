@@ -341,4 +341,9 @@ public static class Err
         }
         return caps ? "A" : "a";
     }
+
+    /// <summary>A visibility as written in a stylesheet: <c>public</c>, <c>private</c> and so on.</summary>
+    /// <param name="vis">The visibility.</param>
+    public static string DescribeVisibility(Visibility vis) =>
+        vis.ToString().ToLowerInvariant();
 }

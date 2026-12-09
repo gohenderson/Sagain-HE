@@ -26,6 +26,13 @@ public abstract class XSLGeneralVariable : StyleElement
     /// <summary>The variable's name.</summary>
     public StructuredQName VariableQName => SourceBinding.VariableQName;
 
+    /// <summary>The variable's name, from its binding.</summary>
+    public override StructuredQName? ObjectName
+    {
+        get => SourceBinding.VariableQName;
+        set => base.ObjectName = value;
+    }
+
     /// <inheritdoc/>
     protected internal override bool MayContainSequenceConstructor() => true;
 
