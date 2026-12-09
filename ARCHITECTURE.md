@@ -192,7 +192,7 @@ Bottom-up, so each step can be tested on its own against the Java:
    4. The rest of the instructions: grouping, numbering, keys, `analyze-string`, `iterate`,
       `result-document`, attribute sets, character maps, and XPath 1.0 compatibility mode
       (done); accumulators (done); `merge` (done); `source-document` and `evaluate` (done).
-   5. Packages and the XSLT API.
+   5. Packages (done) and the XSLT API.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
 ## Differences
@@ -839,8 +839,7 @@ Shape (idiomatic .NET, same behaviour):
   `java.net.URL` and its protocol handlers, throws `NotSupportedException`, and so does
   `ResolveUri.MakeAbsolute` with no base and a relative URI (the Java resolves it against the
   current directory); `resolve-uri` itself never gets there.
-- `function-lookup()` doesn't port the Java's handling of stylesheet packages (XSLT) or the
-  configuration's disabled functions (not ported).
+- `function-lookup()` doesn't port the configuration's disabled functions (not ported).
 - Export and import for SEF files (`exportAttributes`, `importAttributes`) and streaming
   (`getStreamerName`) aren't ported.
 - `math:` uses `System.Math`, which may differ from `java.lang.Math` in the last bit for some
@@ -1002,8 +1001,7 @@ Shape (idiomatic .NET, same behaviour):
 
 - `DocumentFn` is also XSLT's `document()` function, as in the Java (see `net.sf.saxon.style`
   below), and checks that a document wasn't written by the same transformation (XTRE1500);
-  type-annotation stripping, `preLoadDoc` and `sendDoc` aren't ported. `DocumentKey` has no package name and version, which
-  come with packages.
+  type-annotation stripping, `preLoadDoc` and `sendDoc` aren't ported.
 - A document is parsed as `Configuration.BuildDocumentTree` parses
   ([SECURITY.md](SECURITY.md)): the internal DTD subset is read, but no external entity or
   external DTD is fetched, where Saxon's Java parser reads them. The Java strips whitespace in
@@ -1866,8 +1864,7 @@ Shape (idiomatic .NET, same behaviour):
 - A `RuleManager` can be made from a configuration alone (for tests, such as `ModeReference`),
   as well as for a `StylesheetPackage` as in the Java, when it adds each mode's component to
   the package. `SimpleMode.AddRule` and `RuleManager.RegisterRule` take the import
-  precedences where the Java takes the `StylesheetModule` they come from. Packages aren't
-  ported yet, so a component has no containing or declaring package.
+  precedences where the Java takes the `StylesheetModule` they come from.
 - Tail calls aren't ported (as for functions): `Mode.ApplyTemplates`, `TemplateRule.Apply` and
   `NamedTemplate.Expand` return nothing, and `xsl:apply-templates`, `xsl:call-template` and
   `xsl:next-match` in a tail position are evaluated at once (`ApplyTemplatesPackage`,
@@ -2039,9 +2036,9 @@ Shape (idiomatic .NET, same behaviour):
 - A function call (`UserFunctionCall`) is a component invocation, as in the Java: in a
   stylesheet it is bound through a binding slot, and the called function becomes the current
   component, so that a `xsl:call-template` in a function body finds its template. A function's
-  new context starts with its own component current (`UserFunction.makeNewContext`), and so
-  does a global variable's evaluation: references to global variables have no binding slots
-  here, so the target is the variable's own component, as the Java's is without one.
+  new context starts with its own component current (`UserFunction.makeNewContext`). References
+  to global variables and functions (`GlobalVariableReference`, `UserFunctionReference`) are
+  component invocations too, so a package that uses another can override what they refer to.
 - A key's index that can be shared between transformations is held against its document in a
   `ConditionalWeakTable`, which keeps it while the document lives; the Java uses a weak hash
   map and keeps the index alive with the document's (or the document pool's) user data.
@@ -2103,8 +2100,6 @@ Shape (idiomatic .NET, same behaviour):
   the Java's `Abortable`, implemented by `Emitter` and `UncommittedSerializer`.
 - `Controller` gets an `ErrorReporter` (from `Configuration.MakeErrorReporter`), for the
   warnings of `xsl:result-document`'s serialization parameters.
-- `use-attribute-sets="xsl:original"` is a not-ported error (SXNP0001), as packages aren't
-  ported.
 - Like-named attribute sets are combined into one component after fixup
   (`PrincipalStylesheetModule.combineAttributeSets`), as in the Java. The stack that catches an
   attribute set invoking itself (XTDE0640) is kept per thread by the `XsltController`, keyed by
@@ -2118,23 +2113,22 @@ Shape (idiomatic .NET, same behaviour):
   level it isn't also reported as misplaced (XTSE0010).
 
 Not ported yet, each failing with SXNP0001 when a stylesheet uses it:
-`xsl:import-schema`, packages (`xsl:package` with
-`xsl:use-package`, `xsl:override`, `xsl:expose`, `xsl:accept`, `xsl:original`), the
+`xsl:import-schema`, the
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
 parameters. Also not ported: memo functions (`cache="yes"` and `new-each-time="no"` give an ordinary function),
 streaming (`streamable="yes"` is checked as a value and ignored), schema-aware processing,
 tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 353 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 379 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
 modes, parameters and tunnel parameters, functions, variables, sorting, keys, XPath 1.0
 compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
 `xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, attribute sets, character maps,
 `copy-of()`, `snapshot()`, `xsl:fork`, `xsl:result-document` and `current-output-uri()`, accumulators, `xsl:merge`,
-`xsl:source-document`, `xsl:evaluate`, whitespace stripping, serialization, and static and dynamic errors) and compares the
+`xsl:source-document`, `xsl:evaluate`, packages, whitespace stripping, serialization, and static and dynamic errors) and compares the
 serialized result (with any secondary results after it) or the first error with what `tools/reference/XsltReference.java` gets from Saxon's Java, every one the same
-except for bugs 79, 82 and 84; `XsltTests`, `ResultDocumentTests` and `AccumulatorTests`; and the W3C XSLT 3.0 test
+except for bugs 79, 82, 84 and 85; `XsltTests`, `ResultDocumentTests` and `AccumulatorTests`; and the W3C XSLT 3.0 test
 suite (TESTING.md), which the `Saxon.Xslt30` driver runs.
 
 Java bugs not kept:
@@ -2152,6 +2146,10 @@ Java bugs not kept:
   (SAXON-BUGS.md, 82).
 - `XSLMerge.validate` reports text in `xsl:merge` with the placeholder code XXXX; the port
   reports XTSE0010 (SAXON-BUGS.md, 84).
+- `XSLAccept.validate` and `XSLExpose.validate`, after reporting `component="*"` with a name
+  that isn't a wildcard (XTSE3032, XTSE3022), go on to check the name, and fail with an
+  `ArrayIndexOutOfBoundsException` making a message for a component of kind -1; the port skips
+  the name (SAXON-BUGS.md, 85).
 
 ### `net.sf.saxon.expr.accum`: accumulators
 
@@ -2249,3 +2247,35 @@ Differences:
 - `schema-aware="yes"` compiles the expression as any other, as Saxon-HE has no imported
   schema to give it.
 - As in Saxon-HE, `saxon:options` is ignored with a warning (SXWN9021), since it needs Saxon-PE.
+
+### Packages
+
+Ported: `xsl:package` with `xsl:use-package`, `xsl:accept`, `xsl:expose`, `xsl:override` and
+`xsl:original` (`style/XSLUsePackage`, `XSLAcceptExpose`, `XSLAccept`, `XSLExpose`,
+`XSLOverride`, `XSLOriginalLibrary`, `PackageVersion`, `PackageVersionRanges`), the package
+library (`trans/packages`: `PackageLibrary`, `PackageDetails`, `PackageInspector`,
+`VersionedPackageName`, `UsePack`), `trans/ComponentTest`, `trans/CompoundMode` and
+`expr/instruct/OriginalFunction`; with them, the components of a used package are copied into
+the using package with new bindings (`StylesheetPackage.addComponentsFromUsedPackage`), so
+that a reference in a used package finds an overriding component through its binding slot.
+Inline functions are private components of their package, as in the Java, and an inline
+function that uses an XSLT local variable declared outside it gets its value as an implicit
+argument (`ParserExtension.TemporaryXSLTVariableBinding`). `doc()`, `document()` and
+`function-lookup()` work in the package they are called from: its whitespace stripping, and
+its functions. A transformation's initial mode is the top-level package's default mode.
+
+Differences:
+
+- `PackageInspector` reads a package's name and version with an `XmlReader`, where the Java
+  sends the file through a SAX parser into a receiver that stops at the first element.
+- A package library entry for an exported package (a SEF file, `ExportLocation`) fails with
+  SXNP0001, as loading exported packages isn't ported.
+- `PackageVersionRanges` matches its ranges with .NET regular expressions.
+- An `XsltController` with a rule manager but no compiled stylesheet (in the port's tests)
+  sets its initial mode from the rule manager, as before packages.
+
+Java bugs not kept:
+
+- `XSLAccept.validate` and `XSLExpose.validate` fail with an `ArrayIndexOutOfBoundsException`
+  after reporting `component="*"` with a name that isn't a wildcard (SAXON-BUGS.md, 85; see
+  `net.sf.saxon.style` above).
