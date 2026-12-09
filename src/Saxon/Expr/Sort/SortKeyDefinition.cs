@@ -155,6 +155,33 @@ public class SortKeyDefinition : PseudoExpression
         (_stable is null || _stable.ChildExpression is Literal) &&
         (_collationName is null || _collationName.ChildExpression is Literal);
 
+    /// <summary>
+    /// A copy with each attribute evaluated to a string literal, and the context item as the
+    /// sort key: used to check that the merge keys of the sources of <c>xsl:merge</c> agree.
+    /// </summary>
+    /// <param name="context">The dynamic context.</param>
+    public SortKeyDefinition Fix(IXPathContext context)
+    {
+        var newSkd = CopyDefinition(new RebindingMap());
+        newSkd.Language = new StringLiteral(Language.EvaluateAsString(context));
+        newSkd.Order = new StringLiteral(Order.EvaluateAsString(context));
+        if (_collationName is not null)
+        {
+            newSkd.CollationNameExpression = new StringLiteral(CollationNameExpression!.EvaluateAsString(context));
+        }
+        newSkd.CaseOrder = new StringLiteral(CaseOrder.EvaluateAsString(context));
+        if (_dataTypeExpression is not null)
+        {
+            newSkd.DataTypeExpression = new StringLiteral(DataTypeExpression!.EvaluateAsString(context));
+        }
+        if (Stable is not null)
+        {
+            newSkd.Stable = new StringLiteral(Stable.EvaluateAsString(context));
+        }
+        newSkd.SetSortKey(new ContextItemExpression(), true);
+        return newSkd;
+    }
+
     /// <summary>A copy of the sort key (the Java's <c>copy</c>, which returns a sort key definition).</summary>
     /// <param name="rm">The variables rebound so far.</param>
     public SortKeyDefinition CopyDefinition(RebindingMap rm)

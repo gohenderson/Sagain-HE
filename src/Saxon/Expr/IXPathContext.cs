@@ -104,6 +104,12 @@ public interface IXPathContext
     Sort.IGroupIterator? CurrentGroupIterator { get; }
 
     /// <summary>
+    /// The iterator over the groups of the innermost <c>xsl:merge</c>, for
+    /// <c>current-merge-group()</c> and <c>current-merge-key()</c>, or null.
+    /// </summary>
+    Sort.MergeGroupingIterator? CurrentMergeGroupIterator { get; }
+
+    /// <summary>
     /// The iterator over the substrings of the innermost <c>xsl:analyze-string</c>, for
     /// <c>regex-group()</c>, or null.
     /// </summary>
