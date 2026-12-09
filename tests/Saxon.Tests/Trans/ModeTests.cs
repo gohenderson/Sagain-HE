@@ -184,7 +184,7 @@ public class ModeTests
         m.SetExplicitProperty("on-no-match", "fail", 2);
         m.SetExplicitProperty("on-no-match", "shallow-skip", 0);
         m.SetExplicitProperty("on-multiple-match", "fail", 0);
-        m.ResolveProperties();
+        m.ResolveProperties(new RuleManager(new Configuration()));
         Assert.Same(FailRuleSet.Instance, m.BuiltInRuleSet);
         Assert.Equal(RecoveryPolicy.DoNotRecover, m.RecoveryPolicy);
         Assert.Equal("fail", m.GetPropertyValue("on-no-match"));
