@@ -293,3 +293,9 @@ every $x as xs:integer* in (1, 2) satisfies $x gt 0
 # validate
 validate { <a/> }
 validate lax { <a/> }
+load-xquery-module('http://example.com/m')
+load-xquery-module('http://example.com/m', map{'xquery-version': 3.1})
+load-xquery-module('', map{'content': 'module namespace m = "http://example.com/m"; declare variable $m:v := 1;'})
+load-xquery-module('http://example.com/m', map{'bogus-option': 1})
+load-xquery-module(())
+function-lookup(xs:QName('fn:load-xquery-module'), 2) => exists()

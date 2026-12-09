@@ -265,3 +265,9 @@ some $x as xs:string in (1, 2) satisfies true()	!XPTY0004 The required item type
 every $x as xs:integer* in (1, 2) satisfies $x gt 0	[xs:boolean(true)]
 validate { <a/> }	!XQST0009 This Saxon version and license does not allow use of 'validate expression'
 validate lax { <a/> }	!XQST0009 This Saxon version and license does not allow use of 'validate expression'
+load-xquery-module('http://example.com/m')	!FOQM0006 Requested feature (fn:load-xquery-module) requires Saxon-EE
+load-xquery-module('http://example.com/m', map{'xquery-version': 3.1})	!FOQM0006 Requested feature (fn:load-xquery-module) requires Saxon-EE
+load-xquery-module('', map{'content': 'module namespace m = "http://example.com/m"; declare variable $m:v := 1;'})	!FOQM0006 Requested feature (fn:load-xquery-module) requires Saxon-EE
+load-xquery-module('http://example.com/m', map{'bogus-option': 1})	!FOQM0006 Requested feature (fn:load-xquery-module) requires Saxon-EE
+load-xquery-module(())	!XPTY0004 An empty sequence is not allowed as the first argument of fn:load-xquery-module()
+function-lookup(xs:QName('fn:load-xquery-module'), 2) => exists()	[xs:boolean(true)]
