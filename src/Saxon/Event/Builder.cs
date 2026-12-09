@@ -72,7 +72,7 @@ public abstract class Builder : IReceiver
     protected bool UniformBaseUri { get; set; } = true;
 
     /// <summary>The root of the tree built (or being built), or null before it starts.</summary>
-    public INodeInfo? CurrentRoot { get; protected set; }
+    public virtual INodeInfo? CurrentRoot { get; protected set; }
 
     /// <summary>Whether line and column numbers are kept for nodes.</summary>
     public bool LineNumbering { get; set; }
@@ -84,7 +84,7 @@ public abstract class Builder : IReceiver
     public bool UseEventLocation { get; set; } = true;
 
     /// <summary>How long the tree is expected to last; <see cref="Om.Durability.Lasting"/> by default.</summary>
-    public Durability Durability { get; set; } = Durability.Lasting;
+    public virtual Durability Durability { get; set; } = Durability.Lasting;
 
     /// <summary>Whether the tree has been started.</summary>
     protected bool Started { get; set; }

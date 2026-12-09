@@ -22,9 +22,8 @@ namespace Saxon;
 /// <remarks>
 /// Only the parts the node model and the tiny tree need are ported so far: the name pool, the
 /// allocator of document numbers, <see cref="IsStreamedNode"/>, the few tree-building options,
-/// and <see cref="BuildDocumentTree(XmlReader, string)"/>, which builds a tiny tree from an
-/// <see cref="XmlReader"/> (Java's version takes a JAXP <c>Source</c> and a choice of tree
-/// model). The rest of the Java class (options, resolvers, the schema and the factories for
+/// and <see cref="BuildDocumentTree(XmlReader, string, TreeModel)"/>, which builds a tree from an
+/// <see cref="XmlReader"/> (Java's version takes a JAXP <c>Source</c>). The rest of the Java class (options, resolvers, the schema and the factories for
 /// parsers, serializers and compilers) comes with the packages that use it.
 /// </remarks>
 public class Configuration
@@ -592,20 +591,33 @@ public class Configuration
 
     /// <summary>
     /// Builds a tiny tree from a whole document read by <paramref name="reader"/>, and returns
-    /// the tree (Java <c>buildDocumentTree(Source)</c> with the default tiny tree model).
+    /// the tree (Java <c>buildDocumentTree(Source)</c> with the default tree model).
     /// </summary>
     /// <param name="reader">The reader, positioned at the start of the document.</param>
     /// <param name="systemId">The document's URI, or null.</param>
     /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
-    public ITreeInfo BuildDocumentTree(XmlReader reader, string? systemId)
+    public ITreeInfo BuildDocumentTree(XmlReader reader, string? systemId) =>
+        BuildDocumentTree(reader, systemId, TreeModel.TinyTree);
+
+    /// <summary>
+    /// Builds a tree of a given kind from a whole document read by <paramref name="reader"/>,
+    /// and returns the tree (Java <c>buildDocumentTree(Source, ParseOptions)</c> with a tree
+    /// model in the options).
+    /// </summary>
+    /// <param name="reader">The reader, positioned at the start of the document.</param>
+    /// <param name="systemId">The document's URI, or null.</param>
+    /// <param name="model">The kind of tree to build.</param>
+    /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
+    public ITreeInfo BuildDocumentTree(XmlReader reader, string? systemId, TreeModel model)
     {
-        var pipe = MakePipelineConfiguration();
-        var builder = new TinyBuilder(pipe)
+        if (model is null)
         {
-            Statistics = TreeStatistics.SourceDocumentStatistics,
-            LineNumbering = LineNumbering,
-            SystemId = systemId,
-        };
+            throw new ArgumentNullException(nameof(model));
+        }
+        var pipe = MakePipelineConfiguration();
+        var builder = model.MakeBuilder(pipe);
+        builder.LineNumbering = LineNumbering;
+        builder.SystemId = systemId;
         XmlReaderSender.Send(reader, builder, systemId);
         var newDoc = builder.CurrentRoot!;
         if (newDoc.NodeKind != Type.SaxonType.Document)
@@ -625,10 +637,21 @@ public class Configuration
     /// <param name="input">The document's text.</param>
     /// <param name="systemId">The document's URI, or null.</param>
     /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
-    public ITreeInfo BuildDocumentTree(TextReader input, string? systemId)
+    public ITreeInfo BuildDocumentTree(TextReader input, string? systemId) =>
+        BuildDocumentTree(input, systemId, TreeModel.TinyTree);
+
+    /// <summary>
+    /// Parses a document from text and builds a tree of a given kind. The DTD is read for
+    /// entities and attribute defaults, but nothing outside the document is fetched.
+    /// </summary>
+    /// <param name="input">The document's text.</param>
+    /// <param name="systemId">The document's URI, or null.</param>
+    /// <param name="model">The kind of tree to build.</param>
+    /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
+    public ITreeInfo BuildDocumentTree(TextReader input, string? systemId, TreeModel model)
     {
         using var reader = XmlReader.Create(input, XmlReaderSender.MakeReaderSettings(), systemId);
-        return BuildDocumentTree(reader, systemId);
+        return BuildDocumentTree(reader, systemId, model);
     }
 
     /// <summary>

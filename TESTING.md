@@ -102,6 +102,24 @@ so the expected answers are always the Java's own.
   documents avoid what an `XmlReader` can't report (ARCHITECTURE.md). `TinyTreeReferenceTests`
   checks the port against it; `TinyTreeTests` covers the loader's settings, security, errors,
   line numbers, the condensed builder and the builder monitor.
+- The linked tree (`tree.linked`, with `LinkedTreeBuilder`): `tools/reference/LinkedTreeReference.java`,
+  with `tests/Saxon.Tests/Tree/LinkedTreeReference.inputs.txt` (the tiny tree's thirteen
+  documents) and `LinkedTreeReference.expected.txt` (about 36,600 answers: for every node of the
+  parsed linked trees its kind, names, class, string and typed values, base URI, generated ID, ID
+  flags, sibling position, root, the stepping methods (`getFirstChild`, `getNextInDocument`,
+  `getSuccessorElement` and so on), namespaces, every axis through the linked tree's own
+  iterators with seven kinds of test, children, document order and equality; `selectID`; copies
+  of each document and each element into new linked trees, with and without a document node;
+  four trees built from events with locations, with and without line numbers and a document
+  node (line and column numbers, system IDs, base URIs, `xml:id` whitespace, nilled elements, an
+  element at the top of an entity, the builder monitor's marks); and about 60 changes in place,
+  each on a new tree, printed as the tree after with its IDs and document order: inserting
+  children and siblings (merging text), from this tree and another, deleting nodes and
+  attributes, replacing, renaming, adding and removing attributes and namespaces, string values,
+  type annotations, and the errors for each). The changes avoid the Java bugs the port doesn't
+  keep (SAXON-BUGS.md, 74 to 78). `LinkedTreeReferenceTests` checks the port against it;
+  `LinkedTreeTests` covers those bugs, tree models, line numbers from the parser and XPath on a
+  linked tree.
 - Regular expressions (`regex`): `tools/reference/RegexReference.java`, with
   `tests/Saxon.Tests/Regex/RegexReference.inputs.txt` (about 3,000 regular expressions, each
   with flags and an input: every construct, quantifier, back-reference, flag, escape, Unicode

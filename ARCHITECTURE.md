@@ -150,7 +150,8 @@ Bottom-up, so each step can be tested on its own against the Java:
    numbers, URIs, binary values, dates, times, durations, QNames, NOTATIONs and the conversions
    between them done, except casting to union types), `om` (the node and sequence model: names,
    namespaces, attributes, sequences, iterators, nodes and axes done), `tree` (the tiny
-   tree, built from an `XmlReader`: done; the linked tree and the wrappers come later).
+   tree, built from an `XmlReader`: done; the linked tree came with XSLT, step 5.3; the
+   wrappers come later).
 2. XPath: `expr`, `functions`, `sxpath`, `pattern`; the XPath API in `s9api`. The core is
    done (the tokenizer, the parser for XPath 3.1, the expression tree, static checking and
    evaluation, and `sxpath`), and so are sequence types (`instance of`, `treat as`,
@@ -185,7 +186,8 @@ Bottom-up, so each step can be tested on its own against the Java:
    1. Match patterns (`pattern`: done).
    2. Modes and template rules (`trans`, `trans.rules`, `apply-templates`, `call-template`,
       `next-match`, `apply-imports`, parameters: done).
-   3. The stylesheet compiler (`style`) and a driver for the W3C XSLT 3.0 tests.
+   3. The stylesheet compiler (`style`) and a driver for the W3C XSLT 3.0 tests; first the
+      linked tree (`tree.linked`) that the compiler reads stylesheets into (done).
    4. The rest of the instructions: sorting, grouping, numbering, keys, `analyze-string`,
       `iterate`, `merge`, `result-document`, accumulators.
    5. Packages and the XSLT API.
@@ -1889,3 +1891,77 @@ compiler would, and about 100 applications of templates (TESTING.md lists what t
 every one answering as the Java does; and `ModeTests`.
 
 Java bugs not kept: none found so far.
+
+### `net.sf.saxon.tree.linked`: the linked tree
+
+Ported: all of `tree.linked` (`NodeImpl`, `ParentNodeImpl`, `DocumentImpl`, `ElementImpl`,
+`AttributeImpl`, `TextImpl`, `CommentImpl`, `ProcInstImpl`, `AttributeMapWithIdentity`,
+`LineNumberMap`, `SystemIdMap`, `NodeFactory` as `INodeFactory`, `LinkedTreeBuilder`,
+`LinkedBuilderMonitor`, `TreeEnumeration` and the axis enumerations, `AttributeAxisIterator`).
+With it: `tree.util.SteppingNode` (`ISteppingNode`) and `SteppingNavigator`, which walk the
+descendant axis; `om.MutableNodeInfo` (`IMutableNodeInfo`, now implemented by `Orphan` too) and
+`MutableDocumentInfo` (`IMutableDocumentInfo`), the update operations XQuery Update needs; and
+`om.TreeModel`, the choice of tree to build, with `Configuration.BuildDocumentTree` taking one.
+The stylesheet compiler builds stylesheets as linked trees, with its own node factory.
+
+Shape (idiomatic .NET, same behaviour):
+
+- Getters and setters are properties where they're plain (`Parent`, `FirstChild`,
+  `NextSibling`, `SiblingPosition`, `PhysicalRoot`, `IsImaginary`, `NodeFactory`,
+  `AllocateSequenceNumbers`, `CurrentParentNode`); those that do more stay methods
+  (`DocumentImpl.SetConfiguration` also allocates the document number; `SetBaseUri`, because
+  `BaseUri` is the node's computed base URI). `ElementImpl.initialise` is `Initialize`.
+- The Java's package-private and protected members that other classes of the package use are
+  `protected internal` (`RawParent`, `SetSiblingPosition`, `GetNthChild`, `AddChild`,
+  `RawSequenceNumber`, `SequenceNumber`) or `internal` (the document's location and ID tables).
+- The child axis of a parent node is an override of `IterateChildAxis`, where the Java's
+  `NodeImpl` tests for a `ParentNodeImpl` and calls its `iterateChildren`.
+- The Java synchronizes `ParentNodeImpl.addChild` and `compact`, which only a builder calls
+  while it builds the tree; they aren't locked here. The update methods
+  (`InsertChildrenAt`, `ReplaceChildrenAt`) lock the tree (one lock for the whole document,
+  where the Java locks each parent node).
+- `Builder.CurrentRoot` and `Builder.Durability` are virtual, for `LinkedTreeBuilder`'s
+  overrides (the root of a tree built without a document node is its element; a mutable tree
+  stays mutable).
+- Java exceptions map as elsewhere: `IllegalArgumentException` is `ArgumentException`,
+  `IllegalStateException` is `InvalidOperationException`, `UnsupportedOperationException` is
+  `NotSupportedException`.
+- A missing public identifier of an unparsed entity is kept as "", as for the tiny tree.
+- `NodeImpl.generateId` for a node with no sequence number ends with the node's hash code,
+  which in .NET is `RuntimeHelpers.GetHashCode` (another number than Java's
+  `identityHashCode`, unique in the same way).
+
+Kept as the Java has it: `LineNumberMap.getColumnNumber` searches the whole array, not just the
+entries made, so until the tree is finished (when the array is trimmed) it can miss an entry;
+nothing asks for a column number while the tree is being built. `ElementImpl` answers
+`getDeclaredNamespaces` with all its in-scope namespaces. `NodeImpl.getSchemaType` is
+`xs:untyped` for text, comments and processing instructions too.
+
+Not ported: the space-stripping rule on `DocumentImpl` (it comes with whitespace stripping in
+the push pipeline); the `LocationCopier` step in `LinkedTreeBuilder.open` (as in `TinyBuilder`);
+`xs:IDREFS` in `ElementImpl.isIdRefNode` (list types aren't ported); and
+`SteppingNavigator`'s `FollowingElementStepper`, which nothing uses.
+
+Checked against the Java: `LinkedTreeReferenceTests` parses the documents of
+`LinkedTreeReference.inputs.txt` (the tiny tree's) into linked trees and compares every node's
+answers (names, values, typed values, base URIs, generated IDs, sibling positions, the stepping
+methods, namespaces, all axes through the linked tree's own iterators, document order, IDs),
+copies into new linked trees with and without a document node, trees built from events with
+locations (line numbers, system IDs, `xml:id`, nilled elements, elements at the top of an
+entity, the builder monitor), and about 60 changes in place with what Saxon's Java linked tree
+says: 36,603 answers. Comments and processing instructions are left out of the location checks
+of parsed documents, as an `XmlReader` puts them elsewhere than SAX (see the tiny tree). And
+`LinkedTreeTests`.
+
+Java bugs not kept:
+
+- `ElementImpl.delete` leaves the deleted element's descendants' IDs in the ID index
+  (SAXON-BUGS.md, 74).
+- `ParentNodeImpl.replaceChildrenAt` leaves an only child replaced by one node with that node's
+  old sibling position (75).
+- `ParentNodeImpl.convertForeignNode` numbers an element copied in from another tree model as a
+  tree of its own, giving it another element's generated ID and the wrong document order (76).
+- `DocumentImpl.registerID`, called before the ID index is built, makes an index with only the
+  new ID (77).
+- `LinkedTreeBuilder.getCurrentLeafNode` is null while the tree is built, so
+  `LinkedBuilderMonitor` marks no text, comment or processing instruction (78).

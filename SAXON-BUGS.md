@@ -90,6 +90,11 @@ a test (CLAUDE.md).
 | 71 | `expr/TryCatch` (push elaborator) | In XQuery, an error after some output inside an element constructor fails with XTDE3530 instead of being caught | [#52] | No |
 | 72 | `expr/parser/XPathParser.resolveVariableReference` | In a catch clause, any variable whose local name is `code`, `value` and so on means the error variable | [#52] | No |
 | 73 | `lib/StandardModuleURIResolver.resolveModuleURI` | A module that can't be found fails with an I/O error that has no error code, not XQST0059 | [#52] | No |
+| 74 | `tree/linked/ElementImpl.delete` | Deleting an element leaves its descendants' IDs in the ID index, so `id()` still finds deleted nodes | [#55] | No |
+| 75 | `tree/linked/ParentNodeImpl.replaceChildrenAt` | An only child replaced by one node from another tree keeps that node's old sibling position, so it can be its own sibling | [#55] | No |
+| 76 | `tree/linked/ParentNodeImpl.convertForeignNode` | An element inserted from another tree model has sequence numbers from 1: the same `generate-id()` as another element, and the wrong document order | [#55] | No |
+| 77 | `tree/linked/DocumentImpl.registerID` | Adding an ID attribute before the ID index is built makes an index with only that ID | [#55] | No |
+| 78 | `tree/linked/LinkedTreeBuilder.getCurrentLeafNode` | Is null while the tree is being built, so `LinkedBuilderMonitor` marks no text, comment or processing instruction | [#55] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1244,6 +1249,87 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `XQueryTests.ARelativeOrderByCollationWithNoBaseUriIsUnknown`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.tree.linked`
+
+The first four are in the methods that change a linked tree in place (`MutableNodeInfo`), which
+Saxon-HE's own XPath, XQuery and XSLT don't call (XQuery Update is in Saxon-EE); the fifth is in
+a class Saxon-HE doesn't use (`snapshot()` uses the tiny tree's monitor). They matter to code that
+changes linked trees through the API.
+
+### 74. `ElementImpl.delete` leaves the descendants' IDs in the ID index
+
+- **Java:** `tree/linked/ElementImpl.java`, `delete()`, lines 426-444.
+- **What goes wrong:** the loop over the deleted element and its descendants takes the
+  attributes of `this` (the deleted element) out of the ID index once for each element in the
+  subtree (and once more after the last), and never those of the descendants. After deleting
+  `a` from `<r><a><b xml:id='x'/></a></r>`, `selectID("x")` still gives the deleted `b`.
+- **Confirmed:** on the Java reference build: with the ID index built, deleting `a` leaves
+  `selectID("x", false)` returning `b`, whose `isDeleted()` is true.
+- **Port:** takes each element's own ID attributes out of the index: `selectID("x")` is null.
+- **Test:** `LinkedTreeTests.ADeletedElementsDescendantIdsAreNoLongerFound`.
+- **Reported to Saxonica:** no.
+
+### 75. `ParentNodeImpl.replaceChildrenAt` keeps a replacement's old sibling position
+
+- **Java:** `tree/linked/ParentNodeImpl.java`, `replaceChildrenAt()`, lines 522-545.
+- **What goes wrong:** when the only child is replaced by a single node, the node becomes the
+  child but its sibling position isn't set (every other path sets it, through
+  `cleanUpChildren` or `setSiblingPosition(0)`). A linked-tree node from another tree keeps the
+  position it had there, and navigation by position goes wrong: a node that was second among
+  its siblings is its own previous sibling.
+- **Confirmed:** on the Java reference build: replacing `a` in `<r><a/></r>` by `q` from
+  `<s><p/><q/></s>` gives a child with sibling position 1 whose `getPreviousSibling()` is
+  itself.
+- **Port:** sets the position to 0: no siblings.
+- **Test:** `LinkedTreeTests.AnOnlyChildReplacedByOneNodeGivesThatNodePositionZero`.
+- **Reported to Saxonica:** no.
+
+### 76. `ParentNodeImpl.convertForeignNode` numbers an inserted element as a tree of its own
+
+- **Java:** `tree/linked/ParentNodeImpl.java`, `convertForeignNode()`, lines 478-507.
+- **What goes wrong:** an element of another tree model (a tiny tree, say) inserted into a
+  linked tree is copied with a new `LinkedTreeBuilder` that allocates sequence numbers, from 1,
+  as for a tree of its own. In the linked tree those numbers belong to other elements: the
+  copy's `generate-id()` is the same as the document element's (`d1e1`), and it compares as
+  equal to that element and before its own preceding siblings. `DocumentImpl.newBuilder`, which
+  makes the nodes XQuery Update inserts, turns sequence numbers off for this reason.
+- **Confirmed:** on the Java reference build: inserting the tiny tree's `<g h='i'>j</g>` into
+  `c` of a linked tree, the copy of `g` has the generated ID of the document element `r`, and
+  `compareOrder` puts it equal to `r` and before `a`.
+- **Port:** copies with sequence numbers off, like `newBuilder`: the copy's IDs are made from
+  its position (`d1e4f0`), and document order comes from the tree's structure.
+- **Test:** `LinkedTreeTests.AnElementCopiedInFromAnotherTreeModelHasItsOwnIdAndPlace`.
+- **Reported to Saxonica:** no.
+
+### 77. `DocumentImpl.registerID` starts an empty ID index
+
+- **Java:** `tree/linked/DocumentImpl.java`, `registerID()`, lines 616-623.
+- **What goes wrong:** the ID index is built when `selectID` is first called. `addAttribute`
+  with the `IS_ID` property registers the new ID; if the index hasn't been built yet,
+  `registerID` makes an empty one for it, and `selectID` then finds an index and never builds
+  the real one: every ID already in the document is lost.
+- **Confirmed:** on the Java reference build: adding an ID attribute `in` to `d` in a tree whose
+  `a` has `xml:id="ia"`, before any `selectID`, then `selectID("ia")` is null (it gives `a`
+  when the index was built first).
+- **Port:** builds the whole index first when there is none.
+- **Test:** `LinkedTreeTests.AddingAnIdBeforeTheIndexIsBuiltKeepsTheIdsAlreadyThere`.
+- **Reported to Saxonica:** no.
+
+### 78. `LinkedTreeBuilder.getCurrentLeafNode` is null while the tree is built
+
+- **Java:** `tree/linked/LinkedTreeBuilder.java`, `getCurrentLeafNode()`, lines 345-347, and its
+  callers in `tree/linked/LinkedBuilderMonitor.java`, lines 58-87.
+- **What goes wrong:** it returns the open node's `getLastChild()`, but while a node is being
+  built its children are in an array of 20 (or more) that is trimmed only when the node ends,
+  and `getLastChild()` reads the array's last slot, which is empty. So `LinkedBuilderMonitor`,
+  asked to mark the next text node, comment or processing instruction, marks null.
+- **Confirmed:** on the Java reference build: `markNextNode(Type.TEXT)` then `characters("x")`
+  through the monitor of a `LinkedTreeBuilder`, and `getMarkedNode()` is null (the same for a
+  comment and a processing instruction; documents and elements are marked).
+- **Port:** returns the child just added (the open node's child at its current count less one).
+- **Test:** `LinkedTreeTests.TheBuilderMonitorMarksTextCommentsAndProcessingInstructions`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1289,3 +1375,4 @@ owner of this repository.
 [#50]: https://github.com/gohenderson/XsltSharp/pull/50
 [#51]: https://github.com/gohenderson/XsltSharp/pull/51
 [#52]: https://github.com/gohenderson/XsltSharp/pull/52
+[#55]: https://github.com/gohenderson/XsltSharp/pull/55
