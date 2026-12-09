@@ -233,7 +233,7 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   requirements, parameter sets and mode properties.
 
 - The XSLT stylesheet compiler (`style`, and `XsltController`): `tools/reference/XsltReference.java`,
-  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (163 stylesheets, one a line: literal
+  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (201 stylesheets, one a line: literal
   result elements and attribute value templates, text value templates, the core instructions
   and declarations, modes and `on-no-match`, named templates, parameters and tunnel parameters,
   functions, global and local variables and their circularities, sorting, keys, XPath 1.0
@@ -338,7 +338,8 @@ with none, templates are applied to the source, or `xsl:initial-template` is cal
 are dropped. The result is a document (the raw result with `tree="no"`), and is serialized
 too, with the stylesheet's `xsl:output`, when the test asks for it or an assertion looks at
 the serialization. `assert-xml` (with or without a file) passes when the serialized result and
-the expected XML, without whitespace at their ends, parse to deep-equal fragments;
+the expected XML, without whitespace at their ends, parse to deep-equal fragments, or do so
+once whitespace between tags is dropped from both (as Saxonica's own runner allows);
 `assert-serialization` compares the text, also without whitespace at the ends. Each test runs
 on a thread with a 256 MB stack and is failed after 30 seconds. `XSLT30_STACK=1` adds the
 stack trace to a crash's message. CI's *XSLT 3.0 conformance* job runs it all at a fixed

@@ -1538,8 +1538,42 @@ public abstract class StyleElement : ElementImpl
     /// <exception cref="XPathException">A static error.</exception>
     public virtual Expression CompileSequenceConstructor(Compilation compilation, ComponentDeclaration decl, bool includeParams)
     {
-        // xsl:on-empty and xsl:on-non-empty aren't ported yet, so the children are compiled in order.
-        return CompileSequenceConstructor(compilation, decl, Children().GetEnumerator(), includeParams);
+        var containsEmptyTest = false;
+        foreach (var child in Children())
+        {
+            var fp = child.Fingerprint;
+            if (fp is StandardNames.XslOnEmpty or StandardNames.XslOnNonEmpty)
+            {
+                containsEmptyTest = true;
+            }
+        }
+        if (!containsEmptyTest)
+        {
+            return CompileSequenceConstructor(compilation, decl, Children().GetEnumerator(), includeParams);
+        }
+        // Variables and parameters first, then the other instructions, then xsl:on-empty
+        var vars = new List<INodeInfo>();
+        var onEmpties = new List<INodeInfo>();
+        var others = new List<INodeInfo>();
+        foreach (var kid in Children())
+        {
+            var fp = kid.Fingerprint;
+            if (fp is StandardNames.XslVariable or StandardNames.XslParam)
+            {
+                vars.Add(kid);
+            }
+            else if (fp == StandardNames.XslOnEmpty)
+            {
+                onEmpties.Add(kid);
+            }
+            else
+            {
+                others.Add(kid);
+            }
+        }
+        vars.AddRange(others);
+        vars.AddRange(onEmpties);
+        return CompileSequenceConstructor(compilation, decl, vars.GetEnumerator(), includeParams);
     }
 
     /// <summary>Compiles a sequence of nodes as a sequence constructor.</summary>
@@ -1549,6 +1583,7 @@ public abstract class StyleElement : ElementImpl
     {
         var locationId = AllocateLocation();
         var contents = new List<Expression>(10);
+        var containsSpecials = false;
         while (iter.MoveNext())
         {
             var node = iter.Current;
@@ -1561,7 +1596,7 @@ public abstract class StyleElement : ElementImpl
                 else
                 {
                     var sibling = (INodeInfo?)node.IterateFollowingSiblingAxis(null).Next();
-                    if (sibling is not (XSLLocalParam or XSLContextItem))
+                    if (sibling is not (XSLLocalParam or XSLSort or XSLContextItem or XSLOnCompletion))
                     {
                         Expression text = new ValueOf(new StringLiteral(node.UnicodeStringValue), false, false);
                         text.SetLocation(new Loc(node));
@@ -1594,6 +1629,10 @@ public abstract class StyleElement : ElementImpl
             }
             else if (node is StyleElement snode)
             {
+                if (snode.Fingerprint is StandardNames.XslOnEmpty or StandardNames.XslOnNonEmpty)
+                {
+                    containsSpecials = true;
+                }
                 Expression? child;
                 if (snode.ValidationError is not null && snode is not AbsentExtensionElement)
                 {
@@ -1619,7 +1658,7 @@ public abstract class StyleElement : ElementImpl
                 }
             }
         }
-        var block = Block.MakeBlock(contents);
+        var block = containsSpecials ? new ConditionalBlock(contents) : Block.MakeBlock(contents);
         if (Loc.IsUnknown(block.Location))
         {
             block.SetLocation(locationId);
@@ -1748,7 +1787,15 @@ public abstract class StyleElement : ElementImpl
         {
             if (child is XSLWithParam wp && wp.SourceBinding.HasProperty(SourceBinding.BindingProperty.Tunnel) == tunnel)
             {
-                list.Add(wp.CompileWithParam(parent, compilation, decl));
+                var p = wp.CompileWithParam(parent, compilation, decl);
+                if (wp.Parent is XSLNextIteration nextIteration && wp.HasChildNodes)
+                {
+                    // Type-check against the declared type of the xsl:param, unless this was done earlier
+                    var required = nextIteration.GetDeclaredParamType(wp.SourceBinding.VariableQName);
+                    wp.CheckAgainstRequiredType(required);
+                    p.SelectOperand.ChildExpression = wp.SourceBinding.SelectExpression!;
+                }
+                list.Add(p);
             }
         }
         return list.Count == 0 ? WithParam.EmptyArray : list;

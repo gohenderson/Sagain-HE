@@ -93,6 +93,70 @@ public class Controller : IContextOriginator
         }
     }
 
+    private readonly Dictionary<string, object> _userDataTable = [];
+    private readonly object _userDataLock = new();
+    private INodeInfo? _lastRememberedNode;
+    private int _lastRememberedNumber = -1;
+
+    /// <summary>
+    /// Data held for this transformation against an object and a name, such as the last number
+    /// that an <c>xsl:number</c> instruction gave (keyed, as in the Java, by the object's hash code
+    /// and the name).
+    /// </summary>
+    /// <param name="key">The object.</param>
+    /// <param name="name">The name.</param>
+    /// <returns>The data, or null.</returns>
+    public object? GetUserData(object key, string name)
+    {
+        var keyValue = (key ?? throw new ArgumentNullException(nameof(key))).GetHashCode().ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + name;
+        lock (_userDataLock)
+        {
+            return _userDataTable.TryGetValue(keyValue, out var data) ? data : null;
+        }
+    }
+
+    /// <summary>Holds data against an object and a name; null removes it. See <see cref="GetUserData"/>.</summary>
+    /// <param name="key">The object.</param>
+    /// <param name="name">The name.</param>
+    /// <param name="data">The data, or null.</param>
+    public void SetUserData(object key, string name, object? data)
+    {
+        var keyVal = (key ?? throw new ArgumentNullException(nameof(key))).GetHashCode().ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + name;
+        lock (_userDataLock)
+        {
+            if (data is null)
+            {
+                _userDataTable.Remove(keyVal);
+            }
+            else
+            {
+                _userDataTable[keyVal] = data;
+            }
+        }
+    }
+
+    /// <summary>Remembers the number <c>xsl:number</c> gave a node, to speed up numbering its following siblings.</summary>
+    /// <param name="node">The node.</param>
+    /// <param name="number">Its number.</param>
+    public void SetRememberedNumber(INodeInfo node, int number)
+    {
+        lock (_userDataLock)
+        {
+            _lastRememberedNode = node;
+            _lastRememberedNumber = number;
+        }
+    }
+
+    /// <summary>The number remembered for this node object (the same object, not just the same node), or -1.</summary>
+    /// <param name="node">The node.</param>
+    public int GetRememberedNumber(INodeInfo node)
+    {
+        lock (_userDataLock)
+        {
+            return ReferenceEquals(_lastRememberedNode, node) ? _lastRememberedNumber : -1;
+        }
+    }
+
     /// <summary>The documents this evaluation has loaded (by <c>doc()</c>), by their URIs.</summary>
     public DocumentPool DocumentPool { get; } = new();
 

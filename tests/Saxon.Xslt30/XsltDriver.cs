@@ -638,7 +638,10 @@ internal sealed class XsltDriver
             case "assert-xml":
                 {
                     var wanted = ExpectedText(assertion);
-                    return Expect(SameXml(actual, assertion, wanted), "XML " + wanted.Trim(), actual);
+                    // As in Saxonica's runner, a result that differs only in whitespace text
+                    // nodes passes ("OK after ignoring whitespace text").
+                    return Expect(SameXml(actual, assertion, wanted, false) || SameXml(actual, assertion, wanted, true),
+                                  "XML " + wanted.Trim(), actual);
                 }
             default:
                 throw new DriverException("assertion " + kind);
@@ -740,16 +743,19 @@ internal sealed class XsltDriver
     // fn:deep-equal (which ignores prefixes, comments and processing instructions: a little
     // more lenient than the runner's comparison). Whitespace before and after the fragments is ignored, as in the QT3 driver: the catalog's
     // expected results are often laid out with it.
-    private static bool SameXml(Actual actual, XElement assertion, string wanted)
+    private static bool SameXml(Actual actual, XElement assertion, string wanted, bool ignoreWhitespaceText)
     {
         try
         {
             var evaluator = MakeEvaluator(actual.Config, assertion);
             var result = evaluator.StaticContext.DeclareVariable(NamespaceUri.Null, "result");
             var expected = evaluator.StaticContext.DeclareVariable(NamespaceUri.Null, "expected");
+            // Whitespace text nodes are dropped, when asked, by removing whitespace between tags.
+            var strip = ignoreWhitespaceText ? "replace(replace(X, '>\\s+<', '><'), '^\\s+|\\s+$', '')" : "replace(X, '^\\s+|\\s+$', '')";
             var expression = evaluator.CreateExpression(
-                "deep-equal(parse-xml-fragment(replace(serialize($result, map{'method':'xml','omit-xml-declaration':true()}), '^\\s+|\\s+$', '')), " +
-                "parse-xml-fragment(replace($expected, '^\\s+|\\s+$', '')))");
+                "deep-equal(parse-xml-fragment(" +
+                strip.Replace("X", "serialize($result, map{'method':'xml','omit-xml-declaration':true()})", StringComparison.Ordinal) + "), " +
+                "parse-xml-fragment(" + strip.Replace("X", "$expected", StringComparison.Ordinal) + "))");
             var context = expression.CreateDynamicContext(null);
             context.SetVariable(result, new SequenceExtent<IItem>(actual.Result.ToList()));
             context.SetVariable(expected, new StringValue(wanted));

@@ -17,11 +17,7 @@ namespace Saxon.Expr.Parser;
 /// Loop lifting: moves a subexpression that doesn't depend on a loop out of it, binding its
 /// value to a variable, so that it's evaluated once.
 /// </summary>
-/// <remarks>
-/// Saxon's <c>PseudoExpression</c>, which the Java doesn't lift out of, isn't ported yet. Trace
-/// messages go to
-/// <see cref="Configuration.Logger"/>.
-/// </remarks>
+/// <remarks>Trace messages go to <see cref="Configuration.Logger"/>.</remarks>
 public sealed class LoopLifter
 {
     /// <summary>Lifts what can be lifted out of loops in an expression.</summary>
@@ -188,7 +184,7 @@ public sealed class LoopLifter
                             if (expInfo.LoopLevel != childInfo.LoopLevel)
                             {
                                 var o = ExpressionTool.FindOperand(parent, child)!;
-                                if (exp.IsLiftable(_streaming) && !o.OperandRole.IsConstrainedClass)
+                                if (exp.IsLiftable(_streaming) && child is not PseudoExpression && !o.OperandRole.IsConstrainedClass)
                                 {
                                     var lifted = Lift(exp, child);
                                     o.ChildExpression = lifted;

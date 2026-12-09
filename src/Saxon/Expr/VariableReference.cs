@@ -139,6 +139,10 @@ public abstract class VariableReference : Expression, IBindingReference
         {
             if (_binding is Expression bindingExpression)
             {
+                if (_binding is Instruct.LocalParam lp && lp.ParentExpression is Instruct.LocalParamBlock block)
+                {
+                    return block.ParentExpression;
+                }
                 return bindingExpression;
             }
             var parent = ParentExpression;

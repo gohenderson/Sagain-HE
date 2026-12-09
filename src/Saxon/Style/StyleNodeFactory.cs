@@ -253,17 +253,15 @@ public class StyleNodeFactory : INodeFactory
     /// <param name="f">The element name's fingerprint.</param>
     public static bool IsNotPorted(int f) => f is
         StandardNames.XslAccept or StandardNames.XslAccumulator or StandardNames.XslAccumulatorRule or
-        StandardNames.XslAttributeSet or StandardNames.XslBreak or
+        StandardNames.XslAttributeSet or
         StandardNames.XslCharacterMap or StandardNames.XslEvaluate or StandardNames.XslExpose or
         StandardNames.XslFork or StandardNames.XslImportSchema or
-        StandardNames.XslItemType or StandardNames.XslIterate or
+        StandardNames.XslItemType or
         StandardNames.XslMerge or StandardNames.XslMergeAction or
-        StandardNames.XslMergeKey or StandardNames.XslMergeSource or StandardNames.XslNextIteration or
-        StandardNames.XslNumber or StandardNames.XslOnCompletion or
-        StandardNames.XslOnEmpty or StandardNames.XslOnNonEmpty or StandardNames.XslOutputCharacter or
-        StandardNames.XslOverride or StandardNames.XslPerformSort or StandardNames.XslResultDocument or
-        StandardNames.XslSourceDocument or StandardNames.XslUsePackage or
-        StandardNames.XslWherePopulated;
+        StandardNames.XslMergeKey or StandardNames.XslMergeSource or
+        StandardNames.XslOutputCharacter or
+        StandardNames.XslOverride or StandardNames.XslResultDocument or
+        StandardNames.XslSourceDocument or StandardNames.XslUsePackage;
 
     /// <summary>Makes the element for a name in the XSLT namespace, or null if it isn't an XSLT element.</summary>
     /// <param name="f">The name's fingerprint.</param>
@@ -294,6 +292,15 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslForEach => new XSLForEach(),
             StandardNames.XslForEachGroup => new XSLForEachGroup(),
             StandardNames.XslAnalyzeString => new XSLAnalyzeString(),
+            StandardNames.XslBreak => new XSLBreak(),
+            StandardNames.XslIterate => new XSLIterate(),
+            StandardNames.XslNextIteration => new XSLNextIteration(),
+            StandardNames.XslNumber => new XSLNumber(),
+            StandardNames.XslOnCompletion => new XSLOnCompletion(),
+            StandardNames.XslOnEmpty => new XSLOnEmpty(),
+            StandardNames.XslOnNonEmpty => new XSLOnNonEmpty(),
+            StandardNames.XslPerformSort => new XSLPerformSort(),
+            StandardNames.XslWherePopulated => new XSLWherePopulated(),
             StandardNames.XslMatchingSubstring or StandardNames.XslNonMatchingSubstring => new XSLMatchingSubstring(),
             StandardNames.XslFunction => new XSLFunction(),
             StandardNames.XslGlobalContextItem => new XSLGlobalContextItem(),

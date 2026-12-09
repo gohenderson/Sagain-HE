@@ -389,7 +389,16 @@ public static class Navigator
     /// dynamic context, so without the controller's remembered numbers.)
     /// </summary>
     /// <param name="node">The node.</param>
-    public static int GetNumberSimple(INodeInfo node)
+    public static int GetNumberSimple(INodeInfo node) => GetNumberSimple(node, null);
+
+    /// <summary>
+    /// The node's position, from 1, among its preceding siblings of the same kind and name,
+    /// as <c>xsl:number</c> with no attributes counts it. With a dynamic context, the
+    /// controller remembers the last number, to speed up numbering the following siblings.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <param name="context">The dynamic context, or null.</param>
+    public static int GetNumberSimple(INodeInfo node, Expr.IXPathContext? context)
     {
         INodePredicate same;
         var kind = (node ?? throw new ArgumentNullException(nameof(node))).NodeKind;
@@ -401,13 +410,250 @@ public static class Navigator
         {
             same = new PortableNamedXNodeType(kind, node.QName);
         }
+        var controller = context?.Controller;
         using var preceding = node.IteratePrecedingSiblingAxis(same);
+        var i = 1;
+        while (preceding.Next() is INodeInfo prev)
+        {
+            if (controller is not null)
+            {
+                var memo = controller.GetRememberedNumber(prev);
+                if (memo > 0)
+                {
+                    memo += i;
+                    controller.SetRememberedNumber(node, memo);
+                    return memo;
+                }
+            }
+            i++;
+        }
+        controller?.SetRememberedNumber(node, i);
+        return i;
+    }
+
+    /// <summary>
+    /// The number <c>xsl:number level="single"</c> gives a node: the position among its
+    /// preceding siblings that match <paramref name="count"/> of the first node, the node itself
+    /// or an ancestor, that matches it, within the nearest ancestor that matches
+    /// <paramref name="from"/>; 0 if there is none.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <param name="count">The count pattern, or null for nodes of the same kind and name.</param>
+    /// <param name="from">The from pattern, or null.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <exception cref="Trans.XPathException">Matching a pattern failed.</exception>
+    public static int GetNumberSingle(INodeInfo node, MatchPattern? count, MatchPattern? from, Expr.IXPathContext context)
+    {
+        if (node is null)
+        {
+            throw new ArgumentNullException(nameof(node));
+        }
+        if (count is null && from is null)
+        {
+            return GetNumberSimple(node, context);
+        }
+        var knownToMatch = false;
+        INodePredicate countTest;
+        if (count is null)
+        {
+            countTest = NodePredicateLambda.Of(n => node.QName.Equals(((INodeInfo)n).QName));
+            knownToMatch = true;
+        }
+        else
+        {
+            countTest = NodePredicateLambda.Of(n => count.Matches(n, context));
+        }
+        var target = node;
+        // code changed in 9.5 to fix issue described in spec bug 9840
+        if (!knownToMatch)
+        {
+            while (true)
+            {
+                if (countTest.Test(target))
+                {
+                    if (from is null)
+                    {
+                        break;
+                    }
+                    // see whether there is an ancestor node that matches the from pattern
+                    var anc = target;
+                    while (!from.MatchesItem(anc, context))
+                    {
+                        anc = (INodeInfo?)anc.Parent;
+                        if (anc is null)
+                        {
+                            // there's no ancestor that matches the "from" pattern
+                            return 0;
+                        }
+                    }
+                    // we've found the node to be counted
+                    break;
+                }
+                if (from is not null && from.MatchesItem(target, context))
+                {
+                    // if we find something that matches "from" before we find something that matches "count", exit
+                    return 0;
+                }
+                target = (INodeInfo?)target.Parent;
+                if (target is null)
+                {
+                    // found the root before finding a match on either "count" or "from"
+                    return 0;
+                }
+            }
+        }
+        // we've found the ancestor to count from
+        using var preceding = target.IteratePrecedingSiblingAxis(countTest);
         var i = 1;
         while (preceding.Next() is not null)
         {
             i++;
         }
         return i;
+    }
+
+    /// <summary>
+    /// The number <c>xsl:number level="any"</c> gives a node: how many nodes matching
+    /// <paramref name="count"/> precede it or are its ancestors (or itself), since the last node
+    /// matching <paramref name="from"/>. Without a from pattern or variables in the patterns,
+    /// the controller remembers the last node numbered by the instruction and its number.
+    /// </summary>
+    /// <param name="inst">The instruction (its location is the key for the remembered number).</param>
+    /// <param name="node">The node.</param>
+    /// <param name="count">The count pattern, or null for nodes of the same name.</param>
+    /// <param name="from">The from pattern, or null.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="hasVariablesInPatterns">Whether the patterns use variables.</param>
+    /// <exception cref="Trans.XPathException">Matching a pattern failed.</exception>
+    public static int GetNumberAny(Expr.Expression inst, INodeInfo node, MatchPattern? count, MatchPattern? from,
+                                   Expr.IXPathContext context, bool hasVariablesInPatterns)
+    {
+        if (inst is null)
+        {
+            throw new ArgumentNullException(nameof(inst));
+        }
+        if (node is null)
+        {
+            throw new ArgumentNullException(nameof(node));
+        }
+        INodeInfo? memoNode = null;
+        var memoNumber = 0;
+        var controller = (context ?? throw new ArgumentNullException(nameof(context))).Controller!;
+        var memoise = !hasVariablesInPatterns && from is null;
+        if (memoise && controller.GetUserData(inst.Location, "xsl:number") is object[] memo)
+        {
+            memoNode = (INodeInfo)memo[0];
+            memoNumber = (int)memo[1];
+        }
+        var num = 0;
+        INodePredicate countTest;
+        if (count is null)
+        {
+            if (node.HasFingerprint)
+            {
+                var reqFp = node.Fingerprint;
+                countTest = NodePredicateLambda.Of(n => reqFp == ((INodeInfo)n).Fingerprint);
+            }
+            else
+            {
+                var req = node.QName;
+                countTest = NodePredicateLambda.Of(n => req.Equals(((INodeInfo)n).QName));
+            }
+            num = 1;
+        }
+        else
+        {
+            countTest = NodePredicateLambda.Of(n => count.Matches(n, context));
+            if (count.MatchesItem(node, context))
+            {
+                num = 1;
+            }
+        }
+        // We use a special axis invented for the purpose: the union of the preceding and
+        // ancestor axes, but in reverse document order.
+        // Pass part of the filtering down to the axis iterator if possible.
+        INodePredicate filter;
+        if (from is null)
+        {
+            filter = countTest;
+        }
+        else if (from.UType == UType.Element && (count is null || count.UType == UType.Element))
+        {
+            filter = NodeKindType.Element;
+        }
+        else
+        {
+            filter = AnyXNodeType.Instance;
+        }
+        if (from is not null && from.MatchesItem(node, context))
+        {
+            return num;
+        }
+        using (var preceding = IteratePrecedingOrAncestorAxis(node, filter))
+        {
+            while (preceding.Next() is INodeInfo prev)
+            {
+                if (countTest.Test(prev))
+                {
+                    if (num == 1 && prev.Equals(memoNode))
+                    {
+                        num = memoNumber + 1;
+                        break;
+                    }
+                    num++;
+                }
+                if (from is not null && from.MatchesItem(prev, context))
+                {
+                    break;
+                }
+            }
+        }
+        if (memoise)
+        {
+            controller.SetUserData(inst.Location, "xsl:number", new object[] { node, num });
+        }
+        return num;
+    }
+
+    /// <summary>
+    /// The numbers <c>xsl:number level="multiple"</c> gives a node: for the node and each
+    /// ancestor that matches <paramref name="count"/>, outermost first and up to the nearest
+    /// that matches <paramref name="from"/>, its number among its siblings.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <param name="count">The count pattern, or null for nodes of the same name.</param>
+    /// <param name="from">The from pattern, or null.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <exception cref="Trans.XPathException">Matching a pattern failed.</exception>
+    public static IList<long> GetNumberMulti(INodeInfo node, MatchPattern? count, MatchPattern? from, Expr.IXPathContext context)
+    {
+        if (node is null)
+        {
+            throw new ArgumentNullException(nameof(node));
+        }
+        var v = new List<long>(5);
+        INodePredicate countTest = count is null
+            ? NodePredicateLambda.Of(n => node.QName.Equals(((INodeInfo)n).QName))
+            : NodePredicateLambda.Of(n => count.Matches(n, context));
+        INodeInfo? curr = node;
+        while (true)
+        {
+            if (countTest.Test(curr))
+            {
+                var num = GetNumberSingle(curr, count, null, context);
+                v.Insert(0, num);
+            }
+            if (from is not null && from.MatchesItem(curr, context))
+            {
+                break;
+            }
+            curr = (INodeInfo?)curr.Parent;
+            if (curr is null)
+            {
+                break;
+            }
+        }
+        return v;
     }
 
     // Each node kind's category, which orders siblings: namespaces, then attributes, then

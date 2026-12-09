@@ -1,0 +1,69 @@
+// Ported from net/sf/saxon/expr/instruct/OnEmptyExpr.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+
+
+using Saxon.Expr.Elab;
+using Saxon.Expr.Parser;
+using Saxon.Om;
+
+namespace Saxon.Expr.Instruct;
+
+/// <summary>
+/// The instruction <c>xsl:on-empty</c>: its content is evaluated only if the rest of the sequence constructor it is in produces nothing significant (see <see cref="ConditionalBlock"/>).
+/// </summary>
+/// <remarks>Export and streaming aren't ported.</remarks>
+public class OnEmptyExpr : UnaryExpression
+{
+    /// <summary>Makes the instruction.</summary>
+    /// <param name="base">Its content.</param>
+    public OnEmptyExpr(Expression @base)
+        : base(@base)
+    {
+    }
+
+    /// <inheritdoc/>
+    public override bool IsInstruction => true;
+
+    /// <inheritdoc/>
+    protected override OperandRole OperandRole => new(0, OperandUsage.Transmission);
+
+    /// <inheritdoc/>
+    /// <remarks>Marked as having side effects, to suppress optimizations such as loop-lifting.</remarks>
+    public override int IntrinsicDependencies => StaticProperty.HasSideEffects;
+
+    /// <inheritdoc/>
+    public override bool AllowExtractingCommonSubexpressions => false;
+
+    /// <inheritdoc/>
+    public override Expression TypeCheck(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
+    {
+        Operand.TypeCheck(visitor, contextInfo);
+        return this;
+    }
+
+    /// <inheritdoc/>
+    public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
+    {
+        Operand.Optimize(visitor, contextInfo);
+        return this;
+    }
+
+    /// <inheritdoc/>
+    public override Expression Copy(RebindingMap rebindings) => new OnEmptyExpr(BaseExpression.Copy(rebindings));
+
+    /// <inheritdoc/>
+    public override int GetImplementationMethod() => BaseExpression.GetImplementationMethod();
+
+    /// <inheritdoc/>
+    public override string ExpressionName => "onEmpty";
+
+    /// <inheritdoc/>
+    public override ISequenceIterator Iterate(IXPathContext context) => BaseExpression.Iterate(context);
+
+    /// <inheritdoc/>
+    public override Elaborator GetElaborator() => new SequenceInstr.SequenceInstrElaborator();
+}

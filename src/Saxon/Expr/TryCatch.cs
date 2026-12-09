@@ -274,6 +274,11 @@ public class TryCatch : Expression
                     {
                         // Evaluate the try expression eagerly, to flush out any errors.
                         result = tryEval.Evaluate(c1);
+                        // check for xsl:break within xsl:try - test iterate-035
+                        if (c1.GetTailCallInfo() is Instruct.BreakInstr breakInTry)
+                        {
+                            breakInTry.MarkContext(context);
+                        }
                     }
                     catch (XPathException err)
                     {
@@ -286,6 +291,11 @@ public class TryCatch : Expression
                         var c2 = context.NewContext();
                         c2.SetCurrentException(err);
                         var v = ExpressionTool.EagerEvaluate(clause.CatchOp.ChildExpression, c2);
+                        // check for xsl:break within xsl:catch - test iterate-036
+                        if (c2.GetTailCallInfo() is Instruct.BreakInstr breakInCatch)
+                        {
+                            breakInCatch.MarkContext(context);
+                        }
                         // As in the Java, the finally expression is evaluated here and again below.
                         finallyEval?.Evaluate(context);
                         return v.Iterate();

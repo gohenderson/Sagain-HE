@@ -1140,8 +1140,8 @@ Shape (idiomatic .NET, same behaviour):
   `WindowsTimeZones`, a table of their Windows names generated from CLDR's `windowsZones`
   (new in the port); Windows keeps less history than the IANA database. A moment outside
   the years 1 to 9999 is taken as the nearest one inside them (`DateTimeOffset`'s range).
-- `NumberFormatter` (`xsl:number`'s formatter, which comes with XSLT) is ported only in part,
-  as a static class with the test for letters and digits that `format-integer` uses.
+- `NumberFormatter` (`xsl:number`'s formatter) is ported with `xsl:number`; its static test for
+  letters and digits is the one `format-integer` uses.
 
 Checked against the Java: the "format-integer" section of `XPathReference.inputs.txt`
 (decimal-digit pictures and grouping in several digit families, ordinals, words, letters,
@@ -2000,7 +2000,13 @@ compatibility mode (`TypeChecker10`, `GeneralComparison10`, `ArithmeticExpressio
 a stylesheet or an instruction with `version="1.0"`; grouping (`xsl:for-each-group`, with the
 group iterators of `expr.sort` and the functions `current-group()` and
 `current-grouping-key()`); `xsl:analyze-string` with `xsl:matching-substring` and
-`xsl:non-matching-substring`, and `regex-group()`; `PreparedStylesheet`; and the instructions they compile
+`xsl:non-matching-substring`, and `regex-group()`; `xsl:number` (`NumberInstruction`,
+`NumberSequenceFormatter`, `NumberFormatter`, and the `Navigator.getNumber...` methods);
+`xsl:iterate` with `xsl:param`, `xsl:break`, `xsl:next-iteration` and `xsl:on-completion`
+(`IterateInstr`, `LocalParamBlock`, `BreakInstr`, `NextIteration`); `xsl:perform-sort`;
+`xsl:where-populated` (`WherePopulated`, `WherePopulatedOutputter`); `xsl:on-empty` and
+`xsl:on-non-empty` (`ConditionalBlock`, `OnEmptyExpr`, `OnNonEmptyExpr`,
+`SignificantItemDetector`); `PreparedStylesheet`; and the instructions they compile
 to that weren't ported yet (`Copy`, `MessageInstr`, `SequenceInstr`, `SortExpression`, the
 XSLT functions `current()`, `system-property()`, `element-available()` and the rest). The
 `XsltController` gets the initial template and its parameters, `applyTemplates` to a sequence
@@ -2053,17 +2059,26 @@ Shape (idiomatic .NET, same behaviour):
 - `AnalyzeString.precomputeRegex` puts the regex compiler's exception in the message with
   Java's `toString()`, its class name and message; the port's class name is
   `Saxon.Trans.XPathException`.
+- `xsl:iterate` runs as a loop with the Java's tail-call protocol (`XPathContextMajor`'s
+  `requestTailCall`, with the marker interface `ITailCallInfo` from `TailCallLoop`), so
+  `xsl:next-iteration` and `xsl:break` don't grow the stack; other tail calls aren't ported. As
+  in the Java, a `xsl:break` inside `xsl:try` is passed on, not caught.
+- `Controller`'s user data (`getUserData`/`setUserData`) and remembered number (the last node
+  numbered by `xsl:number level="any"`, compared by identity) come with `xsl:number`.
+- `ExpressionTool.allocateSlots` hands a pattern to the pattern's own `allocateSlots`, as the
+  Java does; the earlier port walked its operands, so the variable that `current()` in a
+  pattern outside a template rule's match (a `count`, `from` or `group-starting-with`) is bound
+  to got no slot. `LoopLifter` doesn't lift out of a pattern (`PseudoExpression`), and a
+  reference to a parameter of `xsl:iterate` is scoped to the `xsl:iterate`, as in the Java;
+  the earlier port had neither.
 - `ExpressionTool.changesXsltContext` checks for `xsl:result-document` when that is ported; the
   rest of its checks are.
 - An element not ported yet is an `AbsentExtensionElement` that reports SXNP0001 ("not
   supported yet by XsltSharp", `StyleNodeFactory.NotPortedErrorCode`) when compiled; at the top
   level it isn't also reported as misplaced (XTSE0010).
 
-Not ported yet, each failing with SXNP0001 when a stylesheet uses it:
-`xsl:number`, `xsl:iterate`, `xsl:merge`,
-`xsl:result-document`, `xsl:source-document`, `xsl:perform-sort`, `xsl:where-populated`,
-`xsl:on-empty`/`xsl:on-non-empty`, `xsl:fork`, `xsl:evaluate`, `xsl:break`/`xsl:next-iteration`,
-accumulators (and `use-accumulators` on `xsl:mode`), attribute sets (and `use-attribute-sets`),
+Not ported yet, each failing with SXNP0001 when a stylesheet uses it: `xsl:merge`,
+`xsl:result-document`, `xsl:source-document`, `xsl:fork`, `xsl:evaluate`, accumulators (and `use-accumulators` on `xsl:mode`), attribute sets (and `use-attribute-sets`),
 character maps (and `use-character-maps`), `xsl:import-schema`, packages (`xsl:package` with
 `xsl:use-package`, `xsl:override`, `xsl:expose`, `xsl:accept`, `xsl:original`), the
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
@@ -2073,10 +2088,11 @@ streaming (`streamable="yes"` is checked as a value and ignored), schema-aware p
 tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 163 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 201 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
 modes, parameters and tunnel parameters, functions, variables, sorting, keys, XPath 1.0
-compatibility mode, grouping, `xsl:analyze-string`, whitespace stripping,
+compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
+`xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, whitespace stripping,
 serialization, and static and dynamic errors) and compares the serialized result or the first
 error with what `tools/reference/XsltReference.java` gets from Saxon's Java, every one the same
 except for bug 79; `XsltTests`; and the W3C XSLT 3.0 test suite (TESTING.md), which the
@@ -2088,3 +2104,6 @@ Java bugs not kept:
   priority (0.0)", from the field not yet set, rather than the value given (SAXON-BUGS.md, 79).
 - `ForEach.typeCheck` drops a for-each whose select always fails (80; see `expr.instruct`
   above).
+- `XSLPerformSort.validate` casts a whitespace text child (kept by `xml:space="preserve"`) to
+  `StyleElement` when there is a `select` attribute, and fails with a `ClassCastException`; the
+  port skips it (SAXON-BUGS.md, 81).

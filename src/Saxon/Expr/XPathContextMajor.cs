@@ -130,6 +130,45 @@ public class XPathContextMajor : XPathContextMinor
     /// <param name="iterator">The iterator.</param>
     public void SetCurrentRegexIterator(Regex.IRegexIterator? iterator) => _currentRegexIterator = iterator;
 
+    /// <summary>
+    /// Asks for the enclosing loop to repeat or stop (<c>xsl:next-iteration</c>, <c>xsl:break</c>),
+    /// optionally overwriting the stack frame's first variables.
+    /// </summary>
+    /// <param name="targetFn">What asks.</param>
+    /// <param name="variables">The new values of the first variables, or null.</param>
+    public void RequestTailCall(ITailCallInfo targetFn, ISequence?[]? variables)
+    {
+        if (variables is not null)
+        {
+            if (variables.Length > StackFrame.Slots.Length)
+            {
+                StackFrame.Slots = (ISequence?[])variables.Clone();
+            }
+            else
+            {
+                Array.Copy(variables, 0, StackFrame.Slots, 0, variables.Length);
+            }
+        }
+        _tailCallInfo = targetFn;
+    }
+
+    /// <summary>What asked for a tail call since this was last called, or null; the request is cleared.</summary>
+    public ITailCallInfo? GetTailCallInfo()
+    {
+        var fn = _tailCallInfo;
+        _tailCallInfo = null;
+        return fn;
+    }
+
+    private ITailCallInfo? _tailCallInfo;
+
+    /// <summary>The values of all the variables in the stack frame.</summary>
+    public ISequence?[] GetAllVariableValues() => StackFrame.Slots;
+
+    /// <summary>Overwrites all the variables in the stack frame.</summary>
+    /// <param name="values">The new values.</param>
+    public void ResetAllVariableValues(ISequence?[] values) => StackFrame.Slots = values;
+
     /// <summary>What created this context (a closure, the controller, and so on), for diagnostics.</summary>
     public IContextOriginator? Origin { get; set; }
 
