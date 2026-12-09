@@ -256,8 +256,6 @@ public class StyleNodeFactory : INodeFactory
         StandardNames.XslEvaluate or StandardNames.XslExpose or
         StandardNames.XslImportSchema or
         StandardNames.XslItemType or
-        StandardNames.XslMerge or StandardNames.XslMergeAction or
-        StandardNames.XslMergeKey or StandardNames.XslMergeSource or
         StandardNames.XslOverride or
         StandardNames.XslSourceDocument or StandardNames.XslUsePackage;
 
@@ -312,6 +310,10 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslInclude => new XSLInclude(),
             StandardNames.XslKey => new XSLKey(),
             StandardNames.XslAccumulator => new XSLAccumulator(),
+            StandardNames.XslMerge => new XSLMerge(),
+            StandardNames.XslMergeAction => new XSLMergeAction(),
+            StandardNames.XslMergeKey => new XSLMergeKey(),
+            StandardNames.XslMergeSource => new XSLMergeSource(),
             StandardNames.XslAccumulatorRule => new XSLAccumulatorRule(),
             StandardNames.XslMap => new XSLMap(),
             StandardNames.XslMapEntry => new XSLMapEntry(),

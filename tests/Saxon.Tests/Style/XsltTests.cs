@@ -91,6 +91,17 @@ public class XsltTests
     }
 
     [Fact]
+    public void TextInAMergeIsXTSE0010()
+    {
+        // SAXON-BUGS.md 84: the Java reports the error with the placeholder code XXXX.
+        Run(Head + "<xsl:template name='xsl:initial-template'><xsl:merge xml:space='preserve'>text"
+            + "<xsl:merge-source select='1'><xsl:merge-key select='.'/></xsl:merge-source>"
+            + "<xsl:merge-action><out/></xsl:merge-action></xsl:merge></xsl:template></xsl:stylesheet>", out var error);
+        Assert.NotNull(error);
+        Assert.Equal("XTSE0010", error!.ErrorCode!.LocalPart);
+    }
+
+    [Fact]
     public void SortDataTypeNumberAndText()
     {
         var xsl = Head + "<xsl:output method='text'/><xsl:template name='xsl:initial-template'>"

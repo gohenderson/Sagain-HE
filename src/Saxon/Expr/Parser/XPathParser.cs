@@ -2239,11 +2239,23 @@ public class XPathParser
                 return new DynamicPartialApply(targetExp, fc.GetArguments());
             }
 
-            // There are special rules for certain functions appearing in a pattern. (The Java's
-            // rules for the current-merge-* functions come with xsl:merge.)
-            if (Language == ParsedLanguage.XsltPattern && exp.IsCallOn<RegexGroup>())
+            // There are special rules for certain functions appearing in a pattern
+            if (Language == ParsedLanguage.XsltPattern)
             {
-                return Literal.MakeEmptySequence();
+                if (exp.IsCallOn<RegexGroup>())
+                {
+                    return Literal.MakeEmptySequence();
+                }
+                if (exp.IsCallOn<CurrentMergeGroup>())
+                {
+                    Grumble("The current-merge-group() function cannot be used in a pattern", "XTSE3470", offset);
+                    return new ErrorExpression();
+                }
+                if (exp.IsCallOn<CurrentMergeKey>())
+                {
+                    Grumble("The current-merge-key() function cannot be used in a pattern", "XTSE3500", offset);
+                    return new ErrorExpression();
+                }
             }
         }
         else if (placeHolderSequence > 0)

@@ -141,7 +141,7 @@ public class XsltReferenceTests
     }
 
     // SAXON-BUGS.md 79: the Java's XTSE0530 message shows the priority field (still 0.0), not
-    // the attribute value that was wrong; the port shows the value. And 82, below.
+    // the attribute value that was wrong; the port shows the value. And 82 and 84, below.
     private static string Corrected(string javaLine) =>
         javaLine.EndsWith("!XTSE0530 Invalid numeric value for priority (0.0)", StringComparison.Ordinal)
         && javaLine.IndexOf("priority=\"x\"", StringComparison.Ordinal) >= 0
@@ -152,7 +152,10 @@ public class XsltReferenceTests
                 // fails; the port reports it as validation does.
                 ? javaLine.Substring(0, javaLine.Length - "!other".Length)
                   + "!XTSE0010 Only xsl:output-character is allowed within xsl:character-map"
-                : javaLine;
+                // SAXON-BUGS.md 84: the Java reports text in xsl:merge with the error code XXXX
+                : javaLine.EndsWith("\t!XXXX No character data is allowed within xsl:merge", StringComparison.Ordinal)
+                    ? javaLine.Replace("\t!XXXX ", "\t!XTSE0010 ")
+                    : javaLine;
 
     [Fact]
     public void ThePortAnswersAsTheJavaDoes()

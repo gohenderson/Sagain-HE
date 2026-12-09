@@ -115,6 +115,9 @@ public class EarlyEvaluationContext : IXPathContext
     public Sort.IGroupIterator? CurrentGroupIterator => throw NotAllowed();
 
     /// <inheritdoc/>
+    public Sort.MergeGroupingIterator? CurrentMergeGroupIterator => throw NotAllowed();
+
+    /// <inheritdoc/>
     public Regex.IRegexIterator? CurrentRegexIterator => throw NotAllowed();
 
     /// <summary>Zero: setting it does nothing.</summary>

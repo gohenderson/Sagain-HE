@@ -101,8 +101,8 @@ public class SystemFunctionCall : StaticFunctionCall, INegatable
             {
                 dep |= StaticProperty.DependsOnStaticContext;
             }
-            // (The Java also adds it for the current-merge-* functions, which come with xsl:merge.)
-            if (IsCallOn<RegexGroup>())
+            // (The Java also adds it for XSLT 4.0's current-merge-key-array(), which isn't ported.)
+            if (IsCallOn<RegexGroup>() || IsCallOn<CurrentMergeGroup>() || IsCallOn<CurrentMergeKey>())
             {
                 dep |= StaticProperty.DependsOnCurrentGroup;
             }
@@ -118,6 +118,14 @@ public class SystemFunctionCall : StaticFunctionCall, INegatable
 
     /// <inheritdoc/>
     public override int NetCost => TargetFunction.NetCost;
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// Calls on <c>current-merge-group()</c> and <c>current-merge-key()</c> aren't liftable
+    /// (Saxon bug 3652).
+    /// </remarks>
+    public override bool IsLiftable(bool forStreaming) =>
+        base.IsLiftable(forStreaming) && !IsCallOn<CurrentMergeGroup>() && !IsCallOn<CurrentMergeKey>();
 
     /// <inheritdoc/>
     /// <remarks>A call on <c>regex-group()</c> is scoped by the innermost <c>xsl:analyze-string</c>.</remarks>

@@ -86,6 +86,7 @@ public abstract class ApplyNextMatchingTemplate : Instruction, ITemplateCall
         c2.SetTunnelParameters(tunnels);
         c2.SetCurrentTemplateRule(rule);
         c2.SetCurrentComponent(modeComponent); // needed where the instruction is in a named template
+        c2.SetCurrentMergeGroupIterator(null);
         nh.Apply(output, c2);
     }
 }

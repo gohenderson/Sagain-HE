@@ -100,6 +100,7 @@ a test (CLAUDE.md).
 | 81 | `style/XSLPerformSort.validate` | A whitespace text child kept by `xml:space="preserve"` beside a `select` attribute fails with a `ClassCastException` | [#59] | No |
 | 82 | `style/XSLCharacterMap.assemble` | A child other than `xsl:output-character` fails with a `ClassCastException` before validation reports XTSE0010 | [#60] | No |
 | 83 | `expr/accum/AccumulatorManager.getAccumulatorData` | For a tree copied with its accumulator values (a tiny tree that records where it was copied from), the second request for an accumulator's values fails with XTDE3400 | [#63] | No |
+| 84 | `style/XSLMerge.validate` | Text in `xsl:merge` (kept by `xml:space="preserve"`) is reported with the placeholder error code XXXX, not XTSE0010 | [#64] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1425,6 +1426,21 @@ changes linked trees through the API.
   which expects XTSE0010 on that line.
 - **Reported to Saxonica:** no.
 
+### 84. `XSLMerge.validate` reports text in `xsl:merge` with the code XXXX
+
+- **Java:** `style/XSLMerge.java`, `validate()`.
+- **What goes wrong:** a text child of `xsl:merge` that isn't whitespace (kept, say, by
+  `xml:space="preserve"`) is reported with `compileError("No character data is allowed within
+  xsl:merge", "XXXX")`, a placeholder left in for the error code. The specification makes
+  it XTSE0010, the code every other element's content check uses.
+- **Confirmed:** on the Java reference build: `<xsl:merge xml:space="preserve">text<xsl:merge-source
+  ...` fails with "XXXX No character data is allowed within xsl:merge"
+  (`XsltReference.expected.txt`).
+- **Port:** reports XTSE0010 with the same message.
+- **Test:** `XsltTests.TextInAMergeIsXTSE0010`, and `XsltReferenceTests`, which expects
+  XTSE0010 on that line.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1475,3 +1491,4 @@ owner of this repository.
 [#59]: https://github.com/gohenderson/XsltSharp/pull/59
 [#60]: https://github.com/gohenderson/XsltSharp/pull/60
 [#63]: https://github.com/gohenderson/XsltSharp/pull/63
+[#64]: https://github.com/gohenderson/XsltSharp/pull/64
