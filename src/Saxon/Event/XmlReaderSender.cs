@@ -378,7 +378,9 @@ public static class XmlReaderSender
             if (_charsUsed > 0)
             {
                 var content = StringTool.Compress(_buffer, 0, _charsUsed, compress);
-                receiver.Characters(content, _lastTextNodeLocator, ReceiverOption.WholeTextNode);
+                // Without line numbering, the Java's text location is its live SAX locator, so
+                // where the parser is when the text is flushed
+                receiver.Characters(content, _lineNumbering ? _lastTextNodeLocator : CurrentLocation, ReceiverOption.WholeTextNode);
                 _charsUsed = 0;
             }
         }

@@ -67,6 +67,9 @@ public class Processor : Configuration.IApiProvider
     /// <summary>A new serializer, with no output set.</summary>
     public Serializer NewSerializer() => new(this);
 
+    /// <summary>Creates a builder that parses JSON text into XDM values.</summary>
+    public JsonBuilder NewJsonBuilder() => new(UnderlyingConfiguration);
+
     /// <summary>A new serializer writing to a stream.</summary>
     /// <param name="stream">The stream.</param>
     public Serializer NewSerializer(Stream stream)

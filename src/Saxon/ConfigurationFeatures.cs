@@ -220,11 +220,11 @@ public partial class Configuration
                     "COLLECTION_FINDER value must be a Saxon.Lib.CollectionFinder");
                 break;
             case FeatureCode.CollectionFinderClass:
-            {
-                var finder = InstantiateClassName<Resource.StandardCollectionFinder>(name, value);
-                CollectionFinder = finder.FindCollection;
-                break;
-            }
+                {
+                    var finder = InstantiateClassName<Resource.StandardCollectionFinder>(name, value);
+                    CollectionFinder = finder.FindCollection;
+                    break;
+                }
             case FeatureCode.DefaultCollation:
                 DefaultCollationName = value?.ToString() ?? throw new ArgumentNullException(nameof(value));
                 break;
@@ -316,19 +316,19 @@ public partial class Configuration
                 }
                 break;
             case FeatureCode.StripWhitespace:
-            {
-                var s = RequireString(name, value);
-                ISpaceStrippingRule rule = s switch
                 {
-                    "all" => AllElementsSpaceStrippingRule.Instance,
-                    "none" => NoElementsSpaceStrippingRule.Instance,
-                    "ignorable" => IgnorableSpaceStrippingRule.Instance,
-                    _ => throw new ArgumentException("Unrecognized value STRIP_WHITESPACE = '" + value +
-                                                     "': must be 'all', 'none', or 'ignorable'"),
-                };
-                ParseOptions = ParseOptions.WithSpaceStrippingRule(rule);
-                break;
-            }
+                    var s = RequireString(name, value);
+                    ISpaceStrippingRule rule = s switch
+                    {
+                        "all" => AllElementsSpaceStrippingRule.Instance,
+                        "none" => NoElementsSpaceStrippingRule.Instance,
+                        "ignorable" => IgnorableSpaceStrippingRule.Instance,
+                        _ => throw new ArgumentException("Unrecognized value STRIP_WHITESPACE = '" + value +
+                                                         "': must be 'all', 'none', or 'ignorable'"),
+                    };
+                    ParseOptions = ParseOptions.WithSpaceStrippingRule(rule);
+                    break;
+                }
             case FeatureCode.Timing:
                 IsTiming = RequireBoolean(name, value);
                 break;
@@ -371,25 +371,25 @@ public partial class Configuration
                 IsValidationWarnings = RequireBoolean(name, value);
                 break;
             case FeatureCode.XpathVersionForXsd:
-            {
-                var val = RequireInteger(name, value);
-                if (val is not (20 or 30 or 31 or 40))
                 {
-                    throw new ArgumentException("XPath version for XSD must be 20, 30, 31, or 40 (for XPath 2.0, 3.0, 3.1, 4.0)");
+                    var val = RequireInteger(name, value);
+                    if (val is not (20 or 30 or 31 or 40))
+                    {
+                        throw new ArgumentException("XPath version for XSD must be 20, 30, 31, or 40 (for XPath 2.0, 3.0, 3.1, 4.0)");
+                    }
+                    XPathVersionForXsd = val;
+                    break;
                 }
-                XPathVersionForXsd = val;
-                break;
-            }
             case FeatureCode.XpathVersionForXslt:
-            {
-                var val = RequireInteger(name, value);
-                if (val is not (20 or 30 or 305 or 31 or 40))
                 {
-                    throw new ArgumentException("XPath version for XSLT must be  must be 20, 30, 31, or 40 (for XPath 2.0, 3.0, 3.1, 4.0), or 305 (XPath 3.0 with XSLT-defined extensions)");
+                    var val = RequireInteger(name, value);
+                    if (val is not (20 or 30 or 305 or 31 or 40))
+                    {
+                        throw new ArgumentException("XPath version for XSLT must be  must be 20, 30, 31, or 40 (for XPath 2.0, 3.0, 3.1, 4.0), or 305 (XPath 3.0 with XSLT-defined extensions)");
+                    }
+                    XPathVersionForXslt = val;
+                    break;
                 }
-                XPathVersionForXslt = val;
-                break;
-            }
             case FeatureCode.XqueryAllowUpdate:
                 // The Java keeps the setting, and fails when an updating query is compiled; the
                 // port's StaticQueryContext has no XQuery Update at all.
@@ -420,24 +420,24 @@ public partial class Configuration
                 DefaultStaticQueryContext.IsPreserveNamespaces = RequireBoolean(name, value);
                 break;
             case FeatureCode.XqueryRequiredContextItemType:
-            {
-                var env = new IndependentContext(this);
-                env.SetXPathLanguageLevel(31);
-                try
                 {
-                    var type = new XPathParser(env).ParseSequenceType(value?.ToString() ?? "", env);
-                    if (type.Cardinality != StaticProperty.ExactlyOne)
+                    var env = new IndependentContext(this);
+                    env.SetXPathLanguageLevel(31);
+                    try
                     {
-                        throw new ArgumentException("Context item type must have no occurrence indicator");
+                        var type = new XPathParser(env).ParseSequenceType(value?.ToString() ?? "", env);
+                        if (type.Cardinality != StaticProperty.ExactlyOne)
+                        {
+                            throw new ArgumentException("Context item type must have no occurrence indicator");
+                        }
+                        DefaultStaticQueryContext.SetRequiredContextItemType(type.PrimaryType);
                     }
-                    DefaultStaticQueryContext.SetRequiredContextItemType(type.PrimaryType);
+                    catch (XPathException err)
+                    {
+                        throw new ArgumentException(err.Message, err);
+                    }
+                    break;
                 }
-                catch (XPathException err)
-                {
-                    throw new ArgumentException(err.Message, err);
-                }
-                break;
-            }
             case FeatureCode.XquerySchemaAware:
                 if (RequireBoolean(name, value))
                 {
@@ -449,48 +449,48 @@ public partial class Configuration
                 DefaultXsltCompilerInfo.IsSchemaAware = RequireBoolean(name, value);
                 break;
             case FeatureCode.XqueryVersion:
-            {
-                int qvn;
-                switch (value?.ToString())
                 {
-                    case "3.1":
-                        qvn = 31;
-                        break;
-                    case "4.0":
-                        qvn = 40;
-                        break;
-                    default:
-                        MakeErrorReporter().Report(new XmlProcessingIncident(
-                            "XQuery version ignored: only \"3.1\" and \"4.0\" are recognized", "SXWN9049").AsWarning());
-                        qvn = 40;
-                        break;
+                    int qvn;
+                    switch (value?.ToString())
+                    {
+                        case "3.1":
+                            qvn = 31;
+                            break;
+                        case "4.0":
+                            qvn = 40;
+                            break;
+                        default:
+                            MakeErrorReporter().Report(new XmlProcessingIncident(
+                                "XQuery version ignored: only \"3.1\" and \"4.0\" are recognized", "SXWN9049").AsWarning());
+                            qvn = 40;
+                            break;
+                    }
+                    DefaultStaticQueryContext.SetLanguageVersion(qvn);
+                    break;
                 }
-                DefaultStaticQueryContext.SetLanguageVersion(qvn);
-                break;
-            }
             case FeatureCode.XmlVersion:
-            {
-                var xv = RequireString(name, value);
-                if (xv is not ("1.0" or "1.1"))
                 {
-                    throw new ArgumentException("XML_VERSION value must be \"1.0\" or \"1.1\" as a String");
+                    var xv = RequireString(name, value);
+                    if (xv is not ("1.0" or "1.1"))
+                    {
+                        throw new ArgumentException("XML_VERSION value must be \"1.0\" or \"1.1\" as a String");
+                    }
+                    if (xv == "1.1")
+                    {
+                        throw new NotSupportedException("The port supports XML 1.0 only");
+                    }
+                    break;
                 }
-                if (xv == "1.1")
-                {
-                    throw new NotSupportedException("The port supports XML 1.0 only");
-                }
-                break;
-            }
             case FeatureCode.XsdVersion:
-            {
-                var xsdVn = RequireString(name, value);
-                if (xsdVn is not ("1.0" or "1.1"))
                 {
-                    throw new ArgumentException("XSD_VERSION value must be \"1.0\" or \"1.1\" as a String");
+                    var xsdVn = RequireString(name, value);
+                    if (xsdVn is not ("1.0" or "1.1"))
+                    {
+                        throw new ArgumentException("XSD_VERSION value must be \"1.0\" or \"1.1\" as a String");
+                    }
+                    XsdVersion = xsdVn == "1.0" ? Xsd10 : Xsd11;
+                    break;
                 }
-                XsdVersion = xsdVn == "1.0" ? Xsd10 : Xsd11;
-                break;
-            }
             case FeatureCode.XsltEnableAssertions:
                 DefaultXsltCompilerInfo.IsAssertionsEnabled = RequireBoolean(name, value);
                 break;
@@ -501,25 +501,25 @@ public partial class Configuration
                 DefaultXsltCompilerInfo.DefaultInitialTemplate = StructuredQName.FromClarkName(RequireString(name, value));
                 break;
             case FeatureCode.XsltVersion:
-            {
-                int xsltVersion;
-                switch (value?.ToString())
                 {
-                    case "3.0":
-                        xsltVersion = 30;
-                        break;
-                    case "4.0":
-                        xsltVersion = 40;
-                        break;
-                    default:
-                        MakeErrorReporter().Report(new XmlProcessingIncident(
-                            "XSLT version ignored: only \"3.0\" and \"4.0\" are recognized", "SXWN9020").AsWarning());
-                        xsltVersion = 30;
-                        break;
+                    int xsltVersion;
+                    switch (value?.ToString())
+                    {
+                        case "3.0":
+                            xsltVersion = 30;
+                            break;
+                        case "4.0":
+                            xsltVersion = 40;
+                            break;
+                        default:
+                            MakeErrorReporter().Report(new XmlProcessingIncident(
+                                "XSLT version ignored: only \"3.0\" and \"4.0\" are recognized", "SXWN9020").AsWarning());
+                            xsltVersion = 30;
+                            break;
+                    }
+                    DefaultXsltCompilerInfo.XsltVersion = xsltVersion;
+                    break;
                 }
-                DefaultXsltCompilerInfo.XsltVersion = xsltVersion;
-                break;
-            }
             case FeatureCode.ResourceResolver:
                 ResourceResolver = value as IResourceResolver ?? throw new ArgumentException(
                     "RESOURCE_RESOLVER value must be an instance of Saxon.Lib.IResourceResolver");

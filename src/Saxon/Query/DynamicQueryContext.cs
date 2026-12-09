@@ -33,6 +33,7 @@ public class DynamicQueryContext
     public DynamicQueryContext(Configuration config)
     {
         Configuration = config ?? throw new ArgumentNullException(nameof(config));
+        TraceFunctionDestination = config.Logger;
     }
 
     /// <summary>The configuration.</summary>
@@ -81,7 +82,7 @@ public class DynamicQueryContext
     /// default (the configuration's error reporter).</summary>
     public IErrorReporter? ErrorReporter { get; set; }
 
-    /// <summary>Where <c>trace()</c> writes, or null for the controller's default.</summary>
+    /// <summary>Where <c>trace()</c> writes: the configuration's logger unless set, or null for nowhere.</summary>
     public Logger? TraceFunctionDestination { get; set; }
 
     /// <summary>The current date and time, or null to use the clock.</summary>
@@ -116,10 +117,7 @@ public class DynamicQueryContext
         {
             controller.ErrorReporter = ErrorReporter;
         }
-        if (TraceFunctionDestination is not null)
-        {
-            controller.TraceFunctionDestination = TraceFunctionDestination;
-        }
+        controller.TraceFunctionDestination = TraceFunctionDestination;
         if (_currentDateTime is not null)
         {
             controller.SetCurrentDateTime(_currentDateTime);

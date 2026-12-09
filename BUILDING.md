@@ -70,7 +70,29 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
     tests/Saxon.Tests/Functions/TransformReference.inputs.txt > tests/Saxon.Tests/Functions/TransformReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/FunctionReference.java \
     tests/Saxon.Tests/Functions/FunctionReference.inputs.txt > tests/Saxon.Tests/Functions/FunctionReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/FeatureReference.java \
+    tests/Saxon.Tests/Api/FeatureReference.inputs.txt > tests/Saxon.Tests/Api/FeatureReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/CommandLineReference.java \
+    tests/Saxon.Tests/Cmd/CommandLineReference.inputs.txt tests/Saxon.Tests/Cmd/CommandLineReference \
+    > tests/Saxon.Tests/Cmd/CommandLineReference.expected.txt
 ```
+
+CommandLineReference runs each command in a new JVM, in the folder given as its second
+argument, so it takes a minute or so.
+
+## The command line
+
+`src/Saxon.Cmd` builds the `xsltsharp` program, the port's `net.sf.saxon.Transform` and
+`net.sf.saxon.Query`:
+
+```sh
+dotnet build src/Saxon.Cmd -f net10.0
+dotnet src/Saxon.Cmd/bin/Debug/net10.0/xsltsharp.dll transform -s:in.xml -xsl:style.xsl -o:out.xml
+dotnet src/Saxon.Cmd/bin/Debug/net10.0/xsltsharp.dll query -q:query.xq
+```
+
+The options are Saxon's (`-?` lists them); ARCHITECTURE.md ("The command line") lists the
+few that aren't available.
 
 ## A new Saxon-HE release
 

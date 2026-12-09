@@ -71,11 +71,13 @@ jobs:
         run: |
           # Saxon's dependencies too (from the smoke test): NodeReference builds the tiny tree.
           jar="java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)"
-          for name in Str/StrReference Value/ValueReference Value/CalendarReference Om/OmReference Om/SequenceReference Om/NodeReference Tree/TinyTreeReference Tree/LinkedTreeReference Sxpath/XPathReference Query/QueryReference Regex/RegexReference Pattern/PatternReference Trans/ModeReference Style/XsltReference Api/ApiReference Functions/TransformReference Functions/FunctionReference; do
+          for name in Str/StrReference Value/ValueReference Value/CalendarReference Om/OmReference Om/SequenceReference Om/NodeReference Tree/TinyTreeReference Tree/LinkedTreeReference Sxpath/XPathReference Query/QueryReference Regex/RegexReference Pattern/PatternReference Trans/ModeReference Style/XsltReference Api/ApiReference Functions/TransformReference Functions/FunctionReference Api/FeatureReference Cmd/CommandLineReference; do
             program=tools/reference/$(basename "$name").java
             dir=tests/Saxon.Tests/$(dirname "$name")
             base=$(basename "$name")
-            java -cp "$jar" "$program" "$dir/$base.inputs.txt" > "/tmp/$base.txt"
+            # The second argument is the folder of the files the inputs read; only
+            # CommandLineReference uses it.
+            java -cp "$jar" "$program" "$dir/$base.inputs.txt" "$dir/$base" > "/tmp/$base.txt"
             if ! diff -u "$dir/$base.expected.txt" "/tmp/$base.txt" > "/tmp/$base.diff"; then
               head -n 40 "/tmp/$base.diff"
               echo "::error title=Reference answers::$base.expected.txt isn't what the Java says. Regenerate it (BUILDING.md)."

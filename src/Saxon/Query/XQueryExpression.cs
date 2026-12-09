@@ -192,6 +192,11 @@ public class XQueryExpression : ILocation
             }
             _pushEvaluator(dest, context);
         }
+        catch (XPathException err)
+        {
+            controller.ReportFatalError(err);
+            throw;
+        }
         finally
         {
             dest.Close();

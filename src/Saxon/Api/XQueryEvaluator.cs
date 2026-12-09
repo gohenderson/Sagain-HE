@@ -149,7 +149,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
         set => UnderlyingQueryContext.ErrorReporter = value;
     }
 
-    /// <summary>Where <c>trace()</c> writes, or null for the default.</summary>
+    /// <summary>Where <c>trace()</c> writes: the configuration's logger unless set, or null for nowhere.</summary>
     public Logger? TraceFunctionDestination
     {
         get => UnderlyingQueryContext.TraceFunctionDestination;
