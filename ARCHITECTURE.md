@@ -187,9 +187,11 @@ Bottom-up, so each step can be tested on its own against the Java:
    2. Modes and template rules (`trans`, `trans.rules`, `apply-templates`, `call-template`,
       `next-match`, `apply-imports`, parameters: done).
    3. The stylesheet compiler (`style`) and a driver for the W3C XSLT 3.0 tests; first the
-      linked tree (`tree.linked`) that the compiler reads stylesheets into (done).
-   4. The rest of the instructions: sorting, grouping, numbering, keys, `analyze-string`,
-      `iterate`, `merge`, `result-document`, accumulators.
+      linked tree (`tree.linked`) that the compiler reads stylesheets into (done), then the
+      compiler with the core instructions and declarations (done).
+   4. The rest of the instructions: grouping, numbering, keys, `analyze-string`, `iterate`,
+      `merge`, `result-document`, accumulators, attribute sets, character maps, and XPath 1.0
+      compatibility mode.
    5. Packages and the XSLT API.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
@@ -1079,8 +1081,11 @@ Shape (idiomatic .NET, same behaviour):
   nothing calls, aren't ported. `NamespaceReducer`, which in 13.1 records no namespaces (only
   the depth of open elements), keeps what can be seen: it passes everything on, knows only
   `xml` and the null namespace, and throws on an end tag with no start tag.
-- Not ported yet: leaving the method out (`UncommittedSerializer`, which chooses xml or html
-  by the first element); it throws `NotSupportedException`. `XML10ContentChecker` (for XML 1.1 input), `TreeReceiver`, and the
+- With no method, `UncommittedSerializer` (with `event.EventBuffer`, and `event.Event` as
+  `ReceiverEvent`, as a class named `Event` would clash with the namespace) holds the events
+  back until the first element chooses html, xhtml or xml; its destination is an
+  `IUnicodeWriter`, as for the factory, and `Abortable` is its `Abort` method.
+  `XML10ContentChecker` (for XML 1.1 input), `TreeReceiver`, and the
   validation filter of schema-aware Saxon aren't ported. Saxon-PE's methods and
   `saxon:next-in-chain` (XSLT) aren't in Saxon-HE.
 - A user-defined method, a class the Java loads by name, isn't loaded (SECURITY.md): it is
@@ -1577,8 +1582,8 @@ Checked against the Java: `QueryReferenceTests` compiles and runs each query of
 Saxon's Java XQuery API gives (`tools/reference/QueryReference.java`). QT3's XQuery tests run
 with `--xquery` (TESTING.md).
 
-Java bugs not kept (each has a test in `XQueryTests`, and each was checked against the Java
-reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+Java bugs not kept (each has a test in `XQueryTests` or `XsltTests`, and each was checked against
+the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 - `StaticQueryContext.declareGlobalVariable` makes a literal with no retained static context,
   so any query compiled with a variable whose value is a node throws `NullPointerException`;
@@ -1620,8 +1625,8 @@ Differences:
 - The order of the groups of `group by` is implementation-dependent. The Java's comes from a
   `HashMap`; the port's groups come in the order of their first tuples. Queries that need an
   order say `order by` after `group by` (as QT3's tests do).
-- A sort key with a `data-type` (XSLT's `xsl:sort`) throws `NotSupportedException`; XQuery
-  doesn't make them.
+- A sort key with a `data-type` (XSLT's `xsl:sort`) uses `TextComparer` or `NumericComparer`
+  (`NumericComparer11` for XSD 1.1), ported with XSLT.
 
 Not ported yet: XQuery 4.0's clauses (`for member`, `for key`/`value`, `while`, and
 destructuring `let`), which throw `NotSupportedException`; Saxon's `trace` clause
@@ -1689,9 +1694,15 @@ Differences:
 
 Not ported: validation (strict, lax and by type, and the schema parts of `FixedElement`,
 `CopyOf` and `AttributeCreator`, which throw `NotSupportedException`; Saxon-HE has no schemas),
-text-only document nodes (`TextFragmentValue`, which only XSLT's temporary trees use), `cdata`
-and disable-output-escaping on `ValueOf` (XSLT), copying accumulators and line numbers, export,
-streaming, and XQuery 4.0's deep update (`update map`, `update array`).
+`cdata` on `ValueOf` (XSLT), copying accumulators and line numbers, export, streaming, and
+XQuery 4.0's deep update (`update map`, `update array`).
+
+With XSLT: a temporary tree that holds only text (`<xsl:variable name="v">text</xsl:variable>`)
+is built as a tiny tree with one text node, where the Java makes a `TextFragmentValue`, a
+lighter document node of its own; the nodes answer the same. `ElementCreator`'s check that
+an element needn't be validated lets strip and preserve through, as Saxon-HE's schema
+(`MinimalSchema.getElementValidator`) does nothing for them. `ValueOf` takes a null select,
+which `xsl:value-of` with content sets later, as the Java does.
 
 Checked against the Java: the node constructor sections of `QueryReference.inputs.txt`, and
 QT3's XQuery tests, which now check `assert-xml` (the driver serializes the result and compares
@@ -1707,6 +1718,10 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `NamespaceConstructor`'s elaborators drop the prefix `checkPrefix` returns, so a computed
   prefix keeps its surrounding whitespace (`namespace {" p "} {...}` makes the prefix " p ");
   the port uses the checked prefix.
+- `ForEach.typeCheck` replaces the instruction by an empty sequence when its select's item type
+  is `ErrorType`, which is the type of an expression that always fails as well as of an empty
+  one, so `xsl:for-each select="error(...)"` outputs nothing instead of failing (80); the port
+  drops only an empty select.
 
 ### `net.sf.saxon.query` and `expr`: try/catch, typeswitch, switch, string constructors and module imports
 
@@ -1849,13 +1864,11 @@ declared visibility and push evaluator; `Instruction` gets `assembleParams` and
 
 Shape (idiomatic .NET, same behaviour):
 
-- The stylesheet compiler and packages aren't ported yet, so for now: a `RuleManager` is made
-  from the configuration (the Java's is made for a `StylesheetPackage`, and adds each mode's
-  component to it); a component has no containing or declaring package; `SimpleMode.AddRule`
-  and `RuleManager.RegisterRule` take the import precedences where the Java takes the
-  `StylesheetModule` they come from; and an `XsltController` is given its rule manager, where
-  the Java's gets it from the `PreparedStylesheet`, and its initial mode is one of the rule
-  manager's modes. `XsltController.ApplyTemplates` applies the initial mode to a sequence.
+- A `RuleManager` can be made from a configuration alone (for tests, such as `ModeReference`),
+  as well as for a `StylesheetPackage` as in the Java, when it adds each mode's component to
+  the package. `SimpleMode.AddRule` and `RuleManager.RegisterRule` take the import
+  precedences where the Java takes the `StylesheetModule` they come from. Packages aren't
+  ported yet, so a component has no containing or declaring package.
 - Tail calls aren't ported (as for functions): `Mode.ApplyTemplates`, `TemplateRule.Apply` and
   `NamedTemplate.Expand` return nothing, and `xsl:apply-templates`, `xsl:call-template` and
   `xsl:next-match` in a tail position are evaluated at once (`ApplyTemplatesPackage`,
@@ -1878,12 +1891,11 @@ Shape (idiomatic .NET, same behaviour):
 
 Not ported: tracing (trace listeners, `TemplateRuleTraceListener`, mode tracing), exporting and
 explaining modes, rules and templates, streaming, accumulators (`use-accumulators` throws
-`NotSupportedException`), compound modes (`CompoundMode`, for `xsl:override`), binding slots
-(which come with packages: every call has a fixed target), the XSLT 4.0 `on-no-match=
+`NotSupportedException`), compound modes (`CompoundMode`, for `xsl:override`), the XSLT 4.0 `on-no-match=
 "shallow-copy-all"` and `xsl:mode/@as` (`ShallowCopyAllRuleSet`, `RuleSetWithTypeCheck`: both
 throw `NotSupportedException`), the rule optimizer hooks (which do nothing in Saxon-HE), and the
-rest of `XsltController` (the initial template and its parameters, messages, result documents,
-attribute sets, the principal output gatekeeper).
+rest of `XsltController` (result documents, attribute sets, the principal output gatekeeper),
+which comes with the instructions that use it.
 
 Checked against the Java: `ModeReference.inputs.txt`, about 40 small tests that build modes,
 template rules and named templates with `tools/reference/ModeReference.java` as the stylesheet
@@ -1965,3 +1977,80 @@ Java bugs not kept:
   new ID (77).
 - `LinkedTreeBuilder.getCurrentLeafNode` is null while the tree is built, so
   `LinkedBuilderMonitor` marks no text, comment or processing instruction (78).
+
+### `net.sf.saxon.style`, `trans` and `expr.instruct`: the stylesheet compiler
+
+Ported: the compiler's frame, `Compilation`, `CompilerInfo`, `StylesheetModule`,
+`PrincipalStylesheetModule`, `StylesheetPackage`, `ComponentDeclaration`, `StyleNodeFactory`,
+`StyleElement`, `UseWhenFilter` and `UseWhenStaticContext`, `ExpressionContext`,
+`AttributeValueTemplate`, `TextValueTemplateNode`, `SourceBinding`, `DataElement`,
+`AbsentExtensionElement`, `LiteralResultElement` (with simplified stylesheets) and
+`StylesheetFunctionLibrary`; the declarations `xsl:stylesheet`/`xsl:transform` (`XSLStylesheet`,
+`XSLModuleRoot`), `xsl:include`, `xsl:import`, `xsl:template`, `xsl:function`, `xsl:variable`,
+`xsl:param`, `xsl:mode`, `xsl:output`, `xsl:strip-space` and `xsl:preserve-space`,
+`xsl:namespace-alias`, `xsl:decimal-format`, `xsl:global-context-item`; the instructions
+`xsl:apply-templates`, `xsl:call-template`, `xsl:next-match`, `xsl:apply-imports`,
+`xsl:with-param`, `xsl:for-each`, `xsl:sort`, `xsl:if`, `xsl:choose`, `xsl:sequence`,
+`xsl:value-of`, `xsl:text`, `xsl:element`, `xsl:attribute`, `xsl:comment`,
+`xsl:processing-instruction`, `xsl:namespace`, `xsl:document`, `xsl:copy`, `xsl:copy-of`,
+`xsl:message`, `xsl:assert`, `xsl:try`/`xsl:catch`, `xsl:map`, `xsl:map-entry`,
+`xsl:context-item` and `xsl:fallback`; `PreparedStylesheet`; and the instructions they compile
+to that weren't ported yet (`Copy`, `MessageInstr`, `SequenceInstr`, `SortExpression`, the
+XSLT functions `current()`, `system-property()`, `element-available()` and the rest). The
+`XsltController` gets the initial template and its parameters, `applyTemplates` to a sequence
+and `callTemplate`, and messages (`StandardMessageHandler`); the `Controller` gets source
+documents with the stylesheet's whitespace stripping (`makeSourceTree`, `Stripper`,
+`SelectedElementsSpaceStrippingRule`, `StylesheetSpaceStrippingRule`), which `doc()` uses too.
+
+Shape (idiomatic .NET, same behaviour):
+
+- `expr.instruct.Copy` is `CopyInstr`, as `Copy` is a method of every expression.
+- `XsltController.MessageHandler` is an `Action<Api.Message>` (the Java's
+  `Consumer<Message>`).
+- `Compilation`'s record classes are a small class and a value tuple (records need
+  `IsExternalInit`, which .NET Framework 4.8 lacks).
+- `StyleElement.ObjectName` and `ProcessStandardAttributes` are virtual, for the overrides of
+  `xsl:mode` and literal result elements, where the Java's subclasses shadow them.
+- A `RuleManager` made for a package adds each mode's component to it, as the Java does, so a
+  stylesheet's modes are found through the package's component index.
+- A function call (`UserFunctionCall`) is a component invocation, as in the Java: in a
+  stylesheet it is bound through a binding slot, and the called function becomes the current
+  component, so that a `xsl:call-template` in a function body finds its template. A function's
+  new context starts with its own component current (`UserFunction.makeNewContext`), and so
+  does a global variable's evaluation: references to global variables have no binding slots
+  here, so the target is the variable's own component, as the Java's is without one.
+- An element not ported yet is an `AbsentExtensionElement` that reports SXNP0001 ("not
+  supported yet by XsltSharp", `StyleNodeFactory.NotPortedErrorCode`) when compiled; at the top
+  level it isn't also reported as misplaced (XTSE0010).
+
+Not ported yet, each failing with SXNP0001 when a stylesheet uses it: `xsl:for-each-group`,
+`xsl:number`, `xsl:key`, `xsl:analyze-string`, `xsl:iterate`, `xsl:merge`,
+`xsl:result-document`, `xsl:source-document`, `xsl:perform-sort`, `xsl:where-populated`,
+`xsl:on-empty`/`xsl:on-non-empty`, `xsl:fork`, `xsl:evaluate`, `xsl:break`/`xsl:next-iteration`,
+accumulators (and `use-accumulators` on `xsl:mode`), attribute sets (and `use-attribute-sets`),
+character maps (and `use-character-maps`), `xsl:import-schema`, packages (`xsl:package` with
+`xsl:use-package`, `xsl:override`, `xsl:expose`, `xsl:accept`, `xsl:original`), the
+`separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
+parameters. The XSLT functions that need those (`key()`, `current-group()`, `regex-group()`,
+`document()`, `accumulator-before()` and the rest) throw `NotSupportedException`. XPath 1.0
+compatibility mode (a stylesheet with `version="1.0"`: `TypeChecker10`, `GeneralComparison10`,
+`ArithmeticExpression10`) throws `NotSupportedException` when an expression needs it. Also
+not ported: memo functions (`cache="yes"` and `new-each-time="no"` give an ordinary function),
+streaming (`streamable="yes"` is checked as a value and ignored), schema-aware processing,
+tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
+modes), so deep recursion uses the .NET stack.
+
+Checked against the Java: `XsltReferenceTests` compiles and runs the 110 stylesheets of
+`XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
+modes, parameters and tunnel parameters, functions, variables, sorting, whitespace stripping,
+serialization, and static and dynamic errors) and compares the serialized result or the first
+error with what `tools/reference/XsltReference.java` gets from Saxon's Java, every one the same
+except for bug 79; `XsltTests`; and the W3C XSLT 3.0 test suite (TESTING.md), which the
+`Saxon.Xslt30` driver runs.
+
+Java bugs not kept:
+
+- `XSLTemplate.prepareAttributes` reports an invalid `priority` as "Invalid numeric value for
+  priority (0.0)", from the field not yet set, rather than the value given (SAXON-BUGS.md, 79).
+- `ForEach.typeCheck` drops a for-each whose select always fails (80; see `expr.instruct`
+  above).

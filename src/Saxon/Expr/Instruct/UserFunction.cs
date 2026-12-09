@@ -132,6 +132,22 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator
         MinimumArity = parameters.Count(p => p.IsRequired);
     }
 
+    /// <summary>How far calls of an XSLT function may be merged (its <c>new-each-time</c> attribute).</summary>
+    public enum FunctionDeterminism
+    {
+        /// <summary>Every call gives the same result for the same arguments (<c>new-each-time="no"</c>).</summary>
+        Deterministic,
+
+        /// <summary>Every call creates new nodes (<c>new-each-time="yes"</c>, the default).</summary>
+        Proactive,
+
+        /// <summary>Calls may or may not be merged (<c>new-each-time="maybe"</c>).</summary>
+        Elidable,
+    }
+
+    /// <summary>The function's determinism: proactive unless an XSLT function says otherwise.</summary>
+    public FunctionDeterminism Determinism { get; set; } = FunctionDeterminism.Proactive;
+
     /// <summary>The number of arguments that must be supplied.</summary>
     public int MinimumArity { get; private set; }
 
@@ -199,6 +215,12 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator
     /// <summary>Counts a reference to the function.</summary>
     public void IncrementReferenceCount() => ReferenceCount++;
 
+    /// <summary>
+    /// Whether the function overrides an extension function of the same name (XSLT
+    /// <c>override-extension-function</c>, or <c>override</c> in XSLT 2.0); true by default.
+    /// </summary>
+    public bool IsOverrideExtensionFunction { get; set; } = true;
+
     /// <summary>Type-checks the body, and checks it against the declared result type.</summary>
     /// <param name="visitor">The expression visitor.</param>
     /// <exception cref="XPathException">A static error in the body.</exception>
@@ -242,7 +264,9 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator
             throw new ArgumentNullException(nameof(callingContext));
         }
         var c2 = callingContext.NewCleanContext();
-        // The Java also sets XSLT's temporary output state, output URI and current component.
+        // The Java also sets XSLT's temporary output state and output URI, which come with
+        // xsl:result-document.
+        c2.SetCurrentComponent(DeclaringComponent); // the caller overrides it if necessary
         c2.Origin = originator;
         return c2;
     }

@@ -11,6 +11,8 @@
     (`dotnet format --verify-no-changes`), runs the xUnit tests on net6.0, net7.0, net8.0,
     net9.0, net10.0 and net11.0 (net6.0 and net7.0 as programs: BUILDING.md), and packs the library.
   - *.NET Framework 4.8 tests*: the tests on .NET Framework 4.8, on Windows.
+- **QT3 conformance** and **XSLT 3.0 conformance** (`build.yml`): the W3C test suites, below;
+  they report pass rates in the job summary and don't fail the build.
 - **CodeQL** (`codeql.yml`): code scanning of the workflows and the C# (not the Java original: SECURITY.md).
 
 ## The tests
@@ -230,6 +232,19 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   `ModeTests` covers the rule manager, the controller's initial mode, context item
   requirements, parameter sets and mode properties.
 
+- The XSLT stylesheet compiler (`style`, and `XsltController`): `tools/reference/XsltReference.java`,
+  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (110 stylesheets, one a line: literal
+  result elements and attribute value templates, text value templates, the core instructions
+  and declarations, modes and `on-no-match`, named templates, parameters and tunnel parameters,
+  functions, global and local variables and their circularities, sorting, whitespace
+  stripping, `use-when`, simplified stylesheets, `xsl:output` and the
+  serializer with no method, and static and dynamic errors; each run against the source
+  document of the `doc` line before it, or with `xsl:initial-template` after `nodoc`) and
+  `XsltReference.expected.txt` (the serialized result, or the first error's code and message).
+  `XsltReferenceTests` compiles and runs each with the port and expects the same, except where
+  SAXON-BUGS.md records a Java bug the port doesn't keep (79); `XsltTests` covers those
+  differences and the parts added for it.
+
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
 
@@ -298,5 +313,38 @@ dotnet run --project tests/Saxon.Qt3 -c Release -- /tmp/qt3tests 'prod-*' --xque
 ```
 
 Name test sets (a trailing `*` matches a prefix), or none for all of them. Still to come:
-comparing the pass rate with the Java reference's on the same catalogue, and the XSLT 3.0
-test suite.
+comparing the pass rate with the Java reference's on the same catalogue.
+
+### XSLT 3.0
+
+`tests/Saxon.Xslt30` runs the [XSLT 3.0 test suite](https://github.com/w3c/xslt30-test) through
+the port's stylesheet compiler (`Compilation.CompileSingletonPackage`) and `XsltController`,
+with the same counts and options as the QT3 driver:
+
+- *N/A*: the test's dependencies leave it out of Saxon-HE's XSLT 3.0, as Saxonica's own runner
+  (`runner/saxon/test-saxon-ee.xsl` in the suite) decides for Saxon-EE, less what Saxon-HE
+  hasn't got: schema awareness, streaming and XSD 1.1. Also left out: XML 1.1 (System.Xml reads
+  XML 1.0 only) and the `dtd` feature (an `XmlReader` doesn't report the attribute types a DTD
+  declares, so DTD-declared IDs aren't IDs: ARCHITECTURE.md, the tiny tree), and the test
+  cases Saxonica's runner leaves out. A `spec` dependency must include XSLT 3.0.
+- *not run*: packages, `initial-function`, collections and schemas.
+
+A test's static parameters (its own and its environment's) are set on the compiler, the others
+on the controller. The principal source (role ".") becomes the global context item and the
+initial match selection; other sources with a URI are found by `doc()` through an
+`IResourceResolver`. The initial template, initial mode and its `select` are used as given;
+with none, templates are applied to the source, or `xsl:initial-template` is called. Messages
+are dropped. The result is a document (the raw result with `tree="no"`), and is serialized
+too, with the stylesheet's `xsl:output`, when the test asks for it or an assertion looks at
+the serialization. `assert-xml` (with or without a file) passes when the serialized result and
+the expected XML, without whitespace at their ends, parse to deep-equal fragments;
+`assert-serialization` compares the text, also without whitespace at the ends. Each test runs
+on a thread with a 256 MB stack and is failed after 30 seconds. `XSLT30_STACK=1` adds the
+stack trace to a crash's message. CI's *XSLT 3.0 conformance* job runs it all at a fixed
+commit. To run it yourself:
+
+```sh
+git clone https://github.com/w3c/xslt30-test /tmp/xslt30-test
+git -C /tmp/xslt30-test checkout fddf1cf920087e791f13315d68dfbe874d97dc56
+dotnet run --project tests/Saxon.Xslt30 -c Release -- /tmp/xslt30-test template 'apply-*' --failures
+```

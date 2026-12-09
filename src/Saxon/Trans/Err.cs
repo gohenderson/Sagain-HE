@@ -257,6 +257,11 @@ public static class Err
         return Whitespace.CollapseWhitespace(cs.Substring(0, 30)).Concat(UEllipsis);
     }
 
+    /// <summary>A location as "file#line", for messages.</summary>
+    /// <param name="loc">The location.</param>
+    public static string Show(Api.ILocation loc) =>
+        AbbreviateUri((loc ?? throw new ArgumentNullException(nameof(loc))).SystemId) + "#" + loc.LineNumber;
+
     /// <summary>A URI shortened to its last segment, for an error message (null gives "").</summary>
     public static string AbbreviateUri(string? uri)
     {

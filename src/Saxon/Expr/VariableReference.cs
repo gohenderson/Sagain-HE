@@ -275,7 +275,7 @@ public abstract class VariableReference : Expression, IBindingReference
         {
             p |= StaticProperty.NoNodesNewlyCreated;
         }
-        if (_binding is Assignation a && a.Sequence is { } exp)
+        if (_binding is Assignation a && a.SequenceOrNull is { } exp)
         {
             p |= exp.SpecialProperties & StaticProperty.NotUntypedAtomic;
         }

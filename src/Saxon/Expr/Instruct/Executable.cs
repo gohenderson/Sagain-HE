@@ -21,8 +21,7 @@ namespace Saxon.Expr.Instruct;
 /// shared by all its parts.
 /// </summary>
 /// <remarks>
-/// Not yet ported: character maps and named output declarations (XSLT), secondary results,
-/// and <c>explainGlobalVariables</c> (SEF files).
+/// Not yet ported: <c>explainGlobalVariables</c> (SEF files).
 /// </remarks>
 public class Executable
 {
@@ -66,12 +65,36 @@ public class Executable
     /// <param name="properties">The parameters.</param>
     public void SetDefaultOutputProperties(OutputProperties properties) => _defaultOutputProperties = properties;
 
-    /// <summary>The serialization parameters of the principal result.</summary>
+    /// <summary>The serialization parameters of the principal result, with the character maps.</summary>
     public SerializationProperties PrimarySerializationProperties =>
-        new(_defaultOutputProperties ??= new OutputProperties());
+        new(_defaultOutputProperties ??= new OutputProperties(), CharacterMapIndex);
 
     /// <summary>A copy of the default serialization parameters (with them as its defaults).</summary>
     public OutputProperties GetOutputProperties() => new(_defaultOutputProperties);
+
+    private CharacterMapIndex? _characterMapIndex;
+    private Dictionary<StructuredQName, OutputProperties>? _outputDeclarations;
+
+    /// <summary>The character maps (XSLT), made empty when first asked for.</summary>
+    public CharacterMapIndex CharacterMapIndex
+    {
+        get => _characterMapIndex ??= new CharacterMapIndex();
+        set => _characterMapIndex = value;
+    }
+
+    /// <summary>Sets the serialization parameters of a named output declaration (XSLT <c>xsl:output</c> with a name).</summary>
+    /// <param name="qName">The output format's name.</param>
+    /// <param name="properties">The parameters.</param>
+    public void SetOutputProperties(StructuredQName qName, OutputProperties properties) =>
+        (_outputDeclarations ??= new Dictionary<StructuredQName, OutputProperties>(5))[qName] = properties;
+
+    /// <summary>The serialization parameters of a named output declaration, or null if there's none.</summary>
+    /// <param name="qName">The output format's name.</param>
+    public OutputProperties? GetOutputProperties(StructuredQName qName) =>
+        _outputDeclarations is not null && _outputDeclarations.TryGetValue(qName, out var p) ? p : null;
+
+    /// <summary>Whether the executable may write secondary results (XSLT <c>xsl:result-document</c>).</summary>
+    public bool CreatesSecondaryResult { get; set; }
 
     /// <summary>Adds an XQuery library module.</summary>
     /// <param name="module">The module.</param>

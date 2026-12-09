@@ -47,6 +47,34 @@ public class ErrorExpression : Expression
         Exception = exception ?? throw new ArgumentNullException(nameof(exception));
     }
 
+    /// <summary>
+    /// An expression that throws an error found while compiling, such as an XSLT instruction
+    /// that is reported only if it is evaluated.
+    /// </summary>
+    /// <param name="error">The error.</param>
+    public ErrorExpression(Api.IXmlProcessingError error)
+        : this(FromProcessingError(error))
+    {
+    }
+
+    private static XPathException FromProcessingError(Api.IXmlProcessingError error)
+    {
+        if (error is null)
+        {
+            throw new ArgumentNullException(nameof(error));
+        }
+        if (error is XmlProcessingException xpe)
+        {
+            return xpe.XPathException;
+        }
+        var err = new XPathException(error.Message).WithLocation(error.Location).AsTypeErrorIf(error.IsTypeError);
+        if (error.ErrorCode is not null)
+        {
+            err.ErrorCodeQName = error.ErrorCode;
+        }
+        return err;
+    }
+
     /// <summary>The error to throw.</summary>
     public XPathException Exception { get; }
 

@@ -163,6 +163,9 @@ public abstract class Assignation : Expression, ILocalBinding
         set => _sequenceOp.ChildExpression = value;
     }
 
+    /// <summary>The expression the variable is bound to, or null while it isn't set yet (the Java's getter gives null).</summary>
+    public Expression? SequenceOrNull => _sequenceOp.ChildExpressionOrNull;
+
     /// <inheritdoc/>
     public override bool HasVariableBinding(IBinding binding) => ReferenceEquals(this, binding);
 

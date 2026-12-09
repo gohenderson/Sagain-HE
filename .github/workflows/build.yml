@@ -71,7 +71,7 @@ jobs:
         run: |
           # Saxon's dependencies too (from the smoke test): NodeReference builds the tiny tree.
           jar="java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)"
-          for name in Str/StrReference Value/ValueReference Value/CalendarReference Om/OmReference Om/SequenceReference Om/NodeReference Tree/TinyTreeReference Tree/LinkedTreeReference Sxpath/XPathReference Query/QueryReference Regex/RegexReference Pattern/PatternReference Trans/ModeReference; do
+          for name in Str/StrReference Value/ValueReference Value/CalendarReference Om/OmReference Om/SequenceReference Om/NodeReference Tree/TinyTreeReference Tree/LinkedTreeReference Sxpath/XPathReference Query/QueryReference Regex/RegexReference Pattern/PatternReference Trans/ModeReference Style/XsltReference; do
             program=tools/reference/$(basename "$name").java
             dir=tests/Saxon.Tests/$(dirname "$name")
             base=$(basename "$name")
@@ -189,6 +189,51 @@ jobs:
           path: |
             qt3-results.txt
             qt3-xquery-results.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+  xslt30:
+    name: XSLT 3.0 conformance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The W3C's XSLT 3.0 test suite, at a fixed commit so that the numbers change only when
+      # the port does (TESTING.md, "Conformance").
+      - name: Checkout the XSLT 3.0 tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: w3c/xslt30-test
+          ref: fddf1cf920087e791f13315d68dfbe874d97dc56
+          path: xslt30-test
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build the driver
+        run: dotnet build tests/Saxon.Xslt30/Saxon.Xslt30.csproj -c Release
+        env:
+          SaxonLibraryTargets: net10.0
+
+      # Reports the counts in the job summary; failing tests don't fail the job yet (most are
+      # parts still to be ported).
+      - name: Run the XSLT 3.0 tests
+        run: dotnet tests/Saxon.Xslt30/bin/Release/net10.0/Saxon.Xslt30.dll xslt30-test --failures --summary "$GITHUB_STEP_SUMMARY" | tee xslt30-results.txt
+
+      - name: Upload the results
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: xslt30
+          path: xslt30-results.txt
           if-no-files-found: ignore
           retention-days: 14
 

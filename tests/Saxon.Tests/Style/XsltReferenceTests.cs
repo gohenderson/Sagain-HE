@@ -1,0 +1,149 @@
+// New in the port: checks the stylesheet compiler and XsltController against Saxon-HE's own Java.
+// tools/reference/XsltReference.java compiled and ran each stylesheet in XsltReference.inputs.txt
+// with Saxon's Java classes and wrote what each gave to XsltReference.expected.txt (CI's Java
+// job checks that file is still what the Java says). This does the same on the port and expects
+// the same answers, except where SAXON-BUGS.md records a Java bug the port doesn't keep. Keep the
+// two in step: the format of the inputs is described in XsltReference.java.
+//
+// C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Text;
+using Saxon.Api;
+using Saxon.Expr.Instruct;
+using Saxon.Lib;
+using Saxon.Om;
+using Saxon.Serialize;
+using Saxon.Str;
+using Saxon.Style;
+using Saxon.Trans;
+using Saxon.Value;
+
+namespace Saxon.Tests.Style;
+
+public class XsltReferenceTests
+{
+    private static readonly Configuration Config = new();
+
+    private static string Esc(string s) =>
+        s.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t");
+
+    private static string Err(string? code, string message) => "!" + (code ?? "") + " " + message;
+
+    // Remembers the first error reported.
+    private sealed class FirstError : IErrorReporter
+    {
+        public string? Code { get; private set; }
+
+        public string? Message { get; private set; }
+
+        public void Report(IXmlProcessingError processingError)
+        {
+            if (!processingError.IsWarning && Message is null)
+            {
+                Code = processingError.ErrorCode?.LocalPart;
+                Message = processingError.Message;
+            }
+        }
+    }
+
+    private static string Run(string xsl, string? docText)
+    {
+        var first = new FirstError();
+        try
+        {
+            var info = new CompilerInfo(Config) { ErrorReporter = first };
+            var pss = Compilation.CompileSingletonPackage(Config, info,
+                new StreamSource(new StringReader(xsl), "file:///reference/s.xsl"));
+            var controller = pss.NewController();
+            controller.MessageHandler = _ => { };
+            var parameters = new GlobalParameterSet();
+            parameters.Put(new StructuredQName("", NamespaceUri.Null, "p"), Int64Value.MakeIntegerValue(42));
+            INodeInfo? doc = null;
+            if (docText is not null)
+            {
+                doc = controller.MakeSourceTree(new StreamSource(new StringReader(docText), "file:///reference/d.xml"));
+                controller.SetGlobalContextItem(doc);
+            }
+            controller.InitializeController(parameters);
+            var sw = new StringWriter();
+            var output = Config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw),
+                pss.DeclaredSerializationProperties, Config.MakePipelineConfiguration());
+            if (doc is not null)
+            {
+                controller.ApplyTemplates(doc, output);
+            }
+            else
+            {
+                controller.CallTemplate(new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template"), output);
+            }
+            return sw.ToString().Replace("\r", "");
+        }
+        catch (XPathException e)
+        {
+            return first.Message is not null ? Err(first.Code, first.Message) : Err(e.ErrorCodeQName?.LocalPart, e.Message);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            // The Java says "!other" for anything else; the port's detail shows in the mismatch.
+            return "!other " + e.GetType().Name + ": " + e.Message;
+        }
+    }
+
+    private static IEnumerable<string> RunAll(IEnumerable<string> lines)
+    {
+        string? doc = null;
+        foreach (var line in lines)
+        {
+            if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal))
+            {
+                continue;
+            }
+            if (line.StartsWith("doc\t", StringComparison.Ordinal))
+            {
+                doc = line.Substring(4).Replace("\\n", "\n");
+                continue;
+            }
+            if (line == "nodoc")
+            {
+                doc = null;
+                continue;
+            }
+            yield return Esc(line) + "\t" + Esc(Run(line.Replace("\\n", "\n"), doc));
+        }
+    }
+
+    // SAXON-BUGS.md 79: the Java's XTSE0530 message shows the priority field (still 0.0), not
+    // the attribute value that was wrong; the port shows the value.
+    private static string Corrected(string javaLine) =>
+        javaLine.EndsWith("!XTSE0530 Invalid numeric value for priority (0.0)", StringComparison.Ordinal)
+        && javaLine.IndexOf("priority=\"x\"", StringComparison.Ordinal) >= 0
+            ? javaLine.Replace("(0.0)", "(x)")
+            : javaLine;
+
+    [Fact]
+    public void ThePortAnswersAsTheJavaDoes()
+    {
+        var dir = Path.Combine(TestFiles.RepoRoot(), "tests/Saxon.Tests/Style");
+        var expected = File.ReadAllLines(Path.Combine(dir, "XsltReference.expected.txt"), Encoding.UTF8);
+        var inputs = File.ReadAllLines(Path.Combine(dir, "XsltReference.inputs.txt"), Encoding.UTF8);
+        var actual = RunAll(inputs).ToList();
+        var mismatches = new List<string>();
+        var count = 0;
+        for (var i = 0; i < Math.Max(expected.Length, actual.Count); i++)
+        {
+            var e = i < expected.Length ? Corrected(expected[i]) : "(nothing)";
+            var a = i < actual.Count ? actual[i] : "(nothing)";
+            if (e != a)
+            {
+                count++;
+                if (mismatches.Count < 60)
+                {
+                    mismatches.Add($"line {i + 1}\n  Java: {e}\n  port: {a}");
+                }
+            }
+        }
+        Assert.True(count == 0, $"{count} differences from the Java:\n" + string.Join("\n", mismatches));
+    }
+}

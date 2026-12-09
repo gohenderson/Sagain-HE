@@ -15,10 +15,9 @@ namespace Saxon.Trans.Rules;
 /// modes, made when first mentioned.
 /// </summary>
 /// <remarks>
-/// The Java's rule manager belongs to a stylesheet package, and adds each mode's component to
-/// it; packages aren't ported yet, so this one is made from the configuration, and a mode's
-/// component is made without a package. Registering a rule takes the module's import
-/// precedences rather than the module (<c>StylesheetModule</c> comes with the compiler). Not
+/// A rule manager made from a stylesheet package declares its modes in that package; one made
+/// from a configuration (for tests, and XQuery's use) declares them in none. Registering a rule
+/// takes the module's import precedences rather than the module. Not
 /// ported: the compiler information (<c>CompilerInfo</c>), streaming, and explaining.
 /// </remarks>
 public sealed class RuleManager
@@ -36,6 +35,20 @@ public sealed class RuleManager
         var c = UnnamedMode.MakeDeclaringComponent(Visibility.Private);
         c.SetVisibility(Visibility.Private, VisibilityProvenance.Defaulted);
     }
+
+    /// <summary>Creates the rule manager of a stylesheet package, with an unnamed mode declared in it.</summary>
+    /// <param name="pack">The package.</param>
+    public RuleManager(Style.StylesheetPackage pack)
+    {
+        _package = pack ?? throw new ArgumentNullException(nameof(pack));
+        _config = pack.Configuration;
+        UnnamedMode = _config.MakeMode(Mode.UnnamedModeName);
+        var c = UnnamedMode.MakeDeclaringComponent(Visibility.Private, pack);
+        c.SetVisibility(Visibility.Private, VisibilityProvenance.Defaulted);
+        pack.AddComponent(c);
+    }
+
+    private readonly Style.StylesheetPackage? _package;
 
     /// <summary>Whether the unnamed mode was declared with <c>xsl:mode</c>.</summary>
     public bool IsUnnamedModeExplicit { get; set; }
@@ -65,8 +78,9 @@ public sealed class RuleManager
         {
             m = _config.MakeMode(modeName);
             _modes[modeName] = m;
-            var c = m.MakeDeclaringComponent(Visibility.Private);
+            var c = _package is null ? m.MakeDeclaringComponent(Visibility.Private) : m.MakeDeclaringComponent(Visibility.Private, _package);
             c.SetVisibility(Visibility.Private, VisibilityProvenance.Defaulted);
+            _package?.AddComponent(c);
         }
         return m;
     }

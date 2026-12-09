@@ -24,7 +24,7 @@ namespace Saxon.Expr;
 /// <c>StackOverflowError</c> to raise SXLM0001, .NET can't catch a stack overflow, so the
 /// call checks there is stack left before calling, and raises SXLM0001 when there isn't.
 /// </remarks>
-public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IContextOriginator
+public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponentInvocation, IContextOriginator
 {
     /// <summary>Not a tail call.</summary>
     public const int NotTailCall = 0;
@@ -68,6 +68,34 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IContextO
 
     /// <summary>The symbolic name: the function's name and arity.</summary>
     public SymbolicName.F SymbolicName => new(FunctionName!, Arity);
+
+    SymbolicName IComponentInvocation.SymbolicName => SymbolicName;
+
+    /// <inheritdoc/>
+    public int BindingSlot { get; set; } = -1;
+
+    /// <summary>The function's component, if it can't be overridden (private or final); otherwise null.</summary>
+    public Component? FixedTarget
+    {
+        get
+        {
+            var c = _function?.DeclaringComponent;
+            return c is not null && c.Visibility is Visibility.Private or Visibility.Final ? c : null;
+        }
+    }
+
+    /// <summary>The component called: through the binding slot when there is one (XSLT), otherwise the function's own.</summary>
+    /// <param name="context">The dynamic context.</param>
+    public Component GetTargetComponent(IXPathContext context)
+    {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        return BindingSlot == -1
+            ? _function?.DeclaringComponent ?? throw new InvalidOperationException("The function has no component")
+            : context.GetTargetComponent(BindingSlot) ?? throw new InvalidOperationException("No component in binding slot");
+    }
 
     /// <summary>Whether the call is a tail call (never, as tail calls aren't ported).</summary>
     public static bool IsTailCall => false;
@@ -180,7 +208,7 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IContextO
 
     private sealed class UserFunctionCallElaborator : PullElaborator
     {
-        private static ISequence Call(UserFunctionCall expr, UserFunction target, ISequenceEvaluator[] argEvaluators, IXPathContext context)
+        private static ISequence Call(UserFunctionCall expr, UserFunction? fixedTarget, ISequenceEvaluator[] argEvaluators, IXPathContext context)
         {
             try
             {
@@ -192,19 +220,34 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IContextO
                     "Too many nested function calls. May be due to infinite recursion",
                     "SXLM0001", expr.Location);
             }
+            Component? component = null;
+            if (expr.BindingSlot >= 0)
+            {
+                component = expr.GetTargetComponent(context);
+                if (component.IsHiddenAbstractComponent)
+                {
+                    throw new XPathException("Cannot call an abstract function (" + expr.FunctionName!.DisplayName +
+                                             ") with no implementation", "XTDE3052");
+                }
+            }
             var actualArgs = new ISequence[argEvaluators.Length];
             for (var i = 0; i < actualArgs.Length; i++)
             {
                 actualArgs[i] = argEvaluators[i].Evaluate(context);
             }
+            var target = component is null ? fixedTarget! : (UserFunction)component.Actor;
             var c2 = target.MakeNewContext(context, expr);
+            if (component is not null)
+            {
+                ((XPathContextMajor)c2).SetCurrentComponent(component);
+            }
             return target.Call(c2, actualArgs);
         }
 
         public override PullEvaluator ElaborateForPull()
         {
             var expr = (UserFunctionCall)Expression;
-            var target = expr._function ?? throw new InvalidOperationException("The function call is not bound");
+            var target = expr.BindingSlot >= 0 ? null : expr._function ?? throw new InvalidOperationException("The function call is not bound");
             var argEvaluators = expr.AllocateArgumentEvaluators();
             return context => Call(expr, target, argEvaluators, context).Iterate();
         }
@@ -212,7 +255,7 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IContextO
         public override ItemEvaluator ElaborateForItem()
         {
             var expr = (UserFunctionCall)Expression;
-            var target = expr._function ?? throw new InvalidOperationException("The function call is not bound");
+            var target = expr.BindingSlot >= 0 ? null : expr._function ?? throw new InvalidOperationException("The function call is not bound");
             var argEvaluators = expr.AllocateArgumentEvaluators();
             return context => Call(expr, target, argEvaluators, context).Head();
         }

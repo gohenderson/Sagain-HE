@@ -509,6 +509,72 @@ public static class ExpressionTool
         }
     }
 
+    /// <summary>
+    /// Optimizes the body of a component (a template, function or global variable) of a
+    /// stylesheet.
+    /// </summary>
+    /// <remarks>
+    /// The Java can also promote subexpressions to global variables (<c>extractGlobals</c>), which
+    /// only Saxon-EE's optimizer does, and its <c>ConditionalSorter</c> isn't ported, so the
+    /// document-sort avoidance looks only at a <see cref="Sort.DocumentSorter"/>.
+    /// </remarks>
+    /// <param name="body">The body.</param>
+    /// <param name="compilation">The compilation (not used: it is for extracting globals).</param>
+    /// <param name="visitor">The expression visitor.</param>
+    /// <param name="cisi">The context item's static type.</param>
+    /// <param name="extractGlobals">Whether to promote subexpressions to global variables (ignored).</param>
+    /// <returns>The optimized body.</returns>
+    /// <exception cref="XPathException">A static error.</exception>
+#pragma warning disable IDE0060 // Parameters kept from the Java signature
+    public static Expression OptimizeComponentBody(Expression body, Style.Compilation? compilation, ExpressionVisitor visitor,
+        ContextItemStaticInfo cisi, bool extractGlobals)
+#pragma warning restore IDE0060
+    {
+        if (body is null)
+        {
+            throw new ArgumentNullException(nameof(body));
+        }
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+        var opt = visitor.ObtainOptimizer();
+        if (opt.IsOptionSet(OptimizerOptions.Miscellaneous))
+        {
+            ResetPropertiesWithinSubtree(body);
+            body = body.Optimize(visitor, cisi);
+            body.ParentExpression = null;
+            if (opt.IsOptionSet(OptimizerOptions.LoopLifting))
+            {
+                body = LoopLifter.Process(body, visitor, cisi);
+            }
+        }
+        else
+        {
+            body = AvoidDocumentSort(body);
+        }
+        if (!visitor.IsOptimizeForStreaming)
+        {
+            body = opt.EliminateCommonSubexpressions(body);
+        }
+        body.RestoreParentPointers();
+        return body;
+    }
+
+    private static Expression AvoidDocumentSort(Expression exp)
+    {
+        if (exp is Sort.DocumentSorter sorter)
+        {
+            var @base = sorter.BaseExpression;
+            return @base.HasSpecialProperty(StaticProperty.OrderedNodeset) ? @base : exp;
+        }
+        foreach (var o in exp.Operands())
+        {
+            o.ChildExpression = AvoidDocumentSort(o.ChildExpression);
+        }
+        return exp;
+    }
+
     /// <summary>The nearest ancestor that sets the focus for an expression, or null if none does.</summary>
     /// <param name="exp">The expression.</param>
     public static Expression? GetFocusSettingContainer(Expression exp)
@@ -1079,6 +1145,102 @@ public static class ExpressionTool
     /// <param name="sameFocusOnly">Whether to look only at subexpressions with the same focus.</param>
     public static bool CallsFunction(Expression exp, StructuredQName qName, bool sameFocusOnly) =>
         Contains(exp, sameFocusOnly, e => e is FunctionCall fc && qName.Equals(fc.FunctionName));
+
+    /// <summary>
+    /// Replaces the calls to <c>current()</c> in an XSLT expression: a call that is the whole
+    /// expression, or has the same focus, by <c>.</c>; any others by a reference to a variable
+    /// bound to the current item around the expression.
+    /// </summary>
+    /// <param name="exp">The expression.</param>
+    /// <returns>The expression, or a replacement for it.</returns>
+    public static Expression ResolveCallsToCurrentFunction(Expression exp)
+    {
+        if (exp.IsCallOn<Functions.Current>())
+        {
+            var cie = new ContextItemExpression();
+            CopyLocationInfo(exp, cie);
+            return cie;
+        }
+        if (CallsFunction(exp, Functions.Current.FnCurrent, true))
+        {
+            ReplaceTrivialCallsToCurrent(exp);
+        }
+        if (CallsFunction(exp, Functions.Current.FnCurrent, false))
+        {
+            var let = new LetExpression
+            {
+                VariableQName = new StructuredQName("vv", NamespaceUri.SaxonGeneratedVariable,
+                    "current" + exp.GetHashCode().ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                RequiredType = SequenceType.SingleItem,
+                Sequence = new CurrentItemExpression(),
+            };
+            ReplaceCallsToCurrent(exp, let);
+            let.Action = exp;
+            return let;
+        }
+        return exp;
+    }
+
+    /// <summary>Replaces the calls to <c>current()</c> with the same focus as an expression by <c>.</c>.</summary>
+    /// <param name="expr">The expression.</param>
+    /// <returns>Whether any call was replaced.</returns>
+    public static bool ReplaceTrivialCallsToCurrent(Expression expr)
+    {
+        var found = false;
+        foreach (var o in expr.Operands())
+        {
+            if (o.HasSameFocus)
+            {
+                var child = o.ChildExpression;
+                if (child.IsCallOn<Functions.Current>())
+                {
+                    var var = new CurrentItemExpression();
+                    CopyLocationInfo(child, var);
+                    o.ChildExpression = var;
+                    found = true;
+                }
+                else
+                {
+                    found = ReplaceTrivialCallsToCurrent(child);
+                }
+            }
+        }
+        if (found)
+        {
+            expr.ResetLocalStaticProperties();
+        }
+        return found;
+    }
+
+    /// <summary>Replaces the calls to <c>current()</c> in an expression by references to a variable.</summary>
+    /// <param name="expr">The expression.</param>
+    /// <param name="binding">The variable.</param>
+    /// <returns>Whether any call was replaced.</returns>
+    public static bool ReplaceCallsToCurrent(Expression expr, ILocalBinding binding)
+    {
+        var found = false;
+        foreach (var o in expr.Operands())
+        {
+            var child = o.ChildExpression;
+            if (child.IsCallOn<Functions.Current>())
+            {
+                var var = new LocalVariableReference(binding);
+                CopyLocationInfo(child, var);
+                o.ChildExpression = var;
+                binding.AddReference(var, true);
+                found = true;
+            }
+            else
+            {
+                found = ReplaceCallsToCurrent(child, binding);
+            }
+        }
+        if (found)
+        {
+            expr.ResetLocalStaticProperties();
+        }
+        return found;
+    }
 
     /// <summary>The expression's display form, in parentheses if it has operands.</summary>
     /// <param name="exp">The expression.</param>

@@ -7,6 +7,7 @@
 using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Lib;
+using Saxon.Om;
 using Saxon.Str;
 using Saxon.Trans;
 using Saxon.Type;
@@ -224,7 +225,6 @@ public class SortKeyDefinition : PseudoExpression
     /// <summary>Makes the comparer the sort key's settings call for.</summary>
     /// <param name="context">The dynamic context (an early evaluation context, when the settings are fixed).</param>
     /// <exception cref="XPathException">A setting isn't valid.</exception>
-    /// <exception cref="NotSupportedException">A data type is given: <c>xsl:sort</c>'s text and number comparers aren't ported yet.</exception>
     public IAtomicComparer MakeComparator(IXPathContext context)
     {
         if (context is null)
@@ -298,7 +298,16 @@ public class SortKeyDefinition : PseudoExpression
         }
         else
         {
-            throw new NotSupportedException("xsl:sort's data-type isn't ported yet");
+            var dataType = _dataTypeExpression.ChildExpression.EvaluateAsString(context).ToString();
+            atomicComparer = dataType switch
+            {
+                "text" => new TextComparer(AtomicSortComparer.MakeSortComparer(stringCollator,
+                    StandardNames.XsString, _specVersion, context)),
+                "number" => context.Configuration.XsdVersion == Configuration.Xsd10
+                    ? NumericComparer.Instance
+                    : NumericComparer11.Instance,
+                _ => throw new XPathException("data-type on xsl:sort must be 'text' or 'number'", "XTDE0030"),
+            };
         }
         if (_stable is not null)
         {

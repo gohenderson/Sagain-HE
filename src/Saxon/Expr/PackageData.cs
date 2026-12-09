@@ -54,6 +54,9 @@ public class PackageData
         HostLanguageVersion = version;
     }
 
+    /// <summary>The Saxon edition the package is compiled for: the configuration's own ("HE") by default.</summary>
+    public string TargetEdition { get; set; } = SaxonVersion.SoftwareEdition;
+
     /// <summary>Whether the package is schema-aware (never, in Saxon-HE).</summary>
     public bool IsSchemaAware { get; set; }
 
@@ -76,7 +79,7 @@ public class PackageData
 
     /// <summary>Adds a global variable to the package.</summary>
     /// <param name="variable">The variable.</param>
-    public void AddGlobalVariable(GlobalVariable variable) =>
+    public virtual void AddGlobalVariable(GlobalVariable variable) =>
         _globalVariables.Add(variable ?? throw new ArgumentNullException(nameof(variable)));
 
     /// <summary>The package's global variables.</summary>

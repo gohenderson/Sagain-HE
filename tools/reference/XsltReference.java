@@ -1,0 +1,138 @@
+// New in the port: not a port of a Saxon file. It compiles and runs the stylesheets in
+// tests/Saxon.Tests/Style/XsltReference.inputs.txt with Saxon-HE's own Java stylesheet compiler
+// (net.sf.saxon.style.Compilation) and XsltController, and prints what each one gives, one
+// "stylesheet<TAB>result" line each: the principal result serialized as the stylesheet's
+// xsl:output says, or "!code message" for the first error reported (at compile time or run
+// time). In the inputs, "\n" in a stylesheet stands for a newline. A line "doc<TAB>xml" makes
+// that document the source for the stylesheets that follow (templates are applied to it, and
+// it is the global context item); "nodoc" clears it, and then the template named
+// xsl:initial-template is called. Each stylesheet can declare a parameter $p, which is set to
+// the integer 42.
+// tests/Saxon.Tests/Style/XsltReferenceTests.cs runs the same stylesheets on the C# port and
+// checks it answers the same. CI's Java job runs this and fails if the committed
+// XsltReference.expected.txt differs from what the Java says.
+//
+// Run (from the repository root, after building the Java reference; /tmp/cp.txt is Saxon's
+// dependencies, as BUILDING.md makes it):
+//   java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/XsltReference.java \
+//       tests/Saxon.Tests/Style/XsltReference.inputs.txt > tests/Saxon.Tests/Style/XsltReference.expected.txt
+//
+// Keep it in step with XsltReferenceTests.cs: same parameters, same order, same formatting.
+//
+// Copyright (c) the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import net.sf.saxon.Configuration;
+import net.sf.saxon.PreparedStylesheet;
+import net.sf.saxon.event.Receiver;
+import net.sf.saxon.expr.instruct.GlobalParameterSet;
+import net.sf.saxon.lib.ErrorReporter;
+import net.sf.saxon.om.NamespaceUri;
+import net.sf.saxon.om.NodeInfo;
+import net.sf.saxon.om.StructuredQName;
+import net.sf.saxon.s9api.XmlProcessingError;
+import net.sf.saxon.style.Compilation;
+import net.sf.saxon.trans.CompilerInfo;
+import net.sf.saxon.trans.UncheckedXPathException;
+import net.sf.saxon.trans.XPathException;
+import net.sf.saxon.trans.XsltController;
+import net.sf.saxon.value.Int64Value;
+
+import javax.xml.transform.stream.StreamResult;
+import javax.xml.transform.stream.StreamSource;
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.PrintStream;
+import java.io.StringReader;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+public class XsltReference {
+
+    static final Configuration config = new Configuration();
+
+    static String esc(String s) {
+        return s.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
+    }
+
+    static String err(String code, String message) {
+        return "!" + (code == null ? "" : code) + " " + message;
+    }
+
+    // Remembers the first error reported.
+    static final class FirstError implements ErrorReporter {
+        String code;
+        String message;
+
+        public void report(XmlProcessingError error) {
+            if (!error.isWarning() && message == null) {
+                code = error.getErrorCode() == null ? null : error.getErrorCode().getLocalName();
+                message = error.getMessage();
+            }
+        }
+    }
+
+    static String run(String xsl, String docText) {
+        FirstError first = new FirstError();
+        try {
+            CompilerInfo info = new CompilerInfo(config);
+            info.setErrorReporter(first);
+            PreparedStylesheet pss = Compilation.compileSingletonPackage(config, info,
+                    new StreamSource(new StringReader(xsl), "file:///reference/s.xsl"));
+            XsltController controller = pss.newController();
+            controller.setMessageHandler(m -> { });
+            GlobalParameterSet params = new GlobalParameterSet();
+            params.put(new StructuredQName("", NamespaceUri.NULL, "p"), Int64Value.makeIntegerValue(42));
+            NodeInfo doc = null;
+            if (docText != null) {
+                doc = controller.makeSourceTree(new StreamSource(new StringReader(docText), "file:///reference/d.xml"), 0);
+                controller.setGlobalContextItem(doc);
+            }
+            controller.initializeController(params);
+            StringWriter sw = new StringWriter();
+            Receiver out = config.getSerializerFactory().getReceiver(new StreamResult(sw), pss.getDeclaredSerializationProperties());
+            if (doc != null) {
+                controller.applyTemplates(doc, out);
+            } else {
+                controller.callTemplate(new StructuredQName("xsl", NamespaceUri.XSLT, "initial-template"), out);
+            }
+            return sw.toString().replace("\r", "");
+        } catch (XPathException e) {
+            return first.message != null ? err(first.code, first.message)
+                    : err(e.getErrorCodeQName() == null ? null : e.getErrorCodeQName().getLocalPart(), e.getMessage());
+        } catch (UncheckedXPathException e) {
+            XPathException x = e.getXPathException();
+            return err(x.getErrorCodeQName() == null ? null : x.getErrorCodeQName().getLocalPart(), x.getMessage());
+        } catch (Exception e) {
+            return "!other";
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        List<String> lines = Files.readAllLines(Path.of(args[0]), StandardCharsets.UTF_8);
+        StringBuilder out = new StringBuilder();
+        String doc = null;
+        for (String line : lines) {
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            if (line.startsWith("doc\t")) {
+                doc = line.substring(4).replace("\\n", "\n");
+                continue;
+            }
+            if (line.equals("nodoc")) {
+                doc = null;
+                continue;
+            }
+            String xsl = line.replace("\\n", "\n");
+            out.append(esc(line)).append('\t').append(esc(run(xsl, doc))).append('\n');
+        }
+        PrintStream ps = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
+        ps.print(out);
+        ps.flush();
+    }
+}

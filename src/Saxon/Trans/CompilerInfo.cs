@@ -1,0 +1,133 @@
+// Ported from net/sf/saxon/trans/CompilerInfo.java (Saxon-HE 13.1).
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
+
+using Saxon.Api;
+using Saxon.Expr.Instruct;
+using Saxon.Functions;
+using Saxon.Lib;
+using Saxon.Om;
+
+namespace Saxon.Trans;
+
+/// <summary>
+/// The options for compiling a stylesheet: the error reporter, resource resolver, static
+/// parameters, XSLT version and so on. (Java <c>CompilerInfo</c>.)
+/// </summary>
+/// <remarks>
+/// Not ported yet: the package library (packages come later), code injectors for tracing,
+/// optimizer options (just-in-time compilation is Saxon-EE's, so it is off), XQuery libraries
+/// for <c>saxon:import-query</c>, pre-loaded schemas, the output URI resolver, and the
+/// deprecated JAXP <c>URIResolver</c> and <c>ErrorListener</c>.
+/// </remarks>
+public class CompilerInfo
+{
+    /// <summary>Options for a configuration, with its error reporter.</summary>
+    public CompilerInfo(Configuration config)
+    {
+        Configuration = config;
+        ErrorReporter = config.MakeErrorReporter();
+    }
+
+    /// <summary>A copy of other options.</summary>
+    public CompilerInfo(CompilerInfo info)
+    {
+        Configuration = info.Configuration;
+        ErrorReporter = info.ErrorReporter;
+        CopyFrom(info);
+    }
+
+    /// <summary>Copies other options into these.</summary>
+    public void CopyFrom(CompilerInfo info)
+    {
+        Configuration = info.Configuration;
+        ResourceResolver = info.ResourceResolver;
+        ErrorReporter = info.ErrorReporter;
+        RecoveryPolicy = info.RecoveryPolicy;
+        IsSchemaAware = info.IsSchemaAware;
+        DefaultInitialMode = info.DefaultInitialMode;
+        DefaultInitialTemplate = info.DefaultInitialTemplate;
+        Parameters = new GlobalParameterSet(info.Parameters);
+        DefaultCollation = info.DefaultCollation;
+        IsAssertionsEnabled = info.IsAssertionsEnabled;
+        TargetEdition = info.TargetEdition;
+        IsRelocatable = info.IsRelocatable;
+        DefaultElementNamespace = info.DefaultElementNamespace;
+        UnprefixedElementMatchingPolicy = info.UnprefixedElementMatchingPolicy;
+        XsltVersion = info.XsltVersion;
+        StubFunctionLibrary = info.StubFunctionLibrary;
+        IsCompileForExport = info.IsCompileForExport;
+    }
+
+    /// <summary>The configuration.</summary>
+    public Configuration Configuration { get; private set; }
+
+    /// <summary>
+    /// Whether templates and functions are compiled only when first used: a Saxon-EE
+    /// optimization, so always false.
+    /// </summary>
+    public static bool IsJustInTimeCompilation => false;
+
+    /// <summary>
+    /// Resolves the URIs of <c>xsl:include</c>, <c>xsl:import</c> and the like; null for the
+    /// configuration's.
+    /// </summary>
+    public IResourceResolver? ResourceResolver { get; set; }
+
+    /// <summary>Receives the compiler's errors and warnings.</summary>
+    public IErrorReporter ErrorReporter { get; set; }
+
+    /// <summary>What to do with recoverable errors; recover with warnings by default.</summary>
+    public RecoveryPolicy RecoveryPolicy { get; set; } = RecoveryPolicy.RecoverWithWarnings;
+
+    /// <summary>Whether the stylesheet is compiled with schema awareness.</summary>
+    public bool IsSchemaAware { get; set; }
+
+    /// <summary>The default initial mode, or null.</summary>
+    public StructuredQName? DefaultInitialMode { get; set; }
+
+    /// <summary>The default initial named template, or null.</summary>
+    public StructuredQName? DefaultInitialTemplate { get; set; }
+
+    /// <summary>The values of static parameters.</summary>
+    public GlobalParameterSet Parameters { get; private set; } = new();
+
+    /// <summary>Sets the value of a static parameter.</summary>
+    public void SetParameter(StructuredQName name, IGroundedValue seq) => Parameters.Put(name, seq);
+
+    /// <summary>Removes the values of all static parameters.</summary>
+    public void ClearParameters() => Parameters.Clear();
+
+    /// <summary>The Saxon edition to compile for: "HE" by default.</summary>
+    public string TargetEdition { get; set; } = "HE";
+
+    /// <summary>Whether the compiled stylesheet may be moved, keeping relative URIs relative.</summary>
+    public bool IsRelocatable { get; set; }
+
+    /// <summary>Whether <c>xsl:assert</c> is enabled.</summary>
+    public bool IsAssertionsEnabled { get; set; }
+
+    /// <summary>The default collation URI, or null for the configuration's.</summary>
+    public string? DefaultCollation { get; set; }
+
+    /// <summary>Whether tracing code is compiled in: always false, as code injectors aren't ported.</summary>
+    public static bool IsCompileWithTracing => false;
+
+    /// <summary>Whether the stylesheet is compiled for export.</summary>
+    public bool IsCompileForExport { get; set; }
+
+    /// <summary>The XSLT version: 30 for 3.0 (the default), 40 for 4.0.</summary>
+    public int XsltVersion { get; set; } = 30;
+
+    /// <summary>The default namespace for unprefixed element and type names in XPath expressions.</summary>
+    public NamespaceUri DefaultElementNamespace { get; set; } = NamespaceUri.Null;
+
+    /// <summary>How unprefixed element names in path expressions and patterns are matched.</summary>
+    public UnprefixedElementMatchingPolicy UnprefixedElementMatchingPolicy { get; set; } =
+        UnprefixedElementMatchingPolicy.DefaultNamespace;
+
+    /// <summary>A library of functions known to the compiler but not yet compiled, or null.</summary>
+    public IFunctionLibrary? StubFunctionLibrary { get; set; }
+}

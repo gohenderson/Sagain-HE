@@ -32,12 +32,16 @@ public sealed class ValueOf : SimpleNodeConstructor
     private readonly int _options;
 
     /// <summary>Creates the instruction.</summary>
-    /// <param name="select">The expression that gives the text.</param>
+    /// <param name="select">The expression that gives the text, or null when the stylesheet
+    /// compiler sets it later from the instruction's content (xsl:value-of with no select).</param>
     /// <param name="disable">Whether output escaping is disabled.</param>
     /// <param name="noNodeIfEmpty">Whether an empty value gives no node (otherwise an empty text node).</param>
-    public ValueOf(Expression select, bool disable, bool noNodeIfEmpty)
+    public ValueOf(Expression? select, bool disable, bool noNodeIfEmpty)
     {
-        Select = select ?? throw new ArgumentNullException(nameof(select));
+        if (select is not null)
+        {
+            Select = select;
+        }
         _options = disable ? ReceiverOption.DisableEscaping : ReceiverOption.None;
         IsNoNodeIfEmpty = noNodeIfEmpty;
         AdoptChildExpression(select);

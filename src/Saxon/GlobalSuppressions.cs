@@ -46,3 +46,4 @@ using System.Diagnostics.CodeAnalysis;
 [assembly: SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Scope = "type", Target = "~T:Saxon.Tree.Linked.CommentImpl", Justification = "The Java class name, kept so the port traces to it.")]
 [assembly: SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Scope = "type", Target = "~T:Saxon.Tree.Linked.ProcInstImpl", Justification = "The Java class name, kept so the port traces to it.")]
 [assembly: SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Scope = "member", Target = "~M:Saxon.Tree.Linked.TreeEnumeration.Step", Justification = "The Java TreeEnumeration.step; it clashes only with VB's Step.")]
+[assembly: SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Scope = "type", Target = "~T:Saxon.Trans.XmlProcessingException", Justification = "The Java class name, kept so the port traces to it.")]

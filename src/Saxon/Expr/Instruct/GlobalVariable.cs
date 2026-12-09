@@ -364,6 +364,9 @@ public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator
             {
                 c2.OpenStackFrame(StackFrameMap);
             }
+            // The Java's target component: a reference has no binding slot here (those come with
+            // packages), so it is the variable's own, as in the Java without one.
+            c2.SetCurrentComponent(DeclaringComponent);
             return select.MakeElaborator().Eagerly().Evaluate(c2).Materialize();
         }
         catch (XPathException e)

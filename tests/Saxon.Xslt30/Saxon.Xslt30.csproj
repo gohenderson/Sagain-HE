@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- New in the port: a driver for the W3C XSLT 3.0 test suite (TESTING.md, "Conformance").
+       One target is enough: it measures the port, not the targets, which the xUnit tests cover. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <RootNamespace>Saxon.Xslt30</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Saxon/Saxon.csproj" />
+  </ItemGroup>
+</Project>

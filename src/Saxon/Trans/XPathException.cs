@@ -229,6 +229,21 @@ public class XPathException : Exception
     /// <summary>The language the error was found in ("XPath", "XSLT", "XQuery"), or null if not known.</summary>
     public string? HostLanguage { get; set; }
 
+    /// <summary>
+    /// Sets the language the error was found in, by its Java name (<c>XSLT</c>, <c>XQUERY</c>,
+    /// <c>XPATH</c>, …); <see cref="Api.HostLanguage.Unknown"/> clears it.
+    /// </summary>
+    public void SetHostLanguage(Api.HostLanguage language) =>
+        HostLanguage = language switch
+        {
+            Api.HostLanguage.Xslt => "XSLT",
+            Api.HostLanguage.XQuery => "XQUERY",
+            Api.HostLanguage.XmlSchema => "XML_SCHEMA",
+            Api.HostLanguage.XPath => "XPATH",
+            Api.HostLanguage.XsltPattern => "XSLT_PATTERN",
+            _ => null,
+        };
+
     /// <summary>Sets the error code, a local name in the <c>err</c> namespace (null leaves it as it is).</summary>
     public void SetErrorCode(string? code)
     {
