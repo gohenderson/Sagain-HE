@@ -23,8 +23,7 @@ namespace Saxon.Pattern;
 /// parts of the XPath parser where pattern syntax is narrower.
 /// </summary>
 /// <remarks>Not ported yet: the checks on <c>current-group()</c> and
-/// <c>current-grouping-key()</c> (XTSE1060, XTSE1070), which come with <c>xsl:for-each-group</c>,
-/// and <c>key()</c> as a function allowed outside predicates, which comes with <c>xsl:key</c>.
+/// <c>current-grouping-key()</c> (XTSE1060, XTSE1070), which come with <c>xsl:for-each-group</c>.
 /// XPath 4.0's keyword arguments aren't ported in the XPath parser either.</remarks>
 public class PatternParser : XPathParser
 {
@@ -344,7 +343,7 @@ public class PatternParser : XPathParser
         _argumentsParsed = 0;
         var offset = Tokenizer.CurrentTokenStartOffset;
         var fn = base.ParseFunctionCall(name, prefixArgument);
-        if (_inPredicate <= 0 && !fn.IsCallOn<SuperId>() && !fn.IsCallOn<Doc>() &&
+        if (_inPredicate <= 0 && !fn.IsCallOn<SuperId>() && !fn.IsCallOn<KeyFn>() && !fn.IsCallOn<Doc>() &&
             !(fn.IsCallOn<Root_1>() && _argumentsParsed == 0))
         {
             Grumble("The " + fn + " function is not allowed in a pattern (unless in a predicate)", "XTSE0340", offset);

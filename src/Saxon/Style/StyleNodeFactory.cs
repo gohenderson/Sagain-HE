@@ -256,7 +256,7 @@ public class StyleNodeFactory : INodeFactory
         StandardNames.XslAnalyzeString or StandardNames.XslAttributeSet or StandardNames.XslBreak or
         StandardNames.XslCharacterMap or StandardNames.XslEvaluate or StandardNames.XslExpose or
         StandardNames.XslForEachGroup or StandardNames.XslFork or StandardNames.XslImportSchema or
-        StandardNames.XslItemType or StandardNames.XslIterate or StandardNames.XslKey or
+        StandardNames.XslItemType or StandardNames.XslIterate or
         StandardNames.XslMatchingSubstring or StandardNames.XslMerge or StandardNames.XslMergeAction or
         StandardNames.XslMergeKey or StandardNames.XslMergeSource or StandardNames.XslNextIteration or
         StandardNames.XslNonMatchingSubstring or StandardNames.XslNumber or StandardNames.XslOnCompletion or
@@ -297,6 +297,7 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslIf => new XSLIf(),
             StandardNames.XslImport => new XSLImport(),
             StandardNames.XslInclude => new XSLInclude(),
+            StandardNames.XslKey => new XSLKey(),
             StandardNames.XslMap => new XSLMap(),
             StandardNames.XslMapEntry => new XSLMapEntry(),
             StandardNames.XslMessage => new XSLMessage(),

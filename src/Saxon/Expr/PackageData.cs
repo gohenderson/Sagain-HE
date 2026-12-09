@@ -15,7 +15,7 @@ namespace Saxon.Expr;
 /// global variables.
 /// </summary>
 /// <remarks>
-/// Not yet ported: imported schemas, licensing, keys, accumulators, global
+/// Not yet ported: imported schemas, licensing, accumulators, global
 /// variables and type aliases, which come with XSLT and XQuery.
 /// </remarks>
 public class PackageData
@@ -52,6 +52,18 @@ public class PackageData
     {
         HostLanguage = hostLanguage;
         HostLanguageVersion = version;
+    }
+
+    private Trans.KeyManager? _keyManager;
+
+    /// <summary>
+    /// The keys available to the package, used for <c>key()</c> calls and for the key behind
+    /// <c>fn:idref()</c>. Made when first asked for.
+    /// </summary>
+    public Trans.KeyManager KeyManager
+    {
+        get => _keyManager ??= new Trans.KeyManager(Configuration, this);
+        set => _keyManager = value;
     }
 
     /// <summary>The Saxon edition the package is compiled for: the configuration's own ("HE") by default.</summary>
