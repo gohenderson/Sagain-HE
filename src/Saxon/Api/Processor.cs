@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Serialize;
 using Saxon.Trans;
 using Saxon.Value;
 
@@ -69,6 +70,25 @@ public class Processor : Configuration.IApiProvider
 
     /// <summary>Creates a builder that parses JSON text into XDM values.</summary>
     public JsonBuilder NewJsonBuilder() => new(UnderlyingConfiguration);
+
+    /// <summary>
+    /// Creates a push provider: the application calls its methods to build a document
+    /// (<see cref="Push.IPush.Document"/>, then elements, attributes and text), and the events
+    /// go to the destination.
+    /// </summary>
+    /// <param name="destination">The destination.</param>
+    /// <returns>The push provider.</returns>
+    /// <exception cref="SaxonApiException">The destination can't take the events.</exception>
+    public Push.IPush NewPush(IDestination destination)
+    {
+        if (destination is null)
+        {
+            throw new ArgumentNullException(nameof(destination));
+        }
+        var pipe = UnderlyingConfiguration.MakePipelineConfiguration();
+        var props = new SerializationProperties();
+        return new PushToReceiver(destination.GetReceiver(pipe, props));
+    }
 
     /// <summary>A new serializer writing to a stream.</summary>
     /// <param name="stream">The stream.</param>
