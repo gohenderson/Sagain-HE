@@ -50,6 +50,9 @@ public sealed class RuleManager
 
     private readonly Style.StylesheetPackage? _package;
 
+    /// <summary>The package whose rules these are, or null.</summary>
+    public Style.StylesheetPackage? StylesheetPackage => _package;
+
     /// <summary>Whether the unnamed mode was declared with <c>xsl:mode</c>.</summary>
     public bool IsUnnamedModeExplicit { get; set; }
 
@@ -140,10 +143,10 @@ public sealed class RuleManager
     /// <summary>Sets every mode's properties from its <c>xsl:mode</c> declarations.</summary>
     public void CheckConsistency()
     {
-        UnnamedMode.ResolveProperties();
+        UnnamedMode.ResolveProperties(this);
         foreach (var mode in _modes.Values)
         {
-            mode.ActivePart.ResolveProperties();
+            mode.ActivePart.ResolveProperties(this);
         }
     }
 }

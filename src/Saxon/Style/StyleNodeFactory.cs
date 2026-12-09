@@ -252,7 +252,7 @@ public class StyleNodeFactory : INodeFactory
     /// </summary>
     /// <param name="f">The element name's fingerprint.</param>
     public static bool IsNotPorted(int f) => f is
-        StandardNames.XslAccept or StandardNames.XslAccumulator or StandardNames.XslAccumulatorRule or
+        StandardNames.XslAccept or
         StandardNames.XslEvaluate or StandardNames.XslExpose or
         StandardNames.XslImportSchema or
         StandardNames.XslItemType or
@@ -311,6 +311,8 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslImport => new XSLImport(),
             StandardNames.XslInclude => new XSLInclude(),
             StandardNames.XslKey => new XSLKey(),
+            StandardNames.XslAccumulator => new XSLAccumulator(),
+            StandardNames.XslAccumulatorRule => new XSLAccumulatorRule(),
             StandardNames.XslMap => new XSLMap(),
             StandardNames.XslMapEntry => new XSLMapEntry(),
             StandardNames.XslMessage => new XSLMessage(),
@@ -368,4 +370,7 @@ public class StyleNodeFactory : INodeFactory
     /// <summary>Makes the principal module of a package.</summary>
     /// <param name="node">The package element.</param>
     public virtual PrincipalStylesheetModule NewPrincipalModule(XSLPackage node) => new(node);
+
+    /// <summary>Makes the registry of a package's accumulators (a factory method, which Saxon-EE overrides).</summary>
+    public virtual Expr.Accum.AccumulatorRegistry MakeAccumulatorManager() => new();
 }

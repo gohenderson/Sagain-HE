@@ -14,6 +14,7 @@ using Saxon.Om;
 using Saxon.Pattern.NodeTest;
 using Saxon.Pattern.QName;
 using Saxon.Trans;
+using Saxon.Tree.Wrapper;
 using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
@@ -23,10 +24,10 @@ namespace Saxon.Expr.Instruct;
 /// <summary>Deep-copies a sequence of nodes (<c>xsl:copy-of</c>). XQuery uses it for the content of
 /// a constructor under <c>declare copy-namespaces no-preserve</c>, and for <c>validate</c>.</summary>
 /// <remarks>Ported in part: copying without validation. Not ported: validation (strict, lax or by
-/// type, which need a schema), copying accumulators and line numbers (XSLT), copying for
-/// XQuery Update, and export. The Java pulls copies as virtual copies (<c>VirtualCopy</c>),
-/// which aren't ported; the port pulls them by pushing into a sequence, as the Java does when it
-/// validates.</remarks>
+/// type, which need a schema), copying line numbers (XSLT), copying for XQuery Update, and
+/// export. The Java pulls copies as virtual copies (<c>VirtualCopy</c>); the port pulls them by
+/// pushing into a sequence, as the Java does when it validates, except that with
+/// <see cref="IsCopyAccumulators"/> it makes virtual copies, as the Java does.</remarks>
 public class CopyOf : Instruction
 {
     private readonly Operand _selectOp;
@@ -90,6 +91,9 @@ public class CopyOf : Instruction
     /// <inheritdoc/>
     public override int GetImplementationMethod() => IterateMethod | ProcessMethod | WatchMethod;
 
+    /// <summary>Whether accumulator values are copied from the source (<c>copy-accumulators="yes"</c>).</summary>
+    public bool IsCopyAccumulators { get; set; }
+
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)
     {
@@ -97,6 +101,7 @@ public class CopyOf : Instruction
         ExpressionTool.CopyLocationInfo(this, c);
         c._isSchemaAware = _isSchemaAware;
         c.IsDocumentOrElementRequired = IsDocumentOrElementRequired;
+        c.IsCopyAccumulators = IsCopyAccumulators;
         return c;
     }
 
@@ -438,6 +443,26 @@ public class CopyOf : Instruction
     /// <inheritdoc/>
     public override ISequenceIterator Iterate(IXPathContext context) => MakeElaborator().ElaborateForPull()(context);
 
+    // A virtual copy that takes the original's accumulator values (from the Java's makeVirtualCopy,
+    // for copy-accumulators="yes"). Trees are untyped in Saxon-HE, so the Java's checks of typed
+    // nodes don't arise, and the Java's untyped copy for validation="strip" is the same copy.
+    private VirtualCopy MakeVirtualCopy(INodeInfo item, IXPathContext context)
+    {
+        var vc = VirtualCopy.MakeVirtualCopy(item);
+        vc.SetDropNamespaces(!IsCopyNamespaces);
+        vc.TreeInfo.IsCopyAccumulators = true;
+        if (PackageData.IsXslt && context.Controller is Trans.XsltController xc)
+        {
+            var am = xc.AccumulatorManager;
+            am.SetApplicableAccumulators(vc.TreeInfo, am.GetApplicableAccumulators(item.TreeInfo));
+        }
+        if (item.NodeKind == SaxonType.Element)
+        {
+            vc.SystemId = ComputeNewBaseUri(item, StaticBaseUriString);
+        }
+        return vc;
+    }
+
     /// <inheritdoc/>
     public override Elaborator GetElaborator() => new CopyOfElaborator();
 
@@ -482,7 +507,16 @@ public class CopyOf : Instruction
                 {
                     if (item is INodeInfo node)
                     {
-                        expr.CopyOneNode(context, output, node, copyOptions);
+                        if (expr.IsCopyAccumulators)
+                        {
+                            // As in the Java, a virtual copy, which takes the original's
+                            // accumulator values
+                            output.Append(expr.MakeVirtualCopy(node, context), expr.Location, ReceiverOption.AllNamespaces);
+                        }
+                        else
+                        {
+                            expr.CopyOneNode(context, output, node, copyOptions);
+                        }
                     }
                     else
                     {

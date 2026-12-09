@@ -202,6 +202,9 @@ public class Configuration
     public virtual Expr.Expression MakeLookupExpression(Expr.Expression lhs, Expr.Expression rhs, bool allow40) =>
         new Expr.LookupExpression(lhs, rhs);
 
+    /// <summary>Makes the registry of a package's accumulators (a factory method, which Saxon-EE overrides).</summary>
+    public virtual Expr.Accum.AccumulatorRegistry MakeAccumulatorRegistry() => new();
+
     /// <summary>Makes a mode (a factory method, which Saxon-EE overrides).</summary>
     /// <param name="modeName">The mode's name.</param>
     /// <returns>The mode.</returns>

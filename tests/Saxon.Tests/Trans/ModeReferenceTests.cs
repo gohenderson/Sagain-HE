@@ -209,7 +209,7 @@ public class ModeReferenceTests
             }
             foreach (var m in _modes.Values)
             {
-                m.ResolveProperties();
+                m.ResolveProperties(new Saxon.Trans.Rules.RuleManager(new Configuration()));
                 m.ComputeRankings(0);
                 m.AllocateAllPatternSlots();
             }

@@ -21,7 +21,7 @@ namespace Saxon.Trans;
 /// </summary>
 /// <remarks>
 /// Not ported: tracing (trace listeners and <c>TemplateRuleTraceListener</c>), streaming,
-/// accumulators, exporting and explaining a mode, and the codes for exported built-in rule sets
+/// exporting and explaining a mode, and the codes for exported built-in rule sets
 /// (<c>getCodeForBuiltInRuleSet</c>, <c>getBuiltInRuleSetForCode</c>). Tail calls aren't
 /// ported, so <see cref="ApplyTemplates"/> returns nothing where the Java returns a
 /// <c>TailCall</c>.
@@ -55,6 +55,18 @@ public abstract class Mode : Actor
 
     /// <summary>Whether the mode has template rules, or was declared.</summary>
     public bool HasRules { get; set; }
+
+    private ISet<Expr.Accum.Accumulator>? _accumulators;
+
+    /// <summary>
+    /// The accumulators named in <c>xsl:mode/@use-accumulators</c>: those applicable to the
+    /// source when this is the initial mode. Empty if not set.
+    /// </summary>
+    public ISet<Expr.Accum.Accumulator> Accumulators
+    {
+        get => _accumulators ?? new HashSet<Expr.Accum.Accumulator>();
+        set => _accumulators = value;
+    }
 
     /// <summary>Whether the mode is declared streamable.</summary>
     public bool IsDeclaredStreamable { get; set; }
@@ -131,9 +143,10 @@ public abstract class Mode : Actor
         var c2 = context.NewContext();
         c2.Origin = context.Controller;
         c2.OpenStackFrame(StackFrameSlotsNeeded);
-        // Bug 3706. The Java doesn't do this when the current component is an accumulator,
-        // which isn't ported yet.
-        c2.SetCurrentComponent(context.CurrentMode);
+        if (context.CurrentComponent?.Actor is not Expr.Accum.Accumulator)
+        {
+            c2.SetCurrentComponent(context.CurrentMode); // bug 3706
+        }
         return c2;
     }
 

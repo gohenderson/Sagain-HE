@@ -79,9 +79,10 @@ public class SimpleMode : Mode
     /// Sets the mode's properties from the values its <c>xsl:mode</c> declarations gave
     /// (<see cref="SetExplicitProperty"/>), once they are all known.
     /// </summary>
+    /// <param name="manager">The rule manager, whose package has the accumulators.</param>
     /// <exception cref="XPathException">XTSE0545, if two declarations with the same import
     /// precedence gave different values.</exception>
-    public void ResolveProperties()
+    public void ResolveProperties(RuleManager manager)
     {
         var failOnMultipleMatch = false;
         var warningOnMultipleMatch = true;
@@ -139,7 +140,21 @@ public class SimpleMode : Mode
                     warningOnMultipleMatch = "yes".Equals(value);
                     break;
                 case "use-accumulators":
-                    throw new NotSupportedException("Accumulators aren't ported yet");
+                    var registry = manager.StylesheetPackage!.AccumulatorRegistry!;
+                    var accumulators = new HashSet<Expr.Accum.Accumulator>();
+                    var stringValue = value.ToString()!;
+                    if (stringValue.Length != 0)
+                    {
+                        var tokens = System.Text.RegularExpressions.Regex.Split(stringValue, "[ \t\r\n]+");
+                        foreach (var eqname in tokens)
+                        {
+                            // As in the Java, a name not found adds null (XSLMode has checked the names).
+                            var acc = registry.GetAccumulator(StructuredQName.FromEQName(eqname));
+                            accumulators.Add(acc!);
+                        }
+                    }
+                    Accumulators = accumulators;
+                    break;
                 case "as":
                     DefaultResultType = (SequenceType)value;
                     break;

@@ -191,7 +191,7 @@ Bottom-up, so each step can be tested on its own against the Java:
       compiler with the core instructions and declarations (done).
    4. The rest of the instructions: grouping, numbering, keys, `analyze-string`, `iterate`,
       `result-document`, attribute sets, character maps, and XPath 1.0 compatibility mode
-      (done); `merge` and accumulators.
+      (done); accumulators (done); `merge`.
    5. Packages and the XSLT API.
 6. The rest of `ma` (JSON, XPath 4.0's records), the command line (`Transform`, `Query`).
 
@@ -1693,7 +1693,7 @@ Differences:
 
 Not ported: validation (strict, lax and by type, and the schema parts of `FixedElement`,
 `CopyOf` and `AttributeCreator`, which throw `NotSupportedException`; Saxon-HE has no schemas),
-`cdata` on `ValueOf` (XSLT), copying accumulators and line numbers, export, streaming, and
+`cdata` on `ValueOf` (XSLT), copying line numbers, export, streaming, and
 XQuery 4.0's deep update (`update map`, `update array`).
 
 With XSLT: a temporary tree that holds only text (`<xsl:variable name="v">text</xsl:variable>`)
@@ -1889,8 +1889,7 @@ Shape (idiomatic .NET, same behaviour):
   it's given one).
 
 Not ported: tracing (trace listeners, `TemplateRuleTraceListener`, mode tracing), exporting and
-explaining modes, rules and templates, streaming, accumulators (`use-accumulators` throws
-`NotSupportedException`), compound modes (`CompoundMode`, for `xsl:override`), the XSLT 4.0 `on-no-match=
+explaining modes, rules and templates, streaming, compound modes (`CompoundMode`, for `xsl:override`), the XSLT 4.0 `on-no-match=
 "shallow-copy-all"` and `xsl:mode/@as` (`ShallowCopyAllRuleSet`, `RuleSetWithTypeCheck`: both
 throw `NotSupportedException`), the rule optimizer hooks (which do nothing in Saxon-HE), and the
 rest of `XsltController` (result documents, attribute sets, the principal output gatekeeper),
@@ -2012,7 +2011,11 @@ group iterators of `expr.sort` and the functions `current-group()` and
 (`ResultDocument`, `XSLResultDocument`, with `lib`'s `ResultDocumentResolver` and
 `StandardResultDocumentResolver`, `serialize.PrincipalOutputGatekeeper`, the temporary output
 state and current output URI of the dynamic context, and the function `current-output-uri()`);
-the functions `copy-of()`,
+accumulators (`xsl:accumulator`, `xsl:accumulator-rule`, `use-accumulators` on `xsl:mode`,
+`copy-accumulators` on `xsl:copy-of`, the functions `accumulator-before()` and
+`accumulator-after()`, and `expr.accum`: `Accumulator`, `AccumulatorRule`, `AccumulatorData`,
+`AccumulatorManager`, `AccumulatorRegistry`, `IAccumulatorData`, `FailedAccumulatorData`,
+`VirtualAccumulatorData` and `PathMappedAccumulatorData`); the functions `copy-of()`,
 `snapshot()` (with `tree.wrapper`'s `VirtualCopy`, `SnapshotNode` and `VirtualTreeInfo`) and
 `document()`; `PreparedStylesheet`; and the instructions they compile
 to that weren't ported yet (`Copy`, `MessageInstr`, `SequenceInstr`, `SortExpression`, the
@@ -2106,8 +2109,8 @@ Shape (idiomatic .NET, same behaviour):
   (`PrincipalStylesheetModule.combineAttributeSets`), as in the Java. The stack that catches an
   attribute set invoking itself (XTDE0640) is kept per thread by the `XsltController`, keyed by
   the managed thread ID.
-- `copy-of()` with a literal call compiles to `CopyOf`, as in the Java; copying accumulator
-  values (`setCopyAccumulators`) comes with accumulators. `SnapshotFn`'s helpers that build a
+- `copy-of()` with a literal call compiles to `CopyOf`, as in the Java, which copies
+  accumulator values. `SnapshotFn`'s helpers that build a
   snapshot as a real tree (`openAncestors`, `closeAncestors`) are for streaming and aren't
   ported. `xsl:fork` runs its prongs in turn, as Saxon-HE does.
 - An element not ported yet is an `AbsentExtensionElement` that reports SXNP0001 ("not
@@ -2115,25 +2118,24 @@ Shape (idiomatic .NET, same behaviour):
   level it isn't also reported as misplaced (XTSE0010).
 
 Not ported yet, each failing with SXNP0001 when a stylesheet uses it: `xsl:merge`,
-`xsl:source-document`, `xsl:evaluate`, accumulators (and
-`use-accumulators` on `xsl:mode`), `xsl:import-schema`, packages (`xsl:package` with
+`xsl:source-document`, `xsl:evaluate`, `xsl:import-schema`, packages (`xsl:package` with
 `xsl:use-package`, `xsl:override`, `xsl:expose`, `xsl:accept`, `xsl:original`), the
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
-parameters. The XSLT functions that need those (`accumulator-before()` and the rest) throw `NotSupportedException`. Also
+parameters. The XSLT functions that need those (`current-merge-group()` and the rest) throw `NotSupportedException`. Also
 not ported: memo functions (`cache="yes"` and `new-each-time="no"` give an ordinary function),
 streaming (`streamable="yes"` is checked as a value and ignored), schema-aware processing,
 tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 247 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 269 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
 modes, parameters and tunnel parameters, functions, variables, sorting, keys, XPath 1.0
 compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
 `xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, attribute sets, character maps,
-`copy-of()`, `snapshot()`, `xsl:fork`, `xsl:result-document` and `current-output-uri()`,
+`copy-of()`, `snapshot()`, `xsl:fork`, `xsl:result-document` and `current-output-uri()`, accumulators,
 whitespace stripping, serialization, and static and dynamic errors) and compares the
 serialized result (with any secondary results after it) or the first error with what `tools/reference/XsltReference.java` gets from Saxon's Java, every one the same
-except for bugs 79 and 82; `XsltTests` and `ResultDocumentTests`; and the W3C XSLT 3.0 test
+except for bugs 79 and 82; `XsltTests`, `ResultDocumentTests` and `AccumulatorTests`; and the W3C XSLT 3.0 test
 suite (TESTING.md), which the `Saxon.Xslt30` driver runs.
 
 Java bugs not kept:
@@ -2149,3 +2151,37 @@ Java bugs not kept:
   character map with any other child fails with a `ClassCastException` before validation
   reports XTSE0010; the port assembles only the `xsl:output-character` children
   (SAXON-BUGS.md, 82).
+
+### `net.sf.saxon.expr.accum`: accumulators
+
+Ported as above, with `style/XSLAccumulator`, `XSLAccumulatorRule` and
+`functions/AccumulatorFn`. An accumulator's values for a document are worked out by walking
+the whole tree the first time they are asked for (`AccumulatorData.buildIndex`), and kept by
+the transformation's `AccumulatorManager`.
+
+Differences:
+
+- The manager's indexes of trees are `ConditionalWeakTable`s, for the Java's `WeakHashMap`s,
+  so a tree's data goes with the tree.
+- A walk too deep for the .NET stack throws XTDE3400 from
+  `RuntimeHelpers.EnsureSufficientExecutionStack`, where the Java catches `StackOverflowError`.
+- `saxon:trace` on `xsl:accumulator` logs each change through the configuration's `Logger`.
+- `AccumulatorFn.bindContext` keeps the context item, not a `ManualIterator` (an iterator is
+  disposable in .NET); the function makes the iterator when called.
+- `XSLAccumulator`'s symbolic name has the accumulator's name, where the Java's has none
+  (`SymbolicName` needs a name; the Java's is never read, as `xsl:original` can't name an
+  accumulator).
+- `CopyOf` pushes its copies (see `expr.instruct` above), but with `copy-accumulators="yes"`
+  it makes virtual copies, as the Java does, so the copies take the original's values.
+  Trees are untyped in Saxon-HE, so `validation="strip"` makes the same virtual copy.
+- Streaming accumulators aren't ported: `AccumulatorRegistry.GetStreamingAccumulatorValue`
+  returns null, as Saxon-HE's does.
+- The port's `Expression.GetSlotsUsed` was missing the Java's case for
+  `SuppliedParameterReference` (the `$value` of an accumulator rule), so a closure that used
+  `$value` didn't save it; it now has it.
+
+Java bugs not kept:
+
+- `AccumulatorManager.getAccumulatorData` leaves its "being computed" marker in its index for a
+  tiny tree copied with its accumulator values, so asking for the values again fails with
+  XTDE3400; the port keeps the values (SAXON-BUGS.md, 83).

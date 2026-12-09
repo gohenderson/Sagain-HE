@@ -767,6 +767,10 @@ public abstract class Expression : IIdentityComparable
         {
             slots.Add(lvr.SlotNumber);
         }
+        else if (exp is SuppliedParameterReference spr)
+        {
+            slots.Add(spr.SlotNumber);
+        }
         else
         {
             foreach (var o in exp.Operands())

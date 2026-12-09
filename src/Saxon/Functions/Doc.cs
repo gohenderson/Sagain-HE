@@ -51,6 +51,11 @@ public class Doc : SystemFunction
             // we failed to read the document
             throw new XPathException("Failed to load document " + href, "FODC0002", context);
         }
+        if (context.Controller is Trans.XsltController xc)
+        {
+            // the parse options' applicable accumulators: null, meaning all of them
+            xc.AccumulatorManager.SetApplicableAccumulators(item.TreeInfo, null);
+        }
         return item;
     }
 }

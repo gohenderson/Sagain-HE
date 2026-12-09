@@ -25,9 +25,11 @@ public sealed class Xslt30FunctionSet : BuiltInFunctionSet
     {
         ImportFunctionSet(XPath31FunctionSet.Instance);
 
-        Register("accumulator-after", 1, NotPorted("XSLT"));
+        Register("accumulator-after", 1, e => e.Populate(() => new AccumulatorFn.AccumulatorAfter(), AnyItemType.Instance, Star, Late | CItem)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
-        Register("accumulator-before", 1, NotPorted("XSLT"));
+        Register("accumulator-before", 1, e => e.Populate(() => new AccumulatorFn.AccumulatorBefore(), AnyItemType.Instance, Star, Late | CItem)
+                .Arg(0, BuiltInAtomicType.String, One, null));
 
         Register("available-system-properties", 0, e => e.Populate(() => new AvailableSystemProperties(), BuiltInAtomicType.QName, Star, Late));
 

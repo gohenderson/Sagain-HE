@@ -158,7 +158,10 @@ public class ExpressionContext : IStaticContext
         }
         if (sourceBinding.HasProperty(SourceBinding.BindingProperty.ImplicitlyDeclared))
         {
-            throw new XPathException("Implicitly declared variables (XSLT 4.0) are not supported yet", "XTSE0010");
+            // Used for the $value variable in xsl:accumulator-rule
+            var supRef = new SuppliedParameterReference(0);
+            supRef.SetSuppliedType(sourceBinding.DeclaredType!);
+            return supRef;
         }
         VariableReference var;
         if (sourceBinding.HasProperty(SourceBinding.BindingProperty.Global))

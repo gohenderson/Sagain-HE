@@ -84,6 +84,9 @@ public class PackageData
     /// <summary>The decimal formats if any have been made or set, otherwise null.</summary>
     internal Trans.DecimalFormatManager? DecimalFormatManagerOrNull => _decimalFormatManager;
 
+    /// <summary>The registry of the package's accumulators, or null (XSLT only).</summary>
+    public Accum.AccumulatorRegistry? AccumulatorRegistry { get; set; }
+
     /// <summary>The slot manager for global variables, or null.</summary>
     public SlotManager? GlobalSlotManager { get; set; }
 

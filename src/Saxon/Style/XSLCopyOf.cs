@@ -15,10 +15,6 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:copy-of</c> instruction.</summary>
-/// <remarks>
-/// Accumulators aren't ported, so <c>copy-accumulators</c> is read and checked but has no
-/// effect.
-/// </remarks>
 public sealed class XSLCopyOf : StyleElement
 {
     private Expression? _select;
@@ -121,7 +117,7 @@ public sealed class XSLCopyOf : StyleElement
     {
         var inst = new CopyOf(_select!, _copyNamespaces, _validation, _schemaType, false);
         inst.SetLocation(SaveLocation());
-        _ = _copyAccumulators; // accumulators aren't ported
+        inst.IsCopyAccumulators = _copyAccumulators;
         return inst;
     }
 }

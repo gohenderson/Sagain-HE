@@ -99,6 +99,7 @@ a test (CLAUDE.md).
 | 80 | `expr/instruct/ForEach.typeCheck` | A `select` that always fails (`error()`, or one the optimizer finds will fail) is dropped, so the error is lost and nothing is output | [#56] | No |
 | 81 | `style/XSLPerformSort.validate` | A whitespace text child kept by `xml:space="preserve"` beside a `select` attribute fails with a `ClassCastException` | [#59] | No |
 | 82 | `style/XSLCharacterMap.assemble` | A child other than `xsl:output-character` fails with a `ClassCastException` before validation reports XTSE0010 | [#60] | No |
+| 83 | `expr/accum/AccumulatorManager.getAccumulatorData` | For a tree copied with its accumulator values (a tiny tree that records where it was copied from), the second request for an accumulator's values fails with XTDE3400 | [#63] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1353,6 +1354,29 @@ changes linked trees through the API.
 - **Test:** `LinkedTreeTests.TheBuilderMonitorMarksTextCommentsAndProcessingInstructions`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.expr.accum`
+
+### 83. `AccumulatorManager.getAccumulatorData` leaves its marker for a copied tiny tree
+
+- **Java:** `expr/accum/AccumulatorManager.java`, `getAccumulatorData()`, lines 119-121.
+- **What goes wrong:** before working out an accumulator's values for a tree, the method puts a
+  marker in its index, so that an accumulator that needs its own value is caught (XTDE3400).
+  Every branch replaces the marker with the values, except the one for a tiny tree that was
+  copied with its accumulator values (`TinyTree.getCopiedFrom()` set): it returns a
+  `PathMappedAccumulatorData` and leaves the marker. So the next request for that accumulator
+  on that tree, from the next `accumulator-before()` call say, fails with "Accumulator n
+  requires access to its own value". Saxon makes such a tree in `CopyOf` for
+  `copy-accumulators="yes"` with validation (test case accumulators-070), which needs
+  Saxon-EE; in Saxon-HE the branch is reached through the API.
+- **Confirmed:** on the Java reference build: with an accumulator compiled from a stylesheet, a
+  tiny tree copied from a source document with `setCopiedFrom(original)`, and two calls of
+  `controller.getAccumulatorManager().getAccumulatorData(copy, acc, context)`, the first
+  returns a `PathMappedAccumulatorData` and the second throws XTDE3400.
+- **Port:** keeps the path-mapped data in the index, as the other branches do, and returns it
+  again.
+- **Test:** `AccumulatorTests.TheDataOfACopiedTreeIsKeptForTheNextCall`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.style`
 
 ### 79. `XSLTemplate.prepareAttributes` shows 0.0 for an invalid priority
@@ -1450,3 +1474,4 @@ owner of this repository.
 [#56]: https://github.com/gohenderson/XsltSharp/pull/56
 [#59]: https://github.com/gohenderson/XsltSharp/pull/59
 [#60]: https://github.com/gohenderson/XsltSharp/pull/60
+[#63]: https://github.com/gohenderson/XsltSharp/pull/63
