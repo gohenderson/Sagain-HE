@@ -91,6 +91,17 @@ public class XsltTests
     }
 
     [Fact]
+    public void IgnorableSpaceStrippingIsNotPorted()
+    {
+        Run(Head.Replace("<xsl:stylesheet ", "<xsl:stylesheet xmlns:saxon='http://saxon.sf.net/' ")
+            + "<xsl:template name='xsl:initial-template'>"
+            + "<xsl:source-document href='a.xml' saxon:strip-space='#ignorable'><out/></xsl:source-document>"
+            + "</xsl:template></xsl:stylesheet>", out var error);
+        Assert.NotNull(error);
+        Assert.Equal(StyleNodeFactory.NotPortedErrorCode, error!.ErrorCode!.LocalPart);
+    }
+
+    [Fact]
     public void TextInAMergeIsXTSE0010()
     {
         // SAXON-BUGS.md 84: the Java reports the error with the placeholder code XXXX.

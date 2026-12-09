@@ -24,7 +24,19 @@ namespace Saxon.Tests.Style;
 
 public class XsltReferenceTests
 {
-    private static readonly Configuration Config = new();
+    private static readonly Configuration Config = new() { ResourceResolver = new InputResolver() };
+
+    // An input document for xsl:source-document and doc(), served from memory so that the
+    // stylesheets need no files: file:///reference/in/a.xml. XsltReference.java has the same.
+    private const string InputA = "<doc>\n  <a n=\"1\">x</a>\n  <a n=\"2\">y</a>\n</doc>";
+
+    private sealed class InputResolver : IResourceResolver
+    {
+        public Source? Resolve(ResourceRequest request) =>
+            request.Uri is not null && System.Text.RegularExpressions.Regex.IsMatch(request.Uri, "^file:/+reference/in/a\\.xml$")
+                ? new StreamSource(new StringReader(InputA), request.Uri)
+                : null;
+    }
 
     private static string Esc(string s) =>
         s.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t");

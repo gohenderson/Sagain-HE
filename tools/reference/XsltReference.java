@@ -57,6 +57,17 @@ public class XsltReference {
 
     static final Configuration config = new Configuration();
 
+    // An input document for xsl:source-document and doc(), served from memory so that the
+    // stylesheets need no files: file:///reference/in/a.xml. XsltReferenceTests.cs has the same.
+    static final String INPUT_A = "<doc>\n  <a n=\"1\">x</a>\n  <a n=\"2\">y</a>\n</doc>";
+
+    static {
+        config.setResourceResolver(request ->
+                request.uri != null && request.uri.matches("file:/+reference/in/a\\.xml")
+                        ? new StreamSource(new StringReader(INPUT_A), request.uri)
+                        : null);
+    }
+
     static String esc(String s) {
         return s.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
     }
