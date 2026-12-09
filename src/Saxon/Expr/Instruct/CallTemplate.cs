@@ -231,6 +231,7 @@ public class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
                 c2.OpenStackFrame(t.StackFrameMap ?? SlotManager.Empty);
                 c2.SetLocalParameters(AssembleParams(context, expr._actualParams));
                 c2.SetTunnelParameters(AssembleTunnelParams(context, expr._tunnelParams));
+                c2.SetCurrentMergeGroupIterator(null);
                 t.Expand(output, c2);
             };
         }

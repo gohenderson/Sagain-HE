@@ -273,6 +273,7 @@ public abstract class Mode : Actor
                     context.OpenStackFrame(template.StackFrameMap ?? SlotManager.Empty);
                     context.SetLocalParameters(parameters);
                     context.SetTunnelParameters(tunnelParameters);
+                    context.SetCurrentMergeGroupIterator(null);
                 }
                 context.SetCurrentTemplateRule(rule);
                 template.Apply(output, context);
