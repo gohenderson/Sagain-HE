@@ -109,6 +109,16 @@ public interface IXPathContext
     /// </summary>
     Regex.IRegexIterator? CurrentRegexIterator { get; }
 
+    /// <summary>
+    /// The XSLT output state: zero when final, otherwise temporary, with the fingerprint of the
+    /// instruction that made it so (such as <c>xsl:variable</c>), in which
+    /// <c>xsl:result-document</c> isn't allowed (XTDE1480).
+    /// </summary>
+    int TemporaryOutputState { get; set; }
+
+    /// <summary>The current output URI, for <c>current-output-uri()</c>; null in temporary output state.</summary>
+    string? CurrentOutputUri { get; set; }
+
     /// <summary>The parameters passed to the current template, or null.</summary>
     Instruct.ParameterSet? LocalParameters { get; }
 

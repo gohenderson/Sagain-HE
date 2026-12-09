@@ -292,7 +292,11 @@ public sealed class LocalParam : Instruction, ILocalBinding
                         {
                             throw new InvalidOperationException("Internal error: No select expression");
                         }
-                        context.SetLocalVariable(expr.SlotNumber, selectEvaluator.Evaluate(context));
+                        var savedOutputState = context.TemporaryOutputState;
+                        context.TemporaryOutputState = StandardNames.XslWithParam;
+                        var result = selectEvaluator.Evaluate(context);
+                        context.SetLocalVariable(expr.SlotNumber, result);
+                        context.TemporaryOutputState = savedOutputState;
                         break;
                 }
             };

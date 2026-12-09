@@ -87,6 +87,24 @@ public static class ResourceLoader
     // UTF-8, of a URI with no host or the host "localhost".
     private static FileStream OpenUrl(string url)
     {
+        var path = FileUrlToPath(url);
+        if (Directory.Exists(path))
+        {
+            throw new IOException(path + " (Is a directory)");
+        }
+        try
+        {
+            return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            throw new IOException(path + " (" + e.Message + ")", e);
+        }
+    }
+
+    // The local path of a file: URI, as Java's file URL handler finds it.
+    internal static string FileUrlToPath(string url)
+    {
         var colon = url.IndexOf(':');
         if (colon <= 0)
         {
@@ -118,18 +136,7 @@ public static class ResourceLoader
         {
             path = path.Substring(1); // /C:/dir/file
         }
-        if (Directory.Exists(path))
-        {
-            throw new IOException(path + " (Is a directory)");
-        }
-        try
-        {
-            return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        }
-        catch (Exception e) when (e is UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        {
-            throw new IOException(path + " (" + e.Message + ")", e);
-        }
+        return path;
     }
 
     // Decodes %hh escapes, each run of them as UTF-8.

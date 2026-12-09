@@ -264,8 +264,8 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator
             throw new ArgumentNullException(nameof(callingContext));
         }
         var c2 = callingContext.NewCleanContext();
-        // The Java also sets XSLT's temporary output state and output URI, which come with
-        // xsl:result-document.
+        c2.TemporaryOutputState = StandardNames.XslFunction;
+        c2.CurrentOutputUri = null;
         c2.SetCurrentComponent(DeclaringComponent); // the caller overrides it if necessary
         c2.Origin = originator;
         return c2;

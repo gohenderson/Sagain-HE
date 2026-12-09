@@ -258,7 +258,7 @@ public class StyleNodeFactory : INodeFactory
         StandardNames.XslItemType or
         StandardNames.XslMerge or StandardNames.XslMergeAction or
         StandardNames.XslMergeKey or StandardNames.XslMergeSource or
-        StandardNames.XslOverride or StandardNames.XslResultDocument or
+        StandardNames.XslOverride or
         StandardNames.XslSourceDocument or StandardNames.XslUsePackage;
 
     /// <summary>Makes the element for a name in the XSLT namespace, or null if it isn't an XSLT element.</summary>
@@ -302,6 +302,7 @@ public class StyleNodeFactory : INodeFactory
             StandardNames.XslOnEmpty => new XSLOnEmpty(),
             StandardNames.XslOnNonEmpty => new XSLOnNonEmpty(),
             StandardNames.XslPerformSort => new XSLPerformSort(),
+            StandardNames.XslResultDocument => new XSLResultDocument(),
             StandardNames.XslWherePopulated => new XSLWherePopulated(),
             StandardNames.XslMatchingSubstring or StandardNames.XslNonMatchingSubstring => new XSLMatchingSubstring(),
             StandardNames.XslFunction => new XSLFunction(),

@@ -587,6 +587,17 @@ public class Configuration
     public virtual IErrorReporter MakeErrorReporter() => new StandardErrorReporter(Logger);
 
     /// <summary>
+    /// Writes a result document of <c>xsl:result-document</c>; Saxon-EE overrides this to
+    /// write it on another thread.
+    /// </summary>
+    /// <param name="instruction">The instruction.</param>
+    /// <param name="content">Evaluates the content.</param>
+    /// <param name="context">The dynamic context.</param>
+    public virtual void ProcessResultDocument(Expr.Instruct.ResultDocument instruction, Expr.Elab.PushEvaluator content,
+        Expr.IXPathContext context) =>
+        (instruction ?? throw new ArgumentNullException(nameof(instruction))).ProcessInstruction(content, context);
+
+    /// <summary>
     /// Where this configuration's messages go, such as the optimizer's trace, and by default
     /// the output of <c>fn:trace</c> (Java <c>getLogger()</c>/<c>setLogger()</c>); a
     /// <see cref="StandardLogger"/> writing to standard error unless set.

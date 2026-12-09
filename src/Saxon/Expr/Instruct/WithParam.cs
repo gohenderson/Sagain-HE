@@ -153,5 +153,16 @@ public class WithParam
     /// <summary>Evaluates the parameter's value.</summary>
     /// <param name="context">The dynamic context.</param>
     /// <returns>The value, which may be evaluated lazily.</returns>
-    public ISequence GetSelectValue(IXPathContext context) => Evaluator.Evaluate(context);
+    public ISequence GetSelectValue(IXPathContext context)
+    {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        var savedOutputState = context.TemporaryOutputState;
+        context.TemporaryOutputState = StandardNames.XslWithParam;
+        var result = Evaluator.Evaluate(context);
+        context.TemporaryOutputState = savedOutputState;
+        return result;
+    }
 }

@@ -261,6 +261,15 @@ internal sealed class XsltDriver
         /// <summary>The result serialized, when the test serializes it or an assertion needs it.</summary>
         public string? Serialized { get; init; }
 
+        /// <summary>The serialized secondary results (xsl:result-document), by absolute URI.</summary>
+        public IReadOnlyDictionary<string, StringWriter>? Secondary { get; init; }
+
+        /// <summary>The base output URI, which the URIs of secondary results are relative to.</summary>
+        public string? BaseOutputUri { get; init; }
+
+        /// <summary>The folder for the test's results.</summary>
+        public string? OutputDirectory { get; init; }
+
         /// <summary>The serialized result, or else the result's string values.</summary>
         public string SerializedText => Serialized ?? string.Join("", Result.Select(i => i.StringValue));
 
@@ -362,11 +371,26 @@ internal sealed class XsltDriver
             var serializationAsserted = resultElement.Descendants().Any(e => e.Name.LocalName is
                 "assert-serialization" or "serialization-matches" or "assert-serialization-error");
 
+            // As in Saxonica's runner, the base output URI is principal-output.xml in a folder
+            // for the test; secondary results are kept in memory, serialized.
+            var outputDirectory = "file:/xslt30-output/" + (string?)test.Parent?.Attribute("name") + "/";
+            // An output file in the catalog sets the base output URI.
+            // "#absent" asks for no base output URI.
+            var outputFile = (string?)output?.Attribute("file") ?? "principal-output.xml";
+            var baseOutputUri = outputFile == "#absent" ? null : outputDirectory + outputFile;
+            var secondary = new Dictionary<string, StringWriter>(StringComparer.Ordinal);
+
             // Runs the transformation on a new controller, delivering the result to a receiver.
-            void Transform(Func<XsltController, IReceiver> makeReceiver)
+            // The receiver is made again, with the parameters of xsl:result-document, if that
+            // writes the principal result.
+            void Transform(Func<XsltController, SerializationProperties?, IReceiver> makeReceiver)
             {
                 var controller = pss.NewController();
                 controller.MessageHandler = _ => { };
+                controller.BaseOutputUri = baseOutputUri;
+                secondary.Clear();
+                controller.ResultDocumentResolver = new InMemoryResultDocumentResolver(secondary);
+                controller.PrincipalDestination = (_, props) => makeReceiver(controller, props);
                 var parameters = new GlobalParameterSet();
                 foreach (var p in test.Elements(Cat + "param").Where(p => !IsStatic(p) && (string?)p.Attribute("tunnel") != "yes"))
                 {
@@ -391,7 +415,7 @@ internal sealed class XsltDriver
                     controller.SetInitialMode(ResolveModeName((string)modeName, initialMode));
                 }
 
-                var receiver = makeReceiver(controller);
+                var receiver = makeReceiver(controller, null);
                 var initialTemplate = test.Element(Cat + "initial-template");
                 if (initialTemplate is not null)
                 {
@@ -415,8 +439,12 @@ internal sealed class XsltDriver
             if (serialize || serializationAsserted)
             {
                 var sw = new StringWriter();
-                Transform(c => config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw),
-                    pss.DeclaredSerializationProperties, c.MakePipelineConfiguration()));
+                Transform((c, props) =>
+                {
+                    sw = new StringWriter();
+                    return config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw),
+                        props ?? pss.DeclaredSerializationProperties, c.MakePipelineConfiguration());
+                });
                 serialized = sw.ToString().Replace("\r", "", StringComparison.Ordinal);
             }
 
@@ -428,20 +456,26 @@ internal sealed class XsltDriver
             else if (raw)
             {
                 SequenceCollector? collector = null;
-                Transform(c => collector = c.AllocateSequenceOutputter());
+                Transform((c, _) => collector = c.AllocateSequenceOutputter());
                 result = collector!.List.ToList();
             }
             else
             {
                 TinyBuilder? builder = null;
-                Transform(c =>
+                Transform((c, _) =>
                 {
                     builder = new TinyBuilder(c.MakePipelineConfiguration());
                     return new SequenceNormalizerWithSpaceSeparator(builder);
                 });
                 result = [builder!.CurrentRoot!];
             }
-            return new Actual(result, null, null, config) { Serialized = serialized };
+            return new Actual(result, null, null, config)
+            {
+                Serialized = serialized,
+                Secondary = secondary,
+                BaseOutputUri = baseOutputUri,
+                OutputDirectory = outputDirectory,
+            };
         }
         catch (XPathException e)
         {
@@ -594,7 +628,24 @@ internal sealed class XsltDriver
                 // As Saxonica's runner: these can't be tested without vendor extensions.
                 return (true, "");
             case "assert-result-document":
-                throw new DriverException("xsl:result-document");
+                {
+                    var uri = StandardResultDocumentResolver.ResolveUri((string)assertion.Attribute("uri")!, actual.BaseOutputUri ?? actual.OutputDirectory);
+                    if (actual.Secondary is null || !actual.Secondary.TryGetValue(uri, out var written))
+                    {
+                        return (false, "no result document for " + uri + " (written: " +
+                                       string.Join(", ", actual.Secondary?.Keys ?? []) + ")");
+                    }
+                    var doc = SecondaryResult(actual.Config, uri, written.ToString().Replace("\r", "", StringComparison.Ordinal));
+                    foreach (var a in assertion.Elements())
+                    {
+                        var (ok, why) = Check(a, doc);
+                        if (!ok)
+                        {
+                            return (false, uri + ": " + why);
+                        }
+                    }
+                    return (true, "");
+                }
             case "assert-posture-and-sweep":
                 throw new DriverException("streamability analysis");
             case "assert":
@@ -649,6 +700,40 @@ internal sealed class XsltDriver
                 }
             default:
                 throw new DriverException("assertion " + kind);
+        }
+    }
+
+    // A secondary result: its serialization, and the document it parses to (or the text, if
+    // it isn't XML).
+    private static Actual SecondaryResult(Configuration config, string uri, string text)
+    {
+        IItem item;
+        try
+        {
+            item = config.BuildDocumentTree(new StringReader(text), uri).RootNode;
+        }
+        catch (Exception e) when (e is XPathException or System.Xml.XmlException)
+        {
+            item = new StringValue(text);
+        }
+        return new Actual([item], null, null, config) { Serialized = text };
+    }
+
+    // Keeps each secondary result in memory, serialized.
+    private sealed class InMemoryResultDocumentResolver(Dictionary<string, StringWriter> results) : IResultDocumentResolver
+    {
+        public IReceiver Resolve(Saxon.Expr.IXPathContext context, string href, string? baseUri, SerializationProperties properties)
+        {
+            var uri = StandardResultDocumentResolver.ResolveUri(href, baseUri);
+            var sw = new StringWriter();
+            lock (results)
+            {
+                results[uri] = sw;
+            }
+            var receiver = context.Configuration.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw), properties,
+                context.Controller!.MakePipelineConfiguration());
+            receiver.SystemId = uri;
+            return receiver;
         }
     }
 

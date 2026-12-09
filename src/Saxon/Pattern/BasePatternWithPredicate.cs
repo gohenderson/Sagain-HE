@@ -77,6 +77,7 @@ public class BasePatternWithPredicate : MatchPattern, IPatternWithPredicate
         _predicateEvaluator ??= Predicate.MakeElaborator().ElaborateForBoolean();
         var c2 = context.NewMinorContext();
         c2.CurrentIterator = new ManualIterator(item);
+        c2.CurrentOutputUri = null;
         return _predicateEvaluator(c2);
     }
 

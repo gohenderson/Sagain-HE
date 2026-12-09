@@ -242,6 +242,14 @@ public class DynamicFunctionCall : Expression
                         }
                     }
                     var c2 = fn.MakeNewContext(context, null);
+                    if (!is40)
+                    {
+                        c2.CurrentOutputUri = null;
+                        if (c2 is XPathContextMajor major)
+                        {
+                            major.SetCurrentRegexIterator(null);
+                        }
+                    }
                     var rawResult = fn.Call(c2, argValues);
                     return rawResult.Iterate();
                 };

@@ -23,9 +23,7 @@ namespace Saxon.Functions;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The class is also XSLT's <c>document()</c> function. Not ported: the checks that a
-/// document wasn't written by the same transformation (XTRE1500), which come with
-/// <c>xsl:result-document</c>; stripping type annotations; and <c>preLoadDoc</c> (for
+/// The class is also XSLT's <c>document()</c> function. Not ported: stripping type annotations; and <c>preLoadDoc</c> (for
 /// pre-evaluation, which isn't ported for <c>doc()</c> either) and <c>sendDoc</c> (for
 /// streaming). A stylesheet's whitespace stripping applies to the documents it loads, as in
 /// the Java.
@@ -154,6 +152,15 @@ public class DocumentFn : SystemFunction
                 if (doc is not null)
                 {
                     return GetFragment(doc, fragmentId);
+                }
+                // check that the document was not written by this transformation
+                if (controller is XsltController xc && !xc.CheckUniqueOutputDestination(documentKey))
+                {
+                    pool.MarkUnavailable(documentKey);
+                    var err = new XPathException(
+                        "Cannot read a document that was written during the same transformation: " + documentKey, "XTRE1500");
+                    err.MaybeSetContext(c);
+                    throw err;
                 }
                 if (pool.IsMarkedUnavailable(documentKey))
                 {
