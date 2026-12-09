@@ -98,6 +98,7 @@ a test (CLAUDE.md).
 | 79 | `style/XSLTemplate.prepareAttributes` | The XTSE0530 message for an invalid `priority` shows 0.0, not the value given | [#56] | No |
 | 80 | `expr/instruct/ForEach.typeCheck` | A `select` that always fails (`error()`, or one the optimizer finds will fail) is dropped, so the error is lost and nothing is output | [#56] | No |
 | 81 | `style/XSLPerformSort.validate` | A whitespace text child kept by `xml:space="preserve"` beside a `select` attribute fails with a `ClassCastException` | [#59] | No |
+| 82 | `style/XSLCharacterMap.assemble` | A child other than `xsl:output-character` fails with a `ClassCastException` before validation reports XTSE0010 | [#60] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1384,6 +1385,22 @@ changes linked trees through the API.
 - **Test:** `XsltTests.PerformSortWithSelectAllowsPreservedWhitespace`.
 - **Reported to Saxonica:** no.
 
+### 82. `XSLCharacterMap.assemble` casts every child to `XSLOutputCharacter`
+
+- **Java:** `style/XSLCharacterMap.java`, `assemble()`, lines 222-226.
+- **What goes wrong:** the character maps are assembled while the stylesheet is preprocessed,
+  before `validate()` checks that `xsl:output-character` is the only child. `assemble()`
+  casts every child to `XSLOutputCharacter`, so any other child (an `xsl:sequence`, say) makes
+  compiling fail with a `ClassCastException` instead of the static error XTSE0010.
+- **Confirmed:** on the Java reference build: `<xsl:character-map name="c"><xsl:sequence
+  select="1"/></xsl:character-map>` fails with "class net.sf.saxon.style.XSLSequence cannot be
+  cast to class net.sf.saxon.style.XSLOutputCharacter" at `XSLCharacterMap.java:225`.
+- **Port:** assembles only the `xsl:output-character` children, so validation reports XTSE0010
+  ("Only xsl:output-character is allowed within xsl:character-map").
+- **Test:** `XsltTests.ACharacterMapWithAnotherChildIsAStaticError`, and `XsltReferenceTests`,
+  which expects XTSE0010 on that line.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1432,3 +1449,4 @@ owner of this repository.
 [#55]: https://github.com/gohenderson/XsltSharp/pull/55
 [#56]: https://github.com/gohenderson/XsltSharp/pull/56
 [#59]: https://github.com/gohenderson/XsltSharp/pull/59
+[#60]: https://github.com/gohenderson/XsltSharp/pull/60

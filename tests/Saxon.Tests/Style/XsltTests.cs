@@ -81,6 +81,16 @@ public class XsltTests
     }
 
     [Fact]
+    public void ACharacterMapWithAnotherChildIsAStaticError()
+    {
+        // SAXON-BUGS.md 82: the Java casts the child to XSLOutputCharacter and fails.
+        Run(Head + "<xsl:character-map name='c'><xsl:sequence select='1'/></xsl:character-map>"
+            + "<xsl:template name='xsl:initial-template'><out/></xsl:template></xsl:stylesheet>", out var error);
+        Assert.NotNull(error);
+        Assert.Equal("XTSE0010", error!.ErrorCode!.LocalPart);
+    }
+
+    [Fact]
     public void SortDataTypeNumberAndText()
     {
         var xsl = Head + "<xsl:output method='text'/><xsl:template name='xsl:initial-template'>"

@@ -184,9 +184,10 @@ public sealed class XSLCharacterMap : StyleElement
                 charmap.Assemble(map);
             }
         }
-        foreach (var child in Children())
+        // The Java casts each child to XSLOutputCharacter, and fails on any other child before
+        // validation reports it (SAXON-BUGS.md, 82); other children are left to validation.
+        foreach (var oc in Children().OfType<XSLOutputCharacter>())
         {
-            var oc = (XSLOutputCharacter)child;
             map[oc.CodePoint] = oc.ReplacementString!;
         }
     }
