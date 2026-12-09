@@ -70,6 +70,17 @@ public class XsltTests
     }
 
     [Fact]
+    public void PerformSortWithSelectAllowsPreservedWhitespace()
+    {
+        // SAXON-BUGS.md 81: the Java casts the whitespace text node to StyleElement and fails.
+        var xsl = Head + "<xsl:template name='xsl:initial-template'><out>"
+            + "<xsl:perform-sort select='3, 1, 2' xml:space='preserve'> <xsl:sort select='.'/> </xsl:perform-sort>"
+            + "</out></xsl:template></xsl:stylesheet>";
+        Assert.Contains("<out>1 2 3</out>", Run(xsl, out var error), StringComparison.Ordinal);
+        Assert.Null(error);
+    }
+
+    [Fact]
     public void SortDataTypeNumberAndText()
     {
         var xsl = Head + "<xsl:output method='text'/><xsl:template name='xsl:initial-template'>"

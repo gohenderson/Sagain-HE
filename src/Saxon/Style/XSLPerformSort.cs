@@ -60,6 +60,8 @@ public sealed class XSLPerformSort : StyleElement
                 }
                 else if (child.NodeKind == SaxonType.Text)
                 {
+                    // with xml:space="preserve", whitespace text may still be here; the Java casts
+                    // it to StyleElement and fails (SAXON-BUGS.md, 81)
                     if (!Whitespace.IsAllWhite(child.UnicodeStringValue))
                     {
                         CompileError("Within xsl:perform-sort, significant text must not appear if there is a select attribute",

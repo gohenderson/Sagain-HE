@@ -97,6 +97,7 @@ a test (CLAUDE.md).
 | 78 | `tree/linked/LinkedTreeBuilder.getCurrentLeafNode` | Is null while the tree is being built, so `LinkedBuilderMonitor` marks no text, comment or processing instruction | [#55] | No |
 | 79 | `style/XSLTemplate.prepareAttributes` | The XTSE0530 message for an invalid `priority` shows 0.0, not the value given | [#56] | No |
 | 80 | `expr/instruct/ForEach.typeCheck` | A `select` that always fails (`error()`, or one the optimizer finds will fail) is dropped, so the error is lost and nothing is output | [#56] | No |
+| 81 | `style/XSLPerformSort.validate` | A whitespace text child kept by `xml:space="preserve"` beside a `select` attribute fails with a `ClassCastException` | [#59] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1367,6 +1368,22 @@ changes linked trees through the API.
   expects the attribute's value on that line.
 - **Reported to Saxonica:** no.
 
+### 81. `XSLPerformSort.validate` casts a whitespace text node to `StyleElement`
+
+- **Java:** `style/XSLPerformSort.java`, `validate()`, lines 79-93.
+- **What goes wrong:** when `xsl:perform-sort` has a `select` attribute, each child that isn't
+  `xsl:sort`, `xsl:fallback` or significant text is cast to `StyleElement` to report XTSE1040.
+  A whitespace-only text node, which `xml:space="preserve"` keeps (the comment above the test
+  says so), falls through to that cast, so compiling the stylesheet fails with a
+  `ClassCastException` instead of succeeding.
+- **Confirmed:** on the Java reference build: `<xsl:perform-sort select="3,1,2"
+  xml:space="preserve"> <xsl:sort select="."/> </xsl:perform-sort>` fails with
+  "class net.sf.saxon.tree.linked.TextImpl cannot be cast to class net.sf.saxon.style.StyleElement"
+  at `XSLPerformSort.java:92`.
+- **Port:** skips whitespace text, as the comment intends, and sorts the sequence.
+- **Test:** `XsltTests.PerformSortWithSelectAllowsPreservedWhitespace`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1414,3 +1431,4 @@ owner of this repository.
 [#52]: https://github.com/gohenderson/XsltSharp/pull/52
 [#55]: https://github.com/gohenderson/XsltSharp/pull/55
 [#56]: https://github.com/gohenderson/XsltSharp/pull/56
+[#59]: https://github.com/gohenderson/XsltSharp/pull/59
