@@ -65,7 +65,8 @@ public class XSLMerge : StyleElement
             {
                 if (!Whitespace.IsAllWhite(child.UnicodeStringValue))
                 {
-                    CompileError("No character data is allowed within xsl:merge", "XXXX");
+                    // The Java's error code is "XXXX" (SAXON-BUGS.md, bug 84)
+                    CompileError("No character data is allowed within xsl:merge", "XTSE0010");
                 }
             }
             else if (child is XSLFallback)
