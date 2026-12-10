@@ -604,7 +604,8 @@ public class Controller : IContextOriginator
 
     /// <summary>
     /// Gives the tree for a source: a <see cref="NodeSource"/>'s node as it is, or the tree
-    /// built from a <see cref="Lib.StreamSource"/>.
+    /// built from a <see cref="Lib.StreamSource"/> or from a source that is an
+    /// <see cref="Lib.IActiveSource"/> (such as a sapling document's).
     /// </summary>
     /// <param name="source">The source.</param>
     /// <returns>The root node.</returns>
@@ -615,8 +616,33 @@ public class Controller : IContextOriginator
         null => throw new ArgumentNullException(nameof(source)),
         NodeSource ns => ns.Node,
         Lib.StreamSource ss => MakeSourceTree(ss),
+        Lib.IActiveSource => MakeActiveSourceTree(source),
         _ => throw new Trans.XPathException("A source of type " + source.GetType().Name + " is not supported"),
     };
+
+    // As the Java's makeSourceTree for a source it sends to a builder (Sender.send): strips
+    // whitespace as the stylesheet says, and registers the document under its system ID.
+    private INodeInfo MakeActiveSourceTree(Lib.Source source)
+    {
+        var builder = TreeModel.TinyTree.MakeBuilder(MakePipelineConfiguration());
+        builder.UseEventLocation = true;
+        IReceiver r = builder;
+        ISpaceStrippingRule rule = NoElementsSpaceStrippingRule.Instance;
+        if (IsStylesheetContainingStripSpace)
+        {
+            r = MakeStripper(builder);
+            rule = SpaceStrippingRule;
+        }
+        Sender.Send(source, r);
+        var doc = builder.CurrentRoot!;
+        builder.Reset();
+        if (source.SystemId is not null)
+        {
+            RegisterDocument(doc.TreeInfo, new DocumentKey(source.SystemId));
+        }
+        doc.TreeInfo.SpaceStrippingRule = rule;
+        return doc;
+    }
 
     /// <summary>
     /// Builds a source document from a stream source, stripping whitespace as the stylesheet

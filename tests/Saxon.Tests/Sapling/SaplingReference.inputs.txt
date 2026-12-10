@@ -1,0 +1,63 @@
+# Inputs for SaplingReferenceTests.cs and tools/reference/SaplingReference.java: one per line,
+# "name<tab>output<tab>op<tab>op...", the operations as SaplingReference.java describes them.
+basic	ser	doc	e:a	wt:hello	end
+basicXdm	xdm	doc	e:a	wt:hello	end
+basicSrc	src	doc	e:a	wt:hello	end
+baseUri	xdm	doc:http://example.com/base.xml	e:a	end
+baseUriSrc	src	doc:http://example.com/base.xml	e:a	end
+emptyDoc	ser	doc
+emptyDocXdm	xdm	doc
+element	xdm	e:a	wt:x
+nested	ser	doc	e:a	e:b	t:x	end	e:c	end	end
+order	ser	doc	c:first	pi:p=data	e:a	t:one	c:two	pi:three=3	t:four	end	c:last
+mergeText	xdm	e:a	t:x	t:	t:y	wt:z
+emptyText	xdm	e:a	t:
+textInDoc	ser	doc	t:top	e:a	end
+textInDocXdm	xdm	doc	t:top	e:a	end	t:tail
+attr	ser	doc	e:a	a:x=1	end
+attrReplace	ser	doc	e:a	a:x=1	a:x=2	end
+attrEscape	ser	doc	e:a	a:x=<&">	wt:<&>	end
+attrEmpty	xdm	e:a	a:x=
+qname	ser	doc	q:p|http://x/|a	end
+qnameNoPrefix	ser	doc	q:|http://x/|a	e:b	end	end
+qnameNoNs	ser	doc	q:||a	end
+qnamePrefixNoNs	ser	doc	q:p||a	end
+eqname	ser	doc	e:Q{http://x/}a	end
+eqnameEmpty	ser	doc	e:Q{}a	end
+eqnameSpaces	ser	doc	e: a 	end
+qnameAttr	ser	doc	e:a	aq:p|http://x/|b=v	end
+qnameAttrNoPrefix	ser	doc	e:a	aq:|http://x/|b=v	end
+qnameAttrNoNs	ser	doc	e:a	aq:||b=v	end
+qnameAttrClash	ser	doc	e:a	ns:p=http://p/	aq:p|http://q/|b=v	end
+qnameAttrSame	ser	doc	e:a	ns:p=http://p/	aq:p|http://p/|b=v	end
+qnameAttrElemClash	ser	doc	q:p|http://p/|a	aq:p|http://q/|b=v	end
+attrXml	ser	doc	e:a	aq:xml|http://www.w3.org/XML/1998/namespace|lang=en	end
+ns	ser	doc	e:a	ns:p=http://p/	end
+nsDefault	ser	doc	e:a	ns:=http://p/	end
+nsEmpty	ser	doc	e:a	ns:=	end
+nsPrefixEmpty	ser	doc	e:a	ns:p=	end
+nsTwice	ser	doc	e:a	ns:p=http://p/	ns:p=http://p/	end
+nsClash	ser	doc	e:a	ns:p=http://p/	ns:p=http://q/	end
+nsElemClash	ser	doc	q:p|http://p/|a	ns:p=http://q/	end
+nsElemDefaultClash	ser	doc	q:|http://p/|a	ns:=http://q/	end
+nsEqnameDefault	ser	doc	e:Q{http://p/}a	ns:=http://q/	end
+nsChild	ser	doc	e:a	ns:p=http://p/	e:b	end	q:p|http://p/|c	end	end
+nsChildUndeclare	ser	doc	q:|http://p/|a	e:b	end	end
+nsChildUndeclareXdm	xdm	q:|http://p/|a	e:b	end
+docInDoc	ser	doc	doc	end
+docInElem	ser	doc	e:a	doc	end	end
+piEmpty	ser	doc	pi:p=	e:a	end
+commentXdm	xdm	doc	c: a comment 	e:a	end
+dslBasic	ser	dsl	D{	e:a{	a:x=1	t:hello	}	}
+dslDocUri	xdm	dsl	D:http://example.com/d.xml{	e:a	}
+dslElem	xdm	dsl	E:a{	et:b=one	e:c	c:note	pi:p=v	}
+dslElemQ	xdm	dsl	EQ:p|http://p/|a{	qt:q|http://q/|b=one	}
+dslDefaultNs	ser	dsl	D{	dn:http://d/	e:a{	e:b{	et:c=x	}	}	}
+dslDefaultNsInElem	xdm	dsl	E:a{	dn:http://d/	e:b	et:c=x	}
+dslDefaultNsPrefixed	xdm	dsl	E:a{	dn:http://d/	e:p:b	}
+dslDefaultNsEmpty	xdm	dsl	E:a{	dn:	e:b	}
+dslDefaultNsReset	ser	dsl	D{	dn:http://d/	e:a{	dn:#null	e:b	}	}
+dslDefaultNsQName	ser	dsl	D{	dn:http://d/	q:p|http://p/|a{	e:b	}	}
+dslAttrs	ser	dsl	D{	e:a{	aq:p|http://p/|x=1	ns:q=http://q/	}	}
+dslNsClash	ser	dsl	D{	e:a{	ns:p=http://p/	ns:p=http://q/	}	}
+dslText	ser	dsl	D{	c:c	t:x	pi:p=d	e:a	}

@@ -20,6 +20,8 @@ namespace Saxon.Api;
 /// they're <see cref="System.Uri"/>. <c>asSource()</c> and <c>getExternalNode()</c> aren't
 /// ported: the port has no <c>Source</c> for an existing tree, nor wrappers for other models.
 /// </remarks>
+/// <seealso cref="Sapling.SaplingDocument.ToXdmNode(Processor)"/>
+/// <seealso cref="Sapling.SaplingElement.ToXdmNode(Processor)"/>
 public class XdmNode : XdmItem
 {
     /// <summary>Wraps a node.</summary>
