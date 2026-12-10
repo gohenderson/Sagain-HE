@@ -575,7 +575,7 @@ public class XsltCompiler
     /// <exception cref="SaxonApiException">No matching processing instruction is found, the
     /// document or stylesheet can't be read, or the stylesheet has static errors.</exception>
     public XsltExecutable CompileAssociatedStylesheet(Uri uri, string? media) =>
-        Compile(GetAssociatedStylesheet(UriSource(uri), media, null, null));
+        CompileAndClose(GetAssociatedStylesheet(UriSource(uri), media, null, null));
 
     /// <summary>
     /// Compiles the stylesheet that a document names in an <c>xml-stylesheet</c> processing
@@ -585,7 +585,21 @@ public class XsltCompiler
     /// <exception cref="SaxonApiException">No matching processing instruction is found, the
     /// stylesheet can't be read, or it has static errors.</exception>
     public XsltExecutable CompileAssociatedStylesheet(XdmNode source) =>
-        Compile(GetAssociatedStylesheet(NodeSourceOf(source), null, null, null));
+        CompileAndClose(GetAssociatedStylesheet(NodeSourceOf(source), null, null, null));
+
+    // The resolver opened the stylesheet's file, and the port's parser doesn't close a source's
+    // stream (the Java's SAX parser closes it), as in the command line's Transform
+    private XsltExecutable CompileAndClose(Source style)
+    {
+        try
+        {
+            return Compile(style);
+        }
+        finally
+        {
+            (style as StreamSource)?.Stream?.Dispose();
+        }
+    }
 
     /// <summary>Compiles a library package read from a stream. Its base URI is <see cref="BaseUri"/>.</summary>
     /// <param name="input">The package, as lexical XML. The caller closes it.</param>
