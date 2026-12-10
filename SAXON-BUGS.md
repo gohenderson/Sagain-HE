@@ -123,6 +123,7 @@ a test (CLAUDE.md).
 | 104 | `Configuration.getFeature` | Reading `Feature.EXPAND_ATTRIBUTE_DEFAULTS` always gives false, though attribute defaults are expanded unless it is set false | [#76] | No |
 | 105 | `Transform.doTransform` | When the command ends itself with an exit code (a missing file, a bad serialization parameter, ...), the message is printed again with a stack trace, as a fatal error | [#76] | No |
 | 106 | `RegularSequenceChecker.transition` | An event after `close` (a second `Push.document` once the first is closed) fails with a `NullPointerException`, not the checker's "Event OPEN is not permitted in state FINAL" | [#77] | No |
+| 107 | `Subsumption.relationship` | When the first type is the type of all external objects (`AnyExternalObjectType`), it is cast to `ExternalObjectType` and fails with a `ClassCastException` | [#78] | No |
 | 108 | `trace/TraceEventMulticaster.endRuleSearch` | Takes a `SimpleMode`, so it overloads the listener's method instead of overriding it: with two trace listeners, the end of a rule search reaches neither | [#79] | No |
 | 109 | `trace/TraceCodeInjector.injectClause` | Wraps every operand of a FLWOR clause, so `-TC` on a query with `order by` or `group by` fails with an `AssertionError` | [#79] | No |
 | 110 | `trace/XQueryCoverageCodeInjector.isApplicable` | Wraps the step of a `SimpleStepExpression`, so `-TC` on any query with a path such as `//item` fails with a `ClassCastException` | [#79] | No |
@@ -1803,6 +1804,26 @@ changes linked trees through the API.
 - **Port:** a state with no edges is treated as having none for that event, so it throws
   `InvalidOperationException` "Event OPEN is not permitted in state FINAL".
 - **Test:** `PushReferenceTests.PushBuildsWhatTheJavaBuilds`.
+## External objects (`net.sf.saxon.type.Subsumption`)
+
+### 107. `Subsumption.relationship` fails on the type of all external objects
+
+- **Java:** `type/Subsumption.java`, `relationship`, line 110, and `relationshipFromExternal`,
+  lines 394-413.
+- **What goes wrong:** the switch on the first type's genre casts any `EXTERNAL` type to
+  `ExternalObjectType`. The type of all external objects, `AnyExternalObjectType.THE_INSTANCE`,
+  has that genre but is only an `AnyExternalObjectType` (`ExternalObjectType` is its
+  subclass), so the cast throws a `ClassCastException`. `ItemTypeFactory.getItemType` gives
+  that type for an external object, so for example
+  `itf.getExternalObjectType(Thing.class).subsumes(itf.getItemType(new XdmExternalObject(x)))`
+  fails. (`relationshipFromExternal`'s last case, for an `ExternalObjectType` that isn't a
+  `JavaExternalObjectType`, gives the right answer for it.)
+- **Confirmed:** on the Java reference build, by the external objects reference tool
+  (`ExternalReference.expected.txt`: `api.thingSubsumesAny`).
+- **Port:** `RelationshipFromExternal` takes any `AnyExternalObjectType`, so the answer is
+  "subsumes" (the type of all external objects subsumes each .NET type's), and `Subsumes` above
+  is false.
+- **Test:** `ExternalReferenceTests.ExternalObjectsBehaveAsInTheJava`.
 - **Reported to Saxonica:** no.
 
 ## Trace listeners (`net.sf.saxon.trace`)
@@ -1917,4 +1938,5 @@ owner of this repository.
 [#75]: https://github.com/gohenderson/XsltSharp/pull/75
 [#76]: https://github.com/gohenderson/XsltSharp/pull/76
 [#77]: https://github.com/gohenderson/XsltSharp/pull/77
+[#78]: https://github.com/gohenderson/XsltSharp/pull/78
 [#79]: https://github.com/gohenderson/XsltSharp/pull/79

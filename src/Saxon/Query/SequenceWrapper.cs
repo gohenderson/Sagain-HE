@@ -24,8 +24,8 @@ namespace Saxon.Query;
 /// <c>result:element</c>, <c>result:attribute</c>, <c>result:atomic-value</c>, <c>result:map</c>
 /// (and so on) for each item, in the namespace <see cref="QueryResult.ResultNs"/>.
 /// </summary>
-/// <remarks>The Java also wraps external objects (<c>result:external-object</c>), which the port
-/// hasn't got.</remarks>
+/// <remarks>An external object's <c>class</c> attribute is its .NET type's full name, where the
+/// Java gives its Java class name.</remarks>
 public class SequenceWrapper : SequenceReceiver
 {
     /// <summary>The namespace of the wrapper elements.</summary>
@@ -48,6 +48,7 @@ public class SequenceWrapper : SequenceReceiver
     private FingerprintedQName _resultMapValue = null!;
     private FingerprintedQName _resultArray = null!;
     private FingerprintedQName _resultArrayMember = null!;
+    private FingerprintedQName _resultExternalValue = null!;
     private FingerprintedQName _xsiType = null!;
 
     /// <summary>Creates a sequence wrapper.</summary>
@@ -90,6 +91,7 @@ public class SequenceWrapper : SequenceReceiver
         _resultMapEntry = new FingerprintedQName("result", ResultNamespace, "map-entry");
         _resultMapKey = new FingerprintedQName("result", ResultNamespace, "map-key");
         _resultMapValue = new FingerprintedQName("result", ResultNamespace, "map-value");
+        _resultExternalValue = new FingerprintedQName("result", ResultNamespace, "external-object");
         _xsiType = new FingerprintedQName("xsi", NamespaceUri.SchemaInstance, "type");
         _out.Open();
         _out.StartDocument(ReceiverOption.None);
@@ -260,6 +262,16 @@ public class SequenceWrapper : SequenceReceiver
             _out.StartElement(_resultFunction, Untyped.Instance, Loc.None, ReceiverOption.None);
             _out.StartContent();
             _out.Characters(StringView.Of(function.Description), location, ReceiverOption.None);
+            _out.EndElement();
+        }
+        else if (item.Genre == Genre.External)
+        {
+            var obj = ((IAnyExternalObject)item).WrappedObject;
+            _out.StartElement(_resultExternalValue, Untyped.Instance, Loc.None, ReceiverOption.None);
+            _out.Attribute(new NoNamespaceName("class"), BuiltInAtomicType.UntypedAtomic,
+                obj.GetType().FullName ?? obj.GetType().Name, Loc.None, ReceiverOption.None);
+            _out.StartContent();
+            _out.Characters(StringView.Of(obj.ToString() ?? ""), location, ReceiverOption.None);
             _out.EndElement();
         }
     }

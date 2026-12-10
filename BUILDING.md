@@ -74,6 +74,8 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
     tests/Saxon.Tests/Api/FeatureReference.inputs.txt > tests/Saxon.Tests/Api/FeatureReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/PushReference.java \
     tests/Saxon.Tests/Api/PushReference.inputs.txt > tests/Saxon.Tests/Api/PushReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/ExternalReference.java \
+    tests/Saxon.Tests/Api/ExternalReference.inputs.txt > tests/Saxon.Tests/Api/ExternalReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/CommandLineReference.java \
     tests/Saxon.Tests/Cmd/CommandLineReference.inputs.txt tests/Saxon.Tests/Cmd/CommandLineReference \
     > tests/Saxon.Tests/Cmd/CommandLineReference.expected.txt

@@ -11,6 +11,8 @@ using Saxon.Lib;
 using Saxon.Ma.Arrays;
 using Saxon.Ma.Map;
 using Saxon.Om;
+using Saxon.Str;
+using Saxon.Trans;
 using Saxon.Tree.Util;
 using Saxon.Type;
 using Saxon.Value;
@@ -20,9 +22,8 @@ namespace Saxon.Functions;
 /// <summary>The function <c>fn:trace()</c>: writes each item it passes on to the controller's trace destination.</summary>
 /// <remarks>
 /// When the controller is tracing, the value is given to the trace listener instead
-/// (<see cref="NotifyListener"/>). Not ported: the streamer name.
-/// Items that wrap external objects (<c>ObjectValue</c>) aren't ported, so their case is left
-/// out of <see cref="TraceItem"/>.
+/// (<see cref="NotifyListener"/>). Not ported: the streamer name. An external object is shown
+/// with its .NET type's full name, where the Java shows its Java class name.
 /// </remarks>
 public class Trace : SystemFunction, Saxon.Trace.ITraceable
 {
@@ -94,6 +95,10 @@ public class Trace : SystemFunction, Saxon.Trace.ITraceable
             case IFunctionItem f:
                 var name = f.FunctionName;
                 output.LogInfo(label + ": function " + (name is null ? "(anon)" : name.DisplayName) + "#" + f.Arity);
+                break;
+            case IAnyExternalObject external:
+                var obj = external.WrappedObject;
+                output.LogInfo(label + ": " + obj.GetType().FullName + " = " + Err.Truncate30(StringView.Tidy(obj.ToString() ?? "")));
                 break;
             default:
                 output.LogInfo(label + ": " + val.ToShortString());

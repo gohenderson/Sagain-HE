@@ -1,0 +1,91 @@
+item: ext(thing-1)
+seq: ext(thing-1) | ext(thing-2) | ext(sub-3)
+string: thing-1
+data: thing-1
+dataType: true
+stringLength: 7
+concat: thing-1!
+concatOp: thing-1!
+xsString: thing-1
+cast: thing-1
+castUntyped: thing-1
+castable: true
+instT: true
+instS: true
+instTS: false
+instM: true
+instO: true
+instItem: true
+instString: false
+instAtomic: false
+instMany: true
+instManyO: false
+treat: ext(sub-3)
+treatBad: !XPDY0050 The required item type of the value in 'treat as' expression is Q{NS}SubThing; the supplied value (Thing)thing-1 does not match. 
+asParamBad: !XPTY0004 Failed to convert the first argument of function($x){fn:string(...)}(): Cannot convert (Thing)thing-1 to Q{NS}SubThing
+asString: thing-1
+asStringReturn: thing-1
+asObject: ext(thing-1)
+fnParam: sub-3
+boolean: true
+not: false
+if: y
+predicate: !FORG0006 Effective boolean value is not defined for a sequence starting with an external object ((Thing)thing-1)
+two: !FORG0006 Effective boolean value is not defined for a sequence of two or more items starting with an external object value
+eqGeneral: true
+eqValue: true
+eqObjects: true
+eqObjectsValue: true
+neObjects: true
+lt: true
+deepEqual: true
+deepEqualNot: false
+deepEqualString: false
+deepEqualSeq: true
+distinct: thing-1 | thing-2
+count: 3
+index: 1
+plus: !XPTY0004 Unsuitable types for + operation (xs:string, xs:integer)
+min: thing-1
+sort: ext(thing-1) | ext(thing-2)
+reverse: ext(thing-2) | ext(thing-1)
+mapValue: ext(thing-1)
+arrayMember: ext(thing-2)
+lookup: !UnsupportedOperationException null
+mapLookup: ext(thing-1)
+serializeAdaptive: 
+serializeXml: thing-1
+instanceOfSub: t | s
+unknownJava: !XPST0051 Unknown Java class no.Such
+filter: ext(thing-1) | ext(thing-2)
+forEach: thing-1 | sub-3
+simpleMap: thing-1 | thing-2
+commonType: true
+function: thing-1,thing-2
+contains: true
+nodeName: !XPTY0004 The required item type of the first argument of fn:node-name() is node(); the supplied value (Thing)thing-1 is an external object
+root: !XPTY0004 The required item type of the first argument of fn:root() is gnode(); the supplied value (Thing)thing-1 is an external object
+path: !XPTY0019 The required item type of the first operand of '/' is node(); the supplied value (Thing)thing-1 is an external object
+cliType: !UnsupportedOperationException getExternalObjectType for Java
+api.anySubsumesThing: true
+api.thingSubsumesAny: !ClassCastException
+api.anySubsumesAny: true
+api.itemSubsumesAny: true
+api.anySubsumesString: false
+api.thingSubsumesSub: true
+api.subSubsumesThing: false
+api.thingType: Q{NS}Thing
+api.matchesThing: true
+api.matchesSub: true
+api.subMatchesThing: false
+api.matchesString: false
+api.anyMatches: true
+api.factoryObject: ext(thing-5)
+api.equals: true
+api.notEquals: false
+api.hash: 7
+api.object: 8
+api.wrapped: thing-9
+api.stringValue: thing-4
+api.isAtomic: false
+api.resultClass: XdmExternalObject

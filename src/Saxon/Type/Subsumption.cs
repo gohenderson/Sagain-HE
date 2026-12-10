@@ -112,6 +112,7 @@ public static class Subsumption
             Genre.Map => RelationshipFromMap((IFunctionItemType)t1, t2),
             Genre.Array => RelationshipFromArray((Ma.Arrays.ArrayItemType)t1, t2),
             Genre.Function => RelationshipFromFunction((IFunctionItemType)t1, t2),
+            Genre.External => RelationshipFromExternal((AnyExternalObjectType)t1, t2),
             _ => throw new NotSupportedException("Type relationships for " + t1.Genre + " types are not ported yet"),
         };
     }
@@ -580,6 +581,41 @@ public static class Subsumption
     private static bool IsEmptySequenceType(Value.SequenceType s) =>
         ReferenceEquals(s, Value.SequenceType.EmptySequence)
         || (ReferenceEquals(s.PrimaryType, ErrorType.Instance) && Value.Cardinality.AllowsZero(s.Cardinality));
+
+    // Bug 107: the Java casts the first type to ExternalObjectType, so the type of all external
+    // objects (an AnyExternalObjectType but not an ExternalObjectType) fails with a
+    // ClassCastException there; the port takes any external object type, and the Java's last
+    // case answers for it.
+    private static Affinity RelationshipFromExternal(AnyExternalObjectType e1, IItemType t2)
+    {
+        if (t2 is not AnyExternalObjectType)
+        {
+            return Affinity.Disjoint;
+        }
+        if (e1 is DotNetExternalObjectType j1)
+        {
+            if (ReferenceEquals(t2, AnyExternalObjectType.Instance))
+            {
+                return Affinity.SubsumedBy;
+            }
+            else if (t2 is DotNetExternalObjectType j2)
+            {
+                return j1.GetRelationship(j2);
+            }
+            else
+            {
+                return Affinity.Disjoint;
+            }
+        }
+        if (t2 is DotNetExternalObjectType)
+        {
+            return Affinity.Subsumes;
+        }
+        else
+        {
+            return Affinity.Disjoint;
+        }
+    }
 
     /// <summary>The relationship the other way round: <see cref="Affinity.Subsumes"/> for <see cref="Affinity.SubsumedBy"/> and so on.</summary>
     /// <param name="relation">The relationship.</param>
