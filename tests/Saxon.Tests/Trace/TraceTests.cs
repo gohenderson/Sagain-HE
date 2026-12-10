@@ -85,7 +85,7 @@ public class TraceTests
         tr.ApplyTemplates(doc.AsSource(), _proc.NewSerializer(w));
         Assert.EndsWith("<r>12</r>", w.ToString(), StringComparison.Ordinal);
         Assert.Equal("open", recorder.Events[0]);
-        Assert.Equal("close", recorder.Events[^1]);
+        Assert.Equal("close", recorder.Events[recorder.Events.Count - 1]);
         Assert.Equal(1, recorder.Events.Count(e => e == "enter:xsl:apply-templates"));
         Assert.Equal(3, recorder.Events.Count(e => e == "enter:TemplateRule"));
         Assert.Equal(2, recorder.Events.Count(e => e == "enter:xsl:value-of"));
