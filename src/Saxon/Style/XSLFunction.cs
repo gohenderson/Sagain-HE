@@ -421,6 +421,7 @@ public sealed class XSLFunction : StyleElement, IStylesheetComponent
         BindParameterDefinitions(fn);
         fn.RetainedStaticContext = MakeRetainedStaticContext();
         fn.IsOverrideExtensionFunction = _overrideExtensionFunction;
+        Compilation.CompilerInfo.CodeInjector?.Process(fn);
         var overridden = GetOverriddenComponent();
         if (overridden is not null)
         {

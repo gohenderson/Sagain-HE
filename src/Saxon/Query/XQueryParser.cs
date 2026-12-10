@@ -140,11 +140,12 @@ public partial class XQueryParser : XPathParser
         // which holds XSLT's functions: for a query it's empty.
         exec.FunctionLibrary = new FunctionLibraryList();
         Executable = exec;
+        CodeInjector = mainModule.CodeInjector;
         try
         {
             var exp = ParseQuery(query, mainModule);
             exec.FixupQueryModules(mainModule);
-            var queryExp = new XQueryExpression(exp, mainModule);
+            var queryExp = config.MakeXQueryExpression(exp, mainModule);
             CreateRunTimeFunctionLibrary(mainModule, config, exec);
             return queryExp;
         }

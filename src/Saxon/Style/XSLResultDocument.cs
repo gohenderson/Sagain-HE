@@ -105,7 +105,7 @@ public class XSLResultDocument : StyleElement
             else if (name.LocalPart == "asynchronous" && name.HasUri(NamespaceUri.Saxon))
             {
                 _async = ProcessBooleanAttribute("saxon:asynchronous", value);
-                if (CompilerInfo.IsCompileWithTracing)
+                if (Compilation.CompilerInfo.IsCompileWithTracing)
                 {
                     _async = false;
                 }

@@ -19,16 +19,36 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:trace()</c>: writes each item it passes on to the controller's trace destination.</summary>
 /// <remarks>
-/// Not ported yet: trace listeners (<c>Controller.isTracing</c>, <c>notifyListener</c> and
-/// <c>Traceable</c>), which come with XSLT and XQuery tracing, and the streamer name. Without a
-/// listener the Java writes through the controller's trace function destination, as here.
+/// When the controller is tracing, the value is given to the trace listener instead
+/// (<see cref="NotifyListener"/>). Not ported: the streamer name.
 /// Items that wrap external objects (<c>ObjectValue</c>) aren't ported, so their case is left
 /// out of <see cref="TraceItem"/>.
 /// </remarks>
-public class Trace : SystemFunction
+public class Trace : SystemFunction, Saxon.Trace.ITraceable
 {
     /// <summary>Where the call is, for trace listeners.</summary>
     public ILocation Location { get; private set; } = Loc.None;
+
+    /// <summary>Null: the trace gives the label as a property.</summary>
+    public StructuredQName? ObjectName => null;
+
+    /// <summary>Has no fixed properties: <see cref="NotifyListener"/> gives the label and value.</summary>
+    /// <param name="consumer">Takes each property.</param>
+    public void GatherProperties(Action<string, object?> consumer)
+    {
+    }
+
+    /// <summary>Tells the trace listener of a call: its label and value.</summary>
+    /// <param name="label">The label.</param>
+    /// <param name="val">The value.</param>
+    /// <param name="context">The dynamic context.</param>
+    public void NotifyListener(string label, ISequence val, IXPathContext context)
+    {
+        var info = new Dictionary<string, object?> { ["label"] = label, ["value"] = val };
+        var listener = (context ?? throw new ArgumentNullException(nameof(context))).Controller!.TraceListener!;
+        listener.Enter(this, info, context);
+        listener.Leave(this);
+    }
 
     /// <inheritdoc/>
     public override int GetSpecialProperties(Expression[] arguments) =>
@@ -101,7 +121,14 @@ public class Trace : SystemFunction
                 label = labelArg.StringValue;
             }
         }
-        var output = context.Controller?.TraceFunctionDestination;
+        var controller = context.Controller;
+        if (controller is { IsTracing: true })
+        {
+            var value = arguments[0].Materialize();
+            NotifyListener(label, value, context);
+            return value;
+        }
+        var output = controller?.TraceFunctionDestination;
         if (output is null)
         {
             return arguments[0];

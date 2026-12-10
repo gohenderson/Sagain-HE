@@ -156,6 +156,7 @@ public class XsltTransformer : AbstractXsltTransformer, IDestination
                     output.SystemId = BaseOutputUri;
                 }
                 _controller.InitializeController(_parameters);
+                _controller.OpenTraceEpisode();
                 if (InitialTemplate is not null)
                 {
                     _controller.CallTemplate(InitialTemplate.StructuredQName, output);
@@ -185,6 +186,7 @@ public class XsltTransformer : AbstractXsltTransformer, IDestination
                 {
                     _controller.ClearGlobalContextItem();
                 }
+                _controller.CloseTraceEpisode();
             }
         }
     }

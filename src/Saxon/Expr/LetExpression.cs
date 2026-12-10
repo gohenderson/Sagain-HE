@@ -355,6 +355,15 @@ public class LetExpression : Assignation
         }
     }
 
+    /// <summary>Gives a trace listener the variable's name.</summary>
+    /// <param name="consumer">Takes each property.</param>
+    public override void GatherProperties(Action<string, object?> consumer) =>
+        (consumer ?? throw new ArgumentNullException(nameof(consumer)))("name", VariableQName);
+
+    /// <summary>Sets how the variable is evaluated.</summary>
+    /// <param name="evaluator">The evaluator.</param>
+    public void SetEvaluator(ISequenceEvaluator evaluator) => _evaluator = evaluator;
+
     /// <inheritdoc/>
     public override double Cost => Sequence.Cost + Action.Cost;
 
@@ -470,7 +479,7 @@ public class LetExpression : Assignation
         let.HasLoopingReference = HasLoopingReference;
         let.NeedsEagerEvaluation = _needsEagerEvaluation;
         let.NeedsLazyEvaluation = _needsLazyEvaluation;
-        let.ObjectName = ObjectName;
+        let.SetObjectName(ObjectName);
         let.DeclaredType = DeclaredType;
         let.Sequence = Sequence.Copy(rebindings);
         let.SetInstruction(IsInstruction);

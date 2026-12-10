@@ -26,10 +26,12 @@ namespace Saxon.Expr;
 /// expression's result straight to the output, and when the error comes after some output, as
 /// in <c>&lt;a&gt;{try {(1, error())} catch * {2}}&lt;/a&gt;</c>, it raises <c>XTDE3530</c>
 /// instead of catching the error (SAXON-BUGS.md, 71). The port has no push evaluator for this
-/// expression, so it pushes through its pull evaluator, which catches the error.</para>
+/// expression, so it pushes through its pull evaluator, which catches the error. That pull
+/// evaluator also does what the Java's push evaluator does for a trace listener: it takes a
+/// checkpoint before the <c>try</c> expression and recovers to it when an error is caught.</para>
 /// <para>Not ported: XSLT's <c>rollback-output</c> (which only the push evaluator uses),
 /// <c>xsl:break</c> inside <c>xsl:try</c>, the error reporter that filters out caught errors,
-/// thread managers, trace-listener checkpoints, and export.</para>
+/// thread managers, and export.</para>
 /// </remarks>
 public class TryCatch : Expression
 {
@@ -268,6 +270,11 @@ public class TryCatch : Expression
             {
                 var c1 = context.NewContext();
                 ISequence result;
+                object? checkpoint = null;
+                if (c1.Controller!.IsTracing)
+                {
+                    checkpoint = c1.Controller.TraceListener!.Checkpoint();
+                }
                 try
                 {
                     try
@@ -287,6 +294,10 @@ public class TryCatch : Expression
                         {
                             err.HasBeenReported = false;
                             throw;
+                        }
+                        if (checkpoint is not null)
+                        {
+                            context.Controller!.TraceListener!.Recover(checkpoint, err);
                         }
                         var c2 = context.NewContext();
                         c2.SetCurrentException(err);

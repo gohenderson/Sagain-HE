@@ -31,7 +31,7 @@ namespace Saxon.Expr.Instruct;
 /// of a variable whose evaluation failed, the port records the error with
 /// <see cref="Bindery.SetFailure"/>, and both ways of evaluating the variable rethrow it.
 /// </remarks>
-public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator
+public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator, Trace.ITraceableComponent
 {
     private const int UnusedSlot = -9234;
 
@@ -92,6 +92,16 @@ public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator
 
     /// <summary>The name, as an object's name.</summary>
     public StructuredQName ObjectName => VariableQName;
+
+    StructuredQName? Trace.ITraceable.ObjectName => VariableQName;
+
+    /// <summary>"xsl:variable", for traces.</summary>
+    public override string TracingTag => "xsl:variable";
+
+    /// <summary>Gives a trace listener the variable's name.</summary>
+    /// <param name="consumer">Takes each property.</param>
+    public void GatherProperties(Action<string, object?> consumer) =>
+        (consumer ?? throw new ArgumentNullException(nameof(consumer)))("name", VariableQName);
 
     /// <summary>Whether the variable's value is to be indexed (Saxon-EE).</summary>
     public bool IsIndexedVariable { get; private set; }

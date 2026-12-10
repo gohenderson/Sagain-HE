@@ -26,6 +26,9 @@ public abstract class Actor : ILocation
     /// <summary>The actor's symbolic name (its kind, name and arity).</summary>
     public abstract SymbolicName SymbolicName { get; }
 
+    /// <summary>The name of the kind of component, for traces: the local name of its kind (Java <c>getTracingTag</c>).</summary>
+    public virtual string TracingTag => StandardNames.GetLocalName(SymbolicName.ComponentKind);
+
     /// <summary>The actor's name.</summary>
     public StructuredQName ComponentName => SymbolicName.ComponentName;
 

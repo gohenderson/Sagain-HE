@@ -43,6 +43,11 @@ public sealed class FixedAttribute : AttributeCreator
     /// <summary>The attribute's name.</summary>
     public INodeName AttributeName => _nodeName;
 
+    /// <summary>Gives a trace listener the attribute's name.</summary>
+    /// <param name="consumer">Takes each property.</param>
+    public override void GatherProperties(Action<string, object?> consumer) =>
+        (consumer ?? throw new ArgumentNullException(nameof(consumer)))("name", AttributeName);
+
     /// <inheritdoc/>
     public override void LocalTypeCheck(ExpressionVisitor visitor, ContextItemStaticInfo contextItemType)
     {

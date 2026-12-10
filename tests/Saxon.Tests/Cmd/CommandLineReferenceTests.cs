@@ -58,7 +58,7 @@ public class CommandLineReferenceTests
             .Replace("Format: net.sf.saxon.Transform options", "Format: xsltsharp transform options")
             .Replace("Format: net.sf.saxon.Query options", "Format: xsltsharp query options");
 
-    private static string Show(string s, string dir)
+    internal static string Show(string s, string dir)
     {
         var uri = Resource.JavaFile.ToUri(dir);
         s = s.Replace(uri, "{dir}/").Replace(dir + Path.DirectorySeparatorChar, "{dir}/").Replace(dir, "{dir}");
@@ -67,10 +67,10 @@ public class CommandLineReferenceTests
 
     // Messages end their lines with Environment.NewLine, as the Java's println ends them with
     // line.separator, so on Windows both write "\r\n"; the answers were made on Linux.
-    private static string NormalizeNewLines(string s) =>
+    internal static string NormalizeNewLines(string s) =>
         Environment.NewLine == "\n" ? s : s.Replace(Environment.NewLine, "\n");
 
-    private static List<string> RunAll(IEnumerable<string> lines, string dir)
+    internal static List<string> RunAll(IEnumerable<string> lines, string dir)
     {
         var output = new List<string>();
         var saved = Environment.CurrentDirectory;

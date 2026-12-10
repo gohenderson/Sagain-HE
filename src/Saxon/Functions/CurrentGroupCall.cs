@@ -22,9 +22,6 @@ public class CurrentGroupCall : Expression, ICallable
     private ForEachGroup? _controllingInstruction; // may be unknown, when the current group has dynamic scope
 
     /// <inheritdoc/>
-    public override string ExpressionName => "currentGroup";
-
-    /// <inheritdoc/>
     public override Expression? ScopingExpression => ControllingInstruction;
 
     /// <summary>Ties the call to its <c>xsl:for-each-group</c>.</summary>

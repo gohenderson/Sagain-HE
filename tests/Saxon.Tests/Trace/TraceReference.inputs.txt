@@ -1,0 +1,14 @@
+# Commands with trace listeners, for TraceReferenceTests.cs (run by tools/reference/CommandLineReference.java)
+x.trace	transform	-s:a.xml	-xsl:t.xsl	-T	-Tout:out.xml
+x.none	transform	-s:a.xml	-xsl:t.xsl	-T	-Tlevel:none	-Tout:out.xml
+x.low	transform	-s:a.xml	-xsl:t.xsl	-T	-Tlevel:low	-Tout:out.xml
+x.high	transform	-s:a.xml	-xsl:t.xsl	-T	-Tlevel:high	-Tout:out.xml
+x.badLevel	transform	-s:a.xml	-xsl:t.xsl	-T	-Tlevel:loud
+x.it	transform	-it:named	-xsl:t.xsl	-T	-Tout:out.xml
+x.cover	transform	-s:a.xml	-xsl:t.xsl	-TC:out.xml
+x.mode	transform	-s:a.xml	-xsl:m.xsl
+x.class	transform	-s:a.xml	-xsl:m.xsl	-T:no.such.Listener
+q.trace	query	-s:a.xml	-q:t.xq	-T	-Tout:out.xml
+q.high	query	-s:a.xml	-q:t.xq	-T	-Tlevel:high	-Tout:out.xml
+q.tout	query	-s:a.xml	-q:t.xq	-Tout:out.xml
+q.cover	query	-s:a.xml	-q:t.xq	-TC:out.xml

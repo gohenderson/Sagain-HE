@@ -85,4 +85,8 @@ public class WhereClause : Clause
 
     /// <inheritdoc/>
     public override string ToString() => "where " + Predicate;
+
+    /// <inheritdoc/>
+    public override IDictionary<string, object?> GetTraceInfo() =>
+        new Dictionary<string, object?>(1) { ["condition"] = Predicate.ToShortString() };
 }

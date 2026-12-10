@@ -77,10 +77,13 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/CommandLineReference.java \
     tests/Saxon.Tests/Cmd/CommandLineReference.inputs.txt tests/Saxon.Tests/Cmd/CommandLineReference \
     > tests/Saxon.Tests/Cmd/CommandLineReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/CommandLineReference.java \
+    tests/Saxon.Tests/Trace/TraceReference.inputs.txt tests/Saxon.Tests/Trace/TraceReference \
+    > tests/Saxon.Tests/Trace/TraceReference.expected.txt
 ```
 
 CommandLineReference runs each command in a new JVM, in the folder given as its second
-argument, so it takes a minute or so.
+argument, so it takes a minute or so. The trace commands use it too.
 
 ## The command line
 

@@ -85,6 +85,9 @@ public class DynamicQueryContext
     /// <summary>Where <c>trace()</c> writes: the configuration's logger unless set, or null for nowhere.</summary>
     public Logger? TraceFunctionDestination { get; set; }
 
+    /// <summary>The trace listener added to the controller of each run, or null for none.</summary>
+    public ITraceListener? TraceListener { get; set; }
+
     /// <summary>The current date and time, or null to use the clock.</summary>
     public DateTimeValue? CurrentDateTime => _currentDateTime;
 
@@ -117,6 +120,7 @@ public class DynamicQueryContext
         {
             controller.ErrorReporter = ErrorReporter;
         }
+        controller.AddTraceListener(TraceListener);
         controller.TraceFunctionDestination = TraceFunctionDestination;
         if (_currentDateTime is not null)
         {

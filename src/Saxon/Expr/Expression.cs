@@ -42,7 +42,7 @@ namespace Saxon.Expr;
 /// <see cref="ComputeHashCode"/>.
 /// </para>
 /// </remarks>
-public abstract class Expression : IIdentityComparable
+public abstract class Expression : IIdentityComparable, Trace.ITraceable
 {
 #pragma warning disable CS1591 // The bits of GetImplementationMethod(), as their names say.
     public const int EvaluateMethod = 1;
@@ -803,6 +803,24 @@ public abstract class Expression : IIdentityComparable
 
     /// <summary>The name used for the expression in traces.</summary>
     public virtual string TracingTag => ExpressionName;
+
+    /// <summary>The name of the construct, for traces (a variable's name, say), or null.</summary>
+    public virtual StructuredQName? ObjectName => null;
+
+    /// <summary>Passes the properties of interest to a trace listener to <paramref name="consumer"/>;
+    /// by default there are none.</summary>
+    /// <param name="consumer">Takes each property's name and value.</param>
+    public virtual void GatherProperties(Action<string, object?> consumer)
+    {
+    }
+
+    /// <summary>A property for traces: "expression" gives the location; any other, null.</summary>
+    /// <param name="name">The property's name.</param>
+    public virtual object? GetProperty(string name) =>
+        (name ?? throw new ArgumentNullException(nameof(name))) == "expression" ? Location : null;
+
+    /// <summary>The names of the properties for traces.</summary>
+    public virtual IEnumerable<string> GetProperties() => ["expression"];
 
     /// <summary>
     /// Whether the expression only selects nodes within the subtree of the context node.

@@ -278,7 +278,7 @@ public class ForExpression : Assignation
         var forExp = new ForExpression();
         ExpressionTool.CopyLocationInfo(this, forExp);
         forExp.DeclaredType = DeclaredType;
-        forExp.ObjectName = ObjectName;
+        forExp.SetObjectName(ObjectName);
         forExp.Sequence = Sequence.Copy(rebindings);
         rebindings.Put(this, forExp);
         var newAction = Action.Copy(rebindings);

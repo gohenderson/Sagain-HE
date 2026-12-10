@@ -163,7 +163,7 @@ public class QuantifiedExpression : Assignation
         var qe = new QuantifiedExpression();
         ExpressionTool.CopyLocationInfo(this, qe);
         qe.Operator = Operator;
-        qe.ObjectName = ObjectName;
+        qe.SetObjectName(ObjectName);
         qe.DeclaredType = DeclaredType;
         qe.Sequence = Sequence.Copy(rebindings);
         rebindings.Put(this, qe);

@@ -16,14 +16,12 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:mode</c> declaration.</summary>
-/// <remarks>
-/// The <c>saxon:trace</c> extension is accepted but has no effect.
-/// </remarks>
 public sealed class XSLMode : StyleElement
 {
     private SimpleMode? _mode;
     private bool _prepared;
     private bool _streamable;
+    private bool _traceMatching;
     private SequenceType? _requiredType;
     private ISet<Expr.Accum.Accumulator>? _accumulators;
 
@@ -206,7 +204,7 @@ public sealed class XSLMode : StyleElement
                         IsExtensionAttributeAllowed(attName.DisplayName);
                         if (attName.LocalPart == "trace")
                         {
-                            ProcessBooleanAttribute("saxon:trace", value);
+                            _traceMatching = ProcessBooleanAttribute("saxon:trace", value);
                         }
                         else if (attName.LocalPart == "as")
                         {
@@ -243,6 +241,7 @@ public sealed class XSLMode : StyleElement
             }
         }
         _mode!.ObtainDeclaringComponent(this);
+        _mode.IsModeTracing = _traceMatching; // Saxon extension; ignore the complications of multiple xsl:mode declarations for now
         if (asAtt is not null)
         {
             try

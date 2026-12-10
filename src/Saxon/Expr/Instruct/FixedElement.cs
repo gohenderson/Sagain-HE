@@ -49,6 +49,11 @@ public class FixedElement : ElementCreator
     /// <summary>The element's name.</summary>
     public INodeName FixedElementName => _elementName;
 
+    /// <summary>Gives a trace listener the element's name.</summary>
+    /// <param name="consumer">Takes each property.</param>
+    public override void GatherProperties(Action<string, object?> consumer) =>
+        (consumer ?? throw new ArgumentNullException(nameof(consumer)))("name", FixedElementName);
+
     /// <inheritdoc/>
     public override IEnumerable<Operand> Operands() => ContentOp is null ? [] : [ContentOp];
 

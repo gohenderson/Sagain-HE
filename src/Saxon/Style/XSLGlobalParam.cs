@@ -78,6 +78,10 @@ public class XSLGlobalParam : XSLGlobalVariable
             binding.Body = select;
             binding.VariableQName = SourceBinding.VariableQName;
             InitializeBinding(binding);
+            if (select is not null && compilation.CompilerInfo.CodeInjector is { } injector)
+            {
+                injector.Process(binding);
+            }
             binding.RequiredType = RequiredType;
             binding.IsRequiredParam = SourceBinding.HasProperty(SourceBinding.BindingProperty.Required);
             binding.IsImplicitlyRequiredParam = SourceBinding.HasProperty(SourceBinding.BindingProperty.ImplicitlyRequired);

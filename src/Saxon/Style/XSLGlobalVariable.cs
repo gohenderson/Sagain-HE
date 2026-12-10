@@ -193,7 +193,13 @@ public class XSLGlobalVariable : StyleElement, IStylesheetComponent
         }
         else
         {
-            inst.Body = SourceBinding.SelectExpression;
+            var select = SourceBinding.SelectExpression;
+            inst.Body = select;
+            if (compilation.CompilerInfo.CodeInjector is { } injector && select is not null)
+            {
+                // select==null happens when the variable is abstract: bug 6378
+                injector.Process(inst);
+            }
         }
         inst.RetainedStaticContext = MakeRetainedStaticContext();
         InitializeBinding(inst);

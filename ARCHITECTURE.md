@@ -813,8 +813,8 @@ Shape (idiomatic .NET, same behaviour):
   the expression once when the pattern and flags are literals.
 - `fn:trace` writes to `Controller.TraceFunctionDestination`, a `Lib.Logger` that starts as the
   configuration's `Logger` (a `StandardLogger` on standard error); setting it to null silences
-  it, as in the Java. Trace listeners (`TraceCodeInjector`, `-T`) aren't ported, so the
-  function always logs; the `ObjectValue` case of the Java's formatting has no items to show.
+  it, as in the Java. With a trace listener, it also tells the listener (`ITraceable`), as in
+  the Java; the `ObjectValue` case of the Java's formatting has no items to show.
   `Logger`'s methods are `LogInfo`, `LogWarning`, `LogError` and `LogDisaster` (the Java's
   `info`, `warning`, `error`, `disaster`), and `StandardLogger` writes to a `TextWriter`.
 - `environment-variable` and `available-environment-variables` ask
@@ -1635,8 +1635,9 @@ Differences:
 
 Not ported yet: XQuery 4.0's clauses (`for member`, `for key`/`value`, `while`, and
 destructuring `let`), which throw `NotSupportedException`; Saxon's `trace` clause
-(`DiagnosticClause`) and the tracing code injector; and `FLWORExpression`'s streaming and
-export (`explain`) methods.
+(`DiagnosticClause`); and `FLWORExpression`'s streaming and export (`explain`) methods. The
+tracing code injector is ported (`TraceClause`, `TraceClausePull` and `ClauseInfo`; see
+`trace`), without `TraceClausePush`.
 
 Checked against the Java: the FLWOR, `order by`, `group by` and window sections of
 `QueryReference.inputs.txt`; QT3's `prod-ForClause`, `prod-LetClause`, `prod-WhereClause`,
@@ -1775,7 +1776,7 @@ Differences:
   such a variable couldn't call a function by a prefix the prolog declared; it now gets a
   context of its own.
 
-Not ported: separately compiled query libraries (`QueryLibrary`), tracing, the validating
+Not ported: separately compiled query libraries (`QueryLibrary`), the validating
 pragma `saxon:validate-type` and the `validate` expression (Saxon-EE), `xsl:break` inside
 `xsl:try`, XSLT's `rollback-output`, the error reporter that filters out caught errors, and the
 `finally` clause's XQuery 4.0 checks beyond the Java's (Saxon-HE has no XQuery 4.0).
@@ -1893,7 +1894,7 @@ Shape (idiomatic .NET, same behaviour):
   where the Java casts the context to a major context (the same object when, as always,
   it's given one).
 
-Not ported: tracing (trace listeners, `TemplateRuleTraceListener`, mode tracing), exporting and
+Not ported: exporting and
 explaining modes, rules and templates, streaming, compound modes (`CompoundMode`, for `xsl:override`), the XSLT 4.0 `on-no-match=
 "shallow-copy-all"` and `xsl:mode/@as` (`ShallowCopyAllRuleSet`, `RuleSetWithTypeCheck`: both
 throw `NotSupportedException`), the rule optimizer hooks (which do nothing in Saxon-HE), and the
@@ -2125,7 +2126,7 @@ Not ported yet, each failing with SXNP0001 when a stylesheet uses it:
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
 parameters. Also not ported: memo functions (`cache="yes"` and `new-each-time="no"` give an ordinary function),
 streaming (`streamable="yes"` is checked as a value and ignored), schema-aware processing,
-tracing, `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
+`saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
 Checked against the Java: `XsltReferenceTests` compiles and runs the 379 stylesheets of
@@ -2360,7 +2361,7 @@ Differences:
   `IllegalStateException`.
 - The XSLT API has no `explain`, `export`, `save` or loading of exported (SEF) packages
   (`LoadLibraryPackage` and `LoadExecutablePackage` fail, as they do in the Java's Saxon-HE),
-  no tracing (`CompileWithTracing` and trace listeners), streaming, just-in-time compilation
+  streaming, just-in-time compilation
   or schemas, no `getAssociatedStylesheet`, no `MessageListener2`, and no resource or URI
   resolver per transformer: `doc()` uses the configuration's. A source is a `StreamSource` or
   a `NodeSource` (`XdmNode.AsSource()`); `Compile` and `CompilePackage` also take an
@@ -2369,7 +2370,7 @@ Differences:
   place of the Java's `TreeReceiver`.
 - The XQuery API has no schemas, streaming, XQuery Update or separately compiled libraries
   (those settings throw `NotSupportedException` when turned on, and `CompileLibrary` fails as
-  in the Java's Saxon-HE), no tracing, no `explain`, no resource resolver per evaluator, and
+  in the Java's Saxon-HE), no `explain`, no resource resolver per evaluator, and
   its context value is a single item (XQuery 4.0's context sequences need the Java's
   `Parcel`). A query compiler's warnings go to its error reporter through the static
   context's warning handler; a `StaticQueryContext` made directly has no error reporter
@@ -2560,7 +2561,7 @@ Ported: `Feature` (as `Feature<T>`, with a static class `Feature` holding the 12
 `Configuration.setConfigurationProperty` and `getConfigurationProperty` (by name or by
 `Feature<T>`, also on `Processor`), with `requireBoolean`, `requireInteger` and
 `requireString`. A feature's value type is the Java's where the port has it, and `object` where
-the Java's type isn't ported (an `OutputURIResolver`, a `TraceListener`, a parser).
+the Java's type isn't ported (an `OutputURIResolver`, a parser).
 
 Differences:
 
@@ -2571,9 +2572,7 @@ Differences:
   hand out the configuration as a feature value).
 - Schema validation modes are kept and change nothing (Saxon-HE has no schemas);
   `XSLT_SCHEMA_AWARE` sets `CompilerInfo.IsSchemaAware`, as in the Java.
-- A trace listener's class name (`TRACE_LISTENER_CLASS`) is kept without being loaded, as the
-  port has no trace listeners; `OUTPUT_URI_RESOLVER` reads as null (the port has
-  `IResultDocumentResolver` instead).
+- `OUTPUT_URI_RESOLVER` reads as null (the port has `IResultDocumentResolver` instead).
 - A class named by a `..._CLASS` feature is loaded with `Type.GetType` (an assembly-qualified
   .NET name) and `Activator`, not the Java's class loader.
 
@@ -2615,7 +2614,7 @@ Differences:
 - Options for what the port hasn't got end the command with exit code 2 and a message:
   `-config` (no configuration files), `-catalog` (no catalog resolver; the message is the
   Java's when the resolver isn't configurable), `-a` (no `getAssociatedStylesheet`), `-explain`,
-  `-export`, trace listeners (`-T`, `-TC`, `-TP`, and the query's `-Tout`), `-init` (no
+  `-export`, `-init` (no
   `Initializer`), `-or` (no `OutputURIResolver`) and `-stublib`; and as in the Java's
   Saxon-HE, `-scmin`, `-xsd`, `-stream:on` and `-update:on`. `-x`, `-y`, `-dtd:on` and
   `-xmlversion:1.1` fail as the features they set do. A `-mr` or `-r` class is a .NET class
@@ -2640,3 +2639,70 @@ Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `Transform` catches its own exit (`CommandExitException`) as an unexpected exception, so the
   message comes again, with a stack trace, as a fatal error (105); the port rethrows it, as
   `Query` does.
+
+### Trace listeners (`trace`, `lib.TraceListener`, `-T`, `-TC`, `-TP`)
+
+Ported: `lib.TraceListener` (`Lib.ITraceListener`), `Traceable`, `TraceableComponent`,
+`TraceLevel`, `TraceEventMulticaster`, the code injectors (`expr.parser.CodeInjector`,
+`TraceCodeInjector`, `XSLTTraceCodeInjector`, `XQueryTraceCodeInjector`, `TimingCodeInjector`,
+`XQueryCoverageCodeInjector`), the listeners (`AbstractTraceListener`, `XSLTTraceListener`,
+`XQueryTraceListener`, `TemplateRuleTraceListener` for `xsl:mode/@saxon:trace`,
+`TimingTraceListener` with its `profile.xsl`, `CoverageTraceListener` and `CoverageRecord`),
+`TraceExpression`, `ComponentTracer`, `EagerLetExpression`, `flwor.TraceClause`,
+`TraceClausePull` and `ClauseInfo`; the hooks in the compilers (`CompileWithTracing` on
+`XsltCompiler`, `XQueryCompiler`, `StaticQueryContext`, `CompilerInfo` and the configuration),
+in `Controller` (`TraceListener`, `AddTraceListener`, trace episodes, globals evaluated first),
+in modes, `xsl:for-each-group`, `xsl:iterate`, `xsl:try`, accumulators and `fn:trace`; the API's
+`TraceListener` on transformers, `XQueryEvaluator` and `DynamicQueryContext`; the features
+`TRACE_LISTENER`, `TRACE_LISTENER_CLASS`, `TRACE_LISTENER_OUTPUT_FILE` and
+`COMPILE_WITH_TRACING`; and the command line's `-T`, `-Tlevel`, `-Tout`, `-TC`, `-TP` and
+`-TPxsl`.
+
+Differences:
+
+- `AbstractTraceListener.enter` writes an instruction's properties in the order of a Java
+  `HashMap` (`JavaHashMapOrder`, which follows `String.hashCode` and the table's growth), so the
+  attributes come out as the Java's do.
+- A listener class (`-T:class`, `TRACE_LISTENER_CLASS`) is a .NET class name, loaded with
+  `Type.GetType` and `Activator`; a class that isn't there is "Failed to load required class",
+  as the Java's `DynamicLoader` says.
+- The listeners' locations use `StandardErrorReporter.AbbreviateLocationUri`, as the port folds
+  `StandardDiagnostics` into it.
+- FLWOR expressions are pulled, as the port has no push tuple streams (`expr.flwor`), so there
+  is no `TraceClausePush`: in push mode, the Java traces each clause inside the one before it
+  and the return clause innermost, where the port traces a clause around the clauses it pulls
+  from.
+- `xsl:try` tells the listener of a checkpoint and recovery in pull mode too (the Java does it
+  only in push mode), so a caught error is traced however the instruction is evaluated.
+- A listener given no destination writes to a `StandardLogger` on the process's standard error,
+  as the Java's writes to `System.err`, not to a command's `ErrorOutput`.
+
+Fixed on the way: `DocumentBuilder` numbers lines when the configuration asks for it, as the
+Java's `Configuration.buildDocumentTree` does, so a source node's line is known to the
+listener; `TraceExpression` evaluates itself in pull mode and as an item (`iterate` and
+`evaluateItem`, which the Java overrides); `XQueryFunction` keeps the traced body; and
+`CurrentGroupCall`, `CurrentGroupingKeyCall`, `IsIdRef` and `CopyInstr` take their expression
+names from the Java (the class name, or `xsl:copy`), as the trace shows them.
+
+Checked against the Java: `TraceReferenceTests` runs the 13 trace commands of
+`TraceReference.inputs.txt` (`-T` at each level, with a named template, `-TC`, the
+`saxon:trace` mode warning, a missing listener class, and the query's `-T`, `-Tout` and `-TC`)
+in the directory `TraceReference`, against the answers `tools/reference/CommandLineReference.java`
+got (`TraceReference.expected.txt`), without columns or the lines of source text nodes (see
+`tree.tiny`), and with the port's own answers, each with its reason, in
+`TraceReference.differences.txt`: JNodes aren't ported, so `/` in a global variable needs no
+`treatAs`; FLWOR in push mode, above; and bugs 109 and 110. `-TP` reports timings, so only the
+start of its report is checked. `TraceTests` covers the API's listeners and the bugs.
+
+Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `TraceEventMulticaster.endRuleSearch` takes a `SimpleMode`, not a `Mode`, so it overloads the
+  listener's method instead of overriding it, and with two listeners the end of a rule search
+  reaches neither (108); the port forwards it.
+- `TraceCodeInjector.injectClause` injects code into every operand of a FLWOR clause, so the
+  coverage injector (`-TC` on a query) wraps the tuple expression of `order by` or `group by`
+  and fails with an `AssertionError` (109); the port leaves operands of a constrained class
+  alone, as `ExpressionTool.injectCode` does.
+- `XQueryCoverageCodeInjector` wraps the step of a `SimpleStepExpression`, so `-TC` on any query
+  with a path such as `//item` fails with a `ClassCastException` (110); the port leaves that
+  step alone.

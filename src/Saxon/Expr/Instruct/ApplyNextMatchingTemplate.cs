@@ -74,8 +74,10 @@ public abstract class ApplyNextMatchingTemplate : Instruction, ITemplateCall
     /// <param name="tunnels">The tunnel parameters.</param>
     /// <param name="output">The destination.</param>
     /// <param name="context">The dynamic context.</param>
+    /// <param name="instName">The instruction's name, for a mode with <c>saxon:trace</c>.</param>
+    /// <param name="currentItem">The context item, for a mode with <c>saxon:trace</c>.</param>
     private protected void ApplyRule(Trans.Rules.Rule rule, Component.M modeComponent, ParameterSet? parameters,
-        ParameterSet? tunnels, Event.IOutputter output, IXPathContext context)
+        ParameterSet? tunnels, Event.IOutputter output, IXPathContext context, string instName, Om.IItem currentItem)
     {
         var nh = (TemplateRule)rule.Action;
         nh.Initialize();
@@ -87,6 +89,16 @@ public abstract class ApplyNextMatchingTemplate : Instruction, ITemplateCall
         c2.SetCurrentTemplateRule(rule);
         c2.SetCurrentComponent(modeComponent); // needed where the instruction is in a named template
         c2.SetCurrentMergeGroupIterator(null);
-        nh.Apply(output, c2);
+        if (modeComponent.Mode.IsModeTracing)
+        {
+            var tracer = ((Trans.XsltController)context.Controller!).TemplateRuleTraceListener!;
+            tracer.Enter(instName, Location, currentItem, nh);
+            nh.Apply(output, c2);
+            tracer.Leave();
+        }
+        else
+        {
+            nh.Apply(output, c2);
+        }
     }
 }

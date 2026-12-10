@@ -28,9 +28,6 @@ public sealed class IsIdRef : Expression
     public static StructuredQName FunctionQName { get; } = new("", NamespaceUri.Saxon, "is-idref");
 
     /// <inheritdoc/>
-    public override string ExpressionName => "saxon:is-idref";
-
-    /// <inheritdoc/>
     public override IItemType ItemType => BuiltInAtomicType.Boolean;
 
     /// <inheritdoc/>

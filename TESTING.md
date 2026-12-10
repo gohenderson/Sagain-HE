@@ -307,6 +307,13 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   `CommandLineReferenceTests` runs the same commands in the port, which says `SaxonCS-HE` and
   `xsltsharp transform` where the Java says `SaxonJ-HE` and `net.sf.saxon.Transform`,
   except for the Java bugs it lists (25, 105), error columns, and Java stack traces.
+- Trace listeners (`-T`, `-Tlevel`, `-Tout`, `-TC`, and the saxon:trace mode warning): the same
+  program, with `tests/Saxon.Tests/Trace/TraceReference.inputs.txt` and
+  `TraceReference.expected.txt`, run in `tests/Saxon.Tests/Trace/TraceReference`.
+  `TraceReferenceTests` compares them without columns or the lines of source text nodes (where
+  the port's parser puts nodes), and takes the port's answer from
+  `TraceReference.differences.txt` where it differs on purpose: JNodes, pull-only FLWOR, and
+  the Java bugs 109 and 110. `-TP` reports timings, so the test only checks the report's start.
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).

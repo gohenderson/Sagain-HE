@@ -25,8 +25,6 @@ public class FeatureReferenceTests
         ["expand.get"] = "true",
         // .NET's exception message doesn't start with the exception's class name.
         ["contextType.bad"] = "!IllegalArgumentException Unknown item kind nonsense",
-        // The port has no trace listeners yet, so it keeps the class name without loading it.
-        ["traceClass.set"] = "x.Y",
         // The port's StaticQueryContext has no XQuery Update; the Java keeps the setting and
         // fails when an updating query is compiled.
         ["xqueryUpdate.true"] = "!UnsupportedOperationException XQuery Update is not available in Saxon-HE",

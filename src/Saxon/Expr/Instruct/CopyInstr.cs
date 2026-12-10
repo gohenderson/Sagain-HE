@@ -180,9 +180,6 @@ public class CopyInstr : ElementCreator
     }
 
     /// <inheritdoc/>
-    public override string ExpressionName => "copy";
-
-    /// <inheritdoc/>
     public override Elaborator GetElaborator() => new CopyElaborator();
 
     /// <summary>The elaborator: it copies the context item, and writes the content into an element or document copy.</summary>
