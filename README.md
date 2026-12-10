@@ -24,7 +24,7 @@ Sagain-HE: Saxon-HE for .NET. Again. There are already a few ports of Saxon-HE t
 | `tests/Saxon.Tests/` | Automated tests (xUnit), many checked against answers recorded from the Java. |
 | `tests/Saxon.Qt3/`, `tests/Saxon.Xslt30/` | Drivers for the W3C QT3 (XPath and XQuery) and XSLT 3.0 test suites. |
 | `java/` | Saxon-HE 13.1 Java source, extracted from Saxonica's source archive. See [`java/SOURCE.txt`](java/SOURCE.txt). CI builds this source as the reference implementation. |
-| `tools/` | Development scripts, including `extract-source.sh`, which downloads Saxonica's Saxon-HE 13.1 archives from the [`saxon-he-13.1-archive` release](https://github.com/gohenderson/XsltSharp/releases/tag/saxon-he-13.1-archive) (they are not kept in git), and `reference/`, which contains Java programs used to record reference results for tests. |
+| `tools/` | Development scripts, including `extract-source.sh`, which downloads Saxonica's Saxon-HE 13.1 archives from the [`saxon-he-13.1-archive` release](https://github.com/gohenderson/Sagain-HE/releases/tag/saxon-he-13.1-archive) (they are not kept in git), and `reference/`, which contains Java programs used to record reference results for tests. |
 
 This repository is based on the [upstream Saxon-HE repository](https://github.com/Saxonica/Saxon-HE); see [UPSTREAM.md](UPSTREAM.md).
 
