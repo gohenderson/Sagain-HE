@@ -52,7 +52,8 @@ public class CommandLineReferenceTests
         // An unexpected exception's stack trace is .NET's.
         ["q.update"] = "exit=2|out=|err=System.NotSupportedException: XQuery Update is not supported in this Saxon Configuration\\n*",
         ["q.stream"] = "exit=2|out=|err=System.NotSupportedException: Streaming requires Saxon-EE\\n*",
-        ["t.fixedNsDocument"] = "exit=2|out=|err=System.ArgumentException: XSLT 4.0 requires Saxon-PE or higher (Parameter 'version')\\n*",
+        // (.NET Framework and .NET word the parameter name differently.)
+        ["t.fixedNsDocument"] = "exit=2|out=|err=System.ArgumentException: XSLT 4.0 requires Saxon-PE or higher*",
     };
 
     // The port names itself and its commands as SaxonCS does ("SaxonCS-HE 13.1 from Saxonica"),

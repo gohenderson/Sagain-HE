@@ -156,7 +156,10 @@ public class AssociatedStylesheetTests
             var processor = new Processor(false);
             var doc = processor.NewDocumentBuilder().Build(new FileInfo(docFile));
             var compiler = processor.NewXsltCompiler();
-            var sheet = compiler.Compile(compiler.GetAssociatedStylesheet(doc.AsSource(), null, null, null));
+            var style = compiler.GetAssociatedStylesheet(doc.AsSource(), null, null, null);
+            var sheet = compiler.Compile(style);
+            // The resolver opened the stylesheet's file; compiling doesn't close a source's stream
+            ((StreamSource)style).Stream?.Dispose();
             var sw = new StringWriter();
             sheet.Load30().ApplyTemplates(doc, processor.NewSerializer(sw));
             Assert.Equal("found it", sw.ToString());

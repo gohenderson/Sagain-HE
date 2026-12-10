@@ -1073,7 +1073,17 @@ public class Transform
         var sourceDoc = processor.NewDocumentBuilder().Build(sourceInput);
 
         var style = compiler.GetAssociatedStylesheet(sourceDoc.AsSource(), null, null, null);
-        var sheet = compiler.Compile(style);
+        XsltExecutable sheet;
+        try
+        {
+            sheet = compiler.Compile(style);
+        }
+        finally
+        {
+            // The resolver opened the file, and the port's parser doesn't close a source's
+            // stream (the Java's SAX parser closes it)
+            (style as StreamSource)?.Stream?.Dispose();
+        }
 
         if (ShowTime)
         {
