@@ -1585,7 +1585,7 @@ Node constructors are in `net.sf.saxon.expr.instruct`, below.
 
 Not ported yet: `typeswitch`, `switch`, `try`/`catch`, string constructors, extension
 expressions, library modules and `import module` (`ApplyModuleImport` throws
-`NotSupportedException`), serialization parameter documents in `declare option output:parameter-document`,
+`NotSupportedException`),
 running a query to a destination (`XQueryExpression.run`), memo functions and the parts of
 user functions only XSLT uses (components, binding slots, streamability), XQuery Update
 (which Saxon-HE hasn't got either), and annotation assertions in function types

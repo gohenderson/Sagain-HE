@@ -13,6 +13,7 @@ using Saxon.Functions;
 using Saxon.Functions.Registry;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Serialize;
 using Saxon.Str;
 using Saxon.Trans;
 using Saxon.Tree.Util;
@@ -1817,10 +1818,47 @@ public partial class XQueryParser : XPathParser
         }
     }
 
-    // Reads a serialization parameter document into the default output parameters: not
-    // ported yet (it comes with serializing query results).
-    private static void ReadParameterDocument(string value) =>
-        throw new NotSupportedException("Serialization parameter documents aren't ported yet for queries (" + value + ")");
+    // Reads a serialization parameter document (declare option output:parameter-document) into
+    // the parameters that the default output parameters inherit, and its character map, if it
+    // has one, into the executable.
+    private void ReadParameterDocument(string value)
+    {
+        var config = StaticContext.Configuration;
+        var baseUri = StaticContext.StaticBaseUri;
+        var rr = new ResourceRequest { RelativeUri = value, BaseUri = baseUri };
+        try
+        {
+            rr.Uri = ResolveUri.MakeAbsolute(value, baseUri).ToString();
+        }
+        catch (FormatException err)
+        {
+            throw new XPathException(err.Message, err);
+        }
+        rr.Nature = NamespaceConstant.Output;
+        rr.Purpose = ResourceRequest.AnyPurpose;
+        var source = rr.Resolve(config.ResourceResolver, new DirectResourceResolver(config)) as StreamSource
+            ?? throw new XPathException("Cannot read the serialization parameter document " + rr.Uri);
+        ITreeInfo doc;
+        try
+        {
+            using var stream = source.Stream ?? Resource.ResourceLoader.UrlStream(config, rr.Uri!);
+            doc = config.BuildDocumentTree(stream, source.SystemId);
+        }
+        catch (IOException err)
+        {
+            throw new XPathException("Cannot read the serialization parameter document " + rr.Uri, err);
+        }
+        var ph = new SerializationParamsHandler(_parameterDocProperties!);
+        ph.SetSerializationParams(doc.RootNode);
+        var characterMap = ph.CharacterMap;
+        if (characterMap is not null)
+        {
+            var index = new CharacterMapIndex();
+            index.PutCharacterMap(characterMap.Name, characterMap);
+            Executable.CharacterMapIndex = index;
+            _parameterDocProperties!.SetProperty(SaxonOutputKeys.UseCharacterMaps, characterMap.Name.ClarkName);
+        }
+    }
 
     // Handles "declare option saxon:output 'name=value'".
     private void SetOutputProperty(string property)
