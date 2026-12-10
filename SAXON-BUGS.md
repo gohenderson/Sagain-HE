@@ -1179,9 +1179,9 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   content) can fail where the same `try` on its own succeeds.
 - **Confirmed:** on the Java reference build: `try { (1, error()) } catch * { 2 }` gives 2, but
   `serialize(<a>{try { (1, error()) } catch * { 2 }}</a>)` fails with XTDE3530.
-- **Port:** has no push evaluator for `TryCatch` (push evaluation is ported only for
-  constructors; ARCHITECTURE.md), so it pushes through its pull evaluator, which evaluates the
-  `try` expression eagerly and catches the error: `<a>2</a>`.
+- **Port:** XQuery's `try` (unlike XSLT's `xsl:try`, which keeps the Java's push evaluator)
+  pushes through its pull evaluator, which evaluates the `try` expression eagerly and catches
+  the error: `<a>2</a>`.
 - **Test:** `XQueryTests.ATryCatchInsideAnElementConstructorCatchesAnErrorAfterSomeOutput`.
 - **Reported to Saxonica:** no.
 

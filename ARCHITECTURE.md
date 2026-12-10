@@ -1773,8 +1773,13 @@ Shape (idiomatic .NET, same behaviour):
 
 Differences:
 
-- `TryCatch` has no push evaluator (push evaluation is ported only for constructors), so it
-  pushes through its pull evaluator, which evaluates the `try` expression eagerly; see bug 71
+- `TryCatch`'s push evaluator is the Java's only for XSLT's `xsl:try` (`IsXsltTry`, new in the
+  port): with `rollback-output="yes"` the `try` expression writes to an `OutputterEventBuffer`
+  (with `OutputterEvent`, whose `AttributeEvent` and `NamespaceEvent` are the Java's `Attribute`
+  and `Namespace`, renamed for .NET's naming rules), replayed when no error comes, so events
+  keep their properties such as disabled output escaping; with `rollback-output="no"` it
+  writes through an `EventMonitor`, and an error after some output is XTDE3530. XQuery's `try`
+  pushes through the pull evaluator, which evaluates the `try` expression eagerly; see bug 71
   below for the one case where that changes the result.
 - An error in an imported module is thrown at once. The Java reports it to the module's error
   reporter and goes on, and fails at the end with "Static errors were reported", whose code is
@@ -1789,7 +1794,7 @@ Differences:
 
 Not ported: separately compiled query libraries (`QueryLibrary`), the validating
 pragma `saxon:validate-type` and the `validate` expression (Saxon-EE), `xsl:break` inside
-`xsl:try`, XSLT's `rollback-output`, the error reporter that filters out caught errors, and the
+`xsl:try`, the error reporter that filters out caught errors, and the
 `finally` clause's XQuery 4.0 checks beyond the Java's (Saxon-HE has no XQuery 4.0).
 
 Checked against the Java: the try/catch, typeswitch, switch, string constructor, pragma,

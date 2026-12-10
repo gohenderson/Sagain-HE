@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Event;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
@@ -21,17 +22,19 @@ namespace Saxon.Expr;
 /// <c>catch</c> expression is evaluated.
 /// </summary>
 /// <remarks>
-/// <para>The <c>try</c> expression is always evaluated eagerly, by pulling, so that its errors are
-/// flushed out inside the <c>try</c>. The Java's push evaluator writes the <c>try</c>
-/// expression's result straight to the output, and when the error comes after some output, as
-/// in <c>&lt;a&gt;{try {(1, error())} catch * {2}}&lt;/a&gt;</c>, it raises <c>XTDE3530</c>
-/// instead of catching the error (SAXON-BUGS.md, 71). The port has no push evaluator for this
-/// expression, so it pushes through its pull evaluator, which catches the error. That pull
-/// evaluator also does what the Java's push evaluator does for a trace listener: it takes a
-/// checkpoint before the <c>try</c> expression and recovers to it when an error is caught.</para>
-/// <para>Not ported: XSLT's <c>rollback-output</c> (which only the push evaluator uses),
-/// <c>xsl:break</c> inside <c>xsl:try</c>, the error reporter that filters out caught errors,
-/// thread managers, and export.</para>
+/// <para>With <c>rollback-output="yes"</c> (XSLT's <c>xsl:try</c>), the push evaluator is the
+/// Java's: the <c>try</c> expression writes to an <see cref="OutputterEventBuffer"/>, which is
+/// sent on when no error comes, keeping each event's properties (so disabled output escaping
+/// survives). Otherwise (XQuery) the <c>try</c> expression is evaluated eagerly, by pulling, so
+/// that its errors are flushed out inside the <c>try</c>. The Java's push evaluator for that case
+/// writes the <c>try</c> expression's result straight to the output, and when the error comes
+/// after some output, as in <c>&lt;a&gt;{try {(1, error())} catch * {2}}&lt;/a&gt;</c>, it
+/// raises <c>XTDE3530</c> instead of catching the error (SAXON-BUGS.md, 71). The port pushes
+/// through its pull evaluator there, which catches the error. Both evaluators also do what the
+/// Java's push evaluator does for a trace listener: they take a checkpoint before the
+/// <c>try</c> expression and recover to it when an error is caught.</para>
+/// <para>Not ported: the error reporter that filters out caught errors, thread managers, and
+/// export.</para>
 /// </remarks>
 public class TryCatch : Expression
 {
@@ -59,6 +62,14 @@ public class TryCatch : Expression
 
     /// <summary>Whether output is buffered so that it can be discarded when an error is caught (XSLT).</summary>
     public bool RollbackOutput { get; set; }
+
+    /// <summary>
+    /// Whether this is XSLT's <c>xsl:try</c>. Without <c>rollback-output</c>, its push evaluator
+    /// writes straight to the output, and an error after some output is <c>XTDE3530</c>, as in the
+    /// Java; XQuery's <c>try</c> catches such an error instead (SAXON-BUGS.md, 71).
+    /// </summary>
+    /// <remarks>New in the port: the Java's XQuery and XSLT share the push evaluator.</remarks>
+    public bool IsXsltTry { get; set; }
 
     /// <summary>The <c>try</c> operand.</summary>
     public Operand TryOperand => _tryOp;
@@ -179,6 +190,7 @@ public class TryCatch : Expression
             t2.AddCatchExpression(clause.NameTest, clause.CatchOp.ChildExpression.Copy(rebindings));
         }
         t2.RollbackOutput = RollbackOutput;
+        t2.IsXsltTry = IsXsltTry;
         ExpressionTool.CopyLocationInfo(this, t2);
         return t2;
     }
@@ -261,6 +273,90 @@ public class TryCatch : Expression
 
     private sealed class TryCatchElaborator : PullElaborator
     {
+        // XSLT's xsl:try writes the try expression's output to a buffer of events, sent on only
+        // when no error comes (rollback-output="yes"), or straight through an EventMonitor
+        // (rollback-output="no"), as in the Java: the events keep their properties, so disabled
+        // output escaping survives (test doe-0191). XQuery's try pushes through the pull
+        // evaluator instead (SAXON-BUGS.md, 71).
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (TryCatch)Expression;
+            if (!expr.RollbackOutput && !expr.IsXsltTry)
+            {
+                return base.ElaborateForPush();
+            }
+            var tryPush = expr.TryExpr.MakeElaborator().ElaborateForPush();
+            var finallyEval = expr._finallyOp?.ChildExpression.MakeElaborator().Eagerly();
+            return (output, context) =>
+            {
+                var pipe = output.PipelineConfiguration;
+                var c1 = context.NewContext();
+                AbstractOutputter o2 = expr.RollbackOutput
+                    ? new OutputterEventBuffer { PipelineConfiguration = pipe }
+                    : new EventMonitor(output) { PipelineConfiguration = pipe };
+                object? checkpoint = null;
+                if (c1.Controller!.IsTracing)
+                {
+                    checkpoint = c1.Controller.TraceListener!.Checkpoint();
+                }
+                try
+                {
+                    try
+                    {
+                        tryPush(o2, c1);
+                        // check for xsl:break within xsl:try - test iterate-035
+                        if (c1.GetTailCallInfo() is Instruct.BreakInstr breakInTry)
+                        {
+                            breakInTry.MarkContext(context);
+                        }
+                        if (o2 is OutputterEventBuffer buffer)
+                        {
+                            buffer.Replay(output);
+                        }
+                    }
+                    catch (XPathException err)
+                    {
+                        var clause = FindCatchClause(expr, err);
+                        if (clause is null)
+                        {
+                            err.HasBeenReported = false;
+                            throw;
+                        }
+                        if (o2 is EventMonitor { HasBeenWrittenTo: true })
+                        {
+                            // rollback-output="no", and output has been written, so we cannot recover
+                            throw new XPathException(err.Message +
+                                    ". The error could not be caught, because rollback-output=no was specified, and output was already written to the result tree",
+                                    "XTDE3530")
+                                .WithLocation(err.Location)
+                                .WithXPathContext(context);
+                        }
+                        if (checkpoint is not null)
+                        {
+                            context.Controller!.TraceListener!.Recover(checkpoint, err);
+                        }
+                        var c2 = context.NewContext();
+                        c2.SetCurrentException(err);
+                        // check for xsl:break within xsl:catch - test iterate-036
+                        var v = ExpressionTool.EagerEvaluate(clause.CatchOp.ChildExpression, c2);
+                        if (c2.GetTailCallInfo() is Instruct.BreakInstr breakInCatch)
+                        {
+                            breakInCatch.MarkContext(context);
+                        }
+                        var iter = v.Iterate();
+                        for (var item = iter.Next(); item is not null; item = iter.Next())
+                        {
+                            output.Append(item);
+                        }
+                    }
+                }
+                finally
+                {
+                    EvaluateFinally(finallyEval, context);
+                }
+            };
+        }
+
         public override PullEvaluator ElaborateForPull()
         {
             var expr = (TryCatch)Expression;

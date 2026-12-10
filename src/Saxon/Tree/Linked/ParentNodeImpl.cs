@@ -517,8 +517,10 @@ public abstract class ParentNodeImpl : NodeImpl
         }
         else
         {
-            var array = (NodeImpl[])_children!;
-            Array.Resize(ref array, size);
+            // Always a new array, as Arrays.copyOf gives: the builder lends each element an array
+            // from its pool, and Array.Resize would keep that array when the size is its length.
+            var array = new NodeImpl[size];
+            Array.Copy((NodeImpl[])_children!, array, size);
             _children = array;
         }
     }

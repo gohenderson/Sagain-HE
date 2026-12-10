@@ -41,6 +41,20 @@ public class LinkedTreeTests
     }
 
     [Fact]
+    public void AnElementWithTwentyChildrenKeepsThemWhenItsCousinsAreBuilt()
+    {
+        // The builder lends each element an array of 20 from its pool, one per depth; compacting
+        // must copy it, as Java's Arrays.copyOf does, even when 20 children fill it (as-0145)
+        var children = string.Concat(Enumerable.Range(1, 20).Select(i => "<x" + i + "/>"));
+        var doc = Linked("<r><a>" + children + "</a><b><y/></b></r>");
+        var a = Child(doc.DocumentElement!, 1);
+        Assert.Equal(20, a.Children().Count());
+        Assert.Equal("x1", Child(a, 1).LocalPart);
+        Assert.Equal("x20", Child(a, 20).LocalPart);
+        Assert.Equal("y", Child(Child(doc.DocumentElement!, 2), 1).LocalPart);
+    }
+
+    [Fact]
     public void ADeletedElementsDescendantIdsAreNoLongerFound()
     {
         // SAXON-BUGS.md, bug 74: the Java takes only the deleted element's own IDs out of the index

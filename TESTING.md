@@ -441,7 +441,9 @@ with the same counts and options as the QT3 driver:
   (`runner/saxon/test-saxon-ee.xsl` in the suite) decides for Saxon-EE, less what Saxon-HE
   hasn't got: schema awareness, streaming and XSD 1.1. Also left out: XML 1.1 (System.Xml reads
   XML 1.0 only) and the `dtd` feature (an `XmlReader` doesn't report the attribute types a DTD
-  declares, so DTD-declared IDs aren't IDs: ARCHITECTURE.md, the tiny tree), and the test
+  declares, so DTD-declared IDs aren't IDs: ARCHITECTURE.md, the tiny tree), sources read with
+  XInclude (System.Xml has none, as SaxonCS's parser hasn't), test cases that read a resource
+  over the network (the port reads only `file:` URIs by default: SECURITY.md), and the test
   cases Saxonica's runner leaves out. A `spec` dependency must include XSLT 3.0.
 - *not run*: schemas. An environment's collections are registered
   with the configuration (`uri=""` as the default collection), their sources parsed with
@@ -451,8 +453,9 @@ A test's static parameters (its own and its environment's) are set on the compil
 on the controller. A principal package is compiled as the stylesheet; secondary packages go
 in the configuration's package library (so `fn:transform` finds them too), and are compiled
 when a package uses them. The principal source (role ".") becomes the global context item and the
-initial match selection; other sources with a URI are found by `doc()` through an
-`IResourceResolver`. The initial template, initial mode and its `select` are used as given.
+initial match selection (the item its `select` chooses, if it has one); other sources with a URI are found by `doc()` through an
+`IResourceResolver`. The initial template, initial mode and its `select` are used as given, with the
+initial template's or mode's `param`s (tunnel or not) as its parameters.
 An initial function is called with its (non-static) `param`s as arguments, in order, as s9api's
 `Xslt30Transformer.CallFunction` does with a destination: it must be public, its arguments are
 coerced to the parameter types, and its result is the principal result. With none of these,
@@ -462,9 +465,11 @@ too, with the stylesheet's `xsl:output`, when the test asks for it or an asserti
 the serialization. `assert-xml` (with or without a file) passes when the serialized result and
 the expected XML, without whitespace at their ends, parse to deep-equal fragments, or do so
 once whitespace between tags is dropped from both (as Saxonica's own runner allows);
-`assert-serialization` compares the text, also without whitespace at the ends. As in
+`assert-serialization` compares the text, also without whitespace at the ends and without
+carriage returns (an expected file is read in the assertion's `encoding`), and
+`serialization-matches` matches the serialization as written, carriage returns included. As in
 Saxonica's runner, the base output URI is `principal-output.xml` in a folder for the test (or
-the test's `output/@file` in that folder; `#absent` gives none). Secondary results
+the test's `output/@file`, relative to the test set's folder; `#absent` gives none). Secondary results
 (`xsl:result-document`) are kept in memory, serialized, by a result document resolver, and
 `assert-result-document` checks the one at its URI (resolved against the base output URI) as
 a document parsed from that serialization (or the text, if it isn't XML); `xsl:result-document`
