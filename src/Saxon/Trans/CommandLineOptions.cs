@@ -782,6 +782,21 @@ internal sealed class CommandLineOptions
     }
 
     /// <summary>
+    /// Closes the stream or reader of a source that a resource resolver opened for the command
+    /// line. In the Java the parser closes its input when it finishes; the port's builders leave
+    /// a caller's stream open, so the commands close the ones they asked for.
+    /// </summary>
+    /// <param name="source">The source, or null.</param>
+    internal static void CloseResolvedSource(Source? source)
+    {
+        if (source is StreamSource stream)
+        {
+            stream.Stream?.Dispose();
+            stream.Reader?.Dispose();
+        }
+    }
+
+    /// <summary>
     /// Makes the sources for a source argument: a URI, "-" for standard input, a file, or a
     /// directory (each file in it that isn't hidden).
     /// </summary>

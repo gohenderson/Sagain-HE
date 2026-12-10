@@ -42,6 +42,7 @@ public class Transform
     // the Java leaves them to be closed when the process ends, but the port's commands can run
     // in a process that goes on (as the tests do), so they are closed when the run ends.
     private readonly List<Logger> _listenerLoggers = [];
+    private readonly List<Source> _resolvedSources = [];
 
     /// <summary>Whether file names are URIs (<c>-u</c>).</summary>
     protected bool UseUrls { get; set; }
@@ -677,6 +678,10 @@ public class Transform
             if (sourceXmlFileName is not null)
             {
                 wholeDirectory = CommandLineOptions.LoadDocuments(sourceXmlFileName, UseUrls, _processor, false, sources);
+                if (UseUrls || CommandLineOptions.IsImplicitUri(sourceXmlFileName))
+                {
+                    _resolvedSources.AddRange(sources);
+                }
                 sources = Preprocess(sources);
                 if (wholeDirectory)
                 {
@@ -736,6 +741,10 @@ public class Transform
                     Purpose = ResourceRequest.AnyPurpose,
                 };
                 styleSource = request.Resolve(config.ResourceResolver, new DirectResourceResolver(config));
+                if (styleSource is not null)
+                {
+                    _resolvedSources.Add(styleSource);
+                }
             }
             else if (styleFileName == "-")
             {
@@ -883,6 +892,14 @@ public class Transform
         {
             ErrorOutput.WriteLine(err2);
             Quit("Fatal error during transformation: " + err2.GetType().FullName + ": " + err2.Message, 2);
+        }
+        finally
+        {
+            foreach (var source in _resolvedSources)
+            {
+                CommandLineOptions.CloseResolvedSource(source);
+            }
+            _resolvedSources.Clear();
         }
     }
 
