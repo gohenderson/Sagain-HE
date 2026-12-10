@@ -14,6 +14,7 @@ using Saxon.Resource;
 using Saxon.Trans;
 using Saxon.Value;
 using ResolveUriFn = Saxon.Functions.ResolveUri;
+using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Functions;
 
@@ -244,7 +245,11 @@ public class DocumentFn : SystemFunction
         {
             // Get a Source from the resource resolvers
             var source = ResolveUri(href, baseUri, documentKey.ToString(), c);
-            var newDoc = Parse(source, config, rule is NoElementsSpaceStrippingRule ? null : rule);
+            // Java: sourceIsTree(source), for a tree the resolver supplies (NodeSource; the
+            // port has no DOMSource), stripped as the stylesheet asks
+            var newDoc = source is NodeSource ns
+                ? (controller.PrepareInputTree(ns.Node) ?? ns.Node).TreeInfo
+                : Parse(source, config, rule is NoElementsSpaceStrippingRule ? null : rule);
 
             // Another thread may have built the same document and put it in the pool: if so,
             // use that one.

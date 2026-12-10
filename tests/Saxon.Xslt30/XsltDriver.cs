@@ -26,6 +26,7 @@ using Saxon.Trans;
 using Saxon.Tree.Tiny;
 using Saxon.Type.Coercion;
 using Saxon.Value;
+using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Xslt30;
 

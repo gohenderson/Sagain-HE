@@ -2547,6 +2547,32 @@ Differences:
   controller's. A function item called later carries the caller's, and `fn:transform` gives
   the caller's to the stylesheet's compiler and to the transformation. JAXP's `URIResolver`
   (`setURIResolver`, deprecated in the Java) isn't ported.
+- Errors, messages, resolvers and resources take SaxonCS's shapes, which are delegates and
+  classes where the Java has interfaces. These are new in the port, and each wraps the engine's
+  own:
+  - An `ErrorReporter` is a delegate given an `Error`, which wraps an `IXmlProcessingError`. The
+    compilers', transformers', selector's and evaluator's `ErrorReporter` properties take one.
+    `XPathCompiler.WarningHandler` sets `SetWarningHandler`.
+  - A `Location` wraps an `ILocation`. A `Message` has one, and `IsTerminate` is `Terminate`.
+    The transformers' `MessageHandler` is `MessageListener`.
+  - A `ResourceResolver` is a delegate from a `ResourceRequest` (which wraps
+    `Lib.ResourceRequest`, with `Uri`s) to an `IResource`: a `NodeResource`, `TextResource`,
+    `BinaryResource` or `XmlReaderResource`, or null to go on to the next resolver. It is
+    `XmlDocumentResolver` on the selector, evaluator and transformers (setting their
+    `ResourceResolver`), `TextResolver` for `unparsed-text()` (asked before their
+    `IUnparsedTextUriResolver`), `XsltCompiler.StylesheetModuleResolver`, and
+    `Processor.SetResourceResolver`, which can put one before the configuration's.
+  - A `CollectionFinder` is a delegate from a URI to `IResource`s (`Processor.CollectionFinder`
+    and `RegisterCollection(Uri, ...)`). An `XQueryResolver` gives `TextResource`s for a module
+    import (`XQueryCompiler.XQueryResolver`). A `ResultDocumentHandler` is given the `href` and
+    the base output URI (`ResultDocumentHandler` on the transformers).
+  - `SaxonApiException` has SaxonCS's `ColumnNumber`, `ModuleUri`, `InnerMessage`,
+    `IsTypeError`, `IsWarning` and `UnderlyingException`.
+  - Engine code that imports both `Saxon.Api` and `Saxon.Lib` names the engine's
+    `ResourceRequest` or `IResource` with an alias.
+- `doc()` and `document()` read a tree that a resource resolver gives as a `NodeSource`. This
+  is the Java's `sourceIsTree` branch of `DocumentFn.makeDoc`, through
+  `Controller.PrepareInputTree`. An `IResource` that is a node arrives as one.
 - `JsonBuilder` (`Processor.NewJsonBuilder`) is ported; `XdmJNode` comes with the rest of
   `ma`. External objects (`XdmExternalObject`) are in "External objects" below.
 - The push API (`s9api.push`, `Processor.NewPush`, with `event.PushToReceiver` and

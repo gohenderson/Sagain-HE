@@ -15,6 +15,7 @@ using Saxon.Api;
 using Saxon.Api.Streams;
 using Saxon.Lib;
 using static Saxon.Api.Streams.Steps;
+using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Tests.Api;
 

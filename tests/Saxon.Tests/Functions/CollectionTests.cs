@@ -14,6 +14,7 @@ using Saxon.Resource;
 using Saxon.Sxpath;
 using Saxon.Trans;
 using Saxon.Value;
+using IResource = Saxon.Lib.IResource;
 
 namespace Saxon.Tests.Functions;
 

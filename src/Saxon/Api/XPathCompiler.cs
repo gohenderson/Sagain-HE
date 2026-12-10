@@ -154,6 +154,14 @@ public class XPathCompiler
         set => _env.UnprefixedElementMatchingPolicy = value;
     }
 
+    /// <summary>Where compile-time warnings are reported: SaxonCS's shape of <see cref="SetWarningHandler"/>.</summary>
+#pragma warning disable CA1044 // Write-only, as in SaxonCS
+    public ErrorReporter WarningHandler
+#pragma warning restore CA1044
+    {
+        set => SetWarningHandler(ErrorReporterWrapper.Wrap(value ?? throw new ArgumentNullException(nameof(value)))!);
+    }
+
     /// <summary>Where compile-time warnings are reported.</summary>
     /// <param name="reporter">The reporter.</param>
     public void SetWarningHandler(Lib.IErrorReporter reporter)

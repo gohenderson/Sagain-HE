@@ -144,6 +144,30 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
         set => UnderlyingQueryContext.ResourceResolver = value;
     }
 
+    /// <summary>
+    /// The resource resolver for the documents read while running, as a
+    /// <see cref="Api.ResourceResolver"/>: SaxonCS's shape of <see cref="ResourceResolver"/>.
+    /// </summary>
+    public ResourceResolver? XmlDocumentResolver
+    {
+        get => ResourceResolverWrapper.Unwrap(ResourceResolver, _processor);
+        set => ResourceResolver = ResourceResolverWrapper.Wrap(value);
+    }
+
+    /// <summary>
+    /// The resource resolver for <c>unparsed-text()</c> and its relatives, asked before the
+    /// UnparsedTextResolver; null (the default) for that alone.
+    /// </summary>
+    public ResourceResolver? TextResolver
+    {
+        get => (UnparsedTextResolver as TextResolverWrapper)?.Resolver;
+        set
+        {
+            var fallback = (UnparsedTextResolver as TextResolverWrapper)?.Fallback ?? UnparsedTextResolver ?? _processor.UnderlyingConfiguration.UnparsedTextUriResolver;
+            UnparsedTextResolver = value is null ? fallback : new TextResolverWrapper(value, fallback);
+        }
+    }
+
     /// <summary>The resolver for <c>unparsed-text()</c>, or null for the configuration's.</summary>
     public IUnparsedTextUriResolver? UnparsedTextResolver
     {
@@ -153,7 +177,14 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
 
     /// <summary>Where dynamic errors and warnings are reported, or null for the configuration's
     /// error reporter.</summary>
-    public IErrorReporter? ErrorReporter
+    public ErrorReporter? ErrorReporter
+    {
+        get => ErrorReporterWrapper.Unwrap(UnderlyingErrorReporter);
+        set => UnderlyingErrorReporter = ErrorReporterWrapper.Wrap(value);
+    }
+
+    /// <summary>The engine's error reporter that <see cref="ErrorReporter"/> sets.</summary>
+    internal IErrorReporter? UnderlyingErrorReporter
     {
         get => UnderlyingQueryContext.ErrorReporter;
         set => UnderlyingQueryContext.ErrorReporter = value;

@@ -6,7 +6,7 @@
 
 namespace Saxon.Api;
 
-/// <summary>A message written by <c>xsl:message</c> or <c>xsl:assert</c>, as a message handler receives it.</summary>
+/// <summary>A message written by <c>xsl:message</c> or <c>xsl:assert</c>, as a message listener receives it.</summary>
 public class Message
 {
     /// <summary>Makes a message.</summary>
@@ -14,12 +14,18 @@ public class Message
     /// <param name="errorCode">The error code.</param>
     /// <param name="terminate">Whether the message ends the transformation.</param>
     /// <param name="location">Where the instruction is.</param>
-    public Message(XdmNode content, QName errorCode, bool terminate, ILocation location)
+    public Message(XdmNode content, QName errorCode, bool terminate, Location location)
     {
         Content = content;
         ErrorCode = errorCode;
-        IsTerminate = terminate;
+        Terminate = terminate;
         Location = location;
+    }
+
+    /// <summary>Makes a message at an engine location.</summary>
+    internal Message(XdmNode content, QName errorCode, bool terminate, ILocation location)
+        : this(content, errorCode, terminate, new Location(location))
+    {
     }
 
     /// <summary>The message, as a document node.</summary>
@@ -35,11 +41,11 @@ public class Message
     public QName ErrorCode { get; }
 
     /// <summary>Makes the message end the transformation with a dynamic error, as if <c>terminate="yes"</c>.</summary>
-    public void RaiseDynamicError() => IsTerminate = true;
+    public void RaiseDynamicError() => Terminate = true;
 
     /// <summary>Whether the message ends the transformation.</summary>
-    public bool IsTerminate { get; private set; }
+    public bool Terminate { get; private set; }
 
     /// <summary>Where the instruction is.</summary>
-    public ILocation Location { get; }
+    public Location Location { get; }
 }

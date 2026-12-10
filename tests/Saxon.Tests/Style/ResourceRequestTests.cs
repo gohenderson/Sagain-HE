@@ -13,6 +13,7 @@ using Saxon.Om;
 using Saxon.Str;
 using Saxon.Style;
 using Saxon.Trans;
+using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Tests.Style;
 

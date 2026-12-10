@@ -52,6 +52,16 @@ public class XsltCompiler
         set => UnderlyingCompilerInfo.ResourceResolver = value;
     }
 
+    /// <summary>
+    /// The resource resolver for stylesheet modules (<c>xsl:include</c>, <c>xsl:import</c>), as
+    /// a <see cref="Api.ResourceResolver"/>: SaxonCS's shape of <see cref="ResourceResolver"/>.
+    /// </summary>
+    public ResourceResolver? StylesheetModuleResolver
+    {
+        get => ResourceResolverWrapper.Unwrap(ResourceResolver, Processor);
+        set => ResourceResolver = ResourceResolverWrapper.Wrap(value);
+    }
+
     /// <summary>Sets the value of a static stylesheet parameter.</summary>
     /// <param name="name">The parameter's name.</param>
     /// <param name="value">Its value.</param>
@@ -84,7 +94,14 @@ public class XsltCompiler
     }
 
     /// <summary>Receives the compile-time errors and warnings.</summary>
-    public IErrorReporter ErrorReporter
+    public ErrorReporter ErrorReporter
+    {
+        get => ErrorReporterWrapper.Unwrap(UnderlyingErrorReporter)!;
+        set => UnderlyingErrorReporter = ErrorReporterWrapper.Wrap(value ?? throw new ArgumentNullException(nameof(value)))!;
+    }
+
+    /// <summary>The engine's error reporter that <see cref="ErrorReporter"/> sets.</summary>
+    internal IErrorReporter UnderlyingErrorReporter
     {
         get => UnderlyingCompilerInfo.ErrorReporter;
         set => UnderlyingCompilerInfo.ErrorReporter = value;

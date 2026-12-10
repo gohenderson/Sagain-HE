@@ -64,11 +64,45 @@ public abstract class AbstractXsltTransformer
         set => _controller.UnparsedTextUriResolver = value;
     }
 
-    /// <summary>Where warnings and recoverable errors are reported.</summary>
-    public IErrorReporter ErrorReporter
+    /// <summary>
+    /// The resource resolver for the documents the stylesheet reads while it runs, as a
+    /// <see cref="Api.ResourceResolver"/>: SaxonCS's shape of <see cref="ResourceResolver"/>.
+    /// </summary>
+    public ResourceResolver? XmlDocumentResolver
     {
-        get => _controller.ErrorReporter;
-        set => _controller.ErrorReporter = value;
+        get => ResourceResolverWrapper.Unwrap(ResourceResolver, _processor);
+        set => ResourceResolver = ResourceResolverWrapper.Wrap(value);
+    }
+
+    /// <summary>
+    /// The resource resolver for <c>unparsed-text()</c> and its relatives, asked before the
+    /// <see cref="UnparsedTextResolver"/>; null (the default) for that alone.
+    /// </summary>
+    public ResourceResolver? TextResolver
+    {
+        get => (UnparsedTextResolver as TextResolverWrapper)?.Resolver;
+        set => UnparsedTextResolver = value is null
+            ? (UnparsedTextResolver as TextResolverWrapper)?.Fallback ?? UnparsedTextResolver
+            : new TextResolverWrapper(value, (UnparsedTextResolver as TextResolverWrapper)?.Fallback ?? UnparsedTextResolver);
+    }
+
+    /// <summary>Where warnings and recoverable errors are reported.</summary>
+    public ErrorReporter ErrorReporter
+    {
+        get => ErrorReporterWrapper.Unwrap(_controller.ErrorReporter)!;
+        set => _controller.ErrorReporter = ErrorReporterWrapper.Wrap(value ?? throw new ArgumentNullException(nameof(value)))!;
+    }
+
+    /// <summary>
+    /// What gives the destination for each secondary result (<c>xsl:result-document</c>), from
+    /// its <c>href</c> and the base output URI; null (the default) for the standard handling.
+    /// </summary>
+    public ResultDocumentHandler? ResultDocumentHandler
+    {
+        get => (_controller.ResultDocumentResolver as HandlerResolver)?.Handler;
+        set => _controller.ResultDocumentResolver = value is null
+            ? new StandardResultDocumentResolver()
+            : new HandlerResolver(value);
     }
 
     /// <summary>
@@ -76,26 +110,42 @@ public abstract class AbstractXsltTransformer
     /// gives for its absolute URI.
     /// </summary>
     /// <param name="handler">The function.</param>
-    public void SetResultDocumentHandler(Func<Uri, IDestination> handler) =>
-        _controller.ResultDocumentResolver = new HandlerResolver(handler ?? throw new ArgumentNullException(nameof(handler)));
-
-    private sealed class HandlerResolver(Func<Uri, IDestination> handler) : IResultDocumentResolver
+    public void SetResultDocumentHandler(Func<Uri, IDestination> handler)
     {
-        public IReceiver Resolve(IXPathContext context, string href, string? baseUri, SerializationProperties properties)
+        if (handler is null)
+        {
+            throw new ArgumentNullException(nameof(handler));
+        }
+        _controller.ResultDocumentResolver = new HandlerResolver((href, baseUri) =>
         {
             Uri abs;
             try
             {
-                abs = new Uri(Functions.ResolveUri.MakeAbsolute(href, baseUri).ToString());
+                abs = new Uri(Functions.ResolveUri.MakeAbsolute(href, baseUri?.ToString()).ToString());
             }
             catch (UriFormatException e)
             {
                 throw new XPathException(e);
             }
+            return handler(abs);
+        });
+    }
+
+    private sealed class HandlerResolver(ResultDocumentHandler handler) : IResultDocumentResolver
+    {
+        public ResultDocumentHandler Handler { get; } = handler;
+
+        public IReceiver Resolve(IXPathContext context, string href, string? baseUri, SerializationProperties properties)
+        {
+            Uri? @base = null;
+            if (baseUri is not null && !Uri.TryCreate(baseUri, UriKind.RelativeOrAbsolute, out @base))
+            {
+                throw new XPathException("Invalid base output URI " + baseUri, "SXRD0001");
+            }
             IDestination destination;
             try
             {
-                destination = handler(abs);
+                destination = Handler(href, @base);
             }
             catch (SaxonApiUncheckedException e)
             {
@@ -117,7 +167,7 @@ public abstract class AbstractXsltTransformer
 
     /// <summary>What receives <c>xsl:message</c> output; by default the messages are written to
     /// the standard error stream.</summary>
-    public Action<Message> MessageHandler
+    public Action<Message> MessageListener
     {
         get => _controller.MessageHandler;
         set => _controller.MessageHandler = value ?? throw new ArgumentNullException(nameof(value));
