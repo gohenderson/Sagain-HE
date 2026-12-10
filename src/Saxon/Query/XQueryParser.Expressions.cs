@@ -41,12 +41,10 @@ public partial class XQueryParser
 
         // The Java made "let $v as type := $zzz return action-n", but that gives a compile-time
         // error when a case clause has an impossible type.
-        var outerLet = new LetExpression
-        {
-            RequiredType = SequenceType.AnySequence,
-            VariableQName = new StructuredQName("zz", NamespaceUri.Saxon, "zz_typeswitchVar"),
-            Sequence = operand,
-        };
+        var outerLet = MakeLetExpression();
+        outerLet.RequiredType = SequenceType.AnySequence;
+        outerLet.VariableQName = new StructuredQName("zz", NamespaceUri.Saxon, "zz_typeswitchVar");
+        outerLet.Sequence = operand;
 
         var braced = false;
         if (Tokenizer.CurrentToken == Token.LCurly)
@@ -143,12 +141,10 @@ public partial class XQueryParser
 
     private LetExpression ParseTypeswitchReturnClause(StructuredQName varQName, LetExpression outerLet)
     {
-        var innerLet = new LetExpression
-        {
-            RequiredType = SequenceType.AnySequence,
-            VariableQName = varQName,
-            Sequence = new LocalVariableReference(outerLet),
-        };
+        var innerLet = MakeLetExpression();
+        innerLet.RequiredType = SequenceType.AnySequence;
+        innerLet.VariableQName = varQName;
+        innerLet.Sequence = new LocalVariableReference(outerLet);
         DeclareRangeVariable(innerLet);
         var action = ParseExprSingle();
         UndeclareRangeVariable();
@@ -197,12 +193,10 @@ public partial class XQueryParser
         var actions = new List<Expression>(10);
 
         // The optimizer turns this into a switch when all the cases are literal constants.
-        var outerLet = new LetExpression
-        {
-            RequiredType = SequenceType.OptionalAtomic,
-            VariableQName = new StructuredQName("zz", NamespaceUri.Saxon, "zz_switchVar"),
-            Sequence = Atomizer.MakeAtomizer(comparand, null),
-        };
+        var outerLet = MakeLetExpression();
+        outerLet.RequiredType = SequenceType.OptionalAtomic;
+        outerLet.VariableQName = new StructuredQName("zz", NamespaceUri.Saxon, "zz_switchVar");
+        outerLet.Sequence = Atomizer.MakeAtomizer(comparand, null);
 
         do
         {
@@ -484,4 +478,10 @@ public partial class XQueryParser
         SetLocation(result, offset);
         return result;
     }
+    /// <summary>
+    /// Makes a let expression: an <see cref="EagerLetExpression"/> when compiling with tracing,
+    /// so that the trace shows the variable evaluated where it is declared.
+    /// </summary>
+    protected LetExpression MakeLetExpression() =>
+        Module.UserQueryContext!.IsCompileWithTracing ? new EagerLetExpression() : new LetExpression();
 }

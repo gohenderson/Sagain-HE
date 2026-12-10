@@ -7,7 +7,9 @@
 using Saxon.Event;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
+using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Value;
 
 namespace Saxon;
@@ -20,8 +22,7 @@ namespace Saxon;
 /// Ported so far: what XPath evaluation needs, the global variables, parameters and context
 /// item of XQuery, and space stripping of source documents built by
 /// <see cref="MakeSourceTree(Lib.Source)"/> or <c>doc()</c>. The rest of the Java class (the principal
-/// result, resource resolvers, error reporting, tracing and pre-evaluation of globals) comes
-/// with the XSLT API. Supplied trees aren't wrapped to strip them (the Java's
+/// result, resource resolvers and error reporting) comes with the XSLT API. Supplied trees aren't wrapped to strip them (the Java's
 /// <c>SpaceStrippedDocument</c> isn't ported). A supplied global context item isn't checked against the
 /// configuration (there is one configuration class) or for schema validation (Saxon-EE).
 /// </remarks>
@@ -40,6 +41,79 @@ public class Controller : IContextOriginator
         TraceFunctionDestination = config.Logger;
         UnparsedTextUriResolver = config.UnparsedTextUriResolver;
         ErrorReporter = config.MakeErrorReporter();
+        ITraceListener? tracer;
+        try
+        {
+            tracer = config.MakeTraceListener();
+        }
+        catch (Trans.XPathException err)
+        {
+            throw new InvalidOperationException(err.Message, err);
+        }
+        if (tracer is not null)
+        {
+            AddTraceListener(tracer);
+        }
+    }
+
+    /// <summary>The trace listener, or null for none (several are joined by a
+    /// <see cref="TraceEventMulticaster"/>).</summary>
+    public ITraceListener? TraceListener { get; set; }
+
+    private bool _tracingPaused;
+
+    /// <summary>Whether tracing is on: there is a trace listener and tracing isn't paused.</summary>
+    public bool IsTracing => TraceListener is not null && !_tracingPaused;
+
+    /// <summary>Pauses or resumes tracing.</summary>
+    /// <param name="pause">True to pause, false to resume.</param>
+    public void PauseTracing(bool pause) => _tracingPaused = pause;
+
+    /// <summary>Adds a trace listener.</summary>
+    /// <param name="trace">The listener; null does nothing.</param>
+    public void AddTraceListener(ITraceListener? trace)
+    {
+        if (trace is not null)
+        {
+            TraceListener = TraceEventMulticaster.Add(TraceListener, trace);
+        }
+    }
+
+    /// <summary>Removes a trace listener.</summary>
+    /// <param name="trace">The listener.</param>
+    public void RemoveTraceListener(ITraceListener? trace) =>
+        TraceListener = TraceEventMulticaster.Remove(TraceListener, trace);
+
+    /// <summary>Tells the trace listener, if any, that an evaluation is starting.</summary>
+    public void OpenTraceEpisode() => TraceListener?.Open(this);
+
+    /// <summary>Tells the trace listener, if any, that an evaluation has finished.</summary>
+    public void CloseTraceEpisode() => TraceListener?.Close();
+
+    /// <summary>
+    /// Evaluates every used global variable now, as is done when tracing so that their trace
+    /// comes first; an error is kept and raised when the variable is used.
+    /// </summary>
+    /// <param name="context">The context to evaluate them in.</param>
+    public void PreEvaluateGlobals(IXPathContext context)
+    {
+        foreach (var pack in Executable!.Packages)
+        {
+            foreach (var var in pack.GlobalVariableList)
+            {
+                if (!var.IsUnused)
+                {
+                    try
+                    {
+                        var.EvaluateVariable(context, var.DeclaringComponent);
+                    }
+                    catch (Trans.XPathException err)
+                    {
+                        GetBindery(var.PackageData!).SetFailure(var, err);
+                    }
+                }
+            }
+        }
     }
 
     /// <summary>Where warnings and recoverable errors at run time are reported; the configuration's unless set.</summary>
@@ -402,6 +476,10 @@ public class Controller : IContextOriginator
             GlobalContextValue = Value.SequenceExtent.From(gcr.DefaultValue.Iterate(NewXPathContext()));
         }
         GlobalContextValue = Executable.CheckInitialContextValue(GlobalContextValue, NewXPathContext());
+        if (TraceListener is not null)
+        {
+            PreEvaluateGlobals(NewXPathContext());
+        }
     }
 
     /// <summary>Whether supplied parameters are converted by the coercion rules (by default, yes).</summary>

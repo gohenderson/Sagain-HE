@@ -103,24 +103,17 @@ public class XQueryCompiler
         ErrorReporter = new ErrorListReporter(errorList);
     }
 
-    /// <summary>Whether queries are compiled with trace code. Always false: tracing isn't
-    /// ported.</summary>
-    /// <exception cref="NotSupportedException">Set to true.</exception>
-#pragma warning disable CA1822 // An instance member, as in the Java
+    /// <summary>Whether queries are compiled with trace code, so that a trace listener hears of
+    /// their execution.</summary>
     public bool CompileWithTracing
     {
-        get => false;
-        set
-        {
-            if (value)
-            {
-                throw new NotSupportedException("Compiling with tracing is not available in this port");
-            }
-        }
+        get => UnderlyingStaticContext.IsCompileWithTracing;
+        set => UnderlyingStaticContext.SetCompileWithTracing(value);
     }
 
     /// <summary>Whether XQuery Update is allowed. Always false: it needs Saxon-EE.</summary>
     /// <exception cref="NotSupportedException">Set to true.</exception>
+#pragma warning disable CA1822 // An instance member, as in the Java
     public bool UpdatingEnabled
     {
         get => false;

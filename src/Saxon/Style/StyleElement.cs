@@ -562,7 +562,7 @@ public abstract class StyleElement : ElementImpl
             {
                 env = GetStaticContext(att.NodeName.StructuredQName);
             }
-            return ExpressionTool.Make(expression, env, 0, Tokenizer.EndOfInput);
+            return ExpressionTool.Make(expression, env, 0, Tokenizer.EndOfInput, Compilation.CompilerInfo.CodeInjector);
         }
         catch (XPathException err)
         {

@@ -26,7 +26,7 @@ namespace Saxon.Expr.Instruct;
 /// evaluation and keyword arguments) come with XSLT and XQuery; <c>export</c> (SEF files)
 /// isn't ported.
 /// </remarks>
-public class UserFunction : Actor, IFunctionItem, IContextOriginator
+public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITraceableComponent
 {
     private static readonly string SaxonDotEqName = "Q{" + NamespaceUri.Saxon + "}dot";
     private readonly object _lock = new();
@@ -91,6 +91,20 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator
 
     /// <inheritdoc/>
     public override SymbolicName SymbolicName => new SymbolicName.F(FunctionName, Arity);
+
+    /// <summary>"xsl:function", for traces.</summary>
+    public override string TracingTag => "xsl:function";
+
+    /// <summary>Gives a trace listener the function's name and arity.</summary>
+    /// <param name="consumer">Takes each property.</param>
+    public void GatherProperties(Action<string, object?> consumer)
+    {
+        (consumer ?? throw new ArgumentNullException(nameof(consumer)))("name", FunctionName);
+        consumer("arity", Arity);
+    }
+
+    /// <summary>The function's name, or null if it's anonymous.</summary>
+    public StructuredQName? ObjectName => FunctionName;
 
     /// <inheritdoc/>
     public IFunctionItemType FunctionItemType => GetFunctionItemType(_parameterDefinitions.Length);

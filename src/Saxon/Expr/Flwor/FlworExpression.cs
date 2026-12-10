@@ -45,6 +45,40 @@ public class FlworExpression : Expression
     public static bool IsLoopingClause(Clause c) =>
         (c ?? throw new ArgumentNullException(nameof(c))).ClauseKey is Clause.ClauseName.For or Clause.ClauseName.GroupBy or Clause.ClauseName.Window;
 
+    /// <summary>
+    /// Adds a trace clause after each clause, from the code injector, and passes the return
+    /// clause to it; does nothing if there are trace clauses already.
+    /// </summary>
+    /// <param name="injector">The code injector, or null.</param>
+    public void InjectCode(ICodeInjector? injector)
+    {
+        if (injector is null)
+        {
+            return;
+        }
+        if (_clauses.Any(c => c is TraceClause))
+        {
+            return;
+        }
+        var expandedList = new List<Clause>(_clauses.Count * 2) { _clauses[0] };
+        for (var i = 1; i < _clauses.Count; i++)
+        {
+            var extraClause = injector.InjectClause(this, _clauses[i - 1]);
+            if (extraClause is not null)
+            {
+                expandedList.Add(extraClause);
+            }
+            expandedList.Add(_clauses[i]);
+        }
+        var extra = injector.InjectClause(this, _clauses[_clauses.Count - 1]);
+        if (extra is not null)
+        {
+            expandedList.Add(extra);
+        }
+        _clauses = expandedList;
+        ReturnClauseOp.ChildExpression = ExpressionTool.InjectCode(ReturnClauseOp.ChildExpression, injector);
+    }
+
     /// <summary>The return clause.</summary>
     public Expression ReturnClause => ReturnClauseOp.ChildExpression;
 
@@ -205,8 +239,7 @@ public class FlworExpression : Expression
                 tryAgain = false;
                 foreach (var c in _clauses)
                 {
-                    // (The Java skips a let clause whose value is a trace expression; tracing isn't ported.)
-                    if (c.ClauseKey == Clause.ClauseName.Let)
+                    if (c.ClauseKey == Clause.ClauseName.Let && ((LetClause)c).Sequence is not Instruct.TraceExpression)
                     {
                         var lc = (LetClause)c;
                         if (!ExpressionTool.DependsOnVariable(this, [lc.RangeVariable]))
@@ -369,7 +402,7 @@ public class FlworExpression : Expression
     private Expression RewriteForOrLet(ExpressionVisitor visitor, ContextItemStaticInfo contextItemType)
     {
         var action = ReturnClause;
-        // (The Java's code injector for tracing isn't ported.)
+        // (The Java finds the module's code injector here, but no longer uses it.)
         for (var i = _clauses.Count - 1; i >= 0; i--)
         {
             if (_clauses[i] is ForClause forClause)

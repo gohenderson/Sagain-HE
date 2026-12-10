@@ -17,7 +17,7 @@ namespace Saxon.Expr.Accum;
 /// <param name="newValueExpression">The expression, with <c>$value</c> in slot 0.</param>
 /// <param name="stackFrameMap">The slots of its local variables.</param>
 /// <param name="postDescent">Whether the rule applies at the end of a node (<c>phase="end"</c>).</param>
-public class AccumulatorRule(Expression newValueExpression, SlotManager stackFrameMap, bool postDescent) : IRuleTarget
+public class AccumulatorRule(Expression newValueExpression, SlotManager stackFrameMap, bool postDescent) : IRuleTarget, Trace.ITraceableComponent
 {
     /// <summary>The expression that computes the new value.</summary>
     public Expression NewValueExpression { get; set; } = newValueExpression;
@@ -42,4 +42,33 @@ public class AccumulatorRule(Expression newValueExpression, SlotManager stackFra
 
     /// <summary>The name of the accumulator the rule belongs to.</summary>
     public StructuredQName? AccumulatorName { get; set; }
+
+    ILocation Trace.ITraceable.Location => Location!;
+
+    /// <summary>Null: the trace gives the accumulator's name as a property.</summary>
+    public StructuredQName? ObjectName => null;
+
+    Expression? Trace.ITraceableComponent.Body
+    {
+        get => NewValueExpression;
+        set => NewValueExpression = value!;
+    }
+
+    /// <summary>"xsl:accumulator-rule", for traces.</summary>
+    public string TracingTag => "xsl:accumulator-rule";
+
+    /// <summary>Gives a trace listener the accumulator's name and the rule's phase.</summary>
+    /// <param name="consumer">Takes each property.</param>
+    public void GatherProperties(Action<string, object?> consumer)
+    {
+        if (consumer is null)
+        {
+            throw new ArgumentNullException(nameof(consumer));
+        }
+        if (AccumulatorName is not null)
+        {
+            consumer("name", AccumulatorName.DisplayName);
+        }
+        consumer("phase", IsPostDescent ? "end" : "start");
+    }
 }

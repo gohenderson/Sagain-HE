@@ -177,6 +177,11 @@ public class XQueryFunction : IDeclaration
                 };
                 _compiledFunction.SetParameterDefinitions(parameters);
                 _compiledFunction.SetResultType(ResultType);
+                if (staticContext.UserQueryContext!.IsCompileWithTracing)
+                {
+                    staticContext.CodeInjector!.Process(_compiledFunction);
+                    _body = _compiledFunction.Body;
+                }
             }
             FixupReferences();
         }

@@ -19,7 +19,7 @@ namespace Saxon.Expr.Instruct;
 /// </summary>
 /// <remarks>Not ported: exporting and explaining, and tracing. Tail calls aren't ported, so
 /// <see cref="Expand"/> evaluates the whole body.</remarks>
-public class NamedTemplate : Actor
+public class NamedTemplate : Actor, Trace.ITraceableComponent
 {
     private SequenceType? _requiredType;
 
@@ -44,6 +44,17 @@ public class NamedTemplate : Actor
 
     /// <inheritdoc/>
     public override SymbolicName SymbolicName => new(StandardNames.XslTemplate, TemplateName);
+
+    /// <summary>"xsl:template", for traces.</summary>
+    public override string TracingTag => "xsl:template";
+
+    /// <summary>Gives a trace listener the template's name.</summary>
+    /// <param name="consumer">Takes each property.</param>
+    public void GatherProperties(Action<string, object?> consumer) =>
+        (consumer ?? throw new ArgumentNullException(nameof(consumer)))("name", TemplateName);
+
+    /// <summary>The template's name.</summary>
+    public StructuredQName? ObjectName => TemplateName;
 
     /// <summary>The declared type of the result (<c>as</c>), or <see cref="SequenceType.AnySequence"/>.</summary>
     public SequenceType RequiredType

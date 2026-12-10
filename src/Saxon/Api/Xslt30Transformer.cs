@@ -144,6 +144,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
         }
         lock (this)
         {
+            _controller.OpenTraceEpisode();
             Prime();
             try
             {
@@ -154,6 +155,10 @@ public class Xslt30Transformer : AbstractXsltTransformer
             catch (XPathException e)
             {
                 throw Report(e);
+            }
+            finally
+            {
+                _controller.CloseTraceEpisode();
             }
         }
     }
@@ -221,6 +226,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
         }
         lock (this)
         {
+            _controller.OpenTraceEpisode();
             Prime();
             try
             {
@@ -235,6 +241,10 @@ public class Xslt30Transformer : AbstractXsltTransformer
             catch (XPathException e)
             {
                 throw Report(e);
+            }
+            finally
+            {
+                _controller.CloseTraceEpisode();
             }
         }
     }
@@ -265,6 +275,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
         }
         lock (this)
         {
+            _controller.OpenTraceEpisode();
             Prime();
             templateName ??= new QName("xsl", NamespaceConstant.Xslt, "initial-template");
             try
@@ -281,6 +292,10 @@ public class Xslt30Transformer : AbstractXsltTransformer
             {
                 destination.CloseAndNotify();
                 throw Report(e);
+            }
+            finally
+            {
+                _controller.CloseTraceEpisode();
             }
         }
     }
@@ -312,6 +327,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
         }
         lock (this)
         {
+            _controller.OpenTraceEpisode();
             Prime();
             try
             {
@@ -327,6 +343,10 @@ public class Xslt30Transformer : AbstractXsltTransformer
             catch (XPathException e)
             {
                 throw Report(e);
+            }
+            finally
+            {
+                _controller.CloseTraceEpisode();
             }
         }
     }
@@ -354,6 +374,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
         }
         lock (this)
         {
+            _controller.OpenTraceEpisode();
             Prime();
             try
             {
@@ -381,6 +402,10 @@ public class Xslt30Transformer : AbstractXsltTransformer
             {
                 ErrorReporter.Report(new XmlProcessingException(e));
                 throw new SaxonApiException(e);
+            }
+            finally
+            {
+                _controller.CloseTraceEpisode();
             }
             destination.CloseAndNotify();
         }

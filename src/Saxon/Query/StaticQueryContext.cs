@@ -11,6 +11,7 @@ using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Sxpath;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -78,6 +79,7 @@ public class StaticQueryContext
         IsInheritNamespaces = c.IsInheritNamespaces;
         IsPreserveNamespaces = c.IsPreserveNamespaces;
         ConstructionMode = c.ConstructionMode;
+        CodeInjector = c.CodeInjector;
         DefaultElementNamespace = c.DefaultElementNamespace;
         DefaultFunctionNamespace = c.DefaultFunctionNamespace;
         RequiredContextValueType = c.RequiredContextValueType;
@@ -151,6 +153,17 @@ public class StaticQueryContext
         }
     }
 
+    /// <summary>Whether queries are compiled with trace code: whether the code injector is a
+    /// <see cref="TraceCodeInjector"/>.</summary>
+    public bool IsCompileWithTracing => CodeInjector is TraceCodeInjector;
+
+    /// <summary>Sets whether queries are compiled with trace code (an <see cref="XQueryTraceCodeInjector"/>).</summary>
+    /// <param name="trace">Whether to.</param>
+    public void SetCompileWithTracing(bool trace) => CodeInjector = trace ? new XQueryTraceCodeInjector() : null;
+
+    /// <summary>What adds tracing code to queries, or null for none.</summary>
+    public ICodeInjector? CodeInjector { get; set; }
+
     /// <summary>Whether XQuery Update is enabled (never: it needs Saxon-EE).</summary>
     public static bool IsUpdatingEnabled => false;
 
@@ -181,6 +194,14 @@ public class StaticQueryContext
     {
         var mainModule = new QueryModule(this);
         var qp = new XQueryParser(mainModule);
+        if (CodeInjector is not null)
+        {
+            qp.CodeInjector = CodeInjector;
+        }
+        else if (Configuration.IsCompileWithTracing)
+        {
+            qp.CodeInjector = new TraceCodeInjector();
+        }
         return qp.MakeXQueryExpression(query ?? throw new ArgumentNullException(nameof(query)), mainModule, Configuration);
     }
 

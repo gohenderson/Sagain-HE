@@ -634,6 +634,7 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
         }
         var cisi = Configuration.MakeContextItemStaticInfo(_requiredContextItemType, _contextItemOptionality);
         nt.Body = RefineTemplateBody(body, cisi);
+        Compilation.CompilerInfo.CodeInjector?.Process(nt);
     }
 
     private Expression RefineTemplateBody(Expression body, ContextItemStaticInfo cisi)
@@ -712,6 +713,16 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
             var cisi = config.MakeContextItemStaticInfo(contextItemType, _contextItemOptionality);
             var refinedBody = body.Copy(new RebindingMap());
             refinedBody = RefineTemplateBody(refinedBody, cisi);
+            rule.Body = refinedBody;
+            if (Compilation.CompilerInfo.CodeInjector is { } injector)
+            {
+                injector.Process(rule);
+                refinedBody = rule.Body!;
+            }
+            if (refinedBody is ComponentTracer tracer)
+            {
+                tracer.SetProperty("match", rule.MatchPattern);
+            }
             SetCompiledTemplateRuleProperties(rule, refinedBody);
         }
     }

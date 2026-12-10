@@ -96,6 +96,17 @@ public abstract class Clause
     /// <summary>The variables the clause binds.</summary>
     public virtual LocalVariableBinding[] RangeVariables => [];
 
+    /// <summary>What a trace listener is told about the clause: the name of its first variable, if any.</summary>
+    public virtual IDictionary<string, object?> GetTraceInfo()
+    {
+        var vars = RangeVariables;
+        if (vars.Length == 0)
+        {
+            return new Dictionary<string, object?>();
+        }
+        return new Dictionary<string, object?>(1) { ["var"] = "$" + vars[0].VariableQName.DisplayName };
+    }
+
     /// <summary>Adds the references to a variable within the clause to a list.</summary>
     /// <param name="visitor">The expression visitor.</param>
     /// <param name="binding">The variable.</param>
@@ -124,7 +135,7 @@ public abstract class Clause
 
     /// <summary>The lower-case name of a kind of clause, as the Java's <c>toString().toLowerCase()</c> gives it.</summary>
     /// <param name="name">The kind of clause.</param>
-    protected static string KeyName(ClauseName name) => name switch
+    public static string KeyName(ClauseName name) => name switch
     {
         ClauseName.For => "for",
         ClauseName.Let => "let",

@@ -20,8 +20,7 @@ namespace Saxon.Trans;
 /// match (its built-in rule set).
 /// </summary>
 /// <remarks>
-/// Not ported: tracing (trace listeners and <c>TemplateRuleTraceListener</c>), streaming,
-/// exporting and explaining a mode, and the codes for exported built-in rule sets
+/// Not ported: streaming, exporting and explaining a mode, and the codes for exported built-in rule sets
 /// (<c>getCodeForBuiltInRuleSet</c>, <c>getBuiltInRuleSetForCode</c>). Tail calls aren't
 /// ported, so <see cref="ApplyTemplates"/> returns nothing where the Java returns a
 /// <c>TailCall</c>.
@@ -49,6 +48,10 @@ public abstract class Mode : Actor
 
     /// <summary>Whether the mode requires typed nodes (<c>typed="yes"</c>, <c>"strict"</c> or <c>"lax"</c>).</summary>
     public bool MustBeTyped { get; set; }
+
+    /// <summary>Whether the mode reports the template rule chosen for each item
+    /// (<c>saxon:trace="yes"</c>, a Saxon extension).</summary>
+    public bool IsModeTracing { get; set; }
 
     /// <summary>Whether the mode requires untyped nodes (<c>typed="no"</c>).</summary>
     public bool MustBeUntyped { get; set; }
@@ -231,7 +234,9 @@ public abstract class Mode : Actor
         {
             throw new ArgumentNullException(nameof(context));
         }
+        var controller = context.Controller!;
         var iterator = context.CurrentIterator ?? throw new InvalidOperationException("No current iterator");
+        var traceListener = controller.IsTracing ? controller.TraceListener : null;
         TemplateRule? previousTemplate = null;
         var first = true;
         while (true)
@@ -260,7 +265,18 @@ public abstract class Mode : Actor
             {
                 CheckMustBeUntyped(item);
             }
+            // find the template rule for this item
+            traceListener?.StartRuleSearch();
             var rule = GetRule(item, context);
+            if (traceListener is not null)
+            {
+                HandleTraceListener(rule, item, traceListener);
+            }
+            Trace.TemplateRuleTraceListener? ruleTraceListener = null;
+            if (IsModeTracing)
+            {
+                ruleTraceListener = HandleRuleTraceListener(controller, locationId, item, rule);
+            }
             if (rule is null)
             {
                 // Use the default action for the item
@@ -279,8 +295,44 @@ public abstract class Mode : Actor
                     context.SetCurrentMergeGroupIterator(null);
                 }
                 context.SetCurrentTemplateRule(rule);
-                template.Apply(output, context);
+                if (traceListener is not null)
+                {
+                    traceListener.StartCurrentItem(item);
+                    template.Apply(output, context);
+                    traceListener.EndCurrentItem(item);
+                }
+                else
+                {
+                    template.Apply(output, context);
+                }
             }
+            ruleTraceListener?.Leave();
+        }
+    }
+
+    private static Trace.TemplateRuleTraceListener HandleRuleTraceListener(
+        Controller controller, ILocation locationId, IItem item, Rule? rule)
+    {
+        var xc = (XsltController)controller;
+        var ruleTraceListener = xc.TemplateRuleTraceListener;
+        if (ruleTraceListener is null)
+        {
+            ruleTraceListener = new Trace.TemplateRuleTraceListener(controller.Configuration.Logger);
+            xc.TemplateRuleTraceListener = ruleTraceListener;
+        }
+        ruleTraceListener.Enter("apply-templates", locationId, item, (TemplateRule?)rule?.Action);
+        return ruleTraceListener;
+    }
+
+    private void HandleTraceListener(Rule? rule, IItem item, Lib.ITraceListener traceListener)
+    {
+        if (rule is null)
+        {
+            traceListener.EndRuleSearch(BuiltInRuleSet, this, item);
+        }
+        else
+        {
+            traceListener.EndRuleSearch(rule, this, item);
         }
     }
 

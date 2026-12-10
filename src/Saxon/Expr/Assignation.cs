@@ -65,11 +65,11 @@ public abstract class Assignation : Expression, ILocalBinding
     }
 
     /// <summary>The variable's name (Java <c>getObjectName</c>).</summary>
-    public StructuredQName? ObjectName
-    {
-        get => _variableName;
-        protected set => _variableName = value;
-    }
+    public override StructuredQName? ObjectName => _variableName;
+
+    /// <summary>Sets the variable's name, or null.</summary>
+    /// <param name="name">The name.</param>
+    protected void SetObjectName(StructuredQName? name) => _variableName = name;
 
     /// <summary>The variable's declared type, or null if none was declared.</summary>
     protected SequenceType? DeclaredType

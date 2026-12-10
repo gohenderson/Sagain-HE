@@ -18,9 +18,6 @@ namespace Saxon.Functions;
 public class CurrentGroupingKeyCall : Expression, ICallable
 {
     /// <inheritdoc/>
-    public override string ExpressionName => "currentGroupingKey";
-
-    /// <inheritdoc/>
     public override Expression? ScopingExpression => CurrentGroupCall.FindControllingInstruction(this);
 
     /// <inheritdoc/>
@@ -43,9 +40,6 @@ public class CurrentGroupingKeyCall : Expression, ICallable
 
     /// <inheritdoc/>
     public ISequence Call(IXPathContext context, ISequence[] arguments) => SequenceTool.ToLazySequence(Iterate(context));
-
-    /// <inheritdoc/>
-    public override string ToString() => "current-grouping-key()";
 
     /// <inheritdoc/>
     public override Elaborator GetElaborator() => new CurrentGroupingKeyCallElaborator();

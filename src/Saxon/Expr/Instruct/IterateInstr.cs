@@ -182,13 +182,17 @@ public sealed class IterateInstr : Instruction, IContextSwitchingExpression
                 c2.SetCurrentTemplateRule(null);
                 var pipe = output.PipelineConfiguration;
                 pipe.XPathContext = c2;
+                var tracing = context.Controller!.IsTracing;
+                var listener = tracing ? context.Controller.TraceListener : null;
                 initial(output, context);
                 while (true)
                 {
                     var item = iter.Next();
                     if (item is not null)
                     {
+                        listener?.StartCurrentItem(item);
                         action(output, c2);
+                        listener?.EndCurrentItem(item);
                         if (c2.GetTailCallInfo() is BreakInstr)
                         {
                             iter.Dispose();

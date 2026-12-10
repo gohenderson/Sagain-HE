@@ -19,7 +19,7 @@ namespace Saxon.Trans;
 /// The rule manager is given to the controller (by <see cref="PreparedStylesheet.NewController"/>
 /// or by a test), and the initial mode is a mode of the rule manager. Not ported yet:
 /// the Java's <c>OutputURIResolver</c> (superseded by <see cref="Lib.IResultDocumentResolver"/>),
-/// streaming, multithreading and tracing.
+/// streaming and multithreading.
 /// </remarks>
 public class XsltController : Controller
 {
@@ -43,6 +43,10 @@ public class XsltController : Controller
     /// <see cref="Lib.StandardMessageHandler"/>.
     /// </summary>
     public Action<Api.Message> MessageHandler { get; set; }
+
+    /// <summary>What reports the template rules chosen in modes declared with
+    /// <c>saxon:trace="yes"</c>, made when first needed.</summary>
+    public Trace.TemplateRuleTraceListener? TemplateRuleTraceListener { get; set; }
 
     /// <summary>Counts a message with a given error code.</summary>
     /// <param name="code">The message's error code.</param>

@@ -73,6 +73,9 @@ public class XPathParser
 
     private Tokenizer? _t;
     private IStaticContext _env;
+
+    /// <summary>What adds tracing code, or null for none.</summary>
+    public ICodeInjector? CodeInjector { get; set; }
     private List<ILocalBinding> _rangeVariables = [];
     private QNameParser? _qNameParser;
     private Token _previousToken = Token.Unknown;

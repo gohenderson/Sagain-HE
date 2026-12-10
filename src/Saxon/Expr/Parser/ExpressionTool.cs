@@ -199,21 +199,27 @@ public static class ExpressionTool
 
     /// <summary>
     /// Parses an expression and simplifies it. (The Java asks the configuration for a parser,
-    /// which in Saxon-HE is always an <see cref="XPathParser"/>; a code injector isn't ported.)
+    /// which in Saxon-HE is always an <see cref="XPathParser"/>.)
     /// </summary>
     /// <param name="expression">The text containing the expression.</param>
     /// <param name="env">The static context.</param>
     /// <param name="start">The offset where the expression starts.</param>
     /// <param name="finished">When the expression ends, such as <see cref="Tokenizer.EndOfInput"/>.</param>
+    /// <param name="codeInjector">The code injector given to the parser, or null.</param>
     /// <returns>The simplified expression.</returns>
     /// <exception cref="XPathException">A static error.</exception>
-    public static Expression Make(string expression, IStaticContext env, int start, Func<Tokenizer, bool> finished)
+    public static Expression Make(string expression, IStaticContext env, int start, Func<Tokenizer, bool> finished,
+                                  ICodeInjector? codeInjector = null)
     {
         if (env is null)
         {
             throw new ArgumentNullException(nameof(env));
         }
         var parser = new XPathParser(env);
+        if (codeInjector is not null)
+        {
+            parser.CodeInjector = codeInjector;
+        }
         var exp = parser.Parse(expression, start, finished, env);
         SetDeepRetainedStaticContext(exp, env.MakeRetainedStaticContext());
         return exp.Simplify();
@@ -1267,4 +1273,39 @@ public static class ExpressionTool
         (exp ?? throw new ArgumentNullException(nameof(exp))).Operands().Skip(1).Any()
             ? "(" + exp.ToShortString() + ")"
             : exp.ToShortString();
+    /// <summary>
+    /// Passes an expression and its subexpressions to a code injector, bottom up, so that they
+    /// can be wrapped for tracing.
+    /// </summary>
+    /// <param name="exp">The expression.</param>
+    /// <param name="injector">The code injector.</param>
+    /// <returns>The expression to use in its place.</returns>
+    public static Expression InjectCode(Expression exp, ICodeInjector injector)
+    {
+        if (exp is Flwor.FlworExpression flwor)
+        {
+            flwor.InjectCode(injector);
+        }
+        else if (exp is TraceExpression trace)
+        {
+            foreach (var o in trace.Child.Operands())
+            {
+                if (!o.OperandRole.IsConstrainedClass)
+                {
+                    o.ChildExpression = InjectCode(o.ChildExpression, injector);
+                }
+            }
+        }
+        else
+        {
+            foreach (var o in exp.Operands())
+            {
+                if (!o.OperandRole.IsConstrainedClass)
+                {
+                    o.ChildExpression = InjectCode(o.ChildExpression, injector);
+                }
+            }
+        }
+        return injector.Inject(exp);
+    }
 }

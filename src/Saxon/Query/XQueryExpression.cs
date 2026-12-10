@@ -24,10 +24,10 @@ namespace Saxon.Query;
 /// Not ported yet: <c>run</c>, which serializes the result to a JAXP <c>Result</c> by push
 /// evaluation, and <c>evaluate</c> and <c>evaluateSingle</c>, which convert the items to Java
 /// objects; <see cref="Iterator"/> gives the items. Not ported: streaming and XQuery Update
-/// (Saxon-EE), trace listeners, the error reporter (errors are thrown), <c>explain</c> and
+/// (Saxon-EE), the error reporter (errors are thrown), <c>explain</c> and
 /// <c>explainPathMap</c>.
 /// </remarks>
-public class XQueryExpression : ILocation
+public class XQueryExpression : ILocation, Trace.ITraceableComponent
 {
     private readonly object _lock = new();
     private readonly Executable _executable;
@@ -113,6 +113,28 @@ public class XQueryExpression : ILocation
     /// <summary>The compiled body of the query.</summary>
     public Expression Expression { get; private set; }
 
+    /// <summary>The compiled body of the query; a code injector replaces it.</summary>
+    public Expression? Body
+    {
+        get => Expression;
+        set => Expression = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    /// <summary>Null: a query has no name.</summary>
+    public StructuredQName? ObjectName => null;
+
+    /// <summary>"query", for traces.</summary>
+    public string TracingTag => "query";
+
+    /// <summary>The location: the query itself.</summary>
+    public ILocation Location => this;
+
+    /// <summary>Has no properties to give a trace listener.</summary>
+    /// <param name="consumer">Takes each property.</param>
+    public void GatherProperties(Action<string, object?> consumer)
+    {
+    }
+
     /// <summary>The package data of the main module.</summary>
     public PackageData PackageData => _mainModule.PackageData;
 
@@ -152,6 +174,10 @@ public class XQueryExpression : ILocation
         }
         var controller = NewController(env);
         var context = InitialContext(controller);
+        if (controller.TraceListener is not null)
+        {
+            controller.PreEvaluateGlobals(context);
+        }
         context.OpenStackFrame(StackFrameMap);
         return GetExpressionIterator(context);
     }
@@ -177,7 +203,12 @@ public class XQueryExpression : ILocation
             throw new XPathException("The query must be compiled and executed under the same Configuration", "SXXP0004");
         }
         var controller = NewController(env);
+        controller.OpenTraceEpisode();
         var context = InitialContext(controller);
+        if (controller.TraceListener is not null)
+        {
+            controller.PreEvaluateGlobals(context);
+        }
         context.OpenStackFrame(StackFrameMap);
         var dest = new Event.ComplexContentOutputter(result);
         dest.Open();
@@ -199,6 +230,7 @@ public class XQueryExpression : ILocation
         }
         finally
         {
+            controller.CloseTraceEpisode();
             dest.Close();
         }
     }

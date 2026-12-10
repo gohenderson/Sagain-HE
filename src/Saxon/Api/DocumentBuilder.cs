@@ -83,7 +83,8 @@ public class DocumentBuilder
         {
             var pipe = _config.MakePipelineConfiguration();
             var builder = (TreeModel ?? TreeModel.TinyTree).MakeBuilder(pipe);
-            builder.LineNumbering = LineNumbering;
+            // As the Java's Configuration.buildDocumentTree: the configuration's line numbering too
+            builder.LineNumbering = LineNumbering || _config.LineNumbering;
             builder.SystemId = source.SystemId;
             Sender.Send(source, MakeStripper(builder));
             var newDoc = builder.CurrentRoot!;

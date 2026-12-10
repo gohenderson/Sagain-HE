@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Trans.Packages;
 using Saxon.Value;
@@ -36,6 +37,11 @@ public class Transform
     private XsltCompiler? _compiler;
     private Logger? _traceDestination;
     private bool _closeTraceDestination;
+
+    // The files the command opened for its trace listeners (-Tout, -TC, -TP). New in the port:
+    // the Java leaves them to be closed when the process ends, but the port's commands can run
+    // in a process that goes on (as the tests do), so they are closed when the run ends.
+    private readonly List<Logger> _listenerLoggers = [];
 
     /// <summary>Whether file names are URIs (<c>-u</c>).</summary>
     protected bool UseUrls { get; set; }
@@ -440,11 +446,107 @@ public class Transform
                 _processor.SetConfigurationProperty(Feature.Timing, true);
                 ShowTime = true;
             }
-            if (options.GetOptionValue("T") is not null || options.GetOptionValue("TC") is not null
-                || options.GetOptionValue("TP") is not null)
+            ITraceListener? traceListener = null;
+            value = options.GetOptionValue("T");
+            if (value is not null)
             {
-                // The Java makes a trace listener here
-                Quit("Trace listeners (-T, -TC, -TP) are not available in this port", 2);
+                var traceOut = options.GetOptionValue("Tout");
+                if (traceOut is not null)
+                {
+                    config.TraceListenerOutputFile = traceOut;
+                }
+                if (value.Length == 0)
+                {
+                    traceListener = new XsltTraceListener();
+                    if (traceOut is not null)
+                    {
+                        try
+                        {
+                            traceListener.SetOutputDestination(OpenListenerLogger(traceOut));
+                        }
+                        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                        {
+                            throw new XPathException(e.Message, e);
+                        }
+                    }
+                }
+                else
+                {
+                    traceListener = config.MakeTraceListener(value);
+                }
+                _processor.SetConfigurationProperty(Feature.TraceListener, traceListener);
+                _processor.SetConfigurationProperty(Feature.LineNumbering, true);
+
+                value = options.GetOptionValue("Tlevel");
+                if (value is not null && traceListener is AbstractTraceListener atl)
+                {
+                    var level = TraceLevel.None;
+                    try
+                    {
+                        level = TraceCodeInjector.LevelValue(value);
+                    }
+                    catch (ArgumentException)
+                    {
+                        Quit("Invalid trace level " + value, 2);
+                    }
+                    var info = compiler.UnderlyingCompilerInfo;
+                    var injector = (TraceCodeInjector)info.CodeInjector!;
+                    if (config.DefaultXsltCompilerInfo.CodeInjector is XsltTraceCodeInjector globalXsltInjector)
+                    {
+                        // This is to handle the case where the configuration-level options are picked up
+                        // in a call of fn:transform - see bug #6498
+                        globalXsltInjector.SetTraceLevel(level);
+                    }
+                    atl.SetLevelOfDetail(level);
+                    injector.SetTraceLevel(level);
+                }
+            }
+
+            value = options.GetOptionValue("TC");
+            if (value is not null)
+            {
+                traceListener = new CoverageTraceListener();
+                _processor.SetConfigurationProperty(Feature.TraceListener, traceListener);
+                _processor.SetConfigurationProperty(Feature.LineNumbering, true);
+                compiler.JustInTimeCompilation = false;
+                compiler.UnderlyingCompilerInfo.CodeInjector = new XsltTraceCodeInjector();
+                if (value.Length != 0)
+                {
+                    traceListener.SetOutputDestination(OpenListenerLogger(value));
+                }
+            }
+
+            value = options.GetOptionValue("TP");
+            if (value is not null)
+            {
+                var timing = new TimingTraceListener();
+                traceListener = timing;
+                _processor.SetConfigurationProperty(Feature.TraceListener, traceListener);
+                _processor.SetConfigurationProperty(Feature.LineNumbering, true);
+                compiler.UnderlyingCompilerInfo.CodeInjector = new TimingCodeInjector();
+                if (value.Length != 0)
+                {
+                    traceListener.SetOutputDestination(OpenListenerLogger(value));
+                }
+                var formatter = options.GetOptionValue("TPxsl");
+                if (formatter is not null)
+                {
+                    if (UseUrls)
+                    {
+                        if (Uri.TryCreate(formatter, UriKind.Absolute, out var url))
+                        {
+                            timing.SetStylesheet(url);
+                        }
+                        else
+                        {
+                            ErrorOutput.WriteLine("Invalid URL " + formatter + " - ignored");
+                        }
+                    }
+                    else
+                    {
+                        timing.SetStylesheet(new Uri(Path.GetFullPath(formatter)));
+                    }
+                }
             }
             value = options.GetOptionValue("traceout");
             if (value is null)
@@ -743,6 +845,11 @@ public class Transform
                     {
                         _traceDestination?.Close();
                     }
+                    foreach (var logger in _listenerLoggers)
+                    {
+                        logger.Close();
+                    }
+                    _listenerLoggers.Clear();
                 }
             }
         }
@@ -1190,5 +1297,13 @@ public class Transform
             throw new CommandExitException(string.IsNullOrEmpty(message) ? 0 : 2, message);
         }
         throw new InvalidOperationException(message);
+    }
+
+    // Opens a file for a trace listener, to be closed when the run ends.
+    private Logger OpenListenerLogger(string fileName)
+    {
+        var logger = StandardLogger.MakeLogger(fileName);
+        _listenerLoggers.Add(logger);
+        return logger;
     }
 }

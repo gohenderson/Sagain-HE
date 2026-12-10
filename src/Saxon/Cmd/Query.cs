@@ -9,6 +9,7 @@ using Saxon.Expr.Instruct;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Value;
 
@@ -20,8 +21,7 @@ namespace Saxon.Cmd;
 /// </summary>
 /// <remarks>
 /// <para>Options that need what the port hasn't got fail with a message: configuration files
-/// (<c>-config</c>), catalogs, <c>-explain</c>, trace listeners (<c>-T</c>, <c>-TC</c>,
-/// <c>-TP</c>, <c>-Tout</c>), <c>-init</c>, <c>-scmin</c>; and as in Saxon-HE, schemas, streaming
+/// (<c>-config</c>), catalogs, <c>-explain</c>, <c>-init</c>, <c>-scmin</c>; and as in Saxon-HE, schemas, streaming
 /// and XQuery Update.</para>
 /// <para>New in the port: <see cref="Output"/> and <see cref="ErrorOutput"/>, as for
 /// <see cref="Transform"/>; and every exit (a usage message and a static error included) throws
@@ -32,6 +32,11 @@ public class Query
     private Processor? _processor;
     private Logger? _traceDestination;
     private bool _closeTraceDestination;
+
+    // The files the command opened for its trace listeners (-Tout, -TC, -TP). New in the port:
+    // the Java leaves them to be closed when the process ends, but the port's commands can run
+    // in a process that goes on (as the tests do), so they are closed when the run ends.
+    private readonly List<Logger> _listenerLoggers = [];
     private bool _allowExit = true;
 
     /// <summary>The configuration.</summary>
@@ -610,11 +615,86 @@ public class Query
                     break;
             }
         }
-        if (options.GetOptionValue("T") is not null || options.GetOptionValue("TC") is not null
-            || options.GetOptionValue("Tout") is not null || options.GetOptionValue("TP") is not null)
+        value = options.GetOptionValue("T");
+        if (value is not null)
         {
-            // The Java makes a trace listener here
-            Quit("Trace listeners (-T, -TC, -TP, -Tout) are not available in this port", 2);
+            if (value.Length == 0)
+            {
+                MakeXQueryTraceListener(options, config);
+            }
+            else
+            {
+                config.TraceListenerClass = value;
+            }
+            config.LineNumbering = true;
+        }
+        value = options.GetOptionValue("TC");
+        if (value is not null)
+        {
+            var injector = new XQueryCoverageCodeInjector();
+            var listener = new CoverageTraceListener(injector.Histograms);
+            _processor!.SetConfigurationProperty(Feature.TraceListener, listener);
+            _processor!.SetConfigurationProperty(Feature.LineNumbering, true);
+            config.LineNumbering = true;
+            config.DefaultStaticQueryContext.CodeInjector = injector;
+            if (value.Length != 0)
+            {
+                try
+                {
+                    listener.SetOutputDestination(OpenListenerLogger(value));
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    throw new SaxonApiException(e.Message, e);
+                }
+            }
+        }
+        value = options.GetOptionValue("Tout");
+        if (value is not null)
+        {
+            config.TraceListenerOutputFile = value;
+            if (options.GetOptionValue("T") is null)
+            {
+                MakeXQueryTraceListener(options, config);
+            }
+        }
+        value = options.GetOptionValue("TP");
+        if (value is not null)
+        {
+            var traceListener = new TimingTraceListener();
+            config.TraceListener = traceListener;
+            config.LineNumbering = true;
+            config.DefaultStaticQueryContext.CodeInjector = new TimingCodeInjector();
+            if (value.Length != 0)
+            {
+                try
+                {
+                    traceListener.SetOutputDestination(OpenListenerLogger(value));
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    BadUsage("Trace output file " + value + " cannot be created");
+                }
+            }
+            var formatter = options.GetOptionValue("TPxsl");
+            if (formatter is not null)
+            {
+                if (UseUrls)
+                {
+                    if (Uri.TryCreate(formatter, UriKind.Absolute, out var url))
+                    {
+                        traceListener.SetStylesheet(url);
+                    }
+                    else
+                    {
+                        ErrorOutput.WriteLine("Invalid URL " + formatter + " - ignored");
+                    }
+                }
+                else
+                {
+                    traceListener.SetStylesheet(new Uri(Path.GetFullPath(formatter)));
+                }
+            }
         }
         value = options.GetOptionValue("u");
         if (value is not null)
@@ -680,6 +760,43 @@ public class Query
     /// <summary>Applies options a subclass recognizes; does nothing unless overridden.</summary>
     /// <param name="options">The options.</param>
     /// <param name="config">The configuration.</param>
+    private void MakeXQueryTraceListener(CommandLineOptions options, Configuration config)
+    {
+        var listener = new XQueryTraceListener();
+        var value = options.GetOptionValue("Tout");
+        if (value is not null)
+        {
+            try
+            {
+                listener.SetOutputDestination(OpenListenerLogger(value));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                BadUsage("Cannot write to " + value);
+            }
+        }
+        value = options.GetOptionValue("Tlevel");
+        if (value is not null)
+        {
+            switch (value)
+            {
+                case "none":
+                    listener.SetLevelOfDetail(0);
+                    break;
+                case "low":
+                    listener.SetLevelOfDetail(1);
+                    break;
+                case "normal":
+                    listener.SetLevelOfDetail(2);
+                    break;
+                case "high":
+                    listener.SetLevelOfDetail(3);
+                    break;
+            }
+        }
+        config.TraceListener = listener;
+    }
+
     internal virtual void ApplyLocalOptions(CommandLineOptions options, Configuration config)
     {
     }
@@ -863,6 +980,11 @@ public class Query
             {
                 _traceDestination?.Close();
             }
+            foreach (var logger in _listenerLoggers)
+            {
+                logger.Close();
+            }
+            _listenerLoggers.Clear();
         }
     }
 
@@ -934,5 +1056,13 @@ public class Query
             {
             }
         }
+    }
+
+    // Opens a file for a trace listener, to be closed when the run ends.
+    private Logger OpenListenerLogger(string fileName)
+    {
+        var logger = StandardLogger.MakeLogger(fileName);
+        _listenerLoggers.Add(logger);
+        return logger;
     }
 }

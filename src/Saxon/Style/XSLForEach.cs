@@ -53,8 +53,16 @@ public class XSLForEach : StyleElement
             }
             else if (attName.LocalPart == "threads" && attName.HasUri(Om.NamespaceUri.Saxon))
             {
-                // Not Saxon-EE (the Java checks the edition code, which is always "HE" here)
-                IssueWarning("saxon:threads - ignored when not running Saxon-EE", SaxonErrorCode.SXWN9013);
+                if (Compilation.CompilerInfo.IsCompileWithTracing)
+                {
+                    IssueWarning("saxon:threads - no multithreading takes place when compiling with trace enabled",
+                                 SaxonErrorCode.SXWN9012);
+                }
+                else
+                {
+                    // Not Saxon-EE (the Java checks the edition code, which is always "HE" here)
+                    IssueWarning("saxon:threads - ignored when not running Saxon-EE", SaxonErrorCode.SXWN9013);
+                }
             }
             else
             {

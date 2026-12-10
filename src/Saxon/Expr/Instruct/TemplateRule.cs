@@ -27,7 +27,7 @@ namespace Saxon.Expr.Instruct;
 /// <see cref="Apply"/> evaluates the whole body, where the Java's <c>applyLeavingTail</c> may
 /// return a <c>TailCall</c>.
 /// </remarks>
-public class TemplateRule : IRuleTarget, ILocation
+public class TemplateRule : IRuleTarget, ILocation, Trace.ITraceableComponent
 {
     private readonly object _lock = new();
     private PushEvaluator? _bodyEvaluator;
@@ -65,6 +65,17 @@ public class TemplateRule : IRuleTarget, ILocation
 
     /// <summary>The location, for errors.</summary>
     public ILocation Location => this;
+
+    /// <summary>Gives a trace listener the match pattern.</summary>
+    /// <param name="consumer">Takes each property.</param>
+    public void GatherProperties(Action<string, object?> consumer) =>
+        (consumer ?? throw new ArgumentNullException(nameof(consumer)))("match", MatchPattern!.ToShortString());
+
+    /// <summary>Null: a template rule has no name to give a trace.</summary>
+    public StructuredQName? ObjectName => null;
+
+    /// <summary>"xsl:template", for traces.</summary>
+    public string TracingTag => "xsl:template";
 
     /// <summary>Sets the requirements on the context item (<c>xsl:context-item</c>).</summary>
     /// <param name="type">The required type of the context item.</param>

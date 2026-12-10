@@ -79,7 +79,7 @@ public class NextMatch : ApplyNextMatchingTemplate
                 }
                 else
                 {
-                    expr.ApplyRule(rule, modeComponent, parameters, tunnels, output, context);
+                    expr.ApplyRule(rule, modeComponent, parameters, tunnels, output, context, "next-match", currentItem);
                 }
             };
         }

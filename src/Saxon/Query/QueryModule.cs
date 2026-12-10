@@ -12,6 +12,7 @@ using Saxon.Functions;
 using Saxon.Functions.Registry;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -138,9 +139,13 @@ public class QueryModule : IStaticContext
                 ConstructionMode = Validation.Strip;
             }
             _requiredContextValueType = sqc.RequiredContextValueType;
+            CodeInjector = sqc.CodeInjector;
             _optimizerOptions = sqc.OptimizerOptions;
         }
     }
+
+    /// <summary>What adds tracing code to the module's functions and query body, or null for none.</summary>
+    public ICodeInjector? CodeInjector { get; private set; }
 
     /// <summary>
     /// Makes the function libraries: the built-in functions, constructor functions, the
@@ -495,9 +500,16 @@ public class QueryModule : IStaticContext
         module.ModuleNamespace = namespaceUri;
         module.XPathVersion = importer.XPathVersion;
         executable.AddQueryLibraryModule(module);
-        // The Java passes on the importer's code injector (tracing), which isn't ported. The
-        // parser sets its own QName parser, so the Java's one made here is left out.
         var qp = new XQueryParser(module);
+        if (importer.CodeInjector is not null)
+        {
+            qp.CodeInjector = importer.CodeInjector;
+        }
+        else if (config.IsCompileWithTracing)
+        {
+            qp.CodeInjector = new XQueryTraceCodeInjector();
+        }
+        // The parser sets its own QName parser, so the Java's one made here is left out.
         qp.ParseLibraryModule(query, module);
 
         var ns = module.ModuleNamespace;

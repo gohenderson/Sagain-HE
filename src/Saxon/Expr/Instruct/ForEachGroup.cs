@@ -503,9 +503,24 @@ public class ForEachGroup : Instruction, ISortKeyEvaluator, IContextSwitchingExp
                 c2.SetCurrentGroupIterator(groupIterator);
                 c2.SetCurrentTemplateRule(null);
                 pipe.XPathContext = c2;
-                while (focusIterator.Next() is not null)
+                var controller = context.Controller!;
+                if (controller.IsTracing)
                 {
-                    action(output, c2);
+                    var listener = controller.TraceListener!;
+                    IItem? item;
+                    while ((item = focusIterator.Next()) is not null)
+                    {
+                        listener.StartCurrentItem(item);
+                        action(output, c2);
+                        listener.EndCurrentItem(item);
+                    }
+                }
+                else
+                {
+                    while (focusIterator.Next() is not null)
+                    {
+                        action(output, c2);
+                    }
                 }
                 pipe.XPathContext = context;
             };

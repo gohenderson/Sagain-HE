@@ -183,22 +183,32 @@ public class XsltCompiler
             value ? new OptimizerOptions(OptimizerOptions.Jit) : _config.OptimizerOptions;
     }
 
-    /// <summary>Whether stylesheets are compiled with trace code. Always false: tracing isn't
-    /// ported.</summary>
-    /// <exception cref="NotSupportedException">Set to true.</exception>
-#pragma warning disable CA1822 // An instance member, as in the Java
+    /// <summary>
+    /// Whether stylesheets are compiled with trace code, so that a trace listener hears of
+    /// their execution. Setting it to true also turns off the optimizations that reorganize the
+    /// code most (common subexpressions, constant folding, inlining, loop lifting and extracting
+    /// globals), as they make the trace harder to follow.
+    /// </summary>
     public bool CompileWithTracing
     {
-        get => false;
+        get => UnderlyingCompilerInfo.IsCompileWithTracing;
         set
         {
             if (value)
             {
-                throw new NotSupportedException("Compiling with tracing is not available in this port");
+                UnderlyingCompilerInfo.CodeInjector = new Trace.XsltTraceCodeInjector();
+                UnderlyingCompilerInfo.OptimizerOptions = UnderlyingCompilerInfo.OptimizerOptions.Except(
+                    new OptimizerOptions(OptimizerOptions.CommonSubexpressions | OptimizerOptions.ConstantFolding |
+                                         OptimizerOptions.InlineFunctions | OptimizerOptions.InlineVariables |
+                                         OptimizerOptions.LoopLifting | OptimizerOptions.ExtractGlobals));
+            }
+            else
+            {
+                UnderlyingCompilerInfo.CodeInjector = null;
             }
         }
     }
-#pragma warning restore CA1822
+
 
     /// <summary>Whether template rules are compiled when first used. Always false: it needs
     /// Saxon-EE.</summary>

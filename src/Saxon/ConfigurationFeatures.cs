@@ -11,6 +11,7 @@ using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Sxpath;
+using Saxon.Trace;
 using Saxon.Trans;
 
 namespace Saxon;
@@ -59,14 +60,151 @@ public partial class Configuration
     /// "S", Saxon's, unless set.</summary>
     public string DefaultRegexEngine { get; set; } = "S";
 
-    /// <summary>The trace listener's class name, the file it writes to, and the listener itself
-    /// (Feature.TRACE_LISTENER_CLASS, TRACE_LISTENER_OUTPUT_FILE, TRACE_LISTENER): kept, as the
-    /// port has no trace listeners yet.</summary>
-    internal string? TraceListenerClass { get; set; }
+    /// <summary>The trace listener for every run, or null (Feature.TRACE_LISTENER); setting it
+    /// also sets <see cref="IsCompileWithTracing"/>.</summary>
+    public ITraceListener? TraceListener
+    {
+        get => _traceListener;
+        set
+        {
+            _traceListener = value;
+            SetCompileWithTracing(value is not null);
+        }
+    }
 
-    internal string? TraceListenerOutputFile { get; set; }
+    private ITraceListener? _traceListener;
+    private string? _traceListenerClass;
 
-    internal object? TraceListener { get; set; }
+    /// <summary>
+    /// The name of the class of trace listener made for each run, or null for none
+    /// (Feature.TRACE_LISTENER_CLASS): a name for .NET's <see cref="System.Type.GetType(string)"/>.
+    /// Setting it checks that the class can be made, and sets <see cref="IsCompileWithTracing"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">The class can't be made, or isn't a trace listener.</exception>
+    public string? TraceListenerClass
+    {
+        get => _traceListenerClass;
+        set
+        {
+            if (value is null)
+            {
+                _traceListenerClass = null;
+                SetCompileWithTracing(false);
+            }
+            else
+            {
+                try
+                {
+                    MakeTraceListener(value);
+                }
+                catch (XPathException err)
+                {
+                    throw new ArgumentException(value + ": " + err.Message, err);
+                }
+                _traceListenerClass = value;
+                SetCompileWithTracing(true);
+            }
+        }
+    }
+
+    /// <summary>The file a trace listener made from <see cref="TraceListenerClass"/> writes to, or
+    /// null for the standard error stream (Feature.TRACE_LISTENER_OUTPUT_FILE).</summary>
+    public string? TraceListenerOutputFile { get; set; }
+
+    /// <summary>Whether stylesheets and queries are compiled with trace code (Feature.COMPILE_WITH_TRACING).</summary>
+    public bool IsCompileWithTracing => _enabledProperties.Contains(FeatureCode.CompileWithTracing);
+
+    /// <summary>
+    /// Sets whether stylesheets and queries are compiled with trace code, giving the default
+    /// compiler options the code injectors for XSLT and XQuery, or taking them away.
+    /// </summary>
+    /// <param name="trace">Whether to.</param>
+    public void SetCompileWithTracing(bool trace)
+    {
+        if (trace)
+        {
+            _enabledProperties.Add(FeatureCode.CompileWithTracing);
+        }
+        else
+        {
+            _enabledProperties.Remove(FeatureCode.CompileWithTracing);
+        }
+        DefaultXsltCompilerInfo.CodeInjector = trace ? new XsltTraceCodeInjector() : null;
+        DefaultStaticQueryContext.CodeInjector = trace ? new XQueryTraceCodeInjector() : null;
+    }
+
+    /// <summary>
+    /// The trace listener for a run: <see cref="TraceListener"/> if set, otherwise a new one of
+    /// <see cref="TraceListenerClass"/>, otherwise null.
+    /// </summary>
+    /// <exception cref="XPathException">The class can't be made.</exception>
+    public ITraceListener? MakeTraceListener()
+    {
+        if (_traceListener is not null)
+        {
+            return _traceListener;
+        }
+        if (_traceListenerClass is not null)
+        {
+            return MakeTraceListener(_traceListenerClass);
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Makes a trace listener of a named class, writing to <see cref="TraceListenerOutputFile"/>
+    /// if that is set.
+    /// </summary>
+    /// <param name="className">The class name, for .NET's <see cref="System.Type.GetType(string)"/>.</param>
+    /// <exception cref="XPathException">The class can't be made, or isn't a trace listener, or
+    /// the file can't be opened.</exception>
+    public ITraceListener MakeTraceListener(string className)
+    {
+        object? obj;
+        try
+        {
+            var type = System.Type.GetType(className, throwOnError: true)!;
+            obj = Activator.CreateInstance(type);
+        }
+        catch (Exception e) when (e is TypeLoadException or FileNotFoundException or MissingMethodException
+                                      or System.Reflection.TargetInvocationException or MemberAccessException)
+        {
+            // As the Java's DynamicLoader, which names a class that isn't there "required class".
+            var id = e is TypeLoadException ? "required class" : className + ": " + e.Message;
+            throw new XPathException("Failed to load " + id, e);
+        }
+        if (obj is ITraceListener listener)
+        {
+            var destination = TraceListenerOutputFile;
+            if (destination is not null)
+            {
+                try
+                {
+                    listener.SetOutputDestination(new StandardLogger(new StreamWriter(destination) { AutoFlush = true }));
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    throw new XPathException(e.Message, e);
+                }
+            }
+            return listener;
+        }
+        throw new XPathException("Class " + className + " is not a TraceListener");
+    }
+
+    /// <summary>Makes a compiled query from its parsed body, passing it to the main module's code
+    /// injector, if any (Java <c>makeXQueryExpression</c>).</summary>
+    /// <param name="exp">The query body.</param>
+    /// <param name="mainModule">The main module.</param>
+    /// <exception cref="XPathException">A static error.</exception>
+#pragma warning disable CA1822 // An instance member, as in the Java
+    public Query.XQueryExpression MakeXQueryExpression(Expr.Expression exp, Query.QueryModule mainModule)
+#pragma warning restore CA1822
+    {
+        var xqe = new Query.XQueryExpression(exp, mainModule);
+        mainModule?.CodeInjector?.Process(xqe);
+        return xqe;
+    }
 
     /// <summary>The XPath version for XSD assertions (Feature.XPATH_VERSION_FOR_XSD): 20 unless set, as in the Java.</summary>
     public int XPathVersionForXsd { get; private set; } = 20;
@@ -132,6 +270,9 @@ public partial class Configuration
             var b = RequireBoolean(name, value);
             switch (code)
             {
+                case FeatureCode.CompileWithTracing:
+                    SetCompileWithTracing(b);
+                    return;
                 case FeatureCode.AllowExternalFunctions:
                     AllowExternalFunctions = b;
                     return;
@@ -333,7 +474,7 @@ public partial class Configuration
                 IsTiming = RequireBoolean(name, value);
                 break;
             case FeatureCode.TraceListener:
-                TraceListener = value;
+                TraceListener = value as ITraceListener ?? throw new ArgumentException("TRACE_LISTENER is of wrong class");
                 break;
             case FeatureCode.TraceListenerClass:
                 TraceListenerClass = RequireString(name, value);

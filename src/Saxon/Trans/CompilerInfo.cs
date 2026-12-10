@@ -48,6 +48,7 @@ public class CompilerInfo
         Configuration = info.Configuration;
         ResourceResolver = info.ResourceResolver;
         ErrorReporter = info.ErrorReporter;
+        CodeInjector = info.CodeInjector;
         RecoveryPolicy = info.RecoveryPolicy;
         IsSchemaAware = info.IsSchemaAware;
         DefaultInitialMode = info.DefaultInitialMode;
@@ -132,8 +133,11 @@ public class CompilerInfo
     /// <summary>The default collation URI, or null for the configuration's.</summary>
     public string? DefaultCollation { get; set; }
 
-    /// <summary>Whether tracing code is compiled in: always false, as code injectors aren't ported.</summary>
-    public static bool IsCompileWithTracing => false;
+    /// <summary>What adds tracing code to the compiled stylesheet, or null for none.</summary>
+    public Expr.Parser.ICodeInjector? CodeInjector { get; set; }
+
+    /// <summary>Whether tracing code is compiled in: whether there is a code injector.</summary>
+    public bool IsCompileWithTracing => CodeInjector is not null;
 
     /// <summary>Whether the stylesheet is compiled for export.</summary>
     public bool IsCompileForExport { get; set; }

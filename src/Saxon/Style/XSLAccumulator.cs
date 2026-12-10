@@ -215,6 +215,7 @@ public class XSLAccumulator : StyleElement, IStylesheetComponent
             }
             _accumulator.AddChildExpression(newValueExp);
             _accumulator.AddChildExpression(pattern);
+            Compilation.CompilerInfo.CodeInjector?.Process(action);
         }
         _accumulator.PreDescentRules.AllocateAllPatternSlots();
         _accumulator.PostDescentRules.AllocateAllPatternSlots();

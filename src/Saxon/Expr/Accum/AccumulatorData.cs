@@ -60,13 +60,18 @@ public class AccumulatorData(Accumulator? acc) : IAccumulatorData
         c2.CurrentIterator = new ManualIterator(doc);
         ISequence val = SequenceTool.ToGroundedValue(initialValue.Iterate(c2));
         _values.Add((new Visit(doc, false), val));
-        val = VisitNode(doc, val, c2);
+        Lib.ITraceListener? listener = null;
+        if (context.Controller!.IsTracing)
+        {
+            listener = context.Controller.TraceListener;
+        }
+        val = VisitNode(doc, val, c2, listener);
         _values.Add((new Visit(doc, true), val));
         _values.TrimExcess();
         _building = false;
     }
 
-    private ISequence VisitNode(INodeInfo node, ISequence value, IXPathContext context)
+    private ISequence VisitNode(INodeInfo node, ISequence value, IXPathContext context, Lib.ITraceListener? listener)
     {
         try
         {
@@ -80,6 +85,7 @@ public class AccumulatorData(Accumulator? acc) : IAccumulatorData
                 .WithXPathContext(context);
         }
         var accumulator = Accumulator!;
+        listener?.StartCurrentItem(node);
         ((ManualIterator)context.CurrentIterator!).SetContextItem(node);
         var rule = accumulator.PreDescentRules.GetRule(node, context);
         if (rule is not null)
@@ -90,7 +96,7 @@ public class AccumulatorData(Accumulator? acc) : IAccumulatorData
         var children = node.IterateChildAxis(null);
         for (var kid = (INodeInfo?)children.Next(); kid is not null; kid = (INodeInfo?)children.Next())
         {
-            value = VisitNode(kid, value, context);
+            value = VisitNode(kid, value, context, listener);
         }
         ((ManualIterator)context.CurrentIterator!).SetContextItem(node);
         rule = accumulator.PostDescentRules.GetRule(node, context);
@@ -99,6 +105,7 @@ public class AccumulatorData(Accumulator? acc) : IAccumulatorData
             value = ProcessRule(rule, node, true, value, context);
             LogChange(node, value, context, " AFTER ");
         }
+        listener?.EndCurrentItem(node);
         return value;
     }
 

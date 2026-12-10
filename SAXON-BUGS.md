@@ -124,6 +124,9 @@ a test (CLAUDE.md).
 | 105 | `Transform.doTransform` | When the command ends itself with an exit code (a missing file, a bad serialization parameter, ...), the message is printed again with a stack trace, as a fatal error | [#76] | No |
 | 106 | `RegularSequenceChecker.transition` | An event after `close` (a second `Push.document` once the first is closed) fails with a `NullPointerException`, not the checker's "Event OPEN is not permitted in state FINAL" | [#77] | No |
 | 107 | `Subsumption.relationship` | When the first type is the type of all external objects (`AnyExternalObjectType`), it is cast to `ExternalObjectType` and fails with a `ClassCastException` | [#78] | No |
+| 108 | `trace/TraceEventMulticaster.endRuleSearch` | Takes a `SimpleMode`, so it overloads the listener's method instead of overriding it: with two trace listeners, the end of a rule search reaches neither | [#79] | No |
+| 109 | `trace/TraceCodeInjector.injectClause` | Wraps every operand of a FLWOR clause, so `-TC` on a query with `order by` or `group by` fails with an `AssertionError` | [#79] | No |
+| 110 | `trace/XQueryCoverageCodeInjector.isApplicable` | Wraps the step of a `SimpleStepExpression`, so `-TC` on any query with a path such as `//item` fails with a `ClassCastException` | [#79] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1823,6 +1826,59 @@ changes linked trees through the API.
 - **Test:** `ExternalReferenceTests.ExternalObjectsBehaveAsInTheJava`.
 - **Reported to Saxonica:** no.
 
+## Trace listeners (`net.sf.saxon.trace`)
+
+### 108. `TraceEventMulticaster.endRuleSearch` doesn't override the listener's method
+
+- **Java:** `trace/TraceEventMulticaster.java`, `endRuleSearch`, lines 140-143.
+- **What goes wrong:** `TraceListener.endRuleSearch(Object, Mode, Item)` is a default method
+  that does nothing; the multicaster declares `endRuleSearch(Object, SimpleMode, Item)`, which
+  overloads it rather than overriding it. `Mode.applyTemplates` calls the listener through
+  `TraceListener`, so when there are two listeners (the multicaster), the default runs and
+  neither listener hears the end of the rule search, though both heard its start.
+- **Confirmed:** on the Java reference build, by a program that adds two listeners counting
+  `endRuleSearch` with `TraceEventMulticaster.add` and calls `endRuleSearch` on the result
+  with a `SimpleMode`: both counts stay 0.
+- **Port:** `TraceEventMulticaster.EndRuleSearch` implements the listener's method, so it
+  forwards the event to both.
+- **Test:** `TraceTests.AMulticasterForwardsTheEndOfARuleSearch`.
+- **Reported to Saxonica:** no.
+
+### 109. `TraceCodeInjector.injectClause` wraps a clause's tuple expression
+
+- **Java:** `trace/TraceCodeInjector.java`, `injectClause`, lines 87-95.
+- **What goes wrong:** it injects code into every operand of a FLWOR clause, where
+  `ExpressionTool.injectCode` skips operands whose role constrains their class. The tuple
+  expression of `order by` and `group by` must stay a `TupleExpression`
+  (`OperandRole.FLWOR_TUPLE_CONSTRAINED`), so an injector that wraps every expression, as
+  `XQueryCoverageCodeInjector` (`-TC`) does, makes `Operand.setChildExpression` throw an
+  `AssertionError`, and the query isn't run.
+- **Confirmed:** on the Java reference build, by the trace reference answers
+  (`TraceReference.expected.txt`: `q.cover`, a query with `order by` run with `-TC`).
+- **Port:** operands of a constrained class are left alone, as `ExpressionTool.InjectCode`
+  leaves them.
+- **Test:** `TraceTests.CoverageOfAQueryWithOrderByOrGroupBy`, and `q.cover` in
+  `TraceReferenceTests.TraceListenersDoAsTheJavaDoes`.
+- **Reported to Saxonica:** no.
+
+### 110. `XQueryCoverageCodeInjector` wraps the step of a simple step
+
+- **Java:** `trace/XQueryCoverageCodeInjector.java`, `isApplicable`, lines 24-30.
+- **What goes wrong:** a query's code is injected after it is optimized
+  (`Configuration.makeXQueryExpression`), and the coverage injector wraps every expression,
+  including the step of a `SimpleStepExpression`, which its elaborator casts to
+  `AxisExpression`. So `-TC` on any query with a path such as `count(//item)` fails with a
+  `ClassCastException` when the query runs, and the coverage report counts nothing.
+- **Confirmed:** on the Java reference build, by running `net.sf.saxon.Query -TC` on
+  `count(//item)` and on a FLWOR expression over `//item`: both fail with
+  "class net.sf.saxon.expr.instruct.TraceExpression cannot be cast to class
+  net.sf.saxon.expr.AxisExpression".
+- **Port:** the coverage injector doesn't wrap the step of a `SimpleStepExpression` (it still
+  records its trace points).
+- **Test:** `TraceTests.CoverageOfAQueryWithOrderByOrGroupBy` (its `for` runs through a simple
+  step), and `q.cover` in `TraceReferenceTests.TraceListenersDoAsTheJavaDoes`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1883,3 +1939,4 @@ owner of this repository.
 [#76]: https://github.com/gohenderson/XsltSharp/pull/76
 [#77]: https://github.com/gohenderson/XsltSharp/pull/77
 [#78]: https://github.com/gohenderson/XsltSharp/pull/78
+[#79]: https://github.com/gohenderson/XsltSharp/pull/79

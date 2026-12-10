@@ -149,7 +149,15 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
         set => UnderlyingQueryContext.ErrorReporter = value;
     }
 
-    /// <summary>Where <c>trace()</c> writes: the configuration's logger unless set, or null for nowhere.</summary>
+    /// <summary>The trace listener told of the execution, or null for none: the stylesheet or
+    /// query must have been compiled with tracing for it to hear much.</summary>
+    public Lib.ITraceListener? TraceListener
+    {
+        get => UnderlyingQueryContext.TraceListener;
+        set => UnderlyingQueryContext.TraceListener = value;
+    }
+
+    /// <summary>Where <c>fn:trace</c> writes, or null to write nothing (when there is no trace listener).</summary>
     public Logger? TraceFunctionDestination
     {
         get => UnderlyingQueryContext.TraceFunctionDestination;

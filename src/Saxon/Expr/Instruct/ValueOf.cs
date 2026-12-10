@@ -70,6 +70,16 @@ public sealed class ValueOf : SimpleNodeConstructor
     /// <summary>Whether output escaping is disabled.</summary>
     public bool IsDisableOutputEscaping => ReceiverOption.Contains(_options, ReceiverOption.DisableEscaping);
 
+    /// <summary>Gives a trace listener the text, if it is fixed.</summary>
+    /// <param name="consumer">Takes each property.</param>
+    public override void GatherProperties(Action<string, object?> consumer)
+    {
+        if (Select is StringLiteral lit)
+        {
+            (consumer ?? throw new ArgumentNullException(nameof(consumer)))("text", lit.GroundedValue.UnicodeStringValue);
+        }
+    }
+
     /// <inheritdoc/>
     public override string ToShortString() =>
         Select is StringLiteral lit ? "text{" + Err.Depict(lit.GroundedValue.Head()) + "}" : base.ToShortString();
