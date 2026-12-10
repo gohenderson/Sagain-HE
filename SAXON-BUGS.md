@@ -131,7 +131,7 @@ a test (CLAUDE.md).
 | 112 | `event/PIGrabber.processingInstruction` | Accepts the misspelt types `applicaton/xsl` and `application/xml+xslt`, so an `xml-stylesheet` instruction of type `application/xslt+xml` isn't found | [#87] | No |
 | 113 | `expr/ListCastableFunction.call` | `castable as` a list type, such as `xs:NMTOKENS`, fails with a `ClassCastException` when the operand is a node | [#89] | No |
 | 114 | `type/NumericType.getEQName` | Gives `Q(http://www.w3.org/2001/XMLSchema}numeric`, with a parenthesis for the opening brace | [#89] | No |
-| 115 | `expr/TryCatch` (pull elaborator) | Returns a lazily evaluated variable lifted out of a loop from the `try` unevaluated, so its error isn't caught | [#PR] | No |
+| 115 | `expr/TryCatch` (pull elaborator) | Returns a lazily evaluated variable lifted out of a loop from the `try` unevaluated, so its error isn't caught | [#94] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2036,3 +2036,4 @@ owner of this repository.
 [#86]: https://github.com/gohenderson/XsltSharp/pull/86
 [#87]: https://github.com/gohenderson/XsltSharp/pull/87
 [#89]: https://github.com/gohenderson/XsltSharp/pull/89
+[#94]: https://github.com/gohenderson/XsltSharp/pull/94
