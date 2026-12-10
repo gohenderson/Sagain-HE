@@ -89,9 +89,9 @@ public class AtomicSequenceConverter : UnaryExpression
         {
             converter = rules.GetConverter(sourceAtomic, required);
         }
-        else
+        else if (((ISimpleType)RequiredItemType).IsUnionType)
         {
-            throw new NotSupportedException("Conversion to a union type isn't ported yet");
+            converter = new StringConverter.StringToUnionConverter(RequiredItemType, rules);
         }
         if (converter is null && !allowNull)
         {

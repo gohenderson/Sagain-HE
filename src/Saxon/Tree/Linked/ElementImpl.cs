@@ -718,9 +718,8 @@ public class ElementImpl : ParentNodeImpl, INamespaceResolver
         {
             if (type.IsIdRefType)
             {
-                if (ReferenceEquals(type, BuiltInAtomicType.IdRef))
+                if (ReferenceEquals(type, BuiltInAtomicType.IdRef) || ReferenceEquals(type, BuiltInListType.Idrefs))
                 {
-                    // (and xs:IDREFS in the Java: list types aren't ported yet)
                     return true;
                 }
                 try

@@ -336,6 +336,63 @@ for $x in ('1', 'a', '2') return $x castable as xs:integer
 1 castable as xs:NOTATION
 1 castable as xs:nope
 '1' castable as xs:integer castable as xs:boolean
+# Casting to list and union types
+'1.5' cast as xs:numeric
+'abc' cast as xs:numeric
+'12' cast as xs:numeric
+xs:numeric('12')
+xs:numeric(12)
+xs:numeric(xs:float(1.5))
+xs:numeric(true())
+xs:numeric(())
+xs:numeric(xs:anyURI('1'))
+$u cast as xs:numeric
+$i cast as xs:numeric
+() cast as xs:numeric?
+() cast as xs:numeric
+(1, 2) cast as xs:numeric
+'abc' castable as xs:numeric
+'1e3' castable as xs:numeric
+$u castable as xs:numeric
+true() castable as xs:numeric
+() castable as xs:numeric
+() castable as xs:numeric?
+(1, 2) castable as xs:numeric
+xs:numeric#1('3')
+function-lookup(xs:QName('xs:numeric'), 1)('4')
+' a b  c ' cast as xs:NMTOKENS
+count(xs:NMTOKENS(' a b  c '))
+xs:NMTOKENS('')
+xs:NMTOKENS('a,b')
+xs:NMTOKENS(())
+xs:NMTOKENS(1)
+xs:NMTOKENS(xs:anyURI('a'))
+$u cast as xs:NMTOKENS
+xs:IDREFS('id1 id2')
+xs:IDREFS('1a')
+xs:ENTITIES('e1 e2')
+'a b' castable as xs:NMTOKENS
+'' castable as xs:NMTOKENS
+() castable as xs:NMTOKENS
+() castable as xs:NMTOKENS?
+('a', 'b') castable as xs:NMTOKENS
+1 castable as xs:NMTOKENS
+'a' castable as xs:IDREFS
+'1a' castable as xs:IDREFS
+xs:NMTOKENS#1('a b')
+xs:IDREFS#1(())
+'x' cast as xs:error
+'x' cast as xs:error?
+() cast as xs:error?
+'x' castable as xs:error
+() castable as xs:error?
+xs:error('x')
+xs:error(())
+xs:error#1(())
+1 instance of xs:error
+() instance of xs:error?
+1 cast as xs:anySimpleType
+xs:anySimpleType('1')
 # Syntax and static errors
 1 +
 (1, 2

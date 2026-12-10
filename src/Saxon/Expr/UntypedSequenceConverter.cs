@@ -55,11 +55,21 @@ public sealed class UntypedSequenceConverter : AtomicSequenceConverter
         {
             throw new XPathException("Cannot convert untyped atomic values to a namespace-sensitive type", "XPTY0117");
         }
-        if (requiredItemType is not IAtomicType atomicType)
+        Converter untypedConverter;
+        if (requiredItemType.IsAtomicType)
         {
-            throw new NotSupportedException("Conversion to a union type isn't ported yet");
+            untypedConverter = rules.GetConverter(BuiltInAtomicType.UntypedAtomic, (IAtomicType)requiredItemType)!;
         }
-        var untypedConverter = rules.GetConverter(BuiltInAtomicType.UntypedAtomic, atomicType)!;
+        else if (requiredItemType == NumericType.Instance)
+        {
+            // converting untyped to numeric is common, and is effectively the same as converting to double
+            untypedConverter = rules.GetConverter(BuiltInAtomicType.UntypedAtomic, BuiltInAtomicType.Double)!;
+            atomicSeqConverter.RequiredItemType = BuiltInAtomicType.Double;
+        }
+        else
+        {
+            untypedConverter = new StringConverter.StringToUnionConverter(requiredItemType, rules);
+        }
         // source type not known statically; create a converter that decides at run-time
         atomicSeqConverter.Converter = new UntypedConverter(rules, untypedConverter);
         return atomicSeqConverter;

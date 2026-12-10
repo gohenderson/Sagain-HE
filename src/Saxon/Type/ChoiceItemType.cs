@@ -80,7 +80,7 @@ public class ChoiceItemType : IItemType
     public IEnumerable<IItemType> Alternatives => MemberTypes;
 
     /// <inheritdoc/>
-    public Genre Genre
+    public virtual Genre Genre
     {
         get
         {
@@ -102,13 +102,22 @@ public class ChoiceItemType : IItemType
     }
 
     /// <summary>A description of the type, for messages.</summary>
-    public string Description => ToString();
+    public virtual string Description => ToString();
 
     /// <inheritdoc/>
-    public bool IsAtomicType => false;
+    public virtual bool IsAtomicType => false;
 
     /// <inheritdoc/>
-    public bool IsPlainType => false;
+    public virtual bool IsPlainType => false;
+
+    /// <summary>Whether this is a built-in type: false.</summary>
+    public virtual bool IsBuiltInType => false;
+
+    /// <summary>Whether this is a list type: false.</summary>
+    public virtual bool IsListType => false;
+
+    /// <summary>Whether this is a union type (its variety is union): true.</summary>
+    public virtual bool IsUnionType => true;
 
     /// <summary>Whether some member type satisfies a condition.</summary>
     /// <param name="condition">The condition.</param>
@@ -123,7 +132,7 @@ public class ChoiceItemType : IItemType
     }
 
     /// <inheritdoc/>
-    public UType UType
+    public virtual UType UType
     {
         get
         {
@@ -144,13 +153,13 @@ public class ChoiceItemType : IItemType
     }
 
     /// <inheritdoc/>
-    public string BasicAlphaCode => "U";
+    public virtual string BasicAlphaCode => "U";
 
     /// <inheritdoc/>
-    public bool Matches(IItem item) => MemberTypes.Any(m => m.Matches(item));
+    public virtual bool Matches(IItem item) => MemberTypes.Any(m => m.Matches(item));
 
     /// <inheritdoc/>
-    public IItemType PrimitiveItemType
+    public virtual IItemType PrimitiveItemType
     {
         get
         {
@@ -210,16 +219,16 @@ public class ChoiceItemType : IItemType
     }
 
     /// <inheritdoc/>
-    public int PrimitiveType => PrimitiveItemType.PrimitiveType;
+    public virtual int PrimitiveType => PrimitiveItemType.PrimitiveType;
 
     /// <inheritdoc/>
-    public IPlainType AtomizedItemType => BuiltInAtomicType.AnyAtomic;
+    public virtual IPlainType AtomizedItemType => BuiltInAtomicType.AnyAtomic;
 
     /// <inheritdoc/>
-    public bool IsAtomizable => MemberTypes.Any(m => m.IsAtomizable);
+    public virtual bool IsAtomizable => MemberTypes.Any(m => m.IsAtomizable);
 
     /// <inheritdoc/>
-    public double DefaultPriority
+    public virtual double DefaultPriority
     {
         get
         {
@@ -311,10 +320,10 @@ public class ChoiceItemType : IItemType
     }
 
     /// <inheritdoc/>
-    public string ToExportString() => ToString();
+    public virtual string ToExportString() => ToString();
 
     /// <inheritdoc/>
-    public string? ExplainMismatch(IItem item) => null;
+    public virtual string? ExplainMismatch(IItem item) => null;
 
     /// <inheritdoc/>
     /// <remarks>As in the Java, the 4.0 plan whatever the version.</remarks>

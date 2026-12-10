@@ -128,6 +128,8 @@ a test (CLAUDE.md).
 | 109 | `trace/TraceCodeInjector.injectClause` | Wraps every operand of a FLWOR clause, so `-TC` on a query with `order by` or `group by` fails with an `AssertionError` | [#79] | No |
 | 110 | `trace/XQueryCoverageCodeInjector.isApplicable` | Wraps the step of a `SimpleStepExpression`, so `-TC` on any query with a path such as `//item` fails with a `ClassCastException` | [#79] | No |
 | 111 | `expr/instruct/MemoFunction.MemoFunctionCache.sameValue` | Compares a sequence of nodes with a cached argument only up to the first node that isn't the same object, so a memo function can return the result cached for other nodes | [#86] | No |
+| 113 | `expr/ListCastableFunction.call` | `castable as` a list type, such as `xs:NMTOKENS`, fails with a `ClassCastException` when the operand is a node | [#89] | No |
+| 114 | `type/NumericType.getEQName` | Gives `Q(http://www.w3.org/2001/XMLSchema}numeric`, with a parenthesis for the opening brace | [#89] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1899,6 +1901,36 @@ changes linked trees through the API.
 - **Test:** `XsltTests.AMemoFunctionComparesEveryNodeOfAnArgument`.
 - **Reported to Saxonica:** no.
 
+## List and union types (`net.sf.saxon.expr`, `net.sf.saxon.type`)
+
+### 113. `ListCastableFunction.call` takes a node for an atomic value
+
+- **Java:** `expr/ListCastableFunction.java`, `call`, lines 71-90.
+- **What goes wrong:** the function's argument type is `item()*`, so its argument isn't
+  atomized, but `call` casts the first item to `AtomicValue`. So a node operand, as in
+  `<a> x y</a> castable as xs:NMTOKENS`, fails with a `ClassCastException` (the query isn't
+  run) where the answer is true. `UnionCastableFunction`, the same function for union types,
+  atomizes the argument itself.
+- **Confirmed:** on the Java reference build, by running `net.sf.saxon.Query` on
+  `<a> x y</a> castable as xs:NMTOKENS`: "class net.sf.saxon.tree.tiny.TinyElementImpl cannot
+  be cast to class net.sf.saxon.value.AtomicValue".
+- **Port:** `ListCastableFunction.Call` atomizes its argument as `UnionCastableFunction` does:
+  more than one value gives false, and an item that can't be atomized raises XPTY0004.
+- **Test:** `XPathTests.CastableToAListTypeAtomizesNodes`.
+- **Reported to Saxonica:** no.
+
+### 114. `NumericType.getEQName` writes a parenthesis for a brace
+
+- **Java:** `type/NumericType.java`, `getEQName`, line 445.
+- **What goes wrong:** it returns `"Q(" + NamespaceConstant.SCHEMA + "}numeric"`, so the
+  EQName of `xs:numeric` is `Q(http://www.w3.org/2001/XMLSchema}numeric`, which isn't an
+  EQName.
+- **Confirmed:** on the Java reference build, by a program that prints
+  `NumericType.getInstance().getEQName()`.
+- **Port:** `NumericType.EQName` is `Q{http://www.w3.org/2001/XMLSchema}numeric`.
+- **Test:** `XPathTests.TheEQNameOfXsNumericHasABrace`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1961,3 +1993,4 @@ owner of this repository.
 [#78]: https://github.com/gohenderson/XsltSharp/pull/78
 [#79]: https://github.com/gohenderson/XsltSharp/pull/79
 [#86]: https://github.com/gohenderson/XsltSharp/pull/86
+[#89]: https://github.com/gohenderson/XsltSharp/pull/89

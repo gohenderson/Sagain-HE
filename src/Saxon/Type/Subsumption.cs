@@ -13,13 +13,10 @@ namespace Saxon.Type;
 /// </summary>
 /// <remarks>
 /// Ported so far: the relationships of schema types, of sequence types, and of item types
-/// whose genre is any item, atomic, XNode, JNode, function, map (and record) or array. Not yet:
-/// external objects, enumeration types and union types (which come with the
+/// whose genre is any item, atomic (including union types), XNode, JNode, function, map (and
+/// record) or array. Not yet: external objects and enumeration types (which come with the
 /// packages that have them), and <c>schema-element()</c>/<c>schema-attribute()</c> tests
 /// (schema-aware, so not in HE).
-/// For two plain types, the Java's <c>schemaTypeRelationship</c> asks the type hierarchy;
-/// here it follows the base types, which gives the same answer for the atomic types ported so
-/// far (union types come later).
 /// </remarks>
 public static class Subsumption
 {
@@ -59,6 +56,12 @@ public static class Subsumption
         if (s2 is Untyped && (ReferenceEquals(s1, BuiltInAtomicType.AnyAtomic) || ReferenceEquals(s1, BuiltInAtomicType.UntypedAtomic)))
         {
             return Affinity.Overlaps;
+        }
+        if (s1 is IPlainType { IsPlainType: true } && s2 is IPlainType { IsPlainType: true })
+        {
+            // As in the Java (its bug 4007 note): the item type relationship, which for unions
+            // isn't quite derivation, but is type-safe.
+            return ComputeRelationship((IItemType)s1, (IItemType)s2);
         }
         for (var t1 = s1.BaseType; t1 is not null; t1 = t1.BaseType)
         {
@@ -268,11 +271,88 @@ public static class Subsumption
             }
             if (t2.IsPlainType)
             {
+                // relationship(atomic, union)
                 return InverseRelationship(ComputeRelationship(t2, p1));
             }
-            return Affinity.Disjoint;
         }
-        throw new NotSupportedException("Relationships of union types are not ported yet");
+        else
+        {
+            if (t2 is IPlainType p2 && t2.IsPlainType)
+            {
+                // relationship(union, atomic) or relationship(union, union)
+                var s1 = new HashSet<IPlainType>(p1.PlainMemberTypes);
+                var s2 = new HashSet<IPlainType>(p2.PlainMemberTypes);
+                if (!UnionOverlaps(s1, s2))
+                {
+                    return Affinity.Disjoint;
+                }
+                var gt = s1.IsSupersetOf(s2);
+                var lt = s2.IsSupersetOf(s1);
+                if (gt && lt)
+                {
+                    return Affinity.SameType;
+                }
+                if (gt)
+                {
+                    return Affinity.Subsumes;
+                }
+                if (lt)
+                {
+                    return Affinity.SubsumedBy;
+                }
+                if (UnionSubsumes(s1, s2))
+                {
+                    return Affinity.Subsumes;
+                }
+                if (UnionSubsumes(s2, s1))
+                {
+                    return Affinity.SubsumedBy;
+                }
+                return Affinity.Overlaps;
+            }
+            return InverseRelationship(ComputeRelationship(t2, p1));
+        }
+        return Affinity.Disjoint;
+    }
+
+    // Whether one union subsumes another: every member of the second is subsumed by some member
+    // of the first (discounting a member subsumed only by several members together).
+    private static bool UnionSubsumes(HashSet<IPlainType> s1, HashSet<IPlainType> s2)
+    {
+        foreach (var t2 in s2)
+        {
+            var t2IsSubsumed = false;
+            foreach (var t1 in s1)
+            {
+                var rel = ComputeRelationship(t1, t2);
+                if (rel is Affinity.Subsumes or Affinity.SameType)
+                {
+                    t2IsSubsumed = true;
+                    break;
+                }
+            }
+            if (!t2IsSubsumed)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Whether some member of one union has instances in common with some member of another.
+    private static bool UnionOverlaps(HashSet<IPlainType> s1, HashSet<IPlainType> s2)
+    {
+        foreach (var t2 in s2)
+        {
+            foreach (var t1 in s1)
+            {
+                if (ComputeRelationship(t1, t2) != Affinity.Disjoint)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static Affinity RelationshipFromXNode(GNode.XNodeType n1, IItemType t2)

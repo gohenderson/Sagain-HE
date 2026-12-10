@@ -148,7 +148,7 @@ Bottom-up, so each step can be tested on its own against the Java:
 1. Foundations: `Version` (done), `str` (Unicode strings: done, except the consumers that need
    iterators), `value` and `type` (atomic values and the type system: strings, booleans,
    numbers, URIs, binary values, dates, times, durations, QNames, NOTATIONs and the conversions
-   between them done, except casting to union types), `om` (the node and sequence model: names,
+   between them done, with the built-in list and union types), `om` (the node and sequence model: names,
    namespaces, attributes, sequences, iterators, nodes and axes done), `tree` (the tiny
    tree, built from an `XmlReader`: done; the linked tree came with XSLT, step 5.3; the
    wrappers come later).
@@ -353,8 +353,14 @@ Shape (idiomatic .NET, same behaviour):
 - Java exceptions become their .NET counterparts: `ClassCastException` →
   `InvalidCastException`, `IllegalArgumentException` → `ArgumentException`,
   `NumberFormatException` → `FormatException`.
-- Casting to union types (`StringToUnionConverter`) isn't ported yet; it needs schema
-  support from later packages.
+- The built-in list types (`BuiltInListType`: `xs:NMTOKENS`, `xs:IDREFS`, `xs:ENTITIES` and
+  the type of `xsi:schemaLocation`) and union types (`LocalUnionType`, with `NumericType` for
+  `xs:numeric`, and `ErrorType` for `xs:error`) are ported, with `StringToUnionConverter`.
+  `UnionType` and `ListType` are `IUnionType` and `IListType`; the Java's `ChoiceType`
+  super-interface isn't ported (`IUnionType.Alternatives` is there instead). As in the Java,
+  `LocalUnionType` extends `ChoiceItemType`, and `ErrorType` is an `IAtomicType` and an
+  `IUnionType` whose `IsAtomicType` and `IsPlainType` are false. `ErrorType.GetStringConverter`
+  returns null, as the Java's does, though the interface says it doesn't.
 - xs:language is checked by hand against the pattern the Java gives its regular expression
   engine (`regex` isn't ported yet), and `castableAsDecimal` likewise.
 - `IntegerValue.StringToInteger` parses long strings of digits with .NET's `BigInteger.Parse`,
@@ -380,6 +386,8 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `Subsumption.relationshipFromArray` takes two array types whose member types are disjoint
   to be disjoint, though both hold the empty array; the port gives `Overlaps`, as
   `ArrayItemType.relationship` does.
+- `NumericType.getEQName` gives `Q(http://www.w3.org/2001/XMLSchema}numeric`, with a
+  parenthesis for the brace; the port gives `Q{http://www.w3.org/2001/XMLSchema}numeric`.
 
 ### `net.sf.saxon.om`: names, namespaces and attributes
 
@@ -704,15 +712,13 @@ Shape (idiomatic .NET, same behaviour):
   `Feature.TRACE_OPTIMIZER_DECISIONS`, and the optimizer logs to `Configuration.Logger` (a `Lib.Logger`).
 - The root expression's item type has no JNodes (they aren't ported), so a path from `/` with
   a node context needs no `treat as node()` check where the Java adds one.
-- The parser finds `xs:numeric` (`NumericType`) and `xs:error` (`ErrorType`) by name;
-  `BuiltInType` doesn't register `xs:error`. `xs:anyType` and `xs:untyped` are registered, so
-  `element(N, xs:untyped)` and `attribute(N, xs:anyType)` work as in the Java.
-- Map and array item types throw `NotSupportedException` until those are ported; so do casts to `xs:numeric`, `xs:NMTOKENS`, `xs:IDREFS` and
-  `xs:ENTITIES`.
+- `BuiltInType` registers `xs:numeric`, `xs:error` and the built-in list types with the
+  built-in atomic types (the Java registers `xs:numeric` when `NumericType` is first used).
+  `xs:anyType` and `xs:untyped` are registered too, so `element(N, xs:untyped)` and
+  `attribute(N, xs:anyType)` work as in the Java.
+- Map and array item types throw `NotSupportedException` until those are ported.
 - Without an error reporter yet, `AbstractStaticContext`'s warnings go to a `WarningHandler`
   delegate, which writes to `Console.Error` by default.
-- `NumericType`, until choice types and unions are fully ported, is a choice of the
-  numeric types whose name is `xs:numeric`.
 
 - Function items: `IFunctionItem` is Java's `FunctionItem` interface; `AbstractFunction`
   implements it. XSLT's parts of user functions (components, visibility, streamability,
@@ -724,8 +730,7 @@ Shape (idiomatic .NET, same behaviour):
   ported; `RetainedStaticContext.Reinstate` doesn't copy the imported schema, which isn't
   ported either.
 
-Not yet ported (they come in the next pull requests): maps, arrays and lookups; casts and
-constructor functions for union and list types; XSLT's and XQuery's sorting (`SortExpression`
+Not yet ported (they come in the next pull requests): maps, arrays and lookups; XSLT's and XQuery's sorting (`SortExpression`
 and its sort keys), and patterns. The parser throws `NotSupportedException` for the constructs.
 
 Checked against the Java: `XPathReferenceTests` evaluates each expression of
@@ -765,6 +770,9 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   it starts at 0; the port gives XPDY0130, as for the same range at run time.
 - `XPathParser.makeNestedLocation` reports a syntax error in a standalone expression two
   lines early, with a column counted from 0; the port gives the line and column from 1.
+- `ListCastableFunction.call` takes the first item of its argument as an atomic value, so
+  `$node castable as xs:NMTOKENS` fails with a `ClassCastException`; the port atomizes the
+  argument, as `UnionCastableFunction` does.
 
 ### `net.sf.saxon.functions`: function calls and the built-in functions
 
@@ -1337,10 +1345,6 @@ Shape (idiomatic .NET, same behaviour):
 - Lookups on external objects (Saxon-PE) aren't ported; as in Saxonica's .NET build, the left
   operand of `?` must be maps or arrays.
 - `?type(T)` parses as `?*`, as Saxon-HE's `ParserExtension.lookupStar` makes it.
-- The stand-in for `xs:numeric` (union types aren't ported yet) coerces with
-  `UnionCoercionPlan`, as the Java's `NumericType` (a `LocalUnionType`) does, so an argument
-  that is neither numeric nor untyped fails with the same message ("does not match any
-  alternative of the union type xs:numeric").
 
 Checked against the Java: the "Arrays" and "Lookups" sections of `XPathReference.inputs.txt`
 (constructors, types, every `array:` function with its errors, arrays called as functions,
@@ -1530,7 +1534,7 @@ an element its name, rather than the end of its start tag as with SAX.
 Not ported yet: the `LocationCopier` step in `TinyBuilder.open` (it comes with the copying
 code of `event`); `TinyBuilderCondensed`'s table of text values (the Java code that used it is
 commented out); schema-typed trees beyond what `TinyTree` does with built-in types (Saxon-HE
-has no schema processor; `xs:IDREFS` waits for list types); `TinyElementImpl`'s
+has no schema processor); `TinyElementImpl`'s
 `hasUniformNamespaces` (always false) and unused `isSkipValidator`.
 
 Checked against the Java: `TinyTreeReferenceTests` builds the trees of
@@ -1961,8 +1965,7 @@ nothing asks for a column number while the tree is being built. `ElementImpl` an
 
 Not ported: the space-stripping rule on `DocumentImpl` (it comes with whitespace stripping in
 the push pipeline); the `LocationCopier` step in `LinkedTreeBuilder.open` (as in `TinyBuilder`);
-`xs:IDREFS` in `ElementImpl.isIdRefNode` (list types aren't ported); and
-`SteppingNavigator`'s `FollowingElementStepper`, which nothing uses.
+and `SteppingNavigator`'s `FollowingElementStepper`, which nothing uses.
 
 Checked against the Java: `LinkedTreeReferenceTests` parses the documents of
 `LinkedTreeReference.inputs.txt` (the tiny tree's) into linked trees and compares every node's

@@ -492,9 +492,8 @@ public static class SaxonType
     /// <param name="t1">One type.</param>
     /// <param name="t2">The other.</param>
     /// <remarks>
-    /// In part: map, array, numeric and external object types aren't ported yet, so where the Java
-    /// gives <c>map(*)</c>, <c>array(*)</c> or <c>xs:numeric</c> this gives the primitive type or
-    /// <c>xs:anyAtomicType</c>.
+    /// In part: where the Java gives <c>map(*)</c> or <c>array(*)</c> for two maps or two arrays,
+    /// this gives their primitive type.
     /// </remarks>
     public static IItemType GetCommonSuperType(IItemType t1, IItemType t2)
     {
@@ -532,6 +531,10 @@ public static class SaxonType
             (ReferenceEquals(p2, BuiltInAtomicType.Decimal) && ReferenceEquals(p1, BuiltInAtomicType.Integer)))
         {
             return BuiltInAtomicType.Decimal;
+        }
+        if (p1 is BuiltInAtomicType { IsNumericType: true } && p2 is BuiltInAtomicType { IsNumericType: true })
+        {
+            return NumericType.Instance;
         }
         if (t1.IsAtomicType && t2.IsAtomicType)
         {

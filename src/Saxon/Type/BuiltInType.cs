@@ -20,9 +20,9 @@ public static class BuiltInType
     private static readonly object LockObject = new();
 
     // The Java registers xs:anySimpleType, xs:anyType, xs:untyped and xs:error in a static
-    // initializer (xs:error isn't registered here: the port's ErrorType isn't a schema type
-    // yet). Here they're registered as soon as the lookups are first used, and the built-in
-    // atomic types register themselves when BuiltInAtomicType is initialized.
+    // initializer, and xs:numeric when NumericType is first used. Here they're registered as
+    // soon as the lookups are first used, and the built-in atomic and list types register
+    // themselves when BuiltInAtomicType and BuiltInListType are initialized.
     //
     // This runs without holding LockObject: the types' static initializers call back into this
     // class, so waiting for another thread's static initializer while holding the lock can
@@ -40,6 +40,9 @@ public static class BuiltInType
         Register(StandardNames.XsAnyType, AnyType.Instance);
         Register(StandardNames.XsUntyped, Untyped.Instance);
         BuiltInAtomicType.EnsureRegistered();
+        BuiltInListType.EnsureRegistered();
+        Register(StandardNames.XsNumeric, NumericType.Instance);
+        Register(StandardNames.XsError, ErrorType.Instance);
         _initialized = true;
     }
 
