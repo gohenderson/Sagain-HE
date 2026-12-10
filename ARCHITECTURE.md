@@ -1035,8 +1035,9 @@ Shape (idiomatic .NET, same behaviour):
   does.
 - Not ported: XPath 4.0's options maps, `Feature.RECOGNIZE_URI_QUERY_PARAMETERS` (off by
   default), and pre-evaluating `doc()` with a literal URI at compile time
-  (`Feature.PRE_EVALUATE_DOC_FUNCTION`, off by default). The Java asks the dynamic context's
-  resource resolver before the configuration's; there's only the configuration's here.
+  (`Feature.PRE_EVALUATE_DOC_FUNCTION`, off by default). As in the Java, the dynamic
+  context's resource resolver (a transformer's, selector's or evaluator's) is asked before the
+  configuration's.
 - With the Java's default resolver (a `CatalogResourceResolver`, from the org.xmlresolver
   library, not ported), a URI that can't be resolved against the base, such as `doc(':')`,
   is FODC0005 ("Invalid URI …"); the port, with `DirectResourceResolver`, gives FODC0002,
@@ -2380,8 +2381,24 @@ Differences:
 - There are no SAX, StAX or DOM bridges (`BuildingContentHandler`, `BuildingStreamWriter`,
   `SAXDestination`, `DOMDestination`), and `DocumentBuilder.Wrap` takes only an
   `INodeInfo`. `DocumentBuilder` reads a `StreamSource`, and has no error reporter (the
-  parser's errors are exceptions). `XPathSelector` has no resource or URI resolver of its own:
-  `doc()` uses the configuration's.
+  parser's errors are exceptions).
+- New in the port, as SaxonCS has them: `DocumentBuilder.Build` also takes a `Uri`, a
+  `Stream`, a `TextReader` or an `XmlReader`. A `Uri` must be absolute and is the document's
+  base URI, its fragment ignored, and it's read as a `FileInfo` is (only `file:` URIs,
+  SECURITY.md). A `Stream` or `TextReader` document's base URI is `BaseUri`, or none, as the
+  Java's `build(new StreamSource(stream))` gives; SaxonCS's documentation says it takes the
+  current directory. An `XmlReader` parses with its own settings (its DTD processing and
+  `XmlResolver` included: SECURITY.md's defaults are for the builder's own parser), the base
+  URI is the reader's `BaseURI` or else `BaseUri`, and the builder's whitespace stripping,
+  line numbering and tree model apply. The caller closes a stream or reader it supplies.
+- `XPathSelector`, `XsltTransformer` and `Xslt30Transformer` (through
+  `AbstractXsltTransformer`) and `XQueryEvaluator` each have a `ResourceResolver`, asked
+  before the configuration's for `doc()`, `document()` and their relatives, as in the Java:
+  the selector's is set on its dynamic context (`XPathContextMajor.SetResourceResolver`), the
+  others' on the controller, and `IXPathContext.ResourceResolver` gives the context's, else the
+  controller's. A function item called later carries the caller's, and `fn:transform` gives
+  the caller's to the stylesheet's compiler and to the transformation. JAXP's `URIResolver`
+  (`setURIResolver`, deprecated in the Java) isn't ported.
 - `JsonBuilder` (`Processor.NewJsonBuilder`) is ported; `XdmJNode` comes with the rest of
   `ma`. External objects (`XdmExternalObject`) are in "External objects" below.
 - The push API (`s9api.push`, `Processor.NewPush`, with `event.PushToReceiver` and
@@ -2394,15 +2411,15 @@ Differences:
 - The XSLT API has no `explain`, `export`, `save` or loading of exported (SEF) packages
   (`LoadLibraryPackage` and `LoadExecutablePackage` fail, as they do in the Java's Saxon-HE),
   streaming, just-in-time compilation
-  or schemas, no `MessageListener2`, and no resource or URI
-  resolver per transformer: `doc()` uses the configuration's. A source is a `StreamSource` or
+  or schemas, no `MessageListener2`, and no JAXP `URIResolver` (the resource resolver is
+  above). A source is a `StreamSource` or
   a `NodeSource` (`XdmNode.AsSource()`); `Compile` and `CompilePackage` also take an
   `XdmNode`. A transformer used as a destination (`AsDocumentDestination`, `XsltTransformer`)
   builds the document with a receiver that runs the transformation when it is closed, in
   place of the Java's `TreeReceiver`.
 - The XQuery API has no schemas, streaming, XQuery Update or separately compiled libraries
   (those settings throw `NotSupportedException` when turned on, and `CompileLibrary` fails as
-  in the Java's Saxon-HE), no `explain`, no resource resolver per evaluator, and
+  in the Java's Saxon-HE), no `explain`, and
   its context value is a single item (XQuery 4.0's context sequences need the Java's
   `Parcel`). A query compiler's warnings go to its error reporter through the static
   context's warning handler; a `StaticQueryContext` made directly has no error reporter
@@ -2509,8 +2526,8 @@ controller's `getStylesheetCache`), `tree.wrapper.RebasedDocument` and `RebasedN
 
 Differences:
 
-- The transformation runs in the caller's configuration, and reads documents through the
-  configuration's resource resolver: there is no resolver per controller to pass on. The vendor
+- The transformation runs in the caller's configuration. As in the Java, the caller's resource
+  resolver fetches the stylesheet and the documents the transformation reads. The vendor
   option `saxon:configuration` fails with FOXT0002 (there are no configuration files), and
   `saxon:schema-validation` with "strict" or "lax" fails (Saxon-HE has no schemas). There is no
   timing output.

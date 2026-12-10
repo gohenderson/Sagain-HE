@@ -210,6 +210,10 @@ public class XPathContextMinor : IXPathContext
     public virtual XPathException? CurrentException => Caller?.CurrentException;
 
     /// <inheritdoc/>
+    public virtual Lib.IResourceResolver? ResourceResolver =>
+        Caller is not null ? Caller.ResourceResolver : _controller?.ResourceResolver;
+
+    /// <inheritdoc/>
     public virtual Sort.IGroupIterator? CurrentGroupIterator => MajorContext.CurrentGroupIterator;
 
     /// <inheritdoc/>

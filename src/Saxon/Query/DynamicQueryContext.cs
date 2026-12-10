@@ -75,6 +75,10 @@ public class DynamicQueryContext
     /// <summary>The values supplied for external variables.</summary>
     public GlobalParameterSet Parameters => _parameters;
 
+    /// <summary>The resource resolver for <c>doc()</c> and its relatives, asked before the
+    /// configuration's, or null for the configuration's alone.</summary>
+    public IResourceResolver? ResourceResolver { get; set; }
+
     /// <summary>The resolver for <c>unparsed-text()</c>, or null for the configuration's.</summary>
     public IUnparsedTextUriResolver? UnparsedTextUriResolver { get; set; }
 
@@ -112,6 +116,7 @@ public class DynamicQueryContext
         {
             throw new ArgumentNullException(nameof(controller));
         }
+        controller.ResourceResolver = ResourceResolver;
         if (UnparsedTextUriResolver is not null)
         {
             controller.UnparsedTextUriResolver = UnparsedTextUriResolver;

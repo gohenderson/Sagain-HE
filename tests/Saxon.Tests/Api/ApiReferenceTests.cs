@@ -477,6 +477,67 @@ public class ApiReferenceTests
                 File.Delete(f);
             }
         });
+        const string du = "http://example.com/d.xml";
+        const string docXp = "doc('" + du + "')/d/string()";
+        T("rr.selector", () =>
+        {
+            var s = proc.NewXPathCompiler().Compile(docXp).Load();
+            s.ResourceResolver = Supply(du, "<d>sel</d>");
+            return s.Evaluate();
+        });
+        T("rr.selectorNone", () => proc.NewXPathCompiler().Compile("doc-available('" + du + "')").Load().Evaluate());
+        T("rr.selectorFirst", () =>
+        {
+            var p2 = new Processor(false);
+            p2.UnderlyingConfiguration.ResourceResolver = Supply(du, "<d>config</d>");
+            var s = p2.NewXPathCompiler().Compile(docXp).Load();
+            s.ResourceResolver = Supply(du, "<d>sel</d>");
+            return s.Evaluate();
+        });
+        T("rr.selectorFallback", () =>
+        {
+            var p2 = new Processor(false);
+            p2.UnderlyingConfiguration.ResourceResolver = Supply(du, "<d>config</d>");
+            var s = p2.NewXPathCompiler().Compile(docXp).Load();
+            s.ResourceResolver = Supply("http://example.com/other.xml", "<d>other</d>");
+            return s.Evaluate();
+        });
+        T("rr.xslt", () =>
+        {
+            var e = proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
+                "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template name='xsl:initial-template'><r><xsl:value-of select=\"doc('" + du + "')/d, document('" + du + "')/d\"/></r></xsl:template></xsl:stylesheet>"), null));
+            var tr = e.Load30();
+            tr.ResourceResolver = Supply(du, "<d>x</d>");
+            return tr.CallTemplate(null);
+        });
+        T("rr.xquery", () =>
+        {
+            var ev = proc.NewXQueryCompiler().Compile("declare function local:f() { " + docXp + " }; local:f#0()").Load();
+            ev.ResourceResolver = Supply(du, "<d>q</d>");
+            return ev.Evaluate();
+        });
+        T("rr.transform", () =>
+        {
+            var s = proc.NewXPathCompiler().Compile("string(transform(map{'stylesheet-location': 'http://example.com/s.xsl', 'initial-template': QName('http://www.w3.org/1999/XSL/Transform', 'initial-template')})?output)").Load();
+            var st = Supply("http://example.com/s.xsl", "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template name='xsl:initial-template'><xsl:value-of select=\"doc('" + du + "')/d\"/></xsl:template></xsl:stylesheet>");
+            var dr = Supply(du, "<d>inner</d>");
+            s.ResourceResolver = new Chain(st, dr);
+            return s.Evaluate();
+        });
+    }
+
+    // A resource resolver that supplies one document by its absolute URI, and null for others.
+    private static Supplier Supply(string uri, string text) => new(uri, text);
+
+    private sealed class Supplier(string uri, string text) : IResourceResolver
+    {
+        public Source? Resolve(ResourceRequest request) =>
+            request.Uri == uri ? new StreamSource(new StringReader(text), uri) : null;
+    }
+
+    private sealed class Chain(IResourceResolver a, IResourceResolver b) : IResourceResolver
+    {
+        public Source? Resolve(ResourceRequest request) => a.Resolve(request) ?? b.Resolve(request);
     }
 
     [Fact]

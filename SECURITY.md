@@ -18,6 +18,8 @@ port keeps Saxon's defaults and makes the risky features opt-in:
   nothing outside the document, so external entities and external DTDs aren't read
   (`TinyTreeTests` checks this). Entity expansion is capped at ten million
   characters, against "billion laughs" documents.
+  `DocumentBuilder.Build(XmlReader)` reads with the caller's reader and its settings, so
+  those are the caller's choice there.
 - `doc()`, `unparsed-text()`, serialization's parameter documents, `collection()`, `xsl:result-document` and `fn:transform` go
   through resolvers the application controls; no network access by default. The default
   resolver (`Lib.DirectResourceResolver`, through `Resource.ResourceLoader`) reads only

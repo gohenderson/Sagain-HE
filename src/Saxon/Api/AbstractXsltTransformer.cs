@@ -19,10 +19,9 @@ namespace Saxon.Api;
 /// What <see cref="Xslt30Transformer"/> and <see cref="XsltTransformer"/> share: the controller
 /// of one transformation, and its options. (Java <c>AbstractXsltTransformer</c>.)
 /// </summary>
-/// <remarks>The port has no streaming, schema validation, tracing or JAXP listeners, and
-/// <c>doc()</c> resolves through the configuration's resource resolver, so a transformer has no
-/// resource resolver, trace listener, validation mode or error listener of its own
-/// (ARCHITECTURE.md).</remarks>
+/// <remarks>The port has no streaming, schema validation, tracing or JAXP listeners, so a
+/// transformer has no trace listener, validation mode or error listener of its own, and no
+/// JAXP <c>URIResolver</c> (ARCHITECTURE.md).</remarks>
 public abstract class AbstractXsltTransformer
 {
     private protected readonly Processor _processor;
@@ -45,6 +44,17 @@ public abstract class AbstractXsltTransformer
             _controller.BaseOutputUri = value;
             _baseOutputUriWasSet = value is not null;
         }
+    }
+
+    /// <summary>
+    /// The resource resolver for the documents the stylesheet reads while it runs (with
+    /// <c>doc()</c>, <c>document()</c>, <c>xsl:source-document</c> and their relatives),
+    /// asked before the configuration's; null (the default) for the configuration's alone.
+    /// </summary>
+    public IResourceResolver? ResourceResolver
+    {
+        get => _controller.ResourceResolver;
+        set => _controller.ResourceResolver = value;
     }
 
     /// <summary>What reads the text for <c>unparsed-text()</c> and its relatives.</summary>

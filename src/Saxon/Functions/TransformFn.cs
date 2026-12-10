@@ -29,9 +29,8 @@ namespace Saxon.Functions;
 /// <remarks>
 /// The transformation runs in the caller's configuration. Not ported: the Saxon vendor option
 /// <c>saxon:configuration</c> (there are no configuration files), schema validation of the
-/// source (Saxon-HE has no schemas), streaming, tracing, and a resource resolver per
-/// transformation: documents are read through the configuration's resolver
-/// (ARCHITECTURE.md, "Differences").
+/// source (Saxon-HE has no schemas), streaming and tracing. As in the Java, the compiler and
+/// the transformation get the caller's resource resolver.
 /// </remarks>
 public class TransformFn : SystemFunction, ICallable
 {
@@ -513,6 +512,7 @@ public class TransformFn : SystemFunction, ICallable
         }
         var styleOption = CheckStylesheetMutualExclusion30(options);
         var xsltCompiler = processor.NewXsltCompiler();
+        xsltCompiler.ResourceResolver = context.ResourceResolver;
         if (options.ContainsKey("requested-properties"))
         {
             SetRequestedProperties(options, xsltCompiler);
@@ -537,6 +537,7 @@ public class TransformFn : SystemFunction, ICallable
         var sheet = GetStylesheet(options, xsltCompiler, styleOption, context);
         var transformer = sheet.Load30();
         transformer.ErrorReporter = errorReporter;
+        transformer.ResourceResolver = context.ResourceResolver;
         var deliveryFormat = "document";
         INodeInfo? sourceNode = null;
         string? sourceLocation = null;

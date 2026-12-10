@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-
+using System.Xml;
 using Saxon.Event;
 using Saxon.Lib;
 using Saxon.Om;
@@ -79,26 +79,7 @@ public class DocumentBuilder
             throw new ArgumentNullException(nameof(source));
         }
         PrepareSource(source);
-        try
-        {
-            var pipe = _config.MakePipelineConfiguration();
-            var builder = (TreeModel ?? TreeModel.TinyTree).MakeBuilder(pipe);
-            // As the Java's Configuration.buildDocumentTree: the configuration's line numbering too
-            builder.LineNumbering = LineNumbering || _config.LineNumbering;
-            builder.SystemId = source.SystemId;
-            Sender.Send(source, MakeStripper(builder));
-            var newDoc = builder.CurrentRoot!;
-            if (newDoc.NodeKind != Type.SaxonType.Document)
-            {
-                throw new XPathException("Source object represents a node other than a document node");
-            }
-            builder.Reset();
-            return new XdmNode(newDoc.TreeInfo.RootNode);
-        }
-        catch (XPathException e)
-        {
-            throw new SaxonApiException(e);
-        }
+        return Build(source.SystemId, receiver => Sender.Send(source, receiver));
     }
 
     /// <summary>Builds a document from a file.</summary>
@@ -112,6 +93,112 @@ public class DocumentBuilder
             throw new ArgumentNullException(nameof(file));
         }
         return Build(new StreamSource((Stream?)null, new Uri(file.FullName).AbsoluteUri));
+    }
+
+    /// <summary>Builds a document from the resource an absolute URI names. The URI is the
+    /// document's base URI, whatever <see cref="BaseUri"/> is, and a fragment identifier is
+    /// ignored. (New in the port, as SaxonCS has it.)</summary>
+    /// <param name="uri">The URI. Only <c>file:</c> URIs are read (SECURITY.md).</param>
+    /// <returns>The document node.</returns>
+    /// <exception cref="ArgumentException">The URI is relative.</exception>
+    /// <exception cref="SaxonApiException">The resource can't be read or isn't well-formed.</exception>
+    public XdmNode Build(Uri uri)
+    {
+        if (uri is null)
+        {
+            throw new ArgumentNullException(nameof(uri));
+        }
+        if (!uri.IsAbsoluteUri)
+        {
+            throw new ArgumentException("Supplied URI must be absolute", nameof(uri));
+        }
+        var systemId = uri.Fragment.Length == 0 ? uri.AbsoluteUri : uri.GetLeftPart(UriPartial.Query);
+        return Build(new StreamSource((Stream?)null, systemId));
+    }
+
+    /// <summary>Builds a document from a stream of lexical XML. Its base URI is
+    /// <see cref="BaseUri"/>, or none if that isn't set. The caller closes the stream. (New in
+    /// the port, as SaxonCS has it.)</summary>
+    /// <param name="input">The stream.</param>
+    /// <returns>The document node.</returns>
+    /// <exception cref="SaxonApiException">The stream can't be read or isn't well-formed.</exception>
+    public XdmNode Build(Stream input)
+    {
+        if (input is null)
+        {
+            throw new ArgumentNullException(nameof(input));
+        }
+        return Build(new StreamSource(input, null));
+    }
+
+    /// <summary>Builds a document from a reader of lexical XML. Its base URI is
+    /// <see cref="BaseUri"/>, or none if that isn't set. The caller closes the reader. (New in
+    /// the port, as SaxonCS has it.)</summary>
+    /// <param name="input">The reader.</param>
+    /// <returns>The document node.</returns>
+    /// <exception cref="SaxonApiException">The reader can't be read or isn't well-formed.</exception>
+    public XdmNode Build(TextReader input)
+    {
+        if (input is null)
+        {
+            throw new ArgumentNullException(nameof(input));
+        }
+        return Build(new StreamSource(input, null));
+    }
+
+    /// <summary>
+    /// Builds a document from what an <see cref="XmlReader"/> reads: the reader parses, with its
+    /// own settings (its DTD processing and <see cref="XmlResolver"/> included), and the builder
+    /// makes the tree. The document's base URI is the reader's <see cref="XmlReader.BaseURI"/>,
+    /// or <see cref="BaseUri"/> if the reader has none. Entity references the reader reports are
+    /// expanded. The caller closes the reader. (New in the port, as SaxonCS has it.)
+    /// </summary>
+    /// <param name="reader">The reader, positioned at the start of the document.</param>
+    /// <returns>The document node.</returns>
+    /// <exception cref="SaxonApiException">The document isn't well-formed, or can't be read.</exception>
+    public XdmNode Build(XmlReader reader)
+    {
+        if (reader is null)
+        {
+            throw new ArgumentNullException(nameof(reader));
+        }
+        var systemId = string.IsNullOrEmpty(reader.BaseURI) ? _baseUri?.ToString() : reader.BaseURI;
+        return Build(systemId, receiver =>
+        {
+            try
+            {
+                XmlReaderSender.Send(reader, receiver, systemId);
+            }
+            catch (IOException e)
+            {
+                throw new XPathException("I/O error reported by XML parser processing " + systemId + ": " + e.Message, e)
+                    .WithErrorCode("SXXP0003");
+            }
+        });
+    }
+
+    private XdmNode Build(string? systemId, Action<IReceiver> send)
+    {
+        try
+        {
+            var pipe = _config.MakePipelineConfiguration();
+            var builder = (TreeModel ?? TreeModel.TinyTree).MakeBuilder(pipe);
+            // As the Java's Configuration.buildDocumentTree: the configuration's line numbering too
+            builder.LineNumbering = LineNumbering || _config.LineNumbering;
+            builder.SystemId = systemId;
+            send(MakeStripper(builder));
+            var newDoc = builder.CurrentRoot!;
+            if (newDoc.NodeKind != Type.SaxonType.Document)
+            {
+                throw new XPathException("Source object represents a node other than a document node");
+            }
+            builder.Reset();
+            return new XdmNode(newDoc.TreeInfo.RootNode);
+        }
+        catch (XPathException e)
+        {
+            throw new SaxonApiException(e);
+        }
     }
 
     /// <summary>Wraps a node as an <see cref="XdmNode"/>. The port has no external object
