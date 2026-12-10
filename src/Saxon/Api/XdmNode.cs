@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Xml;
 using Saxon.Api.Streams;
 using Saxon.Lib;
 using Saxon.Om;
@@ -114,25 +115,50 @@ public class XdmNode : XdmItem
     public int ColumnNumber => UnderlyingNode.ColumnNumber;
 
     /// <summary>The node's children.</summary>
-    public IEnumerable<XdmNode> Children() => Select(Steps.Child()).AsListOfNodes();
+    public IEnumerable<XdmNode> Children() => Select(Streams.Steps.Child()).AsListOfNodes();
 
     /// <summary>The node's child elements with a local name, in any namespace (<c>*</c> for any name).</summary>
     /// <param name="localName">The local name.</param>
-    public IEnumerable<XdmNode> Children(string localName) => Select(Steps.Child(localName)).AsListOfNodes();
+    public IEnumerable<XdmNode> Children(string localName) => Select(Streams.Steps.Child(localName)).AsListOfNodes();
 
     /// <summary>The node's child elements with a namespace URI and local name.</summary>
     /// <param name="uri">The namespace URI, or "" for none.</param>
     /// <param name="localName">The local name.</param>
     public IEnumerable<XdmNode> Children(string uri, string localName) =>
-        Select(Steps.Child(uri, localName)).AsListOfNodes();
+        Select(Streams.Steps.Child(uri, localName)).AsListOfNodes();
 
     /// <summary>The node's children that satisfy a condition.</summary>
     /// <param name="filter">The condition.</param>
-    public IEnumerable<XdmNode> Children(Func<XdmNode, bool> filter) => Select(Steps.Child(filter)).AsListOfNodes();
+    public IEnumerable<XdmNode> Children(Predicate<XdmNode> filter)
+    {
+        if (filter is null)
+        {
+            throw new ArgumentNullException(nameof(filter));
+        }
+        return Select(Streams.Steps.Child(n => filter(n))).AsListOfNodes();
+    }
+
+    /// <summary>The nodes a step gives from this node.</summary>
+    /// <param name="step">The step.</param>
+    public IEnumerable<XdmNode> Select(Step<XdmNode, XdmNode> step) =>
+        (step ?? throw new ArgumentNullException(nameof(step))).Invoke(this);
 
     /// <summary>The nodes on an axis from this node.</summary>
     /// <param name="axis">The axis.</param>
-    public XdmSequenceIterator<XdmNode> AxisIterator(Axis axis)
+    public IEnumerable<XdmNode> EnumerableOverAxis(XdmAxis axis)
+    {
+        using var iter = EnumerateAxis(axis);
+        var nodes = new List<XdmNode>();
+        while (iter.MoveNext())
+        {
+            nodes.Add(iter.Current);
+        }
+        return nodes;
+    }
+
+    /// <summary>The nodes on an axis from this node.</summary>
+    /// <param name="axis">The axis.</param>
+    public XdmSequenceIterator<XdmNode> EnumerateAxis(XdmAxis axis)
     {
         var @base = Navigator.IterateAxis(UnderlyingNode, axis.AxisNumber(), AnyXNodeType.Instance);
         return XdmSequenceIterator<XdmNode>.OfNodes(@base);
@@ -144,7 +170,7 @@ public class XdmNode : XdmItem
     /// </summary>
     /// <param name="axis">The axis.</param>
     /// <param name="name">The name.</param>
-    public XdmSequenceIterator<XdmNode> AxisIterator(Axis axis, QName name)
+    public XdmSequenceIterator<XdmNode> EnumerateAxis(XdmAxis axis, QName name)
     {
         if (name is null)
         {
@@ -152,8 +178,8 @@ public class XdmNode : XdmItem
         }
         var kind = axis switch
         {
-            Axis.Attribute => SaxonType.Attribute,
-            Axis.Namespace => SaxonType.Namespace,
+            XdmAxis.Attribute => SaxonType.Attribute,
+            XdmAxis.Namespace => SaxonType.Namespace,
             _ => SaxonType.Element,
         };
         var node = UnderlyingNode;
@@ -179,8 +205,8 @@ public class XdmNode : XdmItem
     /// </summary>
     public XdmNode? OutermostElement =>
         NodeKind == XdmNodeKind.Document
-            ? Select(Steps.Child("*")).FirstItem()
-            : Select(Steps.AncestorOrSelf("*")).LastItem();
+            ? Select(Streams.Steps.Child("*")).FirstItem()
+            : Select(Streams.Steps.AncestorOrSelf("*")).LastItem();
 
     /// <summary>The value of an attribute of this node, or null if it hasn't one.</summary>
     /// <param name="name">The attribute's name.</param>
@@ -196,7 +222,16 @@ public class XdmNode : XdmItem
 
     /// <summary>The value of an attribute in no namespace, or null if the node hasn't one.</summary>
     /// <param name="name">The attribute's local name.</param>
-    public string? Attribute(string name) => UnderlyingNode.GetAttributeValue(NamespaceUri.Null, name);
+    public string? GetAttributeValue(string name) => UnderlyingNode.GetAttributeValue(NamespaceUri.Null, name);
+
+    /// <summary>The node's kind as a System.Xml node type (<see cref="XmlNodeType.None"/> for a namespace node).</summary>
+    public XmlNodeType NodeType => NodeKind.XmlNodeType;
+
+    /// <summary>The node serialized as XML, as <see cref="XdmValue.ToString"/> gives it.</summary>
+    public string OuterXml => ToString();
+
+    /// <summary>The underlying node: <see cref="UnderlyingNode"/>.</summary>
+    public INodeInfo Implementation => UnderlyingNode;
 
     /// <summary>The node's base URI, or null.</summary>
     /// <exception cref="InvalidOperationException">The base URI isn't a valid URI.</exception>

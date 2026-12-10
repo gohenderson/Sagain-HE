@@ -9,9 +9,9 @@ namespace Saxon.Api.Streams;
 /// <summary>A step along an XPath axis: the nodes on the axis from a node, or none from another item.</summary>
 internal sealed class AxisStep : Step<XdmNode>
 {
-    private readonly Axis _axis;
+    private readonly XdmAxis _axis;
 
-    public AxisStep(Axis axis) => _axis = axis;
+    public AxisStep(XdmAxis axis) => _axis = axis;
 
     public override IEnumerable<XdmNode> Apply(XdmItem node)
     {
@@ -19,7 +19,7 @@ internal sealed class AxisStep : Step<XdmNode>
         {
             yield break;
         }
-        using var iter = n.AxisIterator(_axis);
+        using var iter = n.EnumerateAxis(_axis);
         while (iter.MoveNext())
         {
             yield return iter.Current;

@@ -58,6 +58,12 @@ public class XdmAtomicValue : XdmItem
     {
     }
 
+    /// <summary>An <c>xs:unsignedByte</c>.</summary>
+    public XdmAtomicValue(byte value)
+        : this(Int64Value.MakeDerived(value, BuiltInAtomicType.UnsignedByte))
+    {
+    }
+
     /// <summary>An <c>xs:byte</c>.</summary>
     public XdmAtomicValue(sbyte value)
         : this(Int64Value.MakeDerived(value, BuiltInAtomicType.Byte))
@@ -249,7 +255,7 @@ public class XdmAtomicValue : XdmItem
     /// string "1" or "true" (after trimming) as true.
     /// </summary>
     /// <exception cref="SaxonApiException">The value isn't a boolean, number or string.</exception>
-    public bool GetBooleanValue()
+    public bool AsBoolean()
     {
         var av = UnderlyingValue;
         switch (av)
@@ -272,7 +278,7 @@ public class XdmAtomicValue : XdmItem
     /// </summary>
     /// <exception cref="SaxonApiException">The value can't be converted.</exception>
     /// <remarks>The Java gives 0 for true and 1 for false (bug 87, SAXON-BUGS.md).</remarks>
-    public long GetLongValue()
+    public long AsLong()
     {
         var av = UnderlyingValue;
         switch (av)
@@ -301,7 +307,7 @@ public class XdmAtomicValue : XdmItem
     /// </summary>
     /// <exception cref="SaxonApiException">The value can't be converted.</exception>
     /// <remarks>The Java gives 0 for true and 1 for false (bug 87).</remarks>
-    public double GetDoubleValue()
+    public double AsDouble()
     {
         var av = UnderlyingValue;
         switch (av)
@@ -327,7 +333,7 @@ public class XdmAtomicValue : XdmItem
     /// <summary>The value as a decimal: a boolean as 1 or 0, a number converted, and a string parsed.</summary>
     /// <exception cref="SaxonApiException">The value can't be converted.</exception>
     /// <remarks>The Java gives 0 for true and 1 for false (bug 87).</remarks>
-    public BigDecimal GetDecimalValue()
+    public BigDecimal AsBigDecimal()
     {
         var av = UnderlyingValue;
         switch (av)
@@ -357,8 +363,14 @@ public class XdmAtomicValue : XdmItem
         }
     }
 
+    /// <summary>The value as a .NET <see cref="decimal"/>: <see cref="AsBigDecimal"/>, converted.</summary>
+    /// <exception cref="SaxonApiException">The value can't be converted to a decimal.</exception>
+    /// <exception cref="OverflowException">The value is outside the range of <see cref="decimal"/>.</exception>
+    public decimal AsDecimal() =>
+        decimal.Parse(AsBigDecimal().ToPlainString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture);
+
     /// <summary>The value as a <see cref="QName"/> if it's an <c>xs:QName</c> or <c>xs:NOTATION</c>, otherwise null.</summary>
-    public QName? GetQNameValue() =>
+    public QName? AsQName() =>
         UnderlyingValue is QualifiedNameValue qv ? new QName(qv.StructuredQName) : null;
 
     /// <summary>The value as a <see cref="DateTimeOffset"/> if it's an <c>xs:dateTime</c> with a timezone, otherwise null.</summary>

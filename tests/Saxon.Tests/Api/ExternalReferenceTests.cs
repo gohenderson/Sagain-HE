@@ -88,7 +88,7 @@ public class ExternalReferenceTests
             {
                 sb.Append("ext(").Append(item).Append(')');
             }
-            else if (item.IsAtomicValue)
+            else if (item.IsAtomic())
             {
                 sb.Append(item.StringValue);
             }
@@ -151,8 +151,8 @@ public class ExternalReferenceTests
         Api(output, "api.anySubsumesThing", () => any.Subsumes(thing));
         Api(output, "api.thingSubsumesAny", () => thing.Subsumes(any));
         Api(output, "api.anySubsumesAny", () => any.Subsumes(itf.GetItemType(new XdmExternalObject(new Thing(2)))));
-        Api(output, "api.itemSubsumesAny", () => XdmItemType.AnyItem.Subsumes(any));
-        Api(output, "api.anySubsumesString", () => any.Subsumes(XdmItemType.String));
+        Api(output, "api.itemSubsumesAny", () => XdmAnyItemType.Instance.Subsumes(any));
+        Api(output, "api.anySubsumesString", () => any.Subsumes(XdmAtomicType.String));
         Api(output, "api.thingSubsumesSub", () => thing.Subsumes(sub));
         Api(output, "api.subSubsumesThing", () => sub.Subsumes(thing));
         Api(output, "api.thingType", () => thing.ToString());
@@ -168,7 +168,7 @@ public class ExternalReferenceTests
         Api(output, "api.object", () => ((Thing)new XdmExternalObject(new Thing(8)).ExternalObject).Id);
         Api(output, "api.wrapped", () => new XdmExternalObject(new XdmExternalObject(new Thing(9)).UnderlyingValue).ExternalObject);
         Api(output, "api.stringValue", () => new XdmExternalObject(new Thing(4)).StringValue);
-        Api(output, "api.isAtomic", () => new XdmExternalObject(new Thing(4)).IsAtomicValue);
+        Api(output, "api.isAtomic", () => new XdmExternalObject(new Thing(4)).IsAtomic());
         Api(output, "api.resultClass", () =>
         {
             var c = p.NewXPathCompiler();

@@ -19,23 +19,23 @@ namespace Saxon.Api.Streams;
 /// </remarks>
 public static class Steps
 {
-    private static readonly Step<XdmNode> _ancestor = new AxisStep(Axis.Ancestor);
-    private static readonly Step<XdmNode> _ancestorOrSelf = new AxisStep(Axis.AncestorOrSelf);
-    private static readonly Step<XdmNode> _attribute = new AxisStep(Axis.Attribute);
-    private static readonly Step<XdmNode> _child = new AxisStep(Axis.Child);
-    private static readonly Step<XdmNode> _descendant = new AxisStep(Axis.Descendant);
-    private static readonly Step<XdmNode> _descendantOrSelf = new AxisStep(Axis.DescendantOrSelf);
-    private static readonly Step<XdmNode> _following = new AxisStep(Axis.Following);
-    private static readonly Step<XdmNode> _followingSibling = new AxisStep(Axis.FollowingSibling);
-    private static readonly Step<XdmNode> _followingOrSelf = new AxisStep(Axis.FollowingOrSelf);
-    private static readonly Step<XdmNode> _followingSiblingOrSelf = new AxisStep(Axis.FollowingSiblingOrSelf);
-    private static readonly Step<XdmNode> _namespace = new AxisStep(Axis.Namespace);
-    private static readonly Step<XdmNode> _parent = new AxisStep(Axis.Parent);
-    private static readonly Step<XdmNode> _precedingSibling = new AxisStep(Axis.PrecedingSibling);
-    private static readonly Step<XdmNode> _preceding = new AxisStep(Axis.Preceding);
-    private static readonly Step<XdmNode> _precedingOrSelf = new AxisStep(Axis.PrecedingOrSelf);
-    private static readonly Step<XdmNode> _precedingSiblingOrSelf = new AxisStep(Axis.PrecedingSiblingOrSelf);
-    private static readonly Step<XdmNode> _self = new AxisStep(Axis.Self);
+    private static readonly Step<XdmNode> _ancestor = new AxisStep(XdmAxis.Ancestor);
+    private static readonly Step<XdmNode> _ancestorOrSelf = new AxisStep(XdmAxis.AncestorOrSelf);
+    private static readonly Step<XdmNode> _attribute = new AxisStep(XdmAxis.Attribute);
+    private static readonly Step<XdmNode> _child = new AxisStep(XdmAxis.Child);
+    private static readonly Step<XdmNode> _descendant = new AxisStep(XdmAxis.Descendant);
+    private static readonly Step<XdmNode> _descendantOrSelf = new AxisStep(XdmAxis.DescendantOrSelf);
+    private static readonly Step<XdmNode> _following = new AxisStep(XdmAxis.Following);
+    private static readonly Step<XdmNode> _followingSibling = new AxisStep(XdmAxis.FollowingSibling);
+    private static readonly Step<XdmNode> _followingOrSelf = new AxisStep(XdmAxis.FollowingOrSelf);
+    private static readonly Step<XdmNode> _followingSiblingOrSelf = new AxisStep(XdmAxis.FollowingSiblingOrSelf);
+    private static readonly Step<XdmNode> _namespace = new AxisStep(XdmAxis.Namespace);
+    private static readonly Step<XdmNode> _parent = new AxisStep(XdmAxis.Parent);
+    private static readonly Step<XdmNode> _precedingSibling = new AxisStep(XdmAxis.PrecedingSibling);
+    private static readonly Step<XdmNode> _preceding = new AxisStep(XdmAxis.Preceding);
+    private static readonly Step<XdmNode> _precedingOrSelf = new AxisStep(XdmAxis.PrecedingOrSelf);
+    private static readonly Step<XdmNode> _precedingSiblingOrSelf = new AxisStep(XdmAxis.PrecedingSiblingOrSelf);
+    private static readonly Step<XdmNode> _self = new AxisStep(XdmAxis.Self);
 
     /// <summary>The root of the tree containing a node (nothing from another item).</summary>
     public static Step<XdmNode> Root() =>
@@ -81,7 +81,7 @@ public static class Steps
         {
             throw new ArgumentNullException(nameof(type));
         }
-        if (!XdmItemType.AnyAtomicValue.Subsumes(type))
+        if (!XdmAtomicType.Instance.Subsumes(type))
         {
             throw new ArgumentException("Target of castAs must be an atomic type");
         }

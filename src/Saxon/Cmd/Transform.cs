@@ -1297,7 +1297,7 @@ public class Transform
                 {
                     using var jsonReader = new StreamReader(jsonSource, System.Text.Encoding.UTF8);
                     var jsonTree = processor.NewJsonBuilder().ParseJson(jsonReader);
-                    if (!jsonTree.IsEmptySequence)
+                    if (!jsonTree.Empty)
                     {
                         transformer.SetGlobalContextItem(jsonContextItem = jsonTree.ItemAt(0));
                     }

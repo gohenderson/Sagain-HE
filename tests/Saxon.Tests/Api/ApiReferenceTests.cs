@@ -63,7 +63,7 @@ public class ApiReferenceTests
         bool b => b ? "true" : "false",
         double d => d.ToString("R", CultureInfo.InvariantCulture),
         decimal m => m.ToString(CultureInfo.InvariantCulture),
-        XdmNodeKind k => k.ToString().ToUpperInvariant(),
+        XdmNodeKind k => typeof(XdmNodeKind).GetFields().First(f => ReferenceEquals(f.GetValue(null), k)).Name.ToUpperInvariant(),
         string s => s,
         IEnumerable e and not XdmValue => "[" + string.Join(", ", e.Cast<object?>().Select(Fmt)) + "]",
         _ => Convert.ToString(v, CultureInfo.InvariantCulture) ?? "null",
@@ -89,11 +89,11 @@ public class ApiReferenceTests
     {
         public QName Name => new("urn:ext", "twice");
 
-        public XdmSequenceType ResultType => XdmSequenceType.MakeSequenceType(XdmItemType.Integer, OccurrenceIndicator.One);
+        public XdmSequenceType ResultType => XdmSequenceType.MakeSequenceType(XdmAtomicType.Integer, OccurrenceIndicator.One);
 
-        public XdmSequenceType[] ArgumentTypes => [XdmSequenceType.MakeSequenceType(XdmItemType.Integer, OccurrenceIndicator.One)];
+        public XdmSequenceType[] ArgumentTypes => [XdmSequenceType.MakeSequenceType(XdmAtomicType.Integer, OccurrenceIndicator.One)];
 
-        public XdmValue Call(XdmValue[] arguments) => new XdmAtomicValue(((XdmAtomicValue)arguments[0].ItemAt(0)).GetLongValue() * 2);
+        public XdmValue Call(XdmValue[] arguments) => new XdmAtomicValue(((XdmAtomicValue)arguments[0].ItemAt(0)).AsLong() * 2);
     }
 
     private static bool IsB(XdmItem i) => i is XdmNode n && n.NodeKind == XdmNodeKind.Element && n.NodeName!.LocalName == "b";
@@ -111,11 +111,11 @@ public class ApiReferenceTests
         T("qname.clarkMissing", () => QName.FromClarkName("{u}").LocalName.Length);
         T("qname.eqMissing", () => QName.FromEQName("Q{u}").LocalName.Length);
         T("atomic.int", () => new XdmAtomicValue(42).PrimitiveTypeName);
-        T("atomic.lex", () => new XdmAtomicValue("12", XdmItemType.Integer).GetLongValue());
-        T("atomic.badlex", () => new XdmAtomicValue("x", XdmItemType.Integer));
-        T("atomic.trueLong", () => new XdmAtomicValue(true).GetLongValue());
-        T("atomic.trueDouble", () => new XdmAtomicValue(true).GetDoubleValue());
-        T("atomic.trueDecimal", () => new XdmAtomicValue(true).GetDecimalValue());
+        T("atomic.lex", () => new XdmAtomicValue("12", XdmAtomicType.Integer).AsLong());
+        T("atomic.badlex", () => new XdmAtomicValue("x", XdmAtomicType.Integer));
+        T("atomic.trueLong", () => new XdmAtomicValue(true).AsLong());
+        T("atomic.trueDouble", () => new XdmAtomicValue(true).AsDouble());
+        T("atomic.trueDecimal", () => new XdmAtomicValue(true).AsBigDecimal());
         T("atomic.str", () => new XdmAtomicValue(3.5e0).ToString());
         T("doc.str", () => doc.ToString());
         T("doc.kind", () => doc.NodeKind);
@@ -126,7 +126,7 @@ public class ApiReferenceTests
         T("xp.single", () => xp.EvaluateSingle("//b[2]/@y", doc)!.StringValue);
         T("xp.seq", () => xp.Evaluate("(1, 2.5, 'a', true())", null));
         var xpv = proc.NewXPathCompiler();
-        xpv.DeclareVariable(new QName("v"), XdmItemType.Integer, OccurrenceIndicator.One);
+        xpv.DeclareVariable(new QName("v"), XdmAtomicType.Integer, OccurrenceIndicator.One);
         T("xp.var", () =>
         {
             var s = xpv.Compile("$v * 2").Load();
@@ -205,15 +205,15 @@ public class ApiReferenceTests
         T("map.get", () =>
         {
             var x = XdmMap.MakeMap(new Dictionary<string, int> { ["a"] = 1 });
-            return x.Get("a") + " " + x.MapSize + " " + Fmt(x.ContainsKey(new XdmAtomicValue("b")));
+            return x.Get("a") + " " + x.Size + " " + Fmt(x.ContainsKey(new XdmAtomicValue("b")));
         });
         T("map.str", () => XdmMap.MakeMap(new Dictionary<string, string> { ["k"] = "v" }).ToString());
         T("arr.str", () => XdmArray.MakeArray(new object[] { 1, "b", true }).ToString());
         T("arr.get", () => XdmArray.MakeArray(new object[] { 1, "b" }).Get(1));
         T("stream.count", () => doc.Select(Descendant("b")).AsListOfNodes().Count);
-        T("stream.attr", () => doc.Select(Descendant().Then(Steps.Attribute("y"))).AsString());
+        T("stream.attr", () => doc.Select(Descendant().Then(Saxon.Api.Streams.Steps.Attribute("y"))).AsString());
         T("stream.path", () => doc.Select(Path("a", "b")).AsList().Count);
-        T("stream.text", () => doc.Select(Descendant(n => Predicates.IsText()(n))).AsList().Count);
+        T("stream.text", () => doc.Select(Descendant(n => Saxon.Api.Streams.Predicates.IsText()(n))).AsList().Count);
         T("stream.untilInc", () => doc.Select(Descendant()).UntilFirstInclusive(IsB).Select(n => Fmt(n.NodeKind)).ToList());
         T("stream.untilExc", () => doc.Select(Descendant()).UntilFirstExclusive(IsB).Select(n => Fmt(n.NodeKind)).ToList());
         T("stream.atomize", () => doc.Select(Descendant("b").Then(Atomize())).AsListOfAtomic());
@@ -225,11 +225,11 @@ public class ApiReferenceTests
         T("ext.badArg", () => xp2.Evaluate("e:twice('x')", null));
         var itf = new ItemTypeFactory(proc);
         T("itf.atomic", () => itf.GetAtomicType(new QName("http://www.w3.org/2001/XMLSchema", "integer")));
-        T("itf.matches", () => Fmt(XdmItemType.Decimal.Matches(new XdmAtomicValue(3))) + " " + Fmt(XdmItemType.String.Matches(new XdmAtomicValue(3))));
+        T("itf.matches", () => Fmt(XdmAtomicType.Decimal.Matches(new XdmAtomicValue(3))) + " " + Fmt(XdmAtomicType.String.Matches(new XdmAtomicValue(3))));
         T("itf.parse", () => itf.ParseItemType("element(b)"));
         T("itf.piNoNs", () => itf.GetItemType(XdmNodeKind.ProcessingInstruction, new QName("pi")));
         T("itf.piNs", () => itf.GetItemType(XdmNodeKind.ProcessingInstruction, new QName("urn:x", "pi")));
-        T("itf.map", () => itf.GetMapType(XdmItemType.String, XdmSequenceType.MakeSequenceType(XdmItemType.Integer, OccurrenceIndicator.One)));
+        T("itf.map", () => itf.GetMapType(XdmAtomicType.String, XdmSequenceType.MakeSequenceType(XdmAtomicType.Integer, OccurrenceIndicator.One)));
         T("fn.call", () => XdmFunctionItem.GetSystemFunction(proc, new QName(Fn, "upper-case"), 1)!.Call(proc, new XdmAtomicValue("abc")));
         T("value.str", () => xp.Evaluate("(1, 'a', parse-xml-fragment('<e/>'))", null).ToString());
         T("value.size", () => xp.Evaluate("(1, 'a', parse-xml-fragment('<e/>'))", null).Count);
@@ -273,11 +273,11 @@ public class ApiReferenceTests
             proc.DeclareCollation("http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive", StringComparer.OrdinalIgnoreCase);
             return "ok";
         });
-        T("seqtype", () => XdmSequenceType.MakeSequenceType(XdmItemType.String, OccurrenceIndicator.ZeroOrMore).OccurrenceIndicator.ToDisplayString());
+        T("seqtype", () => XdmSequenceType.MakeSequenceType(XdmAtomicType.String, OccurrenceIndicator.ZeroOrMore).Occurrence.ToDisplayString());
         T("node.axis", () =>
         {
             var l = new List<string>();
-            using var it = doc.OutermostElement!.AxisIterator(Axis.Child);
+            using var it = doc.OutermostElement!.EnumerateAxis(XdmAxis.Child);
             while (it.MoveNext())
             {
                 l.Add(Fmt(it.Current.NodeKind));
@@ -416,7 +416,7 @@ public class ApiReferenceTests
         });
         T("xq.dynamic", () => xq.Compile("1 div 0").Load().Evaluate());
         T("xq.call", () => xq.Compile("declare function local:f($x as xs:integer) { $x * 2 }; 0").Load()
-            .CallFunction(new QName(Local, "f"), new XdmAtomicValue("4", XdmItemType.UntypedAtomic)));
+            .CallFunction(new QName(Local, "f"), new XdmAtomicValue("4", XdmAtomicType.UntypedAtomic)));
         T("xq.callMissing", () => xq.Compile("1").Load().CallFunction(new QName(Local, "g")));
         T("xq.resultType", () =>
         {

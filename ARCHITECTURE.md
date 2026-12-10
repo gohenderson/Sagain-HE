@@ -2472,10 +2472,41 @@ namespace-aware, as the Java's SAX parser isn't.
 
 Differences:
 
-- Names follow .NET and SaxonCS: Java getters are properties (`getNodeKind()` is
-  `NodeKind`, `size()` is `Count`); s9api's `ItemType` and `SequenceType` are `XdmItemType`
-  and `XdmSequenceType`, as in SaxonCS, so they don't clash with `Saxon.Type` and
-  `Saxon.Value`; interfaces take an `I` (`IDestination`, `IExtensionFunction`).
+- `Saxon.Api` takes the names and shapes of SaxonCS's published API (Saxonica's API reference
+  for SaxonCS 13: names and signatures only, not its text or its source), so that code written
+  for SaxonCS's `Saxon.Api` compiles against the port, apart from Saxon-EE and Saxon-PE features
+  and members that expose Saxonica's internal types. Where s9api and SaxonCS differ, SaxonCS's
+  name or shape is used; where s9api has something SaxonCS hasn't (`XdmStream`, the push API,
+  `ItemTypeFactory`, the XPath 4.0 axes), it stays. Otherwise names follow .NET: Java getters
+  are properties (`getNodeKind()` is `NodeKind`, `size()` is `Count`), and interfaces take an
+  `I` (`IDestination`, `IExtensionFunction`). In particular:
+  - s9api's `ItemType`, `SequenceType` and `Axis` are `XdmItemType`, `XdmSequenceType` and
+    `XdmAxis`. `ItemType`'s constants are instances of its subclasses, as in SaxonCS:
+    `XdmAtomicType` (the built-in atomic types; `XdmAtomicType.Instance` is
+    `xs:anyAtomicType`), `XdmNodeKind` (the node kinds: a class, not the Java's enum, so a node
+    kind is also an item type, compared with `==`), and `XdmAnyItemType`, `XdmAnyNodeType`,
+    `XdmAnyFunctionType`, `XdmAnyMapType` and `XdmAnyArrayType` (each an `Instance`).
+    `ERROR` and `NUMERIC` stay on `XdmItemType`.
+  - A sequence type's occurrence indicator is a `char` (`XdmSequenceType.ONE` is a space,
+    `ZERO` is `'0'`, and the others are `?`, `*` and `+`), as in SaxonCS; the Java's
+    `OccurrenceIndicator` enum is `XdmSequenceType.Occurrence`, and `MakeSequenceType` and
+    `XdmItemType.With` still take it.
+  - `XdmItem.IsNode()` and `IsAtomic()` are methods; `XdmValue` has `Empty`, an indexer,
+    `GetList`, `GetRange`, `Atomize`, `Simplify`, `AllMatch`, `AnyMatch` and LINQ-style
+    `Select` and `Where`; `XdmNode.AxisIterator` is `EnumerateAxis` (and `EnumerableOverAxis`),
+    `attribute(name)` is `GetAttributeValue(string)`, and a node has `NodeType` (System.Xml's
+    `XmlNodeType`) and `OuterXml`; `XdmAtomicValue`'s `getBooleanValue()` and the like are
+    `AsBoolean()`, `AsLong()`, `AsDouble()`, `AsQName()` and `AsBigDecimal()`, with
+    `AsDecimal()` giving a .NET `decimal`; `XdmMap.mapSize()` is `Size`, and `keySet()`,
+    `values()` and `entrySet()` are `KeySet()`, `Values()` and `EntrySet()`;
+    `XdmArray.arrayLength()` is `ArrayLength()` and `addMember` is `AppendMember`;
+    `XdmFunctionItem.getName()` is `FunctionName`. A `QName` converts to and from System.Xml's
+    `XmlQualifiedName` and LINQ to XML's `XName` (neither has a prefix).
+  - SaxonCS's steps are in `Saxon.Api` (`Step<TInput, TResult>`, `Steps`, `Predicates`), over
+    `IEnumerable` and `Predicate<T>`; s9api's own (`Step<T>`, `XdmStream`) stay in
+    `Saxon.Api.Streams`, and code that imports both namespaces names one of them in full.
+  - SaxonCS's `Implementation` and `Unwrap()` give the port's own engine objects (`INodeInfo`,
+    `IGroundedValue`), as the `Underlying...` properties do.
 - Java types become .NET ones: `java.time` values are `DateTimeOffset` and `DateTime`,
   `java.net.URI` is `System.Uri`, `File` is `FileInfo`, `Writer` and `OutputStream` are
   `TextWriter` and `Stream`, `Properties` are `OutputProperties`, `Comparator<String>` is

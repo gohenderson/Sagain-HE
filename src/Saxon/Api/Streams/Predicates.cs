@@ -130,7 +130,7 @@ public static class Predicates
 
     /// <summary>Whether the node has an attribute in no namespace.</summary>
     /// <param name="local">The attribute's local name.</param>
-    public static Func<XdmNode, bool> HasAttribute(string local) => item => item.Attribute(local) is not null;
+    public static Func<XdmNode, bool> HasAttribute(string local) => item => item.GetAttributeValue(local) is not null;
 
     /// <summary>Whether the node has an attribute.</summary>
     /// <param name="uri">The attribute's namespace URI.</param>
@@ -146,7 +146,7 @@ public static class Predicates
     /// <param name="local">The attribute's local name.</param>
     /// <param name="value">The value.</param>
     public static Func<XdmNode, bool> AttributeEq(string local, string value) =>
-        item => value == item.Attribute(local) && value is not null;
+        item => value == item.GetAttributeValue(local) && value is not null;
 
     /// <summary>Whether the node has an attribute with a value.</summary>
     /// <param name="uri">The attribute's namespace URI.</param>

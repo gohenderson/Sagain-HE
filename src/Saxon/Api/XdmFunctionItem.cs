@@ -28,14 +28,14 @@ public class XdmFunctionItem : XdmItem
     }
 
     /// <summary>The function's name, or null for an anonymous function.</summary>
-    public QName? Name =>
+    public QName? FunctionName =>
         ((IFunctionItem)UnderlyingValue).FunctionName is { } sq ? new QName(sq) : null;
 
     /// <summary>The function's arity.</summary>
     public int Arity => ((IFunctionItem)UnderlyingValue).Arity;
 
     /// <summary>False: a function item isn't an atomic value.</summary>
-    public override bool IsAtomicValue => false;
+    public override bool IsAtomic() => false;
 
     /// <summary>A built-in function as a function item, or null if there's none with that name and arity.</summary>
     /// <param name="processor">The processor.</param>
@@ -98,6 +98,12 @@ public class XdmFunctionItem : XdmItem
             }
         });
     }
+
+    /// <summary>Calls the function: <see cref="Call"/>, with the arguments first.</summary>
+    /// <param name="arguments">The arguments.</param>
+    /// <param name="processor">The processor.</param>
+    /// <exception cref="SaxonApiException">The call fails.</exception>
+    public XdmValue Invoke(XdmValue[] arguments, Processor processor) => Call(processor, arguments);
 
     /// <summary>
     /// Calls the function, converting the arguments to its declared types by the function

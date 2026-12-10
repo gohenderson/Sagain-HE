@@ -13,7 +13,8 @@ namespace Saxon.Api;
 /// <summary>An item in the XDM data model: a node, an atomic value or a function item.</summary>
 /// <remarks>
 /// The Java's covariant <c>getUnderlyingValue()</c> is <see cref="UnderlyingValue"/>, which
-/// hides <see cref="XdmValue.UnderlyingValue"/>. The deprecated <c>asMap()</c> is kept only
+/// hides <see cref="XdmValue.UnderlyingValue"/>. As in SaxonCS's published API,
+/// <see cref="IsNode"/> and <see cref="IsAtomic"/> are methods. The deprecated <c>asMap()</c> is kept only
 /// on <see cref="XdmMap"/>.
 /// </remarks>
 public abstract class XdmItem : XdmValue
@@ -26,8 +27,16 @@ public abstract class XdmItem : XdmValue
     }
 
     /// <summary>Wraps an item as the right kind of <see cref="XdmItem"/>, or null for null.</summary>
-    /// <param name="item">The item.</param>
-    protected internal static XdmItem? WrapItem(IItem? item) => item is null ? null : (XdmItem)Wrap(item);
+    /// <param name="value">The item.</param>
+    public static XdmItem? WrapItem(IItem? value) => value is null ? null : (XdmItem)Wrap(value);
+
+    /// <summary>Wraps a node, or null for null.</summary>
+    /// <param name="value">The node.</param>
+    public static XdmNode? WrapItem(INodeInfo? value) => value is null ? null : (XdmNode)Wrap(value);
+
+    /// <summary>Wraps an atomic value, or null for null.</summary>
+    /// <param name="value">The atomic value.</param>
+    public static XdmAtomicValue? WrapItem(AtomicValue? value) => value is null ? null : (XdmAtomicValue)Wrap(value);
 
     /// <summary>The underlying item.</summary>
     public new IItem UnderlyingValue => (IItem)base.UnderlyingValue;
@@ -67,10 +76,10 @@ public abstract class XdmItem : XdmValue
     }
 
     /// <summary>Whether the item is a node.</summary>
-    public bool IsNode => UnderlyingValue is INodeInfo;
+    public bool IsNode() => UnderlyingValue is INodeInfo;
 
     /// <summary>Whether the item is an atomic value.</summary>
-    public virtual bool IsAtomicValue => UnderlyingValue is AtomicValue;
+    public virtual bool IsAtomic() => UnderlyingValue is AtomicValue;
 
     /// <summary>1: an item is a sequence of one item.</summary>
     public override int Count => 1;

@@ -14,10 +14,12 @@ namespace Saxon.Api;
 
 /// <summary>A map, from atomic keys to values. Maps are immutable: the "updating" methods return a new map.</summary>
 /// <remarks>
-/// The Java's <c>keySet()</c>, <c>values()</c>, <c>entrySet()</c> and <c>asImmutableMap()</c>
-/// give .NET collections: <see cref="Keys"/>, <see cref="Values"/>, <see cref="Entries"/> and an
-/// <see cref="IReadOnlyDictionary{TKey, TValue}"/>. The deprecated <c>isEmpty()</c> and the
-/// unsupported <c>clear()</c> aren't kept.
+/// Shaped as in SaxonCS's published API: the Java's <c>mapSize()</c> is <see cref="Size"/>, and
+/// <c>keySet()</c>, <c>values()</c> and <c>entrySet()</c> give new .NET collections
+/// (<see cref="KeySet"/>, <see cref="Values"/>, and <see cref="EntrySet"/> of
+/// <see cref="DictionaryEntry"/>s, with <see cref="Entries"/> giving typed pairs). The deprecated
+/// <c>isEmpty()</c> is <see cref="IsEmpty"/>, as in SaxonCS. The unsupported <c>clear()</c> isn't
+/// kept.
 /// </remarks>
 public class XdmMap : XdmFunctionItem
 {
@@ -59,7 +61,7 @@ public class XdmMap : XdmFunctionItem
     public new MapItem UnderlyingValue => (MapItem)base.UnderlyingValue;
 
     /// <summary>The number of entries.</summary>
-    public int MapSize => UnderlyingValue.Size;
+    public int Size => UnderlyingValue.Size;
 
     /// <summary>A map with an entry added or replaced.</summary>
     /// <param name="key">The key.</param>
@@ -82,9 +84,15 @@ public class XdmMap : XdmFunctionItem
     public XdmMap Remove(XdmAtomicValue key) =>
         new(UnderlyingValue.Remove((key ?? throw new ArgumentNullException(nameof(key))).UnderlyingValue));
 
-    /// <summary>The keys.</summary>
-    public IReadOnlyCollection<XdmAtomicValue> Keys =>
-        UnderlyingValue.KeyValuePairs().Select(kvp => (XdmAtomicValue)Wrap(kvp.Key)).ToList();
+    /// <summary>The keys, as a new set.</summary>
+    public HashSet<XdmAtomicValue> KeySet() =>
+        new(UnderlyingValue.KeyValuePairs().Select(kvp => (XdmAtomicValue)Wrap(kvp.Key)));
+
+    /// <summary>The entries, as a new set of <see cref="DictionaryEntry"/>s (key and value).</summary>
+    public HashSet<DictionaryEntry> EntrySet() => new(Entries.Select(e => new DictionaryEntry(e.Key, e.Value)));
+
+    /// <summary>The map as a new dictionary.</summary>
+    public Dictionary<XdmAtomicValue, XdmValue> AsDictionary() => Entries.ToDictionary(e => e.Key, e => e.Value);
 
     /// <summary>The map as a read-only dictionary.</summary>
     public IReadOnlyDictionary<XdmAtomicValue, XdmValue> AsImmutableMap() => new ImmutableView(this);
@@ -94,7 +102,7 @@ public class XdmMap : XdmFunctionItem
         Entries.ToDictionary(e => e.Key, e => e.Value);
 
     /// <summary>Whether the map is empty.</summary>
-    public bool IsEmptyMap => UnderlyingValue.IsEmpty;
+    public bool IsEmpty() => UnderlyingValue.IsEmpty;
 
     /// <summary>Whether the map has an entry with a key.</summary>
     /// <param name="key">The key.</param>
@@ -141,8 +149,8 @@ public class XdmMap : XdmFunctionItem
         return v is null ? null : Wrap(v);
     }
 
-    /// <summary>The values.</summary>
-    public IReadOnlyCollection<XdmValue> Values =>
+    /// <summary>The values, as a new collection.</summary>
+    public ICollection<XdmValue> Values() =>
         UnderlyingValue.KeyValuePairs().Select(kvp => Wrap(kvp.Value)).ToList();
 
     /// <summary>The entries.</summary>
@@ -184,11 +192,11 @@ public class XdmMap : XdmFunctionItem
     {
         public XdmValue this[XdmAtomicValue key] => map.Get(key) ?? throw new KeyNotFoundException();
 
-        public IEnumerable<XdmAtomicValue> Keys => map.Keys;
+        public IEnumerable<XdmAtomicValue> Keys => map.KeySet();
 
-        public IEnumerable<XdmValue> Values => map.Values;
+        public IEnumerable<XdmValue> Values => map.Values();
 
-        public int Count => map.MapSize;
+        public int Count => map.Size;
 
         public bool ContainsKey(XdmAtomicValue key) => key is not null && map.ContainsKey(key);
 

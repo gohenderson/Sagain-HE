@@ -39,6 +39,22 @@ public class XdmValue : IEnumerable<XdmItem>
         _value = value ?? throw new ArgumentNullException(nameof(value));
     }
 
+    /// <summary>Makes a sequence of the items an enumerator gives.</summary>
+    /// <param name="items">The items.</param>
+    /// <exception cref="SaxonApiException">Reading the items fails.</exception>
+    public XdmValue(IEnumerator<XdmItem> items)
+        : this(Remaining(items ?? throw new ArgumentNullException(nameof(items))))
+    {
+    }
+
+    private static IEnumerable<XdmItem> Remaining(IEnumerator<XdmItem> items)
+    {
+        while (items.MoveNext())
+        {
+            yield return items.Current;
+        }
+    }
+
     /// <summary>Makes a sequence of items.</summary>
     /// <param name="items">The items.</param>
     /// <exception cref="SaxonApiException">Reading the items fails.</exception>
@@ -144,7 +160,131 @@ public class XdmValue : IEnumerable<XdmItem>
     public virtual int Count => _value.Length;
 
     /// <summary>Whether the sequence is empty.</summary>
-    public bool IsEmptySequence => _value.Head() is null;
+    public bool Empty => _value.Head() is null;
+
+    /// <summary>The item at a position, counted from 0: <see cref="ItemAt"/>.</summary>
+    /// <param name="index">The position.</param>
+    /// <exception cref="ArgumentOutOfRangeException">There's no item at that position.</exception>
+    public XdmItem this[int index] => ItemAt(index);
+
+    /// <summary>The items, as a list.</summary>
+    public IList<XdmItem> GetList() => new List<XdmItem>(this);
+
+    /// <summary>At most <paramref name="count"/> items from <paramref name="index"/> (counted from 0) on.</summary>
+    /// <param name="index">The first position.</param>
+    /// <param name="count">The number of items.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The index or count is negative.</exception>
+    public XdmValue GetRange(int index, int count)
+    {
+        if (index < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+        if (count < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(count));
+        }
+        return Subsequence(index, count);
+    }
+
+    /// <summary>The value atomized: the typed values of its items, in order.</summary>
+    /// <exception cref="SaxonApiException">An item can't be atomized (a function item, say).</exception>
+    public XdmValue Atomize()
+    {
+        try
+        {
+            return Wrap(Expr.Atomizer.Atomize(_value).Materialize());
+        }
+        catch (XPathException e)
+        {
+            throw new SaxonApiException(e);
+        }
+    }
+
+    /// <summary>
+    /// The value in its simplest form: <see cref="XdmEmptySequence.Instance"/> if it's empty, its
+    /// item if it has one, and otherwise itself.
+    /// </summary>
+    public XdmValue Simplify() => Count switch
+    {
+        0 => XdmEmptySequence.Instance,
+        1 => this is XdmItem ? this : ItemAt(0),
+        _ => this,
+    };
+
+    /// <summary>The underlying value: <see cref="UnderlyingValue"/>.</summary>
+    public IGroundedValue Unwrap() => _value;
+
+    /// <summary>Whether every item is a <typeparamref name="T"/> that satisfies a condition.</summary>
+    /// <param name="predicate">The condition.</param>
+    /// <typeparam name="T">The kind of item.</typeparam>
+    public bool AllMatch<T>(Predicate<T> predicate)
+    {
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
+        foreach (var item in this)
+        {
+            if (item is not T t || !predicate(t))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>Whether some item is a <typeparamref name="T"/> that satisfies a condition.</summary>
+    /// <param name="predicate">The condition.</param>
+    /// <typeparam name="T">The kind of item.</typeparam>
+    public bool AnyMatch<T>(Predicate<T> predicate)
+    {
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
+        foreach (var item in this)
+        {
+            if (item is T t && predicate(t))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>One sequence followed by another.</summary>
+    /// <param name="first">The first sequence.</param>
+    /// <param name="second">The second sequence.</param>
+    /// <typeparam name="TInput">The kind of item.</typeparam>
+    public static IEnumerable<TInput> Concat<TInput>(IEnumerable<TInput> first, IEnumerable<TInput> second) =>
+        System.Linq.Enumerable.Concat(first ?? throw new ArgumentNullException(nameof(first)),
+            second ?? throw new ArgumentNullException(nameof(second)));
+
+    /// <summary>The items a step gives from each item of this value that is a <typeparamref name="TInput"/>.</summary>
+    /// <param name="step">The step.</param>
+    /// <typeparam name="TInput">The kind of item the step takes.</typeparam>
+    /// <typeparam name="TResult">The kind of item the step gives.</typeparam>
+    public IEnumerable<TResult> Select<TInput, TResult>(Api.Step<TInput, TResult> step)
+    {
+        if (step is null)
+        {
+            throw new ArgumentNullException(nameof(step));
+        }
+        return System.Linq.Enumerable.SelectMany(System.Linq.Enumerable.OfType<TInput>(this), step.Invoke);
+    }
+
+    /// <summary>The items that are a <typeparamref name="T"/> and satisfy a condition.</summary>
+    /// <param name="predicate">The condition.</param>
+    /// <typeparam name="T">The kind of item.</typeparam>
+    public IEnumerable<T> Where<T>(Predicate<T> predicate)
+    {
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
+        return System.Linq.Enumerable.Where(System.Linq.Enumerable.OfType<T>(this), t => predicate(t));
+    }
 
     /// <summary>The item at a position, counted from 0.</summary>
     /// <param name="n">The position.</param>
@@ -302,12 +442,12 @@ public class XdmValue : IEnumerable<XdmItem>
 
     /// <summary>The child elements with a local name, in any namespace, of each node in this value.</summary>
     /// <param name="nodeName">The local name.</param>
-    public XdmStream<XdmNode> Select(string nodeName) => Select(Steps.Child(nodeName));
+    public XdmStream<XdmNode> Select(string nodeName) => Select(Streams.Steps.Child(nodeName));
 
     /// <summary>The child elements with a namespace URI and local name of each node in this value.</summary>
     /// <param name="uri">The namespace URI.</param>
     /// <param name="localName">The local name.</param>
-    public XdmStream<XdmNode> Select(string uri, string localName) => Select(Steps.Child(uri, localName));
+    public XdmStream<XdmNode> Select(string uri, string localName) => Select(Streams.Steps.Child(uri, localName));
 
     /// <summary>The items that satisfy a condition.</summary>
     /// <param name="predicate">The condition.</param>
@@ -322,7 +462,7 @@ public class XdmValue : IEnumerable<XdmItem>
         {
             throw new ArgumentNullException(nameof(type));
         }
-        if (!Cardinality.OccurrenceIndicatorAllows(type.OccurrenceIndicator, Count))
+        if (!Cardinality.OccurrenceIndicatorAllows(type.Occurrence, Count))
         {
             return false;
         }

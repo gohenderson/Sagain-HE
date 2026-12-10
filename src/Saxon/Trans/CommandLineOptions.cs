@@ -678,7 +678,7 @@ internal sealed class CommandLineOptions
         }
         foreach (var entry in _paramValues)
         {
-            paramSetter(QName.FromClarkName(entry.Key), new XdmAtomicValue(entry.Value, XdmItemType.UntypedAtomic));
+            paramSetter(QName.FromClarkName(entry.Key), new XdmAtomicValue(entry.Value, XdmAtomicType.UntypedAtomic));
         }
         ApplyFileParameters(processor, paramSetter);
         foreach (var entry in _paramExpressions)
@@ -754,7 +754,7 @@ internal sealed class CommandLineOptions
         var processor = compiler.Processor;
         foreach (var entry in _paramValues)
         {
-            compiler.SetParameter(QName.FromClarkName(entry.Key), new XdmAtomicValue(entry.Value, XdmItemType.UntypedAtomic));
+            compiler.SetParameter(QName.FromClarkName(entry.Key), new XdmAtomicValue(entry.Value, XdmAtomicType.UntypedAtomic));
         }
         foreach (var entry in _paramExpressions)
         {

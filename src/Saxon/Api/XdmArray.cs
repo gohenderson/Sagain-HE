@@ -35,6 +35,20 @@ public class XdmArray : XdmFunctionItem
 
     /// <summary>An array of members.</summary>
     /// <param name="members">The members.</param>
+    public XdmArray(List<XdmValue> members)
+        : this(FromMembers(members))
+    {
+    }
+
+    /// <summary>An array whose members are the items of a sequence, one each.</summary>
+    /// <param name="value">The sequence.</param>
+    public XdmArray(XdmValue value)
+        : this(FromMembers(value ?? throw new ArgumentNullException(nameof(value))))
+    {
+    }
+
+    /// <summary>An array of members.</summary>
+    /// <param name="members">The members.</param>
     public XdmArray(XdmValue[] members)
         : this(FromMembers(members))
     {
@@ -55,14 +69,14 @@ public class XdmArray : XdmFunctionItem
     }
 
     /// <summary>The number of members.</summary>
-    public int ArrayLength => UnderlyingValue.ArrayLength;
+    public int ArrayLength() => UnderlyingValue.ArrayLength;
 
     /// <summary>The member at a position (counted from 0).</summary>
     /// <param name="n">The position.</param>
     /// <exception cref="ArgumentOutOfRangeException">There's no member there.</exception>
     public XdmValue Get(int n)
     {
-        if (n < 0 || n >= ArrayLength)
+        if (n < 0 || n >= ArrayLength())
         {
             throw new ArgumentOutOfRangeException(nameof(n));
         }
@@ -79,7 +93,7 @@ public class XdmArray : XdmFunctionItem
         {
             throw new ArgumentNullException(nameof(value));
         }
-        if (n < 0 || n >= ArrayLength)
+        if (n < 0 || n >= ArrayLength())
         {
             throw new ArgumentOutOfRangeException(nameof(n));
         }
@@ -88,7 +102,7 @@ public class XdmArray : XdmFunctionItem
 
     /// <summary>An array with a member added at the end.</summary>
     /// <param name="value">The member.</param>
-    public XdmArray AddMember(XdmValue value) =>
+    public XdmArray AppendMember(XdmValue value) =>
         (XdmArray)Wrap(UnderlyingValue.Append((value ?? throw new ArgumentNullException(nameof(value))).UnderlyingValue));
 
     /// <summary>An array of this array's members followed by another's.</summary>
@@ -97,7 +111,7 @@ public class XdmArray : XdmFunctionItem
         (XdmArray)Wrap(UnderlyingValue.Concat((value ?? throw new ArgumentNullException(nameof(value))).UnderlyingValue));
 
     /// <summary>The members as a list.</summary>
-    public IList<XdmValue> AsList() => UnderlyingValue.Members().Select(Wrap).ToList();
+    public List<XdmValue> AsList() => UnderlyingValue.Members().Select(Wrap).ToList();
 
     /// <summary>The underlying array.</summary>
     public new ArrayItem UnderlyingValue => (ArrayItem)base.UnderlyingValue;
@@ -123,6 +137,10 @@ public class XdmArray : XdmFunctionItem
     /// <summary>An array of <c>xs:short</c> values.</summary>
     /// <param name="input">The values.</param>
     public static XdmArray MakeArray(short[] input) => new(input.Select(o => (XdmValue)new XdmAtomicValue(o)).ToList());
+
+    /// <summary>An array of <c>xs:unsignedByte</c> values.</summary>
+    /// <param name="input">The values.</param>
+    public static XdmArray MakeArray(byte[] input) => new((input ?? throw new ArgumentNullException(nameof(input))).Select(o => (XdmValue)new XdmAtomicValue(o)).ToList());
 
     /// <summary>An array of <c>xs:byte</c> values.</summary>
     /// <param name="input">The values.</param>
