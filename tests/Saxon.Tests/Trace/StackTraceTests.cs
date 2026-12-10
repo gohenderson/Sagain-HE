@@ -60,7 +60,7 @@ public class StackTraceTests
         {
             frame.Print(logger);
         }
-        Assert.IsType<ContextStackFrame.CallingApplication>(frames[^1]);
+        Assert.IsType<ContextStackFrame.CallingApplication>(frames[frames.Count - 1]);
         Assert.Equal(3, frames.OfType<ContextStackFrame.FunctionCall>().Count());
         Assert.All(frames.OfType<ContextStackFrame.FunctionCall>(), f => Assert.Equal("f:f", f.FunctionName!.DisplayName));
         Assert.Contains("  at xsl:call-template name=\"t\" (file:///s.xsl#4)", logger.Lines);
