@@ -462,7 +462,7 @@ public class XPathTests
     [InlineData("/r/none castable as xs:NMTOKENS?", true)]
     public void CastableToAListTypeAtomizesNodes(string xpath, bool expected)
     {
-        // SAXON-BUGS.md 111: the Java fails with a ClassCastException for a node.
+        // SAXON-BUGS.md 113: the Java fails with a ClassCastException for a node.
         var doc = Doc("<r><a id='x y'> x y</a><b>1</b><b>2</b><c>a,b</c></r>");
         Assert.Equal(expected, ((BooleanValue)Assert.Single(Run(xpath, doc))).EffectiveBooleanValue());
     }
@@ -470,7 +470,7 @@ public class XPathTests
     [Fact]
     public void TheEQNameOfXsNumericHasABrace()
     {
-        // SAXON-BUGS.md 112: the Java gives Q(http://www.w3.org/2001/XMLSchema}numeric.
+        // SAXON-BUGS.md 114: the Java gives Q(http://www.w3.org/2001/XMLSchema}numeric.
         Assert.Equal("Q{http://www.w3.org/2001/XMLSchema}numeric", Saxon.Type.NumericType.Instance.EQName);
     }
 }
