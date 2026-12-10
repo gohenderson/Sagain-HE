@@ -127,7 +127,7 @@ a test (CLAUDE.md).
 | 108 | `trace/TraceEventMulticaster.endRuleSearch` | Takes a `SimpleMode`, so it overloads the listener's method instead of overriding it: with two trace listeners, the end of a rule search reaches neither | [#79] | No |
 | 109 | `trace/TraceCodeInjector.injectClause` | Wraps every operand of a FLWOR clause, so `-TC` on a query with `order by` or `group by` fails with an `AssertionError` | [#79] | No |
 | 110 | `trace/XQueryCoverageCodeInjector.isApplicable` | Wraps the step of a `SimpleStepExpression`, so `-TC` on any query with a path such as `//item` fails with a `ClassCastException` | [#79] | No |
-| 111 | `expr/instruct/MemoFunction.MemoFunctionCache.sameValue` | Compares a sequence of nodes with a cached argument only up to the first node that isn't the same object, so a memo function can return the result cached for other nodes | [#84] | No |
+| 111 | `expr/instruct/MemoFunction.MemoFunctionCache.sameValue` | Compares a sequence of nodes with a cached argument only up to the first node that isn't the same object, so a memo function can return the result cached for other nodes | [#86] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1960,4 +1960,4 @@ owner of this repository.
 [#77]: https://github.com/gohenderson/XsltSharp/pull/77
 [#78]: https://github.com/gohenderson/XsltSharp/pull/78
 [#79]: https://github.com/gohenderson/XsltSharp/pull/79
-[#84]: https://github.com/gohenderson/XsltSharp/pull/84
+[#86]: https://github.com/gohenderson/XsltSharp/pull/86
