@@ -344,9 +344,7 @@ XQuery API (`Saxon.Query`), and counts, for each test set:
 - *N/A*: the test case's dependencies leave it out of Saxon-HE's XPath 3.1 (XQuery only,
   XPath 4.0, or with `--xquery`, XPath only and XQuery 4.0, schema awareness and other features HE hasn't got, XML 1.1 and the older editions of XML 1.0, and for now the
   dependencies the driver doesn't check, such as languages and calendars);
-- *not run*: the driver can't set up its environment (schemas) or check its
-  assertion (`serialization-matches`, and `assert-serialization-error` and `assert-xml` with
-  a file) yet. It lists
+- *not run*: the driver can't set up its environment (schemas, validated sources) yet. It lists
   why, most common first. An environment's resources (for `unparsed-text()` and `json-doc()`)
   are given by an `IResourceResolver` that maps each resource's URI, relative to the
   environment's file, to its file. An environment's source documents go into each
@@ -359,7 +357,8 @@ XQuery API (`Saxon.Query`), and counts, for each test set:
   `fn:deep-equal`. `assert-xml` serializes the result (`fn:serialize`, method xml, no XML
   declaration) and passes if the text is the expected text, or if both, without whitespace at
   their ends, parse (`fn:parse-xml-fragment`) to deep-equal fragments, which ignores namespace
-  prefixes. `assert-serialization-error` passes when the query fails with an error, as `error` does.
+  prefixes; with a `file`, the expected text is the file's, less any XML declaration, as in
+  Saxonica's driver. `assert-serialization-error` passes when the query fails with an error, as `error` does.
   A source with a URI can also be read by that URI through the resource resolver (as
   `fn:transform`'s `stylesheet-location` reads it). Saxon reads XML 1.0, fifth edition, so the `xml-version` dependencies "1.0" and "1.0:5+" are
   met and "1.1" and "1.0:4-" aren't. An environment's collations are the port's; the catalogue's own
@@ -378,7 +377,13 @@ finds them. A test case's library modules (its `module` elements) are given by a
 location hint, or, if none does, all those for the namespace. The configuration sets
 `XQueryMultipleModuleImports` (Saxon's `Feature.XQUERY_MULTIPLE_MODULE_IMPORTS`), as XQuery 3.1
 (4.12.2) asks for every module of an imported namespace, however it's reached (test case
-`modules-31`). Not run yet: environments with decimal formats. The assertions are still XPath
+`modules-31`). An environment's decimal formats are declared in the query's prolog (after its
+version declaration, if any), as Saxonica's driver does, since a query's static context has
+none of its own. When an assertion looks at the serialization (`serialization-matches`,
+`assert-serialization-error`), the query is run again into a serializer with the parameters its
+prolog declares (`declare option output:…`), as Saxonica's driver does; a serialization error
+is the query's error, and `serialization-matches` passes when its regular expression (XPath 3.0
+syntax, with the assertion's `flags`) matches somewhere in the text. The assertions are still XPath
 expressions; an `assert` has the result as its context item too when it's a single item, as
 test cases such as `modules-32` (`/result/impl = "hello"`) expect.
 It also says how many failures come from parts the port hasn't got yet (they throw
@@ -407,7 +412,7 @@ with the same counts and options as the QT3 driver:
   XML 1.0 only) and the `dtd` feature (an `XmlReader` doesn't report the attribute types a DTD
   declares, so DTD-declared IDs aren't IDs: ARCHITECTURE.md, the tiny tree), and the test
   cases Saxonica's runner leaves out. A `spec` dependency must include XSLT 3.0.
-- *not run*: `initial-function` and schemas. An environment's collections are registered
+- *not run*: schemas. An environment's collections are registered
   with the configuration (`uri=""` as the default collection), their sources parsed with
   their URIs as base URIs (a source `file#id` is the element with that ID).
 
@@ -416,8 +421,11 @@ on the controller. A principal package is compiled as the stylesheet; secondary 
 in the configuration's package library (so `fn:transform` finds them too), and are compiled
 when a package uses them. The principal source (role ".") becomes the global context item and the
 initial match selection; other sources with a URI are found by `doc()` through an
-`IResourceResolver`. The initial template, initial mode and its `select` are used as given;
-with none, templates are applied to the source, or `xsl:initial-template` is called. Messages
+`IResourceResolver`. The initial template, initial mode and its `select` are used as given.
+An initial function is called with its (non-static) `param`s as arguments, in order, as s9api's
+`Xslt30Transformer.CallFunction` does with a destination: it must be public, its arguments are
+coerced to the parameter types, and its result is the principal result. With none of these,
+templates are applied to the source, or `xsl:initial-template` is called. Messages
 are dropped. The result is a document (the raw result with `tree="no"`), and is serialized
 too, with the stylesheet's `xsl:output`, when the test asks for it or an assertion looks at
 the serialization. `assert-xml` (with or without a file) passes when the serialized result and

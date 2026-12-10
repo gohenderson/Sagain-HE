@@ -6,8 +6,8 @@
 // (catalog-schema.html) for what applies to Saxon-HE and how results are checked.
 //
 // A first slice: it loads the catalogue, sets up environments with source documents, namespaces
-// and parameters, and checks the assertions that don't need serialization or schemas. Tests
-// whose environment it can't set up yet are counted as "not run", with the reason.
+// and parameters, and checks the assertions that don't need schemas. Tests whose environment it
+// can't set up yet are counted as "not run", with the reason.
 
 using System.Globalization;
 using System.Xml.Linq;
@@ -109,7 +109,8 @@ internal sealed class Qt3Driver
 
     private TestSetResult RunTestSet(string name, string file)
     {
-        var set = XDocument.Load(file, LoadOptions.PreserveWhitespace).Root!; // an expected string may be whitespace
+        // An expected string may be whitespace; an assertion's file is relative to the set's.
+        var set = XDocument.Load(file, LoadOptions.PreserveWhitespace | LoadOptions.SetBaseUri).Root!;
         var dir = Path.GetDirectoryName(file)!;
         var localEnvironments = set.Elements(Fots + "environment")
             .Where(e => e.Attribute("name") is not null)
@@ -237,7 +238,9 @@ internal sealed class Qt3Driver
         try
         {
             environment.RegisterCollections();
-            var actual = _xquery ? EvaluateQuery(environment, xpath, modules) : Evaluate(environment, xpath);
+            var actual = _xquery
+                ? EvaluateQuery(environment, xpath, modules, NeedsSerialization(result))
+                : Evaluate(environment, xpath);
             var (ok, why) = Check(result, actual, environment);
             return new TestResult(name, ok ? Outcome.Pass : Outcome.Fail, why);
         }
@@ -279,8 +282,14 @@ internal sealed class Qt3Driver
         }
     }
 
-    // Compiles and runs the test as a query, giving its items or the error code.
-    private Actual EvaluateQuery(TestEnvironment env, string query, List<(string Uri, string? Location, string File)> modules)
+    // Whether an assertion looks at the query's serialized result.
+    private static bool NeedsSerialization(XElement assertion) =>
+        assertion.DescendantsAndSelf().Any(a => a.Name.LocalName is "serialization-matches" or "assert-serialization-error");
+
+    // Compiles and runs the test as a query, giving its items or the error code; and, when
+    // serialized is set, the result serialized with the query's own serialization parameters.
+    private Actual EvaluateQuery(TestEnvironment env, string query, List<(string Uri, string? Location, string File)> modules,
+        bool serialized)
     {
         try
         {
@@ -289,7 +298,7 @@ internal sealed class Qt3Driver
             {
                 sqc.ModuleUriResolver = new TestModuleResolver(modules);
             }
-            var expression = sqc.CompileQuery(query);
+            var expression = sqc.CompileQuery(env.WithDecimalFormats(query));
             var dqc = new DynamicQueryContext(_config);
             if (env.ContextItem is not null)
             {
@@ -305,7 +314,7 @@ internal sealed class Qt3Driver
                 {
                     items.Add(item);
                 }
-                return new Actual(items, null, null);
+                return new Actual(items, null, null) { Serialization = serialized ? Serialize(expression, dqc) : null };
             }
             finally
             {
@@ -316,6 +325,11 @@ internal sealed class Qt3Driver
         {
             return new Actual([], e.ErrorCodeQName?.LocalPart ?? "(no code)", e.Message);
         }
+        catch (SaxonApiException e)
+        {
+            // The serializer's errors (an unknown encoding or normalization form).
+            return new Actual([], e.ErrorCode?.LocalName ?? "(no code)", e.Message);
+        }
         catch (DriverException)
         {
             throw;
@@ -324,6 +338,20 @@ internal sealed class Qt3Driver
         {
             return new Actual([], null, e.GetType().Name + ": " + e.Message);
         }
+    }
+
+    // Runs the query again, serialized as its prolog's output declarations say, as Saxonica's
+    // driver does for the serialization assertions (a serialization error is the query's error).
+    private string Serialize(XQueryExpression expression, DynamicQueryContext dqc)
+    {
+        var exec = expression.Executable;
+        var pipe = _config.MakePipelineConfiguration();
+        pipe.SetHostLanguage(HostLanguage.XQuery, exec.TopLevelPackage!.HostLanguageVersion);
+        using var writer = new StringWriter(CultureInfo.InvariantCulture);
+        var serializer = new Processor(_config).NewSerializer(writer);
+        serializer.SetOutputProperty(Serializer.Property.SaxonSpecVersion, "3.1");
+        expression.Run(dqc, serializer.GetReceiver(pipe, exec.PrimarySerializationProperties));
+        return writer.ToString();
     }
 
     private static (bool Ok, string Why) Check(XElement assertion, Actual actual, TestEnvironment env)
@@ -430,16 +458,37 @@ internal sealed class Qt3Driver
                 }
             case "assert-xml":
                 {
-                    if (assertion.Attribute("file") is not null)
+                    var expected = text;
+                    if ((string?)assertion.Attribute("file") is { } file)
                     {
-                        throw new DriverException("assertion assert-xml from a file");
+                        // As Saxonica's driver: the file's text, without an XML declaration.
+                        expected = File.ReadAllText(new Uri(new Uri(assertion.BaseUri), file).LocalPath).Replace("\r\n", "\n", StringComparison.Ordinal);
+                        if (expected.StartsWith("<?xml", StringComparison.Ordinal))
+                        {
+                            expected = expected[(expected.IndexOf("?>", StringComparison.Ordinal) + 2)..];
+                        }
+                        expected = expected.Trim();
                     }
                     var got = SerializeXml(env, items);
-                    return Expect(got is not null && (got == text || SameXml(env, got, text)), "assert-xml " + text, actual);
+                    return Expect(got is not null && (got == expected || SameXml(env, got, expected)), "assert-xml " + expected, actual);
                 }
+            case "serialization-matches":
+                {
+                    // As Saxonica's driver: the regex (XPath 3.0 syntax, with the assertion's
+                    // flags) matches somewhere in the result serialized as the query says.
+                    if (actual.Serialization is null)
+                    {
+                        throw new DriverException("serialization-matches without a serialized result");
+                    }
+                    var regex = env.Configuration.CompileRegularExpression(StringView.Of(text).Tidy(),
+                        (string?)assertion.Attribute("flags") ?? "", "XP30", null);
+                    return Expect(regex.ContainsMatch(StringView.Of(actual.Serialization).Tidy()),
+                        "serialization-matches " + text, actual with { Items = [new StringValue(actual.Serialization)] });
+                }
+            case "assert-serialization-error":
+                // Serialized without an error.
+                return (false, "expected serialization error " + (string)assertion.Attribute("code")! + ", got " + actual.Describe());
             default:
-                // serialization-matches and assert-serialization-error depend on the query's
-                // serialization parameters, which the driver doesn't apply yet.
                 throw new DriverException("assertion " + kind);
         }
     }
@@ -543,6 +592,9 @@ internal sealed class Qt3Driver
 
     private sealed record Actual(IList<IItem> Items, string? ErrorCode, string? Message)
     {
+        /// <summary>The query's result serialized with its own parameters, when an assertion needs it.</summary>
+        public string? Serialization { get; init; }
+
         public string Describe()
         {
             if (ErrorCode is not null)
@@ -798,10 +850,6 @@ internal sealed class TestEnvironment
     /// </summary>
     public StaticQueryContext MakeQueryContext()
     {
-        if (_decimalFormats.Count > 0)
-        {
-            throw new DriverException("query environment with a decimal format");
-        }
         ((SuiteResources)_config.ResourceResolver!).Files = _resources;
         var sqc = new StaticQueryContext(_config)
         {
@@ -826,6 +874,46 @@ internal sealed class TestEnvironment
         }
         return sqc;
     }
+
+    /// <summary>The configuration the environment is set up in.</summary>
+    public Configuration Configuration => _config;
+
+    /// <summary>
+    /// The query with the environment's decimal formats declared in its prolog, as Saxonica's
+    /// driver does (a static context for queries has no decimal formats of its own): after a
+    /// version declaration, if it has one. An inconsistent declaration is the test's error.
+    /// </summary>
+    public string WithDecimalFormats(string query)
+    {
+        if (_decimalFormats.Count == 0)
+        {
+            return query;
+        }
+        var declarations = new System.Text.StringBuilder();
+        foreach (var df in _decimalFormats)
+        {
+            var name = (string?)df.Attribute("name");
+            declarations.Append(name is null ? "declare default decimal-format" : "declare decimal-format " + DecimalFormatName(df, name).EQName);
+            foreach (var attribute in df.Attributes())
+            {
+                if (attribute.Name.LocalName != "name" && attribute.Name.Namespace == XNamespace.None)
+                {
+                    declarations.Append(' ').Append(attribute.Name.LocalName).Append("=\"")
+                        .Append(attribute.Value.Replace("&", "&amp;", StringComparison.Ordinal).Replace("\"", "&quot;", StringComparison.Ordinal))
+                        .Append('"');
+                }
+            }
+            declarations.Append(";\n");
+        }
+        var version = VersionDeclaration.Match(query);
+        return version.Success
+            ? query[..version.Length] + "\n" + declarations + query[version.Length..]
+            : declarations + query;
+    }
+
+    // A version declaration at the start of a query, after any whitespace and comments.
+    private static readonly System.Text.RegularExpressions.Regex VersionDeclaration =
+        new(@"\A(?:\s|\(:[\s\S]*?:\))*xquery\s+(?:version|encoding)\b[^;]*;", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>Gives the external variables a query declares itself their values.</summary>
     public void SetParameters(DynamicQueryContext dqc)
