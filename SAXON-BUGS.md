@@ -133,6 +133,7 @@ a test (CLAUDE.md).
 | 114 | `type/NumericType.getEQName` | Gives `Q(http://www.w3.org/2001/XMLSchema}numeric`, with a parenthesis for the opening brace | [#89] | No |
 | 115 | `expr/TryCatch` (pull elaborator) | Returns a lazily evaluated variable lifted out of a loop from the `try` unevaluated, so its error isn't caught | [#94] | No |
 | 116 | `event/ReceivingContentHandler.makeAttributeMap` | With `RETAIN_DTD_ATTRIBUTE_TYPES` on, throws `IllegalStateException` for any document with a NOTATION attribute | [#95] | No |
+| 117 | `lib/CatalogResourceResolver.resolve` | A request for a DTD throws a `NullPointerException`: the name and public identifier aren't passed on | [#97] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1064,6 +1065,23 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Port:** returns null for a source with no stream or reader, as for a location hint, so the
   resolver fails with XQST0059.
 - **Test:** `ModuleImportTests.AModuleThatCantBeFoundIsXQST0059`.
+- **Reported to Saxonica:** no.
+
+### 117. `CatalogResourceResolver.resolve` throws for every DTD request
+
+- **Java:** `lib/CatalogResourceResolver.java`, `resolve()`, lines 100-124.
+- **What goes wrong:** the method copies the request's entity name and public identifier into
+  the xmlresolver request only when the nature is `EXTERNAL_ENTITY_NATURE`. For
+  `DTD_NATURE`, xmlresolver looks the document type up by its name, which is then always null,
+  and throws `NullPointerException: Name must not be null for DTD lookup`, so no catalog can
+  supply a DTD through `resolve()`, even by its system identifier or public identifier.
+- **Confirmed:** on the Java reference build: a `CatalogResourceResolver` with a catalog that
+  has a `doctype` entry for `mydoc` and a `public` entry for `-//Example//DTD Doc//EN`, asked
+  to resolve a `ResourceRequest` with `nature = DTD_NATURE` and `entityName = "mydoc"`, or
+  with `publicId = "-//Example//DTD Doc//EN"`, throws the `NullPointerException` both times.
+- **Port:** passes the name and public identifier on for a DTD too, and a DTD request with no
+  name is looked up by its system and public identifiers.
+- **Test:** `CatalogResourceResolverTests.ResolvesAsTheJavaDoes` (`dtdDoctype`, `dtdPublic`).
 - **Reported to Saxonica:** no.
 
 ## `net.sf.saxon.serialize`
@@ -2055,3 +2073,4 @@ owner of this repository.
 [#89]: https://github.com/gohenderson/XsltSharp/pull/89
 [#94]: https://github.com/gohenderson/XsltSharp/pull/94
 [#95]: https://github.com/gohenderson/XsltSharp/pull/95
+[#97]: https://github.com/gohenderson/XsltSharp/pull/97

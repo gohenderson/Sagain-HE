@@ -73,10 +73,13 @@ SDK (`global.json`).
   only and not shipped.
 - **Other packages only for a big job.** A well-known, maintained, widely used NuGet package
   may be added where the work is large and .NET Framework 4.8 has nothing suitable, especially
-  where Saxon itself uses a library for it (as it does for catalogs, with xmlresolver). Where
-  only a few small functions are needed, the port writes them instead (as with `BigDecimal`,
-  below). Each new package is named, with its reason, in the pull request that adds it and
-  here.
+  where Saxon itself uses a library for it. Where only a few small functions are needed, the
+  port writes them instead (as with `BigDecimal`, below). Each new package is named, with its
+  reason, in the pull request that adds it and here. XML catalogs, for which Saxon uses the
+  xmlresolver library, are written in the port too (`Lib.Catalog`, below): the library's .NET
+  package (XmlResolver 6.1) brings about thirty packages with it (NLog and
+  `Microsoft.Extensions.Configuration` among them), some of which don't support .NET 6 and 7
+  and some of which have known vulnerabilities, for a few hundred lines of catalog lookup.
 - **Support:** .NET 6, 7, 8 and 9 are past Microsoft's end of support (8 and 9 ended on
   10 November 2026), but are targeted on purpose; `CheckEolTargetFramework` is off so the SDK
   doesn't warn.
@@ -972,9 +975,10 @@ Shape (idiomatic .NET, same behaviour):
   Java gives a `SAXSource` with the configuration's parser.
 - `IUnparsedTextUriResolver.Resolve` takes the absolute URI as a string (the Java's
   `java.net.URI` is `JavaUri`, which is internal).
-- `Configuration.ResourceResolver` is null by default. The Java's default is a
-  `CatalogResourceResolver`, through the org.xmlresolver library (not ported); with no catalogs
-  it opens each resource it can and gives a `TypedStreamSource` whose content type (for a file)
+- `Configuration.ResourceResolver` is null by default, until the command line's `-catalog`
+  option sets a `CatalogResourceResolver` (below). The Java's default is a
+  `CatalogResourceResolver` with no catalogs, through the org.xmlresolver library, which
+  opens each resource it can and gives a `TypedStreamSource` whose content type (for a file)
   has no charset, so the port, reading the file with `DirectResourceResolver`, reads the same
   characters in the same encoding and gives the same errors, except bug 58 below.
 - `EntityResolverWrappingResourceResolver` is the parser's `XmlResolver` (the Java's is a SAX
@@ -1018,6 +1022,61 @@ Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `TextLinesIterator` (under `net.sf.saxon.tree.iter`) gives FOUT1200 for bytes that the given
   encoding can't decode, which `unparsed-text()` gives as FOUT1190; the port gives FOUT1190.
 
+### `net.sf.saxon.lib`: catalogs
+
+Ported: `CatalogResourceResolver` (its `resolve`, the features, and SAX's
+`resolveEntity(name, publicId, baseURI, systemId)` as `ResolveEntity`),
+`ConfigurableResourceResolver` as `IConfigurableResourceResolver`, and the command line's
+`-catalog` option (`CommandLineOptions.SetCatalogFiles`).
+
+The Java's `CatalogResourceResolver` wraps the xmlresolver library (org.xmlresolver 6.1.0);
+the port has its own catalog code instead (see "Targets"), `Lib.Catalog`, new in
+the port, which reads OASIS XML Catalogs 1.1 and looks URIs and external identifiers up as
+xmlresolver does: `uri` (with RDDL `nature` and `purpose`), `rewriteURI`, `uriSuffix`,
+`delegateURI`, `system`, `rewriteSystem`, `systemSuffix`, `delegateSystem`, `public` (with
+`prefer`), `delegatePublic`, `group`, `nextCatalog` and `xml:base`, and TR9401's `doctype` and
+`entity`; `urn:publicid:` URNs, public identifier normalization, `http:` matching `https:`,
+system identifiers compared case-blind on Windows and macOS, and the order catalogs are searched
+in. `ResolverFeatures` has the features that change lookups (`CatalogFiles`, `PreferPublic`,
+`UriForSystem`, `MergeHttps`, `FixWindowsSystemIdentifiers`), with xmlresolver's names and
+defaults.
+
+Shape (idiomatic .NET, same behaviour):
+
+- `CatalogManager` stands for xmlresolver's `XMLResolver`, its configuration and its catalog
+  manager; `CatalogResourceResolver(CatalogManager)` for the constructor that takes an
+  `XMLResolver`. Problems with catalogs (a document that isn't a catalog, an entry without the
+  attributes it needs) are reported with the same messages to `CatalogManager.Logger`
+  (standard error, where xmlresolver writes them); `-catalog` uses the command's.
+- `Configuration.ResourceResolver` stays null by default; `-catalog` sets a
+  `CatalogResourceResolver` when there's none, as the Java's `getResourceResolver()` makes one.
+
+Differences:
+
+- A URI no catalog maps gives null, so the next resolver (`DirectResourceResolver`) reads it;
+  xmlresolver opens it itself (its `ALWAYS_RESOLVE` feature, on by default). A resource a
+  catalog maps to that can't be opened gives null in both. Catalogs and the resources they map
+  to are read with `ResourceLoader`, so only `file:` URIs ([SECURITY.md](SECURITY.md));
+  xmlresolver reads any URL, including `jar:`, `classpath:` and `data:`.
+- Not ported from xmlresolver: catalogs from property files, the class path (the Java has the
+  xmlresolver-data jar's catalog of W3C DTDs and schemas on its class path, so it's searched
+  after the ones given) and `oasis-xml-catalog` processing instructions; catalogs in zip
+  files; RDDL; access restrictions (`ACCESS_EXTERNAL_*`); `MASK_JAR_URIS`; and the logger's
+  levels (warnings and errors are reported; xmlresolver's debug messages aren't).
+- Not ported from `CatalogResourceResolver`: `getExternalSubset` (SAX's `EntityResolver2`;
+  it throws in the Java, as a DTD request does below) and `resolveNamespace`, which nothing in
+  Saxon calls. Configuration files' `catalogFile` isn't ported, as configuration files aren't.
+
+Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `CatalogResourceResolver.resolve` passes the entity name and public identifier on only for
+  an external entity, so every DTD request throws a `NullPointerException` in xmlresolver; the
+  port passes them for a DTD too.
+
+Checked against the Java: `CatalogResourceResolverTests`, whose requests and expected answers
+were checked with the Java's `CatalogResourceResolver` on the same catalogs and files, and
+`-catalog` in `CommandLineReferenceTests` (`t.catalog*`, `q.catalog`).
+
 ### `net.sf.saxon.om` and `functions`: `doc()`, `doc-available()` and `document-uri()`
 
 Ported: `om.DocumentKey`, `om.DocumentPool`, `Controller.DocumentPool` and `RegisterDocument`,
@@ -1047,7 +1106,7 @@ Shape (idiomatic .NET, same behaviour):
   context's resource resolver (a transformer's, selector's or evaluator's) is asked before the
   configuration's.
 - With the Java's default resolver (a `CatalogResourceResolver`, from the org.xmlresolver
-  library, not ported), a URI that can't be resolved against the base, such as `doc(':')`,
+  library, which isn't the port's default), a URI that can't be resolved against the base, such as `doc(':')`,
   is FODC0005 ("Invalid URI …"); the port, with `DirectResourceResolver`, gives FODC0002,
   as the Java does with that resolver.
 
@@ -2813,8 +2872,7 @@ Differences:
   it into the exit code. With `-quit:off`, they throw `InvalidOperationException` (the Java's
   `RuntimeException`).
 - Options for what the port hasn't got end the command with exit code 2 and a message:
-  `-config` (no configuration files), `-catalog` (no catalog resolver; the message is the
-  Java's when the resolver isn't configurable), `-explain`, `-export`, `-init` (no
+  `-config` (no configuration files), `-explain`, `-export`, `-init` (no
   `Initializer`), `-or` (no `OutputURIResolver`) and `-stublib`; and as in the Java's
   Saxon-HE, `-scmin`, `-xsd`, `-stream:on` and `-update:on`. `-x`, `-y`, `-dtd:on` and
   `-xmlversion:1.1` fail as the features they set do. A `-mr` or `-r` class is a .NET class

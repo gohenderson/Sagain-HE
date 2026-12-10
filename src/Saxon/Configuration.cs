@@ -744,9 +744,10 @@ public partial class Configuration
 
     /// <summary>
     /// The resolver asked first for resources (documents, text files, …), or null. When it's
-    /// null, or gives null, the <see cref="DirectResourceResolver"/> reads the resource. In the
-    /// Java the default is a <c>CatalogResourceResolver</c> with no catalogs (XML catalogs
-    /// aren't ported), which gives null for everything.
+    /// null, or gives null, the <see cref="DirectResourceResolver"/> reads the resource. A
+    /// <see cref="CatalogResourceResolver"/> resolves URIs with XML catalogs (the command line's
+    /// <c>-catalog</c> option sets one). In the Java the default is a
+    /// <c>CatalogResourceResolver</c> with no catalogs; here it's null.
     /// </summary>
     public IResourceResolver? ResourceResolver { get; set; }
 

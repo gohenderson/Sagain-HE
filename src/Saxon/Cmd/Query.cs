@@ -37,6 +37,7 @@ public class Query
     // the Java leaves them to be closed when the process ends, but the port's commands can run
     // in a process that goes on (as the tests do), so they are closed when the run ends.
     private readonly List<Logger> _listenerLoggers = [];
+    private Source? _resolvedSource;
     private bool _allowExit = true;
 
     /// <summary>The configuration.</summary>
@@ -336,6 +337,10 @@ public class Query
             if (SourceXmlFileName is not null)
             {
                 sourceInput = ProcessSourceFile(SourceXmlFileName, UseUrls);
+                if (UseUrls || CommandLineOptions.IsImplicitUri(SourceXmlFileName))
+                {
+                    _resolvedSource = sourceInput;
+                }
             }
 
             if (Repeat > 1 && ShowTime)
@@ -511,6 +516,11 @@ public class Query
         {
             ErrorOutput.WriteLine(err2);
             Quit("Fatal error during query: " + err2.GetType().FullName + ": " + err2.Message, 2);
+        }
+        finally
+        {
+            CommandLineOptions.CloseResolvedSource(_resolvedSource);
+            _resolvedSource = null;
         }
     }
 

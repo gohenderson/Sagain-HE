@@ -56,6 +56,10 @@ public class CommandLineReferenceTests
         // The port's parser doesn't give a receiver's error the location being parsed (the
         // Java's ReceivingContentHandler does), and the port's resolver reads only file: URIs (SECURITY.md).
         ["t.fixedNsMissing"] = "exit=2|out=|err=Error \\n  SXXP0003  I/O error reported by XML parser processing unknown:nope. Caused by\\n  System.IO.IOException: The default resource resolver reads only file: URIs (SECURITY.md):\\n  unknown:nope\\nI/O error reported by XML parser processing unknown:nope\\n|file=",
+        // The catalog maps urn:example:missing to a file that isn't there, so (as in the Java)
+        // the URI is read as it is, which fails: the columns differ as above, and the port's
+        // resolver reads only file: URIs (SECURITY.md).
+        ["t.catalogTarget"] = "exit=2|out=|err=Error at char 5 in expression in xsl:sequence/@select on line 3 column 11 of missing.xsl:\\n  FODC0002  I/O error reported by XML parser processing urn:example:missing. Caused by\\n  System.IO.IOException: The default resource resolver reads only file: URIs (SECURITY.md):\\n  urn:example:missing\\nIn template xsl:initial-template on line 2 column 4 of missing.xsl:\\nI/O error reported by XML parser processing urn:example:missing\\n|file=",
         // Bug 25: the Java reports a syntax error in a query that stands alone one column early.
         ["q.static"] = "exit=2|out=|err=Static error in {1+} at char 4 of {dir}/ \\n  XPST0003  Unexpected token <eof> before ...\\nStatic error(s) in query\\n|file=",
         // As t.stackFunction: the outermost call, in an enclosed expression, is pushed in the Java.
