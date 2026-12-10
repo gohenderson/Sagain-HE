@@ -11,7 +11,9 @@ transpiled by tools that aren't published; this port is written in the open inst
 - `java/src/main/java/net/sf/saxon/…`: the Java original (read-only; `tools/extract-source.sh`).
 - `src/Saxon/…`: the port. Java packages become namespaces under `Saxon` (`net.sf.saxon.expr`
   → `Saxon.Expr`, `net.sf.saxon.s9api` → `Saxon.Api`), and folders follow the namespaces.
+- `src/Saxon.Cmd/`: the `sagain` command line ("The command line", below).
 - `tests/Saxon.Tests/…`: tests, by namespace.
+- `tests/Saxon.Qt3/`, `tests/Saxon.Xslt30/`: the W3C conformance drivers (TESTING.md).
 
 ## Traceability
 
@@ -2259,7 +2261,7 @@ Shape (idiomatic .NET, same behaviour):
   snapshot as a real tree (`openAncestors`, `closeAncestors`) are for streaming and aren't
   ported. `xsl:fork` runs its prongs in turn, as Saxon-HE does.
 - An element not ported yet is an `AbsentExtensionElement` that reports SXNP0001 ("not
-  supported yet by XsltSharp", `StyleNodeFactory.NotPortedErrorCode`) when compiled; at the top
+  supported yet by Sagain-HE", `StyleNodeFactory.NotPortedErrorCode`) when compiled; at the top
   level it isn't also reported as misplaced (XTSE0010).
 
 Not ported yet, each failing with SXNP0001 when a stylesheet uses it:
@@ -3048,8 +3050,8 @@ Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 Ported: `Transform` and `Query` (in `Saxon.Cmd`, as the namespace `Saxon.Query` takes the
 name), `CommandExitException`, `trans.CommandLineOptions` (internal, as in SaxonCS),
 `trans.Timer`, and for `-wrap`, `query.SequenceWrapper` and `QueryResult.wrap`. The program
-`src/Saxon.Cmd` (`xsltsharp`) runs them: `xsltsharp transform -s:source -xsl:stylesheet` and
-`xsltsharp query -q:query`, with Saxon's options, parameters (`name=value`, `+name=file`,
+`src/Saxon.Cmd` (`sagain`) runs them: `sagain transform -s:source -xsl:stylesheet` and
+`sagain query -q:query`, with Saxon's options, parameters (`name=value`, `+name=file`,
 `?name=expr`), serialization parameters (`!name=value`) and configuration features
 (`--name:value`). Fixed on the way, as the commands showed them: a query's dynamic error is
 reported to the error reporter (`Controller.reportFatalError`, from `XQueryExpression.run`); a
@@ -3060,13 +3062,13 @@ names its line.
 
 Differences:
 
-- The commands are `xsltsharp transform` and `xsltsharp query` (the Java's are classes, and
+- The commands are `sagain transform` and `sagain query` (the Java's are classes, and
   SaxonCS's `saxoncs transform`), and the usage message names them so. The port calls itself
   "SaxonCS-HE 13.1", as SaxonCS does, and `-t` shows the .NET version.
 - New in the port: `Transform.Output`, `Query.Output` (where the result goes without `-o`) and
   `ErrorOutput` (where messages go), so a program can run a command in its own process, as the
   tests do. A usage message and a static error in a query end the command by throwing
-  `CommandExitException` where the Java calls `System.exit`; `Execute` (and `xsltsharp`) turn
+  `CommandExitException` where the Java calls `System.exit`; `Execute` (and `sagain`) turn
   it into the exit code. With `-quit:off`, they throw `InvalidOperationException` (the Java's
   `RuntimeException`).
 - Options for what the port hasn't got end the command with exit code 2 and a message:

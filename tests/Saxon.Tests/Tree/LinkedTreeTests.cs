@@ -2,7 +2,7 @@
 // the Java bugs the port doesn't keep (SAXON-BUGS.md, 74 to 78). Expected answers follow the
 // Java source, corrected where it has those bugs.
 //
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 

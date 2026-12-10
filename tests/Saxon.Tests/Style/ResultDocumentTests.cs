@@ -2,7 +2,7 @@
 // its resolvers and the principal output gatekeeper. XsltReferenceTests checks the principal
 // results of stylesheets that use it against the Java.
 //
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
@@ -165,7 +165,7 @@ public class ResultDocumentTests
     [Fact]
     public void TheStandardResolverWritesFiles()
     {
-        var dir = Path.Combine(Path.GetTempPath(), "xsltsharp-rd-" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(Path.GetTempPath(), "sagain-rd-" + Guid.NewGuid().ToString("N"));
         try
         {
             var baseUri = new Uri(Path.Combine(dir, "principal.xml")).AbsoluteUri;

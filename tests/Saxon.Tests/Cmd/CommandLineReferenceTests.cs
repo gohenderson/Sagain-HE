@@ -6,7 +6,7 @@
 // says). This runs the same commands in the port, in this process, and expects the same, apart
 // from the Java bugs the port doesn't keep (SAXON-BUGS.md) and the differences named below.
 //
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
@@ -73,12 +73,12 @@ public class CommandLineReferenceTests
     };
 
     // The port names itself and its commands as SaxonCS does ("SaxonCS-HE 13.1 from Saxonica"),
-    // and its commands as "xsltsharp transform" and "xsltsharp query", where the Java has
+    // and its commands as "sagain transform" and "sagain query", where the Java has
     // "SaxonJ-HE" and its class names.
     private static string Rename(string javaLine) =>
         javaLine.Replace("SaxonJ-HE 13.1 from Saxonica", "SaxonCS-HE 13.1 from Saxonica")
-            .Replace("Format: net.sf.saxon.Transform options", "Format: xsltsharp transform options")
-            .Replace("Format: net.sf.saxon.Query options", "Format: xsltsharp query options");
+            .Replace("Format: net.sf.saxon.Transform options", "Format: sagain transform options")
+            .Replace("Format: net.sf.saxon.Query options", "Format: sagain query options");
 
     internal static string Show(string s, string dir)
     {

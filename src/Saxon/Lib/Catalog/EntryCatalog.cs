@@ -2,7 +2,7 @@
 // Catalogs 1.1, with the TR9401 extension entries), as the xmlresolver library Saxon's Java uses
 // reads them (its org.xmlresolver.catalog.entry and loaders.XmlLoader; ARCHITECTURE.md,
 // "lib: catalogs").
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.

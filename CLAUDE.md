@@ -1,4 +1,4 @@
-# CLAUDE.md: working on XsltSharp
+# CLAUDE.md: working on Sagain-HE
 
 A transparent, idiomatic C# port of Saxon-HE 13.1. Read README.md, ARCHITECTURE.md (the rules
 of the port), BUILDING.md, TESTING.md and SECURITY.md before changing things.

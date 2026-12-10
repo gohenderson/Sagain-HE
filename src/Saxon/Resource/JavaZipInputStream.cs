@@ -1,7 +1,7 @@
 // New in the port: a reader of ZIP files that behaves as java.util.zip.ZipInputStream does for
 // Saxon's JarCollection: it reads the entries in file order from their local headers, and gives
 // each entry's name, sizes, CRC, method, local extra field and time as java.util.zip.ZipEntry does.
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.

@@ -5,7 +5,7 @@
 // the same answers, except where SAXON-BUGS.md records a Java bug the port doesn't keep. Keep the
 // two in step: the format of the inputs is described in XsltReference.java.
 //
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 

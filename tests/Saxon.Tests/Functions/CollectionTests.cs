@@ -3,7 +3,7 @@
 // collection, XPath with no stylesheet, and xsl:strip-space. The xsl:strip-space answers were
 // checked against the Java (s9api, the same stylesheets on FunctionReference/coll).
 //
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 

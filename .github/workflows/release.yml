@@ -64,7 +64,7 @@ jobs:
           pre=""
           [[ "$VERSION" == *-* ]] && pre="--prerelease"
           gh release create "v$VERSION" artifacts/*.nupkg artifacts/*.snupkg -R "$GITHUB_REPOSITORY" --target "$SHA" \
-            --title "XsltSharp $VERSION" --generate-notes $pre
+            --title "Sagain-HE $VERSION" --generate-notes $pre
 
       - name: Push to nuget.org (when a key is set)
         env:

@@ -13,7 +13,7 @@
 //   java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/ExternalReference.java \
 //       tests/Saxon.Tests/Api/ExternalReference.inputs.txt > tests/Saxon.Tests/Api/ExternalReference.expected.txt
 //
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 

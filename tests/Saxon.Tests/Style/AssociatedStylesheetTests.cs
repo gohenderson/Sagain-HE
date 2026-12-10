@@ -5,7 +5,7 @@
 // apart from the Java bug the port doesn't keep (SAXON-BUGS.md, 112). The command line's -a is
 // checked in CommandLineReferenceTests.
 //
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 

@@ -1,6 +1,6 @@
 // New in the port: the part of Java's java.math.BigDecimal that Saxon uses, for xs:decimal.
 // .NET's decimal holds only 28 digits, and xs:decimal has no limit.
-// Copyright (c) the Saxon-HE.NET contributors.
+// Copyright (c) the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
