@@ -15,9 +15,8 @@ namespace Saxon.Functions;
 /// <summary>The function <c>fn:parse-xml()</c>: parses a string as an XML document.</summary>
 /// <remarks>
 /// The document is parsed as <see cref="Configuration.BuildDocumentTree(TextReader, string)"/>
-/// parses: its DTD is read for entities and attribute defaults, but nothing outside the
-/// document is fetched (SECURITY.md), where Saxon's Java parser reads an external DTD and
-/// external entities. As in SaxonCS, the string is parsed with a pull parser (the Java's
+/// parses: its DTD, external DTD and external entities are read, through the resource resolvers
+/// (only <c>file:</c> URIs by default: SECURITY.md), as Saxon's Java parser reads them. As in SaxonCS, the string is parsed with a pull parser (the Java's
 /// <c>parseXmlPull</c>), so every parsing error is FODC0006. Whitespace isn't stripped: the
 /// Java strips whitespace in element-only content, which only a DTD that declares it can show
 /// (<c>IgnorableSpaceStrippingRule</c>), and that isn't ported. XPath 4.0's options map and

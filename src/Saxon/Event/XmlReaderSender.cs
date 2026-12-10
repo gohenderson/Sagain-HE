@@ -7,8 +7,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
+using System.Xml.Schema;
 using Saxon.Api;
 using Saxon.Expr.Parser;
+using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
 using Saxon.Trans;
@@ -32,13 +34,17 @@ namespace Saxon.Event;
 /// instructions inside the DTD are left out.
 /// </para>
 /// <para>
-/// What an <see cref="XmlReader"/> can't tell, and so isn't sent: the types a DTD gives
-/// attributes (so DTD-declared ID and IDREF attributes aren't marked as such; <c>xml:id</c>
-/// still works) and unparsed entities. Elements at the top of an entity are only marked as such
-/// when the reader reports entity references (an <see cref="XmlReader"/> made by
-/// <see cref="XmlReader.Create(TextReader, XmlReaderSettings)"/> expands them without
-/// saying). Line and column numbers are where the reader places a node, which for an element is
-/// its name rather than the end of its start tag as with SAX.
+/// A reader made by <see cref="CreateReader(Configuration, TextReader, string)"/> reads the
+/// external DTD and external entities through the configuration's resource resolvers, and
+/// reports the types the DTD gives attributes, so DTD-declared ID and IDREF attributes are marked
+/// as such (or given their types, with <see cref="Feature.RetainDtdAttributeTypes"/>). The
+/// reader only knows an attribute's type when its element is declared too, and reports IDREFS,
+/// NMTOKENS and ENTITIES as IDREF, NMTOKEN and ENTITY; the declarations in the DTD's text
+/// (<see cref="DtdAttributeList"/>) fill these gaps (ARCHITECTURE.md). Nodes from an external
+/// entity have the entity's URI as their system ID, as with SAX, but entity references aren't
+/// reported, so elements at the top of an entity aren't marked as such. Unparsed entities
+/// aren't sent. Line and column numbers are where the reader places a node, which for an
+/// element is its name rather than the end of its start tag as with SAX.
 /// </para>
 /// </remarks>
 public static class XmlReaderSender
@@ -88,10 +94,9 @@ public static class XmlReaderSender
     }
 
     /// <summary>
-    /// The settings <see cref="Configuration.BuildDocumentTree(TextReader, string)"/> reads
-    /// with: a DTD is read (for entities and attribute defaults) but nothing outside the
-    /// document is fetched, so external entities and an external DTD are not read, and entity
-    /// expansion is capped at ten million characters (against "billion laughs" documents).
+    /// Reader settings that read a DTD (for entities and attribute defaults) but fetch nothing
+    /// outside the document, and cap entity expansion at ten million characters (against
+    /// "billion laughs" documents).
     /// </summary>
     public static XmlReaderSettings MakeReaderSettings() => new()
     {
@@ -103,6 +108,67 @@ public static class XmlReaderSender
         IgnoreProcessingInstructions = false,
         CloseInput = false,
     };
+
+    /// <summary>
+    /// The reader settings Saxon's parsing uses: as <see cref="MakeReaderSettings()"/>, but the
+    /// external DTD and external entities are read through the configuration's resource
+    /// resolvers (<see cref="EntityResolverWrappingResourceResolver"/>: only <c>file:</c> URIs
+    /// unless <see cref="Configuration.ResourceResolver"/> reads others), as the Java's parser
+    /// reads them.
+    /// </summary>
+    /// <param name="config">The configuration.</param>
+    public static XmlReaderSettings MakeReaderSettings(Configuration config)
+    {
+        var settings = MakeReaderSettings();
+        settings.XmlResolver = new EntityResolverWrappingResourceResolver(config);
+        return settings;
+    }
+
+    /// <summary>
+    /// Makes the reader <see cref="Configuration.BuildDocumentTree(TextReader, string)"/> and
+    /// the other parsing methods read a document with (<see cref="MakeReaderSettings(Configuration)"/>),
+    /// which also reports the types the DTD gives attributes, so that
+    /// <see cref="Send(XmlReader, IReceiver, string)"/> can mark ID and IDREF attributes.
+    /// </summary>
+    /// <param name="config">The configuration.</param>
+    /// <param name="input">The document's text.</param>
+    /// <param name="systemId">The document's URI, or null.</param>
+    public static XmlReader CreateReader(Configuration config, TextReader input, string? systemId) =>
+        WithDtdTypes(XmlReader.Create(input, MakeReaderSettings(config), systemId));
+
+    /// <summary>
+    /// Makes the reader for a document's bytes, detecting the encoding as XML does:
+    /// <see cref="CreateReader(Configuration, TextReader, string)"/>.
+    /// </summary>
+    /// <param name="config">The configuration.</param>
+    /// <param name="input">The document's bytes.</param>
+    /// <param name="systemId">The document's URI, or null.</param>
+    public static XmlReader CreateReader(Configuration config, Stream input, string? systemId) =>
+        WithDtdTypes(XmlReader.Create(input, MakeReaderSettings(config), systemId));
+
+    // XmlValidatingReader is the only reader in the base library that reports the type a DTD
+    // gives an attribute (its SchemaType). Validity errors are ignored, as a non-validating SAX
+    // parser does; well-formedness errors still fail the parse.
+#pragma warning disable CS0618 // XmlValidatingReader is obsolete
+    private static XmlValidatingReader WithDtdTypes(XmlReader reader)
+    {
+        var validating = new XmlValidatingReader(reader)
+        {
+            ValidationType = ValidationType.DTD,
+        };
+        // (Entity references aren't reported, EntityHandling.ExpandCharEntities: with it the
+        // validating reader hangs on a document that uses an entity.)
+        validating.ValidationEventHandler += (_, _) => { };
+        return validating;
+    }
+
+    // The type the DTD gives the attribute the reader is on (ID, IDREF, NMTOKEN, ... or CDATA),
+    // or null if the reader doesn't say (it's undeclared, or its element is).
+    private static XmlTokenizedType? DtdAttributeType(XmlReader reader) =>
+        reader is XmlValidatingReader v && v.SchemaType is XmlSchemaDatatype t ? t.TokenizedType : null;
+
+    private static bool ReportsDtdTypes(XmlReader reader) => reader is XmlValidatingReader;
+#pragma warning restore CS0618
 
     // The state of one parse: Java's ReceivingContentHandler.
     private sealed class Handler(XmlReader reader, IReceiver receiver, string? systemId, bool fragment)
@@ -120,11 +186,27 @@ public static class XmlReaderSender
         private int _levelInEntity;
         private int _defaultedAttributesAction;
         private bool _lineNumbering;
+        private bool _retainDtdAttributeTypes;
+        private string? _documentBaseUri;
+        private string? _internalSubset;
+        private string? _externalSubset;
+        private DtdAttributeList? _attributeList;
 
         private ILocation CurrentLocation =>
             _lineInfo is not null && _lineInfo.HasLineInfo()
-                ? new Loc(systemId, _lineInfo.LineNumber, _lineInfo.LinePosition)
-                : new Loc(systemId, -1, -1);
+                ? new Loc(CurrentSystemId, _lineInfo.LineNumber, _lineInfo.LinePosition)
+                : new Loc(CurrentSystemId, -1, -1);
+
+        // Inside an external entity, the entity's URI (as the Java's SAX locator gives it);
+        // otherwise the document's. (The reader gives the document's URI in its own form.)
+        private string? CurrentSystemId
+        {
+            get
+            {
+                var baseUri = reader.BaseURI;
+                return baseUri.Length == 0 || baseUri == _documentBaseUri ? systemId : baseUri;
+            }
+        }
 
         public void Run()
         {
@@ -140,9 +222,11 @@ public static class XmlReaderSender
             }
 
             _lineNumbering = config.LineNumbering;
+            _retainDtdAttributeTypes = config.GetBooleanProperty(Feature.RetainDtdAttributeTypes);
             StartDocument();
             while (reader.Read())
             {
+                _documentBaseUri ??= reader.BaseURI;
                 switch (reader.NodeType)
                 {
                     case XmlNodeType.Element:
@@ -186,6 +270,14 @@ public static class XmlReaderSender
                     case XmlNodeType.EndEntity:
                         _levelInEntity = _elementDepthWithinEntity.Pop();
                         break;
+                    case XmlNodeType.DocumentType:
+                        if (ReportsDtdTypes(reader))
+                        {
+                            _internalSubset = reader.Value;
+                            _externalSubset = reader.GetAttribute("SYSTEM");
+                        }
+
+                        break;
                     default:
                         // the XML declaration and the DTD: the DTD's comments and processing
                         // instructions are inside it, so none are reported
@@ -225,7 +317,7 @@ public static class XmlReaderSender
             var uri = reader.NamespaceURI;
             var localName = reader.LocalName;
             var rawName = reader.Name;
-            List<(string Uri, string Local, string QName, string Value, bool Defaulted)>? atts = null;
+            List<(string Uri, string Local, string QName, string Value, bool Defaulted, XmlTokenizedType Type)>? atts = null;
             if (reader.MoveToFirstAttribute())
             {
                 do
@@ -242,7 +334,7 @@ public static class XmlReaderSender
                     else
                     {
                         atts ??= [];
-                        atts.Add((reader.NamespaceURI, reader.LocalName, reader.Name, reader.Value, reader.IsDefault));
+                        atts.Add((reader.NamespaceURI, reader.LocalName, reader.Name, reader.Value, reader.IsDefault, AttributeType(rawName)));
                     }
                 }
                 while (reader.MoveToNextAttribute());
@@ -264,10 +356,10 @@ public static class XmlReaderSender
         }
 
         private IAttributeMap MakeAttributeMap(
-            List<(string Uri, string Local, string QName, string Value, bool Defaulted)> atts, ILocation location)
+            List<(string Uri, string Local, string QName, string Value, bool Defaulted, XmlTokenizedType Type)> atts, ILocation location)
         {
             var list = new List<AttributeInfo>(atts.Count);
-            foreach (var (uri, local, qname, value, defaulted) in atts)
+            foreach (var (uri, local, qname, value, defaulted, type) in atts)
             {
                 var properties = ReceiverOption.NamespaceOk;
                 if (defaulted)
@@ -285,11 +377,41 @@ public static class XmlReaderSender
                 }
 
                 var attCode = GetNodeName(uri, local, qname);
-                list.Add(new AttributeInfo(attCode, BuiltInAtomicType.UntypedAtomic, value, location, properties));
+                ISimpleType typeCode = BuiltInAtomicType.UntypedAtomic;
+                if (_retainDtdAttributeTypes)
+                {
+                    typeCode = RetainedType(type);
+                }
+                else if (type is XmlTokenizedType.ID)
+                {
+                    properties |= ReceiverOption.IsId;
+                }
+                else if (type is XmlTokenizedType.IDREF or XmlTokenizedType.IDREFS)
+                {
+                    properties |= ReceiverOption.IsIdref;
+                }
+
+                list.Add(new AttributeInfo(attCode, typeCode, value, location, properties));
             }
 
             return SequenceTool.AttributeMapFromList(list);
         }
+
+        // The type the Java gives a DTD attribute type with Feature.RetainDtdAttributeTypes.
+        // (Where the reader reports IDREFS, NMTOKENS or ENTITIES as IDREF, NMTOKEN or ENTITY
+        // and the DTD's text doesn't say which, AttributeType has guessed from the value.)
+        private static ISimpleType RetainedType(XmlTokenizedType type) => type switch
+        {
+            XmlTokenizedType.ID => BuiltInAtomicType.Id,
+            XmlTokenizedType.IDREF => BuiltInAtomicType.IdRef,
+            XmlTokenizedType.IDREFS => BuiltInListType.Idrefs,
+            XmlTokenizedType.NMTOKEN or XmlTokenizedType.ENUMERATION => BuiltInAtomicType.Nmtoken,
+            XmlTokenizedType.NMTOKENS => BuiltInListType.Nmtokens,
+            XmlTokenizedType.ENTITY => BuiltInAtomicType.Entity,
+            XmlTokenizedType.ENTITIES => BuiltInListType.Entities,
+            // CDATA; and NOTATION, for which the Java throws (SAXON-BUGS.md)
+            _ => BuiltInAtomicType.UntypedAtomic,
+        };
 
         // Java's getNodeName: a cache of names per namespace, keyed by the lexical QName so the
         // prefix is kept.
@@ -315,6 +437,63 @@ public static class XmlReaderSender
             }
 
             return n;
+        }
+
+        // The type the DTD gives the attribute the reader is on: as the reader reports it, or as
+        // the DTD's text declares it if the reader doesn't say (DtdAttributeList).
+        private XmlTokenizedType AttributeType(string elementName)
+        {
+            var type = DtdAttributeType(reader);
+            if (type is not null && !(_retainDtdAttributeTypes && type is XmlTokenizedType.IDREF or XmlTokenizedType.NMTOKEN or XmlTokenizedType.ENTITY))
+            {
+                return type.Value;
+            }
+            if (_internalSubset is not null)
+            {
+                _attributeList ??= ReadAttributeList();
+                if (_attributeList.TryGetType(elementName, reader.Name, out var declared))
+                {
+                    return declared;
+                }
+            }
+            if (type is null)
+            {
+                return XmlTokenizedType.CDATA;
+            }
+            // IDREF, NMTOKEN or ENTITY from the reader, which may be the list type: only the list
+            // type allows more than one token
+            return reader.Value.IndexOf(' ') < 0 ? type.Value : type.Value switch
+            {
+                XmlTokenizedType.IDREF => XmlTokenizedType.IDREFS,
+                XmlTokenizedType.NMTOKEN => XmlTokenizedType.NMTOKENS,
+                _ => XmlTokenizedType.ENTITIES,
+            };
+        }
+
+        private DtdAttributeList ReadAttributeList()
+        {
+            var list = new DtdAttributeList();
+            list.Add(_internalSubset!);
+            if (_externalSubset is not null)
+            {
+                // the parser has read it already; it's read again as text
+                try
+                {
+                    var resolver = new EntityResolverWrappingResourceResolver(receiver.PipelineConfiguration.Configuration);
+                    var uri = resolver.ResolveUri(
+                        string.IsNullOrEmpty(_documentBaseUri) ? null : new Uri(_documentBaseUri), _externalSubset);
+                    using var stream = (Stream)resolver.GetEntity(uri, null, typeof(Stream));
+                    // (the declarations' names are read rightly whatever ASCII-based encoding
+                    // a text declaration names)
+                    using var text = new StreamReader(stream, System.Text.Encoding.UTF8, true);
+                    list.Add(text.ReadToEnd());
+                }
+                catch (Exception e) when (e is IOException or XmlException or UriFormatException or UnauthorizedAccessException)
+                {
+                    // as if it had no declarations
+                }
+            }
+            return list;
         }
 
         private void EndElement()

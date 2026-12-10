@@ -92,8 +92,8 @@ public static class Sender
         try
         {
             using var reader = textReader is not null
-                ? XmlReader.Create(textReader, XmlReaderSender.MakeReaderSettings(), systemId)
-                : XmlReader.Create(stream!, XmlReaderSender.MakeReaderSettings(), systemId);
+                ? XmlReaderSender.CreateReader(config, textReader, systemId)
+                : XmlReaderSender.CreateReader(config, stream!, systemId);
             XmlReaderSender.Send(reader, receiver, systemId);
         }
         catch (IOException e)
