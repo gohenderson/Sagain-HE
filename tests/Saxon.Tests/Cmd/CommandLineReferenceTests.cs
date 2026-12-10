@@ -45,8 +45,8 @@ public class CommandLineReferenceTests
         ["t.dynamicError"] = "exit=2|out=|err=Error at char 13 in expression in xsl:sequence/@select on line 3 column 6 of err.xsl:\\n  E01  It went wrong\\nIt went wrong\\n|file=",
         ["t.terminate"] = "exit=2|out=|err=Hello from xsl:message\\nStopping\\nError on line 5 column 48 of msg.xsl:\\n  XTMM9000  Processing terminated by xsl:message at line 5 in msg.xsl\\nProcessing terminated by xsl:message at line 5 in msg.xsl\\n|file=",
         // The port's parser doesn't give a receiver's error the location being parsed (the
-        // Java's ReceivingContentHandler does), and the cause is .NET's exception.
-        ["t.fixedNsMissing"] = "exit=2|out=|err=Error \\n  SXXP0003  I/O error reported by XML parser processing\\n  {dir}/nope.xml. Caused by System.IO.FileNotFoundException: Could not find file '{dir}/nope.xml'.\\nI/O error reported by XML parser processing {dir}/nope.xml\\n|file=",
+        // Java's ReceivingContentHandler does), and the port's resolver reads only file: URIs (SECURITY.md).
+        ["t.fixedNsMissing"] = "exit=2|out=|err=Error \\n  SXXP0003  I/O error reported by XML parser processing unknown:nope. Caused by\\n  System.IO.IOException: The default resource resolver reads only file: URIs (SECURITY.md):\\n  unknown:nope\\nI/O error reported by XML parser processing unknown:nope\\n|file=",
         // Bug 25: the Java reports a syntax error in a query that stands alone one column early.
         ["q.static"] = "exit=2|out=|err=Static error in {1+} at char 4 of {dir}/ \\n  XPST0003  Unexpected token <eof> before ...\\nStatic error(s) in query\\n|file=",
         // An unexpected exception's stack trace is .NET's.
