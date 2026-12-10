@@ -2438,6 +2438,48 @@ Java bugs not kept:
   after reporting `component="*"` with a name that isn't a wildcard (SAXON-BUGS.md, 85; see
   `net.sf.saxon.style` above).
 
+### `net.sf.saxon.dom` and `tree.wrapper.AbstractNodeWrapper`: DOM and LINQ to XML wrappers
+
+SaxonCS's `DocumentBuilder.Wrap(XmlDocument)` and `Wrap(XDocument)` give an XDM view of a
+System.Xml DOM or LINQ to XML document without copying it; `Wrap(XdmNode, XmlNode)` and
+`Wrap(XdmNode, XNode)` wrap a node of a document wrapped already, and `XdmNode`'s
+`GetUnderlyingXmlNode` (and the obsolete `getUnderlyingXmlNode`) and `GetUnderlyingXNode` give
+the wrapped nodes back.
+
+- `Saxon.Dom.DocumentWrapper` and `DomNodeWrapper` are the Java's `DocumentWrapper` and
+  `DOMNodeWrapper` over `XmlNode` instead of `org.w3c.dom.Node`, on a port of
+  `AbstractNodeWrapper`. The rest of `net.sf.saxon.dom` (the DOM over Saxon's trees, the DOM
+  sender and the object model) isn't ported.
+- .NET's DOM has node kinds the W3C DOM hasn't. An `XmlDeclaration` is passed over, as a
+  document type is; `XmlWhitespace` and `XmlSignificantWhitespace` are text; and whitespace
+  outside the document element (kept with `PreserveWhitespace`) is passed over, as a parser
+  doesn't report it.
+- .NET's DOM gives an empty namespace URI where the W3C DOM gives null, so a declaration is
+  looked for whenever it's empty, which the Java does for a null one.
+- Nodes are equal if they wrap the same DOM node, and their order comes from their positions
+  among their siblings: the Java's DOM level 2 order, as .NET's DOM has no
+  `compareDocumentPosition`. There is no `setDOMLevel`, and no check that the configuration
+  knows the DOM's object model.
+- An attribute is an ID if the document's `GetElementById` finds its element by it (Java
+  `Attr.isId()`). A missing public ID of an unparsed entity is empty, as the tiny tree gives it.
+- The child iterator's `HasNext` looks ahead past the nodes passed over; the Java answers from
+  the position alone, which is wrong when only a document type, or .NET's whitespace after the
+  document element, is left.
+- `Saxon.Linq.XDocumentWrapper` and `XObjectWrapper`, new in the port, do the same over LINQ to
+  XML, built as the DOM wrapper is. Adjacent `XText` and `XCData` nodes are one text node. LINQ
+  to XML keeps namespaces, not prefixes, so an element's prefix is the one its namespace is
+  declared with in scope (none where it is the default namespace or isn't declared), an
+  attribute in an undeclared namespace has the prefix `ns0`, and the in-scope namespaces
+  include the names' own, as the DOM wrapper's do. There is no DTD: only `xml:id` attributes
+  are IDs, and there are no unparsed entities.
+- Neither applies the builder's whitespace stripping, tree model or validation, as the Java's
+  `DocumentBuilder.wrap` doesn't.
+
+Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `DocumentWrapper.getUnparsedEntityNames` gives a null name for every unparsed entity, as it
+  asks for the entity's DOM local name; the port gives its name (bug 119).
+
 ### `net.sf.saxon.s9api` and `s9api.streams`: the API (`Saxon.Api`)
 
 Ported: `Processor`, `DocumentBuilder`, `QName`, the XDM values (`XdmValue`, `XdmItem`,
@@ -2530,8 +2572,8 @@ Differences:
   configuration file (`Processor(Source)`). Configuration features are in "Configuration
   features" below.
 - There are no SAX or StAX bridges (`BuildingContentHandler`, `BuildingStreamWriter`,
-  `SAXDestination`), and `DocumentBuilder.Wrap` takes only an `INodeInfo`. `DocumentBuilder`
-  reads a `StreamSource`. In their place are SaxonCS's System.Xml bridges, new in the port:
+  `SAXDestination`). `DocumentBuilder` reads a `StreamSource`, and `DocumentBuilder.Wrap` takes
+  an `INodeInfo`, or (as in SaxonCS) an `XmlDocument` or `XDocument`, below. In their place are SaxonCS's System.Xml bridges, new in the port:
   - `XmlWriterDestination` writes the result to an `XmlWriter` as events (an internal
     `XmlWriterReceiver`; a namespace is written as an `xmlns` attribute where it differs from
     the parent's), flushing the writer at the end, or closing it if `CloseAfterUse` is set. An

@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
+using System.Xml.Linq;
 using Saxon.Api.Streams;
 using Saxon.Expr.Parser;
 using Saxon.Lib;
@@ -19,12 +20,15 @@ namespace Saxon.Api;
 /// <summary>A node in the XDM data model.</summary>
 /// <remarks>
 /// The Java's <c>getBaseURI()</c> and <c>getDocumentURI()</c> return a <c>java.net.URI</c>; here
-/// they're <see cref="System.Uri"/>. <c>asSource()</c> and <c>getExternalNode()</c> aren't
-/// ported: the port has no <c>Source</c> for an existing tree, nor wrappers for other models.
+/// they're <see cref="System.Uri"/>. For <c>getExternalNode()</c>, SaxonCS's
+/// <see cref="GetUnderlyingXmlNode"/> and <see cref="GetUnderlyingXNode"/> give the node of a
+/// wrapped DOM or LINQ to XML document.
 /// </remarks>
 /// <seealso cref="Sapling.SaplingDocument.ToXdmNode(Processor)"/>
 /// <seealso cref="Sapling.SaplingElement.ToXdmNode(Processor)"/>
+#pragma warning disable CA1708 // SaxonCS has both GetUnderlyingXmlNode and its obsolete synonym getUnderlyingXmlNode
 public class XdmNode : XdmItem
+#pragma warning restore CA1708
 {
     /// <summary>Wraps a node.</summary>
     /// <param name="node">The node.</param>
@@ -277,6 +281,25 @@ public class XdmNode : XdmItem
             }
         }
     }
+
+    /// <summary>The System.Xml DOM node this node wraps (<see cref="DocumentBuilder.Wrap(XmlDocument)"/>),
+    /// or null if it doesn't wrap one. (New in the port, as SaxonCS has it.)</summary>
+    /// <returns>The DOM node, or null.</returns>
+    public XmlNode? GetUnderlyingXmlNode() => (UnderlyingNode as Dom.DomNodeWrapper)?.UnderlyingXmlNode;
+
+    /// <summary>The System.Xml DOM node this node wraps, or null: SaxonCS's older name for
+    /// <see cref="GetUnderlyingXmlNode"/>.</summary>
+    /// <returns>The DOM node, or null.</returns>
+    [Obsolete("Use GetUnderlyingXmlNode().")]
+#pragma warning disable CA1707, IDE1006 // SaxonCS's name
+    public XmlNode? getUnderlyingXmlNode() => GetUnderlyingXmlNode();
+#pragma warning restore CA1707, IDE1006
+
+    /// <summary>The LINQ to XML node this node wraps (<see cref="DocumentBuilder.Wrap(XDocument)"/>),
+    /// or null if it doesn't wrap one, or wraps an attribute, which isn't an
+    /// <see cref="XNode"/>. (New in the port, as SaxonCS has it.)</summary>
+    /// <returns>The LINQ to XML node, or null.</returns>
+    public XNode? GetUnderlyingXNode() => (UnderlyingNode as Linq.XObjectWrapper)?.UnderlyingXObject as XNode;
 
     /// <summary>
     /// Writes the node to a System.Xml <see cref="XmlWriter"/>, as events: a document node as its
