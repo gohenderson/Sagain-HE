@@ -16,6 +16,7 @@ using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
+using NamespaceConstant = Saxon.Lib.NamespaceConstant;
 
 namespace Saxon.Query;
 
@@ -79,7 +80,7 @@ public class QueryModule : IStaticContext
         _libraryVariables = new Dictionary<StructuredQName, GlobalVariable>(10);
         Init(sqc);
         var pd = new PackageData(Configuration);
-        pd.SetHostLanguage(HostLanguage.XQuery, XPathVersion);
+        pd.SetHostLanguage(HostLanguage.XQUERY, XPathVersion);
         pd.IsSchemaAware = IsSchemaAware;
         PackageData = pd;
         foreach (var variable in sqc.DeclaredGlobalVariables)
@@ -761,7 +762,7 @@ public class QueryModule : IStaticContext
 
     /// <inheritdoc/>
     public DecimalFormatManager DecimalFormatManager =>
-        _decimalFormatManager ??= new DecimalFormatManager(HostLanguage.XQuery, XPathVersion);
+        _decimalFormatManager ??= new DecimalFormatManager(HostLanguage.XQUERY, XPathVersion);
 
     /// <summary>Reports a static error to the user's error reporter, unless it has been
     /// reported already.</summary>

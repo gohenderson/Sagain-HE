@@ -148,10 +148,10 @@ public class StandardErrorReporter : StandardDiagnostics, IErrorReporter
         }
         var langText = error.HostLanguage switch
         {
-            HostLanguage.XQuery => "in query ",
-            HostLanguage.XPath => "in expression ",
-            HostLanguage.XmlSchema => "in schema ",
-            HostLanguage.XsltPattern => "in pattern ",
+            HostLanguage.XQUERY => "in query ",
+            HostLanguage.XPATH => "in expression ",
+            HostLanguage.XML_SCHEMA => "in schema ",
+            HostLanguage.XSLT_PATTERN => "in pattern ",
             _ => "",
         };
         var kind = error.IsTypeError ? "Type error " : error.IsStaticError ? "Static error " : "Error ";

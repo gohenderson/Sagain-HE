@@ -12,6 +12,7 @@ using Saxon.Ma.Trie;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type;
+using TreeModel = Saxon.Om.TreeModel;
 
 namespace Saxon.Sapling;
 
@@ -291,7 +292,7 @@ public class SaplingElement : SaplingNode
         }
         try
         {
-            return (XdmNode)XdmValue.Wrap(ToNodeInfo(processor.UnderlyingConfiguration));
+            return (XdmNode)XdmValue.Wrap(ToNodeInfo(processor.Implementation));
         }
         catch (XPathException e)
         {
@@ -315,7 +316,7 @@ public class SaplingElement : SaplingNode
         try
         {
             var processor = new Processor(configuration);
-            return (XdmNode)XdmValue.Wrap(ToNodeInfo(processor.UnderlyingConfiguration));
+            return (XdmNode)XdmValue.Wrap(ToNodeInfo(processor.Implementation));
         }
         catch (XPathException e)
         {

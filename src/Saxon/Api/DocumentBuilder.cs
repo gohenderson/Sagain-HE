@@ -17,18 +17,27 @@ namespace Saxon.Api;
 /// Builds XDM document trees from XML sources. Make one with
 /// <see cref="Processor.NewDocumentBuilder"/>. (Java <c>s9api.DocumentBuilder</c>.)
 /// </summary>
-/// <remarks>Saxon-HE has no schema validation; the port's parser has no DTD validation, no SAX
-/// or StAX building, and reports errors as exceptions, so there is no schema validator,
-/// building content handler or stream writer, or error reporter (ARCHITECTURE.md).</remarks>
+/// <remarks>Saxon-HE has no schema validation; the port's parser has no DTD validation and no SAX
+/// or StAX building, so there is no schema validator, document projection, or building content
+/// handler or stream writer (ARCHITECTURE.md).</remarks>
 public class DocumentBuilder
 {
     private readonly Configuration _config;
     private Uri? _baseUri;
+    private SchemaValidationMode _schemaValidationMode = SchemaValidationMode.Unspecified;
 
     internal DocumentBuilder(Configuration config) => _config = config;
 
-    /// <summary>The kind of tree to build: the tiny tree by default.</summary>
-    public TreeModel TreeModel { get; set; } = TreeModel.TinyTree;
+    /// <summary>The kind of tree to build: the tiny tree by default.
+    /// <see cref="Api.TreeModel.Unspecified"/> uses the configuration's default tree model.</summary>
+    public TreeModel TreeModel
+    {
+        get => TreeModels.FromEngine(UnderlyingTreeModel);
+        set => UnderlyingTreeModel = value.ToEngine();
+    }
+
+    /// <summary>The engine's tree model to build, or null for the configuration's default.</summary>
+    internal Om.TreeModel? UnderlyingTreeModel { get; set; } = Om.TreeModel.TinyTree;
 
     /// <summary>Whether to keep line and column numbers in the tree.</summary>
     public bool LineNumbering { get; set; }
@@ -49,9 +58,46 @@ public class DocumentBuilder
     }
 #pragma warning restore CA1822
 
-    /// <summary>Which whitespace text nodes to remove: <see cref="WhitespaceStrippingPolicy.Unspecified"/>
+    /// <summary>Which whitespace text nodes to remove: <see cref="WhitespacePolicy.Unspecified"/>
     /// by default.</summary>
-    public WhitespaceStrippingPolicy WhitespaceStrippingPolicy { get; set; } = WhitespaceStrippingPolicy.Unspecified;
+    public WhitespacePolicy WhitespacePolicy { get; set; } = WhitespacePolicy.Unspecified;
+
+    /// <summary>
+    /// Whether to validate documents against a schema. Saxon-HE has no schema processor, so
+    /// <see cref="SchemaValidationMode.Strict"/> and <see cref="SchemaValidationMode.Lax"/>
+    /// throw <see cref="NotSupportedException"/>; the others build an untyped tree.
+    /// </summary>
+    public SchemaValidationMode SchemaValidationMode
+    {
+        get => _schemaValidationMode;
+        set => _schemaValidationMode = SchemaValidationModes.Check(value);
+    }
+
+    /// <summary>
+    /// The name the document element must have when a document is validated against a schema,
+    /// or null for any. Saxon-HE doesn't validate, so the name is kept but not checked, as in
+    /// Saxon-HE's Java.
+    /// </summary>
+    public QName? TopLevelElementName { get; set; }
+
+    /// <summary>
+    /// Receives the errors from parsing, or null for none. A document that isn't well-formed
+    /// is reported here, then <c>Build</c> throws <see cref="SaxonApiException"/>.
+    /// </summary>
+    public ErrorReporter? ErrorReporter { get; set; }
+
+    /// <summary>
+    /// Finds the document that <see cref="Build(Uri)"/> is asked for, or null to fetch it as
+    /// usual. Its request has the nature <see cref="ResourceRequest.XML_NATURE"/>.
+    /// </summary>
+    public ResourceResolver? XmlDocumentResolver { get; set; }
+
+    /// <summary>
+    /// Opens the document that <see cref="Build(Uri)"/> is asked for when
+    /// <see cref="XmlDocumentResolver"/> doesn't find it, or null to fetch it as usual (only
+    /// <c>file:</c> URIs are read: SECURITY.md).
+    /// </summary>
+    public XmlResolver? XmlResolver { get; set; }
 
     /// <summary>The base URI of documents whose source has no system ID; must be absolute.</summary>
     /// <exception cref="ArgumentException">The URI is relative.</exception>
@@ -113,6 +159,27 @@ public class DocumentBuilder
             throw new ArgumentException("Supplied URI must be absolute", nameof(uri));
         }
         var systemId = uri.Fragment.Length == 0 ? uri.AbsoluteUri : uri.GetLeftPart(UriPartial.Query);
+        if (XmlDocumentResolver is { } resolver)
+        {
+            var request = new Lib.ResourceRequest { Uri = systemId, Nature = Lib.ResourceRequest.XmlNature };
+            if (resolver(new ResourceRequest(request)) is { } resource)
+            {
+                if (resource is NodeResource { Node: var node } && node.NodeKind == XdmNodeKind.Document)
+                {
+                    return node;
+                }
+                var resolved = ApiResources.AsSource(resource);
+                resolved.SystemId ??= systemId;
+                return Build(resolved);
+            }
+        }
+        if (XmlResolver?.GetEntity(new Uri(systemId), null, typeof(Stream)) is Stream stream)
+        {
+            using (stream)
+            {
+                return Build(new StreamSource(stream, systemId));
+            }
+        }
         return Build(new StreamSource((Stream?)null, systemId));
     }
 
@@ -182,7 +249,7 @@ public class DocumentBuilder
         try
         {
             var pipe = _config.MakePipelineConfiguration();
-            var builder = (TreeModel ?? TreeModel.TinyTree).MakeBuilder(pipe);
+            var builder = (UnderlyingTreeModel ?? _config.DefaultTreeModel).MakeBuilder(pipe);
             // As the Java's Configuration.buildDocumentTree: the configuration's line numbering too
             builder.LineNumbering = LineNumbering || _config.LineNumbering;
             builder.SystemId = systemId;
@@ -197,8 +264,15 @@ public class DocumentBuilder
         }
         catch (XPathException e)
         {
-            throw new SaxonApiException(e);
+            throw Report(e);
         }
+    }
+
+    // As the Java's parse options' error reporter: the parser's errors go to it as well.
+    private SaxonApiException Report(XPathException e)
+    {
+        ErrorReporter?.Invoke(new Error(new XmlProcessingException(e)));
+        return new SaxonApiException(e);
     }
 
     /// <summary>Wraps a node as an <see cref="XdmNode"/>. The port has no external object
@@ -242,7 +316,7 @@ public class DocumentBuilder
         }
         catch (XPathException e)
         {
-            throw new SaxonApiException(e);
+            throw Report(e);
         }
     }
 
@@ -270,12 +344,12 @@ public class DocumentBuilder
     // The Java's getParseOptions, applied as config.buildDocumentTree and Sender apply them.
     private IReceiver MakeStripper(IReceiver next)
     {
-        var policy = WhitespaceStrippingPolicy;
-        if (policy is null || policy == WhitespaceStrippingPolicy.Unspecified)
+        var policy = WhitespacePolicy;
+        if (policy is null || policy == WhitespacePolicy.Unspecified)
         {
             return next;
         }
-        if (policy.Ordinal == WhitespaceStrippingPolicy.PolicyXslt)
+        if (policy.Ordinal == WhitespacePolicy.PolicyXslt)
         {
             return policy.MakeStripper(next);
         }

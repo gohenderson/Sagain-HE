@@ -176,7 +176,7 @@ public abstract class XdmItemType : IEquatable<XdmItemType>
                 var @base = st.BaseType;
                 if (@base is null)
                 {
-                    return "Q{" + NamespaceConstant.Schema + "}anyType";
+                    return "Q{" + Lib.NamespaceConstant.Schema + "}anyType";
                 }
                 st = @base;
             }

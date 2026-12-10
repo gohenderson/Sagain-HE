@@ -31,7 +31,7 @@ public class XsltCompiler
     internal XsltCompiler(Processor processor)
     {
         Processor = processor;
-        _config = processor.UnderlyingConfiguration;
+        _config = processor.Implementation;
         UnderlyingCompilerInfo = new CompilerInfo(_config.DefaultXsltCompilerInfo)
         {
             TargetEdition = _config.EditionCode,

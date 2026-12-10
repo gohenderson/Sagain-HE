@@ -17,6 +17,7 @@ using Saxon.Trans;
 using Saxon.Tree.Tiny;
 using Saxon.Type;
 using Saxon.Value;
+using NamespaceConstant = Saxon.Lib.NamespaceConstant;
 
 namespace Saxon.Expr.Instruct;
 

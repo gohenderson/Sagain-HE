@@ -89,7 +89,7 @@ public class Compilation
         if (PackageData is null)
         {
             var pd = new PackageData(Configuration);
-            pd.SetHostLanguage(HostLanguage.Xslt, CompilerInfo.XsltVersion);
+            pd.SetHostLanguage(HostLanguage.XSLT, CompilerInfo.XsltVersion);
             pd.IsSchemaAware = _schemaAware;
             _packageData = pd;
         }
@@ -324,7 +324,7 @@ public class Compilation
     /// <summary>Reports an error to the error reporter, unless it has been reported already, and counts it.</summary>
     public void ReportError(XPathException err)
     {
-        err.SetHostLanguage(HostLanguage.Xslt);
+        err.SetHostLanguage(HostLanguage.XSLT);
         var el = CompilerInfo.ErrorReporter ?? Configuration.MakeErrorReporter();
         if (!err.HasBeenReported)
         {
@@ -351,7 +351,7 @@ public class Compilation
     /// <summary>Reports a warning.</summary>
     public void ReportWarning(XPathException err)
     {
-        err.SetHostLanguage(HostLanguage.Xslt);
+        err.SetHostLanguage(HostLanguage.XSLT);
         var reporter = CompilerInfo.ErrorReporter ?? Configuration.MakeErrorReporter();
         reporter.Report(new XmlProcessingException(err) { IsWarning = true });
     }
@@ -360,7 +360,7 @@ public class Compilation
     public void ReportWarning(string message, string errorCode, ILocation location)
     {
         var error = new XmlProcessingIncident(message, errorCode, location).AsWarning();
-        error.HostLanguage = HostLanguage.Xslt;
+        error.HostLanguage = HostLanguage.XSLT;
         CompilerInfo.ErrorReporter.Report(error);
     }
 

@@ -273,7 +273,7 @@ public sealed class QName : IEquatable<QName>
     /// <summary>The underlying name.</summary>
     public StructuredQName StructuredQName => _sqName;
 
-    private static QName Xs(string local) => new("xs", NamespaceConstant.Schema, local);
+    private static QName Xs(string local) => new("xs", Lib.NamespaceConstant.Schema, local);
 
 #pragma warning disable CS1591 // The names of XML Schema's built-in types.
     public static readonly QName XsString = Xs("string");

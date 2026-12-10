@@ -299,5 +299,5 @@ public class XQueryExpression : ILocation, Trace.ITraceableComponent
     public ILocation SaveLocation() => this;
 
     /// <summary>The host language.</summary>
-    public static HostLanguage HostLanguage => HostLanguage.XQuery;
+    public static HostLanguage HostLanguage => HostLanguage.XQUERY;
 }

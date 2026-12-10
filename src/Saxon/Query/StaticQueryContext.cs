@@ -112,7 +112,7 @@ public class StaticQueryContext
 
     /// <summary>Makes the executable a query is compiled into.</summary>
     public Executable MakeExecutable() =>
-        new(Configuration) { IsSchemaAware = IsSchemaAware, HostLanguage = HostLanguage.XQuery };
+        new(Configuration) { IsSchemaAware = IsSchemaAware, HostLanguage = HostLanguage.XQUERY };
 
     /// <summary>Whether queries are schema-aware (never, in Saxon-HE).</summary>
     public static bool IsSchemaAware => false;

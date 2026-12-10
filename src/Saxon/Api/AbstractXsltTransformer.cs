@@ -272,7 +272,7 @@ public abstract class AbstractXsltTransformer
     // TreeReceiver.)
     private protected IReceiver GetReceivingTransformer(XsltController controller, GlobalParameterSet parameters, IDestination finalDestination)
     {
-        var builder = TreeModel.TinyTree.MakeBuilder(controller.MakePipelineConfiguration());
+        var builder = Om.TreeModel.TinyTree.MakeBuilder(controller.MakePipelineConfiguration());
         builder.Durability = Durability.Lasting;
         IReceiver stripper = controller.MakeStripper(builder);
         return new TransformingReceiver(this, stripper, builder, controller, parameters, finalDestination);

@@ -17,6 +17,7 @@ using Saxon.Serialize;
 using Saxon.Style;
 using Saxon.Trans;
 using Saxon.Value;
+using TreeModel = Saxon.Om.TreeModel;
 
 namespace Saxon.Trace;
 
@@ -234,7 +235,7 @@ public class TimingTraceListener : ITraceListener
                 props.SetProperty("indent", "yes");
                 controller.TraceListener = null;
                 var parameters = new GlobalParameterSet();
-                parameters.Put(NamespaceUri.Null.QName("lang"), StringValue.Bmp(_lang == HostLanguage.Xslt ? "XSLT" : "XQuery"));
+                parameters.Put(NamespaceUri.Null.QName("lang"), StringValue.Bmp(_lang == HostLanguage.XSLT ? "XSLT" : "XQuery"));
                 parameters.Put(NamespaceUri.Null.QName("startTime"), _startTime);
                 parameters.Put(NamespaceUri.Null.QName("executableUri"), StringValue.Bmp(_executableUri ?? ""));
                 parameters.Put(NamespaceUri.Null.QName("nested"), BooleanValue.Get(_depth > 0));

@@ -30,7 +30,7 @@ public class PackageData
         Configuration = config ?? throw new ArgumentNullException(nameof(config));
         GlobalSlotManager = new SlotManager();
         HostLanguageVersion = config.AllowSyntaxExtensions ? 40 : 31;
-        HostLanguage = HostLanguage.XPath;
+        HostLanguage = HostLanguage.XPATH;
     }
 
     /// <summary>The configuration.</summary>
@@ -43,7 +43,7 @@ public class PackageData
     public int HostLanguageVersion { get; private set; }
 
     /// <summary>Whether the host language is XSLT.</summary>
-    public bool IsXslt => HostLanguage == HostLanguage.Xslt;
+    public bool IsXslt => HostLanguage == HostLanguage.XSLT;
 
     /// <summary>Sets the host language and its version.</summary>
     /// <param name="hostLanguage">The language.</param>

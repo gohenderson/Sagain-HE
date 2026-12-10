@@ -8,30 +8,29 @@ namespace Saxon;
 
 /// <summary>
 /// Thrown by <see cref="Cmd.Transform"/> and <see cref="Cmd.Query"/> to end the command with an exit
-/// code; <c>Execute</c> catches it and exits the process with that code.
+/// code; <c>Execute</c> catches it and exits the process with that code. It is a
+/// <see cref="Api.CommandExitException"/>, so code written for SaxonCS can catch that.
 /// </summary>
-public class CommandExitException : Exception
+public class CommandExitException : Api.CommandExitException
 {
     /// <summary>Creates the exception with exit code 1.</summary>
     public CommandExitException()
     {
-        Code = 1;
     }
 
     /// <summary>Creates the exception with an exit code.</summary>
     /// <param name="code">The exit code.</param>
     public CommandExitException(int code)
+        : base(code, "")
     {
-        Code = code;
     }
 
     /// <summary>Creates the exception with an exit code and a message.</summary>
     /// <param name="code">The exit code.</param>
     /// <param name="message">The message.</param>
     public CommandExitException(int code, string message)
-        : base(message)
+        : base(code, message)
     {
-        Code = code;
     }
 
     /// <summary>Creates the exception with exit code 1 and a message.</summary>
@@ -39,7 +38,6 @@ public class CommandExitException : Exception
     public CommandExitException(string message)
         : base(message)
     {
-        Code = 1;
     }
 
     /// <summary>Creates the exception with exit code 1, a message and a cause.</summary>
@@ -48,9 +46,5 @@ public class CommandExitException : Exception
     public CommandExitException(string message, Exception innerException)
         : base(message, innerException)
     {
-        Code = 1;
     }
-
-    /// <summary>The exit code.</summary>
-    public int Code { get; }
 }

@@ -192,7 +192,7 @@ public class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookahead
         catch (InvalidCastException e)
         {
             throw new XPathException("Non-comparable types found while sorting: " + e.Message)
-                .WithErrorCode(_hostLanguage == HostLanguage.Xslt ? "XTDE1030" : "XPTY0004");
+                .WithErrorCode(_hostLanguage == HostLanguage.XSLT ? "XTDE1030" : "XPTY0004");
         }
     }
 

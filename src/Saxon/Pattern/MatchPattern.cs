@@ -305,7 +305,7 @@ public abstract class MatchPattern : PseudoExpression
     public virtual string Reconstruct() => "pattern matching " + ItemType;
 
     /// <summary>The host language: XSLT.</summary>
-    public virtual HostLanguage HostLanguage => HostLanguage.Xslt;
+    public virtual HostLanguage HostLanguage => HostLanguage.XSLT;
 
     /// <summary>
     /// The pattern for a mode with <c>typed="strict"</c> or <c>"lax"</c>; in Saxon-HE, which has

@@ -77,7 +77,7 @@ public class SaplingTests
     public void ConversionsGiveRegularTrees()
     {
         var p = new Processor(false);
-        var config = p.UnderlyingConfiguration;
+        var config = p.Implementation;
         var info = Doc("http://x/d.xml").WithChild(Elem("a").WithText("t")).ToNodeInfo(config);
         Assert.Equal(SaxonType.Document, info.NodeKind);
         Assert.Equal("http://x/d.xml", info.SystemId);

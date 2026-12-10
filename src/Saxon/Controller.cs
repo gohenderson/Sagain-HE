@@ -220,11 +220,11 @@ public class Controller : IContextOriginator
         {
             if (err.HostLanguage is null)
             {
-                if (Executable?.HostLanguage == Api.HostLanguage.Xslt)
+                if (Executable?.HostLanguage == Api.HostLanguage.XSLT)
                 {
                     err.HostLanguage = "XSLT";
                 }
-                else if (Executable?.HostLanguage == Api.HostLanguage.XQuery)
+                else if (Executable?.HostLanguage == Api.HostLanguage.XQUERY)
                 {
                     err.HostLanguage = "XQuery";
                 }

@@ -38,7 +38,7 @@ public class XsltPackage
     public PackageVersion PackageVersion => UnderlyingPreparedPackage.PackageVersion;
 
     /// <summary>The whitespace stripping the package applies.</summary>
-    public WhitespaceStrippingPolicy WhitespaceStrippingPolicy => new(UnderlyingPreparedPackage);
+    public WhitespacePolicy WhitespaceStrippingPolicy => new(UnderlyingPreparedPackage);
 
     /// <summary>Links the package into an executable stylesheet.</summary>
     /// <exception cref="SaxonApiException">The package has abstract components, or can't be linked.</exception>
@@ -46,7 +46,7 @@ public class XsltPackage
     {
         try
         {
-            var config = Processor.UnderlyingConfiguration;
+            var config = Processor.Implementation;
             var info = _compiler.UnderlyingCompilerInfo;
             var compilation = new Compilation(config, info);
             compilation.SetPackageData(UnderlyingPreparedPackage);

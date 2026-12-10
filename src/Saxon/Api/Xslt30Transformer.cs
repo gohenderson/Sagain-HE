@@ -277,7 +277,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
         {
             _controller.OpenTraceEpisode();
             Prime();
-            templateName ??= new QName("xsl", NamespaceConstant.Xslt, "initial-template");
+            templateName ??= new QName("xsl", Lib.NamespaceConstant.Xslt, "initial-template");
             try
             {
                 var sOut = GetDestinationReceiver(_controller, destination);
@@ -430,7 +430,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
 
     private ISequence[] TypeCheckFunctionArguments(UserFunction uf, XdmValue[] arguments)
     {
-        var config = _processor.UnderlyingConfiguration;
+        var config = _processor.Implementation;
         var version = _controller.Executable!.TopLevelPackage!.HostLanguageVersion;
         var coercionRules = CoercionRules.ForVersion(config, version);
         var parameters = uf.ParameterDefinitions;

@@ -19,6 +19,7 @@ using Saxon.Trans;
 using Saxon.Tree.Util;
 using Saxon.Type;
 using Saxon.Value;
+using NamespaceConstant = Saxon.Lib.NamespaceConstant;
 using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Query;
@@ -117,7 +118,7 @@ public partial class XQueryParser : XPathParser
         var exec = mainModule.Executable;
         if (exec is null)
         {
-            exec = new Executable(config) { HostLanguage = HostLanguage.XQuery, TopLevelPackage = mainModule.PackageData };
+            exec = new Executable(config) { HostLanguage = HostLanguage.XQUERY, TopLevelPackage = mainModule.PackageData };
             Executable = exec;
         }
         var requirement = exec.GlobalContextRequirement;
@@ -330,7 +331,7 @@ public partial class XQueryParser : XPathParser
                 _ => 31,
             };
             LanguageVersion = Math.Max(LanguageVersion, declaredVersion);
-            StaticContext.PackageData.SetHostLanguage(HostLanguage.XQuery, LanguageVersion);
+            StaticContext.PackageData.SetHostLanguage(HostLanguage.XQUERY, LanguageVersion);
             NextToken();
             if (IsKeyword("encoding"))
             {
@@ -1258,7 +1259,7 @@ public partial class XQueryParser : XPathParser
         var outerOffset = Tokenizer.CurrentTokenStartOffset;
         var dfm = StaticContext.DecimalFormatManager;
         var dfs = formatName is null ? dfm.DefaultDecimalFormat : dfm.ObtainNamedDecimalFormat(formatName);
-        dfs.SetHostLanguage(HostLanguage.XQuery, 31);
+        dfs.SetHostLanguage(HostLanguage.XQUERY, 31);
         var propertyNames = new HashSet<string>(10);
         while (Tokenizer.CurrentToken != Token.Semicolon)
         {

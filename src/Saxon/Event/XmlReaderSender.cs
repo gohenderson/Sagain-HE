@@ -16,6 +16,7 @@ using Saxon.Str;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
+using Feature = Saxon.Lib.Feature;
 
 namespace Saxon.Event;
 

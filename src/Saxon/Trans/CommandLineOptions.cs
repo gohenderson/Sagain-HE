@@ -9,7 +9,10 @@ using System.Text;
 using Saxon.Api;
 using Saxon.Lib;
 using Saxon.Om;
+using Feature = Saxon.Lib.Feature;
+using NamespaceConstant = Saxon.Lib.NamespaceConstant;
 using ResourceRequest = Saxon.Lib.ResourceRequest;
+using TreeModel = Saxon.Om.TreeModel;
 
 namespace Saxon.Trans;
 
@@ -287,10 +290,10 @@ internal sealed class CommandLineOptions
         {
             throw new ArgumentNullException(nameof(processor));
         }
-        var config = processor.UnderlyingConfiguration;
+        var config = processor.Implementation;
         if (_configOptions.ContainsKey("?"))
         {
-            ErrorOutput.WriteLine(FeatureKeys(processor.SaxonEdition));
+            ErrorOutput.WriteLine(FeatureKeys(processor.Edition));
             return;
         }
         foreach (var entry in _configOptions)
@@ -545,7 +548,7 @@ internal sealed class CommandLineOptions
     // none; the port's configuration has none by default (ARCHITECTURE.md, "lib: catalogs"), so
     // one is made here. It reports problems with catalogs to the configuration's logger (the
     // command's standard error), where xmlresolver writes to System.err.
-    private static void SetCatalogFiles(Configuration config, List<string> catalogs)
+    internal static void SetCatalogFiles(Configuration config, List<string> catalogs)
     {
         config.ResourceResolver ??= new CatalogResourceResolver(new Lib.Catalog.CatalogManager { Logger = config.Logger });
         if (config.ResourceResolver is IConfigurableResourceResolver crr)
@@ -825,7 +828,7 @@ internal sealed class CommandLineOptions
             throw new ArgumentNullException(nameof(sources));
         }
         _ = useSaxSource;
-        var config = processor.UnderlyingConfiguration;
+        var config = processor.Implementation;
         if (useUrls || IsImplicitUri(sourceFileName))
         {
             Source? sourceInput;

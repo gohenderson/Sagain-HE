@@ -99,7 +99,7 @@ public class AssociatedStylesheetTests
     {
         Assert.Equal("file:/base/p.xsl", Href(Media, media: "screen"));
         var processor = new Processor(false);
-        processor.UnderlyingConfiguration.MediaQueryEvaluator = StringComparer.Ordinal;
+        processor.Implementation.MediaQueryEvaluator = StringComparer.Ordinal;
         Assert.Throws<SaxonApiException>(() => Find(processor, Media, media: "screen"));
         Assert.Equal("file:/base/p.xsl", Find(processor, Media, media: "print").SystemId);
     }

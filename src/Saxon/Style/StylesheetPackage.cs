@@ -47,7 +47,7 @@ public class StylesheetPackage : PackageData
     public StylesheetPackage(Configuration config)
         : base(config)
     {
-        SetHostLanguage(HostLanguage.Xslt, 30);
+        SetHostLanguage(HostLanguage.XSLT, 30);
         AccumulatorRegistry = config.MakeAccumulatorRegistry();
     }
 
@@ -67,7 +67,7 @@ public class StylesheetPackage : PackageData
 
     /// <summary>Sets the XSLT version, times ten.</summary>
     /// <param name="version">The version.</param>
-    public void SetLanguageVersion(int version) => SetHostLanguage(HostLanguage.Xslt, version);
+    public void SetLanguageVersion(int version) => SetHostLanguage(HostLanguage.XSLT, version);
 
     /// <summary>The package's name, or null.</summary>
     public string? PackageName { get; set; }
@@ -573,7 +573,7 @@ public class StylesheetPackage : PackageData
         {
             pss.IsSchemaAware = true;
         }
-        pss.HostLanguage = HostLanguage.Xslt;
+        pss.HostLanguage = HostLanguage.XSLT;
 
         var libraryList = new FunctionLibraryList();
         foreach (var lib in FunctionLibrary!.LibraryList)

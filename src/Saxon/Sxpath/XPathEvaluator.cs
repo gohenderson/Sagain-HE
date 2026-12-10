@@ -49,7 +49,7 @@ public class XPathEvaluator
         var pack = StaticContext.PackageData;
         exec.TopLevelPackage = pack;
         exec.IsSchemaAware = pack.IsSchemaAware;
-        exec.HostLanguage = HostLanguage.XPath;
+        exec.HostLanguage = HostLanguage.XPATH;
         var version = pack.HostLanguageVersion;
 
         // Make the function library that's available at run-time (e.g. for function-lookup()).

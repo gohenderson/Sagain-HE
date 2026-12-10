@@ -57,7 +57,7 @@ public class XPathExecutable
 
     /// <summary>The static type of the result's items.</summary>
     public XdmItemType ResultItemType =>
-        new ConstructedItemType(UnderlyingExpression.InternalExpression.ItemType, _processor.UnderlyingConfiguration);
+        new ConstructedItemType(UnderlyingExpression.InternalExpression.ItemType, _processor.Implementation);
 
     /// <summary>The static cardinality of the result.</summary>
     public OccurrenceIndicator ResultCardinality =>
@@ -75,7 +75,7 @@ public class XPathExecutable
             throw new ArgumentNullException(nameof(variableName));
         }
         var v = _env.GetExternalVariable(variableName.StructuredQName);
-        return v is null ? null : new ConstructedItemType(v.RequiredType.PrimaryType, _processor.UnderlyingConfiguration);
+        return v is null ? null : new ConstructedItemType(v.RequiredType.PrimaryType, _processor.Implementation);
     }
 
     /// <summary>The required cardinality of an external variable (<see cref="OccurrenceIndicator.ZeroOrMore"/>

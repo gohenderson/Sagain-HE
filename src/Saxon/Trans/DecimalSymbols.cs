@@ -171,7 +171,7 @@ public sealed class DecimalSymbols : IEquatable<DecimalSymbols>
     /// <param name="languageLevel">The version, times ten.</param>
     public void SetHostLanguage(HostLanguage language, int languageLevel)
     {
-        _errorCodes = language == HostLanguage.XQuery ? XQueryCodes : XsltCodes;
+        _errorCodes = language == HostLanguage.XQUERY ? XQueryCodes : XsltCodes;
         _languageLevel = languageLevel;
     }
 

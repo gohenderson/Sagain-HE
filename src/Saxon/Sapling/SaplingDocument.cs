@@ -12,6 +12,7 @@ using Saxon.Om;
 using Saxon.Serialize;
 using Saxon.Trans;
 using Saxon.Type;
+using TreeModel = Saxon.Om.TreeModel;
 
 namespace Saxon.Sapling;
 
@@ -157,7 +158,7 @@ public class SaplingDocument : SaplingNode, IActiveSource
         }
         try
         {
-            return (XdmNode)XdmValue.Wrap(ToNodeInfo(processor.UnderlyingConfiguration));
+            return (XdmNode)XdmValue.Wrap(ToNodeInfo(processor.Implementation));
         }
         catch (XPathException e)
         {
@@ -194,7 +195,7 @@ public class SaplingDocument : SaplingNode, IActiveSource
         }
         try
         {
-            var pipe = processor.UnderlyingConfiguration.MakePipelineConfiguration();
+            var pipe = processor.Implementation.MakePipelineConfiguration();
             Deliver(destination.GetReceiver(pipe, new SerializationProperties()), null);
         }
         catch (XPathException e)

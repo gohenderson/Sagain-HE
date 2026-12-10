@@ -230,16 +230,16 @@ public class XPathException : Exception
 
     /// <summary>
     /// Sets the language the error was found in, by its Java name (<c>XSLT</c>, <c>XQUERY</c>,
-    /// <c>XPATH</c>, …); <see cref="Api.HostLanguage.Unknown"/> clears it.
+    /// <c>XPATH</c>, …); <see cref="Api.HostLanguage.UNKNOWN"/> clears it.
     /// </summary>
     public void SetHostLanguage(Api.HostLanguage language) =>
         HostLanguage = language switch
         {
-            Api.HostLanguage.Xslt => "XSLT",
-            Api.HostLanguage.XQuery => "XQUERY",
-            Api.HostLanguage.XmlSchema => "XML_SCHEMA",
-            Api.HostLanguage.XPath => "XPATH",
-            Api.HostLanguage.XsltPattern => "XSLT_PATTERN",
+            Api.HostLanguage.XSLT => "XSLT",
+            Api.HostLanguage.XQUERY => "XQUERY",
+            Api.HostLanguage.XML_SCHEMA => "XML_SCHEMA",
+            Api.HostLanguage.XPATH => "XPATH",
+            Api.HostLanguage.XSLT_PATTERN => "XSLT_PATTERN",
             _ => null,
         };
 

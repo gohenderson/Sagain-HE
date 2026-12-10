@@ -353,7 +353,7 @@ internal sealed class Qt3Driver
     {
         var exec = expression.Executable;
         var pipe = _config.MakePipelineConfiguration();
-        pipe.SetHostLanguage(HostLanguage.XQuery, exec.TopLevelPackage!.HostLanguageVersion);
+        pipe.SetHostLanguage(HostLanguage.XQUERY, exec.TopLevelPackage!.HostLanguageVersion);
         using var writer = new StringWriter(CultureInfo.InvariantCulture);
         var serializer = new Processor(_config).NewSerializer(writer);
         serializer.SetOutputProperty(Serializer.Property.SaxonSpecVersion, "3.1");
@@ -830,7 +830,7 @@ internal sealed class TestEnvironment
         if (_decimalFormats.Count > 0)
         {
             // As XQuery's "declare decimal-format": an error in the declarations is the test's result.
-            var dfm = new DecimalFormatManager(HostLanguage.XPath, 31);
+            var dfm = new DecimalFormatManager(HostLanguage.XPATH, 31);
             foreach (var df in _decimalFormats)
             {
                 var name = (string?)df.Attribute("name");

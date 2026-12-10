@@ -25,6 +25,7 @@ using Saxon.Tree.Util;
 using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
+using NamespaceConstant = Saxon.Lib.NamespaceConstant;
 
 namespace Saxon.Style;
 
@@ -1842,7 +1843,7 @@ public abstract class StyleElement : ElementImpl
     /// <summary>Reports a static error in this element.</summary>
     public void CompileError(IXmlProcessingError error)
     {
-        XmlProcessingIncident.MaybeSetHostLanguage(error, HostLanguage.Xslt);
+        XmlProcessingIncident.MaybeSetHostLanguage(error, HostLanguage.XSLT);
         if (error.Location is null || ReferenceEquals(error.Location, Loc.None) ||
             ((error.Location is Loc || error.Location is Expression) && this is not IStylesheetComponent))
         {
@@ -1860,7 +1861,7 @@ public abstract class StyleElement : ElementImpl
         }
         var se = new XmlProcessingIncident(err.Message, err.ShowErrorCode(), err.Location!)
         {
-            HostLanguage = HostLanguage.Xslt,
+            HostLanguage = HostLanguage.XSLT,
             FailingExpression = err.FailingExpression,
         };
         CompileError(se);
@@ -1872,7 +1873,7 @@ public abstract class StyleElement : ElementImpl
     /// <summary>Reports a static error in this element.</summary>
     public void CompileError(string message, StructuredQName errorCode)
     {
-        var error = new XmlProcessingIncident(message, errorCode.EQName, this) { HostLanguage = HostLanguage.Xslt };
+        var error = new XmlProcessingIncident(message, errorCode.EQName, this) { HostLanguage = HostLanguage.XSLT };
         CompileError(error);
     }
 

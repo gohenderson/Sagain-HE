@@ -35,8 +35,16 @@ public class XdmDestination : AbstractDestination
         }
     }
 
-    /// <summary>The kind of tree to build; the tiny tree by default.</summary>
-    public TreeModel? TreeModel { get; set; } = TreeModel.TinyTree;
+    /// <summary>The kind of tree to build; the tiny tree by default. <see cref="Api.TreeModel.Unspecified"/>
+    /// is the tiny tree too.</summary>
+    public TreeModel TreeModel
+    {
+        get => TreeModels.FromEngine(UnderlyingTreeModel);
+        set => UnderlyingTreeModel = value.ToEngine();
+    }
+
+    /// <summary>The engine's tree model to build, or null for the tiny tree.</summary>
+    internal Om.TreeModel? UnderlyingTreeModel { get; set; } = Om.TreeModel.TinyTree;
 
     /// <inheritdoc/>
     public override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
@@ -51,7 +59,7 @@ public class XdmDestination : AbstractDestination
         }
         // The Java falls back to the pipeline's parse options' tree model, which the port
         // doesn't have, and then to the tiny tree.
-        var model = TreeModel ?? TreeModel.TinyTree;
+        var model = UnderlyingTreeModel ?? Om.TreeModel.TinyTree;
         _builder = model.MakeBuilder(pipe);
         var systemId = BaseUri is null ? null : BaseUri.IsAbsoluteUri ? BaseUri.AbsoluteUri : BaseUri.OriginalString;
         if (systemId is not null)

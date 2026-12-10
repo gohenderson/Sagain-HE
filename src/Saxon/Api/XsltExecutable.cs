@@ -50,12 +50,12 @@ public class XsltExecutable
 
     /// <summary>The whitespace stripping the stylesheet applies to source documents, for
     /// building them with a <see cref="DocumentBuilder"/>.</summary>
-    public WhitespaceStrippingPolicy WhitespaceStrippingPolicy
+    public WhitespacePolicy WhitespaceStrippingPolicy
     {
         get
         {
             var top = _preparedStylesheet.TopLevelStylesheetPackage!;
-            return top.StripsWhitespace ? new WhitespaceStrippingPolicy(top) : WhitespaceStrippingPolicy.Unspecified;
+            return top.StripsWhitespace ? new WhitespacePolicy(top) : WhitespacePolicy.Unspecified;
         }
     }
 
@@ -67,39 +67,10 @@ public class XsltExecutable
             var parameters = new Dictionary<QName, ParameterDetails>();
             foreach (var v in _preparedStylesheet.GlobalParameters.Values)
             {
-                parameters[new QName(v.VariableQName)] = new ParameterDetails(Processor, v.RequiredType, v.IsRequiredParam);
+                parameters[new QName(v.VariableQName)] = new ParameterDetails(Processor, v.RequiredType, v.IsRequiredParam, v.Location);
             }
             return parameters;
         }
-    }
-
-    /// <summary>The declared type of a stylesheet parameter, and whether it is required.</summary>
-#pragma warning disable CA1034 // Nested as in the Java (XsltExecutable.ParameterDetails)
-    public class ParameterDetails
-#pragma warning restore CA1034
-    {
-        private readonly Processor _processor;
-
-        internal ParameterDetails(Processor processor, SequenceType type, bool isRequired)
-        {
-            _processor = processor;
-            UnderlyingDeclaredType = type;
-            IsRequired = isRequired;
-        }
-
-        /// <summary>The declared item type.</summary>
-        public XdmItemType DeclaredItemType =>
-            new ConstructedItemType(UnderlyingDeclaredType.PrimaryType, _processor.UnderlyingConfiguration);
-
-        /// <summary>The declared cardinality.</summary>
-        public OccurrenceIndicator DeclaredCardinality =>
-            Cardinality.GetOccurrenceIndicatorForCardinality(UnderlyingDeclaredType.Cardinality);
-
-        /// <summary>The declared type.</summary>
-        public SequenceType UnderlyingDeclaredType { get; }
-
-        /// <summary>Whether the parameter is required.</summary>
-        public bool IsRequired { get; }
     }
 
     /// <summary>The compiled stylesheet.</summary>

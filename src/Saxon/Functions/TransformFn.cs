@@ -293,7 +293,7 @@ public class TransformFn : SystemFunction, ICallable
         }
         var cache = context.Controller!.StylesheetCache;
         XsltExecutable? executable = null;
-        var config = xsltCompiler.Processor.UnderlyingConfiguration;
+        var config = xsltCompiler.Processor.Implementation;
         switch (styleOptionStr)
         {
             case "stylesheet-location":

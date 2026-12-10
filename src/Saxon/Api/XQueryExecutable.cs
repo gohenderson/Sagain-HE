@@ -31,7 +31,7 @@ public class XQueryExecutable
 
     /// <summary>The static type of the result's items.</summary>
     public XdmItemType ResultItemType =>
-        new ConstructedItemType(UnderlyingCompiledQuery.Expression.ItemType, _processor.UnderlyingConfiguration);
+        new ConstructedItemType(UnderlyingCompiledQuery.Expression.ItemType, _processor.Implementation);
 
     /// <summary>The static cardinality of the result.</summary>
     public OccurrenceIndicator ResultCardinality =>

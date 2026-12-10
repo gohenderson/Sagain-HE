@@ -230,7 +230,7 @@ public sealed class ComplexContentOutputter : AbstractOutputter
             {
                 throw new XPathException("Cannot output a namespace node for the default namespace ("
                                          + namespaceUri + ") when the element is in no namespace")
-                    .WithErrorCode(_hostLanguage == HostLanguage.Xslt ? "XTDE0440" : "XQDY0102");
+                    .WithErrorCode(_hostLanguage == HostLanguage.XSLT ? "XTDE0440" : "XQDY0102");
             }
             if (ReceiverOption.Contains(properties, ReceiverOption.RejectDuplicates))
             {
@@ -241,7 +241,7 @@ public sealed class ComplexContentOutputter : AbstractOutputter
                             "Cannot create two namespace nodes with the same prefix "
                             + "mapped to different URIs (prefix=\"" + prefix + "\", URIs=(" +
                             uri + "\", \"" + namespaceUri + "\")")
-                        .WithErrorCode(_hostLanguage == HostLanguage.Xslt ? "XTDE0430" : "XQDY0102");
+                        .WithErrorCode(_hostLanguage == HostLanguage.XSLT ? "XTDE0430" : "XQDY0102");
                 }
             }
             _pendingNsMap = _pendingNsMap.Put(prefix, namespaceUri);
@@ -296,7 +296,7 @@ public sealed class ComplexContentOutputter : AbstractOutputter
             {
                 if (_pendingAttributes[a].NodeName.Equals(attName))
                 {
-                    if (_hostLanguage == HostLanguage.Xslt)
+                    if (_hostLanguage == HostLanguage.XSLT)
                     {
                         _pendingAttributes[a] = attInfo;
                         return;
@@ -312,7 +312,7 @@ public sealed class ComplexContentOutputter : AbstractOutputter
         {
             throw new XPathException("Cannot copy attributes whose type is namespace-sensitive (QName or NOTATION): " +
                                      Err.Wrap(attName.DisplayName, Err.Attribute))
-                .WithErrorCode(_hostLanguage == HostLanguage.Xslt ? "XTTE0950" : "XQTY0086");
+                .WithErrorCode(_hostLanguage == HostLanguage.XSLT ? "XTTE0950" : "XQTY0086");
         }
         if (_level < 0)
         {

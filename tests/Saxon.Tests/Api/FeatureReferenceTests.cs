@@ -63,7 +63,7 @@ public class FeatureReferenceTests
             try
             {
                 var p = new Processor(false);
-                p.UnderlyingConfiguration.Logger = new StandardLogger(TextWriter.Null);
+                p.Implementation.Logger = new StandardLogger(TextWriter.Null);
                 var feature = f[1].StartsWith("http:", StringComparison.Ordinal) ? f[1] : "http://saxon.sf.net/feature/" + f[1];
                 if (f[2] != "#get")
                 {

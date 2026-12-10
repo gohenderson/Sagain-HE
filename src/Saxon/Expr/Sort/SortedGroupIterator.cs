@@ -23,7 +23,7 @@ public class SortedGroupIterator : SortedIterator, IGroupIterator
                                IAtomicComparer[] comparators)
         : base(context, @base, sortKeyEvaluator, comparators, true)
     {
-        SetHostLanguage(HostLanguage.Xslt);
+        SetHostLanguage(HostLanguage.XSLT);
     }
 
     /// <inheritdoc/>

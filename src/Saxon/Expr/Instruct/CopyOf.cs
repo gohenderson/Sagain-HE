@@ -401,7 +401,7 @@ public class CopyOf : Instruction
         }
         catch (XPathException e)
         {
-            if (instruction.PackageData.HostLanguage == HostLanguage.XQuery && e.HasErrorCode("XTTE0950"))
+            if (instruction.PackageData.HostLanguage == HostLanguage.XQUERY && e.HasErrorCode("XTTE0950"))
             {
                 e.SetErrorCode("XQTY0086");
             }
@@ -432,7 +432,7 @@ public class CopyOf : Instruction
             if (!annotation.Equals(BuiltInAtomicType.UntypedAtomic) && annotation.IsNamespaceSensitive)
             {
                 var err = new XPathException("Cannot preserve type annotation when copying an attribute with namespace-sensitive content");
-                err.SetErrorCode(context.Controller?.Executable?.HostLanguage == HostLanguage.Xslt ? "XTTE0950" : "XQTY0086");
+                err.SetErrorCode(context.Controller?.Executable?.HostLanguage == HostLanguage.XSLT ? "XTTE0950" : "XQTY0086");
                 err.IsTypeError = true;
                 throw err;
             }

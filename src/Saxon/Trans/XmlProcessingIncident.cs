@@ -11,6 +11,7 @@ using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
 using Saxon.Tree.Util;
+using NamespaceConstant = Saxon.Lib.NamespaceConstant;
 
 namespace Saxon.Trans;
 
@@ -65,7 +66,7 @@ public class XmlProcessingIncident : IXmlProcessingError
     public bool IsAlreadyReported { get; set; }
 
     /// <inheritdoc/>
-    public HostLanguage HostLanguage { get; set; } = HostLanguage.Unknown;
+    public HostLanguage HostLanguage { get; set; } = HostLanguage.UNKNOWN;
 
     /// <inheritdoc/>
     public bool IsTypeError { get; set; }
@@ -131,7 +132,7 @@ public class XmlProcessingIncident : IXmlProcessingError
     /// <summary>Sets an error's host language, if it isn't known yet.</summary>
     public static void MaybeSetHostLanguage(IXmlProcessingError error, HostLanguage lang)
     {
-        if (error.HostLanguage == HostLanguage.Unknown)
+        if (error.HostLanguage == HostLanguage.UNKNOWN)
         {
             if (error is XmlProcessingIncident incident)
             {
