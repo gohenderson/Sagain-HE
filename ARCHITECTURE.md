@@ -2305,6 +2305,9 @@ Java bugs not kept:
   argument that isn't the same object as the cached one, so the rest of a sequence of nodes
   isn't compared and a call can get the result cached for other arguments with the same hash
   code; the port compares every item (SAXON-BUGS.md, 111).
+- `StyleElement.getDefaultCollationName` falls back to the configuration's default collation,
+  so a collation declared with `XsltCompiler.declareDefaultCollation` is never used; the port
+  falls back to the compiler's, then the configuration's (SAXON-BUGS.md, 118).
 
 ### `net.sf.saxon.expr.accum`: accumulators
 
@@ -2611,6 +2614,24 @@ Differences:
   (asked in turn for the document `Build(Uri)` reads, before it's fetched as usual),
   `SchemaValidationMode` and `TopLevelElementName`. Document projection is Saxon-EE's, so there
   is no `DocumentProjectionQuery`.
+- The XSLT classes have SaxonCS's members:
+  - `XsltCompiler` compiles from a `Stream`, `TextReader`, `Uri` or `XmlReader` (the stylesheet's
+    base URI is `BaseUri` when the input has none), compiles associated stylesheets and packages
+    from streams, has a settable `DefaultCollationName`, and `GetUnderlyingCompilerInfo()`.
+  - `XsltExecutable.GlobalParameters` and `WhitespaceStrippingPolicy` are SaxonCS's methods
+    `GetGlobalParameters()` and `getWhitespaceStrippingPolicy()`. `Explain` throws
+    `NotSupportedException`, as `-explain` does.
+  - `XsltPackage.Name` is `PackageName`, with `getUnderlyingPreparedPackage()`; `Save` needs
+    Saxon-EE's export, so it throws `NotSupportedException`, as `-export` does.
+  - The transformers' base output URI is `Xslt30Transformer.BaseOutputURI` (a string) and
+    `XsltTransformer.BaseOutputUri` (a `Uri`), as in SaxonCS. `TraceFunctionDestination` is a
+    `TextWriter`; the engine's `Logger` is `TraceFunctionLogger`. Both transformers have a
+    `SchemaValidationMode`, which can't be strict or lax.
+  - `Xslt30Transformer` applies templates to, and transforms, documents from a `Stream`,
+    `TextReader` or `XmlReader` (an internal `XmlReaderSource` parses with the reader's own
+    settings), its `GlobalContextItem` is settable, and `GetUnderlyingController` is a property,
+    as in SaxonCS. `XsltTransformer` has `Run`, `SetInputStream`, `SetInputTextReader`,
+    `Implementation` and `UnderlyingDestination` (the transformer itself, as a destination).
 - `doc()` and `document()` read a tree that a resource resolver gives as a `NodeSource`. This
   is the Java's `sourceIsTree` branch of `DocumentFn.makeDoc`, through
   `Controller.PrepareInputTree`. An `IResource` that is a node arrives as one.

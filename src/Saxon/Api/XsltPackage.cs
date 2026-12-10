@@ -29,7 +29,7 @@ public class XsltPackage
     public Processor Processor => _compiler.Processor;
 
     /// <summary>The package's name, or null.</summary>
-    public string? Name => UnderlyingPreparedPackage.PackageName;
+    public string? PackageName => UnderlyingPreparedPackage.PackageName;
 
     /// <summary>The package's version, as a string.</summary>
     public string Version => UnderlyingPreparedPackage.PackageVersion.ToString();
@@ -64,4 +64,23 @@ public class XsltPackage
 
     /// <summary>The compiled package.</summary>
     public StylesheetPackage UnderlyingPreparedPackage { get; }
+
+    /// <summary>The compiled package: <see cref="UnderlyingPreparedPackage"/>.</summary>
+#pragma warning disable IDE1006, CA1024 // Named as in SaxonCS
+    public StylesheetPackage getUnderlyingPreparedPackage() => UnderlyingPreparedPackage;
+#pragma warning restore IDE1006, CA1024
+
+    /// <summary>
+    /// Saves the compiled package, to be loaded later. Exporting needs Saxon-EE, so this throws
+    /// <see cref="NotSupportedException"/>, as the command line's <c>-export</c> does.
+    /// </summary>
+    /// <param name="stream">Where the package would go.</param>
+    /// <exception cref="NotSupportedException">Always.</exception>
+#pragma warning disable CA1822 // An instance member, as in SaxonCS
+    public void Save(Stream stream)
+#pragma warning restore CA1822
+    {
+        _ = stream ?? throw new ArgumentNullException(nameof(stream));
+        throw new NotSupportedException("Exporting a compiled package is not available in this port");
+    }
 }

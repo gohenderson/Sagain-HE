@@ -926,7 +926,11 @@ public abstract class StyleElement : ElementImpl
         CompileErrorInAttribute(msg, "XTSE0125", new StructuredQName("", ns, "default-collation").ClarkName);
     }
 
-    /// <summary>The default collation for this element: its own, its nearest ancestor's, or the configuration's.</summary>
+    /// <summary>
+    /// The default collation for this element: its own, its nearest ancestor's, the compiler's
+    /// (<c>XsltCompiler.DeclareDefaultCollation</c>), or the configuration's. The Java skips the
+    /// compiler's (SAXON-BUGS.md).
+    /// </summary>
     protected internal string DefaultCollationName
     {
         get
@@ -944,7 +948,7 @@ public abstract class StyleElement : ElementImpl
                 }
                 e = p;
             }
-            return Configuration.DefaultCollationName;
+            return _compilation?.CompilerInfo.DefaultCollation ?? Configuration.DefaultCollationName;
         }
     }
 

@@ -331,7 +331,7 @@ public class ApiReferenceTests
         T("xslt.callTemplate", () => xe.Load30().CallTemplate(new QName("main")));
         T("xslt.callFunction", () => xe.Load30().CallFunction(new QName("urn:f", "double"), [new XdmAtomicValue(21)]));
         T("xslt.callFunctionBad", () => xe.Load30().CallFunction(new QName("urn:f", "triple"), [new XdmAtomicValue(21)]));
-        T("xslt.params", () => xe.GlobalParameters.Keys.Select(q => q.ToString()).OrderBy(q => q, StringComparer.Ordinal).ToList());
+        T("xslt.params", () => xe.GetGlobalParameters().Keys.Select(q => q.ToString()).OrderBy(q => q, StringComparer.Ordinal).ToList());
         T("xslt.legacy", () =>
         {
             var tr = xe.Load();
@@ -376,7 +376,7 @@ public class ApiReferenceTests
             var pk = c.CompilePackage(Src("<xsl:package name='urn:pk' package-version='1.2' version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:g='urn:g'><xsl:function name='g:hi' visibility='public'><xsl:sequence select='\"hi\"'/></xsl:function></xsl:package>"));
             c.ImportPackage(pk);
             var e = c.Compile(Src("<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:g='urn:g'><xsl:use-package name='urn:pk' package-version='1.*'/><xsl:template name='xsl:initial-template'><r><xsl:value-of select='g:hi()'/></r></xsl:template></xsl:stylesheet>"));
-            return pk.Name + " " + pk.Version + " " + e.Load30().CallTemplate(null);
+            return pk.PackageName + " " + pk.Version + " " + e.Load30().CallTemplate(null);
         });
         var xq = proc.NewXQueryCompiler();
         T("xq.eval", () =>
