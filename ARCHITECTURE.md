@@ -2529,9 +2529,20 @@ Differences:
   `DocumentBuilder.DtdValidation` to true throws `NotSupportedException`. There is no
   configuration file (`Processor(Source)`). Configuration features are in "Configuration
   features" below.
-- There are no SAX, StAX or DOM bridges (`BuildingContentHandler`, `BuildingStreamWriter`,
-  `SAXDestination`, `DOMDestination`), and `DocumentBuilder.Wrap` takes only an
-  `INodeInfo`. `DocumentBuilder` reads a `StreamSource`.
+- There are no SAX or StAX bridges (`BuildingContentHandler`, `BuildingStreamWriter`,
+  `SAXDestination`), and `DocumentBuilder.Wrap` takes only an `INodeInfo`. `DocumentBuilder`
+  reads a `StreamSource`. In their place are SaxonCS's System.Xml bridges, new in the port:
+  - `XmlWriterDestination` writes the result to an `XmlWriter` as events (an internal
+    `XmlWriterReceiver`; a namespace is written as an `xmlns` attribute where it differs from
+    the parent's), flushing the writer at the end, or closing it if `CloseAfterUse` is set. An
+    error from the writer is `SXCH0003`, as the Java's `ContentHandlerProxy` reports an error
+    from a SAX handler. `DomDestination` (for the Java's `DOMDestination`) writes to a new
+    `XmlDocument`, or appends to an `XmlDocument`, `XmlDocumentFragment` or `XmlElement`;
+    `LinqDestination` writes to an `XDocument`. Both use the same receiver.
+  - `DocumentBuilder.Build` takes an `XmlNode` or an `XContainer`, read through an
+    `XmlNodeReader` or `CreateReader()`. The tree is a copy; an element becomes the only child
+    of a new document.
+  - `XdmNode.WriteTo(XmlWriter)` copies the node, with its namespaces in scope, to a writer.
 - New in the port, as SaxonCS has them: `DocumentBuilder.Build` also takes a `Uri`, a
   `Stream`, a `TextReader` or an `XmlReader`. A `Uri` must be absolute and is the document's
   base URI, its fragment ignored, and it's read as a `FileInfo` is (only `file:` URIs,
