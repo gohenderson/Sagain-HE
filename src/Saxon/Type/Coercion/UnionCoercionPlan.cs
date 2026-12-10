@@ -13,11 +13,6 @@ using Saxon.Value;
 namespace Saxon.Type.Coercion;
 
 /// <summary>The coercion plan for a union type: try each alternative (in 3.1, only for an untyped atomic value).</summary>
-/// <remarks>
-/// Union types aren't ported yet; the plan works on the <see cref="ChoiceItemType"/> that stands
-/// in for <c>xs:numeric</c> (<see cref="NumericType.Instance"/>), whose alternatives are the
-/// union's member types in the same order.
-/// </remarks>
 public class UnionCoercionPlan : AtomicCoercionPlan
 {
     private readonly int _version;
@@ -47,7 +42,7 @@ public class UnionCoercionPlan : AtomicCoercionPlan
         {
             throw new ArgumentNullException(nameof(request));
         }
-        var reqType = (ChoiceItemType)requiredType;
+        var reqType = (IUnionType)requiredType;
         if (item is not AtomicValue)
         {
             var result = new ZenoSequence();

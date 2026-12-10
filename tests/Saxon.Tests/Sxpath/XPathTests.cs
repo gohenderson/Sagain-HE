@@ -185,11 +185,6 @@ public class XPathTests
     }
 
     [Theory]
-    [InlineData("1 castable as xs:numeric")]
-    public void WhatIsNotPortedYetSaysSo(string xpath) =>
-        Assert.Throws<NotSupportedException>(() => Compile(xpath));
-
-    [Theory]
     [InlineData("sort((xs:untypedAtomic('10'), 9))")]
     [InlineData("sort((1, 2), (), function($x) { if ($x = 1) then 'a' else 1 })")]
     public void SortingValuesThatCantBeComparedIsATypeError(string xpath)
@@ -457,5 +452,25 @@ public class XPathTests
         Assert.StartsWith("Cannot find a 1-argument function named Q{http://www.w3.org/2005/xpath-functions}nope()", e.Message, StringComparison.Ordinal);
         var e2 = Assert.Throws<XPathException>(() => Compile("count()"));
         Assert.Contains("the number of arguments is wrong", e2.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/r/a castable as xs:NMTOKENS", true)]
+    [InlineData("/r/a/@id castable as xs:NMTOKENS", true)]
+    [InlineData("/r/c castable as xs:NMTOKENS", false)]
+    [InlineData("/r/b castable as xs:NMTOKENS", false)]
+    [InlineData("/r/none castable as xs:NMTOKENS?", true)]
+    public void CastableToAListTypeAtomizesNodes(string xpath, bool expected)
+    {
+        // SAXON-BUGS.md 111: the Java fails with a ClassCastException for a node.
+        var doc = Doc("<r><a id='x y'> x y</a><b>1</b><b>2</b><c>a,b</c></r>");
+        Assert.Equal(expected, ((BooleanValue)Assert.Single(Run(xpath, doc))).EffectiveBooleanValue());
+    }
+
+    [Fact]
+    public void TheEQNameOfXsNumericHasABrace()
+    {
+        // SAXON-BUGS.md 112: the Java gives Q(http://www.w3.org/2001/XMLSchema}numeric.
+        Assert.Equal("Q{http://www.w3.org/2001/XMLSchema}numeric", Saxon.Type.NumericType.Instance.EQName);
     }
 }
