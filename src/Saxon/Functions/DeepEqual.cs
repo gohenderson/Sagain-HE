@@ -34,8 +34,7 @@ namespace Saxon.Functions;
 /// map) are here too, as in the Java, for when XPath 4.0 is ported.
 /// </para>
 /// <para>
-/// Not ported: XPath 4.0's JNodes (<c>JNode</c>), external objects (<c>ObjectValue</c>), and
-/// the unused <c>hashCodeOfNode</c> and <c>hashCodeOfSequence</c>. The Java reports
+/// Not ported: XPath 4.0's JNodes (<c>JNode</c>), and the unused <c>hashCodeOfNode</c> and <c>hashCodeOfSequence</c>. The Java reports
 /// the <c>debug</c> option's explanations to the configuration's error reporter, which isn't
 /// ported; the port writes them to the standard error stream, as the default warning handler
 /// does (<c>AbstractStaticContext</c>).
@@ -390,7 +389,7 @@ public class DeepEqual : CollatingFunctionFixed
             Genre.Map => (0x03L << 56) | (long)((MapItem)item).Size, // TODO: improve this
             Genre.Array => (0x04L << 56) | (long)((Ma.Arrays.ArrayItem)item).ArrayLength, // TODO: improve this
             Genre.Function => (0x05L << 56) | (long)System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(item),
-            _ => (0x06L << 56) | (long)item.GetHashCode(),
+            _ => (0x06L << 56) | (long)((IAnyExternalObject)item).WrappedObject.GetHashCode(),
         };
     }
 
@@ -568,6 +567,15 @@ public class DeepEqual : CollatingFunctionFixed
                         result = false;
                         reason = "functions at position " + pos1 + " differ";
                         break;
+                    }
+                    continue;
+                }
+
+                if (item1 is ObjectValue || item2 is ObjectValue)
+                {
+                    if (!item1.Equals(item2))
+                    {
+                        return false;
                     }
                     continue;
                 }

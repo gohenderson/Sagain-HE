@@ -160,6 +160,10 @@ public sealed class SingletonAtomizer : UnaryExpression
                 }
                 return @in.AtomizedItemType;
             }
+            if (@in is DotNetExternalObjectType)
+            {
+                return @in.AtomizedItemType;
+            }
             return BuiltInAtomicType.AnyAtomic;
         }
     }

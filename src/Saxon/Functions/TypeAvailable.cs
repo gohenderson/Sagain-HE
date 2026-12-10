@@ -14,8 +14,9 @@ namespace Saxon.Functions;
 
 /// <summary>XSLT's <c>type-available()</c>.</summary>
 /// <remarks>
-/// Saxon-HE imports no schemas, so only the built-in types are available. Names in the
-/// Java's <c>java-type</c> namespace (Java classes) are never available here.
+/// Saxon-HE imports no schemas, so only the built-in types are available, and .NET types in
+/// the <c>clitype</c> namespace, where the Java has Java classes in the <c>java-type</c>
+/// namespace (which are never available here).
 /// </remarks>
 public class TypeAvailable : SystemFunction
 {
@@ -37,6 +38,11 @@ public class TypeAvailable : SystemFunction
         catch (XPathException e)
         {
             throw e.WithErrorCode("XTDE1428");
+        }
+        if (qName.HasUri(NamespaceUri.DotNetType))
+        {
+            return DotNetExternalObjectType.FindType(
+                DotNetExternalObjectType.LocalNameToTypeName(qName.LocalPart)) is not null;
         }
         if (!qName.HasUri(NamespaceUri.Schema))
         {

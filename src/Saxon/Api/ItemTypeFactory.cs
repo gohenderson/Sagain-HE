@@ -14,6 +14,7 @@ using Saxon.Sxpath;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
+using Saxon.Value;
 
 namespace Saxon.Api;
 
@@ -22,9 +23,8 @@ namespace Saxon.Api;
 /// Saxon-HE has no schemas, so there's no constructor taking an <c>XsdSchema</c>, and the
 /// methods that need one (<see cref="GetSchemaElementTest"/>, <see cref="GetSchemaAttributeTest"/>,
 /// a user-defined atomic type, or an element or attribute test with a type) throw a
-/// <see cref="SaxonApiException"/> as the Java's do without one. Saxon-HE has no external
-/// object types, so <c>getExternalObjectType</c> and <c>getExternalObject</c> aren't ported,
-/// nor is the deprecated <c>newMap</c>.
+/// <see cref="SaxonApiException"/> as the Java's do without one. External object types are
+/// of .NET types, not Java classes. The deprecated <c>newMap</c> isn't ported.
 /// </remarks>
 public class ItemTypeFactory
 {
@@ -319,9 +319,32 @@ public class ItemTypeFactory
         {
             return XdmItemType.AnyArray;
         }
+        if (it.Genre == Genre.External)
+        {
+            return new ConstructedItemType(AnyExternalObjectType.Instance, _config);
+        }
         var fit = ((IFunctionItem)it).FunctionItemType;
         return new ConstructedItemType(new SpecificFunctionType(fit.ArgumentTypes!, fit.ResultType), _config);
     }
+
+    /// <summary>The item type of external objects wrapping .NET objects of a type.</summary>
+    /// <param name="externalType">The .NET type.</param>
+    public XdmItemType GetExternalObjectType(System.Type externalType)
+    {
+        DotNetExternalObjectType result;
+        lock (_config)
+        {
+            result = DotNetExternalObjectType.Of(externalType ?? throw new ArgumentNullException(nameof(externalType)));
+        }
+        return new ConstructedItemType(result, _config);
+    }
+
+    /// <summary>Wraps a .NET object as an external object, which can be passed as a parameter
+    /// to a stylesheet or query, for extension functions.</summary>
+    /// <param name="value">The object; not null.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method of the factory, as in the Java.")]
+    public XdmItem GetExternalObject(object value) =>
+        (XdmItem)XdmValue.Wrap(new ObjectValue<object>(value ?? throw new ArgumentNullException(nameof(value))));
 
     /// <summary>Wraps an underlying item type.</summary>
     /// <param name="it">The underlying type.</param>

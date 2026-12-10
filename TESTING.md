@@ -298,6 +298,13 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   each, the operations building a document on a stack of containers) and
   `PushReference.expected.txt` (the serialized result or the node built, or the exception),
   checked by `PushReferenceTests`, except for the Java bug it lists (106).
+- External objects (`XdmExternalObject`): `tools/reference/ExternalReference.java`, with
+  `tests/Saxon.Tests/Api/ExternalReference.inputs.txt` (one `name<tab>expression` line each,
+  evaluated with variables bound to external objects of classes alike in Java and C#) and
+  `ExternalReference.expected.txt` (the results, then some s9api calls on external objects
+  and their types; each program prints its own names for the types as the same
+  placeholders), checked by `ExternalReferenceTests`, except for the differences and the Java
+  bug it lists (107).
 - The command line (`net.sf.saxon.Transform` and `net.sf.saxon.Query`):
   `tools/reference/CommandLineReference.java`, with
   `tests/Saxon.Tests/Cmd/CommandLineReference.inputs.txt` (one `name<tab>arguments` line each,

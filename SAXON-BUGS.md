@@ -123,6 +123,7 @@ a test (CLAUDE.md).
 | 104 | `Configuration.getFeature` | Reading `Feature.EXPAND_ATTRIBUTE_DEFAULTS` always gives false, though attribute defaults are expanded unless it is set false | [#76] | No |
 | 105 | `Transform.doTransform` | When the command ends itself with an exit code (a missing file, a bad serialization parameter, ...), the message is printed again with a stack trace, as a fatal error | [#76] | No |
 | 106 | `RegularSequenceChecker.transition` | An event after `close` (a second `Push.document` once the first is closed) fails with a `NullPointerException`, not the checker's "Event OPEN is not permitted in state FINAL" | [#77] | No |
+| 107 | `Subsumption.relationship` | When the first type is the type of all external objects (`AnyExternalObjectType`), it is cast to `ExternalObjectType` and fails with a `ClassCastException` | [#78] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1800,6 +1801,26 @@ changes linked trees through the API.
 - **Port:** a state with no edges is treated as having none for that event, so it throws
   `InvalidOperationException` "Event OPEN is not permitted in state FINAL".
 - **Test:** `PushReferenceTests.PushBuildsWhatTheJavaBuilds`.
+## External objects (`net.sf.saxon.type.Subsumption`)
+
+### 107. `Subsumption.relationship` fails on the type of all external objects
+
+- **Java:** `type/Subsumption.java`, `relationship`, line 110, and `relationshipFromExternal`,
+  lines 394-413.
+- **What goes wrong:** the switch on the first type's genre casts any `EXTERNAL` type to
+  `ExternalObjectType`. The type of all external objects, `AnyExternalObjectType.THE_INSTANCE`,
+  has that genre but is only an `AnyExternalObjectType` (`ExternalObjectType` is its
+  subclass), so the cast throws a `ClassCastException`. `ItemTypeFactory.getItemType` gives
+  that type for an external object, so for example
+  `itf.getExternalObjectType(Thing.class).subsumes(itf.getItemType(new XdmExternalObject(x)))`
+  fails. (`relationshipFromExternal`'s last case, for an `ExternalObjectType` that isn't a
+  `JavaExternalObjectType`, gives the right answer for it.)
+- **Confirmed:** on the Java reference build, by the external objects reference tool
+  (`ExternalReference.expected.txt`: `api.thingSubsumesAny`).
+- **Port:** `RelationshipFromExternal` takes any `AnyExternalObjectType`, so the answer is
+  "subsumes" (the type of all external objects subsumes each .NET type's), and `Subsumes` above
+  is false.
+- **Test:** `ExternalReferenceTests.ExternalObjectsBehaveAsInTheJava`.
 - **Reported to Saxonica:** no.
 
 ## Adding a bug
@@ -1861,3 +1882,4 @@ owner of this repository.
 [#75]: https://github.com/gohenderson/XsltSharp/pull/75
 [#76]: https://github.com/gohenderson/XsltSharp/pull/76
 [#77]: https://github.com/gohenderson/XsltSharp/pull/77
+[#78]: https://github.com/gohenderson/XsltSharp/pull/78
