@@ -122,6 +122,7 @@ a test (CLAUDE.md).
 | 103 | `resource/StandardCollectionFinder.findCollection` | A `file:` collection URI with an authority, a fragment or no hierarchical path fails with a Java `IllegalArgumentException`, not an XPath error | [#75] | No |
 | 104 | `Configuration.getFeature` | Reading `Feature.EXPAND_ATTRIBUTE_DEFAULTS` always gives false, though attribute defaults are expanded unless it is set false | [#76] | No |
 | 105 | `Transform.doTransform` | When the command ends itself with an exit code (a missing file, a bad serialization parameter, ...), the message is printed again with a stack trace, as a fatal error | [#76] | No |
+| 106 | `RegularSequenceChecker.transition` | An event after `close` (a second `Push.document` once the first is closed) fails with a `NullPointerException`, not the checker's "Event OPEN is not permitted in state FINAL" | [#77] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1782,6 +1783,25 @@ changes linked trees through the API.
 - **Test:** `CommandLineReferenceTests`.
 - **Reported to Saxonica:** no.
 
+## The push API (`net.sf.saxon.event.RegularSequenceChecker`)
+
+### 106. `RegularSequenceChecker` fails with a NullPointerException after `close`
+
+- **Java:** `event/RegularSequenceChecker.java`, `transition`, lines 122-130.
+- **What goes wrong:** the state machine has no edges out of `FINAL` (line 119 removed the
+  last one), so `machine.get(state)` is null there; `transition` only asserts it isn't, then
+  calls `map.containsKey`. With assertions off, as they normally are, any event after `close`
+  throws a `NullPointerException` ("Cannot invoke \"java.util.Map.containsKey(Object)\" because
+  \"map\" is null") in place of the checker's own `IllegalStateException`. The push API meets it
+  when a second document is started after the first is closed: `PushToReceiver.document` opens
+  the pipeline again.
+- **Confirmed:** on the Java reference build, by the push reference tool
+  (`PushReference.expected.txt`: `twoDocs`).
+- **Port:** a state with no edges is treated as having none for that event, so it throws
+  `InvalidOperationException` "Event OPEN is not permitted in state FINAL".
+- **Test:** `PushReferenceTests.PushBuildsWhatTheJavaBuilds`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1840,3 +1860,4 @@ owner of this repository.
 [#73]: https://github.com/gohenderson/XsltSharp/pull/73
 [#75]: https://github.com/gohenderson/XsltSharp/pull/75
 [#76]: https://github.com/gohenderson/XsltSharp/pull/76
+[#77]: https://github.com/gohenderson/XsltSharp/pull/77

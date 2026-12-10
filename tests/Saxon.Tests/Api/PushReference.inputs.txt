@@ -1,0 +1,47 @@
+# Inputs for PushReferenceTests.cs and tools/reference/PushReference.java: one per line,
+# "name<tab>destination<tab>op<tab>op...", the operations as PushReference.java describes them.
+basic	ser	doc	e:a	t:hello	close	close
+basicXdm	xdm	doc	e:a	t:hello	close	close
+nested	ser	doc	e:a	e:b	t:x	close	e:c	close	close	close
+implicit	ser	doc	e:a	e:b	up	e:c	up	close	close
+implicitDeep	ser	doc	e:a	e:b	e:c	up	up	t:after	close	close
+attrs	ser	doc	e:a	a:x=1	a:y=two	t:t	close	close
+attrNull	ser	doc	e:a	a:x=#null	close	close
+attrAfterChild	ser	doc	e:a	t:t	a:x=1
+attrAfterElemChild	ser	doc	e:a	e:b	up	a:x=1
+qname	ser	doc	q:p|http://x/|a	close	close
+qnameNoPrefix	ser	doc	q:|http://x/|a	close	close
+qnameAttr	ser	doc	e:a	aq:p|http://x/|b=v	close	close
+qnameAttrNoPrefix	ser	doc	e:a	aq:|http://x/|b=v	close	close
+defaultNs	ser	doc	dn:http://d/	e:a	e:b	close	close	close
+defaultNsOnElement	ser	doc	e:a	dn:http://d/	e:b	close	close	close
+defaultNsAfterChild	ser	doc	e:a	e:b	up	dn:http://d/	e:c	close	close	close
+ns	ser	doc	e:a	ns:p=http://p/	close	close
+nsDefault	ser	doc	e:a	ns:=http://p/	close	close
+nsConflict	ser	doc	q:p|http://x/|a	ns:p=http://y/	close	close
+nsAfterChild	ser	doc	e:a	c:hi	ns:p=http://p/
+comment	ser	doc	c:top	e:a	c:in	close	close
+commentNull	ser	doc	e:a	c:#null	close	close
+pi	ser	doc	pi:go=now	e:a	pi:x=y	close	close
+piNull	ser	doc	e:a	pi:x=#null	close	close
+textEmpty	ser	doc	e:a	t:	t:#null	close	close
+textAdjacent	xdm	doc	e:a	t:one	t:two	close	close
+notWellFormedText	ser	doc	t:top	e:a	close	e:b	close	close
+wellFormedText	ser	doc!	t:top
+wellFormedEmptyText	ser	doc!	t:	e:a	close	close
+wellFormedTwo	ser	doc!	e:a	close	e:b
+wellFormedNone	ser	doc!	c:hi	close
+wellFormedOk	ser	doc!	c:hi	e:a	close	pi:p=q	close
+closedElement	ser	doc	e:a	close	up
+useClosed	ser	doc	e:a	shut	t:x
+elementOnClosed	ser	doc	e:a	shut	e:b
+afterClosed	ser	doc	e:a	close	t:x	close
+closeTwice	ser	doc	e:a	shut	shut	up	close
+shutDocTwice	ser	doc	e:a	close	shut	shut
+closeDocWithOpen	ser	doc	e:a	e:b	up	up	close
+badName	ser	doc	e:1a	close	close
+xdmTwoElements	xdm	doc	e:a	close	e:b	close	close
+xdmComment	xdm	doc	c:x	close
+xmlNs	ser	doc	e:a	aq:xml|http://www.w3.org/XML/1998/namespace|lang=en	close	close
+twoDocs	ser	doc	close	doc
+twoDocsOpen	ser	doc	e:a	up	up	doc

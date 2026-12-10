@@ -293,6 +293,11 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   and the feature names, codes and defaults): `tools/reference/FeatureReference.java`, with
   `tests/Saxon.Tests/Api/FeatureReference.inputs.txt` and `FeatureReference.expected.txt`,
   checked by `FeatureReferenceTests`, except for the Java bug it lists (104).
+- The push API (`Processor.NewPush`): `tools/reference/PushReference.java`, with
+  `tests/Saxon.Tests/Api/PushReference.inputs.txt` (one `name<tab>destination<tab>op...` line
+  each, the operations building a document on a stack of containers) and
+  `PushReference.expected.txt` (the serialized result or the node built, or the exception),
+  checked by `PushReferenceTests`, except for the Java bug it lists (106).
 - The command line (`net.sf.saxon.Transform` and `net.sf.saxon.Query`):
   `tools/reference/CommandLineReference.java`, with
   `tests/Saxon.Tests/Cmd/CommandLineReference.inputs.txt` (one `name<tab>arguments` line each,

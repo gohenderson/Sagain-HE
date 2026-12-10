@@ -2349,8 +2349,15 @@ Differences:
   `INodeInfo`. `DocumentBuilder` reads a `StreamSource`, and has no error reporter (the
   parser's errors are exceptions). `XPathSelector` has no resource or URI resolver of its own:
   `doc()` uses the configuration's.
-- `JsonBuilder` (`Processor.NewJsonBuilder`) is ported; `XdmExternalObject`, `XdmJNode` and
-  the push API (`s9api.push`) come with the rest of `ma`.
+- `JsonBuilder` (`Processor.NewJsonBuilder`) is ported; `XdmExternalObject` and `XdmJNode`
+  come with the rest of `ma`.
+- The push API (`s9api.push`, `Processor.NewPush`, with `event.PushToReceiver` and
+  `event.RegularSequenceChecker`) is in `Saxon.Api.Push`, as interfaces `IPush`, `IContainer`,
+  `IDocument` and `IElement`. A `CharSequence` is a `string`, and `setDefaultNamespace` is a
+  method `SetDefaultNamespace`, as the Java has no getter. The Java's covariant overrides
+  (`Element.text` returning an `Element`) are `new` members of `IDocument` and `IElement`.
+  `RegularSequenceChecker` throws `InvalidOperationException` where the Java throws
+  `IllegalStateException`.
 - The XSLT API has no `explain`, `export`, `save` or loading of exported (SEF) packages
   (`LoadLibraryPackage` and `LoadExecutablePackage` fail, as they do in the Java's Saxon-HE),
   no tracing (`CompileWithTracing` and trace listeners), streaming, just-in-time compilation
@@ -2373,9 +2380,11 @@ Differences:
 
 Checked against the Java: `ApiReferenceTests` makes the same calls as
 `tools/reference/ApiReference.java` does on the Java s9api, and expects the same answers
-(`ApiReference.expected.txt`), apart from the bugs below; `ApiTests` checks the rest.
+(`ApiReference.expected.txt`), apart from the bugs below; `PushReferenceTests` does the same
+for the push API (`tools/reference/PushReference.java`, `PushReference.expected.txt`);
+`ApiTests` checks the rest.
 
-Java bugs not kept (each has a test in `ApiTests` or `ApiReferenceTests`, and each was
+Java bugs not kept (each has a test in `ApiTests`, `ApiReferenceTests` or `PushReferenceTests`, and each was
 checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 - `QName.fromClarkName` and `fromEQName` never find a missing local part (86); the port
@@ -2395,6 +2404,9 @@ checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.
   that destination's close listeners run twice (92); the port does it once.
 - `XQueryCompiler.compile(File)` leaves the file's URI as the compiler's base URI when the
   query has errors (93); the port restores it.
+- `RegularSequenceChecker` fails with a `NullPointerException` on any event after `close`
+  (its `FINAL` state has no edges), so the push API's second document does (106); the port
+  throws the checker's own "Event OPEN is not permitted in state FINAL".
 
 ### `fn:transform` (`functions.TransformFn`)
 
