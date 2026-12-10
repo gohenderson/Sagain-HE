@@ -541,13 +541,10 @@ public partial class Configuration
     private readonly Dictionary<int, Functions.FunctionLibraryList> _builtInExtensionLibraryList = new(4);
 
     /// <summary>
-    /// The built-in function libraries outside the <c>fn:</c> namespace: in the port so far,
-    /// the <c>saxon:</c>, <c>math:</c>, <c>map:</c> and <c>array:</c> functions.
+    /// The built-in function libraries outside the <c>fn:</c> namespace: the <c>saxon:</c>,
+    /// <c>math:</c>, <c>map:</c> and <c>array:</c> functions, and EXSLT's <c>exsl:</c> functions.
     /// </summary>
     /// <param name="version">The XPath version times ten.</param>
-    /// <remarks>
-    /// The Java also has EXSLT's <c>exsl:</c> functions; they come with the rest of XSLT.
-    /// </remarks>
     public Functions.FunctionLibraryList GetBuiltInExtensionLibraryList(int version)
     {
         if (version != 40)
@@ -563,6 +560,7 @@ public partial class Configuration
                 result.AddFunctionLibrary(Functions.MathFunctionSet.GetInstance(version));
                 result.AddFunctionLibrary(Ma.Map.MapFunctionSet.GetInstance(version));
                 result.AddFunctionLibrary(Ma.Arrays.ArrayFunctionSet.GetInstance(version));
+                result.AddFunctionLibrary(Functions.Registry.ExsltCommonFunctionSet.Instance);
                 _builtInExtensionLibraryList[version] = result;
             }
             return result;
