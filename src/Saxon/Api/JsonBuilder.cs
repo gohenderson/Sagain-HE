@@ -16,7 +16,9 @@ namespace Saxon.Api;
 /// Parses JSON text into XDM maps, arrays and atomic values, as <c>parse-json()</c> does. Made by
 /// <see cref="Processor.NewJsonBuilder"/>.
 /// </summary>
+#pragma warning disable CA1708 // SaxonCS has both ParseJson and its obsolete synonym parseJson
 public class JsonBuilder
+#pragma warning restore CA1708
 {
     private readonly Configuration _config;
 
@@ -71,6 +73,20 @@ public class JsonBuilder
     /// <returns>The value.</returns>
     /// <exception cref="SaxonApiException">The text isn't JSON.</exception>
     public XdmValue ParseJson(string json) => ParseJson(new StringReader(json));
+
+    /// <summary>Parses JSON: <see cref="ParseJson(TextReader)"/>, under SaxonCS's obsolete name.</summary>
+    /// <param name="jsonReader">The JSON text.</param>
+    /// <exception cref="SaxonApiException">The JSON isn't valid.</exception>
+    [Obsolete("Use ParseJson")]
+#pragma warning disable IDE1006 // Named as in SaxonCS
+    public XdmValue parseJson(TextReader jsonReader) => ParseJson(jsonReader);
+
+    /// <summary>Parses JSON: <see cref="ParseJson(string)"/>, under SaxonCS's obsolete name.</summary>
+    /// <param name="json">The JSON text.</param>
+    /// <exception cref="SaxonApiException">The JSON isn't valid.</exception>
+    [Obsolete("Use ParseJson")]
+    public XdmValue parseJson(string json) => ParseJson(json);
+#pragma warning restore IDE1006
 
     /// <summary>Reads and parses the JSON at a URI, as <c>json-doc()</c> does.</summary>
     /// <param name="uri">The absolute URI.</param>

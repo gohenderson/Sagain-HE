@@ -45,4 +45,22 @@ public class XQueryExecutable
 
     /// <summary>The compiled query.</summary>
     public XQueryExpression UnderlyingCompiledQuery { get; }
+
+    /// <summary>The processor that compiled the query.</summary>
+    public Processor Processor => _processor;
+
+    /// <summary>
+    /// The query's external variables (<c>declare variable ... external</c>), by name, with
+    /// their declared types and whether a value must be supplied.
+    /// </summary>
+    public IDictionary<QName, ParameterDetails> GetExternalVariables()
+    {
+        var variables = new Dictionary<QName, ParameterDetails>();
+        // The executable registers only the required parameters, so the module's are read.
+        foreach (var v in UnderlyingCompiledQuery.MainModule.AllGlobalVariables.OfType<Expr.Instruct.GlobalParam>())
+        {
+            variables[new QName(v.VariableQName)] = new ParameterDetails(_processor, v.RequiredType, v.IsRequiredParam, v.Location);
+        }
+        return variables;
+    }
 }

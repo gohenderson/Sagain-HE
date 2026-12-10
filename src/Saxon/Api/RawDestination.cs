@@ -21,6 +21,13 @@ public class RawDestination : AbstractDestination
     {
     }
 
+    /// <summary>The base URI of the result: <see cref="AbstractDestination.DestinationBaseUri"/>.</summary>
+    public Uri? BaseUri
+    {
+        get => DestinationBaseUri;
+        set => DestinationBaseUri = value;
+    }
+
     /// <inheritdoc/>
     public override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
     {

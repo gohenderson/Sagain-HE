@@ -141,6 +141,115 @@ public class Serializer : AbstractDestination
     /// <param name="prop">The parameter.</param>
     public static QName PropertyQName(Property prop) => QName.FromClarkName(PropertyClarkName(prop));
 
+#pragma warning disable CA1707, IDE1006 // Named as in SaxonCS
+
+    /// <summary>The serialization parameter <see cref="Property.AllowDuplicateNames"/>.</summary>
+    public static readonly QName ALLOW_DUPLICATE_NAMES = PropertyQName(Property.AllowDuplicateNames);
+
+    /// <summary>The serialization parameter <see cref="Property.BuildTree"/>.</summary>
+    public static readonly QName BUILD_TREE = PropertyQName(Property.BuildTree);
+
+    /// <summary>The serialization parameter <see cref="Property.ByteOrderMark"/>.</summary>
+    public static readonly QName BYTE_ORDER_MARK = PropertyQName(Property.ByteOrderMark);
+
+    /// <summary>The serialization parameter <see cref="Property.CdataSectionElements"/>.</summary>
+    public static readonly QName CDATA_SECTION_ELEMENTS = PropertyQName(Property.CdataSectionElements);
+
+    /// <summary>The serialization parameter <see cref="Property.DoctypePublic"/>.</summary>
+    public static readonly QName DOCTYPE_PUBLIC = PropertyQName(Property.DoctypePublic);
+
+    /// <summary>The serialization parameter <see cref="Property.DoctypeSystem"/>.</summary>
+    public static readonly QName DOCTYPE_SYSTEM = PropertyQName(Property.DoctypeSystem);
+
+    /// <summary>The serialization parameter <see cref="Property.Encoding"/>.</summary>
+    public static readonly QName ENCODING = PropertyQName(Property.Encoding);
+
+    /// <summary>The serialization parameter <see cref="Property.EscapeUriAttributes"/>.</summary>
+    public static readonly QName ESCAPE_URI_ATTRIBUTES = PropertyQName(Property.EscapeUriAttributes);
+
+    /// <summary>The serialization parameter <see cref="Property.HtmlVersion"/>.</summary>
+    public static readonly QName HTML_VERSION = PropertyQName(Property.HtmlVersion);
+
+    /// <summary>The serialization parameter <see cref="Property.IncludeContentType"/>.</summary>
+    public static readonly QName INCLUDE_CONTENT_TYPE = PropertyQName(Property.IncludeContentType);
+
+    /// <summary>The serialization parameter <see cref="Property.Indent"/>.</summary>
+    public static readonly QName INDENT = PropertyQName(Property.Indent);
+
+    /// <summary>The serialization parameter <see cref="Property.ItemSeparator"/>.</summary>
+    public static readonly QName ITEM_SEPARATOR = PropertyQName(Property.ItemSeparator);
+
+    /// <summary>The serialization parameter <see cref="Property.MediaType"/>.</summary>
+    public static readonly QName MEDIA_TYPE = PropertyQName(Property.MediaType);
+
+    /// <summary>The serialization parameter <see cref="Property.Method"/>.</summary>
+    public static readonly QName METHOD = PropertyQName(Property.Method);
+
+    /// <summary>The serialization parameter <c>saxon:next-in-chain</c>.</summary>
+    public static readonly QName NEXT_IN_CHAIN = QName.FromClarkName(SaxonOutputKeys.NextInChain);
+
+    /// <summary>The serialization parameter <see cref="Property.NormalizationForm"/>.</summary>
+    public static readonly QName NORMALIZATION_FORM = PropertyQName(Property.NormalizationForm);
+
+    /// <summary>The serialization parameter <see cref="Property.OmitXmlDeclaration"/>.</summary>
+    public static readonly QName OMIT_XML_DECLARATION = PropertyQName(Property.OmitXmlDeclaration);
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonAttributeOrder"/>.</summary>
+    public static readonly QName SAXON_ATTRIBUTE_ORDER = PropertyQName(Property.SaxonAttributeOrder);
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonCanonical"/>.</summary>
+    public static readonly QName SAXON_CANONICAL = PropertyQName(Property.SaxonCanonical);
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonCharacterRepresentation"/>.</summary>
+    public static readonly QName SAXON_CHARACTER_REPRESENTATION = PropertyQName(Property.SaxonCharacterRepresentation);
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonDoubleSpace"/>.</summary>
+    public static readonly QName SAXON_DOUBLE_SPACE = PropertyQName(Property.SaxonDoubleSpace);
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonIndentSpaces"/>.</summary>
+    public static readonly QName SAXON_INDENT_SPACES = PropertyQName(Property.SaxonIndentSpaces);
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonLineLength"/>.</summary>
+    public static readonly QName SAXON_LINE_LENGTH = PropertyQName(Property.SaxonLineLength);
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonNewline"/>.</summary>
+    public static readonly QName SAXON_NEWLINE = PropertyQName(Property.SaxonNewline);
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonRecognizeBinary"/>.</summary>
+    public static readonly QName SAXON_RECOGNIZE_BINARY = PropertyQName(Property.SaxonRecognizeBinary);
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonRequireWellFormed"/>.</summary>
+    public static readonly QName SAXON_REQUIRE_WELL_FORMED = PropertyQName(Property.SaxonRequireWellFormed);
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonSpecVersion"/>.</summary>
+    public static readonly QName SAXON_SPEC_VERSION = PropertyQName(Property.SaxonSpecVersion);
+
+    /// <summary>The serialization parameter <c>saxon:suppress-indentation</c>, Saxon's name for <see cref="SUPPRESS_INDENTATION"/> before XSLT 3.0.</summary>
+    public static readonly QName SAXON_SUPPRESS_INDENTATION = new(Lib.NamespaceConstant.Saxon, "suppress-indentation");
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonWrap"/>.</summary>
+    public static readonly QName SAXON_WRAP = PropertyQName(Property.SaxonWrap);
+
+    /// <summary>The serialization parameter <see cref="Property.Standalone"/>.</summary>
+    public static readonly QName STANDALONE = PropertyQName(Property.Standalone);
+
+    /// <summary>The serialization parameter <see cref="Property.SaxonSupplySourceLocator"/>.</summary>
+    public static readonly QName SUPPLY_SOURCE_LOCATOR = PropertyQName(Property.SaxonSupplySourceLocator);
+
+    /// <summary>The serialization parameter <see cref="Property.SuppressIndentation"/>.</summary>
+    public static readonly QName SUPPRESS_INDENTATION = PropertyQName(Property.SuppressIndentation);
+
+    /// <summary>The serialization parameter <see cref="Property.UndeclarePrefixes"/>.</summary>
+    public static readonly QName UNDECLARE_PREFIXES = PropertyQName(Property.UndeclarePrefixes);
+
+    /// <summary>The serialization parameter <see cref="Property.UseCharacterMaps"/>.</summary>
+    public static readonly QName USE_CHARACTER_MAPS = PropertyQName(Property.UseCharacterMaps);
+
+    /// <summary>The serialization parameter <see cref="Property.Version"/>.</summary>
+    public static readonly QName VERSION = PropertyQName(Property.Version);
+
+#pragma warning restore CA1707, IDE1006
+
     /// <summary>The parameter with a name in Clark notation, or null if there's none.</summary>
     /// <param name="name">The name.</param>
     public static Property? GetPropertyByName(string name) =>
@@ -338,6 +447,74 @@ public class Serializer : AbstractDestination
         _mustClose = true;
         _previousWriter = null;
     }
+
+    /// <summary>Writes the output to a file, named by its path, which is closed afterwards; its URI is the base URI.</summary>
+#pragma warning disable CA1044 // Write-only, as in SaxonCS
+    public string OutputFile
+    {
+        set => SetOutputFile(new FileInfo(value ?? throw new ArgumentNullException(nameof(value))));
+    }
+
+    /// <summary>Writes the output to a stream, which isn't closed afterwards: <see cref="SetOutputStream"/>.</summary>
+    public Stream OutputStream
+    {
+        set => SetOutputStream(value);
+    }
+
+    /// <summary>Writes the output to a text writer, which isn't closed afterwards: <see cref="SetOutputWriter"/>.</summary>
+    public TextWriter OutputWriter
+    {
+        set => SetOutputWriter(value);
+    }
+#pragma warning restore CA1044
+
+    /// <summary>The base URI of the output: <see cref="AbstractDestination.DestinationBaseUri"/>.</summary>
+    public Uri? BaseUri
+    {
+        get => DestinationBaseUri;
+        set => DestinationBaseUri = value;
+    }
+
+    /// <summary>The serializer as a destination: itself.</summary>
+    public IDestination UnderlyingDestination => this;
+
+    /// <summary>
+    /// A character map, from code points to the strings that replace them, by the name that
+    /// <c>use-character-maps</c> gives it; null if there is none.
+    /// </summary>
+    /// <param name="name">The map's name.</param>
+    public IDictionary<int, string>? GetCharacterMap(QName name)
+    {
+        var map = CharacterMapIndex.GetCharacterMap((name ?? throw new ArgumentNullException(nameof(name))).StructuredQName);
+        return map is null ? null : new Dictionary<int, string>(map.Mapping.ToDictionary(e => e.Key, e => e.Value));
+    }
+
+    /// <summary>
+    /// Adds a character map, from code points to the strings that replace them, which
+    /// <c>use-character-maps</c> can name. A map with the same name is replaced.
+    /// </summary>
+    /// <param name="name">The map's name.</param>
+    /// <param name="charMap">The map.</param>
+    public void SetCharacterMap(QName name, IDictionary<int, string> charMap)
+    {
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name));
+        }
+        if (charMap is null)
+        {
+            throw new ArgumentNullException(nameof(charMap));
+        }
+        var index = new CharacterMapIndex();
+        index.PutCharacterMap(name.StructuredQName, new CharacterMap(name.StructuredQName, new Dictionary<int, string>(charMap)));
+        SetCharacterMap(index);
+    }
+
+    /// <summary>Serializes a node to the destination: <see cref="SerializeNode"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <exception cref="InvalidOperationException">No destination has been set.</exception>
+    /// <exception cref="SaxonApiException">Serialization fails.</exception>
+    public void SerializeXdmNode(XdmNode node) => SerializeNode(node);
 
     private bool HasOutput => _stream is not null || _writer is not null || _systemId is not null;
 

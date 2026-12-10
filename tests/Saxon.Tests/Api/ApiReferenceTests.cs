@@ -172,7 +172,7 @@ public class ApiReferenceTests
         T("xp.iter", () => xp.Compile("//b/string()").Load().Select(i => i.StringValue).ToList());
         xp.DeclareNamespace("q", "urn:q");
         T("xp.ns", () => xp.Evaluate("QName('urn:q', 'q:z') eq xs:QName('q:z')", null));
-        T("xp.version", () => xp.LanguageVersion);
+        T("xp.version", () => xp.XPathLanguageVersion);
         T("xp.decfmt", () =>
         {
             var c = proc.NewXPathCompiler();
@@ -424,7 +424,7 @@ public class ApiReferenceTests
             var e = xq.Compile("1 to 3");
             return e.ResultItemType + " " + e.ResultCardinality;
         });
-        T("xq.version", () => xq.LanguageVersion);
+        T("xq.version", () => xq.XQueryLanguageVersion);
         T("xq.notExternal", () =>
         {
             var ev = xq.Compile("declare context item := 1; .").Load();

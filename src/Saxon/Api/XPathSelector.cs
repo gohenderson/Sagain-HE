@@ -237,4 +237,7 @@ public class XPathSelector : IEnumerable<XdmItem>
 
     /// <summary>The underlying dynamic context.</summary>
     public XPathDynamicContext UnderlyingXPathContext => _dynamicContext;
+
+    /// <summary>The underlying dynamic context: <see cref="UnderlyingXPathContext"/>.</summary>
+    public XPathDynamicContext Implementation => _dynamicContext;
 }

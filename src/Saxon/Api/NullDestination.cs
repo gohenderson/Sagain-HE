@@ -12,6 +12,13 @@ namespace Saxon.Api;
 /// <summary>A destination that discards the result.</summary>
 public class NullDestination : AbstractDestination
 {
+    /// <summary>The base URI of the result: <see cref="AbstractDestination.DestinationBaseUri"/>.</summary>
+    public Uri? BaseUri
+    {
+        get => DestinationBaseUri;
+        set => DestinationBaseUri = value;
+    }
+
     /// <inheritdoc/>
     public override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties) => new Sink(pipe);
 

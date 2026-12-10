@@ -95,4 +95,13 @@ public class XdmDestination : AbstractDestination
 
     /// <summary>Forgets the tree, so the destination can be used again.</summary>
     public void Reset() => _builder = null;
+
+    /// <summary>The base URI of the result: <see cref="AbstractDestination.DestinationBaseUri"/>.</summary>
+#pragma warning disable IDE1006, CA1024 // Named as in SaxonCS
+    public Uri? getDestinationBaseURI() => DestinationBaseUri;
+
+    /// <summary>Sets the base URI of the result: <see cref="AbstractDestination.DestinationBaseUri"/>.</summary>
+    /// <param name="uri">The URI.</param>
+    public void setDestinationBaseURI(Uri? uri) => DestinationBaseUri = uri;
+#pragma warning restore IDE1006, CA1024
 }

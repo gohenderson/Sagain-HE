@@ -495,6 +495,12 @@ public class StylesheetPackage : PackageData
     /// <summary>The function library, once made.</summary>
     public FunctionLibraryList? FunctionLibrary { get; private set; }
 
+    /// <summary>
+    /// The library of the functions this package exposes: those whose visibility is public or
+    /// final (Java <c>getPublicFunctions()</c>).
+    /// </summary>
+    public IFunctionLibrary PublicFunctions => new PublicStylesheetFunctionLibrary(FunctionLibrary!);
+
     /// <summary>The XQuery functions imported with <c>saxon:import-query</c>.</summary>
     public XQueryFunctionLibrary? XQueryFunctionLibrary { get; private set; }
 

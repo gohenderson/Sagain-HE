@@ -12,6 +12,8 @@ using Saxon.Api.Streams;
 using Saxon.Lib;
 using Saxon.Numerics;
 using static Saxon.Api.Streams.Steps;
+using ExtensionFunctionCall = Saxon.Lib.ExtensionFunctionCall;
+using ExtensionFunctionDefinition = Saxon.Lib.ExtensionFunctionDefinition;
 
 namespace Saxon.Tests.Api;
 
