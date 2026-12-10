@@ -1021,9 +1021,10 @@ public partial class Configuration
     }
 
     /// <summary>
-    /// Parses a document from text and builds a tiny tree. The DTD is read for entities and
-    /// attribute defaults, but nothing outside the document is fetched (no external entities
-    /// or external DTD).
+    /// Parses a document from text and builds a tiny tree. The DTD, with any external DTD and
+    /// external entities, is read through the resource resolvers (only <c>file:</c> URIs
+    /// unless <see cref="ResourceResolver"/> reads others), for entities, attribute defaults
+    /// and ID attributes.
     /// </summary>
     /// <param name="input">The document's text.</param>
     /// <param name="systemId">The document's URI, or null.</param>
@@ -1032,8 +1033,8 @@ public partial class Configuration
         BuildDocumentTree(input, systemId, TreeModel.TinyTree);
 
     /// <summary>
-    /// Parses a document from text and builds a tree of a given kind. The DTD is read for
-    /// entities and attribute defaults, but nothing outside the document is fetched.
+    /// Parses a document from text and builds a tree of a given kind. The DTD and its
+    /// external parts are read as <see cref="BuildDocumentTree(TextReader, string)"/> reads them.
     /// </summary>
     /// <param name="input">The document's text.</param>
     /// <param name="systemId">The document's URI, or null.</param>
@@ -1041,7 +1042,7 @@ public partial class Configuration
     /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
     public ITreeInfo BuildDocumentTree(TextReader input, string? systemId, TreeModel model)
     {
-        using var reader = XmlReader.Create(input, XmlReaderSender.MakeReaderSettings(), systemId);
+        using var reader = XmlReaderSender.CreateReader(this, input, systemId);
         return BuildDocumentTree(reader, systemId, model);
     }
 
@@ -1057,22 +1058,22 @@ public partial class Configuration
     public ITreeInfo BuildDocumentTree(TextReader? text, Stream? bytes, string? systemId, ISpaceStrippingRule? spaceStrippingRule)
     {
         using var reader = text is not null
-            ? XmlReader.Create(text, XmlReaderSender.MakeReaderSettings(), systemId)
-            : XmlReader.Create(bytes ?? throw new ArgumentNullException(nameof(bytes)), XmlReaderSender.MakeReaderSettings(), systemId);
+            ? XmlReaderSender.CreateReader(this, text, systemId)
+            : XmlReaderSender.CreateReader(this, bytes ?? throw new ArgumentNullException(nameof(bytes)), systemId);
         return BuildDocumentTree(reader, systemId, TreeModel.TinyTree, spaceStrippingRule);
     }
 
     /// <summary>
     /// Parses a document from bytes, detecting the encoding as XML does, and builds a tiny tree.
-    /// The DTD is read for entities and attribute defaults, but nothing outside the document is
-    /// fetched.
+    /// The DTD and its external parts are read as <see cref="BuildDocumentTree(TextReader, string)"/>
+    /// reads them.
     /// </summary>
     /// <param name="input">The document's bytes.</param>
     /// <param name="systemId">The document's URI, or null.</param>
     /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
     public ITreeInfo BuildDocumentTree(Stream input, string? systemId)
     {
-        using var reader = XmlReader.Create(input, XmlReaderSender.MakeReaderSettings(), systemId);
+        using var reader = XmlReaderSender.CreateReader(this, input, systemId);
         return BuildDocumentTree(reader, systemId);
     }
 

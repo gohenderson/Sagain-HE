@@ -12,12 +12,15 @@ Saxon itself (it happens with SaxonJ-HE too), please also tell Saxonica
 XSLT and XQuery read documents and run code that may come from someone else. As it grows, the
 port keeps Saxon's defaults and makes the risky features opt-in:
 
-- No external entities or DTD fetching unless enabled: `XmlReaderSettings` with no
-  `XmlResolver` by default. `Configuration.BuildDocumentTree` reads the internal DTD subset
-  (`DtdProcessing.Parse`, for entities and attribute defaults, as Saxon does) but fetches
-  nothing outside the document, so external entities and external DTDs aren't read
-  (`TinyTreeTests` checks this). Entity expansion is capped at ten million
-  characters, against "billion laughs" documents.
+- External DTDs and external entities are read, as Saxon-HE on Java reads them, but only
+  through the resource resolvers: `Configuration.ResourceResolver` if the application sets
+  one, then `Lib.DirectResourceResolver`, which reads only `file:` URIs. So a document can
+  pull in local files it names (as with Java Saxon: parse only documents you'd let read those
+  files), but nothing is fetched from the network unless the application's resolver does it;
+  an entity or DTD neither resolver can read is a parse error (SXXP0003). To refuse external
+  entities and DTDs altogether, set a `ResourceResolver` that throws for requests whose
+  `Nature` is `ResourceRequest.ExternalEntityNature`. `TinyTreeTests` checks all of this.
+  Entity expansion is capped at ten million characters, against "billion laughs" documents.
   `DocumentBuilder.Build(XmlReader)` reads with the caller's reader and its settings, so
   those are the caller's choice there.
 - `doc()`, `unparsed-text()`, serialization's parameter documents, `collection()`, `xsl:result-document` and `fn:transform` go
@@ -38,8 +41,8 @@ external entities resolved in `resource/ActiveSAXSource` and `option/jdom2/JDOM2
 a path built from a query parameter in `functions/URIQueryParameters`, log injection in
 `lib/SystemLogger`, and many loops comparing an `int` counter with a `long` bound
 (`str/Twine*`, `value/Base64BinaryValue`, `regex/*`). The port handles each where it ports
-that code: no external entities by default, resolver-controlled paths, sanitised log
-messages, and matching integer widths.
+that code: external entities only through the resource resolvers (`file:` only by default),
+resolver-controlled paths, sanitised log messages, and matching integer widths.
 
 ## How the repository is checked
 

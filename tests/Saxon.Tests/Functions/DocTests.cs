@@ -108,12 +108,22 @@ public sealed class DocTests : IDisposable
     }
 
     [Fact]
-    public void DocFetchesNoExternalEntities()
+    public void DocReadsExternalEntitiesInFiles()
     {
-        File.WriteAllText(Path.Combine(_dir, "secret.txt"), "SECRET");
+        // as the Java does (SECURITY.md)
+        File.WriteAllText(Path.Combine(_dir, "text.txt"), "TEXT");
         File.WriteAllText(Path.Combine(_dir, "ent.xml"),
-            "<!DOCTYPE a [<!ENTITY e SYSTEM \"secret.txt\">]><a>&e;</a>");
-        Assert.DoesNotContain("SECRET", string.Concat(Run("string(doc('ent.xml'))")));
+            "<!DOCTYPE a [<!ENTITY e SYSTEM \"text.txt\">]><a>&e;</a>");
+        Assert.Equal(["TEXT"], Run("string(doc('ent.xml'))"));
+    }
+
+    [Fact]
+    public void AResourceResolverCanSupplyAnEntity()
+    {
+        File.WriteAllText(Path.Combine(_dir, "ent2.xml"),
+            "<!DOCTYPE a [<!ENTITY e SYSTEM \"http://example.com/e.txt\">]><a>&e;</a>");
+        var config = new Configuration { ResourceResolver = new Supplier("http://example.com/e.txt", "supplied") };
+        Assert.Equal(["supplied"], Run("string(doc('ent2.xml'))", config));
     }
 
     private sealed class Supplier(string uri, string text) : IResourceResolver

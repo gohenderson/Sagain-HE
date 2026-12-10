@@ -838,9 +838,9 @@ Shape (idiomatic .NET, same behaviour):
   `Feature.ALLOW_EXTERNAL_FUNCTIONS` does. `available-environment-variables` is never
   evaluated at compile time, as in the Java.
 - `parse-xml()` parses with `Configuration.BuildDocumentTree`, so (as for every document) its
-  DTD is read for entities and attribute defaults but nothing outside the document is fetched
-  ([SECURITY.md](SECURITY.md)), where the Java's parser reads an external DTD and external
-  entities; and the parser's error messages are .NET's. As in SaxonCS it parses with a pull
+  DTD, external DTD and external entities are read, as the Java's parser reads them, through
+  the resource resolvers (only `file:` URIs by default: [SECURITY.md](SECURITY.md)); and the
+  parser's error messages are .NET's. As in SaxonCS it parses with a pull
   parser (the Java's `parseXmlPull`), so every error is FODC0006. Whitespace in element-only
   content isn't stripped: the Java's `IgnorableSpaceStrippingRule` depends on a DTD's element
   declarations, which `XmlReader` doesn't report without validating.
@@ -950,6 +950,7 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
 ### `net.sf.saxon.lib` and `resource`: resources, and the unparsed-text functions
 
 Ported: `ResourceRequest`, `AugmentedSource` (in part) with `event.FilterFactory`, `ResourceResolver` as `IResourceResolver`, `DirectResourceResolver`,
+`EntityResolverWrappingResourceResolver` (as an `XmlResolver`),
 `UnparsedTextURIResolver` as `IUnparsedTextUriResolver`, `StandardUnparsedTextResolver`,
 `resource.ResourceLoader` (opening a URI, and readers in an encoding), `resource.EncodingDetector`;
 `Configuration.ResourceResolver` and `UnparsedTextUriResolver`, and
@@ -965,8 +966,8 @@ Shape (idiomatic .NET, same behaviour):
   has only its contained source and its filters (`event.FilterFactory` is a delegate), which
   `Sender` applies; its other parse options aren't ported. A fragment identifier on a
   resolved resource (`xsl:include href="m.xml#id"`) wraps it, as the Java does, in an
-  `AugmentedSource` with an `IDFilter`. The .NET parser doesn't report the types a DTD gives,
-  so the ID must be an `xml:id` (see `tree.tiny`). For an XML resource, `DirectResourceResolver` gives a
+  `AugmentedSource` with an `IDFilter`; the ID can be an `xml:id` or declared in the DTD (see
+  `tree.tiny`). For an XML resource, `DirectResourceResolver` gives a
   `StreamSource` (with no stream if the URI can't be opened), which `doc()` parses, where the
   Java gives a `SAXSource` with the configuration's parser.
 - `IUnparsedTextUriResolver.Resolve` takes the absolute URI as a string (the Java's
@@ -976,6 +977,13 @@ Shape (idiomatic .NET, same behaviour):
   it opens each resource it can and gives a `TypedStreamSource` whose content type (for a file)
   has no charset, so the port, reading the file with `DirectResourceResolver`, reads the same
   characters in the same encoding and gives the same errors, except bug 58 below.
+- `EntityResolverWrappingResourceResolver` is the parser's `XmlResolver` (the Java's is a SAX
+  `EntityResolver2`): it asks `Configuration.ResourceResolver` for an external DTD or entity
+  (nature `ExternalEntityNature`, as in the Java), then `DirectResourceResolver`. Where both
+  give nothing, the Java's SAX parser fetches the URI itself, over the network if need be; the
+  port fails (SXXP0003), so an XHTML document whose DOCTYPE names the W3C's DTD needs an
+  application resolver to parse. It resolves relative system identifiers as the Java does
+  (`ResolveURI.makeAbsolute`), so a Java-style base such as `file:/a/b.xml` works.
 - `ResourceLoader` reads only `file:` URIs: a URI in another scheme fails as an unreadable
   resource does ([SECURITY.md](SECURITY.md): no network access by default). The Java reads any
   URL Java can open, following HTTP redirects, and supports the `classpath:` scheme. An
@@ -1023,8 +1031,8 @@ Shape (idiomatic .NET, same behaviour):
   below), and checks that a document wasn't written by the same transformation (XTRE1500);
   type-annotation stripping, `preLoadDoc` and `sendDoc` aren't ported.
 - A document is parsed as `Configuration.BuildDocumentTree` parses
-  ([SECURITY.md](SECURITY.md)): the internal DTD subset is read, but no external entity or
-  external DTD is fetched, where Saxon's Java parser reads them. The Java strips whitespace in
+  ([SECURITY.md](SECURITY.md)): the DTD, external DTD and external entities are read, as
+  Saxon's Java parser reads them, through the resource resolvers. The Java strips whitespace in
   element-only content declared by a DTD (`IgnorableSpaceStrippingRule`), which isn't ported
   (as for `parse-xml()`).
 - Only a `StreamSource` from a resource resolver is parsed; one with neither stream nor reader
@@ -1498,12 +1506,23 @@ New in the port:
   whitespace-only text compressed (except as the only content of an element), no whitespace
   outside the document element, namespace declarations as the element's in-scope namespaces
   rather than attributes, leading whitespace taken off processing-instruction data, nothing
-  from inside the DTD, attribute defaults dropped or marked as the configuration says, and
-  parse errors as SXXP0003.
+  from inside the DTD, attribute defaults dropped or marked as the configuration says,
+  DTD-declared ID and IDREF attributes marked (or typed, with `RETAIN_DTD_ATTRIBUTE_TYPES`),
+  and parse errors as SXXP0003. `XmlReaderSender.CreateReader` makes the reader every document
+  is parsed with: an `XmlReader` whose `XmlResolver` is `Lib.EntityResolverWrappingResourceResolver`,
+  wrapped in an `XmlValidatingReader` (obsolete, but the only reader in the base library that
+  reports the type a DTD gives an attribute) that validates against the DTD and ignores what
+  it finds, as a non-validating SAX parser does.
+- `Event.DtdAttributeList` reads the `<!ATTLIST …>` declarations of the internal subset and the
+  external DTD as text, for what `XmlValidatingReader` doesn't report: the type of an
+  attribute whose element isn't declared (`<!ATTLIST e id ID #IMPLIED>` alone is common), and
+  whether an attribute it reports as IDREF, NMTOKEN or ENTITY is IDREFS, NMTOKENS or ENTITIES.
+  Declarations that use or come from parameter entities aren't seen there.
 - `Configuration.BuildDocumentTree` takes an `XmlReader`, a `TextReader` or a `Stream` and a
   system ID, in place of the Java's JAXP `Source` and choice of tree model; it always builds a
-  tiny tree. The `TextReader` and `Stream` forms read the DTD (for entities and attribute
-  defaults) but fetch nothing from outside the document ([SECURITY.md](SECURITY.md)).
+  tiny tree. The `TextReader` and `Stream` forms read the DTD, the external DTD and external
+  entities, as the Java's parser does, through the resource resolvers
+  ([SECURITY.md](SECURITY.md)).
 - `Functions.JavaUri` parses and resolves URIs as `java.net.URI` does (server-based and
   registry-based authorities, IPv4 and IPv6 hosts, ports, escapes, `resolve`, `normalize`,
   `toASCIIString`, the constructor from components, and the same error messages), so that
@@ -1525,13 +1544,14 @@ Shape (idiomatic .NET, same behaviour):
   logger, isn't ported. `Builder`'s timing isn't ported.
 
 What an `XmlReader` can't tell, and so a tree built from one doesn't have (the Java gets these
-from SAX): the attribute types a DTD declares, so DTD-declared ID and IDREF attributes aren't
-marked and `id()` only finds `xml:id` (Saxon's `RETAIN_DTD_ATTRIBUTE_TYPES` has nothing to
-keep); unparsed entities; and entity boundaries, unless the reader reports entity references
-(an `XmlTextReader` with `EntityHandling.ExpandCharEntities` does; `XmlReader.Create`'s
-readers don't). The last only matters for the base URI of an element at the top of an entity
-that has a relative `xml:base`. Line and column numbers are where the reader puts a node: for
-an element its name, rather than the end of its start tag as with SAX.
+from SAX): unparsed entities; the attribute types declared through parameter entities for an
+undeclared element (above); and entity boundaries, unless the reader reports entity references
+(an `XmlTextReader` with `EntityHandling.ExpandCharEntities` does; the `XmlValidatingReader`
+`CreateReader` makes doesn't, as with that setting it hangs on any entity reference). Nodes
+from an external entity still get the entity's URI as their system ID, from the reader's
+`BaseURI`, as with SAX; the boundaries only matter for the base URI of an element at the top
+of an entity that has a relative `xml:base`. Line and column numbers are where the reader puts
+a node: for an element its name, rather than the end of its start tag as with SAX.
 
 Not ported yet: the `LocationCopier` step in `TinyBuilder.open` (it comes with the copying
 code of `event`); `TinyBuilderCondensed`'s table of text values (the Java code that used it is
@@ -1544,7 +1564,16 @@ Checked against the Java: `TinyTreeReferenceTests` builds the trees of
 typed values, base URIs, IDs, namespaces, all axes through the tiny tree's own iterators,
 document order) and copies into new trees with what Saxon's Java tiny tree says, as well as
 `JavaUri` with `java.net.URI`. `NodeReferenceTests` also runs the node-model checks on the
-port's tiny tree. No Java bugs found.
+port's tiny tree. The W3C tests that use a DTD's IDs, external DTDs and external entities
+(`id-*`, `include-0101`, `include-0102`, `copy-1201`, `resolve-uri-021`, `parse-xml-010`) pass,
+as with the Java.
+
+Java bugs not kept (each has a test in `TinyTreeTests`, and was checked against the Java
+reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `event/ReceivingContentHandler.makeAttributeMap` throws `IllegalStateException` for a
+  NOTATION attribute when `RETAIN_DTD_ATTRIBUTE_TYPES` is on; the port gives it no type
+  (untyped atomic), as for CDATA. (SAXON-BUGS.md 115)
 
 ### `net.sf.saxon.query`, and global variables and user functions: XQuery's front end
 
@@ -2089,9 +2118,8 @@ Shape (idiomatic .NET, same behaviour):
   `saxon:range-key` is a static error, as in SaxonCS.
 - The key behind `idref()` selects nodes with the predicate `saxon:is-idref()`, which the Java
   calls as an integrated extension function; extension functions aren't ported, so it is a
-  plain expression (`Functions.IsIdRef`). `idref()` only finds attributes that the parser marks
-  as IDREF, and the .NET parser doesn't report the types a DTD gives (see `tree.tiny`), so
-  `idref()` finds nodes only in trees whose types come from elsewhere.
+  plain expression (`Functions.IsIdRef`). `idref()` finds attributes that the parser marks
+  as IDREF or IDREFS from the DTD (see `tree.tiny`).
 - `KeyFn.getOrigin` turns XPDY0002 into XTDE1270 when the third argument "is a
   `RootExpression`": the argument is a value, never an expression, so the branch never runs and
   isn't ported. `KeyFn.search` makes and drops a filtered sequence for a single sought value

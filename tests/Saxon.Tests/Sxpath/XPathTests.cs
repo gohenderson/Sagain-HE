@@ -54,16 +54,19 @@ public class XPathTests
     }
 
     [Fact]
-    public void ParseXmlFetchesNoExternalEntities()
+    public void ParseXmlReadsExternalEntitiesInFiles()
     {
-        // SECURITY.md: an external entity isn't read (the Java's parser would fetch it).
+        // SECURITY.md: a file: entity is read, as the Java's parser reads it; others aren't.
         var path = Path.GetTempFileName();
         try
         {
-            File.WriteAllText(path, "SECRET");
+            File.WriteAllText(path, "TEXT");
             var uri = new Uri(path).AbsoluteUri;
             var result = Run($"string(parse-xml('<!DOCTYPE a [<!ENTITY e SYSTEM \"{uri}\">]><a>&e;</a>'))");
-            Assert.DoesNotContain("SECRET", Assert.Single(result).StringValue, StringComparison.Ordinal);
+            Assert.Equal("TEXT", Assert.Single(result).StringValue);
+            var e = Assert.Throws<XPathException>(() =>
+                Run("parse-xml('<!DOCTYPE a [<!ENTITY e SYSTEM \"http://example.invalid/e\">]><a>&e;</a>')"));
+            Assert.True(e.HasErrorCode("FODC0006"));
         }
         finally
         {
