@@ -224,6 +224,11 @@ try { try { 1 div 0 } catch * { error(xs:QName("err:FOER0000")) } } catch * { $e
 for $i in (1, 0, 2) return try { 6 idiv $i } catch * { -1 }	[xs:integer(6) xs:integer(-1) xs:integer(3)]
 try { $err:code } catch * { 1 }	!XPST0008 Variable $err:code has not been declared
 try { xs:integer("x") } catch err:FORG0001 { "cast" }	[xs:string(cast)]
+try { 1 div 0 } catch * { $err:stack-trace }	[xs:string()]
+declare function local:f($x) { 1 + local:g($x) }; declare function local:g($x) { $x div 0 }; try { local:f(1) } catch * { $err:stack-trace }	[xs:string(During lazy evaluation of coercer{xs:anyAtomicType?}($x) div 0 on line 1 of null\n     invoked by function call at line 1\nDuring lazy evaluation of 1 + coercer{xs:anyAtomicType?}(local:g(...)) on line 1 of null\n     invoked by function call at line 1\n)]
+declare function local:f($x) { try { 1 + local:g($x) } catch * { $err:stack-trace } }; declare function local:g($x) { error(xs:QName("err:FOER0000"), "m", $x) }; local:f(1)	[xs:string(During lazy evaluation of fn:error(...) on line 1 of null\n     invoked by function call at line 1\n     invoked by function call at line 1\n)]
+try { error(xs:QName("err:FOER0000"), "m", 3) } catch * { for $k in map:keys($err:map) order by $k return ($k, $err:map($k)) }	[xs:string(additional) xs:string(code) xs:QName(err:FOER0000) xs:string(column-number) xs:integer(22) xs:string(description) xs:string(m) xs:string(line-number) xs:integer(1) xs:string(module) xs:string() xs:string(stack-trace) xs:string() xs:string(value) xs:integer(3)]
+declare function local:f($x) { 1 + error(xs:QName("err:FOER0000"), "m", $x) }; try { local:f(1) } catch * { $err:map?stack-trace }	[xs:string(During lazy evaluation of 1 + coercer{xs:anyAtomicType?}(fn:error(...)) on line 1 of null\n     invoked by function call at line 1\n)]
 typeswitch (1) case xs:string return "s" case xs:integer return "i" default return "d"	[xs:string(i)]
 typeswitch ("a") case $i as xs:integer return $i + 1 default $d return concat($d, "!")	[xs:string(a!)]
 typeswitch (1.5) case xs:integer | xs:decimal return "number" default return "other"	[xs:string(number)]

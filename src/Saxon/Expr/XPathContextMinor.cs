@@ -239,4 +239,14 @@ public class XPathContextMinor : IXPathContext
 
     /// <inheritdoc/>
     public virtual Component? GetTargetComponent(int bindingSlot) => MajorContext.GetTargetComponent(bindingSlot);
+
+    /// <inheritdoc/>
+    public IEnumerable<Trace.ContextStackFrame> IterateStackFrames()
+    {
+        using var frames = new Trace.ContextStackIterator(this);
+        while (frames.MoveNext())
+        {
+            yield return frames.Current;
+        }
+    }
 }
