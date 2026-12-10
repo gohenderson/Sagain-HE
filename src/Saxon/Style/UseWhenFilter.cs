@@ -259,6 +259,17 @@ public class UseWhenFilter : ProxyReceiver
             }
             throw;
         }
+        finally
+        {
+            // The Java's XML parser closes the input stream when it has read it; the port's
+            // XmlReader leaves it open (CloseInput = false), so close the module's stream here,
+            // or the file stays locked until the stream is finalized.
+            if (source is StreamSource ss)
+            {
+                ss.Stream?.Dispose();
+                ss.Reader?.Dispose();
+            }
+        }
     }
 
     private sealed class ParsedAttributes
