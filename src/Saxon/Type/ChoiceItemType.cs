@@ -17,8 +17,8 @@ namespace Saxon.Type;
 /// child axis.
 /// </summary>
 /// <remarks>
-/// In part. JNodes and function types aren't ported, so the <c>CHOICE_OF_*</c> constants leave
-/// out <c>AnyJNodeType</c> and <c>AnyFunctionType</c>; <c>NumericType</c> isn't ported either,
+/// In part. Function types aren't ported, so <see cref="ChoiceOfAny"/> leaves out
+/// <c>AnyFunctionType</c>; <c>NumericType</c> isn't ported either,
 /// so a choice of numeric types has <c>xs:anyAtomicType</c> as its primitive type.
 /// <c>makeChoiceItemType</c> (which needs <c>LocalUnionType</c>) and <c>getCoercionPlan</c>
 /// come with the packages that need them. .NET Framework has no default interface methods, so
@@ -197,6 +197,10 @@ public class ChoiceItemType : IItemType
             {
                 combined = combined.Union(kind.UType);
             }
+            else if (member is Ma.JNode.AnyJNodeType)
+            {
+                combined = combined.Union(UType.JNode);
+            }
             else
             {
                 return null;
@@ -352,11 +356,13 @@ public class ChoiceItemType : IItemType
         NodeKindType.ProcessingInstruction,
     };
 
-    /// <summary>A choice of every kind of item (without JNodes and functions, which aren't ported).</summary>
-    public static readonly ChoiceItemType ChoiceOfAny = new(XNodeMembers.Concat(AtomicMembers).ToArray());
+    /// <summary>A choice of every kind of item (without functions, which aren't ported).</summary>
+    public static readonly ChoiceItemType ChoiceOfAny =
+        new(new IItemType[] { Ma.JNode.AnyJNodeType.Instance }.Concat(XNodeMembers).Concat(AtomicMembers).ToArray());
 
-    /// <summary>A choice of every kind of GNode (without JNodes, which aren't ported).</summary>
-    public static readonly ChoiceItemType ChoiceOfGNode = new(XNodeMembers);
+    /// <summary>A choice of every kind of GNode: JNodes and each kind of XNode.</summary>
+    public static readonly ChoiceItemType ChoiceOfGNode =
+        new(new IItemType[] { Ma.JNode.AnyJNodeType.Instance }.Concat(XNodeMembers).ToArray());
 
     /// <summary>A choice of every kind of XNode.</summary>
     public static readonly ChoiceItemType ChoiceOfXNode = new(XNodeMembers);

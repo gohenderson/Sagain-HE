@@ -13,7 +13,7 @@ namespace Saxon.Type;
 /// </summary>
 /// <remarks>
 /// Ported so far: the relationships of schema types, of sequence types, and of item types
-/// whose genre is any item, atomic, XNode, function, map (and record) or array. Not yet: JNodes,
+/// whose genre is any item, atomic, XNode, JNode, function, map (and record) or array. Not yet:
 /// external objects, enumeration types and union types (which come with the
 /// packages that have them), and <c>schema-element()</c>/<c>schema-attribute()</c> tests
 /// (schema-aware, so not in HE).
@@ -111,6 +111,7 @@ public static class Subsumption
             Genre.Atomic => RelationshipFromAtomic((IPlainType)t1, t2),
             Genre.Map => RelationshipFromMap((IFunctionItemType)t1, t2),
             Genre.Array => RelationshipFromArray((Ma.Arrays.ArrayItemType)t1, t2),
+            Genre.JNode => RelationshipFromJNode((Ma.JNode.JNodeType)t1, t2),
             Genre.Function => RelationshipFromFunction((IFunctionItemType)t1, t2),
             Genre.External => RelationshipFromExternal((AnyExternalObjectType)t1, t2),
             _ => throw new NotSupportedException("Type relationships for " + t1.Genre + " types are not ported yet"),
@@ -165,6 +166,19 @@ public static class Subsumption
         if (t2 is IFunctionItemType f2)
         {
             return a1.Relationship(f2);
+        }
+        return Affinity.Disjoint;
+    }
+
+    private static Affinity RelationshipFromJNode(Ma.JNode.JNodeType j1, IItemType t2)
+    {
+        if (ReferenceEquals(t2, AnyItemType.Instance) || ReferenceEquals(t2, GNode.AnyGNodeType.Instance))
+        {
+            return Affinity.SubsumedBy;
+        }
+        if (t2 is Ma.JNode.JNodeType j2)
+        {
+            return SequenceTypeRelationship(j1.ValueType, j2.ValueType);
         }
         return Affinity.Disjoint;
     }
