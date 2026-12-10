@@ -14,8 +14,8 @@ namespace Saxon.Expr.Sort;
 /// <summary>An iterator over a sequence in sorted order: it reads and sorts the whole sequence first.</summary>
 /// <remarks>
 /// The sort is the stable merge sort used by <c>fn:sort-by</c>, which makes the same comparisons
-/// as the Java's <c>Arrays.sort</c>. The Java's temporary output state (which stops
-/// <c>xsl:sort</c> keys writing to the result) isn't ported.
+/// as the Java's <c>Arrays.sort</c>. Sort keys are evaluated in temporary output state, as in
+/// the Java.
 /// </remarks>
 public class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookaheadIterator
 {

@@ -127,6 +127,7 @@ a test (CLAUDE.md).
 | 108 | `trace/TraceEventMulticaster.endRuleSearch` | Takes a `SimpleMode`, so it overloads the listener's method instead of overriding it: with two trace listeners, the end of a rule search reaches neither | [#79] | No |
 | 109 | `trace/TraceCodeInjector.injectClause` | Wraps every operand of a FLWOR clause, so `-TC` on a query with `order by` or `group by` fails with an `AssertionError` | [#79] | No |
 | 110 | `trace/XQueryCoverageCodeInjector.isApplicable` | Wraps the step of a `SimpleStepExpression`, so `-TC` on any query with a path such as `//item` fails with a `ClassCastException` | [#79] | No |
+| 111 | `expr/instruct/MemoFunction.MemoFunctionCache.sameValue` | Compares a sequence of nodes with a cached argument only up to the first node that isn't the same object, so a memo function can return the result cached for other nodes | [#86] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1879,6 +1880,25 @@ changes linked trees through the API.
   step), and `q.cover` in `TraceReferenceTests.TraceListenersDoAsTheJavaDoes`.
 - **Reported to Saxonica:** no.
 
+## Memo functions (`net.sf.saxon.expr.instruct.MemoFunction`)
+
+### 111. `MemoFunctionCache.sameValue` stops at the first node of an argument
+
+- **Java:** `expr/instruct/MemoFunction.java`, `MemoFunctionCache.sameValue`, lines 205-249.
+- **What goes wrong:** the loop over the items of an argument returns the answer for the first
+  node that isn't the very same Java object as the cached item (`return
+  surrogate.getObject().apply(n0)`, `return n0.isSameNodeInfo(n1)`), where it should go on to
+  the next item when the nodes match. A path makes new node objects each time, so for
+  `f:names(($d/a, $d/b, $d/c))` and then `f:names(($d/a, $d/c, $d/b))` (the same hash code,
+  as the hash is an exclusive or of the items') the second call finds the first's entry,
+  matches on `a` and returns "a,b,c" rather than "a,c,b".
+- **Confirmed:** on the Java reference build, with an `xsl:function cache="yes"` that joins
+  the names of its argument nodes: both calls give "a,b,c", for a source document's nodes
+  (kept as nodes in the cache) and for a temporary tree's (kept as surrogates).
+- **Port:** compares every item of the argument, and returns false only when one differs.
+- **Test:** `XsltTests.AMemoFunctionComparesEveryNodeOfAnArgument`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -1940,3 +1960,4 @@ owner of this repository.
 [#77]: https://github.com/gohenderson/XsltSharp/pull/77
 [#78]: https://github.com/gohenderson/XsltSharp/pull/78
 [#79]: https://github.com/gohenderson/XsltSharp/pull/79
+[#86]: https://github.com/gohenderson/XsltSharp/pull/86

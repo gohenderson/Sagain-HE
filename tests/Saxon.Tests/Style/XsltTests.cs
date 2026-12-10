@@ -243,4 +243,38 @@ public class XsltTests
             Directory.Delete(dir, true);
         }
     }
+
+    [Theory]
+    [InlineData("<xsl:variable name='d' select=\"parse-xml('&lt;r&gt;&lt;a/&gt;&lt;b/&gt;&lt;c/&gt;&lt;/r&gt;')/r\"/>")]
+    [InlineData("<xsl:variable name='d' as='element()'><r><a/><b/><c/></r></xsl:variable>")]
+    public void AMemoFunctionComparesEveryNodeOfAnArgument(string variable)
+    {
+        // SAXON-BUGS.md 111: the Java compares a sequence of nodes with a cached one only up to
+        // the first node that is a different object, so the second call (whose arguments have
+        // the same hash code) gets the first call's result, "a,b,c". The first variable holds a
+        // lasting tree (kept as nodes in the cache), the second a temporary one (surrogates).
+        var xsl = Head.Replace("'>", "' xmlns:f='urn:f'>") + "<xsl:output method='text'/>"
+            + "<xsl:function name='f:names' cache='yes'><xsl:param name='n' as='node()*'/>"
+            + "<xsl:sequence select=\"string-join($n/name(), ',')\"/></xsl:function>"
+            + "<xsl:template name='xsl:initial-template'>" + variable
+            + "<xsl:value-of select='f:names(($d/a, $d/b, $d/c)), f:names(($d/a, $d/c, $d/b)), f:names(($d/a, $d/b, $d/c))'/>"
+            + "</xsl:template></xsl:stylesheet>";
+        Assert.Equal("a,b,c a,c,b a,b,c", Run(xsl, out var error));
+        Assert.Null(error);
+    }
+
+    [Fact]
+    public void AMemoFunctionIsCalledOncePerArguments()
+    {
+        // The body runs once for each set of arguments: the generated IDs of its new nodes repeat.
+        var xsl = Head.Replace("'>", "' xmlns:f='urn:f'>") + "<xsl:output method='text'/>"
+            + "<xsl:function name='f:new' new-each-time='no'><xsl:param name='x'/><e/></xsl:function>"
+            + "<xsl:function name='f:fresh'><xsl:param name='x'/><e/></xsl:function>"
+            + "<xsl:template name='xsl:initial-template'>"
+            + "<xsl:value-of select='count(distinct-values((1 to 5, 1 to 5) ! generate-id(f:new(. mod 2))))'/>,"
+            + "<xsl:value-of select='count(distinct-values((1 to 5) ! generate-id(f:fresh(1))))'/>"
+            + "</xsl:template></xsl:stylesheet>";
+        Assert.Equal("2,5", Run(xsl, out var error));
+        Assert.Null(error);
+    }
 }
