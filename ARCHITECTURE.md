@@ -1573,7 +1573,7 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 - `event/ReceivingContentHandler.makeAttributeMap` throws `IllegalStateException` for a
   NOTATION attribute when `RETAIN_DTD_ATTRIBUTE_TYPES` is on; the port gives it no type
-  (untyped atomic), as for CDATA. (SAXON-BUGS.md 115)
+  (untyped atomic), as for CDATA. (SAXON-BUGS.md 116)
 
 ### `net.sf.saxon.query`, and global variables and user functions: XQuery's front end
 
