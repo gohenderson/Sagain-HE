@@ -1,0 +1,3 @@
+{
+  "$comment": "Notes for the port report's Notes column: how closely the C# replicates the Java's behaviour. Key: the Java path relative to java/src/main/java (net/sf/saxon/Foo.java), or the C# path (src/Saxon/Api/Feature.cs) for a file that's new in the port. Value: the note as a string, or an object with a \"note\" field and any other fields you like. tools/port-report/port-report.py only reads this file."
+}
