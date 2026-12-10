@@ -143,6 +143,7 @@ public sealed class FixedAttribute : AttributeCreator
                     {
                         throw DynamicError(loc, err, context);
                     }
+                    return null;
                 };
             }
             var stringEval = expr.Select.MakeElaborator().ElaborateForString(true);
@@ -157,6 +158,7 @@ public sealed class FixedAttribute : AttributeCreator
                 {
                     throw DynamicError(loc, err, context);
                 }
+                return null;
             };
         }
 

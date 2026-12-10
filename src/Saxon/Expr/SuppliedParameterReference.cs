@@ -125,6 +125,7 @@ public class SuppliedParameterReference : Expression
                 {
                     output.Append(item);
                 }
+                return null;
             };
         }
 

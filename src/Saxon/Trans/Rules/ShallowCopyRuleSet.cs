@@ -68,7 +68,7 @@ public class ShallowCopyRuleSet : IBuiltInRuleSet
                     c2.TrackFocus(node.IterateChildAxis(AnyGNode.Instance));
                     c2.SetCurrentComponent(c2.CurrentMode); // Bug 3508
                     pipe.XPathContext = c2;
-                    CurrentMode(context).ApplyTemplates(parameters, tunnelParams, null, output, c2, locationId);
+                    Expression.DispatchTailCall(CurrentMode(context).ApplyTemplates(parameters, tunnelParams, null, output, c2, locationId));
                     output.EndDocument();
                     pipe.XPathContext = context;
                     break;
@@ -95,12 +95,12 @@ public class ShallowCopyRuleSet : IBuiltInRuleSet
                     {
                         c2.Origin = this;
                         c2.TrackFocus(attributes);
-                        CurrentMode(c2).ApplyTemplates(parameters, tunnelParams, null, output, c2, locationId);
+                        Expression.DispatchTailCall(CurrentMode(c2).ApplyTemplates(parameters, tunnelParams, null, output, c2, locationId));
                     }
                     if (node.HasChildNodes)
                     {
                         c2.TrackFocus(node.IterateChildAxis(AnyGNode.Instance));
-                        CurrentMode(c2).ApplyTemplates(parameters, tunnelParams, null, output, c2, locationId);
+                        Expression.DispatchTailCall(CurrentMode(c2).ApplyTemplates(parameters, tunnelParams, null, output, c2, locationId));
                     }
                     output.EndElement();
                     pipe.XPathContext = context;

@@ -104,7 +104,8 @@ public class WherePopulated : UnaryExpression
             return (output, context) =>
             {
                 var filter = new WherePopulatedOutputter(output);
-                basePush(filter, context);
+                Expression.DispatchTailCall(basePush(filter, context));
+                return null;
             };
         }
 

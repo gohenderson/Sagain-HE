@@ -169,7 +169,7 @@ public class XsltController : Controller
         context.TrackFocus(selection.Iterate());
         context.SetCurrentMode(mode.DeclaringComponent);
         context.SetCurrentComponent(mode.DeclaringComponent);
-        mode.ApplyTemplates(parameters, tunnelParameters, null, output, context, Expr.Parser.Loc.None);
+        Expression.DispatchTailCall(mode.ApplyTemplates(parameters, tunnelParameters, null, output, context, Expr.Parser.Loc.None));
     }
 
     // The Java's getInputPreprocessor: checks a supplied node, wraps it to strip whitespace as
@@ -258,7 +258,7 @@ public class XsltController : Controller
         initialContext.TrackFocus(new ItemMappingIterator(source.Iterate(), item => PreprocessInput(item, finalMode)));
         initialContext.SetCurrentMode(_initialMode);
         initialContext.SetCurrentComponent(_initialMode);
-        mode.ApplyTemplates(ordinaryParams, tunnelParams, null, dest, initialContext, Expr.Parser.Loc.None);
+        Expression.DispatchTailCall(mode.ApplyTemplates(ordinaryParams, tunnelParams, null, dest, initialContext, Expr.Parser.Loc.None));
         dest.Close();
     }
 
@@ -300,7 +300,7 @@ public class XsltController : Controller
         c2.OpenStackFrame(t.StackFrameMap!);
         c2.SetLocalParameters(ordinaryParams);
         c2.SetTunnelParameters(tunnelParams);
-        t.Expand(dest, c2);
+        Expression.DispatchTailCall(t.Expand(dest, c2));
         dest.Close();
     }
 

@@ -482,7 +482,7 @@ public class CopyOf : Instruction
                 pipe.SetHostLanguage(host, hostLanguageVersion);
                 try
                 {
-                    push(new ComplexContentOutputter(output), context);
+                    Expression.DispatchTailCall(push(new ComplexContentOutputter(output), context));
                 }
                 catch (XPathException err)
                 {
@@ -523,6 +523,7 @@ public class CopyOf : Instruction
                         output.Append(item, expr.Location, ReceiverOption.AllNamespaces);
                     }
                 }
+                return null;
             };
         }
     }

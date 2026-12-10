@@ -306,8 +306,9 @@ public class AnalyzeString : Instruction, IContextOriginator
                 while (focus.Next() is not null)
                 {
                     var action = iter.IsMatching ? matching : nonMatching;
-                    action?.Invoke(output, c2);
+                    Expression.DispatchTailCall(action?.Invoke(output, c2));
                 }
+                return null;
             };
         }
 

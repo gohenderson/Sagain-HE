@@ -37,6 +37,13 @@ public class XSLOtherwise : StyleElement
     protected internal override bool MayContainSequenceConstructor() => true;
 
     /// <inheritdoc/>
+    protected internal override bool MarkTailCalls()
+    {
+        var last = GetLastChildInstruction();
+        return last is not null && last.MarkTailCalls();
+    }
+
+    /// <inheritdoc/>
     public override void Validate(ComponentDeclaration? decl)
     {
         if (Parent is not XSLChooseOrSwitch)

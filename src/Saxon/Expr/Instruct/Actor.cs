@@ -191,7 +191,8 @@ public abstract class Actor : ILocation
     /// <summary>Evaluates the body in push mode.</summary>
     /// <param name="output">The destination.</param>
     /// <param name="context">The dynamic context.</param>
-    protected void Process(Event.IOutputter output, IXPathContext context)
+    /// <returns>Null, or a tail call the caller must make.</returns>
+    protected ITailCall? Process(Event.IOutputter output, IXPathContext context)
     {
         if (System.Threading.Volatile.Read(ref _pushEvaluator) is null)
         {
@@ -200,6 +201,6 @@ public abstract class Actor : ILocation
                 _pushEvaluator ??= (Body ?? throw new InvalidOperationException("No body")).MakeElaborator().ElaborateForPush();
             }
         }
-        _pushEvaluator!(output, context);
+        return _pushEvaluator!(output, context);
     }
 }

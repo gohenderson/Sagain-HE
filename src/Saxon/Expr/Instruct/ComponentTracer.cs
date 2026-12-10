@@ -19,8 +19,8 @@ namespace Saxon.Expr.Instruct;
 /// the trace listener before and after the component is evaluated.
 /// </summary>
 /// <remarks>
-/// The Java's tail calls and XQuery Update aren't ported, so there is no tail call to dispatch
-/// and no update evaluator.
+/// XQuery Update isn't ported, so there is no update evaluator. In push mode the body's tail
+/// call is made here, before the trace listener is told the body has finished.
 /// </remarks>
 public class ComponentTracer : Instruction
 {
@@ -138,13 +138,14 @@ public class ComponentTracer : Instruction
                 {
                     var listener = controller.TraceListener!;
                     listener.Enter(expr._component, expr._properties, context);
-                    baseEval(output, context);
+                    Expression.DispatchTailCall(baseEval(output, context));
                     listener.Leave(expr._component);
                 }
                 else
                 {
-                    baseEval(output, context);
+                    Expression.DispatchTailCall(baseEval(output, context));
                 }
+                return null;
             };
         }
 

@@ -97,6 +97,7 @@ public class LocalParamBlock : Instruction
                 {
                     eagerEvaluator.Evaluate(context);
                 }
+                return null;
             };
         }
     }

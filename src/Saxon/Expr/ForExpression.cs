@@ -35,6 +35,17 @@ public class ForExpression : Assignation
     /// <inheritdoc/>
     public override string ExpressionName => "for";
 
+    /// <summary>
+    /// Marks tail calls in the action, which is possible only when the sequence has at most one
+    /// item (as when XPath, which had no <c>let</c>, uses <c>for</c> for it).
+    /// </summary>
+    /// <param name="qName">The name of the function whose body this is.</param>
+    /// <param name="arity">Its arity.</param>
+    public override int MarkTailFunctionCalls(StructuredQName qName, int arity) =>
+        !Value.Cardinality.AllowsMany(Sequence.Cardinality)
+            ? Action.MarkTailFunctionCalls(qName, arity)
+            : UserFunctionCall.NotTailCall;
+
     /// <summary>The position variable (<c>at $p</c>, XPath 4.0), or null.</summary>
     public LocalVariableBinding? PositionVariable { get; set; }
 

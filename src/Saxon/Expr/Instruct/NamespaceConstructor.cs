@@ -182,7 +182,11 @@ public class NamespaceConstructor : SimpleNodeConstructor
                 {
                     return (output, context) => throw e;
                 }
-                return (output, context) => output.DeclareNamespace(literalPrefix, literalUri, ReceiverOption.RejectDuplicates);
+                return (output, context) =>
+                {
+                    output.DeclareNamespace(literalPrefix, literalUri, ReceiverOption.RejectDuplicates);
+                    return null;
+                };
             }
             var nameEval = expr.NameExp.MakeElaborator().ElaborateForString(true);
             var contentEval = expr.Select.MakeElaborator().ElaborateForString(true);
@@ -199,6 +203,7 @@ public class NamespaceConstructor : SimpleNodeConstructor
                 {
                     throw DynamicError(loc, err, context);
                 }
+                return null;
             };
         }
 

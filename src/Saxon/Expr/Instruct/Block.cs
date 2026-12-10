@@ -622,12 +622,17 @@ public class Block : Instruction
             {
                 actions[i] = operanda[i].ChildExpression.MakeElaborator().ElaborateForPush();
             }
+            // Each child's tail call is made before the next child runs; the last child's is
+            // returned to the caller.
             return (output, context) =>
             {
+                ITailCall? tail = null;
                 foreach (var action in actions)
                 {
-                    action(output, context);
+                    DispatchTailCall(tail);
+                    tail = action(output, context);
                 }
+                return tail;
             };
         }
 

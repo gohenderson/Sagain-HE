@@ -328,13 +328,14 @@ public class ComputedElement : ElementCreator
                     output.SystemId ??= expr.StaticBaseUriString;
                     output.StartElement(new FingerprintedQName(elemName.StructuredQName),
                                         typeCode, loc, expr.StartElementProperties);
-                    contentPusher(output, context);
+                    Expression.DispatchTailCall(contentPusher(output, context));
                     output.EndElement();
                 }
                 catch (XPathException e)
                 {
                     throw e.MaybeWithLocation(loc).MaybeWithContext(context);
                 }
+                return null;
             };
         }
     }

@@ -15,7 +15,7 @@ namespace Saxon.Style;
 
 /// <summary>An <c>xsl:call-template</c> instruction.</summary>
 /// <remarks>
-/// Not ported: calls to <c>xsl:original</c> (packages aren't ported), and tail calls.
+/// Not ported: calls to <c>xsl:original</c> (packages aren't ported).
 /// </remarks>
 public class XSLCallTemplate : StyleElement
 {
@@ -23,6 +23,7 @@ public class XSLCallTemplate : StyleElement
 
     private StructuredQName? _calledTemplateName;
     private NamedTemplate? _template;
+    private bool _useTailRecursion;
 
     /// <inheritdoc/>
     public override bool IsInstruction => true;
@@ -142,13 +143,20 @@ public class XSLCallTemplate : StyleElement
     }
 
     /// <inheritdoc/>
+    protected internal override bool MarkTailCalls()
+    {
+        _useTailRecursion = true;
+        return true;
+    }
+
+    /// <inheritdoc/>
     public override Expression? Compile(Compilation compilation, ComponentDeclaration decl)
     {
         if (_template is null)
         {
             return null; // error already reported
         }
-        var call = new CallTemplate(_template, _calledTemplateName!, false, IsWithinDeclaredStreamableConstruct());
+        var call = new CallTemplate(_template, _calledTemplateName!, _useTailRecursion, IsWithinDeclaredStreamableConstruct());
         call.SetLocation(AllocateLocation());
         call.SetActualParameters(
             GetWithParamInstructions(call, compilation, decl, false),

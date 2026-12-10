@@ -176,6 +176,7 @@ public class DocumentInstr : ParentNodeConstructor
                     {
                         output.Append(item, loc, ReceiverOption.AllNamespaces);
                     }
+                    return null;
                 };
             }
             var content = expr.ContentExpression.MakeElaborator().ElaborateForPush();
@@ -187,8 +188,9 @@ public class DocumentInstr : ParentNodeConstructor
             {
                 output.SystemId = expr.StaticBaseUriString;
                 output.StartDocument(ReceiverOption.None);
-                content(output, context);
+                Expression.DispatchTailCall(content(output, context));
                 output.EndDocument();
+                return null;
             };
         }
 
@@ -235,7 +237,7 @@ public class DocumentInstr : ParentNodeConstructor
                     var output = ComplexContentOutputter.MakeComplexContentReceiver(builder);
                     output.Open();
                     output.StartDocument(ReceiverOption.None);
-                    contentEval(output, context);
+                    Expression.DispatchTailCall(contentEval(output, context));
                     output.EndDocument();
                     output.Close();
                     return builder.CurrentRoot;

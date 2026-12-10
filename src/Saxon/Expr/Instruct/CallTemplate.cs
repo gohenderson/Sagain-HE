@@ -13,9 +13,9 @@ using Saxon.Type;
 namespace Saxon.Expr.Instruct;
 
 /// <summary>An <c>xsl:call-template</c> instruction: calls a named template.</summary>
-/// <remarks>Not ported: exporting, streaming, and tail calls (<c>CallTemplatePackage</c>): the
-/// call is always made at once. The Java catches a stack overflow to report deep recursion
-/// as SXLM0001; .NET can't catch one.</remarks>
+/// <remarks>Not ported: exporting and streaming. In a tail position the instruction returns a
+/// tail call (<see cref="CallTemplatePackage"/>) for the caller to make. The Java catches a
+/// stack overflow to report deep recursion as SXLM0001; .NET can't catch one.</remarks>
 public class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
 {
     private IReadOnlyList<WithParam> _actualParams = WithParam.EmptyArray;
@@ -25,7 +25,9 @@ public class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
     /// <summary>Creates the instruction.</summary>
     /// <param name="template">The called template.</param>
     /// <param name="calledTemplateName">Its name.</param>
-    /// <param name="useTailRecursion">Whether the call is in a tail position (not used: tail calls aren't ported).</param>
+    /// <param name="useTailRecursion">
+    /// Whether the call is in a tail position, so that it returns a tail call for the caller to make.
+    /// </param>
     /// <param name="inStreamable">Whether the call is in a declared streamable construct.</param>
     public CallTemplate(NamedTemplate? template, StructuredQName calledTemplateName, bool useTailRecursion, bool inStreamable)
     {
@@ -206,6 +208,30 @@ public class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
         {
             var expr = (CallTemplate)Expression;
             var bindingSlot = expr.BindingSlot;
+            if (expr.UsesTailRecursion)
+            {
+                return (output, context) =>
+                {
+                    var targetComponent = bindingSlot >= 0 ? context.GetTargetComponent(bindingSlot) : expr.FixedTarget;
+                    if (targetComponent is null)
+                    {
+                        throw new XPathException("Internal Saxon error: No binding available for call-template instruction",
+                            "SXPK0001", expr.Location);
+                    }
+                    if (targetComponent.IsHiddenAbstractComponent)
+                    {
+                        throw new XPathException("Cannot call an abstract template (" +
+                            expr.CalledTemplateName.DisplayName + ") with no implementation", "XTDE3052", expr.Location);
+                    }
+                    // Don't call the template: return a package for the caller to call it from
+                    // lower down the stack.
+                    var parameters = AssembleParams(context, expr._actualParams) ?? ParameterSet.Empty; // bug 490967
+                    var tunnels = AssembleTunnelParams(context, expr._tunnelParams);
+                    // clear all the local variables: they are no longer needed
+                    Array.Clear(context.StackFrame.Slots, 0, context.StackFrame.Slots.Length);
+                    return new CallTemplatePackage(targetComponent, parameters, tunnels, expr, output, context);
+                };
+            }
             return (output, context) =>
             {
                 var target = expr.FixedTarget;
@@ -232,8 +258,62 @@ public class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
                 c2.SetLocalParameters(AssembleParams(context, expr._actualParams));
                 c2.SetTunnelParameters(AssembleTunnelParams(context, expr._tunnelParams));
                 c2.SetCurrentMergeGroupIterator(null);
-                t.Expand(output, c2);
+                DispatchTailCall(t.Expand(output, c2));
+                return null;
             };
+        }
+    }
+
+    /// <summary>
+    /// An <c>xsl:call-template</c> in a tail position, not yet made: the template, parameters and
+    /// context, so that the caller can make the call from lower down the stack, and a
+    /// tail-recursive template runs in a fixed amount of stack.
+    /// </summary>
+    public sealed class CallTemplatePackage : ITailCall
+    {
+        private readonly Component _targetComponent;
+        private readonly ParameterSet? _params;
+        private readonly ParameterSet? _tunnelParams;
+        private readonly CallTemplate _instruction;
+        private readonly Event.IOutputter _output;
+        private readonly IXPathContext _evaluationContext;
+
+        /// <summary>Creates the package.</summary>
+        /// <param name="targetComponent">The named template's component.</param>
+        /// <param name="parameters">The parameters to pass.</param>
+        /// <param name="tunnelParams">The tunnel parameters to pass.</param>
+        /// <param name="instruction">The <c>xsl:call-template</c> instruction.</param>
+        /// <param name="output">The destination.</param>
+        /// <param name="evaluationContext">The caller's context (current mode and so on).</param>
+        public CallTemplatePackage(Component targetComponent, ParameterSet? parameters, ParameterSet? tunnelParams,
+            CallTemplate instruction, Event.IOutputter output, IXPathContext evaluationContext)
+        {
+            _targetComponent = targetComponent ?? throw new ArgumentNullException(nameof(targetComponent));
+            if (targetComponent.Actor is not NamedTemplate)
+            {
+                throw new InvalidCastException("Target of call-template must be a named template");
+            }
+            _params = parameters;
+            _tunnelParams = tunnelParams;
+            _instruction = instruction;
+            _output = output;
+            _evaluationContext = evaluationContext;
+        }
+
+        /// <inheritdoc/>
+        public ITailCall? ProcessLeavingTail()
+        {
+            var template = (NamedTemplate)_targetComponent.Actor;
+            var c2 = _evaluationContext.NewContext();
+            c2.SetCurrentComponent(_targetComponent);
+            c2.Origin = _instruction;
+            c2.SetLocalParameters(_params);
+            c2.SetTunnelParameters(_tunnelParams);
+            c2.OpenStackFrame(template.StackFrameMap ?? SlotManager.Empty);
+            c2.SetCurrentMergeGroupIterator(null);
+            // Drop the link to the caller, so that it can be garbage-collected
+            c2.Caller = _evaluationContext.MajorContext.Caller;
+            return template.Expand(_output, c2);
         }
     }
 }

@@ -450,6 +450,18 @@ public sealed class XSLFunction : StyleElement, IStylesheetComponent
         {
             fn.Body = exp2;
         }
+        // Mark tail calls, and wrap a body that has any in a loop that makes them. (Streamable
+        // functions aren't ported.)
+        if (Compilation.CompilerInfo.OptimizerOptions.IsSet(OptimizerOptions.TailCalls))
+        {
+            var tailCalls = exp2.MarkTailFunctionCalls(ObjectName!, NumberOfParameters);
+            if (tailCalls != UserFunctionCall.NotTailCall)
+            {
+                fn.SetTailRecursive(tailCalls > 0, tailCalls > 1);
+                exp2 = fn.Body!;
+                fn.Body = new TailCallLoop(fn, exp2);
+            }
+        }
     }
 
     /// <inheritdoc/>

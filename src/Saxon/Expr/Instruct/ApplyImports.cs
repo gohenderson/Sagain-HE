@@ -65,6 +65,7 @@ public class ApplyImports : ApplyNextMatchingTemplate
                 {
                     expr.ApplyRule(rule, modeComponent, parameters, tunnels, output, context, "apply-imports", currentItem);
                 }
+                return null;
             };
         }
     }

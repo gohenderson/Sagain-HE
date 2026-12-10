@@ -50,7 +50,7 @@ internal static class BuiltInRuleSetHelper
         c2.Origin = origin;
         c2.TrackFocus(items);
         c2.SetCurrentComponent(c2.CurrentMode); // Bug 3508
-        (c2.CurrentMode ?? throw new InvalidOperationException("No current mode")).Mode
-            .ApplyTemplates(parameters, tunnelParams, null, output, c2, locationId);
+        Expression.DispatchTailCall((c2.CurrentMode ?? throw new InvalidOperationException("No current mode")).Mode
+            .ApplyTemplates(parameters, tunnelParams, null, output, c2, locationId));
     }
 }

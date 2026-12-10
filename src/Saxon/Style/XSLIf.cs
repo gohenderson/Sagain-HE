@@ -26,6 +26,13 @@ public class XSLIf : StyleElement
     protected internal override bool MayContainSequenceConstructor() => true;
 
     /// <inheritdoc/>
+    protected internal override bool MarkTailCalls()
+    {
+        var last = GetLastChildInstruction();
+        return last is not null && last.MarkTailCalls();
+    }
+
+    /// <inheritdoc/>
     protected internal override void PrepareAttributes()
     {
         foreach (var att in Attributes())

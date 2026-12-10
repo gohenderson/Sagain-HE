@@ -22,9 +22,9 @@ namespace Saxon.Expr.Instruct;
 /// condition of <c>true()</c>.
 /// </summary>
 /// <remarks>
-/// Not yet ported: push and update evaluation (the elaborator has no <c>elaborateForPush</c> or
-/// <c>elaborateForUpdate</c>), XQuery Update's <c>checkForUpdatingSubexpressions</c>, tail calls,
-/// schema checking of content, export and streaming. Constant folding is controlled by the
+/// Not yet ported: update evaluation (the elaborator has no <c>elaborateForUpdate</c>), XQuery
+/// Update's <c>checkForUpdatingSubexpressions</c>, schema checking of content, export and
+/// streaming. Constant folding is controlled by the
 /// static context's optimizer options. The Java's
 /// <c>XmlProcessingException</c> wrapper for errors isn't needed:
 /// <see cref="ErrorExpression"/> takes the error itself.
@@ -624,6 +624,17 @@ public class Choose : Instruction, IConditionalInstruction
     public override string ExpressionName => "choose";
 
     /// <inheritdoc/>
+    public override int MarkTailFunctionCalls(StructuredQName qName, int arity)
+    {
+        var result = UserFunctionCall.NotTailCall;
+        foreach (var action in _actionOps)
+        {
+            result = Math.Max(result, action.ChildExpression.MarkTailFunctionCalls(qName, arity));
+        }
+        return result;
+    }
+
+    /// <inheritdoc/>
     public override Elaborator GetElaborator() => new ChooseExprElaborator();
 
     /// <summary>The evaluators of the conditions.</summary>
@@ -721,6 +732,31 @@ public class Choose : Instruction, IConditionalInstruction
                     if (conditions[i](context))
                     {
                         return actions[i](context);
+                    }
+                }
+                return null;
+            };
+        }
+
+        /// <inheritdoc/>
+        /// <remarks>The chosen action's tail call, if any, is returned to the caller.</remarks>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (Choose)Expression;
+            var count = expr.Size;
+            var conditions = MakeConditionEvaluators(expr);
+            var actions = new PushEvaluator[count];
+            for (var i = 0; i < count; i++)
+            {
+                actions[i] = expr.GetAction(i).MakeElaborator().ElaborateForPush();
+            }
+            return (output, context) =>
+            {
+                for (var i = 0; i < count; i++)
+                {
+                    if (conditions[i](context))
+                    {
+                        return actions[i](output, context);
                     }
                 }
                 return null;

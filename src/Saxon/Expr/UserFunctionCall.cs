@@ -10,6 +10,7 @@ using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Trans;
+using Saxon.Tree.Iter;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -19,8 +20,10 @@ namespace Saxon.Expr;
 /// <remarks>
 /// As the Java does for XQuery, the call goes straight to its function. Not ported: XSLT's
 /// components and binding slots (by which a call is redirected to an overriding function),
-/// streamed and indexed arguments, inlining, tail calls (<c>TailCallLoop</c>), push and update
-/// evaluation, and <c>export</c> (SEF files). Where the Java catches a
+/// streamed and indexed arguments, inlining, push and update evaluation, and <c>export</c> (SEF
+/// files). A call in a tail position of a function body (<see cref="MarkTailFunctionCalls"/>)
+/// doesn't call the function: it asks the <see cref="TailCallLoop"/> around the body to make the
+/// call. Where the Java catches a
 /// <c>StackOverflowError</c> to raise SXLM0001, .NET can't catch a stack overflow, so the
 /// call checks there is stack left before calling, and raises SXLM0001 when there isn't.
 /// </remarks>
@@ -43,6 +46,7 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponen
     private SequenceType? _staticType;
     private UserFunction? _function;
     private StructuredQName? _name;
+    private int _tailCall = NotTailCall;
 
     /// <summary>A call whose function and arguments are set later.</summary>
     public UserFunctionCall()
@@ -97,8 +101,24 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponen
             : context.GetTargetComponent(BindingSlot) ?? throw new InvalidOperationException("No component in binding slot");
     }
 
-    /// <summary>Whether the call is a tail call (never, as tail calls aren't ported).</summary>
-    public static bool IsTailCall => false;
+    /// <summary>Whether the call is a tail call (not necessarily a recursive one).</summary>
+    public bool IsTailCall => _tailCall != NotTailCall;
+
+    /// <summary>Whether the call is a tail call on the function it's in.</summary>
+    public bool IsRecursiveTailCall => _tailCall == SelfTailCall;
+
+    /// <summary>
+    /// Marks the call as a tail call: <see cref="SelfTailCall"/> if it's a call on the function
+    /// whose body this is, otherwise <see cref="ForeignTailCall"/>.
+    /// </summary>
+    /// <param name="qName">The name of the function whose body this is.</param>
+    /// <param name="arity">Its arity.</param>
+    /// <returns>What the call was marked.</returns>
+    public override int MarkTailFunctionCalls(StructuredQName qName, int arity)
+    {
+        _tailCall = FunctionName!.Equals(qName) && arity == Arity ? SelfTailCall : ForeignTailCall;
+        return _tailCall;
+    }
 
     /// <inheritdoc/>
     public override IFunctionItem GetTargetFunction(IXPathContext context) =>
@@ -180,7 +200,8 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponen
     public override string ExpressionName => "userFunctionCall";
 
     /// <inheritdoc/>
-    public override Elaborator GetElaborator() => new UserFunctionCallElaborator();
+    public override Elaborator GetElaborator() =>
+        IsTailCall ? new TailCallElaborator() : new UserFunctionCallElaborator();
 
     // Makes the evaluator of each argument: eager where the argument depends on the focus
     // position or size, or calls user functions; otherwise lazy.
@@ -204,6 +225,49 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponen
             i++;
         }
         return evaluators;
+    }
+
+    // A call in a tail position: evaluates the arguments and asks the TailCallLoop around the
+    // function body to make the call, returning nothing itself.
+    private sealed class TailCallElaborator : PullElaborator
+    {
+        public override PullEvaluator ElaborateForPull()
+        {
+            var expr = (UserFunctionCall)Expression;
+            var argEvaluators = expr.AllocateArgumentEvaluators();
+            if (expr.BindingSlot >= 0)
+            {
+                return context =>
+                {
+                    var target = expr.GetTargetComponent(context);
+                    if (target.IsHiddenAbstractComponent)
+                    {
+                        throw new XPathException("Cannot call an abstract function (" + expr.FunctionName!.DisplayName +
+                                                 ") with no implementation", "XTDE3052");
+                    }
+                    var info = new TailCallLoop.TailCallComponent(target, (UserFunction)target.Actor);
+                    context.MajorContext.RequestTailCall(info, EvaluateArguments(argEvaluators, context));
+                    return EmptyIterator.Instance;
+                };
+            }
+            var fixedInfo = new TailCallLoop.TailCallFunction(
+                expr._function ?? throw new InvalidOperationException("The function call is not bound"));
+            return context =>
+            {
+                context.MajorContext.RequestTailCall(fixedInfo, EvaluateArguments(argEvaluators, context));
+                return EmptyIterator.Instance;
+            };
+        }
+    }
+
+    private static ISequence[] EvaluateArguments(ISequenceEvaluator[] argEvaluators, IXPathContext context)
+    {
+        var actualArgs = new ISequence[argEvaluators.Length];
+        for (var i = 0; i < actualArgs.Length; i++)
+        {
+            actualArgs[i] = argEvaluators[i].Evaluate(context);
+        }
+        return actualArgs;
     }
 
     private sealed class UserFunctionCallElaborator : PullElaborator
@@ -230,11 +294,7 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponen
                                              ") with no implementation", "XTDE3052");
                 }
             }
-            var actualArgs = new ISequence[argEvaluators.Length];
-            for (var i = 0; i < actualArgs.Length; i++)
-            {
-                actualArgs[i] = argEvaluators[i].Evaluate(context);
-            }
+            var actualArgs = EvaluateArguments(argEvaluators, context);
             var target = component is null ? fixedTarget! : (UserFunction)component.Actor;
             var c2 = target.MakeNewContext(context, expr);
             if (component is not null)

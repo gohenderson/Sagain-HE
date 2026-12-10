@@ -13,11 +13,13 @@ namespace Saxon.Expr.Instruct;
 
 /// <summary>An <c>xsl:next-match</c> instruction: applies the next template rule, in rank order,
 /// that matches the context item.</summary>
-/// <remarks>Not ported: exporting, tracing, streaming, and tail calls (<c>NextMatchPackage</c>).</remarks>
+/// <remarks>Not ported: exporting, tracing and streaming.</remarks>
 public class NextMatch : ApplyNextMatchingTemplate
 {
     /// <summary>Creates the instruction.</summary>
-    /// <param name="useTailRecursion">Whether it's in a tail position (not used: tail calls aren't ported).</param>
+    /// <param name="useTailRecursion">
+    /// Whether it's in a tail position, so that it returns a tail call for the caller to make.
+    /// </param>
     public NextMatch(bool useTailRecursion)
     {
         UseTailRecursion = useTailRecursion;
@@ -77,11 +79,68 @@ public class NextMatch : ApplyNextMatchingTemplate
                     // use the default action for the item
                     mode.BuiltInRuleSet.Process(currentItem, parameters, tunnels, output, context, loc);
                 }
+                else if (expr.UseTailRecursion)
+                {
+                    // clear all the local variables: they are no longer needed
+                    Array.Clear(context.StackFrame.Slots, 0, context.StackFrame.Slots.Length);
+                    context.MajorContext.SetCurrentComponent(modeComponent); // bug 2818
+                    return new NextMatchPackage(expr, rule, parameters, tunnels, output, context);
+                }
                 else
                 {
                     expr.ApplyRule(rule, modeComponent, parameters, tunnels, output, context, "next-match", currentItem);
                 }
+                return null;
             };
+        }
+    }
+
+    /// <summary>
+    /// An <c>xsl:next-match</c> in a tail position, not yet made: the rule, parameters and context,
+    /// so that the caller can make the call from lower down the stack.
+    /// </summary>
+    private sealed class NextMatchPackage : ITailCall
+    {
+        private readonly NextMatch _instruction;
+        private readonly Trans.Rules.Rule _rule;
+        private readonly ParameterSet? _params;
+        private readonly ParameterSet? _tunnelParams;
+        private readonly Event.IOutputter _output;
+        private readonly IXPathContext _evaluationContext;
+
+        public NextMatchPackage(NextMatch instruction, Trans.Rules.Rule rule, ParameterSet? parameters,
+            ParameterSet? tunnelParams, Event.IOutputter output, IXPathContext evaluationContext)
+        {
+            _instruction = instruction;
+            _rule = rule;
+            _params = parameters;
+            _tunnelParams = tunnelParams;
+            _output = output;
+            _evaluationContext = evaluationContext;
+        }
+
+        public ITailCall? ProcessLeavingTail()
+        {
+            var nh = (TemplateRule)_rule.Action;
+            nh.Initialize();
+            var c2 = _evaluationContext.NewContext();
+            c2.Origin = _instruction;
+            c2.SetLocalParameters(_params);
+            c2.SetTunnelParameters(_tunnelParams);
+            c2.OpenStackFrame(nh.StackFrameMap ?? SlotManager.Empty);
+            c2.SetCurrentTemplateRule(_rule);
+            c2.SetCurrentComponent(_evaluationContext.CurrentComponent);
+            c2.SetCurrentMergeGroupIterator(null);
+            var mode = _evaluationContext.CurrentMode!.Mode;
+            if (mode.IsModeTracing)
+            {
+                var tracer = ((XsltController)_evaluationContext.Controller!).TemplateRuleTraceListener!;
+                tracer.Enter("next-match", _instruction.Location, _evaluationContext.ContextItem!, nh);
+                var tc = nh.ApplyLeavingTail(_output, c2);
+                tracer.Leave();
+                return tc;
+            }
+            return nh.ApplyLeavingTail(_output, c2);
         }
     }
 }

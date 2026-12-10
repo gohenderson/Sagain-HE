@@ -184,31 +184,32 @@ public sealed class IterateInstr : Instruction, IContextSwitchingExpression
                 pipe.XPathContext = c2;
                 var tracing = context.Controller!.IsTracing;
                 var listener = tracing ? context.Controller.TraceListener : null;
-                initial(output, context);
+                Expression.DispatchTailCall(initial(output, context));
                 while (true)
                 {
                     var item = iter.Next();
                     if (item is not null)
                     {
                         listener?.StartCurrentItem(item);
-                        action(output, c2);
+                        Expression.DispatchTailCall(action(output, c2));
                         listener?.EndCurrentItem(item);
                         if (c2.GetTailCallInfo() is BreakInstr)
                         {
                             iter.Dispose();
                             // As in the Java, the pipeline's context isn't restored after xsl:break.
-                            return;
+                            return null;
                         }
                     }
                     else
                     {
                         var c3 = context.NewMinorContext();
                         c3.CurrentIterator = null;
-                        completion(output, c3);
+                        Expression.DispatchTailCall(completion(output, c3));
                         break;
                     }
                 }
                 pipe.XPathContext = context;
+                return null;
             };
         }
     }

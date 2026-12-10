@@ -85,8 +85,9 @@ public class MemoFunction : UserFunction
             }
         }
 
-        // The Java copies the arguments when the function makes tail calls, which might
-        // overwrite them; tail calls aren't ported, so the stack frame keeps them.
+        // If the function makes tail calls, copy the arguments, because a tail call might
+        // overwrite them
+        var savedArgs = IsTailRecursive || ContainsTailCalls ? (ISequence[])arguments.Clone() : arguments;
         var hash = MemoFunctionCache.Hash(arguments);
         var value = cache.Get(hash, arguments);
         if (value is not null)
@@ -94,7 +95,7 @@ public class MemoFunction : UserFunction
             return value;
         }
         value = base.Call(context, arguments).Materialize();
-        cache.Put(hash, arguments, value);
+        cache.Put(hash, savedArgs, value);
         return value;
     }
 

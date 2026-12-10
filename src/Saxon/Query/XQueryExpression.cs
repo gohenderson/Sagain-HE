@@ -221,7 +221,7 @@ public class XQueryExpression : ILocation, Trace.ITraceableComponent
                     _pushEvaluator ??= Expression.MakeElaborator().ElaborateForPush();
                 }
             }
-            _pushEvaluator(dest, context);
+            Expr.Expression.DispatchTailCall(_pushEvaluator(dest, context));
         }
         catch (XPathException err)
         {

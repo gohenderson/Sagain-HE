@@ -68,6 +68,20 @@ public abstract class XSLChooseOrSwitch : StyleElement
     }
 
     /// <inheritdoc/>
+    protected internal override bool MarkTailCalls()
+    {
+        var found = false;
+        foreach (var curr in Children())
+        {
+            if (curr is StyleElement se)
+            {
+                found |= se.MarkTailCalls();
+            }
+        }
+        return found;
+    }
+
+    /// <inheritdoc/>
     public override Expression? Compile(Compilation compilation, ComponentDeclaration decl)
     {
         var entries = _numberOfWhens + (_otherwise is null ? 0 : 1);

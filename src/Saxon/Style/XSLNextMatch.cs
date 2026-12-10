@@ -12,9 +12,10 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:next-match</c> instruction.</summary>
-/// <remarks>Tail calls aren't ported, so the instruction never uses tail recursion.</remarks>
 public class XSLNextMatch : StyleElement
 {
+    private bool _useTailRecursion;
+
     /// <inheritdoc/>
     public override bool IsInstruction => true;
 
@@ -55,9 +56,16 @@ public class XSLNextMatch : StyleElement
     }
 
     /// <inheritdoc/>
+    protected internal override bool MarkTailCalls()
+    {
+        _useTailRecursion = true;
+        return true;
+    }
+
+    /// <inheritdoc/>
     public override Expression? Compile(Compilation compilation, ComponentDeclaration decl)
     {
-        var inst = new NextMatch(false);
+        var inst = new NextMatch(_useTailRecursion);
         inst.SetLocation(AllocateLocation());
         inst.ActualParams = GetWithParamInstructions(inst, compilation, decl, false);
         inst.TunnelParams = GetWithParamInstructions(inst, compilation, decl, true);

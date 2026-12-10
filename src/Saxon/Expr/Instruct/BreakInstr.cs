@@ -58,7 +58,11 @@ public class BreakInstr : Instruction, ITailCallInfo
         public override PushEvaluator ElaborateForPush()
         {
             var expr = (BreakInstr)Expression;
-            return (output, context) => expr.MarkContext(context);
+            return (output, context) =>
+            {
+                expr.MarkContext(context);
+                return null;
+            };
         }
 
         /// <inheritdoc/>

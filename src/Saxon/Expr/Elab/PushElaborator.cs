@@ -30,7 +30,7 @@ public abstract class PushElaborator : Elaborator
             {
                 var controller = context.Controller ?? throw new InvalidOperationException("No controller available");
                 var seq = controller.AllocateSequenceOutputter();
-                pushEval(new ComplexContentOutputter(seq), context);
+                Expression.DispatchTailCall(pushEval(new ComplexContentOutputter(seq), context));
                 seq.Close();
                 return seq.Iterate();
             };
@@ -60,7 +60,7 @@ public abstract class PushElaborator : Elaborator
         {
             var controller = context.Controller ?? throw new InvalidOperationException("No controller available");
             var seq = controller.AllocateSequenceOutputter(1);
-            pushEval(new ComplexContentOutputter(seq), context);
+            Expression.DispatchTailCall(pushEval(new ComplexContentOutputter(seq), context));
             seq.Close();
             return seq.FirstItem;
         };

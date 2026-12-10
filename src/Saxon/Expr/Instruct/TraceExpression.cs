@@ -17,8 +17,8 @@ namespace Saxon.Expr.Instruct;
 /// wrapped expression is evaluated.
 /// </summary>
 /// <remarks>
-/// The Java's tail calls and XQuery Update aren't ported, so there is no tail call to dispatch
-/// and no update evaluator.
+/// XQuery Update isn't ported, so there is no update evaluator. In push mode the body's tail
+/// call is made here, before the trace listener is told the body has finished.
 /// </remarks>
 public class TraceExpression : Instruction
 {
@@ -186,13 +186,14 @@ public class TraceExpression : Instruction
                 {
                     var listener = controller.TraceListener!;
                     listener.Enter(body, expr._properties, context);
-                    baseEval(output, context);
+                    Expression.DispatchTailCall(baseEval(output, context));
                     listener.Leave(body);
                 }
                 else
                 {
-                    baseEval(output, context);
+                    Expression.DispatchTailCall(baseEval(output, context));
                 }
+                return null;
             };
         }
 

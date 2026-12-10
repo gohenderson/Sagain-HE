@@ -218,7 +218,7 @@ public class ResultDocument : Instruction, IContextOriginator
         var failed = false;
         try
         {
-            content(output, context);
+            Expression.DispatchTailCall(content(output, context));
         }
         catch (XPathException err)
         {
@@ -671,6 +671,7 @@ public class ResultDocument : Instruction, IContextOriginator
             {
                 expr.CheckNotTemporaryOutputState(context);
                 context.Configuration.ProcessResultDocument(expr, contentPush, context);
+                return null;
             };
         }
     }

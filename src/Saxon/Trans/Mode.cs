@@ -10,6 +10,7 @@ using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Om;
 using Saxon.Trans.Rules;
+using Saxon.Tree.Iter;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -21,9 +22,7 @@ namespace Saxon.Trans;
 /// </summary>
 /// <remarks>
 /// Not ported: streaming, exporting and explaining a mode, and the codes for exported built-in rule sets
-/// (<c>getCodeForBuiltInRuleSet</c>, <c>getBuiltInRuleSetForCode</c>). Tail calls aren't
-/// ported, so <see cref="ApplyTemplates"/> returns nothing where the Java returns a
-/// <c>TailCall</c>.
+/// (<c>getCodeForBuiltInRuleSet</c>, <c>getBuiltInRuleSetForCode</c>).
 /// </remarks>
 public abstract class Mode : Actor
 {
@@ -218,7 +217,11 @@ public abstract class Mode : Actor
     /// <param name="output">The destination.</param>
     /// <param name="context">The dynamic context, whose current iterator gives the items.</param>
     /// <param name="locationId">The location of the instruction, for errors.</param>
-    public void ApplyTemplates(
+    /// <returns>
+    /// Null, or the tail call left by the template applied to the last item, which the caller
+    /// must make (<see cref="Expression.DispatchTailCall"/>).
+    /// </returns>
+    public ITailCall? ApplyTemplates(
         ParameterSet? parameters,
         ParameterSet? tunnelParameters,
         INodeInfo? separator,
@@ -237,10 +240,29 @@ public abstract class Mode : Actor
         var controller = context.Controller!;
         var iterator = context.CurrentIterator ?? throw new InvalidOperationException("No current iterator");
         var traceListener = controller.IsTracing ? controller.TraceListener : null;
+        ITailCall? tc = null;
+        // Look ahead where the iterator can, so that the last item's tail call can be returned
+        // and made further down the stack.
+        var lookaheadIter = iterator is ILookaheadIterator li && li.SupportsHasNext ? li : null;
         TemplateRule? previousTemplate = null;
         var first = true;
         while (true)
         {
+            // Process any tail call left by the previous item. This must be done before the
+            // context changes: if the iterator is known to be at its end, the tail call is
+            // returned to the caller instead.
+            if (tc is not null)
+            {
+                if (lookaheadIter is not null && !lookaheadIter.HasNext)
+                {
+                    break;
+                }
+                do
+                {
+                    tc = tc.ProcessLeavingTail();
+                }
+                while (tc is not null);
+            }
             var item = iterator.Next();
             if (item is null)
             {
@@ -298,16 +320,19 @@ public abstract class Mode : Actor
                 if (traceListener is not null)
                 {
                     traceListener.StartCurrentItem(item);
+                    // no tail calls while tracing
                     template.Apply(output, context);
                     traceListener.EndCurrentItem(item);
                 }
                 else
                 {
-                    template.Apply(output, context);
+                    tc = template.ApplyLeavingTail(output, context);
                 }
             }
             ruleTraceListener?.Leave();
         }
+        // return the tail call left by the last item
+        return tc;
     }
 
     private static Trace.TemplateRuleTraceListener HandleRuleTraceListener(

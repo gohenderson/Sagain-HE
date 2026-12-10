@@ -673,6 +673,7 @@ public class MergeInstr : Instruction
                 {
                     throw err.MaybeWithLocation(expr.Location).MaybeWithContext(context);
                 }
+                return null;
             };
         }
     }

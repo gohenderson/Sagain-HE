@@ -376,6 +376,7 @@ public sealed class ComputedAttribute : AttributeCreator
                     {
                         throw DynamicError(loc, err, context);
                     }
+                    return null;
                 };
             }
             var stringEval = expr.Select.MakeElaborator().ElaborateForString(true);
@@ -395,6 +396,7 @@ public sealed class ComputedAttribute : AttributeCreator
                 {
                     throw DynamicError(loc, err, context);
                 }
+                return null;
             };
         }
 
