@@ -18,8 +18,7 @@ namespace Saxon.Style;
 
 /// <summary>An <c>xsl:function</c> declaration.</summary>
 /// <remarks>
-/// There are no memo functions yet (<c>cache="yes"</c> and <c>new-each-time="no"</c> give an
-/// ordinary function; see ARCHITECTURE.md), no streaming, no tail-call loops, no
+/// <c>cache="yes"</c> and <c>new-each-time="no"</c> make a memo function. There is no streaming, no tail-call loops, no
 /// <c>saxon:explain</c> and no <c>ixsl:updating</c> (which needs Saxon-EE). Streamability
 /// values are checked but become unclassified, as in the Java without streaming.
 /// </remarks>
@@ -44,6 +43,7 @@ public sealed class XSLFunction : StyleElement, IStylesheetComponent
     private Visibility _visibility = Visibility.Undefined;
     private string _streamability = "unclassified";
     private UserFunction.FunctionDeterminism _determinism = UserFunction.FunctionDeterminism.Proactive;
+    private bool _memoFunction;
 
     /// <inheritdoc/>
     public Actor? Actor => _compiledFunction;
@@ -237,9 +237,14 @@ public sealed class XSLFunction : StyleElement, IStylesheetComponent
                 _determinism = b ? UserFunction.FunctionDeterminism.Proactive : UserFunction.FunctionDeterminism.Deterministic;
             }
         }
+        var cache = false;
         if (cacheAtt is not null)
         {
-            ProcessBooleanAttribute("cache", cacheAtt);
+            cache = ProcessBooleanAttribute("cache", cacheAtt);
+        }
+        if (_determinism == UserFunction.FunctionDeterminism.Deterministic || cache)
+        {
+            _memoFunction = true;
         }
     }
 
@@ -590,11 +595,9 @@ public sealed class XSLFunction : StyleElement, IStylesheetComponent
             if (_compiledFunction is null)
             {
                 PrepareAttributes();
-                var fn = new UserFunction
-                {
-                    PackageData = Compilation.PackageData,
-                    FunctionName = ObjectName!,
-                };
+                var fn = Configuration.NewUserFunction(_memoFunction);
+                fn.PackageData = Compilation.PackageData;
+                fn.FunctionName = ObjectName!;
                 SetParameterDefinitions(fn);
                 fn.SetResultType(ResultType);
                 fn.LineNumber = LineNumber;

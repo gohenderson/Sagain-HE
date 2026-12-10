@@ -22,7 +22,7 @@ namespace Saxon.Expr.Instruct;
 /// </summary>
 /// <remarks>
 /// In part, for XPath's inline functions: XSLT's and XQuery's functions (components,
-/// visibility, streamability, memo functions, tail calls, inlining, updating functions, push
+/// visibility, streamability, tail calls, inlining, updating functions, push
 /// evaluation and keyword arguments) come with XSLT and XQuery; <c>export</c> (SEF files)
 /// isn't ported.
 /// </remarks>
@@ -140,7 +140,7 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
 
     /// <summary>Sets the parameters.</summary>
     /// <param name="parameters">The parameters.</param>
-    public void SetParameterDefinitions(UserFunctionParameter[] parameters)
+    public virtual void SetParameterDefinitions(UserFunctionParameter[] parameters)
     {
         _parameterDefinitions = parameters ?? throw new ArgumentNullException(nameof(parameters));
         MinimumArity = parameters.Count(p => p.IsRequired);
@@ -214,7 +214,7 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
     }
 
     /// <summary>Decides how the body is evaluated.</summary>
-    public void ComputeEvaluationMode() =>
+    public virtual void ComputeEvaluationMode() =>
         _bodyEvaluator = (Body ?? throw new InvalidOperationException("No body")).MakeElaborator().Lazily(true, false);
 
     /// <inheritdoc/>
@@ -285,8 +285,11 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
         return c2;
     }
 
+    /// <summary>Whether the function is a memo function, which remembers the results of earlier calls.</summary>
+    public virtual bool IsMemoFunction => false;
+
     /// <inheritdoc/>
-    public ISequence Call(IXPathContext context, ISequence[] arguments)
+    public virtual ISequence Call(IXPathContext context, ISequence[] arguments)
     {
         if (_bodyEvaluator is null)
         {
