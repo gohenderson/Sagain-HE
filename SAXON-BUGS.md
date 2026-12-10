@@ -132,7 +132,7 @@ a test (CLAUDE.md).
 | 113 | `expr/ListCastableFunction.call` | `castable as` a list type, such as `xs:NMTOKENS`, fails with a `ClassCastException` when the operand is a node | [#89] | No |
 | 114 | `type/NumericType.getEQName` | Gives `Q(http://www.w3.org/2001/XMLSchema}numeric`, with a parenthesis for the opening brace | [#89] | No |
 | 115 | `expr/TryCatch` (pull elaborator) | Returns a lazily evaluated variable lifted out of a loop from the `try` unevaluated, so its error isn't caught | [#94] | No |
-| 115 | `event/ReceivingContentHandler.makeAttributeMap` | With `RETAIN_DTD_ATTRIBUTE_TYPES` on, throws `IllegalStateException` for any document with a NOTATION attribute | [#PRNUM] | No |
+| 115 | `event/ReceivingContentHandler.makeAttributeMap` | With `RETAIN_DTD_ATTRIBUTE_TYPES` on, throws `IllegalStateException` for any document with a NOTATION attribute | [#95] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2054,3 +2054,4 @@ owner of this repository.
 [#87]: https://github.com/gohenderson/XsltSharp/pull/87
 [#89]: https://github.com/gohenderson/XsltSharp/pull/89
 [#94]: https://github.com/gohenderson/XsltSharp/pull/94
+[#95]: https://github.com/gohenderson/XsltSharp/pull/95
