@@ -7,6 +7,7 @@
 using System.Globalization;
 using System.Text;
 using Saxon.Api;
+using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
@@ -18,21 +19,14 @@ namespace Saxon.Lib;
 
 /// <summary>
 /// The default error reporter: writes errors and warnings to a <see cref="Logger"/>, in the
-/// form Saxon uses on the command line. (Java <c>StandardErrorReporter</c>, with the parts of
-/// <c>StandardDiagnostics</c> it needs.)
+/// form Saxon uses on the command line. (Java <c>StandardErrorReporter</c>.)
 /// </summary>
 /// <remarks>
-/// Not ported yet: the stack trace written after a dynamic error, and the descriptions of
-/// locations that are instructions or components (a location's line, column and module are
-/// written for those).
+/// <see cref="ConstructFirstLine"/> and <see cref="FormatExtraContext"/> are static, as nothing
+/// in them depends on the reporter.
 /// </remarks>
-public class StandardErrorReporter : IErrorReporter
+public class StandardErrorReporter : StandardDiagnostics, IErrorReporter
 {
-    private const int MaxMessageLength = 2000;
-    private const int MaxMessageLineLength = 100;
-    private const int MinMessageLineLength = 10;
-    private const int TargetMessageLineLength = 90;
-
     private readonly HashSet<string> _warningsIssued = [];
     private HashSet<StructuredQName>? _suppressedWarnings;
     private int _warningCount;
@@ -62,6 +56,13 @@ public class StandardErrorReporter : IErrorReporter
     /// followed by their code in hexadecimal. 255 by default.
     /// </summary>
     public int MaxOrdinaryCharacter { get; set; } = 255;
+
+    /// <summary>
+    /// The detail of the stack trace written after a dynamic error: 0 for none, 1 for the
+    /// templates and functions being run, 2 to add the values of local variables (Saxon-EE
+    /// only, so the same as 1 here). 2 by default.
+    /// </summary>
+    public int StackTraceDetail { get; set; } = 2;
 
     /// <summary>Whether messages start with the error code; true by default.</summary>
     public bool OutputErrorCodes { get; set; } = true;
@@ -155,6 +156,10 @@ public class StandardErrorReporter : IErrorReporter
         };
         var kind = error.IsTypeError ? "Type error " : error.IsStaticError ? "Static error " : "Error ";
         Logger.LogError(ConstructMessage(error, langText, kind));
+        if (error is XmlProcessingException { XPathException.XPathContext: { } context } && context is not EarlyEvaluationContext)
+        {
+            OutputStackTrace(Logger, context);
+        }
     }
 
     /// <summary>The message written for an error: a line saying where it is, then the message.</summary>
@@ -265,130 +270,17 @@ public class StandardErrorReporter : IErrorReporter
     /// A message with each character above <see cref="MaxOrdinaryCharacter"/> followed by its
     /// code, unless the logger is Unicode-aware.
     /// </summary>
-    public string ExpandSpecialCharacters(string input)
-    {
-        if (Logger.IsUnicodeAware || MaxOrdinaryCharacter >= 0x10FFFF)
-        {
-            return input;
-        }
-        var sb = new StringBuilder(input.Length * 2);
-        for (var i = 0; i < input.Length; i++)
-        {
-            var ch = char.ConvertToUtf32(input, i);
-            if (ch > 0xFFFF)
-            {
-                i++;
-            }
-            sb.Append(char.ConvertFromUtf32(ch));
-            if (ch > MaxOrdinaryCharacter)
-            {
-                sb.Append("[x").Append(ch.ToString("x", CultureInfo.InvariantCulture)).Append(']');
-            }
-        }
-        return sb.ToString();
-    }
-
-    /// <summary>Breaks a message into lines of about 90 characters, indenting the lines after the first.</summary>
-    public static string WordWrap(string message)
-    {
-        if (message.Length > MaxMessageLength)
-        {
-            message = message.Substring(0, MaxMessageLength);
-        }
-        var nl = message.IndexOf('\n');
-        if (nl < 0)
-        {
-            nl = message.Length;
-        }
-        if (nl > MaxMessageLineLength)
-        {
-            var i = TargetMessageLineLength;
-            while (message[i] != ' ' && i > 0)
-            {
-                i--;
-            }
-            return i > MinMessageLineLength ? message.Substring(0, i) + "\n  " + WordWrap(message.Substring(i + 1)) : message;
-        }
-        return nl < message.Length ? message.Substring(0, nl) + '\n' + WordWrap(message.Substring(nl + 1)) : message;
-    }
+    public string ExpandSpecialCharacters(string input) =>
+        Logger.IsUnicodeAware ? input : ExpandSpecialCharacters(input, MaxOrdinaryCharacter);
 
     /// <summary>
-    /// Text saying where something is: the element and attribute, or the node, then the line,
-    /// column and module. (Java <c>StandardDiagnostics.getLocationMessageText</c>.)
+    /// Writes the stack trace after a dynamic error, with the detail of
+    /// <see cref="StackTraceDetail"/>. Can be overridden.
     /// </summary>
-    public static string GetLocationMessageText(ILocation? loc)
-    {
-        var locMessage = "";
-        string? nodeMessage = null;
-        INodeInfo? node = null;
-        loc ??= Loc.None;
-        if (loc is XPathParser.NestedLocation nested)
-        {
-            loc = nested.ContainingLocation;
-        }
-        if (loc is AttributeLocation saLoc)
-        {
-            nodeMessage = "in " + saLoc.ElementName?.DisplayName + "/@" + saLoc.AttributeName + ' ';
-        }
-        else if (loc is INodeInfo n)
-        {
-            node = n;
-            nodeMessage = "at " + node.DisplayName + ' ';
-        }
-        else if (loc is Actor actor)
-        {
-            var kind = actor switch
-            {
-                UserFunction => "function",
-                NamedTemplate => "template",
-                GlobalParam => "parameter",
-                GlobalVariable => "variable",
-                _ => "procedure",
-            };
-            nodeMessage = "at " + kind + " ";
-            var name = actor.ComponentName;
-            if (name is not null)
-            {
-                var text = name.ToString();
-                nodeMessage += (text == "xsl:unnamed" ? "(unnamed)" : text) + " ";
-            }
-        }
-        var lineNumber = loc.LineNumber;
-        var containsLineNumber = lineNumber > 0;
-        if (node is not null && !containsLineNumber)
-        {
-            nodeMessage = "at " + Navigator.GetPath(node) + ' ';
-        }
-        if (nodeMessage is not null)
-        {
-            locMessage += nodeMessage;
-        }
-        if (containsLineNumber)
-        {
-            locMessage += "on line " + Str(lineNumber) + ' ';
-            if (loc.ColumnNumber != -1)
-            {
-                locMessage += "column " + Str(loc.ColumnNumber) + ' ';
-            }
-        }
-        var systemId = loc.SystemId;
-        if (!string.IsNullOrEmpty(systemId))
-        {
-            locMessage += (containsLineNumber ? "of " : "in ") + AbbreviateLocationUri(systemId) + ':';
-        }
-        return locMessage;
-    }
-
-    /// <summary>The last segment of a URI's path, or "*unknown*" for null.</summary>
-    public static string AbbreviateLocationUri(string? uri)
-    {
-        if (uri is null)
-        {
-            return "*unknown*";
-        }
-        var slash = uri.LastIndexOf('/');
-        return slash >= 0 && slash < uri.Length - 1 ? uri.Substring(slash + 1) : uri;
-    }
+    /// <param name="output">Where the trace is written.</param>
+    /// <param name="context">The dynamic context of the error.</param>
+    protected virtual void OutputStackTrace(Logger output, IXPathContext context) =>
+        LogStackTrace(context, output, StackTraceDetail);
 
     private static string Str(int i) => i.ToString(CultureInfo.InvariantCulture);
 }

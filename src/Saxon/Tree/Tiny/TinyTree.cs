@@ -687,10 +687,8 @@ public sealed class TinyTree : GenericTreeInfo, INodeVectorTree
             {
                 isIdref = true;
             }
-            else if (ReferenceEquals(type, BuiltInAtomicType.IdRef))
+            else if (ReferenceEquals(type, BuiltInAtomicType.IdRef) || ReferenceEquals(type, BuiltInListType.Idrefs))
             {
-                // (the Java also tests for xs:IDREFS here; list types aren't ported yet, and the
-                // test below finds it anyway)
                 isIdref = true;
             }
             else if (type.IsIdRefType)
@@ -944,9 +942,8 @@ public sealed class TinyTree : GenericTreeInfo, INodeVectorTree
         {
             if (type.IsIdRefType)
             {
-                if (ReferenceEquals(type, BuiltInAtomicType.IdRef))
+                if (ReferenceEquals(type, BuiltInAtomicType.IdRef) || ReferenceEquals(type, BuiltInListType.Idrefs))
                 {
-                    // (and xs:IDREFS in the Java: list types aren't ported yet)
                     return true;
                 }
                 try

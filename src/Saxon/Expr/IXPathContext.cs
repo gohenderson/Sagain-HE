@@ -155,4 +155,12 @@ public interface IXPathContext
     /// <param name="bindingSlot">The binding slot.</param>
     /// <returns>The component.</returns>
     Component? GetTargetComponent(int bindingSlot);
+
+    /// <summary>
+    /// The context stack, from the top-most frame down to where the query or transformation
+    /// was invoked by the calling application. (Java <c>iterateStackFrames</c>, an
+    /// <c>Iterator</c>.)
+    /// </summary>
+    /// <returns>The frames of a copy of the run-time call stack.</returns>
+    IEnumerable<Trace.ContextStackFrame> IterateStackFrames();
 }

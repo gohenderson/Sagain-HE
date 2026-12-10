@@ -198,8 +198,19 @@ public sealed class Atomizer : UnaryExpression
         }
         if (st is ISimpleType sim)
         {
-            // (Union types aren't ported yet; a plain union would be single-valued.)
-            return sim.IsAtomicType;
+            if (sim.IsAtomicType)
+            {
+                return true;
+            }
+            if (sim.IsListType)
+            {
+                return false;
+            }
+            if (sim.IsUnionType)
+            {
+                return ((IUnionType)sim).IsPlainType;
+            }
+            return false; // can't happen? - fail safe
         }
         // (Complex types with simple content aren't ported yet.)
         return false;

@@ -18,10 +18,6 @@ namespace Saxon.Type;
 /// from xs:string is one of these. It can also check that a string is valid for the target type
 /// without converting it.
 /// </summary>
-/// <remarks>
-/// Not yet ported: <c>StringToUnionConverter</c>, which needs union types (<c>UnionType</c>,
-/// from the schema support).
-/// </remarks>
 #pragma warning disable CA1034 // Nested types keep Java's structure: StringConverter.StringToDecimal and so on.
 public abstract class StringConverter : Converter
 {
@@ -845,6 +841,48 @@ public abstract class StringConverter : Converter
             catch (XPathException err)
             {
                 return new ValidationFailure(err.Message);
+            }
+        }
+    }
+
+    /// <summary>Converts a string to a plain union type, such as <c>xs:numeric</c>.</summary>
+    public class StringToUnionConverter : StringConverter
+    {
+        private readonly IPlainType _targetType;
+        private readonly ConversionRules _rules;
+
+        /// <summary>Creates the converter.</summary>
+        /// <param name="targetType">The union type: a plain type that isn't namespace-sensitive.</param>
+        /// <param name="rules">The conversion rules.</param>
+        /// <exception cref="ArgumentException">The type isn't plain, or is namespace-sensitive.</exception>
+        public StringToUnionConverter(IPlainType targetType, ConversionRules rules)
+        {
+            if (targetType is null)
+            {
+                throw new ArgumentNullException(nameof(targetType));
+            }
+            if (!targetType.IsPlainType)
+            {
+                throw new ArgumentException("Not a plain type", nameof(targetType));
+            }
+            if (targetType.IsNamespaceSensitive)
+            {
+                throw new ArgumentException("A namespace-sensitive type", nameof(targetType));
+            }
+            _targetType = targetType;
+            _rules = rules ?? throw new ArgumentNullException(nameof(rules));
+        }
+
+        /// <inheritdoc/>
+        public override IConversionResult ConvertString(UnicodeString input)
+        {
+            try
+            {
+                return ((IUnionType)_targetType).GetTypedValue(input, null, _rules).Head()!;
+            }
+            catch (ValidationException err)
+            {
+                return err.ValidationFailure;
             }
         }
     }

@@ -158,4 +158,7 @@ public class EarlyEvaluationContext : IXPathContext
 
     private static NotSupportedException NotAllowed() =>
         new("Internal error: early evaluation of subexpression with context dependencies");
+
+    /// <inheritdoc/>
+    public IEnumerable<Trace.ContextStackFrame> IterateStackFrames() => [];
 }

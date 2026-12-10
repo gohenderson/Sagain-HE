@@ -148,7 +148,7 @@ Bottom-up, so each step can be tested on its own against the Java:
 1. Foundations: `Version` (done), `str` (Unicode strings: done, except the consumers that need
    iterators), `value` and `type` (atomic values and the type system: strings, booleans,
    numbers, URIs, binary values, dates, times, durations, QNames, NOTATIONs and the conversions
-   between them done, except casting to union types), `om` (the node and sequence model: names,
+   between them done, with the built-in list and union types), `om` (the node and sequence model: names,
    namespaces, attributes, sequences, iterators, nodes and axes done), `tree` (the tiny
    tree, built from an `XmlReader`: done; the linked tree came with XSLT, step 5.3; the
    wrappers come later).
@@ -353,8 +353,14 @@ Shape (idiomatic .NET, same behaviour):
 - Java exceptions become their .NET counterparts: `ClassCastException` →
   `InvalidCastException`, `IllegalArgumentException` → `ArgumentException`,
   `NumberFormatException` → `FormatException`.
-- Casting to union types (`StringToUnionConverter`) isn't ported yet; it needs schema
-  support from later packages.
+- The built-in list types (`BuiltInListType`: `xs:NMTOKENS`, `xs:IDREFS`, `xs:ENTITIES` and
+  the type of `xsi:schemaLocation`) and union types (`LocalUnionType`, with `NumericType` for
+  `xs:numeric`, and `ErrorType` for `xs:error`) are ported, with `StringToUnionConverter`.
+  `UnionType` and `ListType` are `IUnionType` and `IListType`; the Java's `ChoiceType`
+  super-interface isn't ported (`IUnionType.Alternatives` is there instead). As in the Java,
+  `LocalUnionType` extends `ChoiceItemType`, and `ErrorType` is an `IAtomicType` and an
+  `IUnionType` whose `IsAtomicType` and `IsPlainType` are false. `ErrorType.GetStringConverter`
+  returns null, as the Java's does, though the interface says it doesn't.
 - xs:language is checked by hand against the pattern the Java gives its regular expression
   engine (`regex` isn't ported yet), and `castableAsDecimal` likewise.
 - `IntegerValue.StringToInteger` parses long strings of digits with .NET's `BigInteger.Parse`,
@@ -380,6 +386,8 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `Subsumption.relationshipFromArray` takes two array types whose member types are disjoint
   to be disjoint, though both hold the empty array; the port gives `Overlaps`, as
   `ArrayItemType.relationship` does.
+- `NumericType.getEQName` gives `Q(http://www.w3.org/2001/XMLSchema}numeric`, with a
+  parenthesis for the brace; the port gives `Q{http://www.w3.org/2001/XMLSchema}numeric`.
 
 ### `net.sf.saxon.om`: names, namespaces and attributes
 
@@ -704,15 +712,13 @@ Shape (idiomatic .NET, same behaviour):
   `Feature.TRACE_OPTIMIZER_DECISIONS`, and the optimizer logs to `Configuration.Logger` (a `Lib.Logger`).
 - The root expression's item type has no JNodes (they aren't ported), so a path from `/` with
   a node context needs no `treat as node()` check where the Java adds one.
-- The parser finds `xs:numeric` (`NumericType`) and `xs:error` (`ErrorType`) by name;
-  `BuiltInType` doesn't register `xs:error`. `xs:anyType` and `xs:untyped` are registered, so
-  `element(N, xs:untyped)` and `attribute(N, xs:anyType)` work as in the Java.
-- Map and array item types throw `NotSupportedException` until those are ported; so do casts to `xs:numeric`, `xs:NMTOKENS`, `xs:IDREFS` and
-  `xs:ENTITIES`.
+- `BuiltInType` registers `xs:numeric`, `xs:error` and the built-in list types with the
+  built-in atomic types (the Java registers `xs:numeric` when `NumericType` is first used).
+  `xs:anyType` and `xs:untyped` are registered too, so `element(N, xs:untyped)` and
+  `attribute(N, xs:anyType)` work as in the Java.
+- Map and array item types throw `NotSupportedException` until those are ported.
 - Without an error reporter yet, `AbstractStaticContext`'s warnings go to a `WarningHandler`
   delegate, which writes to `Console.Error` by default.
-- `NumericType`, until choice types and unions are fully ported, is a choice of the
-  numeric types whose name is `xs:numeric`.
 
 - Function items: `IFunctionItem` is Java's `FunctionItem` interface; `AbstractFunction`
   implements it. XSLT's parts of user functions (components, visibility, streamability,
@@ -724,8 +730,7 @@ Shape (idiomatic .NET, same behaviour):
   ported; `RetainedStaticContext.Reinstate` doesn't copy the imported schema, which isn't
   ported either.
 
-Not yet ported (they come in the next pull requests): maps, arrays and lookups; casts and
-constructor functions for union and list types; XSLT's and XQuery's sorting (`SortExpression`
+Not yet ported (they come in the next pull requests): maps, arrays and lookups; XSLT's and XQuery's sorting (`SortExpression`
 and its sort keys), and patterns. The parser throws `NotSupportedException` for the constructs.
 
 Checked against the Java: `XPathReferenceTests` evaluates each expression of
@@ -765,6 +770,9 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   it starts at 0; the port gives XPDY0130, as for the same range at run time.
 - `XPathParser.makeNestedLocation` reports a syntax error in a standalone expression two
   lines early, with a column counted from 0; the port gives the line and column from 1.
+- `ListCastableFunction.call` takes the first item of its argument as an atomic value, so
+  `$node castable as xs:NMTOKENS` fails with a `ClassCastException`; the port atomizes the
+  argument, as `UnionCastableFunction` does.
 
 ### `net.sf.saxon.functions`: function calls and the built-in functions
 
@@ -1338,10 +1346,6 @@ Shape (idiomatic .NET, same behaviour):
 - Lookups on external objects (Saxon-PE) aren't ported; as in Saxonica's .NET build, the left
   operand of `?` must be maps or arrays.
 - `?type(T)` parses as `?*`, as Saxon-HE's `ParserExtension.lookupStar` makes it.
-- The stand-in for `xs:numeric` (union types aren't ported yet) coerces with
-  `UnionCoercionPlan`, as the Java's `NumericType` (a `LocalUnionType`) does, so an argument
-  that is neither numeric nor untyped fails with the same message ("does not match any
-  alternative of the union type xs:numeric").
 
 Checked against the Java: the "Arrays" and "Lookups" sections of `XPathReference.inputs.txt`
 (constructors, types, every `array:` function with its errors, arrays called as functions,
@@ -1531,7 +1535,7 @@ an element its name, rather than the end of its start tag as with SAX.
 Not ported yet: the `LocationCopier` step in `TinyBuilder.open` (it comes with the copying
 code of `event`); `TinyBuilderCondensed`'s table of text values (the Java code that used it is
 commented out); schema-typed trees beyond what `TinyTree` does with built-in types (Saxon-HE
-has no schema processor; `xs:IDREFS` waits for list types); `TinyElementImpl`'s
+has no schema processor); `TinyElementImpl`'s
 `hasUniformNamespaces` (always false) and unused `isSkipValidator`.
 
 Checked against the Java: `TinyTreeReferenceTests` builds the trees of
@@ -1687,8 +1691,6 @@ Shape (idiomatic .NET, same behaviour):
 - The Java's `Outputter` is the interface `IOutputter` (over `IReceiver`) with the base class
   `AbstractOutputter`; its `namespace` method is `DeclareNamespace` (CA1716), and
   `getStringReceiver` isn't ported.
-- `Expression.warning` writes to the configuration's logger with the line, column and system
-  ID only: `StandardDiagnostics.getLocationMessageText` isn't ported.
 - `ParentNodeConstructor` keeps the validation mode and type rather than a `ParseOptions`,
   as Saxon-HE has no schemas.
 - `StandardUriChecker` caches up to 50 valid URIs per thread in a set it clears when full,
@@ -1743,7 +1745,8 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 Ported: from `expr`, `TryCatch`, `SwitchCaseComparison` and `SwitchCaseComparer`; from
 `functions.registry`, `saxon:dynamic-error-info` (`VendorFunctionSetHE.DynamicErrorInfoFn`),
-which the error variables (`$err:code` and the rest) compile to, with the current exception
+which the error variables (`$err:code` and the rest, with `$err:stack-trace` and `$err:map` from
+the stack-trace diagnostics below) compile to, with the current exception
 of `XPathContextMajor` (`CurrentException`); from `query`, `QueryReader` and the rest of
 `XQueryParser` and `QueryModule` for library modules (`parseLibraryModule`,
 `applyModuleImport`, `makeQueryModule`); from `lib`, `ModuleURIResolver`
@@ -1772,9 +1775,6 @@ Differences:
 - `TryCatch` has no push evaluator (push evaluation is ported only for constructors), so it
   pushes through its pull evaluator, which evaluates the `try` expression eagerly; see bug 71
   below for the one case where that changes the result.
-- `$err:stack-trace` and XQuery 4.0's `$err:map` throw `NotSupportedException` when there's an
-  error context: Saxon's stack-trace diagnostics (`StandardDiagnostics.stackTrace`) aren't
-  ported.
 - An error in an imported module is thrown at once. The Java reports it to the module's error
   reporter and goes on, and fails at the end with "Static errors were reported", whose code is
   the first error's.
@@ -1966,8 +1966,7 @@ nothing asks for a column number while the tree is being built. `ElementImpl` an
 
 Not ported: the space-stripping rule on `DocumentImpl` (it comes with whitespace stripping in
 the push pipeline); the `LocationCopier` step in `LinkedTreeBuilder.open` (as in `TinyBuilder`);
-`xs:IDREFS` in `ElementImpl.isIdRefNode` (list types aren't ported); and
-`SteppingNavigator`'s `FollowingElementStepper`, which nothing uses.
+and `SteppingNavigator`'s `FollowingElementStepper`, which nothing uses.
 
 Checked against the Java: `LinkedTreeReferenceTests` parses the documents of
 `LinkedTreeReference.inputs.txt` (the tiny tree's) into linked trees and compares every node's
@@ -2716,19 +2715,58 @@ Differences:
 - Sources are read as streams: the Java makes a SAX source when `-x` names a parser.
 - An unexpected .NET exception is reported with its .NET type name and stack trace.
 
-Checked against the Java: `CommandLineReferenceTests` runs the 81 commands of
+Checked against the Java: `CommandLineReferenceTests` runs the 87 commands of
 `CommandLineReference.inputs.txt` (options, parameters, serialization, errors, usage messages,
 JSON input, `-wrap`, directories, `-a`) in the directory `CommandLineReference`, and expects the exit
 code, output, messages and output file that `tools/reference/CommandLineReference.java` got by
 running each in a JVM of its own (`CommandLineReference.expected.txt`), apart from the product
 and command names, the bugs below, and columns: the port's parser puts an element at its name
-(see `tree.tiny`), and Saxon's stack-trace diagnostics ("In template rule ...") aren't ported.
+(see `tree.tiny`), and the stack traces after dynamic errors where the port evaluates a user
+function's body in a closure and the Java pushes it (see "Stack-trace diagnostics" below).
 
 Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 - `Transform` catches its own exit (`CommandExitException`) as an unexpected exception, so the
   message comes again, with a stack trace, as a fatal error (105); the port rethrows it, as
   `Query` does.
+
+### Stack-trace diagnostics (`lib.StandardDiagnostics`, `value.LazyString`, `trace.ContextStack*`)
+
+Ported: `StandardDiagnostics` (location text, instruction names, the stack trace, word-wrapping
+and the expansion of special characters), which `StandardErrorReporter` now extends as in the
+Java, writing the stack trace after a dynamic error (`StackTraceDetail`, `OutputStackTrace`);
+`LazyString`, which `$err:stack-trace` and the `stack-trace` entry of `$err:map` return;
+`ContextStackFrame` and `ContextStackIterator`, with `XPathContext.iterateStackFrames`
+(`IXPathContext.IterateStackFrames`). `Expression.warning` and `MessageInstr`'s termination
+message use `getLocationMessageText` and `getInstructionNameDefault`, as in the Java.
+
+Shape (idiomatic .NET, same behaviour):
+
+- `ContextStackIterator` is an `IEnumerator<ContextStackFrame>` and `IterateStackFrames` an
+  `IEnumerable`; `ContextStackFrame`'s `getContainer` is `Component`.
+- `abbreviateLocationURIDefault` is `AbbreviateLocationUriDefault`, as a static method can't
+  share the instance method's name; the word-wrapping limits are properties.
+- `StandardErrorReporter.ConstructFirstLine` and `FormatExtraContext` stay static.
+
+Differences:
+
+- The values of local variables in a stack trace (level 2) come from
+  `SlotManager.showStackFrame`, which does nothing in Saxon-HE, so it isn't ported or called.
+- The traces follow the port's evaluation: a user function called where its result is pushed
+  (by `xsl:sequence`, or in an enclosed expression) runs its body in a closure, so the trace has
+  a "During lazy evaluation of ..." line the Java's doesn't (push evaluation is ported only
+  for constructors: `expr.instruct`); and as tail calls aren't ported, nothing is "(tail calls
+  omitted)", and the frames the Java drops are there.
+
+Not ported: `formatListOfOffendingNodes` (schema assertions, Saxon-EE), locations that are a
+DOM node (`DOMLocator`) or a `ValidationException` (not a location in the port),
+`StandardErrorListener` (the JAXP `ErrorListener`), and the stack traces written for internal
+errors in `VariableReference` and `SuppliedParameterReference`.
+
+Checked against the Java: `QueryReference` (`$err:stack-trace` and `$err:map` in queries, the
+traces matching the Java's exactly) and `CommandLineReference` (uncaught errors in templates,
+functions, global variables and built-in template rules, and `$err:stack-trace` in `xsl:catch`
+and XQuery `catch`, with the differences above and columns).
 
 ### Trace listeners (`trace`, `lib.TraceListener`, `-T`, `-TC`, `-TP`)
 
@@ -2756,8 +2794,8 @@ Differences:
 - A listener class (`-T:class`, `TRACE_LISTENER_CLASS`) is a .NET class name, loaded with
   `Type.GetType` and `Activator`; a class that isn't there is "Failed to load required class",
   as the Java's `DynamicLoader` says.
-- The listeners' locations use `StandardErrorReporter.AbbreviateLocationUri`, as the port folds
-  `StandardDiagnostics` into it.
+- The listeners don't extend `StandardDiagnostics`; their locations use its
+  `AbbreviateLocationUriDefault`, the one part they need.
 - FLWOR expressions are pulled, as the port has no push tuple streams (`expr.flwor`), so there
   is no `TraceClausePush`: in push mode, the Java traces each clause inside the one before it
   and the return clause innermost, where the port traces a clause around the clauses it pulls

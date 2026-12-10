@@ -6,9 +6,11 @@
 
 using Saxon.Expr;
 using Saxon.Expr.Parser;
+using Saxon.Lib;
 using Saxon.Ma.Map;
 using Saxon.Ma.Zeno;
 using Saxon.Om;
+using Saxon.Str;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -99,12 +101,18 @@ public sealed class VendorFunctionSetHE : BuiltInFunctionSet
     /// <c>saxon:dynamic-error-info()</c>: the value of a variable such as <c>$err:code</c> in a
     /// <c>catch</c> clause.
     /// </summary>
-    /// <remarks>
-    /// Not ported: <c>stack-trace</c>, and <c>map</c> (XQuery 4.0), which need Saxon's stack-trace
-    /// diagnostics; they throw <see cref="NotSupportedException"/> when there is an error context.
-    /// </remarks>
     public class DynamicErrorInfoFn : SystemFunction
     {
+        private static readonly Shape ErrorMapShape = new(
+            new Twine8("code"),
+            new Twine8("description"),
+            new Twine8("value"),
+            new Twine8("module"),
+            new Twine8("line-number"),
+            new Twine8("column-number"),
+            new Twine8("additional"),
+            new Twine8("stack-trace"));
+
         /// <inheritdoc/>
         /// <remarks>Treated as creative, to avoid loop-lifting (test case try-catch-err-code-variable-14).</remarks>
         public override int GetSpecialProperties(Expression[] arguments) => 0;
@@ -167,12 +175,43 @@ public sealed class VendorFunctionSetHE : BuiltInFunctionSet
                         return column == -1 ? EmptySequence.Instance : new Int64Value(column);
                     }
                 case "stack-trace":
-                case "map":
-                    if (error.XPathContext is null && var == "stack-trace")
                     {
-                        return EmptySequence.Instance;
+                        var errorContext = error.XPathContext;
+                        return errorContext is null
+                            ? EmptySequence.Instance
+                            : new LazyString(() => StandardDiagnostics.StackTrace(errorContext));
                     }
-                    throw new NotSupportedException("$err:" + var + " isn't ported yet (it needs Saxon's stack-trace diagnostics)");
+                case "map":
+                    {
+                        var description = error.Message;
+                        if (error.InnerException is not null)
+                        {
+                            description += "(" + error.InnerException.Message + ")";
+                        }
+                        if (locator is null)
+                        {
+                            // As the Java, which returns no map when the error has no location.
+                            return EmptySequence.Instance;
+                        }
+                        var column = locator is XPathParser.NestedLocation nested
+                            ? nested.ContainingLocation.ColumnNumber
+                            : locator.ColumnNumber;
+                        var errorContext = error.XPathContext;
+                        IGroundedValue stackTrace = errorContext is null
+                            ? EmptySequence.Instance
+                            : new LazyString(() => StandardDiagnostics.StackTrace(errorContext));
+                        return new ShapedMap(ErrorMapShape,
+                            new QNameValue(
+                                error.ErrorCodeQName ?? new StructuredQName("saxon", NamespaceUri.Saxon, "XXXX9999"),
+                                BuiltInAtomicType.QName),
+                            new StringValue(description),
+                            (error.ErrorObject ?? EmptySequence.Instance).Materialize(),
+                            new StringValue(locator.SystemId ?? ""),
+                            new Int64Value(locator.LineNumber),
+                            new Int64Value(column),
+                            EmptySequence.Instance,
+                            stackTrace);
+                    }
                 default:
                     return EmptySequence.Instance;
             }

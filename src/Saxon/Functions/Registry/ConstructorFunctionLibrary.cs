@@ -6,9 +6,11 @@
 
 using Saxon.Expr;
 using Saxon.Functions.Hof;
+using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type;
+using Saxon.Value;
 
 namespace Saxon.Functions.Registry;
 
@@ -17,9 +19,8 @@ namespace Saxon.Functions.Registry;
 /// a call binds to a cast that allows an empty sequence.
 /// </summary>
 /// <remarks>
-/// Not ported: constructor functions for list and union types (<c>xs:NMTOKENS</c>,
-/// <c>xs:numeric</c>, …), which come with casting to them; XPath 4.0's zero-argument form;
-/// and constructor functions for schema types, since Saxon-HE imports no schema.
+/// Not ported: XPath 4.0's zero-argument form; and constructor functions for schema types,
+/// since Saxon-HE imports no schema.
 /// </remarks>
 public sealed class ConstructorFunctionLibrary : IFunctionLibrary
 {
@@ -54,7 +55,7 @@ public sealed class ConstructorFunctionLibrary : IFunctionLibrary
         {
             return false;
         }
-        if (type is IAtomicType { IsAbstract: true })
+        if (type.IsAtomicType && ((IAtomicType)type).IsAbstract)
         {
             return false;
         }
@@ -133,12 +134,18 @@ public sealed class ConstructorFunctionLibrary : IFunctionLibrary
                 IsOperandIsStringLiteral = staticArgs[0] is StringLiteral,
             };
         }
+        if (type.IsUnionType)
+        {
+            var ucf = new UnionConstructorFunction((IUnionType)type, env.NamespaceResolver, true);
+            return new StaticFunctionCall(ucf, staticArgs);
+        }
         if (type == AnySimpleType.Instance)
         {
             reasons.Add("Abstract type used in constructor function: {" + uri + '}' + localName);
             return null;
         }
-        throw new NotSupportedException("Constructor functions for list and union types aren't ported yet");
+        var lcf = new ListConstructorFunction((IListType)type, env.NamespaceResolver, true);
+        return new StaticFunctionCall(lcf, staticArgs);
     }
 
     /// <inheritdoc/>
@@ -178,14 +185,14 @@ public sealed class ConstructorFunctionLibrary : IFunctionLibrary
             return null;
         }
         var resolver = type.IsNamespaceSensitive ? staticContext.NamespaceResolver : null;
-        return MakeConstructorFunction(type, resolver);
+        return MakeConstructorFunction(type, staticContext.Configuration.ConversionRules, resolver);
     }
 
     /// <summary>A constructor function for a simple type, or null for an abstract type or a namespace-sensitive one without a resolver.</summary>
     /// <param name="type">The type.</param>
+    /// <param name="rules">The conversion rules, for a union type.</param>
     /// <param name="resolver">The namespace resolver, for a namespace-sensitive type; or null.</param>
-    /// <exception cref="NotSupportedException">A list or union type (not ported yet).</exception>
-    public static IFunctionItem? MakeConstructorFunction(ISimpleType type, INamespaceResolver? resolver)
+    public static IFunctionItem? MakeConstructorFunction(ISimpleType type, ConversionRules rules, INamespaceResolver? resolver)
     {
         if (type is null)
         {
@@ -204,7 +211,17 @@ public sealed class ConstructorFunctionLibrary : IFunctionLibrary
         {
             return new AtomicConstructorFunction(atomic, resolver);
         }
-        throw new NotSupportedException("Constructor functions for list and union types aren't ported yet");
+        if (type is IListType list)
+        {
+            return new ListConstructorFunction(list, resolver, true);
+        }
+        var union = (IUnionType)type;
+        return new SimpleUnaryFunction(
+            arg => arg.Head() is AtomicValue value
+                ? UnionConstructorFunction.Cast(value, union, resolver, rules)
+                : EmptySequence.Instance,
+            SequenceType.OptionalAtomic,
+            union.ResultTypeOfCast);
     }
 
     /// <inheritdoc/>

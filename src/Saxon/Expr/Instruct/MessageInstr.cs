@@ -259,9 +259,9 @@ public class MessageInstr : Instruction
                 if (abort)
                 {
                     var te = new TerminationException(
-                        "Processing terminated by " + reason + (expr._isAssert ? "xsl:assert" : "xsl:message") +
+                        "Processing terminated by " + reason + StandardDiagnostics.GetInstructionNameDefault(expr) +
                         " at line " + expr.Location.LineNumber +
-                        " in " + StandardErrorReporter.AbbreviateLocationUri(expr.Location.SystemId),
+                        " in " + StandardDiagnostics.AbbreviateLocationUriDefault(expr.Location.SystemId),
                         message);
                     te.SetLocation(expr.Location);
                     te.ErrorCodeQName = errorCode;

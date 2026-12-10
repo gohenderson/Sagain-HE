@@ -951,9 +951,6 @@ public abstract class Expression : IIdentityComparable, Trace.ITraceable
     }
 
     /// <summary>Writes a warning about this expression to the configuration's logger.</summary>
-    /// <remarks>The Java's location text comes from <c>StandardDiagnostics.getLocationMessageText</c>;
-    /// the port gives the same line, column and abbreviated system ID, without the node and
-    /// component descriptions that text has for other kinds of location.</remarks>
     /// <param name="message">The warning.</param>
     /// <param name="code">Its code, such as <c>SXWN9030</c>.</param>
     public void Warning(string message, string code) => LogWarning(Configuration, message, code, Location);
@@ -963,27 +960,8 @@ public abstract class Expression : IIdentityComparable, Trace.ITraceable
     /// <param name="message">The warning.</param>
     /// <param name="code">Its code.</param>
     /// <param name="loc">Where it applies.</param>
-    internal static void LogWarning(Configuration config, string message, string code, Api.ILocation loc)
-    {
-        var text = new System.Text.StringBuilder();
-        var line = loc.LineNumber;
-        if (line > 0)
-        {
-            text.Append("on line ").Append(line).Append(' ');
-            if (loc.ColumnNumber != -1)
-            {
-                text.Append("column ").Append(loc.ColumnNumber).Append(' ');
-            }
-        }
-        var systemId = loc.SystemId;
-        if (systemId is not null && systemId.Length > 0)
-        {
-            var slash = systemId.LastIndexOf('/');
-            var abbreviated = slash >= 0 && slash < systemId.Length - 1 ? systemId.Substring(slash + 1) : systemId;
-            text.Append(line > 0 ? "of " : "in ").Append(abbreviated).Append(':');
-        }
-        config.Logger.LogWarning("Warning " + code + " " + text + ": " + message);
-    }
+    internal static void LogWarning(Configuration config, string message, string code, Api.ILocation loc) =>
+        config.Logger.LogWarning("Warning " + code + " " + Lib.StandardDiagnostics.GetLocationMessageText(loc) + ": " + message);
 
     /// <summary>The elaborator for this expression (a <see cref="FallbackElaborator"/>, unless overridden).</summary>
     public virtual Elaborator GetElaborator() => new FallbackElaborator();

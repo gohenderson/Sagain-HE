@@ -246,6 +246,11 @@ try { try { 1 div 0 } catch * { error(xs:QName("err:FOER0000")) } } catch * { $e
 for $i in (1, 0, 2) return try { 6 idiv $i } catch * { -1 }
 try { $err:code } catch * { 1 }
 try { xs:integer("x") } catch err:FORG0001 { "cast" }
+try { 1 div 0 } catch * { $err:stack-trace }
+declare function local:f($x) { 1 + local:g($x) }; declare function local:g($x) { $x div 0 }; try { local:f(1) } catch * { $err:stack-trace }
+declare function local:f($x) { try { 1 + local:g($x) } catch * { $err:stack-trace } }; declare function local:g($x) { error(xs:QName("err:FOER0000"), "m", $x) }; local:f(1)
+try { error(xs:QName("err:FOER0000"), "m", 3) } catch * { for $k in map:keys($err:map) order by $k return ($k, $err:map($k)) }
+declare function local:f($x) { 1 + error(xs:QName("err:FOER0000"), "m", $x) }; try { local:f(1) } catch * { $err:map?stack-trace }
 # typeswitch
 typeswitch (1) case xs:string return "s" case xs:integer return "i" default return "d"
 typeswitch ("a") case $i as xs:integer return $i + 1 default $d return concat($d, "!")

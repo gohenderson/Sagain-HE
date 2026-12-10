@@ -787,9 +787,9 @@ public class XPathParser
             _ => throw new ArgumentException(op.ToString(), nameof(op)),
         };
 
-    private CastingExpression MakeSingleTypeExpression(Expression lhs, OperatorSymbol op, ICastingTarget type, bool allowEmpty)
+    private Expression MakeSingleTypeExpression(Expression lhs, OperatorSymbol op, ICastingTarget type, bool allowEmpty)
     {
-        if (type is IAtomicType atomic)
+        if (type is IAtomicType atomic && type != ErrorType.Instance)
         {
             switch (op)
             {
@@ -803,7 +803,36 @@ public class XPathParser
         }
         if (LanguageVersion >= 30)
         {
-            throw new NotSupportedException("Casting to list and union types isn't ported yet");
+            switch (op)
+            {
+                case OperatorSymbol.CastableAs:
+                    if (type is IUnionType castableUnion)
+                    {
+                        var ucf = new UnionCastableFunction(castableUnion, _env.NamespaceResolver, allowEmpty);
+                        return new StaticFunctionCall(ucf, [lhs]);
+                    }
+                    if (type is IListType castableList)
+                    {
+                        var lcf = new ListCastableFunction(castableList, _env.NamespaceResolver, allowEmpty);
+                        return new StaticFunctionCall(lcf, [lhs]);
+                    }
+                    break;
+                case OperatorSymbol.CastAs:
+                    if (type is IUnionType castUnion)
+                    {
+                        var ucf = new UnionConstructorFunction(castUnion, _env.NamespaceResolver, allowEmpty);
+                        return new StaticFunctionCall(ucf, [lhs]);
+                    }
+                    if (type is IListType castList)
+                    {
+                        var lcf = new ListConstructorFunction(castList, _env.NamespaceResolver, allowEmpty);
+                        return new StaticFunctionCall(lcf, [lhs]);
+                    }
+                    break;
+                default:
+                    throw new ArgumentException(op.ToString(), nameof(op));
+            }
+            throw new XPathException("Cannot cast to " + type.GetType(), "XPST0051");
         }
         throw new XPathException("Casting to list or union types requires XPath 3.0 to be enabled", "XPST0051");
     }
@@ -1086,10 +1115,6 @@ public class XPathParser
         var local = sq.LocalPart;
         if (uri.Equals(NamespaceUri.Schema))
         {
-            if (local is "numeric" or "NMTOKENS" or "IDREFS" or "ENTITIES")
-            {
-                throw new NotSupportedException("Casting to list and union types isn't ported yet");
-            }
             var target = SaxonType.GetBuiltInSimpleType(uri, local);
             if (target is null)
             {
@@ -1432,14 +1457,7 @@ public class XPathParser
         var qname = sq.DisplayName;
         if (uri.Equals(NamespaceUri.Schema))
         {
-            // The Java finds xs:numeric and xs:error registered as built-in types. The port's
-            // NumericType (a choice of the three numeric types) and ErrorType aren't schema types
-            // yet, so they're found by name.
-            if (local == "numeric")
-            {
-                return NumericType.Instance;
-            }
-            var t = local == "error" ? ErrorType.Instance : SaxonType.GetBuiltInItemType(uri, local);
+            var t = SaxonType.GetBuiltInItemType(uri, local);
             if (t is null)
             {
                 Grumble("Unknown atomic type " + qname, "XPST0051");
