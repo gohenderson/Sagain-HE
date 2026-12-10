@@ -135,6 +135,7 @@ a test (CLAUDE.md).
 | 116 | `event/ReceivingContentHandler.makeAttributeMap` | With `RETAIN_DTD_ATTRIBUTE_TYPES` on, throws `IllegalStateException` for any document with a NOTATION attribute | [#95] | No |
 | 117 | `lib/CatalogResourceResolver.resolve` | A request for a DTD throws a `NullPointerException`: the name and public identifier aren't passed on | [#97] | No |
 | 118 | `style/StyleElement.getDefaultCollationName` | Ignores the default collation declared on the `XsltCompiler` | [#103] | No |
+| 119 | `dom/DocumentWrapper.getUnparsedEntityNames` | Gives a null name for every unparsed entity of a wrapped DOM | [#106] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2026,6 +2027,23 @@ changes linked trees through the API.
 - **Test:** `XPathTests.TheEQNameOfXsNumericHasABrace`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.dom`
+
+### 119. `DocumentWrapper.getUnparsedEntityNames` gives null names
+
+- **Java:** `dom/DocumentWrapper.java`, `getUnparsedEntityNames`, lines 156-190.
+- **What goes wrong:** each unparsed entity's name is taken from `Entity.getLocalName()`, but
+  the DOM gives a local name only to elements and attributes made with DOM level 2 methods; for
+  an entity it is null. So a wrapped DOM whose DTD declares
+  `<!ENTITY pic SYSTEM 'pic.gif' NDATA gif>` lists one unparsed entity, named null, instead of
+  `pic`. (`getUnparsedEntity("pic")` finds it, by `getNamedItem`.)
+- **Confirmed:** on the Java reference build, by wrapping such a document, parsed by the JDK's
+  namespace-aware `DocumentBuilder`, in a `DocumentWrapper`: `getUnparsedEntityNames()` gives
+  `null`, and `getUnparsedEntity("pic")` gives `http://example.com/pic.gif`.
+- **Port:** gives the entity's name (`XmlEntity.Name`).
+- **Test:** `SaxonCsWrapTests.UnparsedEntitiesOfDomsAreNamed`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -2094,3 +2112,4 @@ owner of this repository.
 [#95]: https://github.com/gohenderson/XsltSharp/pull/95
 [#97]: https://github.com/gohenderson/XsltSharp/pull/97
 [#103]: https://github.com/gohenderson/XsltSharp/pull/103
+[#106]: https://github.com/gohenderson/XsltSharp/pull/106

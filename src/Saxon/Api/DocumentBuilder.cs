@@ -316,23 +316,121 @@ public class DocumentBuilder
         return new SaxonApiException(e);
     }
 
-    /// <summary>Wraps a node as an <see cref="XdmNode"/>. The port has no external object
-    /// models, so the node must be an <see cref="INodeInfo"/>.</summary>
+    /// <summary>Wraps a node as an <see cref="XdmNode"/>: an <see cref="INodeInfo"/>, an
+    /// <see cref="XmlDocument"/> or an <see cref="XDocument"/>.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The wrapped node.</returns>
-    /// <exception cref="ArgumentException">The node isn't an <see cref="INodeInfo"/> of a
-    /// compatible configuration.</exception>
+    /// <exception cref="ArgumentException">The node isn't one of those, or is an
+    /// <see cref="INodeInfo"/> of a configuration that isn't compatible.</exception>
     public XdmNode Wrap(object node)
     {
-        if (node is INodeInfo nodeInfo)
+        switch (node)
         {
-            if (nodeInfo.Configuration.IsCompatible(_config))
-            {
-                return new XdmNode(nodeInfo);
-            }
-            throw new ArgumentException("Supplied NodeInfo was created using a different Configuration", nameof(node));
+            case XmlDocument doc:
+                return Wrap(doc);
+            case XDocument xdoc:
+                return Wrap(xdoc);
+            case INodeInfo nodeInfo:
+                if (nodeInfo.Configuration.IsCompatible(_config))
+                {
+                    return new XdmNode(nodeInfo);
+                }
+                throw new ArgumentException("Supplied NodeInfo was created using a different Configuration", nameof(node));
+            default:
+                throw new ArgumentException("Class " + node?.GetType() + " is not a recognized external node type", nameof(node));
         }
-        throw new ArgumentException("Class " + node?.GetType() + " is not a recognized external node type", nameof(node));
+    }
+
+    /// <summary>
+    /// Wraps a System.Xml DOM document as an <see cref="XdmNode"/>, without copying it: changes
+    /// to the DOM show in the wrapped tree, and it must not be changed while a query or
+    /// transformation reads it. Its base URI is <see cref="BaseUri"/>, or else the document's
+    /// <see cref="XmlNode.BaseURI"/>. The builder's whitespace stripping, tree model and
+    /// validation don't apply. (New in the port, as SaxonCS has it.)
+    /// </summary>
+    /// <param name="doc">The document.</param>
+    /// <returns>The document node.</returns>
+    public XdmNode Wrap(XmlDocument doc)
+    {
+        if (doc is null)
+        {
+            throw new ArgumentNullException(nameof(doc));
+        }
+        var baseUri = _baseUri?.ToString() ?? (string.IsNullOrEmpty(doc.BaseURI) ? null : doc.BaseURI);
+        return new XdmNode(new Dom.DocumentWrapper(doc, baseUri, _config).RootNode);
+    }
+
+    /// <summary>Wraps a node of a DOM document that was wrapped already, as
+    /// <see cref="Wrap(XmlDocument)"/> does. (New in the port, as SaxonCS has it.)</summary>
+    /// <param name="docWrapper">A node of the wrapped document.</param>
+    /// <param name="node">A node of the same DOM document.</param>
+    /// <returns>The wrapped node.</returns>
+    /// <exception cref="ArgumentException"><paramref name="docWrapper"/> isn't a wrapped DOM node.</exception>
+    public XdmNode Wrap(XdmNode docWrapper, XmlNode node)
+    {
+        if (docWrapper is null)
+        {
+            throw new ArgumentNullException(nameof(docWrapper));
+        }
+        if (node is null)
+        {
+            throw new ArgumentNullException(nameof(node));
+        }
+        if (docWrapper.UnderlyingNode.TreeInfo is not Dom.DocumentWrapper tree)
+        {
+            throw new ArgumentException("The node isn't a node of a wrapped DOM document", nameof(docWrapper));
+        }
+        if (!tree.Configuration.IsCompatible(_config))
+        {
+            throw new ArgumentException("Supplied node was created using a different Configuration", nameof(docWrapper));
+        }
+        return new XdmNode(tree.Wrap(node));
+    }
+
+    /// <summary>
+    /// Wraps a LINQ to XML document as an <see cref="XdmNode"/>, without copying it: changes to
+    /// the document show in the wrapped tree, and it must not be changed while a query or
+    /// transformation reads it. Its base URI is <see cref="BaseUri"/>, or else the document's
+    /// <see cref="XObject.BaseUri"/>. The builder's whitespace stripping, tree model and
+    /// validation don't apply. (New in the port, as SaxonCS has it.)
+    /// </summary>
+    /// <param name="doc">The document.</param>
+    /// <returns>The document node.</returns>
+    public XdmNode Wrap(XDocument doc)
+    {
+        if (doc is null)
+        {
+            throw new ArgumentNullException(nameof(doc));
+        }
+        return new XdmNode(new Linq.XDocumentWrapper(doc, _baseUri?.ToString(), _config).RootNode);
+    }
+
+    /// <summary>Wraps a node of a LINQ to XML document that was wrapped already, as
+    /// <see cref="Wrap(XDocument)"/> does. (New in the port, as SaxonCS has it.)</summary>
+    /// <param name="docWrapper">A node of the wrapped document.</param>
+    /// <param name="node">A node of the same document.</param>
+    /// <returns>The wrapped node.</returns>
+    /// <exception cref="ArgumentException"><paramref name="docWrapper"/> isn't a wrapped LINQ
+    /// to XML node, or <paramref name="node"/> isn't in its document.</exception>
+    public XdmNode Wrap(XdmNode docWrapper, XNode node)
+    {
+        if (docWrapper is null)
+        {
+            throw new ArgumentNullException(nameof(docWrapper));
+        }
+        if (node is null)
+        {
+            throw new ArgumentNullException(nameof(node));
+        }
+        if (docWrapper.UnderlyingNode.TreeInfo is not Linq.XDocumentWrapper tree)
+        {
+            throw new ArgumentException("The node isn't a node of a wrapped LINQ to XML document", nameof(docWrapper));
+        }
+        if (!tree.Configuration.IsCompatible(_config))
+        {
+            throw new ArgumentException("Supplied node was created using a different Configuration", nameof(docWrapper));
+        }
+        return new XdmNode(tree.Wrap(node));
     }
 
     /// <summary>Parses a source and sends the document to a destination.</summary>
