@@ -94,6 +94,7 @@ public class NextIteration : Instruction, ITailCallInfo
                     cm.ResetAllVariableValues(newVars);
                 }
                 cm.RequestTailCall(expr, null);
+                return null;
             };
         }
     }

@@ -511,7 +511,7 @@ public class ForEachGroup : Instruction, ISortKeyEvaluator, IContextSwitchingExp
                     while ((item = focusIterator.Next()) is not null)
                     {
                         listener.StartCurrentItem(item);
-                        action(output, c2);
+                        Expression.DispatchTailCall(action(output, c2));
                         listener.EndCurrentItem(item);
                     }
                 }
@@ -519,10 +519,11 @@ public class ForEachGroup : Instruction, ISortKeyEvaluator, IContextSwitchingExp
                 {
                     while (focusIterator.Next() is not null)
                     {
-                        action(output, c2);
+                        Expression.DispatchTailCall(action(output, c2));
                     }
                 }
                 pipe.XPathContext = context;
+                return null;
             };
         }
 

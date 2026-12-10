@@ -198,6 +198,7 @@ public sealed class ValueOf : SimpleNodeConstructor
                     {
                         throw e.MaybeWithLocation(expr.Select.Location);
                     }
+                    return null;
                 };
             }
             var contentEval = expr.Select.MakeElaborator().ElaborateForUnicodeString(true);
@@ -211,6 +212,7 @@ public sealed class ValueOf : SimpleNodeConstructor
                 {
                     throw e.MaybeWithLocation(expr.Select.Location);
                 }
+                return null;
             };
         }
 

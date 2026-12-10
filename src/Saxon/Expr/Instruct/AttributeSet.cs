@@ -60,7 +60,7 @@ public class AttributeSet : Actor
             throw new XPathException("Attribute set " + ObjectName.EQName + " invokes itself recursively", "XTDE0640");
         }
         stack.Push(this);
-        Process(output, context);
+        Expression.DispatchTailCall(Process(output, context));
         stack.Pop();
         if (stack.Count == 0)
         {

@@ -163,13 +163,14 @@ public class FixedElement : ElementCreator
                     {
                         output.DeclareNamespace(ns.Prefix, ns.NamespaceUri, ReceiverOption.None);
                     }
-                    contentPusher(output, context);
+                    Expression.DispatchTailCall(contentPusher(output, context));
                     output.EndElement();
                 }
                 catch (XPathException e)
                 {
                     throw e.MaybeWithLocation(loc).MaybeWithContext(context);
                 }
+                return null;
             };
         }
     }

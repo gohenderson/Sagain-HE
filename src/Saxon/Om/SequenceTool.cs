@@ -59,6 +59,35 @@ public static class SequenceTool
         return new LargeAttributeMap(list);
     }
 
+    /// <summary>Writes the items of a sequence to an outputter, each with all its namespaces.</summary>
+    /// <param name="value">The sequence.</param>
+    /// <param name="output">The destination.</param>
+    /// <param name="locationId">The location, for errors.</param>
+    /// <exception cref="XPathException">Reading the sequence or writing an item failed.</exception>
+    public static void Process(ISequence value, Event.IOutputter output, Api.ILocation locationId)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+        if (output is null)
+        {
+            throw new ArgumentNullException(nameof(output));
+        }
+        try
+        {
+            using var iter = value.Iterate();
+            for (var item = iter.Next(); item is not null; item = iter.Next())
+            {
+                output.Append(item, locationId, Event.ReceiverOption.AllNamespaces);
+            }
+        }
+        catch (XPathException e)
+        {
+            throw e.MaybeWithLocation(locationId);
+        }
+    }
+
     /// <summary>
     /// A grounded value of the items an iterator delivers: the iterator's own if it's grounded,
     /// otherwise read to the end.

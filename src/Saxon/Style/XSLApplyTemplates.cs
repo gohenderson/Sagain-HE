@@ -24,6 +24,7 @@ public class XSLApplyTemplates : StyleElement
     private StructuredQName? _modeName;
     private bool _useCurrentMode;
     private bool _defaultedSelectExpression = true;
+    private bool _useTailRecursion;
     private Mode? _mode;
     private string? _modeAttribute;
 
@@ -151,6 +152,13 @@ public class XSLApplyTemplates : StyleElement
     }
 
     /// <inheritdoc/>
+    protected internal override bool MarkTailCalls()
+    {
+        _useTailRecursion = true;
+        return true;
+    }
+
+    /// <inheritdoc/>
     public override Expression? Compile(Compilation compilation, ComponentDeclaration decl)
     {
         if (compilation is null)
@@ -158,6 +166,10 @@ public class XSLApplyTemplates : StyleElement
             throw new ArgumentNullException(nameof(compilation));
         }
         var sortKeys = MakeSortKeys(compilation, decl);
+        if (sortKeys is not null)
+        {
+            _useTailRecursion = false;
+        }
         var sortedSequence = _select!;
         if (sortKeys is not null)
         {
@@ -168,7 +180,7 @@ public class XSLApplyTemplates : StyleElement
         var app = new ApplyTemplates(
             sortedSequence,
             _useCurrentMode,
-            false,
+            _useTailRecursion,
             _defaultedSelectExpression,
             IsWithinDeclaredStreamableConstruct(),
             _mode,

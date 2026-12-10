@@ -338,7 +338,7 @@ public class ConditionalBlock : Instruction
                 {
                     foreach (var e in onNonEmptyPending)
                     {
-                        e(output, context);
+                        Expression.DispatchTailCall(e(output, context));
                     }
                 }
                 var significantItemDetector = new SignificantItemDetector(output, Action);
@@ -357,7 +357,7 @@ public class ConditionalBlock : Instruction
                                 }
                                 else
                                 {
-                                    pushers[i](output, context);
+                                    Expression.DispatchTailCall(pushers[i](output, context));
                                 }
                                 break;
                             default:
@@ -376,10 +376,11 @@ public class ConditionalBlock : Instruction
                     {
                         if (instruction[i] == OnEmpty)
                         {
-                            pushers[i](output, context);
+                            Expression.DispatchTailCall(pushers[i](output, context));
                         }
                     }
                 }
+                return null;
             };
         }
     }

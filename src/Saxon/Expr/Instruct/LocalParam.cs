@@ -299,6 +299,7 @@ public sealed class LocalParam : Instruction, ILocalBinding
                         context.TemporaryOutputState = savedOutputState;
                         break;
                 }
+                return null;
             };
         }
     }

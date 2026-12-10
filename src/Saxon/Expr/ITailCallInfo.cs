@@ -10,9 +10,9 @@ namespace Saxon.Expr;
 
 /// <summary>
 /// Something that asks, through <see cref="XPathContextMajor.RequestTailCall"/>, for the loop
-/// around it to repeat or stop: <c>xsl:next-iteration</c> and <c>xsl:break</c> (Java
-/// <c>TailCallLoop.TailCallInfo</c>). Tail-recursive function calls, the Java's other use, aren't
-/// ported.
+/// around it to repeat or stop (Java <c>TailCallLoop.TailCallInfo</c>): a tail call on a user
+/// function (<see cref="TailCallLoop.TailCallFunction"/>, <see cref="TailCallLoop.TailCallComponent"/>),
+/// <c>xsl:next-iteration</c> or <c>xsl:break</c>.
 /// </summary>
 #pragma warning disable CA1040 // A marker interface, as in the Java.
 public interface ITailCallInfo

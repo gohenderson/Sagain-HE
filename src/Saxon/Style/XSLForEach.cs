@@ -16,12 +16,13 @@ namespace Saxon.Style;
 /// <remarks>
 /// The XSLT 4.0 <c>separator</c> attribute isn't ported (the port's <see cref="ForEach"/> has no
 /// separator), so it is a static error (<c>SXNP0001</c>). <c>saxon:threads</c> is ignored with a
-/// warning, as in Saxon-HE; tail calls aren't ported.
+/// warning, as in Saxon-HE.
 /// </remarks>
 public class XSLForEach : StyleElement
 {
     private Expression? _select;
     private Expression? _separator;
+    private bool _containsTailCall;
 
     /// <inheritdoc/>
     public override bool IsInstruction => true;
@@ -31,6 +32,19 @@ public class XSLForEach : StyleElement
 
     /// <inheritdoc/>
     protected internal override bool MayContainSequenceConstructor() => true;
+
+    /// <inheritdoc/>
+    /// <remarks>Only where the <c>select</c> gives at most one item.</remarks>
+    protected internal override bool MarkTailCalls()
+    {
+        if (Cardinality.AllowsMany(_select!.Cardinality))
+        {
+            return false;
+        }
+        var last = GetLastChildInstruction();
+        _containsTailCall = last is not null && last.MarkTailCalls();
+        return _containsTailCall;
+    }
 
     /// <inheritdoc/>
     protected internal override void PrepareAttributes()
@@ -103,7 +117,7 @@ public class XSLForEach : StyleElement
         var block = CompileSequenceConstructor(compilation, decl, true);
         try
         {
-            var result = new ForEach(sortedSequence, block.Simplify()) { IsXsltInstruction = true };
+            var result = new ForEach(sortedSequence, block.Simplify()) { IsXsltInstruction = true, ContainsTailCall = _containsTailCall };
             result.SetLocation(AllocateLocation());
             if (_separator is not null)
             {

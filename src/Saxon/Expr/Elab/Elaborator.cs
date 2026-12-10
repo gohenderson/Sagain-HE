@@ -24,9 +24,9 @@ namespace Saxon.Expr.Elab;
 /// Push evaluation (<see cref="ElaborateForPush"/>, which writes to an <see cref="Event.IOutputter"/>)
 /// is what node constructors use. In the Java every elaborator implements it; here it has a
 /// default, which reads the pull function and appends each item, the way the Java's pull
-/// and item elaborators do it, and the constructors and blocks override it. Tail calls
-/// (<c>TailCall</c>) aren't ported, so a push function returns nothing. Not ported: update
-/// evaluation (XQuery Update).
+/// and item elaborators do it, and the constructors and blocks override it. A push function
+/// may return a tail call (<see cref="Instruct.ITailCall"/>) for its caller to make. Not ported:
+/// update evaluation (XQuery Update).
 /// </para>
 /// </remarks>
 public abstract class Elaborator
@@ -101,6 +101,7 @@ public abstract class Elaborator
             {
                 output.Append(it);
             }
+            return null;
         };
     }
 

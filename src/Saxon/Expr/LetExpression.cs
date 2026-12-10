@@ -46,6 +46,9 @@ public class LetExpression : Assignation
     /// <inheritdoc/>
     public override string ExpressionName => "let";
 
+    /// <inheritdoc/>
+    public override int MarkTailFunctionCalls(StructuredQName qName, int arity) => Action.MarkTailFunctionCalls(qName, arity);
+
     /// <summary>Whether the variable must be evaluated eagerly (lazy evaluation, if also needed, wins).</summary>
     public bool NeedsEagerEvaluation
     {
@@ -595,7 +598,7 @@ public class LetExpression : Assignation
                 context.TemporaryOutputState = StandardNames.XslVariable;
                 setter(context);
                 context.TemporaryOutputState = savedOutputState;
-                actionPush(output, context);
+                return actionPush(output, context);
             };
         }
 

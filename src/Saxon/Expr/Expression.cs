@@ -983,4 +983,31 @@ public abstract class Expression : IIdentityComparable, Trace.ITraceable
             return _elaborator;
         }
     }
+
+    /// <summary>
+    /// Processes a tail call returned by a push evaluator, and any tail call that returns, until
+    /// there are none left.
+    /// </summary>
+    /// <param name="tc">The tail call, or null.</param>
+    /// <exception cref="XPathException">A dynamic error in a call.</exception>
+    public static void DispatchTailCall(Instruct.ITailCall? tc)
+    {
+        while (tc is not null)
+        {
+            tc = tc.ProcessLeavingTail();
+        }
+    }
+
+    /// <summary>
+    /// Marks the calls on user functions in a tail position of this expression as tail calls. For
+    /// most expressions this does nothing.
+    /// </summary>
+    /// <param name="qName">The name of the function whose body this is.</param>
+    /// <param name="arity">Its arity.</param>
+    /// <returns>
+    /// <see cref="UserFunctionCall.NotTailCall"/> if no tail call was found;
+    /// <see cref="UserFunctionCall.ForeignTailCall"/> if a tail call on another function was found;
+    /// <see cref="UserFunctionCall.SelfTailCall"/> if a tail call on the function itself was found.
+    /// </returns>
+    public virtual int MarkTailFunctionCalls(StructuredQName qName, int arity) => UserFunctionCall.NotTailCall;
 }

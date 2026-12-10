@@ -23,9 +23,7 @@ namespace Saxon.Expr.Instruct;
 /// invoke it.
 /// </summary>
 /// <remarks>
-/// Not ported: exporting and explaining, tracing, and streaming. Tail calls aren't ported, so
-/// <see cref="Apply"/> evaluates the whole body, where the Java's <c>applyLeavingTail</c> may
-/// return a <c>TailCall</c>.
+/// Not ported: exporting and explaining, tracing, and streaming.
 /// </remarks>
 public class TemplateRule : IRuleTarget, ILocation, Trace.ITraceableComponent
 {
@@ -167,7 +165,18 @@ public class TemplateRule : IRuleTarget, ILocation, Trace.ITraceableComponent
     /// <param name="output">The destination.</param>
     /// <param name="context">The dynamic context.</param>
     /// <exception cref="XPathException">XTTE0590, if the context item isn't of the required type.</exception>
-    public void Apply(IOutputter output, IXPathContext context)
+    public void Apply(IOutputter output, IXPathContext context) =>
+        Expression.DispatchTailCall(ApplyLeavingTail(output, context));
+
+    /// <summary>
+    /// Applies the template to the context item, and may return a tail call (a template call in
+    /// a tail position of the body) that the caller must make.
+    /// </summary>
+    /// <param name="output">The destination.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <returns>Null if the template has finished, or the tail call that is still to be made.</returns>
+    /// <exception cref="XPathException">XTTE0590, if the context item isn't of the required type.</exception>
+    public ITailCall? ApplyLeavingTail(IOutputter output, IXPathContext context)
     {
         if (context is null)
         {
@@ -197,7 +206,7 @@ public class TemplateRule : IRuleTarget, ILocation, Trace.ITraceableComponent
                         .MakeElaborator().ElaborateForPush();
                 }
             }
-            _bodyEvaluator!(output, context);
+            return _bodyEvaluator!(output, context);
         }
         catch (XPathException e)
         {

@@ -20,9 +20,9 @@ namespace Saxon.Expr.Instruct;
 /// of a sequence.
 /// </summary>
 /// <remarks>
-/// Not ported: exporting, streaming, and tail calls (<c>ApplyTemplatesPackage</c>): the
-/// instruction is always evaluated at once. The Java catches a stack overflow to report deep
-/// recursion as SXLM0001; .NET can't catch one.
+/// Not ported: exporting and streaming. In a tail position the instruction returns a tail call
+/// (<c>ApplyTemplatesPackage</c>) for the caller to make. The Java catches a stack overflow to
+/// report deep recursion as SXLM0001; .NET can't catch one.
 /// </remarks>
 public class ApplyTemplates : Instruction, ITemplateCall, IComponentInvocation
 {
@@ -32,7 +32,9 @@ public class ApplyTemplates : Instruction, ITemplateCall, IComponentInvocation
     /// <summary>Creates the instruction.</summary>
     /// <param name="select">The items to process.</param>
     /// <param name="useCurrentMode">Whether to use the current mode (<c>mode="#current"</c>).</param>
-    /// <param name="useTailRecursion">Whether the instruction is in a tail position (not used: tail calls aren't ported).</param>
+    /// <param name="useTailRecursion">
+    /// Whether the instruction is in a tail position, so that it returns a tail call for the caller to make.
+    /// </param>
     /// <param name="implicitSelect">Whether the <c>select</c> attribute was omitted (meaning <c>child::node()</c>).</param>
     /// <param name="inStreamableConstruct">Whether it's in a streamable construct.</param>
     /// <param name="mode">The mode, unless <paramref name="useCurrentMode"/> is true.</param>
@@ -234,6 +236,23 @@ public class ApplyTemplates : Instruction, ITemplateCall, IComponentInvocation
         {
             var expr = (ApplyTemplates)Expression;
             var sep = expr.SeparatorExpression?.MakeElaborator().ElaborateForUnicodeString(true);
+            if (expr.UseTailRecursion)
+            {
+                var lazySelect = expr.Select.MakeElaborator().Lazily(false, false);
+                return (output, context) =>
+                {
+                    var targetMode = expr.GetTargetMode(context);
+                    INodeInfo? separator = sep is null ? null : MakeSeparator(sep, context);
+                    var parameters = AssembleParams(context, expr.ActualParams);
+                    var tunnels = AssembleTunnelParams(context, expr.TunnelParams);
+                    var context2 = context.NewContext();
+                    context2.Origin = expr;
+                    // Allow the caller's context object to be garbage-collected (only affects diagnostics)
+                    context2.Caller = context.Caller;
+                    return new ApplyTemplatesPackage(
+                        lazySelect.Evaluate(context), targetMode, parameters, tunnels, separator, output, context2, expr.Location);
+                };
+            }
             var select = expr.Select.MakeElaborator().ElaborateForPull();
             return (output, context) =>
             {
@@ -243,7 +262,7 @@ public class ApplyTemplates : Instruction, ITemplateCall, IComponentInvocation
                 var iter = select(context);
                 if (iter is EmptyIterator)
                 {
-                    return;
+                    return null;
                 }
                 var parameters = AssembleParams(context, expr.ActualParams);
                 var tunnels = AssembleTunnelParams(context, expr.TunnelParams);
@@ -254,9 +273,49 @@ public class ApplyTemplates : Instruction, ITemplateCall, IComponentInvocation
                 c2.SetCurrentComponent(targetMode);
                 var pipe = output.PipelineConfiguration;
                 pipe.XPathContext = c2;
-                thisMode.ApplyTemplates(parameters, tunnels, separator, output, c2, expr.Location);
+                DispatchTailCall(thisMode.ApplyTemplates(parameters, tunnels, separator, output, c2, expr.Location));
                 pipe.XPathContext = context;
+                return null;
             };
+        }
+    }
+
+    /// <summary>
+    /// An <c>xsl:apply-templates</c> in a tail position, not yet made: the selected items, the
+    /// mode, the parameters and the context, so that the caller can make the call from lower down
+    /// the stack, and a tail-recursive template runs in a fixed amount of stack.
+    /// </summary>
+    private sealed class ApplyTemplatesPackage : ITailCall
+    {
+        private readonly ISequence _selectedItems;
+        private readonly Component.M _targetMode;
+        private readonly ParameterSet? _params;
+        private readonly ParameterSet? _tunnelParams;
+        private readonly INodeInfo? _separator;
+        private readonly XPathContextMajor _evaluationContext;
+        private readonly Event.IOutputter _output;
+        private readonly Api.ILocation _locationId;
+
+        public ApplyTemplatesPackage(ISequence selectedItems, Component.M targetMode, ParameterSet? parameters,
+            ParameterSet? tunnelParams, INodeInfo? separator, Event.IOutputter output, XPathContextMajor context,
+            Api.ILocation locationId)
+        {
+            _selectedItems = selectedItems;
+            _targetMode = targetMode;
+            _params = parameters;
+            _tunnelParams = tunnelParams;
+            _separator = separator;
+            _output = output;
+            _evaluationContext = context;
+            _locationId = locationId;
+        }
+
+        public ITailCall? ProcessLeavingTail()
+        {
+            _evaluationContext.TrackFocus(_selectedItems.Iterate());
+            _evaluationContext.SetCurrentMode(_targetMode);
+            _evaluationContext.SetCurrentComponent(_targetMode);
+            return _targetMode.Mode.ApplyTemplates(_params, _tunnelParams, _separator, _output, _evaluationContext, _locationId);
         }
     }
 }

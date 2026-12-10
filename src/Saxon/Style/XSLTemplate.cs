@@ -54,6 +54,13 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
     protected internal override bool MayContainSequenceConstructor() => true;
 
     /// <inheritdoc/>
+    protected internal override bool MarkTailCalls()
+    {
+        var last = GetLastChildInstruction();
+        return last is not null && last.MarkTailCalls();
+    }
+
+    /// <inheritdoc/>
     protected internal override bool MayContainParam() => true;
 
     /// <inheritdoc/>
@@ -595,6 +602,10 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
         if (compilation is null)
         {
             throw new ArgumentNullException(nameof(compilation));
+        }
+        if (compilation.CompilerInfo.OptimizerOptions.IsSet(OptimizerOptions.TailCalls))
+        {
+            MarkTailCalls();
         }
         var body = CompileSequenceConstructor(compilation, decl, true);
         body.RestoreParentPointers();

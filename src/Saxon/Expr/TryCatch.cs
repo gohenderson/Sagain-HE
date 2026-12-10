@@ -303,7 +303,7 @@ public class TryCatch : Expression
                 {
                     try
                     {
-                        tryPush(o2, c1);
+                        Expression.DispatchTailCall(tryPush(o2, c1));
                         // check for xsl:break within xsl:try - test iterate-035
                         if (c1.GetTailCallInfo() is Instruct.BreakInstr breakInTry)
                         {
@@ -354,6 +354,7 @@ public class TryCatch : Expression
                 {
                     EvaluateFinally(finallyEval, context);
                 }
+                return null;
             };
         }
 

@@ -177,10 +177,12 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   default.
 
 - XQuery (`query`): `tools/reference/QueryReference.java`, with
-  `tests/Saxon.Tests/Query/QueryReference.inputs.txt` (about 270 queries: version
+  `tests/Saxon.Tests/Query/QueryReference.inputs.txt` (about 290 queries: version
   declarations, global variables (forward references, circularity, types, external ones with
   and without defaults, `%private`), user functions (typed parameters and results, overloading
-  by arity, recursion, mutual and forward references, function references, partial
+  by arity, recursion, mutual and forward references, tail calls recursing 100,000 deep
+  through `if`, `switch`, `typeswitch`, `let`, `for` and `and`, on the function itself and on
+  another, function references, partial
   application, `function-lookup`, reserved namespaces, annotations), namespace declarations,
   every setter in the prolog, decimal formats, options, the context item declaration,
   `import schema`, a document as context item, entity and character references, FLWOR
@@ -233,10 +235,11 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   requirements, parameter sets and mode properties.
 
 - The XSLT stylesheet compiler (`style`, and `XsltController`): `tools/reference/XsltReference.java`,
-  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (391 stylesheets, one a line: literal
+  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (398 stylesheets, one a line: literal
   result elements and attribute value templates, text value templates, the core instructions
   and declarations, modes and `on-no-match`, named templates, parameters and tunnel parameters,
-  functions and memo functions, global and local variables and their circularities, sorting, keys, XPath 1.0
+  functions and memo functions, tail calls (`xsl:call-template`, `xsl:apply-templates`,
+  `xsl:next-match` and function calls recursing up to 100,000 deep), global and local variables and their circularities, sorting, keys, XPath 1.0
   compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
   `xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, attribute sets, character maps,
   `copy-of()`, `snapshot()`, `xsl:fork`, `xsl:result-document` and `current-output-uri()`,

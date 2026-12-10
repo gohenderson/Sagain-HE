@@ -17,8 +17,7 @@ namespace Saxon.Expr.Instruct;
 /// The compiled form of an <c>xsl:template</c> with a <c>name</c> attribute, called by
 /// <c>xsl:call-template</c>.
 /// </summary>
-/// <remarks>Not ported: exporting and explaining, and tracing. Tail calls aren't ported, so
-/// <see cref="Expand"/> evaluates the whole body.</remarks>
+/// <remarks>Not ported: exporting and explaining, and tracing.</remarks>
 public class NamedTemplate : Actor, Trace.ITraceableComponent
 {
     private SequenceType? _requiredType;
@@ -78,12 +77,16 @@ public class NamedTemplate : Actor, Trace.ITraceableComponent
     public LocalParamInfo? GetLocalParamInfo(StructuredQName id) =>
         LocalParamDetails.FirstOrDefault(lp => lp.Name.Equals(id));
 
-    /// <summary>Evaluates the template's body, writing its result to an outputter.</summary>
+    /// <summary>
+    /// Evaluates the template's body, writing its result to an outputter, and may return a tail
+    /// call (a template call in a tail position of the body) that the caller must make.
+    /// </summary>
     /// <param name="output">The destination.</param>
     /// <param name="context">The dynamic context, with the template's stack frame and parameters.</param>
+    /// <returns>Null if the template has finished, or the tail call that is still to be made.</returns>
     /// <exception cref="XPathException">XTTE3090 or XTTE0590, if the context item isn't as
     /// the template requires.</exception>
-    public void Expand(IOutputter output, IXPathContext context)
+    public ITailCall? Expand(IOutputter output, IXPathContext context)
     {
         if (context is null)
         {
@@ -114,7 +117,7 @@ public class NamedTemplate : Actor, Trace.ITraceableComponent
                 context = c2;
             }
         }
-        Process(output, context);
+        return Process(output, context);
     }
 
     /// <summary>The details of a template's parameter.</summary>

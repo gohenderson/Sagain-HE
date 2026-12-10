@@ -212,6 +212,7 @@ public class ProcessingInstruction : SimpleNodeConstructor
                     var checkedName = expr.CheckName((StringValue?)nameEval(context), context);
                     var content = CheckContentXslt(contentEval(context)!);
                     output.ProcessingInstruction(checkedName, content, loc, ReceiverOption.None);
+                    return null;
                 };
             }
             return (output, context) =>
@@ -220,6 +221,7 @@ public class ProcessingInstruction : SimpleNodeConstructor
                 // The Java drops the checked data, so leading whitespace is kept: SAXON-BUGS.md, 69.
                 var content = CheckContentXQuery(contentEval(context)!);
                 output.ProcessingInstruction(checkedName, content, loc, ReceiverOption.None);
+                return null;
             };
         }
     }

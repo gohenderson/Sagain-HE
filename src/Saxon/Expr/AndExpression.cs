@@ -13,10 +13,6 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>An <c>and</c> expression.</summary>
-/// <remarks>
-/// User functions aren't ported yet, so optimizing leaves out the rewrite of a tail call on
-/// the right to a conditional.
-/// </remarks>
 public class AndExpression : BooleanExpression
 {
     /// <summary>Creates the expression.</summary>
@@ -45,6 +41,39 @@ public class AndExpression : BooleanExpression
         {
             // A and true() => A
             return ForceToBoolean(LhsExpression);
+        }
+        return this;
+    }
+
+    /// <summary>
+    /// Optimizes the operands, then rewrites <c>A and f(...)</c>, where <c>f</c> is a user function
+    /// returning a boolean and the expression isn't in a loop, as <c>if (A) then f(...) else
+    /// false()</c>, so that a recursive call there is a tail call (QT3 test qxmp290).
+    /// </summary>
+    /// <param name="visitor">The expression visitor.</param>
+    /// <param name="contextInfo">What is known about the context item.</param>
+    public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
+    {
+        if (visitor is null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+        var t = base.Optimize(visitor, contextInfo);
+        if (t != this)
+        {
+            return t;
+        }
+        // Only where B is a user function call (we can't tell whether it's recursive), so as not
+        // to disturb other optimizations of "and" (where clauses in FLWOR expressions).
+        var th = visitor.Configuration.TypeHierarchy;
+        if (RhsExpression is UserFunctionCall &&
+            th.IsSubType(RhsExpression.ItemType, Type.BuiltInAtomicType.Boolean) &&
+            !ExpressionTool.IsLoopingSubexpression(this, null))
+        {
+            var cond = Instruct.Choose.MakeConditional(
+                LhsExpression, RhsExpression, Literal.MakeLiteral(BooleanValue.False, this));
+            ExpressionTool.CopyLocationInfo(this, cond);
+            return cond;
         }
         return this;
     }

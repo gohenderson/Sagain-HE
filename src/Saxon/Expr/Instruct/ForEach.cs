@@ -19,7 +19,7 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>
 /// Ported so far for XPath only. Not yet ported: XSLT's <c>separator</c> attribute (which needs
 /// text-node orphans), multi-threading (a Saxon-EE feature reached through the optimizer),
-/// tail calls, push and update evaluation, streaming and export.
+/// update evaluation, streaming and export.
 /// </remarks>
 public class ForEach : Instruction, IContextSwitchingExpression
 {
@@ -37,6 +37,13 @@ public class ForEach : Instruction, IContextSwitchingExpression
 
     /// <summary>Whether this is the XSLT instruction <c>xsl:for-each</c> rather than the <c>!</c> operator.</summary>
     public bool IsXsltInstruction { get; set; }
+
+    /// <summary>
+    /// Whether the action contains a template call in a tail position: set for an
+    /// <c>xsl:for-each</c> whose <c>select</c> gives at most one item, so that the call is
+    /// returned to the caller as a tail call.
+    /// </summary>
+    public bool ContainsTailCall { get; set; }
 
     /// <inheritdoc/>
     public override bool IsInstruction => IsXsltInstruction;
@@ -184,6 +191,7 @@ public class ForEach : Instruction, IContextSwitchingExpression
         var f2 = new ForEach(Select.Copy(rebindings), Action.Copy(rebindings));
         ExpressionTool.CopyLocationInfo(this, f2);
         f2.IsXsltInstruction = IsXsltInstruction;
+        f2.ContainsTailCall = ContainsTailCall;
         return f2;
     }
 
@@ -248,6 +256,38 @@ public class ForEach : Instruction, IContextSwitchingExpression
                 var c2 = context.NewMinorContext();
                 c2.TrackFocus(select(context));
                 return new ContextMappingIterator(mapper, c2);
+            };
+        }
+
+        /// <inheritdoc/>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var forEach = (ForEach)Expression;
+            var select = forEach.SelectExpression.MakeElaborator().ElaborateForPull();
+            var action = forEach.ActionExpression.MakeElaborator().ElaborateForPush();
+            if (forEach.ContainsTailCall)
+            {
+                // The select gives at most one item, and the action contains a template call
+                // in a tail position. The iterator deliberately doesn't move past the first
+                // (and only) item (the Java's bug 5845).
+                return (output, context) =>
+                {
+                    var c2 = context.NewMinorContext();
+                    var iter = c2.TrackFocus(select(context));
+                    return iter.Next() is not null ? action(output, c2) : null;
+                };
+            }
+            return (output, context) =>
+            {
+                var c2 = context.NewMinorContext();
+                var iter = c2.TrackFocus(select(context));
+                ITailCall? tc = null;
+                while (iter.Next() is not null)
+                {
+                    DispatchTailCall(tc);
+                    tc = action(output, c2);
+                }
+                return tc;
             };
         }
     }

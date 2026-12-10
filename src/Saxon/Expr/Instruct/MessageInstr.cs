@@ -186,11 +186,11 @@ public class MessageInstr : Instruction
                     using var iter = expr.Select.Iterate(context);
                     QueryResult.SerializeSequence(iter, context.Configuration,
                         new UnicodeWriterToWriter(Console.Error), new SerializationProperties());
-                    return;
+                    return null;
                 }
                 if (expr._isAssert && !controller.AssertionsEnabled)
                 {
-                    return;
+                    return null;
                 }
                 var abort = EvaluateBooleanAvt(context, terminate, "terminate", "xsl:message");
                 string code;
@@ -224,7 +224,7 @@ public class MessageInstr : Instruction
                 rec.StartDocument(abort ? ReceiverOption.Terminate : ReceiverOption.None);
                 try
                 {
-                    select(rec, context);
+                    Expression.DispatchTailCall(select(rec, context));
                 }
                 catch (XPathException e)
                 {
@@ -268,6 +268,7 @@ public class MessageInstr : Instruction
                     te.ErrorObject = content;
                     throw te;
                 }
+                return null;
             };
         }
     }

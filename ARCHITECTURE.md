@@ -722,7 +722,7 @@ Shape (idiomatic .NET, same behaviour):
 
 - Function items: `IFunctionItem` is Java's `FunctionItem` interface; `AbstractFunction`
   implements it. XSLT's parts of user functions (components, visibility, streamability,
-  tail calls, `xsl:function` attributes) and the SEF export of function items aren't ported
+  `xsl:function` attributes) and the SEF export of function items aren't ported
   here; memo functions come with the stylesheet compiler. `DynamicFunctionCall`'s rewrite of a call on a map or array to `map:get` or
   `array:get` comes with maps and arrays.
 - `XPathEvaluator` builds the executable's run-time function library (for `function-lookup()`)
@@ -1609,9 +1609,19 @@ Shape (idiomatic .NET, same behaviour):
   value (the Java's `Parcel`) aren't ported.
 - `UserFunctionCall` checks the stack before each call (`RuntimeHelpers.EnsureSufficientExecutionStack`)
   and raises `XPathException.StackOverflow` (SXLM0001), because .NET can't catch a stack
-  overflow the way the Java catches `StackOverflowError`. Tail calls aren't ported, so how
-  deep a query can recurse depends on the thread's stack: thousands of calls with a 1 MB
-  stack, about ten thousand with Linux's 8 MB.
+  overflow the way the Java catches `StackOverflowError`. Calls in a tail position don't use
+  the stack (`TailCallLoop`, below), so a tail-recursive function can recurse as deep as it
+  likes; other calls recurse as deep as the thread's stack allows: thousands of calls with a
+  1 MB stack, about ten thousand with Linux's 8 MB.
+- Tail calls are ported as in the Java (optimizer option `t`, on by default): when a function
+  is compiled, `Expression.MarkTailFunctionCalls` marks the user function calls in a tail
+  position of its body (through `if`/`switch`/`typeswitch` branches, `let`, and a `for` over
+  at most one item), and a body with any is wrapped in a `TailCallLoop`. A marked call doesn't
+  call: it puts its arguments in the stack frame and asks the loop
+  (`XPathContextMajor.RequestTailCall`) to evaluate the body again, or the other function's
+  body. A tail call on another function still uses some stack, as in the Java, so mutual
+  recursion is limited by the stack. `A and f(...)`, with `f` a user function returning a
+  boolean, is rewritten as `if (A) then f(...) else false()` so that the call is a tail call.
 - Error messages that name a module with no system id say "null", as the Java prints it.
 
 FLWOR expressions are in `net.sf.saxon.expr.flwor`, below.
@@ -1735,8 +1745,12 @@ Differences:
   item, and the constructors, `Block` and `CopyOf` push for real. A constructed child is
   therefore sometimes built as a tree of its own and then copied into its parent, where the
   Java writes it to the parent's tree directly; the result is the same, as the copy inherits
-  the parent's namespaces as the Java's tree does. Tail calls aren't ported, so a push function
-  returns nothing.
+  the parent's namespaces as the Java's tree does. As in the Java, a push function returns
+  null or a tail call (`ITailCall`, the Java's `TailCall`): a template call in a tail position
+  that the caller must make (`Expression.DispatchTailCall`) or return to its own caller.
+  `Block` returns its last child's, `Choose`, `LetExpression` and `SourceDocument` their
+  action's, and `ForEach` its action's when the instruction was marked as containing a tail
+  call (a `select` of at most one item); the other instructions make it themselves.
 - `CopyOf` pulls its copies by pushing them into a sequence, as the Java does when it
   validates: the Java's virtual copies (`VirtualCopy`) aren't ported.
 
@@ -1924,12 +1938,17 @@ Shape (idiomatic .NET, same behaviour):
   as well as for a `StylesheetPackage` as in the Java, when it adds each mode's component to
   the package. `SimpleMode.AddRule` and `RuleManager.RegisterRule` take the import
   precedences where the Java takes the `StylesheetModule` they come from.
-- Tail calls aren't ported (as for functions): `Mode.ApplyTemplates`, `TemplateRule.Apply` and
-  `NamedTemplate.Expand` return nothing, and `xsl:apply-templates`, `xsl:call-template` and
-  `xsl:next-match` in a tail position are evaluated at once (`ApplyTemplatesPackage`,
-  `CallTemplatePackage` and `NextMatchPackage` aren't ported). The results are the same, but
-  deep recursion uses the .NET stack, and .NET can't catch a stack overflow, so the Java's
-  SXLM0001 for one isn't reported.
+- Tail calls are ported as in the Java: `xsl:apply-templates`, `xsl:call-template` and
+  `xsl:next-match` in a tail position of a template (marked by `StyleElement.MarkTailCalls`
+  through `xsl:choose`, `xsl:if` and an `xsl:for-each` over at most one item) return an
+  `ApplyTemplatesPackage`, `CallTemplatePackage` or `NextMatchPackage` instead of calling;
+  `TemplateRule.ApplyLeavingTail`, `NamedTemplate.Expand` and `Mode.ApplyTemplates` pass it
+  back, and the caller makes it from lower down the stack, so tail recursion through templates
+  runs in a fixed amount of stack. `Mode.ApplyTemplates` makes each item's tail call before
+  moving to the next item, and returns the last item's (it looks ahead to see which is last).
+  While a trace listener is on, `Mode.ApplyTemplates` makes the tail calls at once, as in the
+  Java. Recursion that isn't in a tail position uses the .NET stack, and .NET can't catch a
+  stack overflow, so the Java's SXLM0001 for one isn't reported.
 - Warnings (an ambiguous rule match, XTDE0540, and `warning-on-no-match`, XTDE0555) go to the
   configuration's logger, where the Java sends them to the controller's error reporter.
 - `Mode.RuleAction` is an `Action<Rule>`, and a rule filter a `Func<Rule, bool>`. The built-in
@@ -2140,7 +2159,7 @@ Shape (idiomatic .NET, same behaviour):
   `Saxon.Trans.XPathException`.
 - `xsl:iterate` runs as a loop with the Java's tail-call protocol (`XPathContextMajor`'s
   `requestTailCall`, with the marker interface `ITailCallInfo` from `TailCallLoop`), so
-  `xsl:next-iteration` and `xsl:break` don't grow the stack; other tail calls aren't ported. As
+  `xsl:next-iteration` and `xsl:break` don't grow the stack. As
   in the Java, a `xsl:break` inside `xsl:try` is passed on, not caught.
 - `Controller`'s user data (`getUserData`/`setUserData`) and remembered number (the last node
   numbered by `xsl:number level="any"`, compared by identity) come with `xsl:number`.
@@ -2189,10 +2208,11 @@ Not ported yet, each failing with SXNP0001 when a stylesheet uses it:
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
 parameters. Also not ported:
 streaming (`streamable="yes"` is checked as a value and ignored), schema-aware processing,
-`saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
-modes), so deep recursion uses the .NET stack.
+`saxon:explain`, and exporting a compiled stylesheet. Function and template calls in a tail
+position are tail calls, as in the Java (`TailCallLoop` and `ITailCall`, above), so tail
+recursion doesn't use the .NET stack; other deep recursion does.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 391 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 398 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
 modes, parameters and tunnel parameters, functions and memo functions, variables, sorting, keys, XPath 1.0
 compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
@@ -2846,8 +2866,7 @@ Differences:
 - The traces follow the port's evaluation: a user function called where its result is pushed
   (by `xsl:sequence`, or in an enclosed expression) runs its body in a closure, so the trace has
   a "During lazy evaluation of ..." line the Java's doesn't (push evaluation is ported only
-  for constructors: `expr.instruct`); and as tail calls aren't ported, nothing is "(tail calls
-  omitted)", and the frames the Java drops are there.
+  for constructors: `expr.instruct`).
 
 Not ported: `formatListOfOffendingNodes` (schema assertions, Saxon-EE), locations that are a
 DOM node (`DOMLocator`) or a `ValidationException` (not a location in the port),

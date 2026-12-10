@@ -126,7 +126,7 @@ public abstract class Instruction : Expression
     {
         try
         {
-            MakeElaborator().ElaborateForPush()(output, context);
+            DispatchTailCall(MakeElaborator().ElaborateForPush()(output, context));
         }
         catch (Trans.XPathException err)
         {

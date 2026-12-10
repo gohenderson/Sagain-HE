@@ -196,6 +196,7 @@ public class UseAttributeSet : Instruction, IComponentInvocation, IContextOrigin
                 c2.Origin = expr;
                 c2.OpenStackFrame(attributeSet.StackFrameMap ?? SlotManager.Empty);
                 attributeSet.Expand(output, c2);
+                return null;
             };
         }
     }

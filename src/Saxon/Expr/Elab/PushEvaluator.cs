@@ -5,15 +5,20 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Event;
+using Saxon.Expr.Instruct;
 
 namespace Saxon.Expr.Elab;
 
 /// <summary>
 /// Evaluates an expression by writing its result to an outputter (Java's functional interface,
-/// a delegate here). Tail calls aren't ported, so it returns nothing where the Java returns a
-/// <c>TailCall</c>.
+/// a delegate here).
 /// </summary>
 /// <param name="output">Where to write the result.</param>
 /// <param name="context">The dynamic context.</param>
+/// <returns>
+/// Null, or a <see cref="ITailCall"/>: work the caller must finish, either by processing tail
+/// calls until one returns null (<see cref="Expression.DispatchTailCall"/>) or by returning it to
+/// its own caller.
+/// </returns>
 /// <exception cref="Trans.XPathException">A dynamic error.</exception>
-public delegate void PushEvaluator(IOutputter output, IXPathContext context);
+public delegate ITailCall? PushEvaluator(IOutputter output, IXPathContext context);

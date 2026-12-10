@@ -117,8 +117,9 @@ public class Fork : Instruction
             {
                 foreach (var prong in prongs)
                 {
-                    prong(output, context);
+                    Expression.DispatchTailCall(prong(output, context));
                 }
+                return null;
             };
         }
     }

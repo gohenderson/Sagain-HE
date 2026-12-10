@@ -201,7 +201,7 @@ public class CopyInstr : ElementCreator
                 if (item is not INodeInfo source)
                 {
                     output.Append(item, loc, ReceiverOption.AllNamespaces);
-                    return;
+                    return null;
                 }
                 switch (source.NodeKind)
                 {
@@ -224,7 +224,7 @@ public class CopyInstr : ElementCreator
                                     output.DeclareNamespace(ns.Prefix, ns.NamespaceUri, ReceiverOption.None);
                                 }
                             }
-                            contentPush(output, context);
+                            Expression.DispatchTailCall(contentPush(output, context));
                             output.EndElement();
                         }
                         catch (XPathException e)
@@ -264,12 +264,13 @@ public class CopyInstr : ElementCreator
                         output.SystemId ??= source.BaseUri;
                         output.StartDocument(ReceiverOption.None);
                         CopyUnparsedEntities(source, output);
-                        contentPush(output, context);
+                        Expression.DispatchTailCall(contentPush(output, context));
                         output.EndDocument();
                         break;
                     default:
                         throw new ArgumentException("Unknown node kind " + source.NodeKind);
                 }
+                return null;
             };
         }
     }

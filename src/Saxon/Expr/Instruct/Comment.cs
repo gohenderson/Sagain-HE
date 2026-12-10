@@ -142,13 +142,17 @@ public sealed class Comment : SimpleNodeConstructor
             if (expr.IsXslt)
             {
                 return (output, context) =>
-                    output.Comment(CheckContentXslt(contentEval(context)!), loc, ReceiverOption.None);
+                    {
+                        output.Comment(CheckContentXslt(contentEval(context)!), loc, ReceiverOption.None);
+                        return null;
+                    };
             }
             return (output, context) =>
             {
                 var content = contentEval(context)!;
                 CheckContentXQuery(content);
                 output.Comment(content, loc, ReceiverOption.None);
+                return null;
             };
         }
     }

@@ -161,8 +161,9 @@ public class SourceDocument : Instruction
                 {
                     var c2 = context.NewMinorContext();
                     c2.CurrentIterator = new ManualIterator(doc);
-                    bodyPush(output, c2);
+                    return bodyPush(output, c2);
                 }
+                return null;
             };
         }
     }

@@ -276,3 +276,17 @@ load-xquery-module('', map{'content': 'module namespace m = "http://example.com/
 load-xquery-module('http://example.com/m', map{'bogus-option': 1})	!FOQM0006 Requested feature (fn:load-xquery-module) requires Saxon-EE
 load-xquery-module(())	!XPTY0004 An empty sequence is not allowed as the first argument of fn:load-xquery-module()
 function-lookup(xs:QName('fn:load-xquery-module'), 2) => exists()	[xs:boolean(true)]
+declare function local:sum($n as xs:integer, $acc as xs:integer) as xs:integer { if ($n = 0) then $acc else local:sum($n - 1, $acc + $n) }; local:sum(100000, 0)	[xs:integer(5000050000)]
+declare function local:count($n, $acc) { if ($n le 0) then $acc else local:count($n - 1, $acc + 1) }; local:count(100000, 0)	[xs:integer(100000)]
+declare function local:walk($n, $acc) { let $m := $n - 1 return if ($n le 0) then $acc else switch ($n mod 3) case 0 return local:walk($m, $acc + 1) default return local:walk($m, $acc) }; local:walk(100000, 0)	[xs:integer(33333)]
+declare function local:t($n) { typeswitch ($n) case xs:integer return (if ($n = 0) then 'done' else local:t($n - 1)) default return 'other' }; local:t(100000)	[xs:string(done)]
+declare function local:even($n as xs:integer) as xs:boolean { if ($n = 0) then true() else local:odd($n - 1) }; declare function local:odd($n as xs:integer) as xs:boolean { if ($n = 0) then false() else local:even($n - 1) }; (local:even(1000), local:odd(1000), local:even(999))	[xs:boolean(true) xs:boolean(false) xs:boolean(false)]
+declare function local:g($n) { for $m in $n - 1 return if ($m lt 0) then 'end' else local:g($m) }; local:g(100000)	[xs:string(end)]
+declare function local:seq($n, $acc) { if ($n = 0) then $acc else local:seq($n - 1, ($acc, $n)) }; let $s := local:seq(10000, ()) return (count($s), sum($s), $s[1], $s[last()])	[xs:integer(10000) xs:integer(50005000) xs:integer(10000) xs:integer(1)]
+declare function local:s($n) as xs:string { if ($n = 0) then 'x' else local:s($n - 1) }; local:s(100000)	[xs:string(x)]
+declare function local:a($n) { local:a($n, 0) }; declare function local:a($n, $acc) { if ($n = 0) then $acc else local:a($n - 1, $acc + 2) }; local:a(100000)	[xs:integer(200000)]
+declare function local:e($n) { <e n="{$n}">{if ($n = 0) then () else local:e($n - 1)}</e> }; count(local:e(100)//e)	[xs:integer(100)]
+declare function local:fail($n) { if ($n = 0) then error(xs:QName('local:done'), 'reached the bottom') else local:fail($n - 1) }; local:fail(100000)	!done reached the bottom
+declare function local:try($n) { try { if ($n = 0) then 'ok' else local:try($n - 1) } catch * { 'caught' } }; local:try(500)	[xs:string(ok)]
+declare function local:o($n, $acc) { if ($n = 0) then $acc else local:o($n - 1, $acc || 'a') }; string-length(local:o(20000, ''))	[xs:integer(20000)]
+declare function local:pos($n as xs:integer) as xs:boolean { if ($n = 0) then true() else ($n gt 0 and local:pos($n - 1)) }; local:pos(100000)	[xs:boolean(true)]

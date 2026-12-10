@@ -199,7 +199,24 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
     /// <param name="n">The argument's position, from 0.</param>
     public SequenceType GetArgumentType(int n) => _parameterDefinitions[n].RequiredType;
 
-    /// <summary>How the body is evaluated (lazily, as a function that isn't tail-recursive).</summary>
+    /// <summary>
+    /// Records whether the body contains tail calls.
+    /// </summary>
+    /// <param name="tailCalls">Whether it contains a tail call on any function.</param>
+    /// <param name="recursiveTailCalls">Whether it contains a tail call on this function.</param>
+    public void SetTailRecursive(bool tailCalls, bool recursiveTailCalls)
+    {
+        ContainsTailCalls = tailCalls;
+        IsTailRecursive = recursiveTailCalls;
+    }
+
+    /// <summary>Whether the body contains a tail call on any function.</summary>
+    public bool ContainsTailCalls { get; private set; }
+
+    /// <summary>Whether the body contains a tail call on this function.</summary>
+    public bool IsTailRecursive { get; private set; }
+
+    /// <summary>How the body is evaluated: eagerly if it's tail-recursive, otherwise lazily.</summary>
     public ISequenceEvaluator BodyEvaluator
     {
         get
@@ -214,8 +231,16 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
     }
 
     /// <summary>Decides how the body is evaluated.</summary>
-    public virtual void ComputeEvaluationMode() =>
-        _bodyEvaluator = (Body ?? throw new InvalidOperationException("No body")).MakeElaborator().Lazily(true, false);
+    /// <remarks>
+    /// A function with tail calls on itself is evaluated eagerly, because the caller needs to know
+    /// whether a tail call was asked for: a lazy result would let the request escape and reappear
+    /// anywhere. Streamability isn't ported.
+    /// </remarks>
+    public virtual void ComputeEvaluationMode()
+    {
+        var elaborator = (Body ?? throw new InvalidOperationException("No body")).MakeElaborator();
+        _bodyEvaluator = IsTailRecursive ? elaborator.Eagerly() : elaborator.Lazily(true, false);
+    }
 
     /// <inheritdoc/>
     public int Arity => _parameterDefinitions.Length;

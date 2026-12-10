@@ -212,8 +212,18 @@ public class XQueryFunction : IDeclaration
         {
             body = LoopLifter.Process(body, visitor, ContextItemStaticInfo.Absent);
         }
-        // The Java then extracts global variables (Saxon-EE) and marks tail calls, wrapping the
-        // body in a TailCallLoop; tail calls aren't ported.
+        // The Java then extracts global variables (Saxon-EE).
+        // Mark tail calls within the function body. (Updating functions aren't ported.)
+        if (opt.IsOptionSet(OptimizerOptions.TailCalls))
+        {
+            var tailCalls = body.MarkTailFunctionCalls(FunctionName, arity);
+            if (tailCalls != UserFunctionCall.NotTailCall)
+            {
+                compiled.Body = body;
+                compiled.SetTailRecursive(tailCalls > 0, tailCalls > 1);
+                body = new TailCallLoop(compiled, body);
+            }
+        }
         _body = body;
         compiled.Body = body;
         ExpressionTool.AllocateSlots(body, arity, compiled.StackFrameMap);
