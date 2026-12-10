@@ -1025,7 +1025,7 @@ public class Transform
     {
         var config = Configuration;
         var transformer = sheet.Load30();
-        transformer.TraceFunctionDestination = _traceDestination;
+        transformer.TraceFunctionLogger = _traceDestination;
         var initialMode = options.GetOptionValue("im");
         if (initialMode is not null)
         {
@@ -1233,7 +1233,7 @@ public class Transform
             Serializer serializer;
             if (outputFile is null)
             {
-                transformer.BaseOutputUri = CommandLineOptions.CurrentWorkingDirectoryUri;
+                transformer.BaseOutputURI = CommandLineOptions.CurrentWorkingDirectoryUri;
                 serializer = processor.NewSerializer(Output);
             }
             else
@@ -1283,7 +1283,7 @@ public class Transform
                 {
                     var builder = processor.NewDocumentBuilder();
                     builder.DtdValidation = Configuration.GetBooleanProperty(Feature.DtdValidation);
-                    builder.WhitespacePolicy = sheet.WhitespaceStrippingPolicy;
+                    builder.WhitespacePolicy = sheet.getWhitespaceStrippingPolicy();
                     builder.UnderlyingTreeModel = Configuration.DefaultTreeModel;
                     // (The Java adds a filter to strip type annotations, and the stylesheet's
                     // imported schema: Saxon-HE has no schemas.)

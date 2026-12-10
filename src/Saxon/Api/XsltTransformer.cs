@@ -128,6 +128,46 @@ public class XsltTransformer : AbstractXsltTransformer, IDestination
     /// <summary>Where the result goes.</summary>
     public IDestination? Destination { get; set; }
 
+    /// <summary>
+    /// The base output URI: where the principal result is taken to be written, and the base for
+    /// the <c>href</c> of <c>xsl:result-document</c>.
+    /// </summary>
+    public Uri? BaseOutputUri
+    {
+        get => BaseOutputUriString is { } uri ? new Uri(uri, UriKind.RelativeOrAbsolute) : null;
+        set => BaseOutputUriString = value?.ToString();
+    }
+
+    /// <summary>The controller of the transformation: <see cref="AbstractXsltTransformer.UnderlyingController"/>.</summary>
+    public XsltController Implementation => UnderlyingController;
+
+    /// <summary>The transformer as a destination, which transforms what it is sent.</summary>
+    public IDestination UnderlyingDestination => this;
+
+    /// <summary>Sets the source to a document read from a stream.</summary>
+    /// <param name="input">The document, as lexical XML. The caller closes it after the transformation.</param>
+    /// <param name="baseUri">The document's base URI.</param>
+    public void SetInputStream(Stream input, Uri baseUri) => Source = MakeSource(input, baseUri);
+
+    /// <summary>Sets the source to a document read from a reader.</summary>
+    /// <param name="input">The document, as lexical XML. The caller closes it after the transformation.</param>
+    /// <param name="baseUri">The document's base URI.</param>
+    public void SetInputTextReader(TextReader input, Uri baseUri) => Source = MakeSource(input, baseUri);
+
+    /// <summary>Runs the transformation, sending the result to a destination.</summary>
+    /// <param name="destination">Where the result goes; it becomes <see cref="Destination"/>.</param>
+    /// <exception cref="SaxonApiException">A dynamic error.</exception>
+    public void Run(IDestination destination)
+    {
+        Destination = destination ?? throw new ArgumentNullException(nameof(destination));
+        Transform();
+    }
+
+    /// <summary>Runs the transformation, sending the result to <see cref="Destination"/>: <see cref="Transform()"/>.</summary>
+    /// <exception cref="InvalidOperationException">There's no destination.</exception>
+    /// <exception cref="SaxonApiException">A dynamic error.</exception>
+    public void Run() => Transform();
+
     /// <summary>Runs the transformation.</summary>
     /// <exception cref="InvalidOperationException">There's no destination.</exception>
     /// <exception cref="SaxonApiException">A dynamic error.</exception>
@@ -153,7 +193,7 @@ public class XsltTransformer : AbstractXsltTransformer, IDestination
                 }
                 if (_baseOutputUriWasSet)
                 {
-                    output.SystemId = BaseOutputUri;
+                    output.SystemId = BaseOutputUriString;
                 }
                 _controller.InitializeController(_parameters);
                 _controller.OpenTraceEpisode();

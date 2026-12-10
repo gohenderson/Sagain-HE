@@ -180,12 +180,12 @@ public class SaxonCsProcessorTests
             "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema'>\n" +
             "<xsl:param name='n' as='xs:integer+' required='yes'/>\n<xsl:param name='s' select='\"x\"'/></xsl:stylesheet>"),
             "http://example.com/s.xsl"));
-        var n = exec.GlobalParameters[new QName("n")];
+        var n = exec.GetGlobalParameters()[new QName("n")];
         Assert.True(n.Required);
         Assert.Equal("Q{http://www.w3.org/2001/XMLSchema}integer+", n.DeclaredType.ToString());
         Assert.Equal(XdmSequenceType.ONE_OR_MORE, n.DeclaredType.OccurrenceIndicator);
         Assert.Equal(2, n.Location!.LineNumber);
-        Assert.False(exec.GlobalParameters[new QName("s")].Required);
+        Assert.False(exec.GetGlobalParameters()[new QName("s")].Required);
     }
 
     [Fact]

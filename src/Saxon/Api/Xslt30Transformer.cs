@@ -57,8 +57,31 @@ public class Xslt30Transformer : AbstractXsltTransformer
         }
     }
 
-    /// <summary>The global context item, or null.</summary>
-    public XdmItem? GlobalContextItem => XdmItem.WrapItem(_globalContextItem);
+    /// <summary>
+    /// The global context item, which global variables see as the context item, or null. A node
+    /// is given the stylesheet's whitespace stripping.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">On set: the stylesheet has already been run.</exception>
+    public XdmItem? GlobalContextItem
+    {
+        get => XdmItem.WrapItem(_globalContextItem);
+        set => SetGlobalContextItem(value);
+    }
+
+    /// <summary>
+    /// The base output URI: where the principal result is taken to be written, and the base for
+    /// the <c>href</c> of <c>xsl:result-document</c>.
+    /// </summary>
+#pragma warning disable CA1056 // A string, as in SaxonCS
+    public string? BaseOutputURI
+#pragma warning restore CA1056
+    {
+        get => BaseOutputUriString;
+        set => BaseOutputUriString = value;
+    }
+
+    /// <summary>The controller of the transformation: <see cref="AbstractXsltTransformer.UnderlyingController"/>.</summary>
+    public XsltController GetUnderlyingController => UnderlyingController;
 
     /// <summary>Sets the stylesheet parameters (<c>xsl:param</c> at the top level).</summary>
     /// <param name="parameters">The values, by name.</param>
@@ -177,6 +200,78 @@ public class Xslt30Transformer : AbstractXsltTransformer
         return raw.XdmValue;
     }
 
+    /// <summary>Applies templates in the initial mode to a document read from a stream.</summary>
+    /// <param name="input">The document, as lexical XML. The caller closes it.</param>
+    /// <param name="destination">Where the result goes.</param>
+    /// <exception cref="SaxonApiException">The document isn't well-formed, or a dynamic error.</exception>
+    public void ApplyTemplates(Stream input, IDestination destination) => ApplyTemplates(MakeSource(input, null), destination);
+
+    /// <summary>Applies templates in the initial mode to a document read from a stream.</summary>
+    /// <param name="input">The document, as lexical XML. The caller closes it.</param>
+    /// <param name="baseUri">The document's base URI.</param>
+    /// <param name="destination">Where the result goes.</param>
+    /// <exception cref="SaxonApiException">The document isn't well-formed, or a dynamic error.</exception>
+    public void ApplyTemplates(Stream input, Uri baseUri, IDestination destination) =>
+        ApplyTemplates(MakeSource(input, baseUri), destination);
+
+    /// <summary>Applies templates in the initial mode to a document read from a reader.</summary>
+    /// <param name="input">The document, as lexical XML. The caller closes it.</param>
+    /// <param name="destination">Where the result goes.</param>
+    /// <exception cref="SaxonApiException">The document isn't well-formed, or a dynamic error.</exception>
+    public void ApplyTemplates(TextReader input, IDestination destination) => ApplyTemplates(MakeSource(input, null), destination);
+
+    /// <summary>Applies templates in the initial mode to a document read from a reader.</summary>
+    /// <param name="input">The document, as lexical XML. The caller closes it.</param>
+    /// <param name="baseUri">The document's base URI.</param>
+    /// <param name="destination">Where the result goes.</param>
+    /// <exception cref="SaxonApiException">The document isn't well-formed, or a dynamic error.</exception>
+    public void ApplyTemplates(TextReader input, Uri baseUri, IDestination destination) =>
+        ApplyTemplates(MakeSource(input, baseUri), destination);
+
+    /// <summary>Applies templates in the initial mode to a document read from a stream, returning the raw result.</summary>
+    /// <param name="input">The document, as lexical XML. The caller closes it.</param>
+    /// <param name="baseUri">The document's base URI.</param>
+    /// <exception cref="SaxonApiException">The document isn't well-formed, or a dynamic error.</exception>
+    public XdmValue ApplyTemplates(Stream input, Uri baseUri) => ApplyTemplates(MakeSource(input, baseUri));
+
+    /// <summary>Applies templates in the initial mode to a document read from a reader, returning the raw result.</summary>
+    /// <param name="input">The document, as lexical XML. The caller closes it.</param>
+    /// <param name="baseUri">The document's base URI.</param>
+    /// <exception cref="SaxonApiException">The document isn't well-formed, or a dynamic error.</exception>
+    public XdmValue ApplyTemplates(TextReader input, Uri baseUri) => ApplyTemplates(MakeSource(input, baseUri));
+
+    /// <summary>
+    /// Applies templates in the initial mode to a document an <see cref="System.Xml.XmlReader"/>
+    /// parses, with its own settings. The base URI is the reader's.
+    /// </summary>
+    /// <param name="input">The reader. The caller closes it.</param>
+    /// <param name="destination">Where the result goes.</param>
+    /// <exception cref="SaxonApiException">The document isn't well-formed, or a dynamic error.</exception>
+    public void ApplyTemplates(System.Xml.XmlReader input, IDestination destination) => ApplyTemplates(MakeSource(input), destination);
+
+    /// <summary>
+    /// Applies templates in the initial mode to a document an <see cref="System.Xml.XmlReader"/>
+    /// parses, returning the raw result.
+    /// </summary>
+    /// <param name="input">The reader. The caller closes it.</param>
+    /// <exception cref="SaxonApiException">The document isn't well-formed, or a dynamic error.</exception>
+    public XdmValue ApplyTemplates(System.Xml.XmlReader input) => ApplyTemplates(MakeSource(input));
+
+    /// <summary>Parses a document from a stream, makes it the global context item, and applies
+    /// templates to it.</summary>
+    /// <param name="input">The document, as lexical XML. The caller closes it.</param>
+    /// <param name="destination">Where the result goes.</param>
+    /// <exception cref="SaxonApiException">The document isn't well-formed, or a dynamic error.</exception>
+    public void Transform(Stream input, IDestination destination) => Transform(MakeSource(input, null), destination);
+
+    /// <summary>Parses a document from a stream, makes it the global context item, and applies
+    /// templates to it.</summary>
+    /// <param name="input">The document, as lexical XML. The caller closes it.</param>
+    /// <param name="baseUri">The document's base URI.</param>
+    /// <param name="destination">Where the result goes.</param>
+    /// <exception cref="SaxonApiException">The document isn't well-formed, or a dynamic error.</exception>
+    public void Transform(Stream input, Uri baseUri, IDestination destination) => Transform(MakeSource(input, baseUri), destination);
+
     /// <summary>Parses a source document, makes it the global context item, and applies
     /// templates to it.</summary>
     /// <param name="source">The source.</param>
@@ -233,7 +328,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
                 var sOut = GetDestinationReceiver(_controller, destination);
                 if (_baseOutputUriWasSet)
                 {
-                    sOut.SystemId = BaseOutputUri;
+                    sOut.SystemId = BaseOutputUriString;
                 }
                 _controller.ApplyTemplates(selection.UnderlyingValue, sOut);
                 destination.CloseAndNotify();
@@ -283,7 +378,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
                 var sOut = GetDestinationReceiver(_controller, destination);
                 if (_baseOutputUriWasSet)
                 {
-                    sOut.SystemId = BaseOutputUri;
+                    sOut.SystemId = BaseOutputUriString;
                 }
                 _controller.CallTemplate(templateName.StructuredQName, sOut);
                 destination.CloseAndNotify();
@@ -498,7 +593,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
         }
         var serializer = _processor.NewSerializer(file);
         serializer.SetOutputProperties(_controller.Executable!.PrimarySerializationProperties);
-        BaseOutputUri = new Uri(file.FullName).AbsoluteUri;
+        BaseOutputUriString = new Uri(file.FullName).AbsoluteUri;
         return serializer;
     }
 

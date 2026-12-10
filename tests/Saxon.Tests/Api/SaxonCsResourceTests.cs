@@ -96,7 +96,7 @@ public class SaxonCsResourceTests
         var exec = Compile("<xsl:template name='main'><xsl:result-document href='out/a.xml'><a/></xsl:result-document><xsl:sequence select='1'/></xsl:template>");
         Run(exec, t =>
         {
-            t.BaseOutputUri = "http://example.com/results/main.xml";
+            t.BaseOutputURI = "http://example.com/results/main.xml";
             t.ResultDocumentHandler = (href, baseUri) =>
             {
                 seen.Add(href + " " + baseUri);

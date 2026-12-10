@@ -14,8 +14,8 @@ namespace Saxon.Api;
 /// (Java <c>XsltExecutable</c>.)
 /// </summary>
 /// <remarks>Saxon-HE has no schemas and can't export stylesheets, and the port has no
-/// expression presenter, so there is no <c>getImportedSchema</c>, <c>export</c> or
-/// <c>explain</c>.</remarks>
+/// expression presenter, so there is no <c>getImportedSchema</c> or <c>export</c>, and
+/// <see cref="Explain"/> throws.</remarks>
 public class XsltExecutable
 {
     private readonly PreparedStylesheet _preparedStylesheet;
@@ -50,27 +50,37 @@ public class XsltExecutable
 
     /// <summary>The whitespace stripping the stylesheet applies to source documents, for
     /// building them with a <see cref="DocumentBuilder"/>.</summary>
-    public WhitespacePolicy WhitespaceStrippingPolicy
+#pragma warning disable IDE1006 // Named as in SaxonCS
+    public WhitespacePolicy getWhitespaceStrippingPolicy()
+#pragma warning restore IDE1006
     {
-        get
-        {
-            var top = _preparedStylesheet.TopLevelStylesheetPackage!;
-            return top.StripsWhitespace ? new WhitespacePolicy(top) : WhitespacePolicy.Unspecified;
-        }
+        var top = _preparedStylesheet.TopLevelStylesheetPackage!;
+        return top.StripsWhitespace ? new WhitespacePolicy(top) : WhitespacePolicy.Unspecified;
     }
 
     /// <summary>The stylesheet's parameters, by name.</summary>
-    public Dictionary<QName, ParameterDetails> GlobalParameters
+    public Dictionary<QName, ParameterDetails> GetGlobalParameters()
     {
-        get
+        var parameters = new Dictionary<QName, ParameterDetails>();
+        foreach (var v in _preparedStylesheet.GlobalParameters.Values)
         {
-            var parameters = new Dictionary<QName, ParameterDetails>();
-            foreach (var v in _preparedStylesheet.GlobalParameters.Values)
-            {
-                parameters[new QName(v.VariableQName)] = new ParameterDetails(Processor, v.RequiredType, v.IsRequiredParam, v.Location);
-            }
-            return parameters;
+            parameters[new QName(v.VariableQName)] = new ParameterDetails(Processor, v.RequiredType, v.IsRequiredParam, v.Location);
         }
+        return parameters;
+    }
+
+    /// <summary>
+    /// Writes a description of the compiled stylesheet. The port has no expression presenter, so
+    /// this throws <see cref="NotSupportedException"/>, as the command line's <c>-explain</c> does.
+    /// </summary>
+    /// <param name="destination">Where the description would go.</param>
+    /// <exception cref="NotSupportedException">Always.</exception>
+#pragma warning disable CA1822 // An instance member, as in SaxonCS
+    public void Explain(IDestination destination)
+#pragma warning restore CA1822
+    {
+        _ = destination ?? throw new ArgumentNullException(nameof(destination));
+        throw new NotSupportedException("Explaining a compiled stylesheet is not available in this port");
     }
 
     /// <summary>The compiled stylesheet.</summary>

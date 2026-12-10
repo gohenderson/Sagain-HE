@@ -134,6 +134,7 @@ a test (CLAUDE.md).
 | 115 | `expr/TryCatch` (pull elaborator) | Returns a lazily evaluated variable lifted out of a loop from the `try` unevaluated, so its error isn't caught | [#94] | No |
 | 116 | `event/ReceivingContentHandler.makeAttributeMap` | With `RETAIN_DTD_ATTRIBUTE_TYPES` on, throws `IllegalStateException` for any document with a NOTATION attribute | [#95] | No |
 | 117 | `lib/CatalogResourceResolver.resolve` | A request for a DTD throws a `NullPointerException`: the name and public identifier aren't passed on | [#97] | No |
+| 118 | `style/StyleElement.getDefaultCollationName` | Ignores the default collation declared on the `XsltCompiler` | [#103] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1528,6 +1529,24 @@ changes linked trees through the API.
   which expects XTSE3032 and XTSE3022 on those lines.
 - **Reported to Saxonica:** no.
 
+### 118. `StyleElement.getDefaultCollationName` ignores the compiler's default collation
+
+- **Java:** `style/StyleElement.java`, `getDefaultCollationName()`, lines 1266-1279.
+- **What goes wrong:** with no `default-collation` on the element or its ancestors, it returns
+  the configuration's default collation. `XsltCompiler.declareDefaultCollation` stores its
+  collation in the `CompilerInfo`, which nothing in the compiler reads (only
+  `XsltCompiler.getDefaultCollation` gives it back), so a stylesheet compiled after
+  `declareDefaultCollation(".../html-ascii-case-insensitive")` still compares `'A' = 'a'` as
+  false, and `default-collation()` is the codepoint collation.
+- **Confirmed:** on the Java reference build, by a program that declares the HTML ASCII
+  case-insensitive collation on an `XsltCompiler` and runs `'A' = 'a', default-collation()`:
+  `false http://www.w3.org/2005/xpath-functions/collation/codepoint`, while
+  `getDefaultCollation()` gives the declared collation.
+- **Port:** `StyleElement.DefaultCollationName` falls back to the compiler's default collation,
+  then the configuration's; a `default-collation` attribute still wins.
+- **Test:** `SaxonCsXsltTests.TheDefaultCollationCanBeNamed`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.s9api`
 
 ### 86. `QName.fromClarkName` and `fromEQName` never find a missing local part
@@ -2074,3 +2093,4 @@ owner of this repository.
 [#94]: https://github.com/gohenderson/XsltSharp/pull/94
 [#95]: https://github.com/gohenderson/XsltSharp/pull/95
 [#97]: https://github.com/gohenderson/XsltSharp/pull/97
+[#103]: https://github.com/gohenderson/XsltSharp/pull/103

@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
+using System.Xml;
 using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
@@ -43,6 +44,39 @@ public class XsltCompiler
 
     /// <summary>The compiler's settings, shared with the stylesheets it compiles.</summary>
     public CompilerInfo UnderlyingCompilerInfo { get; }
+
+    /// <summary>The compiler's settings: <see cref="UnderlyingCompilerInfo"/>.</summary>
+#pragma warning disable CA1024 // A method, as in SaxonCS
+    public CompilerInfo GetUnderlyingCompilerInfo() => UnderlyingCompilerInfo;
+#pragma warning restore CA1024
+
+    /// <summary>
+    /// The base URI of a stylesheet compiled from a <see cref="Stream"/>, <see cref="TextReader"/>
+    /// or <see cref="XmlReader"/> that has none of its own, for resolving its <c>xsl:include</c>,
+    /// <c>xsl:import</c> and the like; null for none.
+    /// </summary>
+    public Uri? BaseUri { get; set; }
+
+    /// <summary>
+    /// The default collation's URI, or null for the configuration's default. Setting it is
+    /// <see cref="DeclareDefaultCollation"/>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">On set: the collation is unknown.</exception>
+    public string? DefaultCollationName
+    {
+        get => DefaultCollation;
+        set
+        {
+            if (value is null)
+            {
+                UnderlyingCompilerInfo.DefaultCollation = null;
+            }
+            else
+            {
+                DeclareDefaultCollation(value);
+            }
+        }
+    }
 
     /// <summary>Resolves the URIs of <c>xsl:include</c>, <c>xsl:import</c> and
     /// <c>xsl:use-package</c>, and of compile-time <c>doc()</c> calls.</summary>
@@ -370,7 +404,7 @@ public class XsltCompiler
                 throw new SaxonApiException("The imported package and the XsltCompiler must belong to the same Processor");
             }
             // The Java would put a null name in the library; the port's names can't be null.
-            var name = packageName ?? thePackage.Name
+            var name = packageName ?? thePackage.PackageName
                 ?? throw new SaxonApiException("The package has no name, and none was supplied");
             var details = new PackageDetails(new VersionedPackageName(name, version ?? thePackage.Version))
             {
@@ -499,6 +533,98 @@ public class XsltCompiler
     /// <returns>The compiled stylesheet.</returns>
     /// <exception cref="SaxonApiException">The stylesheet has static errors.</exception>
     public XsltExecutable Compile(XdmNode node) => Compile(NodeSourceOf(node));
+
+    /// <summary>Compiles a stylesheet read from a stream. Its base URI is <see cref="BaseUri"/>.</summary>
+    /// <param name="input">The stylesheet, as lexical XML. The caller closes it.</param>
+    /// <exception cref="SaxonApiException">The stylesheet has static errors.</exception>
+    public XsltExecutable Compile(Stream input) => Compile(input, BaseUri);
+
+    /// <summary>Compiles a stylesheet read from a stream.</summary>
+    /// <param name="input">The stylesheet, as lexical XML. The caller closes it.</param>
+    /// <param name="baseUri">The stylesheet's base URI, or null for none.</param>
+    /// <exception cref="SaxonApiException">The stylesheet has static errors.</exception>
+    public XsltExecutable Compile(Stream input, Uri? baseUri) =>
+        Compile(new StreamSource(input ?? throw new ArgumentNullException(nameof(input)), baseUri?.ToString()));
+
+    /// <summary>Compiles a stylesheet read from a reader. Its base URI is <see cref="BaseUri"/>.</summary>
+    /// <param name="input">The stylesheet, as lexical XML. The caller closes it.</param>
+    /// <exception cref="SaxonApiException">The stylesheet has static errors.</exception>
+    public XsltExecutable Compile(TextReader input) =>
+        Compile(new StreamSource(input ?? throw new ArgumentNullException(nameof(input)), BaseUri?.ToString()));
+
+    /// <summary>Compiles the stylesheet an absolute URI names; the URI is its base URI.</summary>
+    /// <param name="uri">The URI. Only <c>file:</c> URIs are read (SECURITY.md).</param>
+    /// <exception cref="ArgumentException">The URI is relative.</exception>
+    /// <exception cref="SaxonApiException">The stylesheet can't be read, or has static errors.</exception>
+    public XsltExecutable Compile(Uri uri) => Compile(UriSource(uri));
+
+    /// <summary>
+    /// Compiles a stylesheet that an <see cref="XmlReader"/> parses, with its own settings. Its
+    /// base URI is the reader's, or <see cref="BaseUri"/> if the reader has none.
+    /// </summary>
+    /// <param name="reader">The reader. The caller closes it.</param>
+    /// <exception cref="SaxonApiException">The stylesheet has static errors.</exception>
+    public XsltExecutable Compile(XmlReader reader) => Compile(new XmlReaderSource(reader, BaseUri));
+
+    /// <summary>
+    /// Compiles the stylesheet that a document names in an <c>xml-stylesheet</c> processing
+    /// instruction (<see cref="GetAssociatedStylesheet"/>).
+    /// </summary>
+    /// <param name="uri">The document's absolute URI.</param>
+    /// <param name="media">The media to match, or null.</param>
+    /// <exception cref="SaxonApiException">No matching processing instruction is found, the
+    /// document or stylesheet can't be read, or the stylesheet has static errors.</exception>
+    public XsltExecutable CompileAssociatedStylesheet(Uri uri, string? media) =>
+        CompileAndClose(GetAssociatedStylesheet(UriSource(uri), media, null, null));
+
+    /// <summary>
+    /// Compiles the stylesheet that a document names in an <c>xml-stylesheet</c> processing
+    /// instruction (<see cref="GetAssociatedStylesheet"/>), whatever its media.
+    /// </summary>
+    /// <param name="source">The document node.</param>
+    /// <exception cref="SaxonApiException">No matching processing instruction is found, the
+    /// stylesheet can't be read, or it has static errors.</exception>
+    public XsltExecutable CompileAssociatedStylesheet(XdmNode source) =>
+        CompileAndClose(GetAssociatedStylesheet(NodeSourceOf(source), null, null, null));
+
+    // The resolver opened the stylesheet's file, and the port's parser doesn't close a source's
+    // stream (the Java's SAX parser closes it), as in the command line's Transform
+    private XsltExecutable CompileAndClose(Source style)
+    {
+        try
+        {
+            return Compile(style);
+        }
+        finally
+        {
+            (style as StreamSource)?.Stream?.Dispose();
+        }
+    }
+
+    /// <summary>Compiles a library package read from a stream. Its base URI is <see cref="BaseUri"/>.</summary>
+    /// <param name="input">The package, as lexical XML. The caller closes it.</param>
+    /// <exception cref="SaxonApiException">The package has static errors.</exception>
+    public XsltPackage CompilePackage(Stream input) => CompilePackage(input, BaseUri);
+
+    /// <summary>Compiles a library package read from a stream.</summary>
+    /// <param name="input">The package, as lexical XML. The caller closes it.</param>
+    /// <param name="baseUri">The package's base URI, or null for none.</param>
+    /// <exception cref="SaxonApiException">The package has static errors.</exception>
+    public XsltPackage CompilePackage(Stream input, Uri? baseUri) =>
+        CompilePackage(new StreamSource(input ?? throw new ArgumentNullException(nameof(input)), baseUri?.ToString()));
+
+    private static StreamSource UriSource(Uri uri)
+    {
+        if (uri is null)
+        {
+            throw new ArgumentNullException(nameof(uri));
+        }
+        if (!uri.IsAbsoluteUri)
+        {
+            throw new ArgumentException("Supplied URI must be absolute", nameof(uri));
+        }
+        return new StreamSource((Stream?)null, uri.AbsoluteUri);
+    }
 
     private static StreamSource FileSource(FileInfo file)
     {

@@ -673,7 +673,7 @@ public class TransformFn : SystemFunction, ICallable
         try
         {
             transformer.SetStylesheetParameters(stylesheetParams);
-            transformer.BaseOutputUri = baseOutputUri;
+            transformer.BaseOutputURI = baseOutputUri;
             transformer.SetInitialTemplateParameters(templateParams, false);
             transformer.SetInitialTemplateParameters(tunnelParams, true);
             transformer.AssertionsEnabled = enableAssertions;

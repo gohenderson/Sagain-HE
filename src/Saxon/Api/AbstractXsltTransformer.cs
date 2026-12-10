@@ -34,9 +34,9 @@ public abstract class AbstractXsltTransformer
         _controller = controller;
     }
 
-    /// <summary>The base output URI: where the principal result is taken to be written, and
-    /// the base for the <c>href</c> of <c>xsl:result-document</c>.</summary>
-    public string? BaseOutputUri
+    // The base output URI: where the principal result is taken to be written, and the base for
+    // the href of xsl:result-document. Each transformer gives it SaxonCS's name and type.
+    private protected string? BaseOutputUriString
     {
         get => _controller.BaseOutputUri;
         set
@@ -45,6 +45,19 @@ public abstract class AbstractXsltTransformer
             _baseOutputUriWasSet = value is not null;
         }
     }
+
+    /// <summary>
+    /// Whether to validate source documents against a schema. Saxon-HE has no schema processor,
+    /// so <see cref="SchemaValidationMode.Strict"/> and <see cref="SchemaValidationMode.Lax"/>
+    /// throw <see cref="NotSupportedException"/>.
+    /// </summary>
+    public SchemaValidationMode SchemaValidationMode
+    {
+        get => _schemaValidationMode;
+        set => _schemaValidationMode = SchemaValidationModes.Check(value);
+    }
+
+    private SchemaValidationMode _schemaValidationMode = SchemaValidationMode.Unspecified;
 
     /// <summary>
     /// The resource resolver for the documents the stylesheet reads while it runs (with
@@ -188,12 +201,32 @@ public abstract class AbstractXsltTransformer
         set => _controller.TraceListener = value;
     }
 
-    /// <summary>Where <c>fn:trace</c> writes, or null to write nothing (when there is no trace listener).</summary>
-    public Logger? TraceFunctionDestination
+    /// <summary>
+    /// Where <c>fn:trace</c> writes: the processor's <see cref="Processor.ErrorWriter"/> unless
+    /// set. Setting null writes nothing (when there is no trace listener). Null is also given
+    /// when <see cref="TraceFunctionLogger"/> is a logger that isn't a writer's.
+    /// </summary>
+    public TextWriter? TraceFunctionDestination
+    {
+        get => (_controller.TraceFunctionDestination as StandardLogger)?.Writer;
+        set => _controller.TraceFunctionDestination = value is null ? null : new StandardLogger(value);
+    }
+
+    /// <summary>The engine's <see cref="Logger"/> for <c>fn:trace</c>, or null to write nothing.</summary>
+    public Logger? TraceFunctionLogger
     {
         get => _controller.TraceFunctionDestination;
         set => _controller.TraceFunctionDestination = value;
     }
+
+    // A source for a stream or reader of lexical XML, with a base URI.
+    private protected static Source MakeSource(Stream input, Uri? baseUri) =>
+        new StreamSource(input ?? throw new ArgumentNullException(nameof(input)), baseUri?.ToString());
+
+    private protected static Source MakeSource(TextReader input, Uri? baseUri) =>
+        new StreamSource(input ?? throw new ArgumentNullException(nameof(input)), baseUri?.ToString());
+
+    private protected static Source MakeSource(System.Xml.XmlReader input) => new XmlReaderSource(input, null);
 
     // Applies templates to a source: a node, or a stream source that is parsed first.
     private protected void ApplyTemplatesToSource(Source source, IReceiver output)
