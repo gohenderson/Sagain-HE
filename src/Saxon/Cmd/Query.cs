@@ -422,7 +422,7 @@ public class Query
                 {
                     using var jsonReader = new StreamReader(SourceJsonFileName, System.Text.Encoding.UTF8);
                     var jsonTree = processor.NewJsonBuilder().ParseJson(jsonReader);
-                    if (!jsonTree.IsEmptySequence)
+                    if (!jsonTree.Empty)
                     {
                         evaluator.SetContextItem(jsonTree.ItemAt(0));
                     }

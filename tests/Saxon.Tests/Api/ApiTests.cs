@@ -45,12 +45,12 @@ public class ApiTests
     public void TrueAsANumberIsOne()
     {
         // Bug 87.
-        Assert.Equal(1L, new XdmAtomicValue(true).GetLongValue());
-        Assert.Equal(0L, new XdmAtomicValue(false).GetLongValue());
-        Assert.Equal(1.0, new XdmAtomicValue(true).GetDoubleValue());
-        Assert.Equal(0.0, new XdmAtomicValue(false).GetDoubleValue());
-        Assert.Equal(BigDecimal.One, new XdmAtomicValue(true).GetDecimalValue());
-        Assert.Equal(BigDecimal.Zero, new XdmAtomicValue(false).GetDecimalValue());
+        Assert.Equal(1L, new XdmAtomicValue(true).AsLong());
+        Assert.Equal(0L, new XdmAtomicValue(false).AsLong());
+        Assert.Equal(1.0, new XdmAtomicValue(true).AsDouble());
+        Assert.Equal(0.0, new XdmAtomicValue(false).AsDouble());
+        Assert.Equal(BigDecimal.One, new XdmAtomicValue(true).AsBigDecimal());
+        Assert.Equal(BigDecimal.Zero, new XdmAtomicValue(false).AsBigDecimal());
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public class ApiTests
         Assert.Equal(3, v.Count);
         Assert.Equal("2 3", string.Join(" ", v.Subsequence(1, 5).Select(i => i.StringValue)));
         Assert.Equal(4, v.Append(new XdmAtomicValue("x")).Count);
-        Assert.True(XdmEmptySequence.Instance.IsEmptySequence);
+        Assert.True(XdmEmptySequence.Instance.Empty);
         Assert.Equal("3", v.Where(i => i.StringValue == "3").ItemAt(0).StringValue);
     }
 
@@ -163,9 +163,9 @@ public class ApiTests
     {
         var m = new XdmMap().Put(new XdmAtomicValue("a"), new XdmAtomicValue(1));
         var m2 = m.Put(new XdmAtomicValue("b"), new XdmAtomicValue(2));
-        Assert.Equal(1, m.MapSize);
-        Assert.Equal(2, m2.MapSize);
-        Assert.Equal(1, m2.Remove(new XdmAtomicValue("a")).MapSize);
+        Assert.Equal(1, m.Size);
+        Assert.Equal(2, m2.Size);
+        Assert.Equal(1, m2.Remove(new XdmAtomicValue("a")).Size);
         Assert.Equal("2", m2.Get("b")!.ToString());
         Assert.Null(m2.Get("c"));
         Assert.Equal(2, m2.AsImmutableMap().Count);
@@ -175,9 +175,9 @@ public class ApiTests
     public void ArraysAreImmutable()
     {
         var a = XdmArray.MakeArray(new long[] { 1, 2 });
-        var b = a.AddMember(new XdmAtomicValue(3));
-        Assert.Equal(2, a.ArrayLength);
-        Assert.Equal(3, b.ArrayLength);
+        var b = a.AppendMember(new XdmAtomicValue(3));
+        Assert.Equal(2, a.ArrayLength());
+        Assert.Equal(3, b.ArrayLength());
         Assert.Equal("9", b.Put(0, new XdmAtomicValue(9)).Get(0).ToString());
         Assert.Equal("1", b.Get(0).ToString());
     }

@@ -64,10 +64,10 @@ public class ItemTypeFactory
     /// <summary>An atomic type by name.</summary>
     /// <param name="name">The type's name.</param>
     /// <exception cref="SaxonApiException">There's no such type.</exception>
-    public XdmItemType GetAtomicType(QName name) =>
+    public XdmAtomicType GetAtomicType(QName name) =>
         GetAtomicType((name ?? throw new ArgumentNullException(nameof(name))).StructuredQName);
 
-    private XdmItemType GetAtomicType(StructuredQName name)
+    private XdmAtomicType GetAtomicType(StructuredQName name)
     {
         if (!name.HasUri(NamespaceUri.Schema))
         {
@@ -78,74 +78,64 @@ public class ItemTypeFactory
         // The port reads XML 1.0 only.
         return _config.XsdVersion == Configuration.Xsd10
             ? builtIn
-            : XdmItemType.MakeVariant(builtIn, _config.ConversionRules);
+            : XdmAtomicType.MakeVariant(builtIn, _config.ConversionRules);
     }
 
-    private XdmItemType GetBuiltInAtomicType(int fp) => fp switch
+    private XdmAtomicType GetBuiltInAtomicType(int fp) => fp switch
     {
-        StandardNames.XsAnyAtomicType => XdmItemType.AnyAtomicValue,
-        StandardNames.XsString => XdmItemType.String,
-        StandardNames.XsBoolean => XdmItemType.Boolean,
-        StandardNames.XsDuration => XdmItemType.Duration,
-        StandardNames.XsDateTime => XdmItemType.DateTime,
-        StandardNames.XsDate => XdmItemType.Date,
-        StandardNames.XsTime => XdmItemType.Time,
-        StandardNames.XsGYearMonth => XdmItemType.GYearMonth,
-        StandardNames.XsGMonth => XdmItemType.GMonth,
-        StandardNames.XsGMonthDay => XdmItemType.GMonthDay,
-        StandardNames.XsGYear => XdmItemType.GYear,
-        StandardNames.XsGDay => XdmItemType.GDay,
-        StandardNames.XsHexBinary => XdmItemType.HexBinary,
-        StandardNames.XsBase64Binary => XdmItemType.Base64Binary,
-        StandardNames.XsAnyUri => XdmItemType.AnyUri,
-        StandardNames.XsQName => XdmItemType.QName,
-        StandardNames.XsNotation => XdmItemType.Notation,
-        StandardNames.XsUntypedAtomic => XdmItemType.UntypedAtomic,
-        StandardNames.XsDecimal => XdmItemType.Decimal,
-        StandardNames.XsFloat => XdmItemType.Float,
-        StandardNames.XsDouble => XdmItemType.Double,
-        StandardNames.XsInteger => XdmItemType.Integer,
-        StandardNames.XsNonPositiveInteger => XdmItemType.NonPositiveInteger,
-        StandardNames.XsNegativeInteger => XdmItemType.NegativeInteger,
-        StandardNames.XsLong => XdmItemType.Long,
-        StandardNames.XsInt => XdmItemType.Int,
-        StandardNames.XsShort => XdmItemType.Short,
-        StandardNames.XsByte => XdmItemType.Byte,
-        StandardNames.XsNonNegativeInteger => XdmItemType.NonNegativeInteger,
-        StandardNames.XsPositiveInteger => XdmItemType.PositiveInteger,
-        StandardNames.XsUnsignedLong => XdmItemType.UnsignedLong,
-        StandardNames.XsUnsignedInt => XdmItemType.UnsignedInt,
-        StandardNames.XsUnsignedShort => XdmItemType.UnsignedShort,
-        StandardNames.XsUnsignedByte => XdmItemType.UnsignedByte,
-        StandardNames.XsYearMonthDuration => XdmItemType.YearMonthDuration,
-        StandardNames.XsDayTimeDuration => XdmItemType.DayTimeDuration,
-        StandardNames.XsNormalizedString => XdmItemType.NormalizedString,
-        StandardNames.XsToken => XdmItemType.Token,
-        StandardNames.XsLanguage => XdmItemType.Language,
-        StandardNames.XsName => XdmItemType.Name,
-        StandardNames.XsNmtoken => XdmItemType.Nmtoken,
-        StandardNames.XsNCName => XdmItemType.NCName,
-        StandardNames.XsId => XdmItemType.Id,
-        StandardNames.XsIdref => XdmItemType.IdRef,
-        StandardNames.XsEntity => XdmItemType.Entity,
-        StandardNames.XsDateTimeStamp => XdmItemType.DateTimeStamp,
+        StandardNames.XsAnyAtomicType => XdmAtomicType.Instance,
+        StandardNames.XsString => XdmAtomicType.String,
+        StandardNames.XsBoolean => XdmAtomicType.Boolean,
+        StandardNames.XsDuration => XdmAtomicType.Duration,
+        StandardNames.XsDateTime => XdmAtomicType.DateTime,
+        StandardNames.XsDate => XdmAtomicType.Date,
+        StandardNames.XsTime => XdmAtomicType.Time,
+        StandardNames.XsGYearMonth => XdmAtomicType.GYearMonth,
+        StandardNames.XsGMonth => XdmAtomicType.GMonth,
+        StandardNames.XsGMonthDay => XdmAtomicType.GMonthDay,
+        StandardNames.XsGYear => XdmAtomicType.GYear,
+        StandardNames.XsGDay => XdmAtomicType.GDay,
+        StandardNames.XsHexBinary => XdmAtomicType.HexBinary,
+        StandardNames.XsBase64Binary => XdmAtomicType.Base64Binary,
+        StandardNames.XsAnyUri => XdmAtomicType.AnyUri,
+        StandardNames.XsQName => XdmAtomicType.QName,
+        StandardNames.XsNotation => XdmAtomicType.Notation,
+        StandardNames.XsUntypedAtomic => XdmAtomicType.UntypedAtomic,
+        StandardNames.XsDecimal => XdmAtomicType.Decimal,
+        StandardNames.XsFloat => XdmAtomicType.Float,
+        StandardNames.XsDouble => XdmAtomicType.Double,
+        StandardNames.XsInteger => XdmAtomicType.Integer,
+        StandardNames.XsNonPositiveInteger => XdmAtomicType.NonPositiveInteger,
+        StandardNames.XsNegativeInteger => XdmAtomicType.NegativeInteger,
+        StandardNames.XsLong => XdmAtomicType.Long,
+        StandardNames.XsInt => XdmAtomicType.Int,
+        StandardNames.XsShort => XdmAtomicType.Short,
+        StandardNames.XsByte => XdmAtomicType.Byte,
+        StandardNames.XsNonNegativeInteger => XdmAtomicType.NonNegativeInteger,
+        StandardNames.XsPositiveInteger => XdmAtomicType.PositiveInteger,
+        StandardNames.XsUnsignedLong => XdmAtomicType.UnsignedLong,
+        StandardNames.XsUnsignedInt => XdmAtomicType.UnsignedInt,
+        StandardNames.XsUnsignedShort => XdmAtomicType.UnsignedShort,
+        StandardNames.XsUnsignedByte => XdmAtomicType.UnsignedByte,
+        StandardNames.XsYearMonthDuration => XdmAtomicType.YearMonthDuration,
+        StandardNames.XsDayTimeDuration => XdmAtomicType.DayTimeDuration,
+        StandardNames.XsNormalizedString => XdmAtomicType.NormalizedString,
+        StandardNames.XsToken => XdmAtomicType.Token,
+        StandardNames.XsLanguage => XdmAtomicType.Language,
+        StandardNames.XsName => XdmAtomicType.Name,
+        StandardNames.XsNmtoken => XdmAtomicType.NMToken,
+        StandardNames.XsNCName => XdmAtomicType.NCName,
+        StandardNames.XsId => XdmAtomicType.Id,
+        StandardNames.XsIdref => XdmAtomicType.IdRef,
+        StandardNames.XsEntity => XdmAtomicType.Entity,
+        StandardNames.XsDateTimeStamp => XdmAtomicType.DateTimeStamp,
         _ => throw new SaxonApiException("Unknown atomic type " + _config.NamePool.GetClarkName(fp)),
     };
 
 #pragma warning disable CA1822 // An instance member, as in the Java
     /// <summary>The item type for a kind of node, such as <c>element()</c>.</summary>
     /// <param name="kind">The kind of node.</param>
-    public XdmItemType GetNodeKindTest(XdmNodeKind kind) => kind switch
-    {
-        XdmNodeKind.Document => XdmItemType.DocumentNode,
-        XdmNodeKind.Element => XdmItemType.ElementNode,
-        XdmNodeKind.Attribute => XdmItemType.AttributeNode,
-        XdmNodeKind.Text => XdmItemType.TextNode,
-        XdmNodeKind.Comment => XdmItemType.CommentNode,
-        XdmNodeKind.ProcessingInstruction => XdmItemType.ProcessingInstructionNode,
-        XdmNodeKind.Namespace => XdmItemType.NamespaceNode,
-        _ => throw new ArgumentException("XdmNodeKind"),
-    };
+    public XdmItemType GetNodeKindTest(XdmNodeKind kind) => kind ?? throw new ArgumentNullException(nameof(kind));
 #pragma warning restore CA1822
 
     /// <summary>The item type for elements, attributes or processing instructions with a name.</summary>
@@ -176,17 +166,7 @@ public class ItemTypeFactory
         throw new ArgumentException("Node kind must be element, attribute, or processing-instruction");
     }
 
-    private static int GetNodeKindNumber(XdmNodeKind kind) => kind switch
-    {
-        XdmNodeKind.Document => SaxonType.Document,
-        XdmNodeKind.Element => SaxonType.Element,
-        XdmNodeKind.Attribute => SaxonType.Attribute,
-        XdmNodeKind.Text => SaxonType.Text,
-        XdmNodeKind.Comment => SaxonType.Comment,
-        XdmNodeKind.ProcessingInstruction => SaxonType.ProcessingInstruction,
-        XdmNodeKind.Namespace => SaxonType.Namespace,
-        _ => throw new ArgumentException("XdmNodeKind"),
-    };
+    private static int GetNodeKindNumber(XdmNodeKind kind) => (kind ?? throw new ArgumentNullException(nameof(kind))).Kind;
 
 #pragma warning disable CA1822 // An instance member, as in the Java
     /// <summary><c>schema-element(name)</c>: needs a schema, which Saxon-HE doesn't have.</summary>
@@ -290,12 +270,12 @@ public class ItemTypeFactory
         {
             throw new ArgumentNullException(nameof(item));
         }
-        if (item.IsAtomicValue)
+        if (item.IsAtomic())
         {
             var value = (Value.AtomicValue)item.UnderlyingValue;
             return new ConstructedItemType(value.ItemType, _config);
         }
-        if (item.IsNode)
+        if (item.IsNode())
         {
             var node = (INodeInfo)item.UnderlyingValue;
             var kind = node.NodeKind;
@@ -313,11 +293,11 @@ public class ItemTypeFactory
         var it = item.UnderlyingValue;
         if (it is MapItem)
         {
-            return XdmItemType.AnyMap;
+            return XdmAnyMapType.Instance;
         }
         if (it is ArrayItem)
         {
-            return XdmItemType.AnyArray;
+            return XdmAnyArrayType.Instance;
         }
         if (it.Genre == Genre.External)
         {

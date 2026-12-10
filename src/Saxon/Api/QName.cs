@@ -4,6 +4,8 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Xml;
+using System.Xml.Linq;
 using Saxon.Lib;
 using Saxon.Om;
 
@@ -52,6 +54,29 @@ public sealed class QName : IEquatable<QName>
             ? new StructuredQName("", uri, lexical)
             : new StructuredQName(lexical.Substring(0, colon), uri, lexical.Substring(colon + 1));
     }
+
+    /// <summary>Makes a name from a System.Xml qualified name (which has no prefix).</summary>
+    /// <param name="qualifiedName">The name.</param>
+    public QName(XmlQualifiedName qualifiedName)
+        : this("", (qualifiedName ?? throw new ArgumentNullException(nameof(qualifiedName))).Namespace, qualifiedName.Name)
+    {
+    }
+
+    /// <summary>Makes a name from a LINQ to XML name (which has no prefix).</summary>
+    /// <param name="name">The name.</param>
+    public QName(XName name)
+        : this("", (name ?? throw new ArgumentNullException(nameof(name))).NamespaceName, name.LocalName)
+    {
+    }
+
+    /// <summary>The name as a System.Xml qualified name, without its prefix.</summary>
+    public XmlQualifiedName ToXmlQualifiedName() => new(LocalName, Uri);
+
+    /// <summary>The name as a LINQ to XML name, without its prefix.</summary>
+    public XName ToXName() => XName.Get(LocalName, Uri);
+
+    /// <summary>The underlying name: <see cref="StructuredQName"/>.</summary>
+    public StructuredQName GetStructuredQName() => _sqName;
 
     /// <summary>Makes a name in no namespace.</summary>
     /// <param name="localName">The local name, which mustn't have a colon.</param>
@@ -186,7 +211,12 @@ public sealed class QName : IEquatable<QName>
 
     /// <summary>Whether the prefix (if any) and the local name are valid NCNames.</summary>
     /// <param name="processor">The processor (unused: names are checked by XML 1.0's rules).</param>
-    public bool IsValid(Processor processor)
+#pragma warning disable CA1801, IDE0060 // The Java's signature
+    public bool IsValid(Processor processor) => IsValid();
+#pragma warning restore CA1801, IDE0060
+
+    /// <summary>Whether the prefix (if any) and the local name are valid NCNames.</summary>
+    public bool IsValid()
     {
         var prefix = Prefix;
         if (prefix.Length != 0 && !NameChecker.IsValidNCName(prefix))
@@ -247,6 +277,35 @@ public sealed class QName : IEquatable<QName>
 
 #pragma warning disable CS1591 // The names of XML Schema's built-in types.
     public static readonly QName XsString = Xs("string");
+
+#pragma warning disable CA1707, IDE1006 // Named as in SaxonCS
+    /// <summary><c>xs:anyURI</c>: <see cref="XsAnyUri"/>.</summary>
+    public static readonly QName XS_ANYURI = Xs("anyURI");
+
+    /// <summary><c>xs:boolean</c>: <see cref="XsBoolean"/>.</summary>
+    public static readonly QName XS_BOOLEAN = Xs("boolean");
+
+    /// <summary><c>xs:decimal</c>: <see cref="XsDecimal"/>.</summary>
+    public static readonly QName XS_DECIMAL = Xs("decimal");
+
+    /// <summary><c>xs:double</c>: <see cref="XsDouble"/>.</summary>
+    public static readonly QName XS_DOUBLE = Xs("double");
+
+    /// <summary><c>xs:float</c>: <see cref="XsFloat"/>.</summary>
+    public static readonly QName XS_FLOAT = Xs("float");
+
+    /// <summary><c>xs:integer</c>: <see cref="XsInteger"/>.</summary>
+    public static readonly QName XS_INTEGER = Xs("integer");
+
+    /// <summary><c>xs:QName</c>: <see cref="XsQName"/>.</summary>
+    public static readonly QName XS_QNAME = Xs("QName");
+
+    /// <summary><c>xs:string</c>: <see cref="XsString"/>.</summary>
+    public static readonly QName XS_STRING = Xs("string");
+
+    /// <summary><c>xs:untypedAtomic</c>: <see cref="XsUntypedAtomic"/>.</summary>
+    public static readonly QName XS_UNTYPED_ATOMIC = Xs("untypedAtomic");
+#pragma warning restore CA1707, IDE1006
     public static readonly QName XsBoolean = Xs("boolean");
     public static readonly QName XsDecimal = Xs("decimal");
     public static readonly QName XsFloat = Xs("float");

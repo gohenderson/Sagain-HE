@@ -160,7 +160,7 @@ public class SaplingReferenceTests
         parent is SaplingDocument d ? d.WithChild(child) : ((SaplingElement)parent).WithChild(child);
 
     private static string Describe(XdmNode node) =>
-        node.NodeKind.ToString().ToUpperInvariant() + " " + (node.BaseUri?.OriginalString ?? "null") + " " + node;
+        typeof(XdmNodeKind).GetFields().First(f => ReferenceEquals(f.GetValue(null), node.NodeKind)).Name.ToUpperInvariant() + " " + (node.BaseUri?.OriginalString ?? "null") + " " + node;
 
     private static List<string> RunAll(IEnumerable<string> lines)
     {

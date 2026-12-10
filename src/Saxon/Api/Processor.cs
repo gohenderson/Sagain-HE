@@ -326,7 +326,7 @@ public class Processor : Configuration.IApiProvider
 
         private static SequenceType ToUnderlying(XdmSequenceType declared) =>
             SequenceType.MakeSequenceType(declared.ItemType.UnderlyingItemType,
-                Cardinality.StaticPropertyFromOccurrenceIndicator(declared.OccurrenceIndicator));
+                Cardinality.StaticPropertyFromOccurrenceIndicator(declared.Occurrence));
 
         private sealed class WrapperCall : ExtensionFunctionCall
         {

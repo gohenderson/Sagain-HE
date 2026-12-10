@@ -9,20 +9,76 @@ using Saxon.Value;
 namespace Saxon.Api;
 
 /// <summary>A sequence type: an item type and an occurrence indicator.</summary>
-/// <remarks>The Java's <c>s9api.SequenceType</c>, named as in Saxonica's .NET API.</remarks>
+/// <remarks>
+/// The Java's <c>s9api.SequenceType</c>, named and shaped as in SaxonCS's published API: the
+/// occurrence indicator is a <see cref="char"/> (<see cref="ONE"/>, <see cref="ZERO_OR_ONE"/>,
+/// <see cref="ZERO_OR_MORE"/>, <see cref="ONE_OR_MORE"/> or <see cref="ZERO"/>), and
+/// <see cref="MakeSequenceType"/> also takes the Java's <see cref="Api.OccurrenceIndicator"/>.
+/// </remarks>
 public sealed class XdmSequenceType : IEquatable<XdmSequenceType>
 {
+#pragma warning disable CA1707, IDE1006 // Named as in SaxonCS
+    /// <summary>The occurrence indicator for exactly one item (a space).</summary>
+    public const char ONE = ' ';
+
+    /// <summary>The occurrence indicator for zero or one item.</summary>
+    public const char ZERO_OR_ONE = '?';
+
+    /// <summary>The occurrence indicator for any number of items.</summary>
+    public const char ZERO_OR_MORE = '*';
+
+    /// <summary>The occurrence indicator for one or more items.</summary>
+    public const char ONE_OR_MORE = '+';
+
+    /// <summary>The occurrence indicator for the empty sequence.</summary>
+    public const char ZERO = '0';
+#pragma warning restore CA1707, IDE1006
+
     /// <summary><c>item()*</c>.</summary>
-    public static readonly XdmSequenceType Any = new(XdmItemType.AnyItem, OccurrenceIndicator.ZeroOrMore);
+    public static readonly XdmSequenceType AnySequenceType = new(XdmAnyItemType.Instance, Api.OccurrenceIndicator.ZeroOrMore);
+
+    /// <summary><c>item()*</c>: <see cref="AnySequenceType"/>.</summary>
+    public static readonly XdmSequenceType Any = AnySequenceType;
 
     /// <summary><c>empty-sequence()</c>.</summary>
-    public static readonly XdmSequenceType Empty = new(XdmItemType.Error, OccurrenceIndicator.Zero);
+    public static readonly XdmSequenceType Empty = new(XdmItemType.Error, Api.OccurrenceIndicator.Zero);
 
     private XdmSequenceType(XdmItemType itemType, OccurrenceIndicator occurrenceIndicator)
     {
         ItemType = itemType;
-        OccurrenceIndicator = occurrenceIndicator;
+        Occurrence = occurrenceIndicator;
     }
+
+    /// <summary>A sequence type.</summary>
+    /// <param name="itemType">The item type.</param>
+    /// <param name="indicator">
+    /// The occurrence indicator: <see cref="ONE"/>, <see cref="ZERO_OR_ONE"/>,
+    /// <see cref="ZERO_OR_MORE"/>, <see cref="ONE_OR_MORE"/> or <see cref="ZERO"/>.
+    /// </param>
+    /// <exception cref="ArgumentException">The indicator isn't one of those.</exception>
+    public XdmSequenceType(XdmItemType itemType, char indicator)
+        : this(itemType ?? throw new ArgumentNullException(nameof(itemType)), FromChar(indicator))
+    {
+    }
+
+    private static OccurrenceIndicator FromChar(char indicator) => indicator switch
+    {
+        ONE => Api.OccurrenceIndicator.One,
+        ZERO_OR_ONE => Api.OccurrenceIndicator.ZeroOrOne,
+        ZERO_OR_MORE => Api.OccurrenceIndicator.ZeroOrMore,
+        ONE_OR_MORE => Api.OccurrenceIndicator.OneOrMore,
+        ZERO or '\u00B0' => Api.OccurrenceIndicator.Zero,
+        _ => throw new ArgumentException("Unknown occurrence indicator '" + indicator + "'", nameof(indicator)),
+    };
+
+    private static char ToChar(OccurrenceIndicator indicator) => indicator switch
+    {
+        Api.OccurrenceIndicator.One => ONE,
+        Api.OccurrenceIndicator.ZeroOrOne => ZERO_OR_ONE,
+        Api.OccurrenceIndicator.ZeroOrMore => ZERO_OR_MORE,
+        Api.OccurrenceIndicator.OneOrMore => ONE_OR_MORE,
+        _ => ZERO,
+    };
 
     /// <summary>A sequence type.</summary>
     /// <param name="itemType">The item type.</param>
@@ -33,8 +89,14 @@ public sealed class XdmSequenceType : IEquatable<XdmSequenceType>
     /// <summary>The item type.</summary>
     public XdmItemType ItemType { get; }
 
-    /// <summary>The occurrence indicator.</summary>
-    public OccurrenceIndicator OccurrenceIndicator { get; }
+    /// <summary>
+    /// The occurrence indicator: <see cref="ONE"/>, <see cref="ZERO_OR_ONE"/>,
+    /// <see cref="ZERO_OR_MORE"/>, <see cref="ONE_OR_MORE"/> or <see cref="ZERO"/>.
+    /// </summary>
+    public char OccurrenceIndicator => ToChar(Occurrence);
+
+    /// <summary>The occurrence indicator, as the Java's enum.</summary>
+    public OccurrenceIndicator Occurrence { get; }
 
     /// <summary>Whether a value matches this type.</summary>
     /// <param name="value">The value.</param>
@@ -45,15 +107,19 @@ public sealed class XdmSequenceType : IEquatable<XdmSequenceType>
 
     /// <summary>Whether two sequence types have the same item type and occurrence indicator.</summary>
     public bool Equals(XdmSequenceType? other) =>
-        other is not null && other.OccurrenceIndicator == OccurrenceIndicator && other.ItemType.Equals(ItemType);
+        other is not null && other.Occurrence == Occurrence && other.ItemType.Equals(ItemType);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => ItemType.GetHashCode() ^ ((int)OccurrenceIndicator << 17);
+    public override int GetHashCode() => ItemType.GetHashCode() ^ ((int)Occurrence << 17);
+
+    /// <summary>The sequence type as in XPath, such as <c>xs:integer?</c>.</summary>
+    public override string ToString() =>
+        Occurrence == Api.OccurrenceIndicator.Zero ? "empty-sequence()" : ItemType + Occurrence.ToDisplayString();
 
     /// <summary>The underlying sequence type.</summary>
     public SequenceType UnderlyingSequenceType =>
         SequenceType.MakeSequenceType(ItemType.UnderlyingItemType,
-            Cardinality.StaticPropertyFromOccurrenceIndicator(OccurrenceIndicator));
+            Cardinality.StaticPropertyFromOccurrenceIndicator(Occurrence));
 
     /// <summary>A sequence type from an underlying one.</summary>
     /// <param name="processor">The processor.</param>

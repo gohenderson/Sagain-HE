@@ -17,14 +17,17 @@ using Saxon.Value;
 namespace Saxon.Api;
 
 /// <summary>
-/// An item type, as used in sequence types: the built-in atomic types and node kinds are
-/// constants here, and <see cref="ItemTypeFactory"/> makes others.
+/// An item type, as used in sequence types. The built-in types are the instances of
+/// <see cref="XdmAtomicType"/>, <see cref="XdmNodeKind"/>, <see cref="XdmAnyItemType"/>,
+/// <see cref="XdmAnyNodeType"/>, <see cref="XdmAnyFunctionType"/>, <see cref="XdmAnyMapType"/>
+/// and <see cref="XdmAnyArrayType"/>, and <see cref="ItemTypeFactory"/> makes others.
 /// </summary>
 /// <remarks>
-/// The Java's <c>s9api.ItemType</c> (named <c>XdmItemType</c> here, as in Saxonica's .NET API,
-/// so that it doesn't clash with the internal item types); its <c>Predicate</c> interface is
-/// <see cref="Matches"/>. The constants have .NET names (<c>ANY_ITEM</c> is
-/// <see cref="AnyItem"/>, <c>DATE_TIME</c> is <see cref="DateTime"/>, and so on).
+/// The Java's <c>s9api.ItemType</c>, named and arranged as in SaxonCS's published API (the
+/// Java's constants are instances of the subclasses: <c>ANY_ITEM</c> is
+/// <see cref="XdmAnyItemType.Instance"/>, <c>ELEMENT_NODE</c> is <see cref="XdmNodeKind.Element"/>,
+/// <c>DATE_TIME</c> is <see cref="XdmAtomicType.DateTime"/>, and so on). Its <c>Predicate</c>
+/// interface is <see cref="Matches"/>.
 /// </remarks>
 public abstract class XdmItemType : IEquatable<XdmItemType>
 {
@@ -38,7 +41,7 @@ public abstract class XdmItemType : IEquatable<XdmItemType>
         this.underlyingType = underlyingType;
     }
 
-    private static readonly ConversionRules DefaultConversionRules = new()
+    private protected static readonly ConversionRules DefaultConversionRules = new()
     {
         StringToDoubleConverter = StringToDouble.Instance,
         UriChecker = StandardUriChecker.Instance,
@@ -64,7 +67,21 @@ public abstract class XdmItemType : IEquatable<XdmItemType>
     /// <summary>A sequence type of zero or one item of this type.</summary>
     public XdmSequenceType ZeroOrOne => XdmSequenceType.MakeSequenceType(this, OccurrenceIndicator.ZeroOrOne);
 
-    private sealed class SimpleItemType(IItemType type, Func<XdmItem, bool> matches, Func<XdmItemType, bool> subsumes)
+    /// <summary>The item type that no item matches (<c>xs:error</c>).</summary>
+#pragma warning disable CA1720 // The name of the type
+    public static readonly XdmItemType Error = new SimpleItemType(ErrorType.Instance,
+        _ => false,
+        other => other.UnderlyingItemType is ErrorType);
+#pragma warning restore CA1720
+
+    /// <summary><c>xs:numeric</c>.</summary>
+    public static readonly XdmItemType Numeric = new SimpleItemType(NumericType.Instance,
+        item => item.UnderlyingValue is NumericValue,
+        other => XdmAtomicType.Decimal.Subsumes(other) || XdmAtomicType.Double.Subsumes(other)
+            || XdmAtomicType.Float.Subsumes(other));
+
+    /// <summary>An item type given by its tests.</summary>
+    private protected sealed class SimpleItemType(IItemType type, Func<XdmItem, bool> matches, Func<XdmItemType, bool> subsumes)
         : XdmItemType(type)
     {
         public override bool Matches(XdmItem item) => matches(item);
@@ -72,169 +89,20 @@ public abstract class XdmItemType : IEquatable<XdmItemType>
         public override bool Subsumes(XdmItemType other) => subsumes(other);
     }
 
-    private static SimpleItemType NodeKind(NodeKindType type, int kind, UType uType) => new SimpleItemType(type,
-        item => item.UnderlyingValue is INodeInfo node && node.NodeKind == kind,
-        other => other.UnderlyingItemType.UType.Equals(uType));
+    /// <summary>A sequence type of this item type with an occurrence indicator.</summary>
+    /// <param name="indicator">
+    /// The occurrence indicator, one of <see cref="XdmSequenceType.ONE"/>, <c>'?'</c>,
+    /// <c>'*'</c>, <c>'+'</c> or <see cref="XdmSequenceType.ZERO"/>.
+    /// </param>
+    /// <exception cref="ArgumentException">The indicator isn't one of those.</exception>
+    public XdmSequenceType Occurs(char indicator) => new(this, indicator);
 
-#pragma warning disable CA1720 // The names of the types
-    /// <summary><c>item()</c>.</summary>
-    public static readonly XdmItemType AnyItem = new SimpleItemType(AnyItemType.Instance, _ => true, _ => true);
-
-    /// <summary><c>function(*)</c>.</summary>
-    public static readonly XdmItemType AnyFunction = new SimpleItemType(AnyFunctionType.Instance,
-        item => item.UnderlyingValue is IFunctionItem,
-        other => other.UnderlyingItemType is IFunctionItemType);
-
-    /// <summary><c>node()</c>.</summary>
-    public static readonly XdmItemType AnyNode = new SimpleItemType(AnyXNodeType.Instance,
-        item => item.UnderlyingValue is INodeInfo,
-        other => other.UnderlyingItemType is INodeTest);
-
-    /// <summary><c>attribute()</c>.</summary>
-    public static readonly XdmItemType AttributeNode = NodeKind(NodeKindType.Attribute, SaxonType.Attribute, UType.Attribute);
-
-    /// <summary><c>comment()</c>.</summary>
-    public static readonly XdmItemType CommentNode = NodeKind(NodeKindType.Comment, SaxonType.Comment, UType.Comment);
-
-    /// <summary><c>text()</c>.</summary>
-    public static readonly XdmItemType TextNode = NodeKind(NodeKindType.Text, SaxonType.Text, UType.Text);
-
-    /// <summary><c>element()</c>.</summary>
-    public static readonly XdmItemType ElementNode = NodeKind(NodeKindType.Element, SaxonType.Element, UType.Element);
-
-    /// <summary><c>document-node()</c>.</summary>
-    public static readonly XdmItemType DocumentNode = NodeKind(NodeKindType.Document, SaxonType.Document, UType.Document);
-
-    /// <summary><c>namespace-node()</c>.</summary>
-    public static readonly XdmItemType NamespaceNode = NodeKind(NodeKindType.Namespace, SaxonType.Namespace, UType.Namespace);
-
-    /// <summary><c>processing-instruction()</c>.</summary>
-    public static readonly XdmItemType ProcessingInstructionNode =
-        NodeKind(NodeKindType.ProcessingInstruction, SaxonType.ProcessingInstruction, UType.Pi);
-
-    /// <summary><c>map(*)</c>.</summary>
-    public static readonly XdmItemType AnyMap = new SimpleItemType(MapType.AnyMapType,
-        item => item.UnderlyingValue is MapItem,
-        other => other.UnderlyingItemType is MapType);
-
-    /// <summary><c>array(*)</c>.</summary>
-    public static readonly XdmItemType AnyArray = new SimpleItemType(ArrayItemType.AnyArrayType,
-        item => item.UnderlyingValue is ArrayItem,
-        other => other.UnderlyingItemType is ArrayItemType);
-
-    /// <summary><c>xs:anyAtomicType</c>.</summary>
-    public static readonly XdmItemType AnyAtomicValue = Atomic(Type.BuiltInAtomicType.AnyAtomic, DefaultConversionRules);
-
-    /// <summary>The type that no item matches (<c>xs:error</c>).</summary>
-    public static readonly XdmItemType Error = new SimpleItemType(ErrorType.Instance,
-        _ => false,
-        other => other.UnderlyingItemType is ErrorType);
-#pragma warning restore CA1720
-
-    /// <summary>A built-in atomic type.</summary>
-    private protected sealed class BuiltInAtomicItemType : XdmItemType
-    {
-        private readonly ConversionRules _conversionRules;
-
-        public BuiltInAtomicItemType(Type.BuiltInAtomicType underlyingType, ConversionRules conversionRules)
-            : base(underlyingType)
-        {
-            _conversionRules = conversionRules;
-        }
-
-        public static BuiltInAtomicItemType MakeVariant(BuiltInAtomicItemType type, ConversionRules conversionRules) =>
-            new((Type.BuiltInAtomicType)type.underlyingType, conversionRules);
-
-        public override ConversionRules ConversionRules => _conversionRules;
-
-        public override bool Matches(XdmItem item) =>
-            item.UnderlyingValue is AtomicValue value && SubsumesUnderlyingType(value.ItemType);
-
-        public override bool Subsumes(XdmItemType other)
-        {
-            var otherType = other.UnderlyingItemType;
-            return otherType.IsPlainType && SubsumesUnderlyingType((IAtomicType)otherType);
-        }
-
-        private bool SubsumesUnderlyingType(IAtomicType type)
-        {
-            var builtIn = type as Type.BuiltInAtomicType ?? (Type.BuiltInAtomicType)type.BuiltInBaseType!;
-            while (true)
-            {
-                if (builtIn.IsSameType((IAtomicType)underlyingType))
-                {
-                    return true;
-                }
-                if (builtIn.BaseType is not Type.BuiltInAtomicType @base)
-                {
-                    return false;
-                }
-                builtIn = @base;
-            }
-        }
-
-        public override string ToString() => "xs:" + ((Type.BuiltInAtomicType)underlyingType).StructuredQName!.LocalPart;
-    }
-
-#pragma warning disable CS1591, CA1720 // The built-in atomic types, named as in XML Schema
-    public static readonly XdmItemType String = Atomic(Type.BuiltInAtomicType.String, DefaultConversionRules);
-    public static readonly XdmItemType Boolean = Atomic(Type.BuiltInAtomicType.Boolean, DefaultConversionRules);
-    public static readonly XdmItemType Duration = Atomic(Type.BuiltInAtomicType.Duration, DefaultConversionRules);
-    public static readonly XdmItemType DateTime = Atomic(Type.BuiltInAtomicType.DateTime, DefaultConversionRules);
-    public static readonly XdmItemType Date = Atomic(Type.BuiltInAtomicType.Date, DefaultConversionRules);
-    public static readonly XdmItemType Time = Atomic(Type.BuiltInAtomicType.Time, DefaultConversionRules);
-    public static readonly XdmItemType GYearMonth = Atomic(Type.BuiltInAtomicType.GYearMonth, DefaultConversionRules);
-    public static readonly XdmItemType GMonth = Atomic(Type.BuiltInAtomicType.GMonth, DefaultConversionRules);
-    public static readonly XdmItemType GMonthDay = Atomic(Type.BuiltInAtomicType.GMonthDay, DefaultConversionRules);
-    public static readonly XdmItemType GYear = Atomic(Type.BuiltInAtomicType.GYear, DefaultConversionRules);
-    public static readonly XdmItemType GDay = Atomic(Type.BuiltInAtomicType.GDay, DefaultConversionRules);
-    public static readonly XdmItemType HexBinary = Atomic(Type.BuiltInAtomicType.HexBinary, DefaultConversionRules);
-    public static readonly XdmItemType Base64Binary = Atomic(Type.BuiltInAtomicType.Base64Binary, DefaultConversionRules);
-    public static readonly XdmItemType AnyUri = Atomic(Type.BuiltInAtomicType.AnyUri, DefaultConversionRules);
-    public static readonly XdmItemType QName = Atomic(Type.BuiltInAtomicType.QName, DefaultConversionRules);
-    public static readonly XdmItemType Notation = Atomic(Type.BuiltInAtomicType.Notation, DefaultConversionRules);
-    public static readonly XdmItemType UntypedAtomic = Atomic(Type.BuiltInAtomicType.UntypedAtomic, DefaultConversionRules);
-    public static readonly XdmItemType Decimal = Atomic(Type.BuiltInAtomicType.Decimal, DefaultConversionRules);
-    public static readonly XdmItemType Float = Atomic(Type.BuiltInAtomicType.Float, DefaultConversionRules);
-    public static readonly XdmItemType Double = Atomic(Type.BuiltInAtomicType.Double, DefaultConversionRules);
-    public static readonly XdmItemType Integer = Atomic(Type.BuiltInAtomicType.Integer, DefaultConversionRules);
-    public static readonly XdmItemType NonPositiveInteger = Atomic(Type.BuiltInAtomicType.NonPositiveInteger, DefaultConversionRules);
-    public static readonly XdmItemType NegativeInteger = Atomic(Type.BuiltInAtomicType.NegativeInteger, DefaultConversionRules);
-    public static readonly XdmItemType Long = Atomic(Type.BuiltInAtomicType.Long, DefaultConversionRules);
-    public static readonly XdmItemType Int = Atomic(Type.BuiltInAtomicType.Int, DefaultConversionRules);
-    public static readonly XdmItemType Short = Atomic(Type.BuiltInAtomicType.Short, DefaultConversionRules);
-    public static readonly XdmItemType Byte = Atomic(Type.BuiltInAtomicType.Byte, DefaultConversionRules);
-    public static readonly XdmItemType NonNegativeInteger = Atomic(Type.BuiltInAtomicType.NonNegativeInteger, DefaultConversionRules);
-    public static readonly XdmItemType PositiveInteger = Atomic(Type.BuiltInAtomicType.PositiveInteger, DefaultConversionRules);
-    public static readonly XdmItemType UnsignedLong = Atomic(Type.BuiltInAtomicType.UnsignedLong, DefaultConversionRules);
-    public static readonly XdmItemType UnsignedInt = Atomic(Type.BuiltInAtomicType.UnsignedInt, DefaultConversionRules);
-    public static readonly XdmItemType UnsignedShort = Atomic(Type.BuiltInAtomicType.UnsignedShort, DefaultConversionRules);
-    public static readonly XdmItemType UnsignedByte = Atomic(Type.BuiltInAtomicType.UnsignedByte, DefaultConversionRules);
-    public static readonly XdmItemType YearMonthDuration = Atomic(Type.BuiltInAtomicType.YearMonthDuration, DefaultConversionRules);
-    public static readonly XdmItemType DayTimeDuration = Atomic(Type.BuiltInAtomicType.DayTimeDuration, DefaultConversionRules);
-    public static readonly XdmItemType NormalizedString = Atomic(Type.BuiltInAtomicType.NormalizedString, DefaultConversionRules);
-    public static readonly XdmItemType Token = Atomic(Type.BuiltInAtomicType.Token, DefaultConversionRules);
-    public static readonly XdmItemType Language = Atomic(Type.BuiltInAtomicType.Language, DefaultConversionRules);
-    public static readonly XdmItemType Name = Atomic(Type.BuiltInAtomicType.Name, DefaultConversionRules);
-    public static readonly XdmItemType Nmtoken = Atomic(Type.BuiltInAtomicType.Nmtoken, DefaultConversionRules);
-    public static readonly XdmItemType NCName = Atomic(Type.BuiltInAtomicType.NCName, DefaultConversionRules);
-    public static readonly XdmItemType Id = Atomic(Type.BuiltInAtomicType.Id, DefaultConversionRules);
-    public static readonly XdmItemType IdRef = Atomic(Type.BuiltInAtomicType.IdRef, DefaultConversionRules);
-    public static readonly XdmItemType Entity = Atomic(Type.BuiltInAtomicType.Entity, DefaultConversionRules);
-    public static readonly XdmItemType DateTimeStamp = Atomic(Type.BuiltInAtomicType.DateTimeStamp, DefaultConversionRules);
-#pragma warning restore CS1591, CA1720
-
-    /// <summary>A built-in atomic type with other conversion rules.</summary>
-    internal static XdmItemType MakeVariant(XdmItemType type, ConversionRules conversionRules) =>
-        BuiltInAtomicItemType.MakeVariant((BuiltInAtomicItemType)type, conversionRules);
-
-    private static BuiltInAtomicItemType Atomic(Type.BuiltInAtomicType underlyingType, ConversionRules conversionRules) =>
-        new BuiltInAtomicItemType(underlyingType, conversionRules);
-
-    /// <summary><c>xs:numeric</c>.</summary>
-    public static readonly XdmItemType Numeric = new SimpleItemType(NumericType.Instance,
-        item => item.UnderlyingValue is NumericValue,
-        other => Decimal.Subsumes(other) || Double.Subsumes(other) || Float.Subsumes(other));
+    /// <summary>The most specific item type that an item is an instance of.</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="processor">The processor.</param>
+    public static XdmItemType ForItem(XdmItem item, Processor processor) =>
+        new ItemTypeFactory(processor ?? throw new ArgumentNullException(nameof(processor)))
+            .GetItemType(item ?? throw new ArgumentNullException(nameof(item)));
 
     /// <summary>The rules for converting strings to values of this type.</summary>
     public virtual ConversionRules ConversionRules => DefaultConversionRules;
@@ -242,18 +110,6 @@ public abstract class XdmItemType : IEquatable<XdmItemType>
     /// <summary>Whether an item matches this type.</summary>
     /// <param name="item">The item.</param>
     public abstract bool Matches(XdmItem item);
-
-    /// <summary>A built-in atomic type by its local name in the XML Schema namespace, or null.</summary>
-    /// <param name="localName">The local name, such as <c>integer</c>.</param>
-    public static XdmItemType? BuiltInAtomicType(string localName)
-    {
-        var fp = StandardNames.GetFingerprint(NamespaceUri.Schema, localName);
-        if (fp == -1)
-        {
-            return null;
-        }
-        return BuiltInType.GetSchemaType(fp) is Type.BuiltInAtomicType type ? Atomic(type, DefaultConversionRules) : null;
-    }
 
     /// <summary>Validates a string against this atomic type, giving the value.</summary>
     /// <param name="value">The string.</param>

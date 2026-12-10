@@ -24,6 +24,9 @@ public class XdmExternalObject : XdmItem
     /// <summary>The wrapped object.</summary>
     public object ExternalObject => ((IAnyExternalObject)UnderlyingValue).WrappedObject;
 
+    /// <summary>The wrapped object: <see cref="ExternalObject"/>.</summary>
+    public object GetObject() => ExternalObject;
+
     /// <summary>The wrapped object's string (its <c>ToString()</c>).</summary>
     public override string ToString() => ExternalObject.ToString() ?? "";
 
