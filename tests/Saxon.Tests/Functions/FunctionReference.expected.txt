@@ -116,3 +116,25 @@ coll.properties: true
 coll.fileAuthority: !IllegalArgumentException URI has an authority component
 coll.fileOpaque: !IllegalArgumentException URI is not hierarchical
 coll.fileFragment: !IllegalArgumentException URI has a fragment component
+exsl.nodeSet.tree: 2
+exsl.nodeSet.atomic: x
+exsl.nodeSet.empty: 
+exsl.nodeSet.many: !SaxonApiException Errors were reported during stylesheet compilation
+exsl.objectType.node: node-set
+exsl.objectType.attr: node-set
+exsl.objectType.string: string
+exsl.objectType.anyURI: xs:anyURI
+exsl.objectType.untyped: xs:untypedAtomic
+exsl.objectType.integer: number
+exsl.objectType.double: number
+exsl.objectType.decimal: number
+exsl.objectType.boolean: boolean
+exsl.objectType.date: xs:date
+exsl.objectType.qname: xs:QName
+exsl.objectType.map: map(xs:integer, xs:integer)
+exsl.objectType.array: array(xs:integer)
+exsl.objectType.function: (function(xs:numeric?) as xs:numeric?)
+exsl.objectType.empty: !SaxonApiException Errors were reported during stylesheet compilation
+exsl.objectType.two: !SaxonApiException Errors were reported during stylesheet compilation
+exsl.unknown: !SaxonApiException Errors were reported during stylesheet compilation
+exsl.wrongArity: !SaxonApiException Errors were reported during stylesheet compilation

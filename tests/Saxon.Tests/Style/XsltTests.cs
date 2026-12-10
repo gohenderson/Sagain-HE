@@ -217,4 +217,30 @@ public class XsltTests
             + "<xsl:value-of select='f:f()(), (function($a) { function() { $a + $x } })(1)()' xmlns:f='urn:f'/></out>"
             + "</xsl:template></xsl:stylesheet>", out _), StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void AnImportedModuleIsClosedWhenItHasBeenRead()
+    {
+        // The Java's XML parser closes the stream it reads; the port closes the stream the
+        // resolver opened for an imported module, so the file isn't left locked (on Windows,
+        // it couldn't be deleted).
+        var dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var imported = Path.Combine(dir, "i.xsl");
+            File.WriteAllText(imported, Head + "<xsl:template name='xsl:initial-template'><out/></xsl:template></xsl:stylesheet>");
+            var config = new Configuration();
+            var info = new CompilerInfo(config);
+            Compilation.CompileSingletonPackage(config, info, new StreamSource(new StringReader(
+                Head + "<xsl:import href='i.xsl'/></xsl:stylesheet>"), Resource.JavaFile.ToUri(Path.Combine(dir, "s.xsl"))));
+            using (new FileStream(imported, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+            }
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
 }

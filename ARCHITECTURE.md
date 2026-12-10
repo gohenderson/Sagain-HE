@@ -769,7 +769,8 @@ Ported: the machinery of static function calls (`FunctionCall`, `StaticFunctionC
 `IFunctionLibrary`, `FunctionLibraryList`, `BuiltInFunctionSet` and its entries, the
 collating bases `CollatingFunctionFree` and `CollatingFunctionFixed`, `FoldingFunction`); the
 function sets `XPath20FunctionSet`, `XPath30FunctionSet`, `XPath31FunctionSet`,
-`Xslt30FunctionSet`, `MathFunctionSet` and `VendorFunctionSetHE`; `ConstructorFunctionLibrary`
+`Xslt30FunctionSet`, `MathFunctionSet`, `VendorFunctionSetHE` and `ExsltCommonFunctionSet`
+(`exsl:node-set`, `exsl:object-type`); `ConstructorFunctionLibrary`
 (a constructor function is a cast); and the functions themselves: booleans, sequences
 (`count`, `exists`, `empty`, `reverse`, `head`, `tail`, `subsequence`, `insert-before`,
 `remove`, `index-of`, `distinct-values`, the cardinality checks), aggregates (`sum`, `avg`,
