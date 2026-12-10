@@ -32,6 +32,11 @@ public class Query
     private Processor? _processor;
     private Logger? _traceDestination;
     private bool _closeTraceDestination;
+
+    // The files the command opened for its trace listeners (-Tout, -TC, -TP). New in the port:
+    // the Java leaves them to be closed when the process ends, but the port's commands can run
+    // in a process that goes on (as the tests do), so they are closed when the run ends.
+    private readonly List<Logger> _listenerLoggers = [];
     private bool _allowExit = true;
 
     /// <summary>The configuration.</summary>
@@ -636,7 +641,7 @@ public class Query
             {
                 try
                 {
-                    listener.SetOutputDestination(StandardLogger.MakeLogger(value));
+                    listener.SetOutputDestination(OpenListenerLogger(value));
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
@@ -664,7 +669,7 @@ public class Query
             {
                 try
                 {
-                    traceListener.SetOutputDestination(StandardLogger.MakeLogger(value));
+                    traceListener.SetOutputDestination(OpenListenerLogger(value));
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
@@ -763,7 +768,7 @@ public class Query
         {
             try
             {
-                listener.SetOutputDestination(StandardLogger.MakeLogger(value));
+                listener.SetOutputDestination(OpenListenerLogger(value));
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
@@ -975,6 +980,11 @@ public class Query
             {
                 _traceDestination?.Close();
             }
+            foreach (var logger in _listenerLoggers)
+            {
+                logger.Close();
+            }
+            _listenerLoggers.Clear();
         }
     }
 
@@ -1046,5 +1056,13 @@ public class Query
             {
             }
         }
+    }
+
+    // Opens a file for a trace listener, to be closed when the run ends.
+    private Logger OpenListenerLogger(string fileName)
+    {
+        var logger = StandardLogger.MakeLogger(fileName);
+        _listenerLoggers.Add(logger);
+        return logger;
     }
 }

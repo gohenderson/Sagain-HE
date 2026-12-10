@@ -2674,6 +2674,9 @@ Differences:
   from.
 - `xsl:try` tells the listener of a checkpoint and recovery in pull mode too (the Java does it
   only in push mode), so a caught error is traced however the instruction is evaluated.
+- The commands close the files they open for listeners (`-Tout`, `-TC`, `-TP`) when the run
+  ends; the Java leaves them to the end of the process, but the port's commands can run in a
+  process that goes on, as the tests do (Windows won't let the next command reuse the file).
 - A listener given no destination writes to a `StandardLogger` on the process's standard error,
   as the Java's writes to `System.err`, not to a command's `ErrorOutput`.
 

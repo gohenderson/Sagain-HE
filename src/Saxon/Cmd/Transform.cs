@@ -38,6 +38,11 @@ public class Transform
     private Logger? _traceDestination;
     private bool _closeTraceDestination;
 
+    // The files the command opened for its trace listeners (-Tout, -TC, -TP). New in the port:
+    // the Java leaves them to be closed when the process ends, but the port's commands can run
+    // in a process that goes on (as the tests do), so they are closed when the run ends.
+    private readonly List<Logger> _listenerLoggers = [];
+
     /// <summary>Whether file names are URIs (<c>-u</c>).</summary>
     protected bool UseUrls { get; set; }
 
@@ -457,7 +462,7 @@ public class Transform
                     {
                         try
                         {
-                            traceListener.SetOutputDestination(StandardLogger.MakeLogger(traceOut));
+                            traceListener.SetOutputDestination(OpenListenerLogger(traceOut));
                         }
                         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                         {
@@ -507,7 +512,7 @@ public class Transform
                 compiler.UnderlyingCompilerInfo.CodeInjector = new XsltTraceCodeInjector();
                 if (value.Length != 0)
                 {
-                    traceListener.SetOutputDestination(StandardLogger.MakeLogger(value));
+                    traceListener.SetOutputDestination(OpenListenerLogger(value));
                 }
             }
 
@@ -521,7 +526,7 @@ public class Transform
                 compiler.UnderlyingCompilerInfo.CodeInjector = new TimingCodeInjector();
                 if (value.Length != 0)
                 {
-                    traceListener.SetOutputDestination(StandardLogger.MakeLogger(value));
+                    traceListener.SetOutputDestination(OpenListenerLogger(value));
                 }
                 var formatter = options.GetOptionValue("TPxsl");
                 if (formatter is not null)
@@ -840,6 +845,11 @@ public class Transform
                     {
                         _traceDestination?.Close();
                     }
+                    foreach (var logger in _listenerLoggers)
+                    {
+                        logger.Close();
+                    }
+                    _listenerLoggers.Clear();
                 }
             }
         }
@@ -1287,5 +1297,13 @@ public class Transform
             throw new CommandExitException(string.IsNullOrEmpty(message) ? 0 : 2, message);
         }
         throw new InvalidOperationException(message);
+    }
+
+    // Opens a file for a trace listener, to be closed when the run ends.
+    private Logger OpenListenerLogger(string fileName)
+    {
+        var logger = StandardLogger.MakeLogger(fileName);
+        _listenerLoggers.Add(logger);
+        return logger;
     }
 }
