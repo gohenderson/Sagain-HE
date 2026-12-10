@@ -588,7 +588,11 @@ build from parent and children, document order, paths and simple numbering) and
 of `ComplexType` only the variety and `isSimpleContent`, as `IComplexType`),
 `Affinity` and the schema-type part of `TypeHierarchy` (`Subsumption`); and the node cases
 of `trans.Err.depict`. `Configuration` is started as a partial class with only what nodes
-need (the name pool, document numbers, `isStreamedNode`).
+need (the name pool, document numbers, `isStreamedNode`). Of `ma.jnode`, only the types
+`JNodeType` and `AnyJNodeType` (`jnode()`), without `getCoercionPlan`: JNodes themselves
+aren't ported, but the type hierarchy needs `jnode()`, because the child axis from a
+`gnode()` delivers `(element()|text()|comment()|processing-instruction()|jnode())`, which
+`gnode()` subsumes, as in the Java. `AnyJNodeType` matches a node that isn't an XML node.
 
 Shape (idiomatic .NET, same behaviour):
 

@@ -233,14 +233,14 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   requirements, parameter sets and mode properties.
 
 - The XSLT stylesheet compiler (`style`, and `XsltController`): `tools/reference/XsltReference.java`,
-  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (379 stylesheets, one a line: literal
+  with `tests/Saxon.Tests/Style/XsltReference.inputs.txt` (383 stylesheets, one a line: literal
   result elements and attribute value templates, text value templates, the core instructions
   and declarations, modes and `on-no-match`, named templates, parameters and tunnel parameters,
   functions, global and local variables and their circularities, sorting, keys, XPath 1.0
   compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
   `xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, attribute sets, character maps,
   `copy-of()`, `snapshot()`, `xsl:fork`, `xsl:result-document` and `current-output-uri()`,
-  accumulators, `xsl:merge`, `xsl:source-document`, `xsl:evaluate`, packages, whitespace stripping, `use-when`, simplified stylesheets, `xsl:output` and the
+  accumulators, `xsl:merge`, `xsl:source-document`, `xsl:evaluate`, packages, unions of the attribute and child axes, whitespace stripping, `use-when`, simplified stylesheets, `xsl:output` and the
   serializer with no method, and static and dynamic errors; each run against the source
   document of the `doc` line before it, or with `xsl:initial-template` after `nodoc`; the
   packages of the `lib` lines before it, until `nolib`, are compiled first and put in the

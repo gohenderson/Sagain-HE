@@ -324,8 +324,7 @@ public sealed class UType : IEquatable<UType>
     /// <summary>The item type for one primitive type (Java <c>toItemType(PrimitiveUType)</c>).</summary>
     /// <param name="prim">The primitive type.</param>
     /// <remarks>
-    /// Function and JNode types aren't ported yet, so <see cref="PrimitiveUType.Function"/> and
-    /// <see cref="PrimitiveUType.JNode"/> give <see cref="AnyItemType"/> for now.
+    /// <see cref="PrimitiveUType.Function"/> gives <see cref="AnyItemType"/> for now.
     /// </remarks>
     public static IItemType ToItemType(PrimitiveUType prim) => prim switch
     {
@@ -336,6 +335,7 @@ public sealed class UType : IEquatable<UType>
         PrimitiveUType.Comment => Saxon.Type.GNode.NodeKindType.Comment,
         PrimitiveUType.Pi => Saxon.Type.GNode.NodeKindType.ProcessingInstruction,
         PrimitiveUType.Namespace => Saxon.Type.GNode.NodeKindType.Namespace,
+        PrimitiveUType.JNode => Saxon.Ma.JNode.AnyJNodeType.Instance,
         PrimitiveUType.String => BuiltInAtomicType.String,
         PrimitiveUType.Boolean => BuiltInAtomicType.Boolean,
         PrimitiveUType.Decimal => BuiltInAtomicType.Decimal,
