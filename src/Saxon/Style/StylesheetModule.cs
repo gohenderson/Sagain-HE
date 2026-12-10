@@ -253,6 +253,11 @@ public class StylesheetModule
         {
             throw new XPathException("No stylesheets were supplied");
         }
+        foreach (var source in sources)
+        {
+            // Only the URIs are used: close what the resolver opened
+            (source as StreamSource)?.Stream?.Dispose();
+        }
         var sb = new System.Text.StringBuilder(250);
         sb.Append("<xsl:stylesheet version='1.0' ");
         sb.Append(" xmlns:xsl='" + NamespaceConstant.Xslt + "'>");

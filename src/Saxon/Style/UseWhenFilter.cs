@@ -797,7 +797,16 @@ public class UseWhenFilter : ProxyReceiver
                                 };
                                 var source = request.Resolve(resolver, config.ResourceResolver, new DirectResourceResolver(config))
                                              ?? throw new XPathException("Unable to resolve URI " + s + " in fixed-namespaces attribute ", "XTSE0165");
-                                var tree = config.BuildDocumentTree(source, config.ParseOptions);
+                                ITreeInfo tree;
+                                try
+                                {
+                                    tree = config.BuildDocumentTree(source, config.ParseOptions);
+                                }
+                                finally
+                                {
+                                    // As for a module: the Java's parser closes the stream it read
+                                    (source as StreamSource)?.Stream?.Dispose();
+                                }
                                 var outer = Navigator.GetOutermostElement(tree);
                                 nsMap = nsMap.AddAll(outer!.AllNamespaces!);
                             }
