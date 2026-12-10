@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
+using System.Xml.Linq;
 using Saxon.Event;
 using Saxon.Lib;
 using Saxon.Om;
@@ -242,6 +243,46 @@ public class DocumentBuilder
                     .WithErrorCode("SXXP0003");
             }
         });
+    }
+
+    /// <summary>
+    /// Builds a document from a System.Xml DOM node: an <see cref="XmlDocument"/>, or an element
+    /// or other node, which becomes the only child of a new document. The new tree is a copy;
+    /// later changes to the DOM don't show in it. Its base URI is the node's
+    /// <see cref="XmlNode.BaseURI"/>, or <see cref="BaseUri"/> if the node has none. (New in the
+    /// port, as SaxonCS has it.)
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The document node.</returns>
+    /// <exception cref="SaxonApiException">The node can't be read.</exception>
+    public XdmNode Build(XmlNode node)
+    {
+        if (node is null)
+        {
+            throw new ArgumentNullException(nameof(node));
+        }
+        using var reader = new XmlNodeReader(node);
+        return Build(reader);
+    }
+
+    /// <summary>
+    /// Builds a document from a LINQ to XML <see cref="XContainer"/>: an
+    /// <see cref="XDocument"/>, or an <see cref="XElement"/>, which becomes the only child of a
+    /// new document. The new tree is a copy. Its base URI is the container's
+    /// <see cref="XObject.BaseUri"/>, or <see cref="BaseUri"/> if it has none. (New in the port,
+    /// as SaxonCS has it.)
+    /// </summary>
+    /// <param name="container">The document or element.</param>
+    /// <returns>The document node.</returns>
+    /// <exception cref="SaxonApiException">The container can't be read.</exception>
+    public XdmNode Build(XContainer container)
+    {
+        if (container is null)
+        {
+            throw new ArgumentNullException(nameof(container));
+        }
+        using var reader = container.CreateReader();
+        return Build(reader);
     }
 
     private XdmNode Build(string? systemId, Action<IReceiver> send)

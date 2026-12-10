@@ -6,6 +6,7 @@
 
 using System.Xml;
 using Saxon.Api.Streams;
+using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
@@ -274,6 +275,33 @@ public class XdmNode : XdmItem
             {
                 throw new InvalidOperationException("documentURI", e);
             }
+        }
+    }
+
+    /// <summary>
+    /// Writes the node to a System.Xml <see cref="XmlWriter"/>, as events: a document node as its
+    /// children, an element with its attributes, namespaces and descendants. The writer is flushed
+    /// but not closed. (New in the port, as SaxonCS has it.)
+    /// </summary>
+    /// <param name="writer">The writer.</param>
+    /// <exception cref="SaxonApiException">The writer rejects what it is given.</exception>
+    public void WriteTo(XmlWriter writer)
+    {
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
+        var node = UnderlyingNode;
+        var receiver = new XmlWriterReceiver(node.Configuration.MakePipelineConfiguration(), writer, false);
+        try
+        {
+            receiver.Open();
+            node.Copy(receiver, CopyOptions.AllNamespaces, Loc.None);
+            receiver.Close();
+        }
+        catch (XPathException e)
+        {
+            throw new SaxonApiException(e);
         }
     }
 
