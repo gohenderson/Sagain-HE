@@ -75,3 +75,13 @@ q.stream	query	-qs:1	-stream:on
 q.qversion	query	-qs:1	-qversion:4.0
 q.help	query	-wrap:?
 q.unknown	query	-xsl:a.xsl
+t.assoc	transform	-a	-s:assoc.xml
+t.assocImports	transform	-a	-s:assoc2.xml	-o:out.xml
+t.assocParam	transform	-a:on	-s:assoc.xml	p=hi	!omit-xml-declaration=yes
+t.assocNone	transform	-a	-s:a.xml
+t.assocNoHref	transform	-a	-s:assoc-nohref.xml
+t.assocDir	transform	-a	-s:assocdir	-o:dir
+t.assocIt	transform	-a	-it	-s:assoc.xml
+t.nextInChain	transform	-s:a.xml	-xsl:nic.xsl
+t.fixedNsDocument	transform	-s:a.xml	-xsl:fixedns.xsl	-xsltversion:4.0
+t.fixedNsMissing	transform	-s:a.xml	-xsl:fixedns-missing.xsl	-xsltversion:4.0

@@ -30,9 +30,6 @@ namespace Saxon.Style;
 /// attributes, evaluates static variables and parameters, loads included and imported
 /// modules (so their static variables are known), and records the names of modes.
 /// </summary>
-/// <remarks>
-/// An XSLT 4.0 <c>fixed-namespaces</c> attribute that names a document isn't supported.
-/// </remarks>
 public class UseWhenFilter : ProxyReceiver
 {
     private int _depthOfHole;
@@ -357,7 +354,7 @@ public class UseWhenFilter : ProxyReceiver
                 var fixedNamespacesAtt = attributes.GetValue("fixed-namespaces");
                 if (fixedNamespacesAtt is not null)
                 {
-                    FixedNamespaces = ParseFixedNamespacesAtt(fixedNamespacesAtt, namespaces);
+                    FixedNamespaces = ParseFixedNamespacesAtt(fixedNamespacesAtt, namespaces, baseUri);
                     PipelineConfiguration.SetComponent("FixedNamespaces", FixedNamespaces);
                 }
             }
@@ -733,9 +730,7 @@ public class UseWhenFilter : ProxyReceiver
         return expr.EffectiveBooleanValue(dynamicContext);
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static",
-        Justification = "An instance method, as in the Java")]
-    private NamespaceMap ParseFixedNamespacesAtt(string att, NamespaceMap nsContext)
+    private NamespaceMap ParseFixedNamespacesAtt(string att, NamespaceMap nsContext, JavaUri? baseUri)
     {
         var nsMap = NamespaceMap.Empty;
         foreach (var s in att.Split([' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries))
@@ -780,7 +775,41 @@ public class UseWhenFilter : ProxyReceiver
                         }
                         else
                         {
-                            throw new NotSupportedException("A document named in a fixed-namespaces attribute isn't supported yet: " + s);
+                            // A document: the namespaces in scope on its outermost element
+                            var config = Configuration;
+                            var resolver = _compilation.CompilerInfo.ResourceResolver;
+                            var baseUriStr = baseUri?.ToString();
+                            var key = DocumentFn.ComputeStylesheetDocumentKey(s, baseUriStr, _compilation.PackageData);
+                            if (_compilation.StylesheetModules.TryGetValue(key, out var loaded))
+                            {
+                                var outer = Navigator.GetOutermostElement(loaded);
+                                nsMap = nsMap.AddAll(outer!.AllNamespaces!);
+                            }
+                            else
+                            {
+                                var request = new ResourceRequest
+                                {
+                                    RelativeUri = s,
+                                    BaseUri = baseUriStr,
+                                    Uri = key.AbsoluteUri,
+                                    Nature = ResourceRequest.XsltNature,
+                                    Purpose = ResourceRequest.AnyPurpose,
+                                };
+                                var source = request.Resolve(resolver, config.ResourceResolver, new DirectResourceResolver(config))
+                                             ?? throw new XPathException("Unable to resolve URI " + s + " in fixed-namespaces attribute ", "XTSE0165");
+                                ITreeInfo tree;
+                                try
+                                {
+                                    tree = config.BuildDocumentTree(source, config.ParseOptions);
+                                }
+                                finally
+                                {
+                                    // As for a module: the Java's parser closes the stream it read
+                                    (source as StreamSource)?.Stream?.Dispose();
+                                }
+                                var outer = Navigator.GetOutermostElement(tree);
+                                nsMap = nsMap.AddAll(outer!.AllNamespaces!);
+                            }
                         }
                     }
                     break;

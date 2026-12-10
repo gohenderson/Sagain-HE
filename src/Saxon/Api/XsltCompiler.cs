@@ -418,6 +418,37 @@ public class XsltCompiler
         }
     }
 
+    /// <summary>
+    /// Gets the stylesheet that a document names in an <c>xml-stylesheet</c> processing
+    /// instruction (W3C "Associating Style Sheets with XML Documents") matching the criteria.
+    /// When several match, the result is a stylesheet that imports them in turn.
+    /// </summary>
+    /// <remarks>
+    /// The stylesheet's URI is resolved against the document's base URI, through this
+    /// compiler's <see cref="ResourceResolver"/>. A <see cref="StreamSource"/> is read only as
+    /// far as the document element, so it can't be used again.
+    /// </remarks>
+    /// <param name="source">The document; for an <see cref="XdmNode"/>, use <see cref="XdmNode.AsSource"/>.</param>
+    /// <param name="media">The media to match, or null. Saxon doesn't implement CSS 3 media
+    /// queries: by default the media is ignored (<see cref="Configuration.MediaQueryEvaluator"/>).</param>
+    /// <param name="title">The title to match, or null for the preferred stylesheets.</param>
+    /// <param name="charset">The charset to match, or null.</param>
+    /// <returns>A source to pass to <see cref="Compile(Source)"/>.</returns>
+    /// <exception cref="SaxonApiException">No matching processing instruction is found, or the
+    /// document can't be read.</exception>
+    public Source GetAssociatedStylesheet(Source source, string? media, string? title, string? charset)
+    {
+        try
+        {
+            return Style.StylesheetModule.GetAssociatedStylesheet(_config, UnderlyingCompilerInfo.ResourceResolver,
+                                                                  source, media, title, charset);
+        }
+        catch (XPathException e)
+        {
+            throw new SaxonApiException(e);
+        }
+    }
+
     /// <summary>Compiles a stylesheet.</summary>
     /// <param name="source">The stylesheet's source.</param>
     /// <returns>The compiled stylesheet.</returns>

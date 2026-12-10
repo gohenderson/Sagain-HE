@@ -1,0 +1,4 @@
+<?xml-stylesheet type="text/xsl" href="b.xsl" title="B" alternate="yes"?>
+<?xml-stylesheet href="a.xsl" type="application/xml"?>
+<?xml-stylesheet type="text/css" href="style.css"?>
+<doc><x>1</x><x>2</x></doc>

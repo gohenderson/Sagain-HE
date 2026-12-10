@@ -128,6 +128,7 @@ a test (CLAUDE.md).
 | 109 | `trace/TraceCodeInjector.injectClause` | Wraps every operand of a FLWOR clause, so `-TC` on a query with `order by` or `group by` fails with an `AssertionError` | [#79] | No |
 | 110 | `trace/XQueryCoverageCodeInjector.isApplicable` | Wraps the step of a `SimpleStepExpression`, so `-TC` on any query with a path such as `//item` fails with a `ClassCastException` | [#79] | No |
 | 111 | `expr/instruct/MemoFunction.MemoFunctionCache.sameValue` | Compares a sequence of nodes with a cached argument only up to the first node that isn't the same object, so a memo function can return the result cached for other nodes | [#86] | No |
+| 112 | `event/PIGrabber.processingInstruction` | Accepts the misspelt types `applicaton/xsl` and `application/xml+xslt`, so an `xml-stylesheet` instruction of type `application/xslt+xml` isn't found | [#87] | No |
 | 113 | `expr/ListCastableFunction.call` | `castable as` a list type, such as `xs:NMTOKENS`, fails with a `ClassCastException` when the operand is a node | [#89] | No |
 | 114 | `type/NumericType.getEQName` | Gives `Q(http://www.w3.org/2001/XMLSchema}numeric`, with a parenthesis for the opening brace | [#89] | No |
 
@@ -1901,6 +1902,27 @@ changes linked trees through the API.
 - **Test:** `XsltTests.AMemoFunctionComparesEveryNodeOfAnArgument`.
 - **Reported to Saxonica:** no.
 
+## `net.sf.saxon.event`
+
+### 112. `PIGrabber` accepts misspelt stylesheet types
+
+- **Java:** `event/PIGrabber.java`, `processingInstruction`, lines 137-138.
+- **What goes wrong:** an `xml-stylesheet` processing instruction is taken as naming a
+  stylesheet when its `type` is `text/xml`, `application/xml`, `text/xsl`, `applicaton/xsl` or
+  `application/xml+xslt`. The last two are misspellings of `application/xsl` and of
+  `application/xslt+xml` (the media type XSLT registers), so
+  `<?xml-stylesheet type="application/xslt+xml" href="s.xsl"?>` isn't found
+  ("No matching <?xml-stylesheet?> processing instruction found"), while
+  `type="applicaton/xsl"` is.
+- **Confirmed:** on the Java reference build, by `XsltCompiler.getAssociatedStylesheet` on a
+  document with each type, and by `net.sf.saxon.Transform -a` on a document whose instruction
+  has type `application/xslt+xml`.
+- **Port:** accepts `text/xml`, `application/xml`, `text/xsl`, `application/xsl` and
+  `application/xslt+xml`.
+- **Test:** `AssociatedStylesheetTests.TheRegisteredXsltTypeIsAccepted` and
+  `AssociatedStylesheetTests.TheMisspeltTypesAreNot`.
+- **Reported to Saxonica:** no.
+
 ## List and union types (`net.sf.saxon.expr`, `net.sf.saxon.type`)
 
 ### 113. `ListCastableFunction.call` takes a node for an atomic value
@@ -1993,4 +2015,5 @@ owner of this repository.
 [#78]: https://github.com/gohenderson/XsltSharp/pull/78
 [#79]: https://github.com/gohenderson/XsltSharp/pull/79
 [#86]: https://github.com/gohenderson/XsltSharp/pull/86
+[#87]: https://github.com/gohenderson/XsltSharp/pull/87
 [#89]: https://github.com/gohenderson/XsltSharp/pull/89

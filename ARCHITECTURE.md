@@ -1103,8 +1103,9 @@ Shape (idiomatic .NET, same behaviour):
   back until the first element chooses html, xhtml or xml; its destination is an
   `IUnicodeWriter`, as for the factory, and `Abortable` is its `Abort` method.
   `XML10ContentChecker` (for XML 1.1 input), `TreeReceiver`, and the
-  validation filter of schema-aware Saxon aren't ported. Saxon-PE's methods and
-  `saxon:next-in-chain` (XSLT) aren't in Saxon-HE.
+  validation filter of schema-aware Saxon aren't ported. Saxon-PE's methods aren't in
+  Saxon-HE. `saxon:next-in-chain` (XSLT) fails as it does in Saxon-HE:
+  `PrepareNextStylesheet` throws the "requires Saxon-PE" `LicenseException`.
 - A user-defined method, a class the Java loads by name, isn't loaded (SECURITY.md): it is
   SXCH0004 "Failed to load required class", as an unknown class is in the Java.
 - `SequenceReceiver.decompose` passes over a JNode (XPath 4.0's JSON trees, not ported), where
@@ -2345,7 +2346,11 @@ whitespace is stripped as the Java does it, through a wrapper (`TreeInfo` has it
 `applyTemplates` are ported); `om.NodeSource` and `XdmNode.asSource`, which `Sender` and
 `Controller.makeSourceTree` take; `event.LocationCopier`; `XQueryExpression.run` (to a
 receiver); compiling a query from a `TextReader` or a `Stream`; and the static context's
-error reporter for queries.
+error reporter for queries. `XsltCompiler.getAssociatedStylesheet` (and the command line's
+`-a`) is ported with `style.StylesheetModule.getAssociatedStylesheet`, `event.PIGrabber`,
+`tree.util.ProcInstParser` and `Configuration.mediaQueryEvaluator` (an `IComparer<string>`);
+`ProcInstParser` reads the pseudo-attributes with an `XmlTextReader` that isn't
+namespace-aware, as the Java's SAX parser isn't.
 
 Differences:
 
@@ -2389,7 +2394,7 @@ Differences:
 - The XSLT API has no `explain`, `export`, `save` or loading of exported (SEF) packages
   (`LoadLibraryPackage` and `LoadExecutablePackage` fail, as they do in the Java's Saxon-HE),
   streaming, just-in-time compilation
-  or schemas, no `getAssociatedStylesheet`, no `MessageListener2`, and no resource or URI
+  or schemas, no `MessageListener2`, and no resource or URI
   resolver per transformer: `doc()` uses the configuration's. A source is a `StreamSource` or
   a `NodeSource` (`XdmNode.AsSource()`); `Compile` and `CompilePackage` also take an
   `XdmNode`. A transformer used as a destination (`AsDocumentDestination`, `XsltTransformer`)
@@ -2435,6 +2440,10 @@ checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.
 - `RegularSequenceChecker` fails with a `NullPointerException` on any event after `close`
   (its `FINAL` state has no edges), so the push API's second document does (106); the port
   throws the checker's own "Event OPEN is not permitted in state FINAL".
+- `event.PIGrabber` (for `XsltCompiler.getAssociatedStylesheet` and `-a`) accepts the
+  misspelt types `applicaton/xsl` and `application/xml+xslt` in an `xml-stylesheet` processing
+  instruction, so `application/xslt+xml`, the registered type, isn't recognized (112); the
+  port accepts `application/xsl` and `application/xslt+xml` in their place.
 
 ### External objects (`value.ObjectValue`, `type.JavaExternalObjectType`, `s9api.XdmExternalObject`)
 
@@ -2694,8 +2703,7 @@ Differences:
   `RuntimeException`).
 - Options for what the port hasn't got end the command with exit code 2 and a message:
   `-config` (no configuration files), `-catalog` (no catalog resolver; the message is the
-  Java's when the resolver isn't configurable), `-a` (no `getAssociatedStylesheet`), `-explain`,
-  `-export`, `-init` (no
+  Java's when the resolver isn't configurable), `-explain`, `-export`, `-init` (no
   `Initializer`), `-or` (no `OutputURIResolver`) and `-stublib`; and as in the Java's
   Saxon-HE, `-scmin`, `-xsd`, `-stream:on` and `-update:on`. `-x`, `-y`, `-dtd:on` and
   `-xmlversion:1.1` fail as the features they set do. A `-mr` or `-r` class is a .NET class
@@ -2707,9 +2715,9 @@ Differences:
 - Sources are read as streams: the Java makes a SAX source when `-x` names a parser.
 - An unexpected .NET exception is reported with its .NET type name and stack trace.
 
-Checked against the Java: `CommandLineReferenceTests` runs the 70 commands of
+Checked against the Java: `CommandLineReferenceTests` runs the 87 commands of
 `CommandLineReference.inputs.txt` (options, parameters, serialization, errors, usage messages,
-JSON input, `-wrap`, directories) in the directory `CommandLineReference`, and expects the exit
+JSON input, `-wrap`, directories, `-a`) in the directory `CommandLineReference`, and expects the exit
 code, output, messages and output file that `tools/reference/CommandLineReference.java` got by
 running each in a JVM of its own (`CommandLineReference.expected.txt`), apart from the product
 and command names, the bugs below, and columns: the port's parser puts an element at its name
