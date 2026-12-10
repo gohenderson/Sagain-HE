@@ -126,7 +126,7 @@ internal sealed class Qt3Driver
                 results.Add(new TestResult(tcName, Outcome.NotApplicable, why));
                 continue;
             }
-            results.Add(RunTestCase(tc, tcName, dir, localEnvironments));
+            results.Add(RunTestCase(tc, tcName, file, localEnvironments));
         }
         return new TestSetResult(name, results);
     }
@@ -190,11 +190,16 @@ internal sealed class Qt3Driver
         _ => false,
     };
 
-    private TestResult RunTestCase(XElement tc, string name, string dir,
+    private TestResult RunTestCase(XElement tc, string name, string setFile,
         Dictionary<string, (XElement Env, string Dir)> localEnvironments)
     {
+        var dir = Path.GetDirectoryName(setFile)!;
         var test = tc.Element(Fots + "test")!;
         var testFile = (string?)test.Attribute("file");
+        // Without a static-base-uri in the environment, the static base URI is the file holding
+        // the query's text (the catalogue's schema): the test set's, or the test's own file, as
+        // in Saxonica's runner.
+        var queryFile = testFile is null ? setFile : Path.Combine(dir, testFile);
         var xpath = testFile is null ? test.Value : File.ReadAllText(Path.Combine(dir, testFile));
         var modules = tc.Elements(Fots + "module")
             .Select(m => ((string)m.Attribute("uri")!, (string?)m.Attribute("location"), Path.Combine(dir, (string)m.Attribute("file")!)))
@@ -228,7 +233,7 @@ internal sealed class Qt3Driver
         TestEnvironment environment;
         try
         {
-            environment = TestEnvironment.Make(_config, env.Env, env.Dir, Path.Combine(dir, "x"));
+            environment = TestEnvironment.Make(_config, env.Env, env.Dir, queryFile);
         }
         catch (DriverException e)
         {
@@ -703,11 +708,16 @@ internal sealed class TestEnvironment
             throw new DriverException("environment with a source that isn't a file");
         }
         var path = Path.Combine(dir, file);
+        // A source with a URI is read with that URI, relative to the environment's file, as its
+        // base URI, as in Saxonica's runner.
+        var baseUri = source.Attribute("uri") is { } u
+            ? new Uri(new Uri(Path.Combine(dir, "x")), (string)u).AbsoluteUri
+            : new Uri(path).AbsoluteUri;
         IItem doc;
         try
         {
             using var stream = File.OpenRead(path);
-            doc = _config.BuildDocumentTree(stream, new Uri(path).AbsoluteUri).RootNode;
+            doc = _config.BuildDocumentTree(stream, baseUri).RootNode;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

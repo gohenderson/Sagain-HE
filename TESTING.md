@@ -347,7 +347,11 @@ XQuery API (`Saxon.Query`), and counts, for each test set:
 - *not run*: the driver can't set up its environment (schemas, validated sources) yet. It lists
   why, most common first. An environment's resources (for `unparsed-text()` and `json-doc()`)
   are given by an `IResourceResolver` that maps each resource's URI, relative to the
-  environment's file, to its file. An environment's source documents go into each
+  environment's file, to its file. Without a `static-base-uri` in the environment, the static
+  base URI is the file holding the query's text (the test set's, or the test's own `file`), as
+  the catalogue's schema says and Saxonica's driver does. A source with a `uri` is parsed with
+  that URI, relative to the environment's file, as its base URI, as Saxonica's driver does
+  (`fn-transform-42` expects it as the stylesheet's static base URI). An environment's source documents go into each
   evaluation's document pool under their URIs (the `uri` attribute, or the file's), as Saxon's
   `Controller` registers a context item or parameter, so that `doc()` and `document-uri()`
   find them. An environment's collections are registered with the configuration for the test
@@ -399,6 +403,22 @@ dotnet run --project tests/Saxon.Qt3 -c Release -- /tmp/qt3tests 'prod-*' --xque
 
 Name test sets (a trailing `*` matches a prefix), or none for all of them. Still to come:
 comparing the pass rate with the Java reference's on the same catalogue.
+
+Some QT3 failures are Saxon's own: the Java reference (`net.sf.saxon.Query`, XQuery 3.1) gives
+the same wrong answer, so the port keeps it.
+
+- `fn-distinct-values-1` and `op-same-key/same-key-006` (XQuery): in XPath 3.1 mode
+  `NumericValue.getXPathMatchKey` is the value itself, whose `equals` compares after type
+  promotion but whose `hashCode` doesn't always agree (`xs:decimal('1.00000000000000001')`
+  hashes as a fraction, `xs:double('1.0')` as the integer 1), and promotion isn't transitive
+  anyway. So `distinct-values` keeps values that are `eq` to each other (both tests), and the
+  Java answers `false` and 3 as the port does.
+- `fn-random-number-generator-35` to `37`: Saxon 13 gives the generator XPath 4.0's record type,
+  `record(number, next, permute, *)`, even under 3.1. An extensible record allows entries whose
+  values aren't single items, so `next` isn't a `function() as map(xs:string, item())`; the
+  Java answers `false` for `random-number-generator()?next instance of function() as
+  map(xs:string, item())`, as the port does.
+- `fn-distinct-values-mixed-args-012`: the Java gives both `1.2` values too.
 
 ### XSLT 3.0
 
