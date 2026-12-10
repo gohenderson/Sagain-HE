@@ -6,14 +6,16 @@
 // Saxon-HE) and how results are checked (runner/assert.xsl).
 //
 // A first slice: stylesheets and packages, source documents, stylesheet and static parameters,
-// initial templates and modes, results as a document, a raw sequence or serialized, and the
+// initial templates, modes and functions, results as a document, a raw sequence or serialized, and the
 // assertions that don't need streaming or schemas. Tests the driver can't set up yet are
 // counted as "not run", with the reason.
 
 using System.Xml.Linq;
 using Saxon.Api;
 using Saxon.Event;
+using Saxon.Expr;
 using Saxon.Expr.Instruct;
+using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Serialize;
@@ -22,6 +24,7 @@ using Saxon.Style;
 using Saxon.Sxpath;
 using Saxon.Trans;
 using Saxon.Tree.Tiny;
+using Saxon.Type.Coercion;
 using Saxon.Value;
 
 namespace Saxon.Xslt30;
@@ -312,10 +315,6 @@ internal sealed class XsltDriver
         {
             RegisterCollection(config, collection, dir);
         }
-        if (test.Element(Cat + "initial-function") is not null)
-        {
-            throw new DriverException("initial-function");
-        }
         // A principal package is compiled as the stylesheet; secondary packages go in the
         // package library, compiled when a package uses them.
         var stylesheet = scopes.SelectMany(s => s.Elements(Cat + "stylesheet").Concat(s.Elements(Cat + "package")))
@@ -425,7 +424,15 @@ internal sealed class XsltDriver
 
                 var receiver = makeReceiver(controller, null);
                 var initialTemplate = test.Element(Cat + "initial-template");
-                if (initialTemplate is not null)
+                var initialFunction = test.Element(Cat + "initial-function");
+                if (initialFunction is not null)
+                {
+                    var arguments = initialFunction.Elements(Cat + "param").Where(p => !IsStatic(p))
+                        .Select(p => Evaluate(config, p, (string)p.Attribute("select")!, null)).ToArray();
+                    CallFunction(controller, pss, ResolveQNameNoDefault((string)initialFunction.Attribute("name")!, initialFunction),
+                        arguments, receiver);
+                }
+                else if (initialTemplate is not null)
                 {
                     controller.CallTemplate(ResolveQNameNoDefault((string)initialTemplate.Attribute("name")!, initialTemplate), receiver);
                 }
@@ -502,6 +509,51 @@ internal sealed class XsltDriver
             var detail = Environment.GetEnvironmentVariable("XSLT30_STACK") == "1" ? "\n" + e.StackTrace : "";
             return new Actual([], null, e.GetType().Name + ": " + e.Message + detail, config) { Crashed = true };
         }
+    }
+
+    // Calls a public stylesheet function, sending its result to the receiver, as s9api's
+    // Xslt30Transformer.CallFunction does with a destination (Saxonica's runner calls that).
+    private static void CallFunction(XsltController controller, PreparedStylesheet pss, StructuredQName name,
+        IGroundedValue[] arguments, IReceiver receiver)
+    {
+        var fName = new SymbolicName.F(name, arguments.Length);
+        var f = pss.GetComponent(fName) ?? throw new XPathException("No public function with name " + name.EQName +
+            " and arity " + arguments.Length + " has been declared in the stylesheet", "XTDE0041");
+        if (f.Visibility is not (Visibility.Final or Visibility.Public))
+        {
+            throw new XPathException("Cannot invoke " + fName + " externally, because it is not public", "XTDE0041");
+        }
+        var uf = (UserFunction)f.Actor;
+        var config = controller.Configuration;
+        var coercionRules = CoercionRules.ForVersion(config, pss.TopLevelPackage!.HostLanguageVersion);
+        var parameters = uf.ParameterDefinitions;
+        var values = new ISequence[parameters.Length];
+        for (var i = 0; i < parameters.Length; i++)
+        {
+            var type = parameters[i].RequiredType;
+            var v = arguments[i];
+            if (!type.Matches(v))
+            {
+                var pos = i;
+                RoleDiagnostic Role() => new(RoleDiagnostic.Function, uf.FunctionName!.DisplayName, pos);
+                v = coercionRules.Coerce(v, type, SequenceType.AnySequence, config, Role, Loc.None).Materialize();
+            }
+            values[i] = v;
+        }
+        var context = controller.NewXPathContext();
+        context.SetCurrentComponent(f);
+        context.TemporaryOutputState = StandardNames.XslFunction;
+        context.CurrentOutputUri = null;
+        var output = new ComplexContentOutputter(receiver);
+        output.Open();
+        using (var iter = uf.Call(context, values).Iterate())
+        {
+            for (var item = iter.Next(); item is not null; item = iter.Next())
+            {
+                output.Append(item, Loc.None, ReceiverOption.AllNamespaces);
+            }
+        }
+        output.Close();
     }
 
     private static bool IsStatic(XElement p) => (string?)p.Attribute("static") is "yes" or "true" or "1";
