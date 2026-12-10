@@ -1001,7 +1001,7 @@ public class FormatNumber : SystemFunction, IStatefulSystemFunction
         }
         try
         {
-            var dfs = new DecimalSymbols(HostLanguage.Xslt, 31);
+            var dfs = new DecimalSymbols(HostLanguage.XSLT, 31);
             dfs.SetProperty("infinity", new Twine8("INF"));
             var pics = GetSubPictures(new Twine8("0.0##########################e0"), dfs);
             return DoFormatNumber(value, pics, dfs);
@@ -1028,7 +1028,7 @@ public class FormatNumber : SystemFunction, IStatefulSystemFunction
     /// <exception cref="XPathException">The picture is wrong.</exception>
     public static Func<double, UnicodeString> GetFormatter(UnicodeString picture)
     {
-        var symbols = new DecimalSymbols(HostLanguage.Xslt, 30);
+        var symbols = new DecimalSymbols(HostLanguage.XSLT, 30);
         var subPictures = GetSubPictures(picture, symbols);
         return dbl => DoFormatNumber(new DoubleValue(dbl), subPictures, symbols);
     }

@@ -230,7 +230,7 @@ public class Serializer : AbstractDestination
     /// <exception cref="ArgumentException">The value isn't valid for the parameter.</exception>
     public void SetOutputProperty(Property property, string? value)
     {
-        var sf = _processor.UnderlyingConfiguration.SerializerFactory;
+        var sf = _processor.Implementation.SerializerFactory;
         try
         {
             value = sf.CheckOutputProperty(PropertyClarkName(property), value);
@@ -267,7 +267,7 @@ public class Serializer : AbstractDestination
         {
             throw new ArgumentNullException(nameof(property));
         }
-        var sf = _processor.UnderlyingConfiguration.SerializerFactory;
+        var sf = _processor.Implementation.SerializerFactory;
         var uri = property.NamespaceUri;
         if (uri.IsEmpty || uri.Equals(NamespaceUri.Saxon))
         {
@@ -387,7 +387,7 @@ public class Serializer : AbstractDestination
             {
                 var properties = new SerializationProperties(LocallyDefinedProperties(), _characterMapIndex);
                 var writer = OpenWriter(properties);
-                QueryResult.SerializeSequence(value.UnderlyingValue.Iterate(), _processor.UnderlyingConfiguration,
+                QueryResult.SerializeSequence(value.UnderlyingValue.Iterate(), _processor.Implementation,
                     writer, properties);
                 FinishWriter(writer);
             }
@@ -406,10 +406,10 @@ public class Serializer : AbstractDestination
     {
         try
         {
-            var sf = _processor.UnderlyingConfiguration.SerializerFactory;
+            var sf = _processor.Implementation.SerializerFactory;
             var props = new SerializationProperties(LocallyDefinedProperties());
             var writer = OpenWriter(props);
-            var tr = sf.GetReceiver(writer, props, _processor.UnderlyingConfiguration.MakePipelineConfiguration());
+            var tr = sf.GetReceiver(writer, props, _processor.Implementation.MakePipelineConfiguration());
             Sender.Send(source, tr);
             FinishWriter(writer);
             CloseAndNotify();
@@ -427,10 +427,10 @@ public class Serializer : AbstractDestination
     {
         try
         {
-            var sf = _processor.UnderlyingConfiguration.SerializerFactory;
+            var sf = _processor.Implementation.SerializerFactory;
             var sw = new StringWriter();
             var tr = sf.GetReceiver(new UnicodeWriterToWriter(sw), new SerializationProperties(LocallyDefinedProperties()),
-                _processor.UnderlyingConfiguration.MakePipelineConfiguration());
+                _processor.Implementation.MakePipelineConfiguration());
             Sender.Send(source, tr);
             CloseAndNotify();
             return sw.ToString();
@@ -454,7 +454,7 @@ public class Serializer : AbstractDestination
         var props = new SerializationProperties(LocallyDefinedProperties(), _characterMapIndex);
         try
         {
-            QueryResult.SerializeSequence(value.UnderlyingValue.Iterate(), _processor.UnderlyingConfiguration,
+            QueryResult.SerializeSequence(value.UnderlyingValue.Iterate(), _processor.Implementation,
                 new UnicodeWriterToWriter(sw), props);
         }
         catch (XPathException e)

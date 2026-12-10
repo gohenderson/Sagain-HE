@@ -163,7 +163,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
         get => (UnparsedTextResolver as TextResolverWrapper)?.Resolver;
         set
         {
-            var fallback = (UnparsedTextResolver as TextResolverWrapper)?.Fallback ?? UnparsedTextResolver ?? _processor.UnderlyingConfiguration.UnparsedTextUriResolver;
+            var fallback = (UnparsedTextResolver as TextResolverWrapper)?.Fallback ?? UnparsedTextResolver ?? _processor.Implementation.UnparsedTextUriResolver;
             UnparsedTextResolver = value is null ? fallback : new TextResolverWrapper(value, fallback);
         }
     }
@@ -325,7 +325,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
     {
         var exec = _expression.Executable;
         var pipe = _expression.Configuration.MakePipelineConfiguration();
-        pipe.SetHostLanguage(HostLanguage.XQuery, exec.TopLevelPackage!.HostLanguageVersion);
+        pipe.SetHostLanguage(HostLanguage.XQUERY, exec.TopLevelPackage!.HostLanguageVersion);
         return destination.GetReceiver(pipe, exec.PrimarySerializationProperties);
     }
 
@@ -347,7 +347,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
             throw new InvalidOperationException("No destination has been supplied");
         }
         var controller = PrimeController();
-        var sourceTreeBuilder = TreeModel.TinyTree.MakeBuilder(controller.MakePipelineConfiguration());
+        var sourceTreeBuilder = Om.TreeModel.TinyTree.MakeBuilder(controller.MakePipelineConfiguration());
         sourceTreeBuilder.Durability = Durability.Lasting;
         IReceiver output = controller.MakeStripper(sourceTreeBuilder);
         var sn = properties.MakeSequenceNormalizer(output);
@@ -390,7 +390,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
             ?? throw new SaxonApiException("No function with name " + function.EQName +
                                            " and arity " + arguments.Length + " has been declared in the query");
         var version = _expression.MainModule.XPathVersion;
-        var config = _processor.UnderlyingConfiguration;
+        var config = _processor.Implementation;
         var coercionRules = CoercionRules.ForVersion(config, version);
         try
         {

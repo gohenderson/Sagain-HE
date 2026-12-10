@@ -17,7 +17,7 @@ public class FormatNumberTests
     private string Run(string xpath, Action<DecimalFormatManager> declare)
     {
         var evaluator = new XPathEvaluator(_config);
-        var dfm = new DecimalFormatManager(HostLanguage.XPath, 31);
+        var dfm = new DecimalFormatManager(HostLanguage.XPATH, 31);
         declare(dfm);
         dfm.CheckConsistency();
         evaluator.StaticContext.DecimalFormatManager = dfm;
@@ -84,7 +84,7 @@ public class FormatNumberTests
     [InlineData("pattern-separator", "", "XTSE0020")]
     public void AWrongPropertyValueIsAnError(string property, string value, string code)
     {
-        var symbols = new DecimalSymbols(HostLanguage.XPath, 31);
+        var symbols = new DecimalSymbols(HostLanguage.XPATH, 31);
         var e = Assert.Throws<XPathException>(() => symbols.SetProperty(property, StringView.Of(value)));
         Assert.Equal(code, e.ErrorCodeQName?.LocalPart);
     }
@@ -92,7 +92,7 @@ public class FormatNumberTests
     [Fact]
     public void TheSameCharacterInTwoRolesIsAnError()
     {
-        var symbols = new DecimalSymbols(HostLanguage.XQuery, 31);
+        var symbols = new DecimalSymbols(HostLanguage.XQUERY, 31);
         symbols.SetProperty("grouping-separator", StringView.Of("."));
         var e = Assert.Throws<XPathException>(() => symbols.CheckConsistency(null));
         Assert.Equal("XQST0098", e.ErrorCodeQName?.LocalPart);
@@ -102,7 +102,7 @@ public class FormatNumberTests
     [Fact]
     public void TwoValuesAtTheSamePrecedenceAreAnError()
     {
-        var symbols = new DecimalSymbols(HostLanguage.Xslt, 30);
+        var symbols = new DecimalSymbols(HostLanguage.XSLT, 30);
         symbols.SetProperty("minus-sign", StringView.Of("~"), 1);
         symbols.SetProperty("minus-sign", StringView.Of("_"), 1);
         symbols.SetProperty("percent", StringView.Of("p"), 1);
@@ -118,11 +118,11 @@ public class FormatNumberTests
         // SAXON-BUGS.md 47: the Java checks the level against 4 rather than 40, so XQuery 3.1's
         // "declare decimal-format local:f decimal-separator='_:x'" is accepted there, and
         // format-number(1.5, '0_0', 'local:f') gives "1x5".
-        var v31 = new DecimalSymbols(HostLanguage.XQuery, 31);
+        var v31 = new DecimalSymbols(HostLanguage.XQUERY, 31);
         var e = Assert.Throws<XPathException>(() => v31.SetProperty("decimal-separator", StringView.Of("_:x")));
         Assert.Equal("XQST0097", e.ErrorCodeQName?.LocalPart);
 
-        var v40 = new DecimalSymbols(HostLanguage.XQuery, 40);
+        var v40 = new DecimalSymbols(HostLanguage.XQUERY, 40);
         v40.SetProperty("decimal-separator", StringView.Of("_:x"));
         Assert.Equal('_', v40.GetMarker(DecimalProperty.DecimalSeparatorMarker));
         Assert.Equal("x", v40.GetProperty(DecimalProperty.DecimalSeparatorRendition).ToString());

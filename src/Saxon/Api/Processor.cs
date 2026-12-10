@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
+using System.Globalization;
 using Saxon.Event;
 using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
@@ -36,8 +37,33 @@ public class Processor : Configuration.IApiProvider
     public Processor(bool licensedEdition)
     {
         _ = licensedEdition;
-        UnderlyingConfiguration = new Configuration();
-        UnderlyingConfiguration.Processor = this;
+        Implementation = new Configuration();
+        Implementation.Processor = this;
+    }
+
+    /// <summary>
+    /// A processor set up by a configuration file. The port has no configuration files, so
+    /// this throws <see cref="NotSupportedException"/>, as the command line's <c>-config</c> does.
+    /// </summary>
+    /// <param name="configurationFile">The configuration file.</param>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public Processor(Stream configurationFile)
+        : this(configurationFile, null)
+    {
+    }
+
+    /// <summary>
+    /// A processor set up by a configuration file. The port has no configuration files, so
+    /// this throws <see cref="NotSupportedException"/>, as the command line's <c>-config</c> does.
+    /// </summary>
+    /// <param name="configurationFile">The configuration file.</param>
+    /// <param name="baseUri">The base URI for relative URIs in the file.</param>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public Processor(Stream configurationFile, Uri? baseUri)
+    {
+        _ = configurationFile ?? throw new ArgumentNullException(nameof(configurationFile));
+        _ = baseUri;
+        throw new NotSupportedException("Configuration files are not available in this port");
     }
 
     /// <summary>A processor over an existing configuration. As in the Java, the configuration
@@ -45,14 +71,55 @@ public class Processor : Configuration.IApiProvider
     /// <param name="config">The configuration.</param>
     public Processor(Configuration config)
     {
-        UnderlyingConfiguration = config ?? throw new ArgumentNullException(nameof(config));
+        Implementation = config ?? throw new ArgumentNullException(nameof(config));
     }
 
     /// <summary>The configuration.</summary>
-    public Configuration UnderlyingConfiguration { get; }
+    public Configuration Implementation { get; }
+
+    /// <summary>
+    /// Where messages about the configuration and its work go, such as warnings with nowhere
+    /// else to go and <c>fn:trace</c> output by default: the standard error unless set.
+    /// Setting it sets the configuration's <see cref="Configuration.Logger"/>.
+    /// </summary>
+    public TextWriter ErrorWriter
+    {
+        get => Implementation.Logger is StandardLogger { Writer: { } writer } ? writer : Console.Error;
+        set => Implementation.Logger = new StandardLogger(value ?? throw new ArgumentNullException(nameof(value)));
+    }
+
+    /// <summary>Sets a configuration feature by its name, to a string.</summary>
+    /// <param name="name">The feature's name, from <see cref="Api.FeatureKeys"/>.</param>
+    /// <param name="value">The value, as a string (such as "true" or "false").</param>
+    /// <exception cref="ArgumentException">The name isn't a feature, or the value is wrong for it.</exception>
+    /// <exception cref="NotSupportedException">The feature needs something the port hasn't got.</exception>
+    public void SetProperty(string name, string value) => SetConfigurationProperty(name, value);
+
+    /// <summary>A configuration feature's value by its name, as a string; null if it has none.</summary>
+    /// <param name="name">The feature's name, from <see cref="Api.FeatureKeys"/>.</param>
+    /// <exception cref="ArgumentException">The name isn't a feature.</exception>
+    public string? GetProperty(string name) => GetConfigurationProperty(name) switch
+    {
+        null => null,
+        bool b => b ? "true" : "false",
+        var v => Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture),
+    };
+
+    /// <summary>Sets a configuration feature.</summary>
+    /// <param name="feature">The feature.</param>
+    /// <param name="value">The value, of the feature's type, or a string for it.</param>
+    /// <exception cref="ArgumentException">The value is wrong for the feature.</exception>
+    /// <exception cref="NotSupportedException">The feature needs something the port hasn't got.</exception>
+    public void SetProperty(Api.Feature feature, object value) =>
+        SetConfigurationProperty((feature ?? throw new ArgumentNullException(nameof(feature))).Name, value);
+
+    /// <summary>A configuration feature's value; null if it has none.</summary>
+    /// <param name="feature">The feature.</param>
+    public object? GetProperty(Api.Feature feature) =>
+        GetConfigurationProperty((feature ?? throw new ArgumentNullException(nameof(feature))).Name);
 
     /// <summary>A new document builder.</summary>
-    public DocumentBuilder NewDocumentBuilder() => new(UnderlyingConfiguration);
+    public DocumentBuilder NewDocumentBuilder() => new(Implementation);
 
     /// <summary>A new XPath compiler.</summary>
     public XPathCompiler NewXPathCompiler() => new(this);
@@ -69,7 +136,7 @@ public class Processor : Configuration.IApiProvider
     public Serializer NewSerializer() => new(this);
 
     /// <summary>Creates a builder that parses JSON text into XDM values.</summary>
-    public JsonBuilder NewJsonBuilder() => new(UnderlyingConfiguration);
+    public JsonBuilder NewJsonBuilder() => new(Implementation);
 
     /// <summary>
     /// Creates a push provider: the application calls its methods to build a document
@@ -85,7 +152,7 @@ public class Processor : Configuration.IApiProvider
         {
             throw new ArgumentNullException(nameof(destination));
         }
-        var pipe = UnderlyingConfiguration.MakePipelineConfiguration();
+        var pipe = Implementation.MakePipelineConfiguration();
         var props = new SerializationProperties();
         return new PushToReceiver(destination.GetReceiver(pipe, props));
     }
@@ -133,11 +200,11 @@ public class Processor : Configuration.IApiProvider
         {
             throw new ArgumentNullException(nameof(value));
         }
-        if (name == FeatureKeys.Configuration)
+        if (name == Lib.FeatureKeys.Configuration)
         {
             throw new ArgumentException("A processor's configuration can't be replaced in the port", nameof(name));
         }
-        UnderlyingConfiguration.SetConfigurationProperty(name, value);
+        Implementation.SetConfigurationProperty(name, value);
     }
 
     /// <summary>Sets a configuration feature (Java <c>setConfigurationProperty(Feature, T)</c>).</summary>
@@ -157,17 +224,17 @@ public class Processor : Configuration.IApiProvider
         {
             throw new ArgumentException("A processor's configuration can't be replaced in the port", nameof(feature));
         }
-        UnderlyingConfiguration.SetConfigurationProperty(feature, value);
+        Implementation.SetConfigurationProperty(feature, value);
     }
 
     /// <summary>A configuration feature's value by its name (Java <c>getConfigurationProperty(String)</c>).</summary>
     /// <param name="name">The feature's name.</param>
-    public object? GetConfigurationProperty(string name) => UnderlyingConfiguration.GetConfigurationProperty(name);
+    public object? GetConfigurationProperty(string name) => Implementation.GetConfigurationProperty(name);
 
     /// <summary>A configuration feature's value (Java <c>getConfigurationProperty(Feature)</c>).</summary>
     /// <typeparam name="T">The type of the feature's value.</typeparam>
     /// <param name="feature">The feature.</param>
-    public T GetConfigurationProperty<T>(Feature<T> feature) => UnderlyingConfiguration.GetConfigurationProperty(feature);
+    public T GetConfigurationProperty<T>(Feature<T> feature) => Implementation.GetConfigurationProperty(feature);
 
     /// <summary>
     /// Registers a collection for a URI. <c>collection()</c> and <c>uri-collection()</c> find
@@ -177,7 +244,7 @@ public class Processor : Configuration.IApiProvider
     /// <param name="collectionUri">The collection URI.</param>
     /// <param name="collection">The collection.</param>
     public void RegisterCollection(string collectionUri, Lib.IResourceCollection collection) =>
-        UnderlyingConfiguration.RegisterCollection(collectionUri, collection);
+        Implementation.RegisterCollection(collectionUri, collection);
 
     /// <summary>Registers a collection of resources, to be found by its URI before the <see cref="CollectionFinder"/> is asked.</summary>
     /// <param name="collectionUri">The collection's absolute URI.</param>
@@ -193,7 +260,7 @@ public class Processor : Configuration.IApiProvider
             throw new ArgumentNullException(nameof(collection));
         }
         var uri = collectionUri.ToString();
-        RegisterCollection(uri, new Resource.ExplicitCollection(UnderlyingConfiguration, uri,
+        RegisterCollection(uri, new Resource.ExplicitCollection(Implementation, uri,
             collection.Select(ApiResources.AsEngineResource).ToList()));
     }
 
@@ -203,16 +270,16 @@ public class Processor : Configuration.IApiProvider
     /// </summary>
     public CollectionFinder CollectionFinder
     {
-        get => UnderlyingConfiguration.CollectionFinder is { } finder
-            ? ApiResources.Unwrap(finder, UnderlyingConfiguration)
+        get => Implementation.CollectionFinder is { } finder
+            ? ApiResources.Unwrap(finder, Implementation)
             : _ => null;
-        set => UnderlyingConfiguration.CollectionFinder =
-            ApiResources.Wrap(value ?? throw new ArgumentNullException(nameof(value)), UnderlyingConfiguration);
+        set => Implementation.CollectionFinder =
+            ApiResources.Wrap(value ?? throw new ArgumentNullException(nameof(value)), Implementation);
     }
 
     /// <summary>The standard collection finder, which reads directories (with the <c>?select=</c> and similar parameters).</summary>
     public CollectionFinder StandardCollectionFinder =>
-        ApiResources.Unwrap(new Resource.StandardCollectionFinder().FindCollection, UnderlyingConfiguration);
+        ApiResources.Unwrap(new Resource.StandardCollectionFinder().FindCollection, Implementation);
 
     /// <summary>
     /// Sets the resource resolver for the documents and other resources that compilers and
@@ -225,8 +292,8 @@ public class Processor : Configuration.IApiProvider
     public void SetResourceResolver(ResourceResolver resolver, bool combine)
     {
         var mine = ResourceResolverWrapper.Wrap(resolver ?? throw new ArgumentNullException(nameof(resolver)))!;
-        var current = UnderlyingConfiguration.ResourceResolver;
-        UnderlyingConfiguration.ResourceResolver = combine && current is not null
+        var current = Implementation.ResourceResolver;
+        Implementation.ResourceResolver = combine && current is not null
             ? new ChainedResourceResolver(mine, current)
             : mine;
     }
@@ -241,6 +308,51 @@ public class Processor : Configuration.IApiProvider
     public void RegisterExtensionFunction(IExtensionFunction function) =>
         RegisterExtensionFunction(new ExtensionFunctionDefinitionWrapper(function));
 
+    /// <summary>
+    /// Registers an extension function as a .NET function over XDM values. Its argument and
+    /// result types are given by a function type, such as the one
+    /// <see cref="ParseItemType(string)"/> gives for <c>function(xs:string) as xs:integer</c>.
+    /// </summary>
+    /// <param name="name">The function's name, which must be in a namespace.</param>
+    /// <param name="type">The function's type: a function type with its argument and result types.</param>
+    /// <param name="function">The implementation, given the converted arguments.</param>
+    /// <exception cref="ArgumentException">The type isn't a function type with argument types.</exception>
+    public void RegisterExtensionFunction(QName name, XdmItemType type, Func<XdmValue[], XdmValue> function)
+    {
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name));
+        }
+        if (type is null)
+        {
+            throw new ArgumentNullException(nameof(type));
+        }
+        if (function is null)
+        {
+            throw new ArgumentNullException(nameof(function));
+        }
+        if (type.UnderlyingItemType is not Type.SpecificFunctionType ft)
+        {
+            throw new ArgumentException("The type of an extension function must be a function type with argument types", nameof(type));
+        }
+        var argumentTypes = Array.ConvertAll(ft.ArgumentTypes, t => XdmSequenceType.FromUnderlyingSequenceType(this, t));
+        var resultType = XdmSequenceType.FromUnderlyingSequenceType(this, ft.ResultType);
+        RegisterExtensionFunction(new DelegateExtensionFunction(name, argumentTypes, resultType, function));
+    }
+
+    private sealed class DelegateExtensionFunction(
+        QName name, XdmSequenceType[] argumentTypes, XdmSequenceType resultType, Func<XdmValue[], XdmValue> function)
+        : IExtensionFunction
+    {
+        public QName Name => name;
+
+        public XdmSequenceType ResultType => resultType;
+
+        public XdmSequenceType[] ArgumentTypes => argumentTypes;
+
+        public XdmValue Call(XdmValue[] arguments) => function(arguments);
+    }
+
     /// <summary>Registers an extension function.</summary>
     /// <param name="function">The function.</param>
     /// <exception cref="ArgumentException">The function can't be registered.</exception>
@@ -248,7 +360,7 @@ public class Processor : Configuration.IApiProvider
     {
         try
         {
-            UnderlyingConfiguration.RegisterExtensionFunction(function);
+            Implementation.RegisterExtensionFunction(function);
         }
 #pragma warning disable CA1031 // The Java wraps any failure
         catch (Exception err)
@@ -263,26 +375,28 @@ public class Processor : Configuration.IApiProvider
     public bool IsSchemaAware => false;
 
     /// <summary>The Saxon product version, such as "13.1".</summary>
-    public string SaxonProductVersion => SaxonVersion.ProductVersion;
+    public string ProductVersion => SaxonVersion.ProductVersion;
 
     /// <summary>The Saxon edition: "HE".</summary>
-    public string SaxonEdition => UnderlyingConfiguration.EditionCode;
+    public string Edition => Implementation.EditionCode;
 
-    /// <summary>The XML version: "1.0". The port reads XML 1.0 only, so setting "1.1" throws
+    /// <summary>The product's name, edition and version, as the command line's <c>-t</c> shows it.</summary>
+    public string ProductTitle => SaxonVersion.ProductTitle;
+
+    /// <summary>The XML version: 1.0. The port reads XML 1.0 only, so setting 1.1 throws
     /// <see cref="NotSupportedException"/>; any other value throws <see cref="ArgumentException"/>.</summary>
-    public string XmlVersion
+    public decimal XmlVersion
     {
-        get => "1.0";
+        get => 1.0m;
         set
         {
-            switch (value)
+            if (value == 1.1m)
             {
-                case "1.0":
-                    break;
-                case "1.1":
-                    throw new NotSupportedException("The port supports XML 1.0 only");
-                default:
-                    throw new ArgumentException("XmlVersion", nameof(value));
+                throw new NotSupportedException("The port supports XML 1.0 only");
+            }
+            if (value != 1.0m)
+            {
+                throw new ArgumentException("XmlVersion", nameof(value));
             }
         }
     }
@@ -294,20 +408,102 @@ public class Processor : Configuration.IApiProvider
     /// <exception cref="ArgumentException">The URI is one of the standard collations.</exception>
     public void DeclareCollation(string uri, IComparer<string> collation)
     {
-        if (uri == NamespaceConstant.CodepointCollationUri)
+        if (uri == Lib.NamespaceConstant.CodepointCollationUri)
         {
             throw new ArgumentException("Cannot redeclare the Unicode codepoint collation URI", nameof(uri));
         }
-        if (uri == NamespaceConstant.Html5CaseBlindCollationUri)
+        if (uri == Lib.NamespaceConstant.Html5CaseBlindCollationUri)
         {
             throw new ArgumentException("Cannot redeclare the HTML5 case-blind collation URI", nameof(uri));
         }
-        if (uri == NamespaceConstant.UnicodeCaseBlindCollationUri)
+        if (uri == Lib.NamespaceConstant.UnicodeCaseBlindCollationUri)
         {
             // The Java says "HTML5 case-blind" here too (SAXON-BUGS.md).
             throw new ArgumentException("Cannot redeclare the Unicode case-blind collation URI", nameof(uri));
         }
-        UnderlyingConfiguration.RegisterCollation(uri, new SimpleCollation(uri, collation));
+        Implementation.RegisterCollation(uri, new SimpleCollation(uri, collation));
+    }
+
+    /// <summary>
+    /// Declares a collation that compares strings as a .NET <see cref="CompareInfo"/> does, with
+    /// the given options.
+    /// </summary>
+    /// <param name="uri">The collation URI.</param>
+    /// <param name="compareInfo">The culture's comparer.</param>
+    /// <param name="options">The options, such as <see cref="CompareOptions.IgnoreCase"/>.</param>
+    /// <exception cref="ArgumentException">The URI is one of the standard collations.</exception>
+    public void DeclareCollation(Uri uri, CompareInfo compareInfo, CompareOptions options)
+    {
+        if (uri is null)
+        {
+            throw new ArgumentNullException(nameof(uri));
+        }
+        if (compareInfo is null)
+        {
+            throw new ArgumentNullException(nameof(compareInfo));
+        }
+        DeclareCollation(uri.ToString(), new CompareInfoComparer(compareInfo, options));
+    }
+
+    private sealed class CompareInfoComparer(CompareInfo compareInfo, CompareOptions options) : IComparer<string>
+    {
+        public int Compare(string? x, string? y) => compareInfo.Compare(x, y, options);
+    }
+
+    /// <summary>A system function (such as <c>fn:concat#3</c>) as a function item.</summary>
+    /// <param name="name">The function's name.</param>
+    /// <param name="arity">The number of arguments.</param>
+    /// <returns>The function, or null if there's none with that name and arity.</returns>
+    public XdmFunctionItem? GetSystemFunction(QName name, int arity) => XdmFunctionItem.GetSystemFunction(this, name, arity);
+
+    /// <summary>An item type from its XPath syntax, such as <c>xs:integer</c> or <c>element(foo)</c>.</summary>
+    /// <param name="input">The item type, with no occurrence indicator; the prefix <c>xs</c> is declared.</param>
+    /// <exception cref="SaxonApiException">The syntax isn't valid.</exception>
+    public XdmItemType ParseItemType(string input)
+    {
+        var factory = new ItemTypeFactory(this);
+        return factory.ExposeSpecificItemType(factory.ParseItemType(input).UnderlyingItemType);
+    }
+
+    /// <summary>A sequence type from its XPath syntax, such as <c>xs:integer*</c>.</summary>
+    /// <param name="input">The sequence type; the prefix <c>xs</c> is declared.</param>
+    /// <exception cref="SaxonApiException">The syntax isn't valid.</exception>
+    public XdmSequenceType ParseSequenceType(string input) => new ItemTypeFactory(this).ParseSequenceType(input);
+
+    /// <summary>Says which media type a file extension has, for <c>collection()</c> and the like.</summary>
+    /// <param name="extension">The extension, such as "xml", without the dot.</param>
+    /// <param name="mediaType">The media type, such as "application/xml".</param>
+    public void RegisterFileExtension(string extension, string mediaType) =>
+        Implementation.RegisterFileExtension(extension, mediaType);
+
+    /// <summary>The media type registered for a file extension, or null if none is.</summary>
+    /// <param name="extension">The extension, without the dot.</param>
+    public string? GetMediaTypeForFileExtension(string extension) =>
+        Implementation.GetMediaTypeForFileExtension(extension);
+
+    /// <summary>
+    /// Sets the XML catalogs that resolve URIs of documents, stylesheet modules, queries and
+    /// the like, as the command line's <c>-catalog</c> does.
+    /// </summary>
+    /// <param name="fileNames">The catalog files' names.</param>
+    /// <exception cref="SaxonApiException">A catalog file doesn't exist.</exception>
+    /// <exception cref="InvalidOperationException">The configuration's resource resolver can't use catalogs.</exception>
+    public void SetCatalogFiles(string[] fileNames)
+    {
+        if (fileNames is null)
+        {
+            throw new ArgumentNullException(nameof(fileNames));
+        }
+        var catalogs = new List<string>(fileNames.Length);
+        foreach (var name in fileNames)
+        {
+            if (!File.Exists(name) && !Directory.Exists(name))
+            {
+                throw new SaxonApiException("Catalog file not found: " + name);
+            }
+            catalogs.Add(Resource.JavaFile.ToUri(name));
+        }
+        CommandLineOptions.SetCatalogFiles(Implementation, catalogs);
     }
 
     /// <summary>Writes a value to a destination: a serializer serializes it; any other
@@ -333,7 +529,7 @@ public class Processor : Configuration.IApiProvider
             }
             else
             {
-                var config = UnderlyingConfiguration;
+                var config = Implementation;
                 var output = destination.GetReceiver(config.MakePipelineConfiguration(),
                     config.ObtainDefaultSerializationProperties());
                 var tree = new ComplexContentOutputter(output);

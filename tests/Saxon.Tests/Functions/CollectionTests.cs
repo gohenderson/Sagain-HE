@@ -54,7 +54,7 @@ public class CollectionTests
     public void RegisteredCollectionsComeFirst()
     {
         var proc = new Processor(false);
-        var config = proc.UnderlyingConfiguration;
+        var config = proc.Implementation;
         proc.RegisterCollection("http://example.com/c", Explicit(config, "http://example.com/c", "x", "y"));
         Assert.Equal("x y", Transform(proc, "string-join(collection('http://example.com/c'), ' ')"));
         Assert.Equal("http://example.com/c/0 http://example.com/c/1", Transform(proc, "string-join(uri-collection('http://example.com/c'), ' ')"));
@@ -70,7 +70,7 @@ public class CollectionTests
     public void AFinderFindsTheRest()
     {
         var proc = new Processor(false);
-        var config = proc.UnderlyingConfiguration;
+        var config = proc.Implementation;
         var asked = new List<string>();
         config.CollectionFinder = (context, uri) =>
         {

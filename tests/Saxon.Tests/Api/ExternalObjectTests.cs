@@ -12,6 +12,7 @@ using Saxon.Query;
 using Saxon.Tree.Iter;
 using Saxon.Type;
 using Saxon.Value;
+using NamespaceConstant = Saxon.Lib.NamespaceConstant;
 
 namespace Saxon.Tests.Api;
 
@@ -66,7 +67,7 @@ public class ExternalObjectTests
     [Fact]
     public void TheQueryResultWrapperShowsTheType()
     {
-        var node = QueryResult.Wrap(SingletonIterator.MakeIterator(new ObjectValue<Thing>(new Thing())), _proc.UnderlyingConfiguration);
+        var node = QueryResult.Wrap(SingletonIterator.MakeIterator(new ObjectValue<Thing>(new Thing())), _proc.Implementation);
         var ser = _proc.NewSerializer();
         ser.SetOutputProperty(Serializer.Property.OmitXmlDeclaration, "yes");
         var xml = ser.SerializeNodeToString(new XdmNode(node));

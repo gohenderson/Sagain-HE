@@ -34,7 +34,7 @@ public class ItemTypeFactory
     /// <param name="processor">The processor.</param>
     public ItemTypeFactory(Processor processor)
     {
-        _config = (processor ?? throw new ArgumentNullException(nameof(processor))).UnderlyingConfiguration;
+        _config = (processor ?? throw new ArgumentNullException(nameof(processor))).Implementation;
     }
 
     /// <summary>An item type from its XPath syntax, such as <c>xs:integer</c> or <c>element(foo)</c>.</summary>
@@ -54,6 +54,27 @@ public class ItemTypeFactory
                 parser.Grumble("No occurrence indicator is allowed");
             }
             return new ConstructedItemType(st.PrimaryType, _config);
+        }
+        catch (XPathException err)
+        {
+            throw new SaxonApiException(err);
+        }
+    }
+
+    /// <summary>A sequence type from its XPath syntax, such as <c>xs:integer*</c>.</summary>
+    /// <param name="typeDesignation">The sequence type; the prefix <c>xs</c> is declared.</param>
+    /// <exception cref="SaxonApiException">The syntax isn't valid.</exception>
+    public XdmSequenceType ParseSequenceType(string typeDesignation)
+    {
+        try
+        {
+            var env = new IndependentContext(_config);
+            var parser = new XPathParser(env);
+            env.SetXPathLanguageLevel(_config.DefaultStaticQueryContext.LanguageVersion == 40 ? 40 : 31);
+            env.DeclareNamespace("xs", NamespaceUri.Schema);
+            var st = parser.ParseSequenceType(typeDesignation, env);
+            return XdmSequenceType.MakeSequenceType(ExposeSpecificItemType(st.PrimaryType),
+                Cardinality.GetOccurrenceIndicatorForCardinality(st.Cardinality));
         }
         catch (XPathException err)
         {
@@ -329,6 +350,23 @@ public class ItemTypeFactory
     /// <summary>Wraps an underlying item type.</summary>
     /// <param name="it">The underlying type.</param>
     public XdmItemType ExposeItemType(IItemType it) => new ConstructedItemType(it, _config);
+
+    /// <summary>
+    /// An item type as the most specific API class: the shared instance for a built-in atomic
+    /// type, a node kind, or any item, node, function, map or array; otherwise as
+    /// <see cref="ExposeItemType"/>. (New in the port, for SaxonCS's <c>Processor.ParseItemType</c>.)
+    /// </summary>
+    internal XdmItemType ExposeSpecificItemType(IItemType it) => it switch
+    {
+        BuiltInAtomicType t => XdmAtomicType.ForType(t),
+        NodeKindType k => XdmNodeKind.ForKind(k.NodeKind),
+        _ when it == AnyItemType.Instance => XdmAnyItemType.Instance,
+        _ when it == AnyXNodeType.Instance => XdmAnyNodeType.Instance,
+        _ when it == AnyFunctionType.Instance => XdmAnyFunctionType.Instance,
+        _ when it == MapType.AnyMapType => XdmAnyMapType.Instance,
+        _ when it == ArrayItemType.AnyArrayType => XdmAnyArrayType.Instance,
+        _ => ExposeItemType(it),
+    };
 
     private static SaxonApiException RequireSchema() =>
         new("To obtain a user-defined type, the ItemTypeFactory must be associated with a specific XsdSchema");

@@ -63,7 +63,7 @@ public class ResourceResolverTests
     public void TheConfigurationsResolverIsAskedWhenTheSelectorsGivesNull()
     {
         var proc = new Processor(false);
-        proc.UnderlyingConfiguration.ResourceResolver = Doc("<d>config</d>");
+        proc.Implementation.ResourceResolver = Doc("<d>config</d>");
         var sel = proc.NewXPathCompiler().Compile("doc('" + DocUri + "')/d/string()").Load();
         var other = new Supplier("http://example.com/other.xml", "<d>other</d>");
         sel.ResourceResolver = other;
@@ -75,7 +75,7 @@ public class ResourceResolverTests
     public void TheSelectorsResolverIsAskedBeforeTheConfigurations()
     {
         var proc = new Processor(false);
-        proc.UnderlyingConfiguration.ResourceResolver = Doc("<d>config</d>");
+        proc.Implementation.ResourceResolver = Doc("<d>config</d>");
         var sel = proc.NewXPathCompiler().Compile("doc('" + DocUri + "')/d/string()").Load();
         sel.ResourceResolver = Doc("<d>selector</d>");
         Assert.Equal("selector", sel.EvaluateSingle()!.ToString());

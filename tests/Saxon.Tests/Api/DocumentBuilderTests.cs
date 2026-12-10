@@ -137,7 +137,7 @@ public sealed class DocumentBuilderTests : IDisposable
     {
         using var reader = XmlReader.Create(new StringReader("<a>\n  <b/>\n</a>"));
         var b = _proc.NewDocumentBuilder();
-        b.WhitespaceStrippingPolicy = WhitespaceStrippingPolicy.All;
+        b.WhitespacePolicy = WhitespacePolicy.StripAll;
         b.LineNumbering = true;
         var doc = b.Build(reader);
         Assert.Equal("0", Eval("count(//text())", doc));

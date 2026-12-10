@@ -63,7 +63,7 @@ public class IndependentContext : AbstractStaticContext, INamespaceResolver
         DefaultCollationName = config.DefaultCollationName;
         _optimizerOptions = config.OptimizerOptions;
         var pd = new PackageData(config);
-        pd.SetHostLanguage(HostLanguage.XPath, version);
+        pd.SetHostLanguage(HostLanguage.XPATH, version);
         pd.IsSchemaAware = false;
         PackageData = pd;
     }

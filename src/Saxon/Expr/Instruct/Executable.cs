@@ -250,7 +250,7 @@ public class Executable
             {
                 var type = requirement.RequiredTypes[0];
                 var rules = CoercionRules.ForVersion(Configuration, top.HostLanguageVersion);
-                var errorCode = top.HostLanguage == HostLanguage.Xslt ? "XTTE0590" : "XPTY0004";
+                var errorCode = top.HostLanguage == HostLanguage.XSLT ? "XTTE0590" : "XPTY0004";
                 contextValue = rules.Coerce(contextValue, type, SequenceType.AnySequence, Configuration,
                     () => new RoleDiagnostic(RoleDiagnostic.Misc, "defaulted global context item", 0, errorCode),
                     Loc.None).Materialize();

@@ -12,6 +12,8 @@ using Saxon.Str;
 using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Value;
+using Feature = Saxon.Lib.Feature;
+using NamespaceConstant = Saxon.Lib.NamespaceConstant;
 using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Cmd;
@@ -935,7 +937,7 @@ public class Query
         {
             var config = Configuration;
             var builder = _processor!.NewDocumentBuilder();
-            builder.TreeModel = exp.IsUpdateQuery ? TreeModel.LinkedTree : config.DefaultTreeModel;
+            builder.UnderlyingTreeModel = exp.IsUpdateQuery ? Om.TreeModel.LinkedTree : config.DefaultTreeModel;
             if (ShowTime)
             {
                 config.Logger.LogInfo("Processing " + sourceInput.SystemId);

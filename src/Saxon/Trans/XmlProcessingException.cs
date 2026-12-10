@@ -31,7 +31,7 @@ public class XmlProcessingException : IXmlProcessingError
     /// <summary>XSLT if the error is located in an instruction or an attribute of a stylesheet
     /// element, otherwise XPath.</summary>
     public HostLanguage HostLanguage =>
-        Location is Instruction or AttributeLocation ? HostLanguage.Xslt : HostLanguage.XPath;
+        Location is Instruction or AttributeLocation ? HostLanguage.XSLT : HostLanguage.XPATH;
 
     /// <inheritdoc/>
     public bool IsStaticError => XPathException.IsStaticError;

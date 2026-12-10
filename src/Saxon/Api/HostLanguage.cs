@@ -6,24 +6,26 @@
 
 namespace Saxon.Api;
 
-/// <summary>The language a piece of Saxon is working for. (Java <c>HostLanguage</c>.)</summary>
+/// <summary>The language a piece of Saxon is working for. (Java <c>HostLanguage</c>; the members have the Java's and SaxonCS's names.)</summary>
+#pragma warning disable CA1707 // Named as in SaxonCS (and the Java)
 public enum HostLanguage
 {
     /// <summary>Not known.</summary>
-    Unknown,
+    UNKNOWN,
 
     /// <summary>XSLT.</summary>
-    Xslt,
+    XSLT,
 
     /// <summary>XQuery.</summary>
-    XQuery,
+    XQUERY,
 
     /// <summary>XML Schema.</summary>
-    XmlSchema,
+    XML_SCHEMA,
 
     /// <summary>XPath.</summary>
-    XPath,
+    XPATH,
 
     /// <summary>An XSLT pattern.</summary>
-    XsltPattern,
+    XSLT_PATTERN,
 }
+#pragma warning restore CA1707

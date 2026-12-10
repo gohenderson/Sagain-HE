@@ -51,7 +51,7 @@ public class XdmFunctionItem : XdmItem
         {
             throw new ArgumentNullException(nameof(name));
         }
-        var f = processor.UnderlyingConfiguration.GetSystemFunction(name.StructuredQName, arity);
+        var f = processor.Implementation.GetSystemFunction(name.StructuredQName, arity);
         return f is null ? null : new XdmFunctionItem(f);
     }
 
@@ -131,7 +131,7 @@ public class XdmFunctionItem : XdmItem
             var fi = (IFunctionItem)UnderlyingValue;
             var type = fi.FunctionItemType;
             var argVals = new ISequence[arguments.Length];
-            var config = processor.UnderlyingConfiguration;
+            var config = processor.Implementation;
             var coercionRules = CoercionRules.ForVersion(config, 31);
             for (var i = 0; i < arguments.Length; i++)
             {

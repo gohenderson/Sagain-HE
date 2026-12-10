@@ -14,6 +14,8 @@ using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Trans.Packages;
 using Saxon.Value;
+using Feature = Saxon.Lib.Feature;
+using NamespaceConstant = Saxon.Lib.NamespaceConstant;
 using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Cmd;
@@ -282,7 +284,7 @@ public class Transform
         }
         SchemaAware = options.TestIfSchemaAware();
         _processor = new Processor(true);
-        var config = _processor.UnderlyingConfiguration;
+        var config = _processor.Implementation;
         config.Logger = new StandardLogger(ErrorOutput);
         _traceDestination = new StandardLogger(ErrorOutput);
         InitializeConfiguration(config);
@@ -974,7 +976,7 @@ public class Transform
 
     /// <summary>The configuration.</summary>
     protected Configuration Configuration =>
-        (_processor ?? throw new InvalidOperationException("No processor yet")).UnderlyingConfiguration;
+        (_processor ?? throw new InvalidOperationException("No processor yet")).Implementation;
 
     /// <summary>Ends the command: reports the message and throws <see cref="CommandExitException"/>
     /// with the exit code (or, with <c>-quit:off</c>, an <see cref="InvalidOperationException"/>,
@@ -1281,8 +1283,8 @@ public class Transform
                 {
                     var builder = processor.NewDocumentBuilder();
                     builder.DtdValidation = Configuration.GetBooleanProperty(Feature.DtdValidation);
-                    builder.WhitespaceStrippingPolicy = sheet.WhitespaceStrippingPolicy;
-                    builder.TreeModel = Configuration.DefaultTreeModel;
+                    builder.WhitespacePolicy = sheet.WhitespaceStrippingPolicy;
+                    builder.UnderlyingTreeModel = Configuration.DefaultTreeModel;
                     // (The Java adds a filter to strip type annotations, and the stylesheet's
                     // imported schema: Saxon-HE has no schemas.)
                     var node = builder.Build(source);

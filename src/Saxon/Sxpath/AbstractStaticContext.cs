@@ -109,7 +109,7 @@ public abstract class AbstractStaticContext : IStaticContext
             var manager = PackageData.DecimalFormatManagerOrNull;
             if (manager is null)
             {
-                manager = new Trans.DecimalFormatManager(Api.HostLanguage.XPath, XPathLanguageLevel);
+                manager = new Trans.DecimalFormatManager(Api.HostLanguage.XPATH, XPathLanguageLevel);
                 PackageData.DecimalFormatManager = manager;
             }
             return manager;

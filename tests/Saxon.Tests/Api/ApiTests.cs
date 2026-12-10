@@ -229,14 +229,14 @@ public class ApiTests
     [Fact]
     public void ThePortReadsXml10Only()
     {
-        Assert.Equal("1.0", _proc.XmlVersion);
-        Assert.Throws<NotSupportedException>(() => _proc.XmlVersion = "1.1");
-        Assert.Throws<ArgumentException>(() => _proc.XmlVersion = "2.0");
+        Assert.Equal(1.0m, _proc.XmlVersion);
+        Assert.Throws<NotSupportedException>(() => _proc.XmlVersion = 1.1m);
+        Assert.Throws<ArgumentException>(() => _proc.XmlVersion = 2.0m);
         Assert.Throws<NotSupportedException>(() => _proc.NewDocumentBuilder().DtdValidation = true);
         Assert.Throws<NotSupportedException>(() => _proc.NewXPathCompiler().SchemaAware = true);
         Assert.False(_proc.IsSchemaAware);
-        Assert.Equal("HE", _proc.SaxonEdition);
-        Assert.Equal("13.1", _proc.SaxonProductVersion);
+        Assert.Equal("HE", _proc.Edition);
+        Assert.Equal("13.1", _proc.ProductVersion);
     }
 
     [Fact]

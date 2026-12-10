@@ -249,13 +249,13 @@ public class ApiReferenceTests
         T("ws.all", () =>
         {
             var b = proc.NewDocumentBuilder();
-            b.WhitespaceStrippingPolicy = WhitespaceStrippingPolicy.All;
+            b.WhitespacePolicy = WhitespacePolicy.StripAll;
             return Build(b, "<a> <b/> </a>");
         });
         T("ws.custom", () =>
         {
             var b = proc.NewDocumentBuilder();
-            b.WhitespaceStrippingPolicy = WhitespaceStrippingPolicy.MakeCustomPolicy(q => q.LocalName == "a");
+            b.WhitespacePolicy = WhitespacePolicy.MakeCustomPolicy(q => q.LocalName == "a");
             return Build(b, "<a> <b> </b> </a>");
         });
         T("db.notWf", () => Build(db, "<a>"));
@@ -490,7 +490,7 @@ public class ApiReferenceTests
         T("rr.selectorFirst", () =>
         {
             var p2 = new Processor(false);
-            p2.UnderlyingConfiguration.ResourceResolver = Supply(du, "<d>config</d>");
+            p2.Implementation.ResourceResolver = Supply(du, "<d>config</d>");
             var s = p2.NewXPathCompiler().Compile(docXp).Load();
             s.ResourceResolver = Supply(du, "<d>sel</d>");
             return s.Evaluate();
@@ -498,7 +498,7 @@ public class ApiReferenceTests
         T("rr.selectorFallback", () =>
         {
             var p2 = new Processor(false);
-            p2.UnderlyingConfiguration.ResourceResolver = Supply(du, "<d>config</d>");
+            p2.Implementation.ResourceResolver = Supply(du, "<d>config</d>");
             var s = p2.NewXPathCompiler().Compile(docXp).Load();
             s.ResourceResolver = Supply("http://example.com/other.xml", "<d>other</d>");
             return s.Evaluate();

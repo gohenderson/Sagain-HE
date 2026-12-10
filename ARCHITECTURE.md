@@ -2522,14 +2522,13 @@ Differences:
 - Saxon-HE has no schema, so there is no `SchemaManager`, `SchemaValidator`, `XsdCompiler` or
   `useSchema`; `ItemTypeFactory`'s schema methods throw, and asking an `XPathCompiler` to be
   schema-aware throws `NotSupportedException`. The port's parser reads XML 1.0 only and
-  can't validate against a DTD: setting `Processor.XmlVersion` to "1.1" or
+  can't validate against a DTD: setting `Processor.XmlVersion` to 1.1 or
   `DocumentBuilder.DtdValidation` to true throws `NotSupportedException`. There is no
   configuration file (`Processor(Source)`). Configuration features are in "Configuration
   features" below.
 - There are no SAX, StAX or DOM bridges (`BuildingContentHandler`, `BuildingStreamWriter`,
   `SAXDestination`, `DOMDestination`), and `DocumentBuilder.Wrap` takes only an
-  `INodeInfo`. `DocumentBuilder` reads a `StreamSource`, and has no error reporter (the
-  parser's errors are exceptions).
+  `INodeInfo`. `DocumentBuilder` reads a `StreamSource`.
 - New in the port, as SaxonCS has them: `DocumentBuilder.Build` also takes a `Uri`, a
   `Stream`, a `TextReader` or an `XmlReader`. A `Uri` must be absolute and is the document's
   base URI, its fragment ignored, and it's read as a `FileInfo` is (only `file:` URIs,
@@ -2570,6 +2569,48 @@ Differences:
     `IsTypeError`, `IsWarning` and `UnderlyingException`.
   - Engine code that imports both `Saxon.Api` and `Saxon.Lib` names the engine's
     `ResourceRequest` or `IResource` with an alias.
+- Constants and enums take SaxonCS's names too, new in the port:
+  - `Saxon.Api.Feature` is a class (not generic) whose fields have the Java's names
+    (`Feature.LINE_NUMBERING`), and `Saxon.Api.FeatureKeys` and `Saxon.Api.NamespaceConstant`
+    give the Java's string constants with their Java names (`NamespaceConstant` has SaxonCS's
+    selection, `FN`, `MAP` and so on). The engine's own, with .NET names, stay in `Saxon.Lib`
+    (`Lib.Feature<T>`, `Lib.FeatureKeys`, `Lib.NamespaceConstant`), and engine code that
+    imports both namespaces names them with an alias. `Processor.SetProperty` and
+    `GetProperty` take a `Feature` or its name; s9api's `SetConfigurationProperty` stays.
+  - `HostLanguage`'s members have the Java's names (`XSLT`, `XQUERY`, `XML_SCHEMA`, `XPATH`,
+    `XSLT_PATTERN`, `UNKNOWN`).
+  - `TreeModel` is an enum (`TinyTree`, `TinyTreeCondensed`, `LinkedTree`, `Unspecified`) on
+    `DocumentBuilder` and `XdmDestination`; the engine's tree models stay `Om.TreeModel`.
+    `Unspecified` means the configuration's default tree model for a `DocumentBuilder`, and
+    the tiny tree for an `XdmDestination`.
+  - `WhitespaceStrippingPolicy` is `WhitespacePolicy`, with `PreserveAll`, `StripAll`,
+    `StripIgnorable` and `Unspecified`, a public constructor from an `XsltPackage`, and
+    `Implementation`; `DocumentBuilder.WhitespaceStrippingPolicy` is `WhitespacePolicy`.
+  - `SchemaValidationMode` is an enum; `Strict` and `Lax` throw `NotSupportedException`
+    where they are set, as Saxon-HE can't validate. `DocumentBuilder.TopLevelElementName` is
+    kept and not checked, as in Saxon-HE's Java, where only validation uses it.
+  - `XsltExecutable.ParameterDetails` is the top-level `ParameterDetails`, with SaxonCS's
+    `DeclaredType`, `Required` and `Location` (s9api's `DeclaredItemType`,
+    `DeclaredCardinality` and `UnderlyingDeclaredType` stay).
+  - `Saxon.Api.CommandExitException` has SaxonCS's `getCode()`; the engine's
+    `Saxon.CommandExitException`, which the commands throw, derives from it.
+    `IProcessorInitializer` is there for code that implements it; the command line's `-init`
+    still isn't available.
+- `Processor` has SaxonCS's members: `UnderlyingConfiguration` is `Implementation`,
+  `SaxonEdition` and `SaxonProductVersion` are `Edition` and `ProductVersion`, `ProductTitle`
+  is the `-t` banner, and `XmlVersion` is a `decimal`. `ErrorWriter` sets the configuration's
+  `Logger` to a `StandardLogger` on the writer. `DeclareCollation` also takes a `Uri`, a
+  `CompareInfo` and `CompareOptions`; `GetSystemFunction`, `ParseItemType` (giving the shared
+  instance for a built-in type) and `ParseSequenceType`; `RegisterExtensionFunction` also
+  takes a name, a function type and a `Func<XdmValue[], XdmValue>`; `RegisterFileExtension`,
+  `GetMediaTypeForFileExtension` and `SetCatalogFiles` do what the command line's options do.
+  `Processor(Stream)` and `Processor(Stream, Uri)` read a configuration file in SaxonCS; here
+  they throw `NotSupportedException`, as `-config` does.
+- `DocumentBuilder` has SaxonCS's `ErrorReporter` (given a parse error before `Build` throws,
+  as the Java's parse options' error reporter is), `XmlDocumentResolver` and `XmlResolver`
+  (asked in turn for the document `Build(Uri)` reads, before it's fetched as usual),
+  `SchemaValidationMode` and `TopLevelElementName`. Document projection is Saxon-EE's, so there
+  is no `DocumentProjectionQuery`.
 - `doc()` and `document()` read a tree that a resource resolver gives as a `NodeSource`. This
   is the Java's `sourceIsTree` branch of `DocumentFn.makeDoc`, through
   `Controller.PrepareInputTree`. An `IResource` that is a node arrives as one.

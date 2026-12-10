@@ -13,10 +13,10 @@ namespace Saxon.Api;
 
 /// <summary>Which whitespace text nodes a <see cref="DocumentBuilder"/> strips when it builds a tree.</summary>
 /// <remarks>
-/// <see cref="Ignorable"/> strips whitespace that a DTD or schema says is ignorable; the port's
+/// <see cref="StripIgnorable"/> strips whitespace that a DTD or schema says is ignorable; the port's
 /// parser doesn't validate, so it strips nothing (as <see cref="IgnorableSpaceStrippingRule"/> says).
 /// </remarks>
-public sealed class WhitespaceStrippingPolicy
+public sealed class WhitespacePolicy
 {
     // Java's Whitespace.NONE, IGNORABLE, ALL, UNSPECIFIED and XSLT.
     internal const int PolicyNone = 0;
@@ -29,32 +29,32 @@ public sealed class WhitespaceStrippingPolicy
     private ISpaceStrippingRule? _stripperRules;
 
     /// <summary>No whitespace is stripped.</summary>
-    public static readonly WhitespaceStrippingPolicy None = new(PolicyNone);
+    public static readonly WhitespacePolicy PreserveAll = new(PolicyNone);
 
     /// <summary>Whitespace in element-only content (as a DTD or schema says) is stripped.</summary>
-    public static readonly WhitespaceStrippingPolicy Ignorable = new(PolicyIgnorable);
+    public static readonly WhitespacePolicy StripIgnorable = new(PolicyIgnorable);
 
     /// <summary>All whitespace text nodes are stripped, except within <c>xml:space="preserve"</c>.</summary>
-    public static readonly WhitespaceStrippingPolicy All = new(PolicyAll);
+    public static readonly WhitespacePolicy StripAll = new(PolicyAll);
 
     /// <summary>No policy is given: the default applies.</summary>
-    public static readonly WhitespaceStrippingPolicy Unspecified = new(PolicyUnspecified);
+    public static readonly WhitespacePolicy Unspecified = new(PolicyUnspecified);
 
     /// <summary>
     /// A policy that strips whitespace text nodes in the elements a test picks, and keeps them
     /// in the others (<c>xml:space</c> is respected).
     /// </summary>
     /// <param name="elementTest">Whether to strip whitespace in an element, by its name.</param>
-    public static WhitespaceStrippingPolicy MakeCustomPolicy(Func<QName, bool> elementTest)
+    public static WhitespacePolicy MakeCustomPolicy(Predicate<QName> elementTest)
     {
         if (elementTest is null)
         {
             throw new ArgumentNullException(nameof(elementTest));
         }
-        return new WhitespaceStrippingPolicy(PolicyXslt) { _stripperRules = new CustomRule(elementTest) };
+        return new WhitespacePolicy(PolicyXslt) { _stripperRules = new CustomRule(elementTest) };
     }
 
-    private sealed class CustomRule(Func<QName, bool> elementTest) : ISpaceStrippingRule
+    private sealed class CustomRule(Predicate<QName> elementTest) : ISpaceStrippingRule
     {
         public int IsSpacePreserving(INodeName nodeName, ISchemaType? schemaType) =>
             elementTest(new QName(nodeName.StructuredQName)) ? Stripper.AlwaysStrip : Stripper.AlwaysPreserve;
@@ -62,7 +62,7 @@ public sealed class WhitespaceStrippingPolicy
         public ProxyReceiver? MakeStripper(IReceiver nextReceiver) => new Stripper(this, nextReceiver);
     }
 
-    private WhitespaceStrippingPolicy(int policy)
+    private WhitespacePolicy(int policy)
     {
         _policy = policy;
         _stripperRules = policy switch
@@ -74,15 +74,28 @@ public sealed class WhitespaceStrippingPolicy
         };
     }
 
+    /// <summary>The policy of a compiled stylesheet package: its <c>xsl:strip-space</c> and <c>xsl:preserve-space</c>.</summary>
+    /// <param name="pack">The package.</param>
+    public WhitespacePolicy(XsltPackage pack)
+        : this((pack ?? throw new ArgumentNullException(nameof(pack))).UnderlyingPreparedPackage)
+    {
+    }
+
     /// <summary>The policy of a stylesheet package: its <c>xsl:strip-space</c> and <c>xsl:preserve-space</c>.</summary>
     /// <param name="pack">The package.</param>
-    internal WhitespaceStrippingPolicy(StylesheetPackage pack)
+    internal WhitespacePolicy(StylesheetPackage pack)
     {
         _policy = PolicyXslt;
         _stripperRules = pack.StripperRules;
     }
 
     internal int Ordinal => _policy;
+
+    /// <summary>
+    /// The engine's rule for which whitespace text nodes to strip, or null for
+    /// <see cref="Unspecified"/>.
+    /// </summary>
+    public ISpaceStrippingRule? Implementation => _stripperRules;
 
     internal ISpaceStrippingRule? SpaceStrippingRule => _stripperRules;
 

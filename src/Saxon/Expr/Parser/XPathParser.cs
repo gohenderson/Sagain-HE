@@ -23,6 +23,7 @@ using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
+using NamespaceConstant = Saxon.Lib.NamespaceConstant;
 
 namespace Saxon.Expr.Parser;
 

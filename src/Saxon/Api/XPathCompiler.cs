@@ -32,7 +32,7 @@ public class XPathCompiler
     internal XPathCompiler(Processor processor)
     {
         Processor = processor;
-        _evaluator = new XPathEvaluator(processor.UnderlyingConfiguration);
+        _evaluator = new XPathEvaluator(processor.Implementation);
         _env = _evaluator.StaticContext;
     }
 
@@ -250,7 +250,7 @@ public class XPathCompiler
         Lib.IStringCollator? c;
         try
         {
-            c = Processor.UnderlyingConfiguration.GetCollation(uri);
+            c = Processor.Implementation.GetCollation(uri);
         }
         catch (XPathException)
         {
@@ -286,7 +286,7 @@ public class XPathCompiler
         get => _env.OptimizerOptions.Options == 0;
         set => _env.SetOptimizerOptions(value
             ? new OptimizerOptions(0)
-            : Processor.UnderlyingConfiguration.OptimizerOptions);
+            : Processor.Implementation.OptimizerOptions);
     }
 
     /// <summary>Compiles an expression.</summary>
@@ -327,7 +327,7 @@ public class XPathCompiler
         _env.ContainingLocation = new Loc(BaseUri?.ToString(), 1, 1);
         if (ic.IsAllowUndeclaredVariables || _env.XPathVersion >= 40)
         {
-            eval = new XPathEvaluator(Processor.UnderlyingConfiguration);
+            eval = new XPathEvaluator(Processor.Implementation);
             ic = new IndependentContext(_env);
             eval.StaticContext = ic;
             foreach (var v in _env.ExternalVariables)

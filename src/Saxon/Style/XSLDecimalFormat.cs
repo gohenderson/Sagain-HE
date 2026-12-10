@@ -94,7 +94,7 @@ public class XSLDecimalFormat : StyleElement
         {
             var formatName = MakeQName(_name, null, "name");
             _symbols = dfm.ObtainNamedDecimalFormat(formatName);
-            _symbols.SetHostLanguage(HostLanguage.Xslt, 30);
+            _symbols.SetHostLanguage(HostLanguage.XSLT, 30);
         }
     }
 

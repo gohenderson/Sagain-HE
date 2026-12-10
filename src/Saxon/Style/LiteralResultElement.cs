@@ -16,6 +16,7 @@ using Saxon.Trans;
 using Saxon.Tree.Linked;
 using Saxon.Tree.Util;
 using Saxon.Type;
+using NamespaceConstant = Saxon.Lib.NamespaceConstant;
 
 namespace Saxon.Style;
 

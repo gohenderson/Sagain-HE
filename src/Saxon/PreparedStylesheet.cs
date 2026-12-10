@@ -39,7 +39,7 @@ public class PreparedStylesheet : Executable
         : base((compilation ?? throw new ArgumentNullException(nameof(compilation))).Configuration)
     {
         var compilerInfo = compilation.CompilerInfo;
-        HostLanguage = HostLanguage.Xslt;
+        HostLanguage = HostLanguage.XSLT;
         if (compilerInfo.IsSchemaAware)
         {
             Configuration.CheckLicensedFeature(Configuration.LicenseFeature.EnterpriseXslt, "schema-aware XSLT", -1);
@@ -94,7 +94,7 @@ public class PreparedStylesheet : Executable
                 if (CompileTimeParams.Get(req) is null && parameters.Get(req) is null)
                 {
                     throw new XPathException("No value supplied for required parameter " + req.DisplayName)
-                        .WithErrorCode(HostLanguage == HostLanguage.XQuery ? "XPDY0002" : "XTDE0050");
+                        .WithErrorCode(HostLanguage == HostLanguage.XQUERY ? "XPDY0002" : "XTDE0050");
                 }
             }
         }

@@ -50,14 +50,14 @@ public class PipelineConfiguration
     /// <summary>The configuration.</summary>
     public Configuration Configuration { get; set; }
 
-    /// <summary>The host language, <see cref="Api.HostLanguage.Unknown"/> unless set.</summary>
-    public HostLanguage HostLanguage { get; set; } = HostLanguage.Unknown;
+    /// <summary>The host language, <see cref="Api.HostLanguage.UNKNOWN"/> unless set.</summary>
+    public HostLanguage HostLanguage { get; set; } = HostLanguage.UNKNOWN;
 
     /// <summary>The version of the host language, times ten (31 for 3.1, the default).</summary>
     public int HostLanguageVersion { get; private set; } = 31;
 
     /// <summary>Whether the pipeline is working for XSLT (Java <c>isXSLT()</c>).</summary>
-    public bool IsXslt => HostLanguage == HostLanguage.Xslt;
+    public bool IsXslt => HostLanguage == HostLanguage.XSLT;
 
     /// <summary>Sets the host language and its version.</summary>
     /// <param name="language">The language.</param>

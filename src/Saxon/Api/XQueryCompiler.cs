@@ -30,8 +30,8 @@ public class XQueryCompiler
     internal XQueryCompiler(Processor processor)
     {
         Processor = processor;
-        UnderlyingStaticContext = processor.UnderlyingConfiguration.NewStaticQueryContext();
-        _errorReporter = processor.UnderlyingConfiguration.MakeErrorReporter();
+        UnderlyingStaticContext = processor.Implementation.NewStaticQueryContext();
+        _errorReporter = processor.Implementation.MakeErrorReporter();
         UnderlyingStaticContext.ErrorReporter = _errorReporter;
     }
 
@@ -92,7 +92,7 @@ public class XQueryCompiler
             {
                 var incident = code is null ? new XmlProcessingIncident(message) : new XmlProcessingIncident(message, code);
                 incident.Location = location ?? Loc.None;
-                incident.HostLanguage = HostLanguage.XQuery;
+                incident.HostLanguage = HostLanguage.XQUERY;
                 value.Report(incident.AsWarning());
             };
         }
@@ -240,7 +240,7 @@ public class XQueryCompiler
     {
         get => UnderlyingStaticContext.OptimizerOptions.Options == 0;
         set => UnderlyingStaticContext.OptimizerOptions =
-            value ? new OptimizerOptions(0) : Processor.UnderlyingConfiguration.OptimizerOptions;
+            value ? new OptimizerOptions(0) : Processor.Implementation.OptimizerOptions;
     }
 
     /// <summary>Compiles a library module separately. Saxon-HE can't, so this always fails.</summary>
