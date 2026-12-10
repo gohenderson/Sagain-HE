@@ -353,10 +353,18 @@ public class Processor : Configuration.IApiProvider
         public XdmValue Call(XdmValue[] arguments) => function(arguments);
     }
 
-    /// <summary>Registers an extension function.</summary>
+    /// <summary>
+    /// Registers an extension function whose calls are made by the definition, over XDM values.
+    /// </summary>
     /// <param name="function">The function.</param>
     /// <exception cref="ArgumentException">The function can't be registered.</exception>
-    public void RegisterExtensionFunction(ExtensionFunctionDefinition function)
+    public void RegisterExtensionFunction(ExtensionFunctionDefinition function) =>
+        RegisterExtensionFunction((function ?? throw new ArgumentNullException(nameof(function))).ToEngine(this));
+
+    /// <summary>Registers an extension function written over the engine's types.</summary>
+    /// <param name="function">The function.</param>
+    /// <exception cref="ArgumentException">The function can't be registered.</exception>
+    public void RegisterExtensionFunction(Lib.ExtensionFunctionDefinition function)
     {
         try
         {
@@ -550,7 +558,7 @@ public class Processor : Configuration.IApiProvider
         }
     }
 
-    private sealed class ExtensionFunctionDefinitionWrapper : ExtensionFunctionDefinition
+    private sealed class ExtensionFunctionDefinitionWrapper : Lib.ExtensionFunctionDefinition
     {
         private readonly IExtensionFunction _function;
 
@@ -575,13 +583,13 @@ public class Processor : Configuration.IApiProvider
 
         public override bool HasSideEffects => false;
 
-        public override ExtensionFunctionCall MakeCallExpression() => new WrapperCall(_function);
+        public override Lib.ExtensionFunctionCall MakeCallExpression() => new WrapperCall(_function);
 
         private static SequenceType ToUnderlying(XdmSequenceType declared) =>
             SequenceType.MakeSequenceType(declared.ItemType.UnderlyingItemType,
                 Cardinality.StaticPropertyFromOccurrenceIndicator(declared.Occurrence));
 
-        private sealed class WrapperCall : ExtensionFunctionCall
+        private sealed class WrapperCall : Lib.ExtensionFunctionCall
         {
             private readonly IExtensionFunction _function;
 

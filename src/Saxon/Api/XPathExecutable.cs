@@ -78,20 +78,27 @@ public class XPathExecutable
         return v is null ? null : new ConstructedItemType(v.RequiredType.PrimaryType, _processor.Implementation);
     }
 
-    /// <summary>The required cardinality of an external variable (<see cref="OccurrenceIndicator.ZeroOrMore"/>
-    /// if there is no such variable).</summary>
+    /// <summary>
+    /// The required cardinality of an external variable, as an occurrence indicator
+    /// (<see cref="XdmSequenceType.ONE"/>, <see cref="XdmSequenceType.ZERO_OR_ONE"/> and so on);
+    /// <see cref="XdmSequenceType.ZERO_OR_MORE"/> if there is no such variable.
+    /// </summary>
     /// <param name="variableName">The variable's name.</param>
-    public OccurrenceIndicator GetRequiredCardinalityForVariable(QName variableName)
+    public char GetRequiredCardinalityForVariable(QName variableName)
     {
         if (variableName is null)
         {
             throw new ArgumentNullException(nameof(variableName));
         }
         var v = _env.GetExternalVariable(variableName.StructuredQName);
-        return v is null
+        var occurrence = v is null
             ? OccurrenceIndicator.ZeroOrMore
             : Cardinality.GetOccurrenceIndicatorForCardinality(v.RequiredType.Cardinality);
+        return XdmSequenceType.MakeSequenceType(XdmAnyItemType.Instance, occurrence).OccurrenceIndicator;
     }
+
+    /// <summary>The names of the external variables, as <see cref="QName"/>s: <see cref="ExternalVariables"/>.</summary>
+    public System.Collections.IEnumerator EnumerateExternalVariables() => ExternalVariables.GetEnumerator();
 
     /// <summary>The underlying compiled expression.</summary>
     public XPathExpression UnderlyingExpression { get; }

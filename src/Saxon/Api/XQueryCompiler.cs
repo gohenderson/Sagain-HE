@@ -149,7 +149,7 @@ public class XQueryCompiler
 
     /// <summary>Whether queries are compiled for streaming. Always false: it needs Saxon-EE.</summary>
     /// <exception cref="NotSupportedException">Set to true.</exception>
-    public bool Streaming
+    public bool StreamingEnabled
     {
         get => false;
         set
@@ -185,7 +185,7 @@ public class XQueryCompiler
 
     /// <summary>The XQuery version: "3.1" or "4.0".</summary>
     /// <exception cref="ArgumentException">The version is neither.</exception>
-    public string LanguageVersion
+    public string XQueryLanguageVersion
     {
         get => _languageVersion == 40 ? "4.0" : "3.1";
         set
@@ -217,11 +217,15 @@ public class XQueryCompiler
     /// <param name="uri">The collation URI.</param>
     public void DeclareDefaultCollation(string uri) => UnderlyingStaticContext.DeclareDefaultCollation(uri);
 
-    /// <summary>The default collation's URI.</summary>
-    public string? DefaultCollationName => UnderlyingStaticContext.DefaultCollationName;
+    /// <summary>The default collation's URI. Setting it is <see cref="DeclareDefaultCollation"/>.</summary>
+    public string? DefaultCollationName
+    {
+        get => UnderlyingStaticContext.DefaultCollationName;
+        set => DeclareDefaultCollation(value ?? throw new ArgumentNullException(nameof(value)));
+    }
 
     /// <summary>The required type of the context item, or null if none was set.</summary>
-    public XdmItemType? RequiredContextItemType
+    public XdmItemType? ContextItemType
     {
         get => _requiredContextItemType;
         set

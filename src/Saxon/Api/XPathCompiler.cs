@@ -8,6 +8,7 @@
 using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
+using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Str;
 using Saxon.Sxpath;
@@ -68,7 +69,7 @@ public class XPathCompiler
     /// <summary>The XPath version: "2.0", "3.0", "3.1" or "4.0". "1.0" means 2.0 in backwards
     /// compatibility mode, and "3.05" means 3.0.</summary>
     /// <exception cref="ArgumentException">Any other version.</exception>
-    public string LanguageVersion
+    public string XPathLanguageVersion
     {
         get => _env.XPathVersion switch
         {
@@ -232,7 +233,7 @@ public class XPathCompiler
     }
 
     /// <summary>The required type of the context item, or null if not set.</summary>
-    public XdmItemType? RequiredContextItemType
+    public XdmItemType? ContextItemType
     {
         get => _requiredContextItemType;
         set
@@ -240,6 +241,40 @@ public class XPathCompiler
             _requiredContextItemType = value ?? throw new ArgumentNullException(nameof(value));
             _env.SetRequiredContextItemType(value.UnderlyingItemType);
         }
+    }
+
+    /// <summary>
+    /// Makes the functions a compiled XSLT package exposes (public or final) available to the
+    /// expressions this compiler compiles, after all the others.
+    /// </summary>
+    /// <param name="libraryPackage">The package.</param>
+    public void AddXsltFunctionLibrary(XsltPackage libraryPackage)
+    {
+        if (libraryPackage is null)
+        {
+            throw new ArgumentNullException(nameof(libraryPackage));
+        }
+        _cache?.Clear();
+        ((FunctionLibraryList)_env.FunctionLibrary).AddFunctionLibrary(libraryPackage.UnderlyingPreparedPackage.PublicFunctions);
+    }
+
+    /// <summary>
+    /// The namespace URI of a lexical QName's prefix, as declared in this compiler. (New in the
+    /// port, as SaxonCS has it.)
+    /// </summary>
+    /// <param name="lexicalName">The name, such as <c>p:local</c> or <c>local</c>.</param>
+    /// <param name="useDefault">Whether a name with no prefix takes the default namespace for
+    /// elements and types; if not, it is in no namespace.</param>
+    /// <returns>The URI, empty for no namespace, or null if the prefix isn't declared.</returns>
+    public string? GetNamespaceURI(string lexicalName, bool useDefault)
+    {
+        if (lexicalName is null)
+        {
+            throw new ArgumentNullException(nameof(lexicalName));
+        }
+        var colon = lexicalName.IndexOf(':');
+        var prefix = colon < 0 ? "" : lexicalName.Substring(0, colon);
+        return _env.NamespaceResolver.GetUriForPrefix(prefix, useDefault)?.ToString();
     }
 
     /// <summary>Sets the default collation.</summary>

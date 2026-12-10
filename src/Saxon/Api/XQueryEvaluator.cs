@@ -101,8 +101,56 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
         }
     }
 
-    /// <summary>The context item, or null if none was set.</summary>
-    public XdmItem? ContextItem => XdmItem.WrapItem(UnderlyingQueryContext.ContextItem);
+    /// <summary>The context item for the query body, or null if none was set. Setting it is
+    /// <see cref="SetContextItem"/>.</summary>
+    /// <exception cref="SaxonApiException">On set: the query's context item isn't external.</exception>
+    public XdmItem? ContextItem
+    {
+        get => XdmItem.WrapItem(UnderlyingQueryContext.ContextItem);
+        set => SetContextItem(value);
+    }
+
+    /// <summary>The processor that compiled the query.</summary>
+    public Processor Processor => _processor;
+
+    /// <summary>
+    /// Whether to validate source documents against a schema. Saxon-HE has no schema processor,
+    /// so <see cref="SchemaValidationMode.Strict"/> and <see cref="SchemaValidationMode.Lax"/>
+    /// throw <see cref="NotSupportedException"/>.
+    /// </summary>
+    public SchemaValidationMode SchemaValidationMode
+    {
+        get => _schemaValidationMode;
+        set => _schemaValidationMode = SchemaValidationModes.Check(value);
+    }
+
+    private SchemaValidationMode _schemaValidationMode = SchemaValidationMode.Unspecified;
+
+    /// <summary>
+    /// Runs an updating query and gives the documents it changed. XQuery Update needs Saxon-EE,
+    /// so this throws <see cref="NotSupportedException"/>.
+    /// </summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+#pragma warning disable CA1822 // An instance member, as in SaxonCS
+    public XdmNode[] RunUpdate() =>
+        throw new NotSupportedException("XQuery Update is not available in this port");
+
+    /// <summary>
+    /// Runs the query in streaming mode over a document read from a stream. Streaming needs
+    /// Saxon-EE, so this throws <see cref="NotSupportedException"/>.
+    /// </summary>
+    /// <param name="input">The document.</param>
+    /// <param name="baseUri">Its base URI.</param>
+    /// <param name="destination">Where the result would go.</param>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public void RunStreamed(Stream input, Uri baseUri, IDestination destination)
+#pragma warning restore CA1822
+    {
+        _ = input ?? throw new ArgumentNullException(nameof(input));
+        _ = baseUri;
+        _ = destination ?? throw new ArgumentNullException(nameof(destination));
+        throw new NotSupportedException("Streaming is not available in this port");
+    }
 
     /// <summary>The context value, or null if none was set.</summary>
     public XdmValue? ContextValue =>
@@ -198,8 +246,19 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
         set => UnderlyingQueryContext.TraceListener = value;
     }
 
-    /// <summary>Where <c>fn:trace</c> writes, or null to write nothing (when there is no trace listener).</summary>
-    public Logger? TraceFunctionDestination
+    /// <summary>
+    /// Where <c>fn:trace</c> writes: the processor's <see cref="Processor.ErrorWriter"/> unless
+    /// set. Setting null writes nothing (when there is no trace listener). Null is also given
+    /// when <see cref="TraceFunctionLogger"/> is a logger that isn't a writer's.
+    /// </summary>
+    public TextWriter? TraceFunctionDestination
+    {
+        get => (UnderlyingQueryContext.TraceFunctionDestination as StandardLogger)?.Writer;
+        set => UnderlyingQueryContext.TraceFunctionDestination = value is null ? null : new StandardLogger(value);
+    }
+
+    /// <summary>The engine's <see cref="Logger"/> for <c>fn:trace</c>, or null to write nothing.</summary>
+    public Logger? TraceFunctionLogger
     {
         get => UnderlyingQueryContext.TraceFunctionDestination;
         set => UnderlyingQueryContext.TraceFunctionDestination = value;

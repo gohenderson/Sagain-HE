@@ -284,7 +284,7 @@ public class Query
             ParseOptions(options);
             var compiler = processor.NewXQueryCompiler();
             compiler.SchemaAware = schemaAware;
-            compiler.LanguageVersion = LanguageVersion;
+            compiler.XQueryLanguageVersion = LanguageVersion;
             if (Updating)
             {
                 compiler.UpdatingEnabled = true;
@@ -334,7 +334,7 @@ public class Query
                 // The Java writes the compiled expression tree (XQueryExecutable.explain)
                 Quit("Explaining a compiled query (-explain) is not available in this port", 2);
             }
-            compiler.Streaming = Streaming;
+            compiler.StreamingEnabled = Streaming;
 
             Source? sourceInput = null;
             if (SourceXmlFileName is not null)
@@ -402,7 +402,7 @@ public class Query
             }
 
             var evaluator = exp.Load();
-            evaluator.TraceFunctionDestination = _traceDestination;
+            evaluator.TraceFunctionLogger = _traceDestination;
             var now = options.GetOptionValue("now");
             if (now is not null)
             {

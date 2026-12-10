@@ -2632,6 +2632,32 @@ Differences:
     settings), its `GlobalContextItem` is settable, and `GetUnderlyingController` is a property,
     as in SaxonCS. `XsltTransformer` has `Run`, `SetInputStream`, `SetInputTextReader`,
     `Implementation` and `UnderlyingDestination` (the transformer itself, as a destination).
+- The XPath and XQuery classes have SaxonCS's members:
+  - `XPathCompiler.LanguageVersion` and `RequiredContextItemType` are `XPathLanguageVersion`
+    and `ContextItemType`; `AddXsltFunctionLibrary` (the Java's `addXsltFunctionLibrary`, with
+    `StylesheetPackage.PublicFunctions` for `getPublicFunctions`) and `GetNamespaceURI` are
+    added. `XPathExecutable.GetRequiredCardinalityForVariable` gives a `char`, and
+    `EnumerateExternalVariables` is added; `XPathSelector` has `Implementation`.
+  - `XQueryCompiler.LanguageVersion`, `RequiredContextItemType` and `Streaming` are
+    `XQueryLanguageVersion`, `ContextItemType` and `StreamingEnabled`, and
+    `DefaultCollationName` is settable. `XQueryExecutable.GetExternalVariables()` gives each
+    external variable's `ParameterDetails`; it reads the main module's variables, as the
+    executable registers only the required ones.
+  - `XQueryEvaluator.ContextItem` is settable, and it has `Processor`, a
+    `SchemaValidationMode` and a `TextWriter` `TraceFunctionDestination` (the engine's `Logger`
+    is `TraceFunctionLogger`). `RunUpdate` and `RunStreamed` need Saxon-EE, so they throw
+    `NotSupportedException`.
+- `Serializer` has SaxonCS's `QName` constants for the serialization parameters (`METHOD`,
+  `INDENT`, `SAXON_INDENT_SPACES` and the rest), the write-only `OutputFile`, `OutputStream`
+  and `OutputWriter`, `BaseUri`, `UnderlyingDestination`, `SerializeXdmNode`, and character
+  maps as `IDictionary<int, string>` (`GetCharacterMap`, `SetCharacterMap`). `RawDestination`
+  and `NullDestination` have `BaseUri`, `XdmDestination` has `getDestinationBaseURI` and
+  `setDestinationBaseURI`, and `JsonBuilder` keeps SaxonCS's obsolete `parseJson`.
+- `Saxon.Api.ExtensionFunctionDefinition`, `ExtensionFunctionCall`, `DynamicContext` and
+  `StaticContext` are SaxonCS's extension functions over XDM values, new in the port. A
+  definition is registered as an engine `Lib.ExtensionFunctionDefinition` that converts the
+  types and values; `Processor.RegisterExtensionFunction` takes either kind.
+  `CopyLocalData` is never called, as in the Java, where it is deprecated.
 - `doc()` and `document()` read a tree that a resource resolver gives as a `NodeSource`. This
   is the Java's `sourceIsTree` branch of `DocumentFn.makeDoc`, through
   `Controller.PrepareInputTree`. An `IResource` that is a node arrives as one.
