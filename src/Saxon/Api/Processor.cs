@@ -179,6 +179,63 @@ public class Processor : Configuration.IApiProvider
     public void RegisterCollection(string collectionUri, Lib.IResourceCollection collection) =>
         UnderlyingConfiguration.RegisterCollection(collectionUri, collection);
 
+    /// <summary>Registers a collection of resources, to be found by its URI before the <see cref="CollectionFinder"/> is asked.</summary>
+    /// <param name="collectionUri">The collection's absolute URI.</param>
+    /// <param name="collection">The resources.</param>
+    public void RegisterCollection(Uri collectionUri, IEnumerable<IResource> collection)
+    {
+        if (collectionUri is null)
+        {
+            throw new ArgumentNullException(nameof(collectionUri));
+        }
+        if (collection is null)
+        {
+            throw new ArgumentNullException(nameof(collection));
+        }
+        var uri = collectionUri.ToString();
+        RegisterCollection(uri, new Resource.ExplicitCollection(UnderlyingConfiguration, uri,
+            collection.Select(ApiResources.AsEngineResource).ToList()));
+    }
+
+    /// <summary>
+    /// What finds the resources of a collection (for <c>fn:collection</c> and
+    /// <c>fn:uri-collection</c>) that isn't registered; by default <see cref="StandardCollectionFinder"/>.
+    /// </summary>
+    public CollectionFinder CollectionFinder
+    {
+        get => UnderlyingConfiguration.CollectionFinder is { } finder
+            ? ApiResources.Unwrap(finder, UnderlyingConfiguration)
+            : _ => null;
+        set => UnderlyingConfiguration.CollectionFinder =
+            ApiResources.Wrap(value ?? throw new ArgumentNullException(nameof(value)), UnderlyingConfiguration);
+    }
+
+    /// <summary>The standard collection finder, which reads directories (with the <c>?select=</c> and similar parameters).</summary>
+    public CollectionFinder StandardCollectionFinder =>
+        ApiResources.Unwrap(new Resource.StandardCollectionFinder().FindCollection, UnderlyingConfiguration);
+
+    /// <summary>
+    /// Sets the resource resolver for the documents and other resources that compilers and
+    /// transformations read, unless they have resolvers of their own.
+    /// </summary>
+    /// <param name="resolver">The resolver.</param>
+    /// <param name="combine">
+    /// Whether to ask the resolver before the one already set (true), or in its place (false).
+    /// </param>
+    public void SetResourceResolver(ResourceResolver resolver, bool combine)
+    {
+        var mine = ResourceResolverWrapper.Wrap(resolver ?? throw new ArgumentNullException(nameof(resolver)))!;
+        var current = UnderlyingConfiguration.ResourceResolver;
+        UnderlyingConfiguration.ResourceResolver = combine && current is not null
+            ? new ChainedResourceResolver(mine, current)
+            : mine;
+    }
+
+    private sealed class ChainedResourceResolver(IResourceResolver first, IResourceResolver second) : IResourceResolver
+    {
+        public Source? Resolve(Lib.ResourceRequest request) => first.Resolve(request) ?? second.Resolve(request);
+    }
+
     /// <summary>Registers a simple extension function.</summary>
     /// <param name="function">The function.</param>
     public void RegisterExtensionFunction(IExtensionFunction function) =>

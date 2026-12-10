@@ -19,6 +19,7 @@ using Saxon.Str;
 using Saxon.Style;
 using Saxon.Trans;
 using Saxon.Value;
+using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Tests.Style;
 

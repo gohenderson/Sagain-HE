@@ -10,6 +10,7 @@ using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
+using IResource = Saxon.Lib.IResource;
 
 namespace Saxon.Resource;
 

@@ -51,8 +51,27 @@ public class SaxonApiException : Exception
     public int LineNumber =>
         InnerException is XPathException xe ? xe.Location?.LineNumber ?? -1 : -1;
 
+    /// <summary>The column number where the error happened, or -1 if it isn't known.</summary>
+    public int ColumnNumber =>
+        InnerException is XPathException xe ? xe.Location?.ColumnNumber ?? -1 : -1;
+
     /// <summary>The URI of the module where the error happened, or null if it isn't known.</summary>
     public string? SystemId => InnerException is XPathException xe ? xe.Location?.SystemId : null;
+
+    /// <summary>The URI of the module where the error happened, or null if it isn't known: <see cref="SystemId"/>.</summary>
+    public string? ModuleUri => SystemId;
+
+    /// <summary>The underlying error's own message (<see cref="Message"/>).</summary>
+    public string InnerMessage => InnerException!.Message;
+
+    /// <summary>The underlying error, if it's an <see cref="XPathException"/>.</summary>
+    public XPathException? UnderlyingException => InnerException as XPathException;
+
+    /// <summary>Whether the error is a type error.</summary>
+    public bool IsTypeError => InnerException is XPathException { IsTypeError: true };
+
+    /// <summary>Whether this is a warning, not an error (false unless set).</summary>
+    public bool IsWarning { get; set; }
 
     /// <summary>
     /// The message of an <c>xsl:message terminate="yes"</c> (or <c>xsl:assert</c>) that ended

@@ -74,7 +74,14 @@ public class XQueryCompiler
     }
 
     /// <summary>Receives the static errors and warnings.</summary>
-    public IErrorReporter ErrorReporter
+    public ErrorReporter ErrorReporter
+    {
+        get => ErrorReporterWrapper.Unwrap(UnderlyingErrorReporter)!;
+        set => UnderlyingErrorReporter = ErrorReporterWrapper.Wrap(value ?? throw new ArgumentNullException(nameof(value)))!;
+    }
+
+    /// <summary>The engine's error reporter that <see cref="ErrorReporter"/> sets.</summary>
+    internal IErrorReporter UnderlyingErrorReporter
     {
         get => _errorReporter;
         set
@@ -100,7 +107,7 @@ public class XQueryCompiler
         {
             throw new ArgumentNullException(nameof(errorList));
         }
-        ErrorReporter = new ErrorListReporter(errorList);
+        UnderlyingErrorReporter = new ErrorListReporter(errorList);
     }
 
     /// <summary>Whether queries are compiled with trace code, so that a trace listener hears of
@@ -160,6 +167,16 @@ public class XQueryCompiler
     {
         get => UnderlyingStaticContext.ModuleUriResolver;
         set => UnderlyingStaticContext.ModuleUriResolver = value;
+    }
+
+    /// <summary>
+    /// What finds the library modules a query imports, as an <see cref="Api.XQueryResolver"/>:
+    /// SaxonCS's shape of <see cref="ModuleUriResolver"/>.
+    /// </summary>
+    public XQueryResolver? XQueryResolver
+    {
+        get => (ModuleUriResolver as XQueryResolverWrapper)?.Resolver;
+        set => ModuleUriResolver = value is null ? null : new XQueryResolverWrapper(value);
     }
 
     /// <summary>The encoding of queries compiled from bytes, or null to use their encoding

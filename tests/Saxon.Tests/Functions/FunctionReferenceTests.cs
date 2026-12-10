@@ -48,13 +48,6 @@ public class FunctionReferenceTests
     };
 
     // The Java's reporters print nothing for these tests either.
-    private sealed class Silent : IErrorReporter
-    {
-        public void Report(IXmlProcessingError processingError)
-        {
-        }
-    }
-
     private static string Stylesheet(string expr) =>
         "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'"
         + " xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:saxon='http://saxon.sf.net/'"
@@ -81,10 +74,10 @@ public class FunctionReferenceTests
             try
             {
                 var comp = proc.NewXsltCompiler();
-                comp.ErrorReporter = new Silent();
+                comp.ErrorReporter = _ => { };
                 var exec = comp.Compile(new StreamSource(new StringReader(Stylesheet(line.Substring(tab + 1))), baseUri));
                 var t = exec.Load30();
-                t.ErrorReporter = new Silent();
+                t.ErrorReporter = _ => { };
                 result = t.CallTemplate(null).ToString();
             }
             catch (SaxonApiException e)

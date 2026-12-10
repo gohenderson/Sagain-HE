@@ -102,6 +102,31 @@ public class XPathSelector : IEnumerable<XdmItem>
         set => _dynamicContext.ResourceResolver = value;
     }
 
+    /// <summary>
+    /// The resource resolver for the documents the expression reads, as a
+    /// <see cref="Api.ResourceResolver"/>: SaxonCS's shape of <see cref="ResourceResolver"/>.
+    /// </summary>
+    public ResourceResolver? XmlDocumentResolver
+    {
+        get => ResourceResolverWrapper.Unwrap(ResourceResolver,
+            Controller.Configuration.Processor as Processor ?? new Processor(Controller.Configuration));
+        set => ResourceResolver = ResourceResolverWrapper.Wrap(value);
+    }
+
+    /// <summary>
+    /// The resource resolver for <c>unparsed-text()</c> and its relatives, asked before the
+    /// <see cref="UnparsedTextUriResolver"/>; null (the default) for that alone.
+    /// </summary>
+    public ResourceResolver? TextResolver
+    {
+        get => (UnparsedTextUriResolver as TextResolverWrapper)?.Resolver;
+        set
+        {
+            var fallback = (UnparsedTextUriResolver as TextResolverWrapper)?.Fallback ?? UnparsedTextUriResolver;
+            UnparsedTextUriResolver = value is null ? fallback : new TextResolverWrapper(value, fallback);
+        }
+    }
+
     /// <summary>What reads the text for <c>unparsed-text()</c> and its relatives.</summary>
     public Lib.IUnparsedTextUriResolver UnparsedTextUriResolver
     {
@@ -110,7 +135,14 @@ public class XPathSelector : IEnumerable<XdmItem>
     }
 
     /// <summary>Where warnings and recoverable errors are reported.</summary>
-    public Lib.IErrorReporter ErrorReporter
+    public ErrorReporter ErrorReporter
+    {
+        get => ErrorReporterWrapper.Unwrap(UnderlyingErrorReporter)!;
+        set => UnderlyingErrorReporter = ErrorReporterWrapper.Wrap(value ?? throw new ArgumentNullException(nameof(value)))!;
+    }
+
+    /// <summary>The engine's error reporter that <see cref="ErrorReporter"/> sets.</summary>
+    internal Lib.IErrorReporter UnderlyingErrorReporter
     {
         get => Controller.ErrorReporter;
         set => Controller.ErrorReporter = value;

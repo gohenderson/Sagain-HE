@@ -250,12 +250,12 @@ public class MessageInstr : Instruction
                 }
 #pragma warning restore CA1031
                 var reason = "";
-                if (!abort && message.IsTerminate)
+                if (!abort && message.Terminate)
                 {
                     abort = true;
                     reason = "user-written message handler for ";
                 }
-                abort |= message.IsTerminate;
+                abort |= message.Terminate;
                 if (abort)
                 {
                     var te = new TerminationException(

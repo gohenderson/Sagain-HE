@@ -21,6 +21,7 @@ using Saxon.Tree.Util;
 using Saxon.Type;
 using Saxon.Type.Coercion;
 using Saxon.Value;
+using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Style;
 

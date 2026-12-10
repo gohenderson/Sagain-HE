@@ -20,6 +20,8 @@ using Saxon.Str;
 using Saxon.Sxpath;
 using Saxon.Trans;
 using Saxon.Value;
+using ResourceRequest = Saxon.Lib.ResourceRequest;
+using IResource = Saxon.Lib.IResource;
 
 namespace Saxon.Qt3;
 

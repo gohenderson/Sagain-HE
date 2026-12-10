@@ -9,6 +9,7 @@ using System.Text;
 using Saxon.Api;
 using Saxon.Lib;
 using Saxon.Om;
+using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Trans;
 

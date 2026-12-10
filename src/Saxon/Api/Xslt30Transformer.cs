@@ -123,7 +123,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
     {
         if (!e.HasBeenReported)
         {
-            ErrorReporter.Report(new XmlProcessingException(e));
+            UnderlyingController.ErrorReporter.Report(new XmlProcessingException(e));
         }
         return new SaxonApiException(e);
     }
@@ -400,7 +400,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
             }
             catch (XPathException e)
             {
-                ErrorReporter.Report(new XmlProcessingException(e));
+                UnderlyingController.ErrorReporter.Report(new XmlProcessingException(e));
                 throw new SaxonApiException(e);
             }
             finally

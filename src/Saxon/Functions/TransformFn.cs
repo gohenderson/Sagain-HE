@@ -19,6 +19,7 @@ using Saxon.Trans;
 using Saxon.Tree.Wrapper;
 using Saxon.Type;
 using Saxon.Value;
+using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Functions;
 
@@ -283,8 +284,8 @@ public class TransformFn : SystemFunction, ICallable
             }
         }
         var compileErrors = new List<IXmlProcessingError>();
-        var originalReporter = xsltCompiler.ErrorReporter;
-        xsltCompiler.ErrorReporter = new TransformErrorReporter(compileErrors, originalReporter);
+        var originalReporter = xsltCompiler.UnderlyingErrorReporter;
+        xsltCompiler.UnderlyingErrorReporter = new TransformErrorReporter(compileErrors, originalReporter);
         var cacheable = !options.ContainsKey("static-params");
         if (options.TryGetValue("cache", out var cacheOption))
         {
@@ -518,7 +519,7 @@ public class TransformFn : SystemFunction, ICallable
             SetRequestedProperties(options, xsltCompiler);
         }
         var errorReporter = controller?.ErrorReporter ?? targetConfig.MakeErrorReporter();
-        xsltCompiler.ErrorReporter = errorReporter;
+        xsltCompiler.UnderlyingErrorReporter = errorReporter;
         if (request40)
         {
             xsltCompiler.XsltLanguageVersion = "4.0";
@@ -536,7 +537,7 @@ public class TransformFn : SystemFunction, ICallable
         }
         var sheet = GetStylesheet(options, xsltCompiler, styleOption, context);
         var transformer = sheet.Load30();
-        transformer.ErrorReporter = errorReporter;
+        transformer.UnderlyingController.ErrorReporter = errorReporter;
         transformer.ResourceResolver = context.ResourceResolver;
         var deliveryFormat = "document";
         INodeInfo? sourceNode = null;
@@ -678,11 +679,11 @@ public class TransformFn : SystemFunction, ICallable
             transformer.AssertionsEnabled = enableAssertions;
             if (controller is XsltController callerController)
             {
-                transformer.MessageHandler = enableMessages ? callerController.MessageHandler : _ => { };
+                transformer.MessageListener = enableMessages ? callerController.MessageHandler : _ => { };
             }
             else if (!enableMessages)
             {
-                transformer.MessageHandler = _ => { };
+                transformer.MessageListener = _ => { };
             }
             if (sourceNode is not null && globalContextItem is null)
             {

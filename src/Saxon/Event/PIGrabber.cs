@@ -11,6 +11,7 @@ using Saxon.Str;
 using Saxon.Trans;
 using Saxon.Tree.Util;
 using Saxon.Type;
+using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Event;
 

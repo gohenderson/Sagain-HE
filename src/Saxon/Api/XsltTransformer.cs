@@ -175,7 +175,7 @@ public class XsltTransformer : AbstractXsltTransformer, IDestination
             {
                 if (!e.HasBeenReported)
                 {
-                    ErrorReporter.Report(new XmlProcessingException(e));
+                    UnderlyingController.ErrorReporter.Report(new XmlProcessingException(e));
                     e.HasBeenReported = true;
                 }
                 throw new SaxonApiException(e);
