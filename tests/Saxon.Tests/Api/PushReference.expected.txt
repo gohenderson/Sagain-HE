@@ -1,0 +1,45 @@
+basic: <a>hello</a>
+basicXdm: <a>hello</a>
+nested: <a><b>x</b><c/></a>
+implicit: <a><b/><c/></a>
+implicitDeep: <a><b><c/></b>after</a>
+attrs: <a x="1" y="two">t</a>
+attrNull: <a/>
+attrAfterChild: !SaxonApiException Attribute nodes must be attached to an element before any children
+attrAfterElemChild: !SaxonApiException Attribute nodes must be attached to an element before any children
+qname: <p:a xmlns:p="http://x/"/>
+qnameNoPrefix: <a xmlns="http://x/"/>
+qnameAttr: <a xmlns:p="http://x/" p:b="v"/>
+qnameAttrNoPrefix: <a b="v"/>
+defaultNs: <a xmlns="http://d/"><b/></a>
+defaultNsOnElement: <a><b xmlns="http://d/"/></a>
+defaultNsAfterChild: <a><b/><c xmlns="http://d/"/></a>
+ns: <a xmlns:p="http://p/"/>
+nsDefault: !SaxonApiException Q{http://www.w3.org/2005/xqt-errors}XQDY0102 Cannot output a namespace node for the default namespace (http://p/) when the element is in no namespace
+nsConflict: <p_0:a xmlns:p="http://y/" xmlns:p_0="http://x/"/>
+nsAfterChild: !SaxonApiException Attribute nodes must be attached to an element before any children
+comment: <!--top--><a><!--in--></a>
+commentNull: <a/>
+pi: <?go now?><a><?x y?></a>
+piNull: <a/>
+textEmpty: <a/>
+textAdjacent: <a>onetwo</a>
+notWellFormedText: top<a/><b/>
+wellFormedText: !SaxonApiException A well-formed document cannot contain text outside any element
+wellFormedEmptyText: <a/>
+wellFormedTwo: !SaxonApiException A well-formed document cannot have more than one element child
+wellFormedNone: !SaxonApiException A well-formed document must contain an element node
+wellFormedOk: <!--hi--><a/><?p q?>
+closedElement: <a/>
+useClosed: !SaxonApiException The container has been closed
+elementOnClosed: !SaxonApiException The container has been closed
+afterClosed: <a/>x
+closeTwice: <a/>
+shutDocTwice: <a/>
+closeDocWithOpen: <a><b/></a>
+badName: <1a/>
+xdmTwoElements: <a/>\n<b/>
+xdmComment: <!--x-->
+xmlNs: <a xml:lang="en"/>
+twoDocs: !NullPointerException Cannot invoke "java.util.Map.containsKey(Object)" because "map" is null
+twoDocsOpen: !IllegalStateException Event OPEN is not permitted in state CONTENT
