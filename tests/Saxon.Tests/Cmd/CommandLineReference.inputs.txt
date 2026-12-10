@@ -37,6 +37,10 @@ t.staticError	transform	-s:a.xml	-xsl:bad.xsl
 t.dynamicError	transform	-s:a.xml	-xsl:err.xsl
 t.message	transform	-s:a.xml	-xsl:msg.xsl
 t.terminate	transform	-s:a.xml	-xsl:msg.xsl	stop=yes
+t.stackFunction	transform	-s:a.xml	-xsl:stack.xsl
+t.stackVariable	transform	-s:a.xml	-xsl:stack.xsl	where=variable
+t.stackBuiltIn	transform	-s:a.xml	-xsl:stack.xsl	where=builtin
+t.stackCaught	transform	-s:a.xml	-xsl:stack.xsl	where=catch
 t.traceNull	transform	-s:a.xml	-xsl:msg.xsl	-traceout:#null
 t.feature	transform	-s:a.xml	-xsl:a.xsl	--linenumbering:true
 t.unknownFeature	transform	-s:a.xml	-xsl:a.xsl	--noSuchFeature:1
@@ -51,6 +55,8 @@ q.ser	query	-qs:(1,2)	!method=text	!item-separator=|
 q.adaptive	query	-qs:map{'a':1}	!method=adaptive
 q.paramExpr	query	-s:a.xml	-q:seq.xq	?p=(10,20)
 q.paramFile	query	-q:seq.xq	+p=a.xml
+q.stack	query	-q:stack.xq
+q.stackCaught	query	-q:stack.xq	catch=yes
 q.out	query	-s:a.xml	-q:a.xq	-o:out.xml
 q.json	query	-json:a.json	-qs:?b?2
 q.sAndJson	query	-s:a.xml	-json:a.json	-qs:1

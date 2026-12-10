@@ -1686,8 +1686,6 @@ Shape (idiomatic .NET, same behaviour):
 - The Java's `Outputter` is the interface `IOutputter` (over `IReceiver`) with the base class
   `AbstractOutputter`; its `namespace` method is `DeclareNamespace` (CA1716), and
   `getStringReceiver` isn't ported.
-- `Expression.warning` writes to the configuration's logger with the line, column and system
-  ID only: `StandardDiagnostics.getLocationMessageText` isn't ported.
 - `ParentNodeConstructor` keeps the validation mode and type rather than a `ParseOptions`,
   as Saxon-HE has no schemas.
 - `StandardUriChecker` caches up to 50 valid URIs per thread in a set it clears when full,
@@ -1742,7 +1740,8 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 Ported: from `expr`, `TryCatch`, `SwitchCaseComparison` and `SwitchCaseComparer`; from
 `functions.registry`, `saxon:dynamic-error-info` (`VendorFunctionSetHE.DynamicErrorInfoFn`),
-which the error variables (`$err:code` and the rest) compile to, with the current exception
+which the error variables (`$err:code` and the rest, with `$err:stack-trace` and `$err:map` from
+the stack-trace diagnostics below) compile to, with the current exception
 of `XPathContextMajor` (`CurrentException`); from `query`, `QueryReader` and the rest of
 `XQueryParser` and `QueryModule` for library modules (`parseLibraryModule`,
 `applyModuleImport`, `makeQueryModule`); from `lib`, `ModuleURIResolver`
@@ -1771,9 +1770,6 @@ Differences:
 - `TryCatch` has no push evaluator (push evaluation is ported only for constructors), so it
   pushes through its pull evaluator, which evaluates the `try` expression eagerly; see bug 71
   below for the one case where that changes the result.
-- `$err:stack-trace` and XQuery 4.0's `$err:map` throw `NotSupportedException` when there's an
-  error context: Saxon's stack-trace diagnostics (`StandardDiagnostics.stackTrace`) aren't
-  ported.
 - An error in an imported module is thrown at once. The Java reports it to the module's error
   reporter and goes on, and fails at the end with "Static errors were reported", whose code is
   the first error's.
@@ -2695,13 +2691,52 @@ JSON input, `-wrap`, directories) in the directory `CommandLineReference`, and e
 code, output, messages and output file that `tools/reference/CommandLineReference.java` got by
 running each in a JVM of its own (`CommandLineReference.expected.txt`), apart from the product
 and command names, the bugs below, and columns: the port's parser puts an element at its name
-(see `tree.tiny`), and Saxon's stack-trace diagnostics ("In template rule ...") aren't ported.
+(see `tree.tiny`), and the stack traces after dynamic errors where the port evaluates a user
+function's body in a closure and the Java pushes it (see "Stack-trace diagnostics" below).
 
 Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 - `Transform` catches its own exit (`CommandExitException`) as an unexpected exception, so the
   message comes again, with a stack trace, as a fatal error (105); the port rethrows it, as
   `Query` does.
+
+### Stack-trace diagnostics (`lib.StandardDiagnostics`, `value.LazyString`, `trace.ContextStack*`)
+
+Ported: `StandardDiagnostics` (location text, instruction names, the stack trace, word-wrapping
+and the expansion of special characters), which `StandardErrorReporter` now extends as in the
+Java, writing the stack trace after a dynamic error (`StackTraceDetail`, `OutputStackTrace`);
+`LazyString`, which `$err:stack-trace` and the `stack-trace` entry of `$err:map` return;
+`ContextStackFrame` and `ContextStackIterator`, with `XPathContext.iterateStackFrames`
+(`IXPathContext.IterateStackFrames`). `Expression.warning` and `MessageInstr`'s termination
+message use `getLocationMessageText` and `getInstructionNameDefault`, as in the Java.
+
+Shape (idiomatic .NET, same behaviour):
+
+- `ContextStackIterator` is an `IEnumerator<ContextStackFrame>` and `IterateStackFrames` an
+  `IEnumerable`; `ContextStackFrame`'s `getContainer` is `Component`.
+- `abbreviateLocationURIDefault` is `AbbreviateLocationUriDefault`, as a static method can't
+  share the instance method's name; the word-wrapping limits are properties.
+- `StandardErrorReporter.ConstructFirstLine` and `FormatExtraContext` stay static.
+
+Differences:
+
+- The values of local variables in a stack trace (level 2) come from
+  `SlotManager.showStackFrame`, which does nothing in Saxon-HE, so it isn't ported or called.
+- The traces follow the port's evaluation: a user function called where its result is pushed
+  (by `xsl:sequence`, or in an enclosed expression) runs its body in a closure, so the trace has
+  a "During lazy evaluation of ..." line the Java's doesn't (push evaluation is ported only
+  for constructors: `expr.instruct`); and as tail calls aren't ported, nothing is "(tail calls
+  omitted)", and the frames the Java drops are there.
+
+Not ported: `formatListOfOffendingNodes` (schema assertions, Saxon-EE), locations that are a
+DOM node (`DOMLocator`) or a `ValidationException` (not a location in the port),
+`StandardErrorListener` (the JAXP `ErrorListener`), and the stack traces written for internal
+errors in `VariableReference` and `SuppliedParameterReference`.
+
+Checked against the Java: `QueryReference` (`$err:stack-trace` and `$err:map` in queries, the
+traces matching the Java's exactly) and `CommandLineReference` (uncaught errors in templates,
+functions, global variables and built-in template rules, and `$err:stack-trace` in `xsl:catch`
+and XQuery `catch`, with the differences above and columns).
 
 ### Trace listeners (`trace`, `lib.TraceListener`, `-T`, `-TC`, `-TP`)
 
@@ -2729,8 +2764,8 @@ Differences:
 - A listener class (`-T:class`, `TRACE_LISTENER_CLASS`) is a .NET class name, loaded with
   `Type.GetType` and `Activator`; a class that isn't there is "Failed to load required class",
   as the Java's `DynamicLoader` says.
-- The listeners' locations use `StandardErrorReporter.AbbreviateLocationUri`, as the port folds
-  `StandardDiagnostics` into it.
+- The listeners don't extend `StandardDiagnostics`; their locations use its
+  `AbbreviateLocationUriDefault`, the one part they need.
 - FLWOR expressions are pulled, as the port has no push tuple streams (`expr.flwor`), so there
   is no `TraceClausePush`: in push mode, the Java traces each clause inside the one before it
   and the return clause innermost, where the port traces a clause around the clauses it pulls

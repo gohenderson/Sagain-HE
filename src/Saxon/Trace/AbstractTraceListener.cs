@@ -27,9 +27,8 @@ namespace Saxon.Trace;
 /// each construct entered, with its properties as attributes, nested as the constructs are.
 /// </summary>
 /// <remarks>
-/// The Java extends <c>StandardDiagnostics</c>, which the port folds into
-/// <see cref="StandardErrorReporter"/>; the one method used,
-/// <c>abbreviateLocationURI</c>, is <see cref="StandardErrorReporter.AbbreviateLocationUri"/>.
+/// The Java extends <c>StandardDiagnostics</c>; the one method it uses,
+/// <c>abbreviateLocationURI</c>, is <see cref="StandardDiagnostics.AbbreviateLocationUriDefault"/> here.
 /// The properties are written in the order a Java <c>HashMap</c> holds them
 /// (<see cref="JavaHashMapOrder"/>), so that the trace is the same as the Java's.
 /// </remarks>
@@ -77,7 +76,7 @@ public abstract class AbstractTraceListener : ITraceListener
         {
             _stack.Push(instruction);
             var loc = GetLocation(instruction);
-            var file = StandardErrorReporter.AbbreviateLocationUri(loc.SystemId);
+            var file = StandardDiagnostics.AbbreviateLocationUriDefault(loc.SystemId);
             var elementTag = Tag(instruction);
             var msg = new StringBuilder(Spaces(Indent) + '<' + elementTag);
             if (instruction is Expression { IsInstruction: false } exp && !properties.ContainsKey("expr"))
@@ -275,7 +274,7 @@ public abstract class AbstractTraceListener : ITraceListener
             Out.LogInfo(Spaces(Indent) + "<source node=\"" + Navigator.GetPath(curr)
                         + "\" line=\"" + curr.LineNumber
                         + "\" column=\"" + curr.ColumnNumber
-                        + "\" file=\"" + StandardErrorReporter.AbbreviateLocationUri(curr.SystemId)
+                        + "\" file=\"" + StandardDiagnostics.AbbreviateLocationUriDefault(curr.SystemId)
                         + "\">");
             Indent++;
         }

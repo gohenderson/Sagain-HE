@@ -47,21 +47,10 @@ public class NoOpenStartTagException : XPathException
         {
             message += ". Most recent element start tag was output at line " +
                        startElementLocationId.LineNumber + " of module " +
-                       AbbreviateLocationUri(startElementLocationId.SystemId);
+                       new Lib.StandardDiagnostics().AbbreviateLocationUri(startElementLocationId.SystemId);
         }
         var err = new NoOpenStartTagException(message);
         err.SetErrorCode(errorCode);
         return err;
-    }
-
-    // StandardDiagnostics.abbreviateLocationURIDefault: the part of the URI after its last "/".
-    private static string AbbreviateLocationUri(string? uri)
-    {
-        if (uri is null)
-        {
-            return "*unknown*";
-        }
-        var slash = uri.LastIndexOf('/');
-        return slash >= 0 && slash < uri.Length - 1 ? uri.Substring(slash + 1) : uri;
     }
 }
