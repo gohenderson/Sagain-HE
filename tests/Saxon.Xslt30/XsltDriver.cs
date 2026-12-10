@@ -102,6 +102,13 @@ internal sealed class XsltDriver
         "use-package-294",
     };
 
+    // Test cases that read a resource over the network: the port reads only file: URIs unless an
+    // application supplies a resolver (SECURITY.md, ARCHITECTURE.md), so they don't apply.
+    private static readonly HashSet<string> NeedNetwork = new(StringComparer.Ordinal)
+    {
+        "unparsed-text-2003",
+    };
+
     private readonly string _suite;
     private readonly XElement _catalog;
 
@@ -142,7 +149,8 @@ internal sealed class XsltDriver
         foreach (var tc in set.Elements(Cat + "test-case"))
         {
             var tcName = (string)tc.Attribute("name")!;
-            var why = NotApplicable(tcName, setDependencies.Concat(tc.Elements(Cat + "dependencies").Elements()));
+            var why = NotApplicable(tcName, setDependencies.Concat(tc.Elements(Cat + "dependencies").Elements()))
+                ?? NeedsXInclude(tc, environments);
             if (why is not null)
             {
                 results.Add(new TestResult(tcName, Outcome.NotApplicable, why));
@@ -161,6 +169,10 @@ internal sealed class XsltDriver
         {
             return "left out by Saxonica's runner";
         }
+        if (NeedNetwork.Contains(name))
+        {
+            return "network access";
+        }
         foreach (var d in dependencies)
         {
             var type = d.Name.LocalName;
@@ -178,6 +190,21 @@ internal sealed class XsltDriver
             if (match.Type is null || match.Satisfied != wanted)
             {
                 return type + " " + value + (wanted ? "" : " (not satisfied)");
+            }
+        }
+        return null;
+    }
+
+    // A source read with XInclude: the port's parser (System.Xml) has none, as SaxonCS's hasn't
+    // (ARCHITECTURE.md), so the test doesn't apply (base-uri-052).
+    private static string? NeedsXInclude(XElement tc, Dictionary<string, XElement> environments)
+    {
+        foreach (var env in tc.Elements(Cat + "environment"))
+        {
+            var e = env.Attribute("ref") is { } r ? environments.GetValueOrDefault((string)r) : env;
+            if (e?.Elements(Cat + "source").Any(src => (string?)src.Attribute("xinclude") == "true") == true)
+            {
+                return "XInclude";
             }
         }
         return null;
@@ -263,6 +290,9 @@ internal sealed class XsltDriver
 
         /// <summary>The result serialized, when the test serializes it or an assertion needs it.</summary>
         public string? Serialized { get; init; }
+
+        /// <summary>The serialization as written, carriage returns included (Serialized drops them).</summary>
+        public string? RawSerialized { get; init; }
 
         /// <summary>The serialized secondary results (xsl:result-document), by absolute URI.</summary>
         public IReadOnlyDictionary<string, StringWriter>? Secondary { get; init; }
@@ -381,10 +411,15 @@ internal sealed class XsltDriver
             // As in Saxonica's runner, the base output URI is principal-output.xml in a folder
             // for the test; secondary results are kept in memory, serialized.
             var outputDirectory = "file:/xslt30-output/" + (string?)test.Parent?.Attribute("name") + "/";
-            // An output file in the catalog sets the base output URI.
-            // "#absent" asks for no base output URI.
-            var outputFile = (string?)output?.Attribute("file") ?? "principal-output.xml";
-            var baseOutputUri = outputFile == "#absent" ? null : outputDirectory + outputFile;
+            // An output file in the catalog sets the base output URI, relative to the test set's
+            // folder (current-output-uri-014 expects it there). "#absent" asks for no base output URI.
+            var outputFile = (string?)output?.Attribute("file");
+            var baseOutputUri = outputFile switch
+            {
+                null => outputDirectory + "principal-output.xml",
+                "#absent" => null,
+                _ => new Uri(new Uri(Path.Combine(dir, "x")), outputFile).AbsoluteUri,
+            };
             var secondary = new Dictionary<string, StringWriter>(StringComparer.Ordinal);
 
             // Runs the transformation on a new controller, delivering the result to a receiver.
@@ -408,11 +443,20 @@ internal sealed class XsltDriver
                     parameters.Put(ParamName(p), Evaluate(config, p, (string)p.Attribute("select")!, null));
                 }
 
-                INodeInfo? sourceDoc = null;
+                IItem? sourceDoc = null;
                 if (principalSource is not null)
                 {
                     sourceDoc = BuildSource(controller, principalSource, dir);
-                    controller.SetGlobalContextItem(sourceDoc);
+                    // A select attribute picks the context item within the document (mode-1105);
+                    // it may choose nothing, such as a stripped text node (strip-space-023).
+                    if (principalSource.Attribute("select") is { } sourceSelect)
+                    {
+                        sourceDoc = Evaluate(config, principalSource, (string)sourceSelect, sourceDoc).Head();
+                    }
+                    if (sourceDoc is not null)
+                    {
+                        controller.SetGlobalContextItem(sourceDoc);
+                    }
                 }
                 controller.InitializeController(parameters);
 
@@ -422,8 +466,20 @@ internal sealed class XsltDriver
                     controller.SetInitialMode(ResolveModeName((string)modeName, initialMode));
                 }
 
-                var receiver = makeReceiver(controller, null);
                 var initialTemplate = test.Element(Cat + "initial-template");
+                // Parameters of the initial template or mode, tunnel or not (initial-template-002).
+                var initialParams = (initialTemplate ?? initialMode)?.Elements(Cat + "param").ToList() ?? [];
+                foreach (var tunnel in new[] { false, true })
+                {
+                    var ps = initialParams.Where(p => ((string?)p.Attribute("tunnel") == "yes") == tunnel)
+                        .ToDictionary(ParamName, p => (ISequence)Evaluate(config, p, (string)p.Attribute("select")!, null));
+                    if (ps.Count > 0)
+                    {
+                        controller.SetInitialTemplateParameters(ps, tunnel);
+                    }
+                }
+
+                var receiver = makeReceiver(controller, null);
                 var initialFunction = test.Element(Cat + "initial-function");
                 if (initialFunction is not null)
                 {
@@ -451,6 +507,7 @@ internal sealed class XsltDriver
             }
 
             string? serialized = null;
+            string? rawSerialized = null;
             if (serialize || serializationAsserted)
             {
                 var sw = new StringWriter();
@@ -460,7 +517,8 @@ internal sealed class XsltDriver
                     return config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw),
                         props ?? pss.DeclaredSerializationProperties, c.MakePipelineConfiguration());
                 });
-                serialized = sw.ToString().Replace("\r", "", StringComparison.Ordinal);
+                rawSerialized = sw.ToString();
+                serialized = rawSerialized.Replace("\r", "", StringComparison.Ordinal);
             }
 
             IList<IItem> result;
@@ -487,6 +545,7 @@ internal sealed class XsltDriver
             return new Actual(result, null, null, config)
             {
                 Serialized = serialized,
+                RawSerialized = rawSerialized,
                 Secondary = secondary,
                 BaseOutputUri = baseOutputUri,
                 OutputDirectory = outputDirectory,
@@ -787,7 +846,8 @@ internal sealed class XsltDriver
                 {
                     var flags = (string?)assertion.Attribute("flags") ?? "";
                     return Expect(HoldsWith(actual, assertion, "matches($serialized, $pattern, $flags)",
-                            ("serialized", new StringValue(actual.SerializedText)),
+                            // A pattern can look for a carriage return (output-0723).
+                            ("serialized", new StringValue(actual.RawSerialized ?? actual.SerializedText)),
                             ("pattern", new StringValue(assertion.Value)), ("flags", new StringValue(flags))),
                         "serialization matching " + assertion.Value.Trim(), actual);
                 }
@@ -926,7 +986,11 @@ internal sealed class XsltDriver
         if (assertion.Attribute("file") is { } file)
         {
             var dir = Path.GetDirectoryName(new Uri(assertion.BaseUri).LocalPath)!;
-            var text = File.ReadAllText(Path.Combine(dir, (string)file));
+            // The file is in the encoding the assertion names, UTF-8 by default (select-6101).
+            var encoding = assertion.Attribute("encoding") is { } enc
+                ? System.Text.Encoding.GetEncoding((string)enc)
+                : System.Text.Encoding.UTF8;
+            var text = File.ReadAllText(Path.Combine(dir, (string)file), encoding);
             // A file holding a document may start with an XML declaration, which
             // parse-xml-fragment takes only without a standalone declaration.
             return text.StartsWith("<?xml ", StringComparison.Ordinal) && assertion.Name.LocalName == "assert-xml"

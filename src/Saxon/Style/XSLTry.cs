@@ -97,6 +97,7 @@ public class XSLTry : StyleElement
             expr.AddCatchExpression(_catchTests[i], _catchExprs[i] ?? Literal.MakeEmptySequence());
         }
         expr.RollbackOutput = _rollbackOutput;
+        expr.IsXsltTry = true;
         return expr;
     }
 
