@@ -11,6 +11,8 @@ using Saxon.Lib;
 using Saxon.Ma.Arrays;
 using Saxon.Ma.Map;
 using Saxon.Om;
+using Saxon.Str;
+using Saxon.Trans;
 using Saxon.Tree.Util;
 using Saxon.Type;
 using Saxon.Value;
@@ -22,8 +24,8 @@ namespace Saxon.Functions;
 /// Not ported yet: trace listeners (<c>Controller.isTracing</c>, <c>notifyListener</c> and
 /// <c>Traceable</c>), which come with XSLT and XQuery tracing, and the streamer name. Without a
 /// listener the Java writes through the controller's trace function destination, as here.
-/// Items that wrap external objects (<c>ObjectValue</c>) aren't ported, so their case is left
-/// out of <see cref="TraceItem"/>.
+/// An external object is shown with its .NET type's full name, where the Java shows its Java
+/// class name.
 /// </remarks>
 public class Trace : SystemFunction
 {
@@ -74,6 +76,10 @@ public class Trace : SystemFunction
             case IFunctionItem f:
                 var name = f.FunctionName;
                 output.LogInfo(label + ": function " + (name is null ? "(anon)" : name.DisplayName) + "#" + f.Arity);
+                break;
+            case IAnyExternalObject external:
+                var obj = external.WrappedObject;
+                output.LogInfo(label + ": " + obj.GetType().FullName + " = " + Err.Truncate30(StringView.Tidy(obj.ToString() ?? "")));
                 break;
             default:
                 output.LogInfo(label + ": " + val.ToShortString());

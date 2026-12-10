@@ -391,6 +391,10 @@ public sealed class Atomizer : UnaryExpression
             }
             return @in.AtomizedItemType;
         }
+        if (@in is DotNetExternalObjectType)
+        {
+            return @in.AtomizedItemType;
+        }
         return BuiltInAtomicType.AnyAtomic;
     }
 

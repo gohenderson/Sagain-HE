@@ -73,7 +73,7 @@ public static class SaxonType
     public const short Function = 99;
 
     /// <summary>The type of an item, for error messages.</summary>
-    /// <remarks>External objects aren't ported; any item the Java doesn't name gives its .NET type name.</remarks>
+    /// <remarks>Any item the Java doesn't name gives its .NET type name.</remarks>
     public static string DisplayTypeName(IItem item)
     {
         if (item is null)
@@ -111,6 +111,10 @@ public static class SaxonType
                 default:
                     return "";
             }
+        }
+        if (item.Genre == Genre.External)
+        {
+            return ObjectValue.DisplayTypeName(((IAnyExternalObject)item).WrappedObject);
         }
         if (item is AtomicValue av)
         {
@@ -390,6 +394,12 @@ public static class SaxonType
                     default:
                         throw new ArgumentException("Unknown node kind " + node.NodeKind);
                 }
+            case IAnyExternalObject external:
+                if (th is null)
+                {
+                    throw new ArgumentException("typeHierarchy is required for an external object");
+                }
+                return external.GetItemType(th);
             case Ma.Map.MapItem map:
                 return th is null ? Ma.Map.MapType.AnyMapType : map.GetItemType(th);
             case Ma.Arrays.ArrayItem array:
@@ -461,6 +471,10 @@ public static class SaxonType
         {
             return t1;
         }
+        if (t1 is DotNetExternalObjectType x1 && t2 is DotNetExternalObjectType x2)
+        {
+            return DotNetExternalObjectType.Of(LeastCommonSuperClass(x1.DotNetType, x2.DotNetType)!);
+        }
         var r = th.Relationship(t1, t2);
         return r switch
         {
@@ -527,7 +541,37 @@ public static class SaxonType
         {
             return Saxon.Type.GNode.AnyXNodeType.Instance;
         }
+        if (t1 is DotNetExternalObjectType x1 && t2 is DotNetExternalObjectType x2)
+        {
+            return DotNetExternalObjectType.Of(LeastCommonSuperClass(x1.DotNetType, x2.DotNetType)!);
+        }
         return AnyItemType.Instance;
+    }
+
+    // The most specific class both types derive from (an interface gives object).
+    private static System.Type? LeastCommonSuperClass(System.Type? class1, System.Type? class2)
+    {
+        if (class1 == class2)
+        {
+            return class1;
+        }
+        if (class1 is null || class2 is null)
+        {
+            return null;
+        }
+        if (!class1.IsArray && class1.IsAssignableFrom(class2))
+        {
+            return class1;
+        }
+        if (!class2.IsArray && class2.IsAssignableFrom(class1))
+        {
+            return class2;
+        }
+        if (class1.IsInterface || class2.IsInterface)
+        {
+            return typeof(object);
+        }
+        return LeastCommonSuperClass(class1.BaseType, class2.BaseType);
     }
 
     /// <summary>A sequence type that is a supertype of both types.</summary>

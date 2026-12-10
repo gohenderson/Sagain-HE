@@ -97,6 +97,7 @@ public class XdmValue : IEnumerable<XdmItem>
                 MapItem map => new XdmMap(map),
                 ArrayItem array => new XdmArray(array),
                 IFunctionItem function => new XdmFunctionItem(function),
+                IAnyExternalObject external => new XdmExternalObject(external),
                 var first => throw new ArgumentException("Unknown item type " + first!.GetType()),
             };
         }

@@ -806,7 +806,7 @@ Shape (idiomatic .NET, same behaviour):
   `lang`, `id` and their kin, which implement `IContextAccessorFunction`) bind the dynamic
   context with `BindContext` when they are made into function items.
 - `fn:for-each-pair` maps pairs of items held in arrays: the Java wraps each pair in an
-  `ObjectValue` item (not ported) for a `MappingIterator`.
+  `ObjectValue` item for a `MappingIterator`.
 - `fn:analyze-string()` builds its result with a `TinyBuilder`, giving it the events the
   Java's `ComplexContentOutputter` (not ported yet) would pass on: the same tree. The
   regex functions (`RegexFunction` and its subclasses) are otherwise as in the Java, compiling
@@ -814,7 +814,8 @@ Shape (idiomatic .NET, same behaviour):
 - `fn:trace` writes to `Controller.TraceFunctionDestination`, a `Lib.Logger` that starts as the
   configuration's `Logger` (a `StandardLogger` on standard error); setting it to null silences
   it, as in the Java. Trace listeners (`TraceCodeInjector`, `-T`) aren't ported, so the
-  function always logs; the `ObjectValue` case of the Java's formatting has no items to show.
+  function always logs. An external object is shown with its .NET type's full name, where the
+  Java shows its Java class name.
   `Logger`'s methods are `LogInfo`, `LogWarning`, `LogError` and `LogDisaster` (the Java's
   `info`, `warning`, `error`, `disaster`), and `StandardLogger` writes to a `TextWriter`.
 - `environment-variable` and `available-environment-variables` ask
@@ -862,7 +863,7 @@ Shape (idiomatic .NET, same behaviour):
   are merge-sorted, which gives the same order whenever the comparisons are consistent.
 - `deep-equal()`: the Java's `SaxonDeepEqual` (Saxon's own flags-driven deep equality, and
   the `deepEquals` method of function items that goes with it) isn't ported: only the DOM
-  wrapper uses it. Nor are XPath 4.0's JNodes and external objects (`ObjectValue`). The
+  wrapper uses it. Nor are XPath 4.0's JNodes. The
   `debug` option's explanations go to the standard error stream, as the default warning
   handler's do, since the configuration's error reporter isn't ported.
 - `format-number` ports the Java's own `adjustToDecimal` and `SubPicture`, not the
@@ -2205,7 +2206,7 @@ Differences:
 
 - The Java passes each item with its merge keys through the iterators wrapped in an
   `ObjectValue`; the port has a typed iterator instead, `IMergeInputIterator`, whose `Next()`
-  returns an `ItemWithMergeKeys`. `ObjectValue` isn't ported.
+  returns an `ItemWithMergeKeys`.
 - `ItemWithMergeKeys` keeps its key values as a list of grounded values.
 - A `ClassCastException` from comparing keys of different types is an `InvalidCastException`,
   reported as XTTE2230.
@@ -2349,8 +2350,9 @@ Differences:
   `INodeInfo`. `DocumentBuilder` reads a `StreamSource`, and has no error reporter (the
   parser's errors are exceptions). `XPathSelector` has no resource or URI resolver of its own:
   `doc()` uses the configuration's.
-- `JsonBuilder` (`Processor.NewJsonBuilder`) is ported; `XdmExternalObject`, `XdmJNode` and
-  the push API (`s9api.push`) come with the rest of `ma`.
+- `JsonBuilder` (`Processor.NewJsonBuilder`) is ported; `XdmJNode` and the push API
+  (`s9api.push`) come later. External objects (`XdmExternalObject`) are in "External objects"
+  below.
 - The XSLT API has no `explain`, `export`, `save` or loading of exported (SEF) packages
   (`LoadLibraryPackage` and `LoadExecutablePackage` fail, as they do in the Java's Saxon-HE),
   no tracing (`CompileWithTracing` and trace listeners), streaming, just-in-time compilation
@@ -2395,6 +2397,60 @@ checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.
   that destination's close listeners run twice (92); the port does it once.
 - `XQueryCompiler.compile(File)` leaves the file's URI as the compiler's base URI when the
   query has errors (93); the port restores it.
+
+### External objects (`value.ObjectValue`, `type.JavaExternalObjectType`, `s9api.XdmExternalObject`)
+
+Ported: `value.AnyExternalObject` (`IAnyExternalObject`) and `ObjectValue`,
+`type.AnyExternalObjectType`, `ExternalObjectType` and `JavaExternalObjectType`
+(`DotNetExternalObjectType`), `s9api.XdmExternalObject`, and `ItemTypeFactory`'s
+`getExternalObjectType` and `getExternalObject`. An application wraps any .NET object as an
+item (`new XdmExternalObject(obj)`) and passes it to a stylesheet, query or XPath expression,
+for extension functions. With them: external objects' types (`Type.getItemType`), their
+relationships (`Subsumption`) and common supertypes, their names in messages
+(`Type.displayTypeName`), their atomized type, `deep-equal`, `fn:trace`, the query result
+wrapper (`result:external-object`), `XdmValue.wrap`, `type-available`, and type names in
+the `clitype` namespace in sequence types.
+
+Differences:
+
+- External objects wrap .NET objects. A .NET type's external object type is named in the
+  `clitype` namespace, as in Saxonica's .NET product: `Q{http://saxon.sf.net/clitype}` and the
+  type's full name, with a nested type's `+` written as `-` (the Java names a Java class in
+  the `java-type` namespace, with `$` written as `-`). `DotNetExternalObjectType.FindType`
+  finds the named type (`Type.GetType`, then each loaded assembly) where the Java's
+  `Configuration.getClass` loads a class. A name in the `java-type` namespace is always an
+  unknown class (XPST0051 "Unknown Java class"), and `type-available` is false for it. Messages
+  show an object's type as `clitype:` and its full name (the Java: `java-type:` and the class
+  name); `fn:trace` and the query result wrapper show the full name.
+- The Java's generic `ObjectValue<T>` is a non-generic `ObjectValue`, which has all of its
+  behaviour, and `ObjectValue<T>`, which adds the typed `Value` (the Java's `getObject`):
+  .NET generic classes with different type arguments are different classes, and the Java
+  compares any two. `getInterface` is the `Interface` property, a `System.Type`.
+- `AnyExternalObjectType.ToString()` gives the name of the type of all .NET objects; the Java
+  has no `toString` for it, and shows its object identity.
+- Lookups (`?`) on external objects need Saxon-PE. As in Saxonica's .NET product, the left
+  operand of `?` must be maps or arrays, so an external object there is a type error
+  (XPTY0004). The Java's Saxon-HE lets it through and then fails in
+  `Configuration.externalObjectAsMap` with an `UnsupportedOperationException` (no message).
+- Saxon's own uses of `ObjectValue` inside the engine (merge inputs, FLWOR tuples,
+  `for-each-pair`, `Bindery.FailureValue`, `MemoFunction.NodeSurrogate`, `collection()`'s
+  resources and `parse-xml`'s errors) keep the typed classes the port already has.
+- `FunctionCall.adjustRequiredType` and `TypeChecker`'s case for a required Java type that
+  is a `Sequence` serve reflexive extension functions (Saxon-PE), and aren't ported.
+
+Checked against the Java: `ExternalReferenceTests` evaluates the expressions of
+`tools/reference/ExternalReference.java` on external objects of classes alike in both
+languages, and makes the same s9api calls, and expects the same answers
+(`ExternalReference.expected.txt`), with each program's names for the types printed as the
+same placeholders, apart from the differences above and the bug below. `ExternalObjectTests`
+checks the names of .NET types, `type-available`, the wrapper and `fn:trace`.
+
+Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `Subsumption.relationship` casts the first type to `ExternalObjectType`, so when it is the
+  type of all external objects (`AnyExternalObjectType`, which `ItemTypeFactory.getItemType`
+  gives for an external object) it fails with a `ClassCastException` (107); the port answers
+  (that type subsumes every external object type).
 
 ### `fn:transform` (`functions.TransformFn`)
 

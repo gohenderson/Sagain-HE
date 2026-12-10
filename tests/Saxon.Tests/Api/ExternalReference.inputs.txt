@@ -1,0 +1,72 @@
+# Inputs for ExternalReferenceTests.cs and tools/reference/ExternalReference.java: one per line,
+# "name<tab>expression"; $t, $t2, $u and $s are external objects, and {T}, {S}, {M} and {O}
+# the names of their types (see ExternalReference.java).
+item	$t
+seq	($t, $u, $s)
+string	string($t)
+data	data($t)
+dataType	data($t) instance of xs:string
+stringLength	string-length($t)
+concat	concat($t, '!')
+concatOp	$t || '!'
+xsString	xs:string($t)
+cast	$t cast as xs:string
+castUntyped	$t cast as xs:untypedAtomic
+castable	$t castable as xs:string
+instT	$t instance of {T}
+instS	$s instance of {T}
+instTS	$t instance of {S}
+instM	$t instance of {M}
+instO	$t instance of {O}
+instItem	$t instance of item()
+instString	$t instance of xs:string
+instAtomic	$t instance of xs:anyAtomicType
+instMany	($t, $s) instance of {T}+
+instManyO	($t, 1) instance of {O}+
+treat	$s treat as {S}
+treatBad	$t treat as {S}
+asParamBad	function($x as {S}) { string($x) }($t)
+asString	function($x as xs:string) { $x }($t)
+asStringReturn	function() as xs:string { $t }()
+asObject	function($x as {O}) { $x }($t)
+fnParam	function($x as {T}) { string($x) }($s)
+boolean	boolean($t)
+not	not($t)
+if	if ($t) then 'y' else 'n'
+predicate	(1, 2)[$t]
+two	boolean(($t, $u))
+eqGeneral	$t = 'thing-1'
+eqValue	$t eq 'thing-1'
+eqObjects	$t = $t2
+eqObjectsValue	$t eq $t2
+neObjects	$t != $u
+lt	$t lt $u
+deepEqual	deep-equal($t, $t2)
+deepEqualNot	deep-equal($t, $u)
+deepEqualString	deep-equal($t, 'thing-1')
+deepEqualSeq	deep-equal(($t, $u), ($t2, $u))
+distinct	distinct-values(($t, $t2, $u))
+count	count(($t, $u, $s))
+index	index-of(('thing-1', 'x'), $t)
+plus	$t + 1
+min	min(($t, $u))
+sort	sort(($u, $t))
+reverse	reverse(($t, $u))
+mapValue	map{1: $t}(1)
+arrayMember	array{$t, $u}(2)
+lookup	$t?x
+mapLookup	map{'a': $t}?a
+serializeAdaptive	serialize($t, map{'method': 'adaptive'})
+serializeXml	serialize($t)
+instanceOfSub	for $x in ($t, $s) return if ($x instance of {S}) then 's' else 't'
+unknownJava	$t instance of Q{http://saxon.sf.net/java-type}no.Such
+filter	($t, 1, $u)[. instance of {T}]
+forEach	for $x in ($t, $s) return string($x)
+simpleMap	($t, $u) ! string(.)
+commonType	(if (current-date() gt xs:date('2000-01-01')) then $t else $s) instance of {T}
+function	string-join(($t, $u), ',')
+contains	contains($t, 'hing')
+nodeName	node-name($t)
+root	root($t)
+path	$t/a
+cliType	$t instance of Q{http://saxon.sf.net/clitype}System.Object

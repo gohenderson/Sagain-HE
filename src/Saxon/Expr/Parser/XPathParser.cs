@@ -1410,8 +1410,9 @@ public class XPathParser
     /// <exception cref="XPathException">The name isn't a known plain type (XPST0051).</exception>
     /// <remarks>
     /// Saxon-HE has no imported schema, so only the built-in types in the XML Schema namespace
-    /// are known. (The Java also knows Java and .NET external object types, and XPath 4.0's
-    /// record types and type aliases; they aren't ported.)
+    /// are known, and .NET types in the <c>clitype</c> namespace (external object types). (The
+    /// Java also knows Java classes in the <c>java-type</c> namespace, and XPath 4.0's record
+    /// types and type aliases; they aren't ported.)
     /// </remarks>
     public IItemType GetPlainType(StructuredQName sq)
     {
@@ -1456,6 +1457,26 @@ public class XPathParser
             }
             Grumble("The type " + qname + " is not atomic", "XPST0051");
             throw new InvalidOperationException();
+        }
+        if (uri.Equals(NamespaceUri.JavaType))
+        {
+            // The port has no Java classes.
+            Grumble("Unknown Java class " + local, "XPST0051");
+            return AnyItemType.Instance;
+        }
+        if (uri.Equals(NamespaceUri.DotNetType))
+        {
+            // The Java asks the platform (Saxonica's .NET product); the port finds the .NET type.
+            var theType = DotNetExternalObjectType.FindType(DotNetExternalObjectType.LocalNameToTypeName(local));
+            if (theType is null)
+            {
+                Grumble("Unknown .NET type " + local, "XPST0051");
+                return AnyItemType.Instance;
+            }
+            lock (_env.Configuration)
+            {
+                return DotNetExternalObjectType.Of(theType);
+            }
         }
         Grumble("Unknown simple type " + qname, "XPST0051");
         return BuiltInAtomicType.AnyAtomic;
