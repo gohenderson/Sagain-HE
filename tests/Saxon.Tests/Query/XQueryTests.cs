@@ -155,6 +155,17 @@ public class XQueryTests
     }
 
     [Fact]
+    public void ATryCatchCatchesAnErrorInAVariableLiftedOutOfALoop()
+    {
+        // SAXON-BUGS.md 115: the optimizer lifts 1 div 0 out of the loop into a variable that
+        // must be evaluated lazily, and the Java's pull evaluator returns that lazy value from
+        // the try unevaluated, so the error comes after the try (FOAR0001).
+        var items = Run(Context(), "count(try { for $x in 1 to 3 return 1 div 0 } catch * { 'c' }), " +
+            "string-join(try { for $x in 1 to 3 return string(1 div 0) } catch * { 'c' })");
+        Assert.Equal(["1", "c"], items.Select(i => i.StringValue.ToString()));
+    }
+
+    [Fact]
     public void OnlyTheErrNamespaceVariablesAreErrorVariablesInACatchClause()
     {
         // SAXON-BUGS.md 72: the Java matches the local name only, so that $code, or any

@@ -22,6 +22,7 @@ namespace Saxon.Style;
 public class UseWhenStaticContext : AbstractStaticContext
 {
     private readonly INamespaceResolver _namespaceContext;
+    private readonly FunctionLibraryList _functionLibrary;
 
     /// <summary>Makes the context.</summary>
     /// <param name="compilation">The compilation.</param>
@@ -43,7 +44,7 @@ public class UseWhenStaticContext : AbstractStaticContext
         lib.AddFunctionLibrary(config.GetBuiltInExtensionLibraryList(version));
         lib.AddFunctionLibrary(new ConstructorFunctionLibrary(config));
         lib.AddFunctionLibrary(config.IntegratedFunctionLibrary);
-        SetFunctionLibrary(lib);
+        _functionLibrary = lib;
         DefaultCollationName = NamespaceConstant.CodepointCollationUri;
         DefaultFunctionNamespace = NamespaceUri.Fn;
         IsInBackwardsCompatibleMode = false;
@@ -58,6 +59,13 @@ public class UseWhenStaticContext : AbstractStaticContext
 
     /// <summary>The compilation.</summary>
     public Compilation Compilation { get; }
+
+    /// <summary>
+    /// The functions available in a static expression. Kept apart from the base class's
+    /// library, as in the Java, so that setting the XPath language level (which a static
+    /// variable's context does) doesn't replace it with the default one.
+    /// </summary>
+    public override IFunctionLibrary FunctionLibrary => _functionLibrary;
 
     /// <inheritdoc/>
     public override string? SystemId => StaticBaseUri;

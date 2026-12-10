@@ -114,8 +114,8 @@ public class StyleNodeFactory : INodeFactory
             e.ProcessDefaultValidationAttribute(specialNs);
 
             // If we have a non-declaration at the top level, then in forwards-compatible mode
-            // it's a data element
-            if (toplevel && !e.IsDeclaration && e.ForwardsCompatibleModeIsEnabled())
+            // it's a data element (but xsl:expose, a child of xsl:package, isn't)
+            if (toplevel && !e.IsDeclaration && e is not XSLExpose && e.ForwardsCompatibleModeIsEnabled())
             {
                 return MakeDataElement(elemName, elementType, attlist, namespaces, parent, sequenceNumber, baseUri, lineNumber, columnNumber);
             }

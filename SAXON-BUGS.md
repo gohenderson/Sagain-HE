@@ -131,6 +131,7 @@ a test (CLAUDE.md).
 | 112 | `event/PIGrabber.processingInstruction` | Accepts the misspelt types `applicaton/xsl` and `application/xml+xslt`, so an `xml-stylesheet` instruction of type `application/xslt+xml` isn't found | [#87] | No |
 | 113 | `expr/ListCastableFunction.call` | `castable as` a list type, such as `xs:NMTOKENS`, fails with a `ClassCastException` when the operand is a node | [#89] | No |
 | 114 | `type/NumericType.getEQName` | Gives `Q(http://www.w3.org/2001/XMLSchema}numeric`, with a parenthesis for the opening brace | [#89] | No |
+| 115 | `expr/TryCatch` (pull elaborator) | Returns a lazily evaluated variable lifted out of a loop from the `try` unevaluated, so its error isn't caught | [#94] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1201,6 +1202,24 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `XQueryTests.OnlyTheErrNamespaceVariablesAreErrorVariablesInACatchClause`.
 - **Reported to Saxonica:** no.
 
+### 115. `TryCatch`'s pull elaborator lets an error in a lazily evaluated variable escape the `try`
+
+- **Java:** `expr/TryCatch.java`, `TryCatchElaborator.elaborateForPull()`, lines 433-494.
+- **What goes wrong:** the `try` expression is evaluated with its `eagerly()` evaluator, "to
+  flush any errors out", and the result is iterated after the `try`. But when the optimizer
+  has lifted a constant out of a loop inside the `try` (`for $x in 1 to 3 return 1 div 0`
+  becomes `let $v := 1 div 0 return for $x in 1 to 3 return $v`), the `let` must be evaluated
+  lazily, and `LetExprElaborator.eagerly()` gives a lazy closure. The error is then raised
+  when the result is read, outside the `try`, and isn't caught.
+- **Confirmed:** on the Java reference build:
+  `count(try { for $x in 1 to 3 return 1 div 0 } catch * { 'c' })` fails with FOAR0001
+  ("During lazy evaluation of 1 div 0"), and gives 1 with loop lifting off (`-opt:-l`); the
+  same for `string-join(try { for $x in 1 to 3 return string(1 div 0) } catch * { 'c' })`.
+  XSLT is affected less, since `xsl:try` is usually pushed.
+- **Port:** materializes the result inside the `try`, so the error is caught: 1 and `c`.
+- **Test:** `XQueryTests.ATryCatchCatchesAnErrorInAVariableLiftedOutOfALoop`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.expr.instruct`
 
 ### 69. `ProcessingInstruction`'s XQuery push elaborator drops the checked content
@@ -2017,3 +2036,4 @@ owner of this repository.
 [#86]: https://github.com/gohenderson/XsltSharp/pull/86
 [#87]: https://github.com/gohenderson/XsltSharp/pull/87
 [#89]: https://github.com/gohenderson/XsltSharp/pull/89
+[#94]: https://github.com/gohenderson/XsltSharp/pull/94

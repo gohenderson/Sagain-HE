@@ -1811,6 +1811,11 @@ details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `TryCatch`'s push elaborator writes the `try` expression's result straight to the output,
   and in XQuery an error after some of it fails with XSLT's XTDE3530 instead of being caught
   (`<a>{try { (1, error()) } catch * { 2 }}</a>`); the port catches it.
+- `TryCatch`'s pull elaborator evaluates the `try` expression "eagerly" but doesn't
+  materialize the result, so when the optimizer has lifted part of it out of a loop into a
+  variable that must be evaluated lazily, the error comes after the `try` and isn't caught
+  (`count(try { for $x in 1 to 3 return 1 div 0 } catch * { 'c' })` fails with FOAR0001); the
+  port materializes it inside the `try` and gives 1.
 - `XPathParser.resolveVariableReference` takes any variable whose local name is `code`,
   `value` and so on for the error variable in a `catch` clause, in any namespace, so a global
   `$code` can't be read there and an undeclared `$code` isn't an error; the port matches the
