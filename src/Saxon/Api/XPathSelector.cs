@@ -17,8 +17,6 @@ namespace Saxon.Api;
 /// One run of a compiled XPath expression: set the context item and variables, then evaluate.
 /// (Java <c>s9api.XPathSelector</c>.)
 /// </summary>
-/// <remarks>The port resolves <c>doc()</c> and its relatives through the configuration's
-/// resource resolver, so a selector has no resource or URI resolver of its own.</remarks>
 public class XPathSelector : IEnumerable<XdmItem>
 {
     private readonly XPathExpression _exp;
@@ -91,6 +89,17 @@ public class XPathSelector : IEnumerable<XdmItem>
         {
             throw new SaxonApiException(e);
         }
+    }
+
+    /// <summary>
+    /// The resource resolver for the documents the expression reads (with <c>doc()</c> and its
+    /// relatives), asked before the configuration's; null (the default) for the
+    /// configuration's alone.
+    /// </summary>
+    public Lib.IResourceResolver? ResourceResolver
+    {
+        get => _dynamicContext.ResourceResolver;
+        set => _dynamicContext.ResourceResolver = value;
     }
 
     /// <summary>What reads the text for <c>unparsed-text()</c> and its relatives.</summary>

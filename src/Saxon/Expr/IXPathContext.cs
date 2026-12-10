@@ -24,7 +24,7 @@ namespace Saxon.Expr;
 /// <para>
 /// Only what XPath evaluation needs is ported so far. Not yet: parameters, the current mode,
 /// template rule, group, merge group and regex iterators, the current component, output state,
-/// resource resolvers, error reporters, thread managers and the stack of frames for
+/// error reporters, thread managers and the stack of frames for
 /// diagnostics, which come with XQuery and XSLT.
 /// </para>
 /// </remarks>
@@ -96,6 +96,13 @@ public interface IXPathContext
     /// evaluated, or null. (Java <c>getCurrentException()</c>.)
     /// </summary>
     XPathException? CurrentException { get; }
+
+    /// <summary>
+    /// The resource resolver for <c>doc()</c>, <c>document()</c> and their relatives, asked
+    /// before the configuration's: one set on this context, or else the controller's; null if
+    /// there's neither. (Java <c>getResourceResolver()</c>.)
+    /// </summary>
+    Lib.IResourceResolver? ResourceResolver { get; }
 
     /// <summary>
     /// The iterator over the groups of the innermost <c>xsl:for-each-group</c>, for

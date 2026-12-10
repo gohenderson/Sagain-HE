@@ -25,8 +25,7 @@ namespace Saxon.Api;
 /// <see cref="Destination"/> when the document is complete. (Java <c>s9api.XQueryEvaluator</c>.)
 /// </summary>
 /// <remarks>
-/// Not ported: schema validation of the source, a resource resolver per evaluator (documents
-/// are read through the configuration's resolver), trace listeners, streamed queries,
+/// Not ported: schema validation of the source, JAXP's <c>URIResolver</c>, trace listeners, streamed queries,
 /// XQuery Update (Saxon-EE), and a context value that isn't a single item (XQuery 4.0)
 /// (ARCHITECTURE.md, "Differences").
 /// </remarks>
@@ -132,6 +131,17 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
         }
         var v = UnderlyingQueryContext.Parameters.Get(name.StructuredQName);
         return v is null ? null : XdmValue.Wrap(v);
+    }
+
+    /// <summary>
+    /// The resource resolver for the documents the query reads (with <c>doc()</c> and its
+    /// relatives), asked before the configuration's; null (the default) for the
+    /// configuration's alone.
+    /// </summary>
+    public IResourceResolver? ResourceResolver
+    {
+        get => UnderlyingQueryContext.ResourceResolver;
+        set => UnderlyingQueryContext.ResourceResolver = value;
     }
 
     /// <summary>The resolver for <c>unparsed-text()</c>, or null for the configuration's.</summary>

@@ -17,7 +17,7 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>
 /// Not yet ported: parameters, tail calls, the current mode, template, group and regex
-/// iterators, thread managers, resource resolvers and error reporters (XQuery and XSLT).
+/// iterators, thread managers and error reporters (XQuery and XSLT).
 /// The Java's constructor from an item and an executable makes an <c>XsltController</c> for a
 /// stylesheet; here it always makes a <see cref="Saxon.Controller"/>.
 /// </remarks>
@@ -72,6 +72,7 @@ public class XPathContextMajor : XPathContextMinor
         };
         c.StackFrame = StackFrame;
         c._currentException = _currentException;
+        c._resourceResolver = _resourceResolver;
         c.CurrentOutputUri = CurrentOutputUri;
         c.TemporaryOutputState = TemporaryOutputState;
         c.CopyXsltState(this);
@@ -96,6 +97,7 @@ public class XPathContextMajor : XPathContextMinor
         c.Last = prev.CachedLast;
         c.StackFrame = prev.StackFrame;
         c._currentException = p._currentException;
+        c._resourceResolver = p._resourceResolver;
         c.CurrentOutputUri = prev.CurrentOutputUri;
         c.TemporaryOutputState = prev.TemporaryOutputState;
         c.CopyXsltState(p);
@@ -119,6 +121,16 @@ public class XPathContextMajor : XPathContextMinor
     /// <summary>Sets the error that a <c>catch</c> clause is handling. (Java <c>setCurrentException()</c>.)</summary>
     /// <param name="exception">The error.</param>
     public void SetCurrentException(XPathException exception) => _currentException = exception;
+
+    private Lib.IResourceResolver? _resourceResolver;
+
+    /// <inheritdoc/>
+    public override Lib.IResourceResolver? ResourceResolver => _resourceResolver ?? Controller!.ResourceResolver;
+
+    /// <summary>Sets the resource resolver for this context and the contexts made from it, or
+    /// null for the controller's. (Java <c>setResourceResolver()</c>.)</summary>
+    /// <param name="resolver">The resolver, or null.</param>
+    public void SetResourceResolver(Lib.IResourceResolver? resolver) => _resourceResolver = resolver;
 
     /// <inheritdoc/>
     public override Sort.IGroupIterator? CurrentGroupIterator => _currentGroupIterator;

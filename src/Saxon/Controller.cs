@@ -128,6 +128,12 @@ public class Controller : IContextOriginator
     /// <summary>What reads the text of <c>unparsed-text()</c> and its relatives: the configuration's unless set.</summary>
     public Lib.IUnparsedTextUriResolver UnparsedTextUriResolver { get; set; }
 
+    /// <summary>
+    /// The resource resolver for <c>doc()</c>, <c>document()</c> and their relatives, asked
+    /// before the configuration's, or null (the default) for the configuration's alone.
+    /// </summary>
+    public Lib.IResourceResolver? ResourceResolver { get; set; }
+
     /// <summary>Makes a pipeline configuration for this controller, with the executable's host language.</summary>
     /// <remarks>
     /// The Java's pipeline asks the controller for the host language when it's unknown; the

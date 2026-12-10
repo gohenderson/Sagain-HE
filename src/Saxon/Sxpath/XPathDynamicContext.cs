@@ -20,7 +20,7 @@ namespace Saxon.Sxpath;
 /// the values of the external variables. Made by <see cref="XPathExpression.CreateDynamicContext()"/>.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the resource resolver, collection finder, error reporter and unparsed-text
+/// Not yet ported: the collection finder, error reporter and unparsed-text
 /// resolver, and registering a document context item in the controller's document pool
 /// (there is no document pool yet).
 /// </remarks>
@@ -113,6 +113,16 @@ public class XPathDynamicContext
 
     /// <summary>The underlying evaluation context.</summary>
     public IXPathContext XPathContextObject => _contextObject;
+
+    /// <summary>
+    /// The resource resolver for <c>doc()</c> and its relatives, set on this context alone and
+    /// asked before the configuration's; on get, the controller's if none is set here, or null.
+    /// </summary>
+    public Lib.IResourceResolver? ResourceResolver
+    {
+        get => _contextObject.ResourceResolver;
+        set => _contextObject.SetResourceResolver(value);
+    }
 
     /// <summary>Checks that every external variable has a value.</summary>
     /// <param name="stackFrameMap">The external variables' slots.</param>

@@ -29,6 +29,10 @@ public class ApiReference {
     static void p(String k, Object v) { System.out.println(k + ": " + String.valueOf(v).replace("\n", "\\n")); }
     interface T { Object run() throws Exception; }
     static void t(String k, T f) { try { p(k, f.run()); } catch (Throwable e) { p(k, "!" + e.getClass().getSimpleName() + " " + e.getMessage()); } }
+    // A resource resolver that supplies one document by its absolute URI, and null for others.
+    static net.sf.saxon.lib.ResourceResolver supply(String uri, String text) {
+        return r -> uri.equals(r.uri) ? new StreamSource(new StringReader(text), uri) : null;
+    }
     public static void main(String[] a) throws Exception {
         Processor proc = new Processor(false);
         DocumentBuilder db = proc.newDocumentBuilder();
@@ -163,5 +167,14 @@ public class ApiReference {
         t("xq.library", () -> { xq.compileLibrary("module namespace m = 'urn:m'; declare function m:f() { 1 };"); return "ok"; });
         t("tr.mapOption", () -> proc.newXPathCompiler().evaluate("transform(map{'stylesheet-text': '<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template name=\"xsl:initial-template\"><r/></xsl:template></xsl:stylesheet>', 'stylesheet-params': map{}})?output", null));
         t("xq.fileBase", () -> { XQueryCompiler c = proc.newXQueryCompiler(); File f = File.createTempFile("bad", ".xq"); f.deleteOnExit(); Files.writeString(f.toPath(), "1 +"); try { c.compile(f); } catch (SaxonApiException e) { } return c.getBaseURI() == null ? "null" : "file"; });
+        String du = "http://example.com/d.xml";
+        String docXp = "doc('" + du + "')/d/string()";
+        t("rr.selector", () -> { XPathSelector s = proc.newXPathCompiler().compile(docXp).load(); s.setResourceResolver(supply(du, "<d>sel</d>")); return s.evaluate(); });
+        t("rr.selectorNone", () -> proc.newXPathCompiler().compile("doc-available('" + du + "')").load().evaluate());
+        t("rr.selectorFirst", () -> { Processor p2 = new Processor(false); p2.getUnderlyingConfiguration().setResourceResolver(supply(du, "<d>config</d>")); XPathSelector s = p2.newXPathCompiler().compile(docXp).load(); s.setResourceResolver(supply(du, "<d>sel</d>")); return s.evaluate(); });
+        t("rr.selectorFallback", () -> { Processor p2 = new Processor(false); p2.getUnderlyingConfiguration().setResourceResolver(supply(du, "<d>config</d>")); XPathSelector s = p2.newXPathCompiler().compile(docXp).load(); s.setResourceResolver(supply("http://example.com/other.xml", "<d>other</d>")); return s.evaluate(); });
+        t("rr.xslt", () -> { XsltExecutable e = proc.newXsltCompiler().compile(new StreamSource(new StringReader("<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template name='xsl:initial-template'><r><xsl:value-of select=\"doc('" + du + "')/d, document('" + du + "')/d\"/></r></xsl:template></xsl:stylesheet>"))); Xslt30Transformer tr = e.load30(); tr.setResourceResolver(supply(du, "<d>x</d>")); return tr.callTemplate(null); });
+        t("rr.xquery", () -> { XQueryEvaluator ev = proc.newXQueryCompiler().compile("declare function local:f() { " + docXp + " }; local:f#0()").load(); ev.setResourceResolver(supply(du, "<d>q</d>")); return ev.evaluate(); });
+        t("rr.transform", () -> { XPathSelector s = proc.newXPathCompiler().compile("string(transform(map{'stylesheet-location': 'http://example.com/s.xsl', 'initial-template': QName('http://www.w3.org/1999/XSL/Transform', 'initial-template')})?output)").load(); net.sf.saxon.lib.ResourceResolver st = supply("http://example.com/s.xsl", "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template name='xsl:initial-template'><xsl:value-of select=\"doc('" + du + "')/d\"/></xsl:template></xsl:stylesheet>"); net.sf.saxon.lib.ResourceResolver dr = supply(du, "<d>inner</d>"); s.setResourceResolver(r -> { javax.xml.transform.Source x = st.resolve(r); return x != null ? x : dr.resolve(r); }); return s.evaluate(); });
     }
 }

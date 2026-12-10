@@ -270,6 +270,11 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   for the Java bugs it lists (47, 86-94) and a parser's own message; `ApiTests` covers those
   bugs by name and the .NET shapes (streams, files, `TeeDestination`, caching, base URIs,
   extension function definitions, stripping a supplied tree, a query's error list).
+  `ApiReference` also checks the resource resolver of a selector, transformer and evaluator
+  (asked before the configuration's, and passed on by `fn:transform`); `ResourceResolverTests`
+  repeats those with the legacy `XsltTransformer` and two selectors of one expression, and
+  `DocumentBuilderTests` covers `Build` from a `Uri`, `Stream`, `TextReader` and `XmlReader`,
+  which SaxonCS has and the Java doesn't.
 - `fn:transform`: `tools/reference/TransformReference.java`, with
   `tests/Saxon.Tests/Functions/TransformReference.inputs.txt` (one `name<tab>expression` line
   for each call: the delivery formats, secondary results, parameters, invocations, the option

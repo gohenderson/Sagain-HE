@@ -436,8 +436,7 @@ public class DocumentFn : SystemFunction
         request.Purpose = ResourceRequest.AnyPurpose;
         try
         {
-            // The Java asks the context's resolver first; there's only the configuration's here.
-            return request.Resolve(config.ResourceResolver, new DirectResourceResolver(config))
+            return request.Resolve(context.ResourceResolver, config.ResourceResolver, new DirectResourceResolver(config))
                 ?? throw new XPathException("Resource resolver failed to resolve `"
                     + href + (string.IsNullOrEmpty(baseUri) ? "" : "` with base URI `" + baseUri) + "`");
         }

@@ -111,6 +111,9 @@ public class EarlyEvaluationContext : IXPathContext
     /// <inheritdoc/>
     public XPathException? CurrentException => null;
 
+    /// <summary>The configuration's resource resolver.</summary>
+    public Lib.IResourceResolver? ResourceResolver => Configuration.ResourceResolver;
+
     /// <inheritdoc/>
     public Sort.IGroupIterator? CurrentGroupIterator => throw NotAllowed();
 

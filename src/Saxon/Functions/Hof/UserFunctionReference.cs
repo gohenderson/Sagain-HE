@@ -244,7 +244,7 @@ public class UserFunctionReference : Expression, ICallable, IUserFunctionResolva
             c2.TemporaryOutputState = StandardNames.XslFunction;
             c2.CurrentOutputUri = null;
             c2.SetCurrentComponent(_component);
-            // The Java also sets the resource resolver.
+            c2.SetResourceResolver(callingContext.ResourceResolver);
             c2.Origin = originator;
             c2.Caller = callingContext;
             return TargetFunction.MakeNewContext(c2, originator);
