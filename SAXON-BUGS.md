@@ -133,7 +133,7 @@ a test (CLAUDE.md).
 | 114 | `type/NumericType.getEQName` | Gives `Q(http://www.w3.org/2001/XMLSchema}numeric`, with a parenthesis for the opening brace | [#89] | No |
 | 115 | `expr/TryCatch` (pull elaborator) | Returns a lazily evaluated variable lifted out of a loop from the `try` unevaluated, so its error isn't caught | [#94] | No |
 | 116 | `event/ReceivingContentHandler.makeAttributeMap` | With `RETAIN_DTD_ATTRIBUTE_TYPES` on, throws `IllegalStateException` for any document with a NOTATION attribute | [#95] | No |
-| 117 | `lib/CatalogResourceResolver.resolve` | A request for a DTD throws a `NullPointerException`: the name and public identifier aren't passed on | [#CATPR] | No |
+| 117 | `lib/CatalogResourceResolver.resolve` | A request for a DTD throws a `NullPointerException`: the name and public identifier aren't passed on | [#97] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2073,3 +2073,4 @@ owner of this repository.
 [#89]: https://github.com/gohenderson/XsltSharp/pull/89
 [#94]: https://github.com/gohenderson/XsltSharp/pull/94
 [#95]: https://github.com/gohenderson/XsltSharp/pull/95
+[#97]: https://github.com/gohenderson/XsltSharp/pull/97
