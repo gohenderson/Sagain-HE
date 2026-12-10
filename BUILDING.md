@@ -103,6 +103,12 @@ dotnet src/Saxon.Cmd/bin/Debug/net10.0/sagain.dll query -q:query.xq
 The options are Saxon's (`-?` lists them); ARCHITECTURE.md ("The command line") lists the
 few that aren't available.
 
+## The port report
+
+`python3 tools/port-report/port-report.py` writes `artifacts/port-report.html`: every Java file
+beside the C# ported from it, with line counts, differences, a side-by-side compare and notes
+(tools/port-report/README.md).
+
 ## A new Saxon-HE release
 
 When Saxonica publishes a new Saxon-HE (the weekly Security report says so):

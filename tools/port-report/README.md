@@ -1,0 +1,63 @@
+# Port report
+
+`port-report.py` builds one HTML page that puts every Java file of Saxon-HE beside the C# it was
+ported to: line counts, the difference between them, how many types each declares, a
+side-by-side compare, and notes on how closely the C# keeps the Java's behaviour.
+
+```sh
+python3 tools/port-report/port-report.py          # writes artifacts/port-report.html
+python3 tools/port-report/port-report.py --json artifacts/port-report.json   # the rows as JSON too
+```
+
+Python 3.8 or later, standard library only. It reads the files git tracks, so it takes a few
+seconds and needs no build. `artifacts/` is git-ignored: the page is regenerated, not committed.
+Options: `--out`, `--json`, `--notes`, `--ref` (the branch the compare links read, `main` by
+default) and `--repo` (`owner/name`, from the `origin` remote by default).
+
+## How files are matched
+
+Every C# file under `src/` starts with `// Ported from <java path> (Saxon-HE 13.1).` or
+`// New in the port: …` (ARCHITECTURE.md, "Traceability"). That header is the whole mapping;
+nothing is guessed from file names, because the port renames (`Receiver.java` →
+`IReceiver.cs`), splits (`Configuration.java` → `Configuration.cs` and
+`ConfigurationFeatures.cs`) and merges (`Saplings.java and package-info.java`).
+
+| Status | Meaning |
+|---|---|
+| Ported | A C# header names the Java file. Several C# files can name one Java file: they're listed together and their lines summed. |
+| Ported in part | Every C# file that names it says `(in part)` or similar. |
+| Java only | No C# header names it: not ported yet, or folded into another file without saying so. `package-info.java` (package documentation) is labelled as such, and a Java file a C# header cites as "Modelled on" says which. |
+| Left out | A package ARCHITECTURE.md says the port leaves out or replaces (`NOT_PORTED_PACKAGES` in the script): `transpile`, `dom`, `option.axiom`, `jdom2`, `xom`, `dom4j`. |
+| C# only | `// New in the port`: there's no Java file. |
+
+The script warns when a header names a Java file `java/` doesn't have.
+
+## The numbers
+
+- **Lines**: every line of the file, or, with the page's "Code lines" switch, the lines left
+  after blank lines and comments are taken out.
+- **% diff**: (C# lines − Java lines) / Java lines. Its color and bar height in the chart go
+  from green (0%) through amber to red (100% or more); a row with no file on the other side is
+  dark red, and a left-out one gray. Sorting by it sorts by size, ignoring the sign, with a
+  missing side as the largest.
+- **Classes**: type declarations, nested ones included, outside comments and strings: Java's
+  `class`, `interface`, `enum`, `record`; C#'s `class`, `interface`, `enum`, `struct`,
+  `record`, `delegate`. Anonymous classes aren't counted.
+
+## The page
+
+- Click a column header to sort by it (again to reverse); shift-click to add it as the next
+  sort key. The chart is drawn in the table's order, first row on the left.
+- The tiles at the top show or hide each status, and the filter box matches paths, statuses and
+  notes; the chart shows what the table shows.
+- **Compare** opens both files side by side, read from GitHub's latest `main`
+  (raw.githubusercontent.com), so it's always the current version, whenever the page was built.
+
+## Notes
+
+`notes.json` holds the Notes column, keyed by the Java path relative to `java/src/main/java`
+(`net/sf/saxon/Foo.java`), or by the C# path (`src/Saxon/Api/Feature.cs`) for a C#-only row.
+A value is the note, or an object with a `note` field and whatever else is useful (the commit it
+was written against, say). The script only reads this file, so regenerating the page never loses
+a note; a note whose key matches no row is kept, and the script and page say so. The `--json`
+output lists every row with its key, which is what a pass that writes notes works from.
