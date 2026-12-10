@@ -48,8 +48,16 @@ The script warns when a header names a Java file `java/` doesn't have.
 
 - Click a column header to sort by it (again to reverse); shift-click to add it as the next
   sort key. The chart is drawn in the table's order, first row on the left.
-- The tiles at the top show or hide each status, and the filter box matches paths, statuses and
-  notes; the chart shows what the table shows.
+- Filters, which narrow the chart as well as the table:
+  - a box under each column header. Number columns take comparisons: `>50`, `<=10`, `=0`,
+    `!=1`, a range `10-50`, and commas for "any of" (`<5, >200`). The % diff filter compares
+    the size of the difference, as its sort does, and a row missing a side counts as larger
+    than any number (or type `no C#` / `no Java`). Text columns take words that must all
+    appear, `!word` for one that mustn't, and `(empty)` / `!(empty)` (for example, notes not
+    written yet);
+  - the search box, which matches paths, statuses and notes in any column;
+  - the tiles at the top, which show or hide each status.
+  "Clear filters" resets them all.
 - **Compare** opens both files side by side, read from GitHub's latest `main`
   (raw.githubusercontent.com), so it's always the current version, whenever the page was built.
 

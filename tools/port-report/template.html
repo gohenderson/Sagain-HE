@@ -64,7 +64,11 @@
   #tip .s { color: var(--text-2); }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
   .tablewrap { padding: 8px 24px 40px; }
-  th { position: sticky; top: var(--controls-h, 46px); background: var(--surface-2); text-align: left;
+  thead { position: sticky; top: var(--controls-h, 46px); z-index: 4; }
+  #filters th { padding: 3px 4px 5px; cursor: default; }
+  #filters input { width: 100%; min-width: 4em; font: 12px system-ui, sans-serif; padding: 2px 5px; color: inherit;
+                   border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+  th { background: var(--surface-2); text-align: left;
        font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); cursor: pointer;
        user-select: none; white-space: nowrap; z-index: 4; }
   th .ord { color: var(--accent); font-size: 11px; margin-left: 3px; }
@@ -105,7 +109,7 @@
 </header>
 
 <div class="controls" id="controls">
-  <input type="search" id="filter" placeholder="Filter by path, status or note">
+  <input type="search" id="filter" placeholder="Search paths, statuses and notes">
   <span>Count
     <span class="seg" id="mode">
       <button data-mode="lines" aria-pressed="true" title="Every line of the file">All lines</button>
@@ -114,6 +118,8 @@
   </span>
   <span class="sortdesc" id="sortdesc"></span>
   <button class="btn" id="resetsort">Reset sort</button>
+  <button class="btn" id="clearfilters">Clear filters</button>
+  <span class="sortdesc" id="shown"></span>
 </div>
 
 <div id="chartbox">
@@ -130,7 +136,7 @@
 
 <div class="tablewrap">
   <table>
-    <thead><tr id="head"></tr></thead>
+    <thead><tr id="head"></tr><tr id="filters"></tr></thead>
     <tbody id="body"></tbody>
   </table>
 </div>
@@ -372,14 +378,72 @@ function renderTiles() {
        <div class="n">${fmt(counts[k])}</div><div class="l"><span class="sw" style="background:${s.color}"></span>${esc(s.label)}</div></button>`).join("");
 }
 
+// ------------------------------------------------------------------ column filters
+// A number column takes comparisons: ">50", "<=10", "=0", "!=1", a range "10-50" (or "10..50"),
+// several of them with commas meaning "any of". % diff compares the size of the difference,
+// as its sort does; a row with nothing on the other side counts as larger than any number.
+// A text column takes words, all of which must appear; "!word" must not appear, "(empty)" an
+// empty cell. Anything a number column doesn't read as a comparison is matched as text against
+// what the cell shows ("no C#").
+const colFilters = {};
+function numValue(r, id) {
+  switch (id) {
+    case "jlines": return r.java == null ? null : jl(r);
+    case "jtypes": return r.jt;
+    case "clines": return r.cs.length && r.cl != null ? cl(r) : null;
+    case "ctypes": return r.ct;
+    case "diff": return r.java == null || missing(r) ? Infinity : Math.abs(diff(r));
+  }
+}
+function textValue(r, id) {
+  switch (id) {
+    case "java": return r.java || "";
+    case "cs": return r.cs.map(c => c.path + (c.part ? " " + c.part : "") + (c.shared > 1 ? " shared" : "")).join(" ");
+    case "status": return STATUS[r.status].label + " " + (r.reason || "");
+    case "note": return r.note || "";
+    case "diff": return r.java == null ? "no Java" : missing(r) ? "no C#" : "";
+    default: { const v = numValue(r, id); return v == null ? "" : String(v); }
+  }
+}
+const NUM_TERM = /^\s*(?:(<=|>=|!=|<|>|=)\s*(-?\d+(?:\.\d+)?)%?|(-?\d+(?:\.\d+)?)%?\s*(?:-|\.\.)\s*(-?\d+(?:\.\d+)?)%?|(-?\d+(?:\.\d+)?)%?)\s*$/;
+function compileFilter(id, text) {
+  text = text.trim();
+  if (!text) return null;
+  const col = COLUMNS.find(c => c.id === id);
+  if (col.num) {
+    const terms = text.split(",").map(t => t.match(NUM_TERM));
+    if (terms.every(Boolean)) {
+      const tests = terms.map(m => {
+        if (m[1]) { const n = +m[2]; return { "<": v => v < n, "<=": v => v <= n, ">": v => v > n, ">=": v => v >= n, "=": v => v === n, "!=": v => v !== n }[m[1]]; }
+        if (m[3] != null) { const a = Math.min(+m[3], +m[4]), b = Math.max(+m[3], +m[4]); return v => v >= a && v <= b; }
+        const n = +m[5]; return id === "diff" ? v => Math.round(v) === n : v => v === n;
+      });
+      return r => { const v = numValue(r, id); return v != null && tests.some(t => t(v)); };
+    }
+  }
+  const words = text.toLowerCase().split(/\s+/);
+  return r => {
+    const v = textValue(r, id).toLowerCase();
+    return words.every(w => w === "(empty)" ? !v : w === "!(empty)" ? !!v
+      : w.startsWith("!") && w.length > 1 ? !v.includes(w.slice(1)) : v.includes(w));
+  };
+}
+function renderFilters() {
+  $("filters").innerHTML = COLUMNS.map(c => c.id === "idx" || c.nosort ? "<th></th>" :
+    `<th><input data-id="${c.id}" type="search" placeholder="${c.num ? (c.id === "diff" ? ">50, 0-10" : ">100, =0") : "filter"}"
+      title="${c.num ? "Comparisons: >50, <=10, =0, !=1, a range 10-50; commas mean any of." + (c.id === "diff" ? " Compares the size of the difference; a missing side is larger than any number." : "") + " Other text matches what the cell shows." : "Words that must all appear; !word must not; (empty) for an empty cell."}"></th>`).join("");
+}
+
 function update() {
   const q = filterText.toLowerCase();
-  view = DATA.rows.filter(r => !hiddenStatus.has(r.status) && (!q ||
+  const active = Object.values(colFilters);
+  view = DATA.rows.filter(r => !hiddenStatus.has(r.status) && active.every(f => f(r)) && (!q ||
     (r.java || "").toLowerCase().includes(q) || r.cs.some(c => c.path.toLowerCase().includes(q)) ||
     STATUS[r.status].label.toLowerCase().includes(q) || (r.reason || "").toLowerCase().includes(q) ||
     (r.note || "").toLowerCase().includes(q)));
   view.sort(compareRows);
   renderHead(); renderBody(); drawChart();
+  $("shown").textContent = view.length === DATA.rows.length ? "" : `Showing ${view.length.toLocaleString("en-US")} of ${DATA.rows.length.toLocaleString("en-US")}`;
 }
 
 // ------------------------------------------------------------------ side-by-side compare
@@ -461,6 +525,19 @@ $("head").addEventListener("click", ev => {
   update();
 });
 $("resetsort").onclick = () => { sort = DEFAULT_SORT.slice(); update(); };
+$("filters").addEventListener("input", ev => {
+  const inp = ev.target.closest("input"); if (!inp) return;
+  const f = compileFilter(inp.dataset.id, inp.value);
+  if (f) colFilters[inp.dataset.id] = f; else delete colFilters[inp.dataset.id];
+  update();
+});
+$("clearfilters").onclick = () => {
+  for (const k of Object.keys(colFilters)) delete colFilters[k];
+  for (const inp of $("filters").querySelectorAll("input")) inp.value = "";
+  $("filter").value = ""; filterText = "";
+  hiddenStatus.clear(); renderTiles();
+  update();
+};
 $("filter").addEventListener("input", ev => { filterText = ev.target.value.trim(); update(); });
 $("mode").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
@@ -497,6 +574,7 @@ window.addEventListener("resize", () => {
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
 document.documentElement.style.setProperty("--controls-h", $("controls").offsetHeight + "px");
 renderTiles();
+renderFilters();
 update();
 route();
 </script>
