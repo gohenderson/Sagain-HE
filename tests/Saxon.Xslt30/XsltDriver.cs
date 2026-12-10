@@ -60,8 +60,9 @@ internal sealed class XsltDriver
     private static readonly XNamespace Cat = "http://www.w3.org/2012/10/xslt-test-catalog";
 
     // The dependencies Saxon-HE satisfies, as runner/saxon/test-saxon-ee.xsl lists Saxon-EE's,
-    // without schema awareness, streaming and XSD 1.1; the first match wins, and a dependency
-    // that isn't listed isn't satisfied (so its tests aren't run, as in Saxonica's runner).
+    // without schema awareness and streaming (XSD_1.1 is handled in NotApplicable); the first
+    // match wins, and a dependency that isn't listed isn't satisfied (so its tests aren't run,
+    // as in Saxonica's runner).
     private static readonly (string Type, string Value, bool Satisfied)[] SatisfiedDependencies =
     [
         ("year_component_values", "support negative year", true),
@@ -87,7 +88,6 @@ internal sealed class XsltDriver
         // System.Xml reads XML 1.0 only.
         ("feature", "XML_1.1", false),
         ("feature", "XPath_3.1", true),
-        ("feature", "XSD_1.1", false),
     ];
 
     // Test cases Saxonica's runner leaves out (runner/saxon/test-saxon-ee.xsl, "exceptions").
@@ -186,6 +186,12 @@ internal sealed class XsltDriver
                 }
                 continue;
             }
+            if (type == "feature" && value == "XSD_1.1")
+            {
+                // Satisfied either way: the test runs with the configuration's XSD version set
+                // to match, as Saxonica's Xslt30TestSuiteDriverHE does (XsdVersionFor).
+                continue;
+            }
             var match = SatisfiedDependencies.FirstOrDefault(s => s.Type == type && (s.Value == value || s.Value == "*"));
             if (match.Type is null || match.Satisfied != wanted)
             {
@@ -217,6 +223,17 @@ internal sealed class XsltDriver
             "XSLT30" or "XSLT10+" or "XSLT20+" or "XSLT30+" => true,
             _ => false,
         });
+
+    // The XSD version a test asks for with an XSD_1.1 dependency (its own or its test set's):
+    // 1.0 when it must not be satisfied, otherwise Saxon's default, 1.1.
+    private static int XsdVersionFor(XElement test)
+    {
+        var testCase = test.Parent!;
+        var xsd11 = testCase.Elements(Cat + "dependencies").Concat(testCase.Parent!.Elements(Cat + "dependencies"))
+            .Elements(Cat + "feature")
+            .FirstOrDefault(f => ((string?)f.Attribute("value") ?? "").Trim() == "XSD_1.1");
+        return xsd11 is not null && (string?)xsd11.Attribute("satisfied") == "false" ? Configuration.Xsd10 : Configuration.Xsd11;
+    }
 
     // How long a test may run before it counts as failed (a loop that doesn't end).
     private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(30);
@@ -333,7 +350,7 @@ internal sealed class XsltDriver
 
     private static Actual Execute(XElement test, XElement resultElement, XElement? env, string dir)
     {
-        var config = new Configuration { Logger = new SilentLogger() };
+        var config = new Configuration { Logger = new SilentLogger(), XsdVersion = XsdVersionFor(test) };
         var resources = new SuiteResources();
         config.ResourceResolver = resources;
         var scopes = new[] { test, env }.Where(e => e is not null).Select(e => e!).ToList();

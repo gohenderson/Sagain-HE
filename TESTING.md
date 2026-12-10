@@ -439,7 +439,10 @@ with the same counts and options as the QT3 driver:
 
 - *N/A*: the test's dependencies leave it out of Saxon-HE's XSLT 3.0, as Saxonica's own runner
   (`runner/saxon/test-saxon-ee.xsl` in the suite) decides for Saxon-EE, less what Saxon-HE
-  hasn't got: schema awareness, streaming and XSD 1.1. Also left out: XML 1.1 (System.Xml reads
+  hasn't got: schema awareness and streaming. The `XSD_1.1` feature is met either way: a test
+  that needs it not satisfied runs with the configuration's XSD version set to 1.0 (for
+  regular expressions, `xs:anyURI` and `type-available()`), as Saxonica's
+  `Xslt30TestSuiteDriverHE` does. Also left out: XML 1.1 (System.Xml reads
   XML 1.0 only) and the `dtd` feature (an `XmlReader` doesn't report the attribute types a DTD
   declares, so DTD-declared IDs aren't IDs: ARCHITECTURE.md, the tiny tree), sources read with
   XInclude (System.Xml has none, as SaxonCS's parser hasn't), test cases that read a resource

@@ -75,7 +75,7 @@ public abstract class AbstractStaticContext : IStaticContext
     protected void AddFunctionLibrary(IFunctionLibrary library) => _libraryList.AddFunctionLibrary(library);
 
     /// <inheritdoc/>
-    public IFunctionLibrary FunctionLibrary => _libraryList;
+    public virtual IFunctionLibrary FunctionLibrary => _libraryList;
 
     /// <summary>Whether the function library is the default one.</summary>
     protected bool UsingDefaultFunctionLibrary { get; set; }

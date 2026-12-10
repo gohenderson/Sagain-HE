@@ -375,8 +375,10 @@ public class TryCatch : Expression
                 {
                     try
                     {
-                        // Evaluate the try expression eagerly, to flush out any errors.
-                        result = tryEval.Evaluate(c1);
+                        // Evaluate the try expression eagerly, to flush out any errors. Materialized,
+                        // since an eager evaluator can still give a lazy sequence: a let that was
+                        // lifted out of a loop must be evaluated lazily (SAXON-BUGS.md, 115).
+                        result = tryEval.Evaluate(c1).Materialize();
                         // check for xsl:break within xsl:try - test iterate-035
                         if (c1.GetTailCallInfo() is Instruct.BreakInstr breakInTry)
                         {
