@@ -540,11 +540,34 @@ internal sealed class CommandLineOptions
         }
     }
 
-    // The Java sets the catalog files on the configuration's ConfigurableResourceResolver (the
-    // xmlresolver library's); the port has no catalog resolver, so it fails as the Java does
-    // when the resolver isn't one.
-    private static void SetCatalogFiles(Configuration config, List<string> catalogs) =>
-        throw new InvalidOperationException("The resolver in the Configuration is not a ConfigurableResourceResolver");
+    // The Java's Configuration.getResourceResolver() makes a CatalogResourceResolver when there's
+    // none; the port's configuration has none by default (ARCHITECTURE.md, "lib: catalogs"), so
+    // one is made here. It reports problems with catalogs to the configuration's logger (the
+    // command's standard error), where xmlresolver writes to System.err.
+    private static void SetCatalogFiles(Configuration config, List<string> catalogs)
+    {
+        config.ResourceResolver ??= new CatalogResourceResolver(new Lib.Catalog.CatalogManager { Logger = config.Logger });
+        if (config.ResourceResolver is IConfigurableResourceResolver crr)
+        {
+            SetCatalogFiles(crr, catalogs);
+        }
+        else
+        {
+            throw new InvalidOperationException("The resolver in the Configuration is not a ConfigurableResourceResolver");
+        }
+    }
+
+    /// <summary>Sets the catalog files a resolver uses.</summary>
+    /// <param name="crr">The resolver.</param>
+    /// <param name="catalogs">The catalog files' URIs.</param>
+    public static void SetCatalogFiles(IConfigurableResourceResolver crr, IList<string> catalogs)
+    {
+        if (crr is null)
+        {
+            throw new ArgumentNullException(nameof(crr));
+        }
+        crr.SetFeature(Lib.Catalog.ResolverFeatures.CatalogFiles, [.. catalogs ?? throw new ArgumentNullException(nameof(catalogs))]);
+    }
 
     /// <summary>The recognized options, sorted, as a list for a message.</summary>
     public string DisplayPermittedOptions()

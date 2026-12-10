@@ -85,3 +85,8 @@ t.assocIt	transform	-a	-it	-s:assoc.xml
 t.nextInChain	transform	-s:a.xml	-xsl:nic.xsl
 t.fixedNsDocument	transform	-s:a.xml	-xsl:fixedns.xsl	-xsltversion:4.0
 t.fixedNsMissing	transform	-s:a.xml	-xsl:fixedns-missing.xsl	-xsltversion:4.0
+t.catalog	transform	-s:http://example.com/docs/d.xml	-xsl:http://example.com/style.xsl	-catalog:catalog/catalog.xml
+t.catalogList	transform	-s:a.xml	-xsl:http://example.com/style.xsl	-catalog:catalog/notcatalog.xml;catalog/catalog.xml
+t.catalogMissing	transform	-s:a.xml	-xsl:a.xsl	-catalog:nope.xml
+t.catalogTarget	transform	-it	-xsl:catalog/missing.xsl	-catalog:catalog/catalog.xml
+q.catalog	query	-qs:doc('urn:example:doc'), unparsed-text('http://example.com/docs/t.txt')	-catalog:catalog/catalog.xml	!omit-xml-declaration=yes

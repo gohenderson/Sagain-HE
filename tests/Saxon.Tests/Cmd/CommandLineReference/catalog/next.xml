@@ -1,0 +1,4 @@
+<catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
+  <uri name="http://example.com/next.xml" uri="docs/n.xml"/>
+  <delegateURI uriStartString="http://example.org/" catalog="delegate.xml"/>
+</catalog>

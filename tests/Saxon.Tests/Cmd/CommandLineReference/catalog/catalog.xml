@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!DOCTYPE catalog PUBLIC "-//OASIS//DTD XML Catalogs V1.1//EN" "http://www.oasis-open.org/committees/entity/release/1.1/catalog.dtd">
+<catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
+  <uri name="http://example.com/style.xsl" uri="cat.xsl"/>
+  <rewriteURI uriStartString="http://example.com/docs/" rewritePrefix="docs/"/>
+  <uriSuffix uriSuffix="/suffix.xml" uri="docs/d.xml"/>
+  <group xml:base="docs/">
+    <uri name="urn:example:doc" uri="d.xml"/>
+  </group>
+  <uri name="urn:example:missing" uri="docs/nothere.xml"/>
+  <nextCatalog catalog="next.xml"/>
+</catalog>

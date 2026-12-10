@@ -7,6 +7,7 @@
 using System.Diagnostics.CodeAnalysis;
 
 [assembly: SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Scope = "namespace", Target = "~N:Saxon.Lib", Justification = "The Java package net.sf.saxon.lib; it clashes only with VB's Lib.")]
+[assembly: SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Scope = "namespace", Target = "~N:Saxon.Lib.Catalog", Justification = "Under Saxon.Lib, for the Java package net.sf.saxon.lib; it clashes only with VB's Lib.")]
 [assembly: SuppressMessage("Naming", "CA1720:Identifier contains type name", Scope = "namespaceanddescendants", Target = "~N:Saxon.Type", Justification = "Members named for the XSD types they stand for: String for xs:string, Double for xs:double, and so on.")]
 [assembly: SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Scope = "namespace", Target = "~N:Saxon.Event", Justification = "The Java package net.sf.saxon.event; it clashes only with VB's Event.")]
 [assembly: SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Scope = "member", Target = "~M:Saxon.Om.IAttributeMap.Get(Saxon.Om.INodeName)~Saxon.Om.AttributeInfo", Justification = "The Java AttributeMap.get; it clashes only with VB's Get.")]
