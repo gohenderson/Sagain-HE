@@ -91,13 +91,13 @@ argument, so it takes a minute or so. The trace commands use it too.
 
 ## The command line
 
-`src/Saxon.Cmd` builds the `xsltsharp` program, the port's `net.sf.saxon.Transform` and
+`src/Saxon.Cmd` builds the `sagain` program, the port's `net.sf.saxon.Transform` and
 `net.sf.saxon.Query`:
 
 ```sh
 dotnet build src/Saxon.Cmd -f net10.0
-dotnet src/Saxon.Cmd/bin/Debug/net10.0/xsltsharp.dll transform -s:in.xml -xsl:style.xsl -o:out.xml
-dotnet src/Saxon.Cmd/bin/Debug/net10.0/xsltsharp.dll query -q:query.xq
+dotnet src/Saxon.Cmd/bin/Debug/net10.0/sagain.dll transform -s:in.xml -xsl:style.xsl -o:out.xml
+dotnet src/Saxon.Cmd/bin/Debug/net10.0/sagain.dll query -q:query.xq
 ```
 
 The options are Saxon's (`-?` lists them); ARCHITECTURE.md ("The command line") lists the
@@ -108,9 +108,9 @@ few that aren't available.
 When Saxonica publishes a new Saxon-HE (the weekly Security report says so):
 
 1. Download its zips from [Saxonica's Saxon-HE repository](https://github.com/Saxonica/Saxon-HE)
-   and publish them as a release of this repository tagged `saxon-he-13.2-archive` (say; the `-archive` suffix is what `tools/extract-source.sh` downloads from): the source
-   zip (`saxon13-2source.zip`), the Java zip (`SaxonHE13-2J.zip`) and, when it changed, the
-   resources zip. Binaries stay out of git history.
+   and publish them as a release of this repository tagged `saxon-he-13.2-archive` (say; the
+   `-archive` suffix is what `tools/extract-source.sh` downloads from): the source zip (`saxon13-2source.zip`), the Java zip
+   (`SaxonHE13-2J.zip`) and, when it changed, the resources zip. Binaries stay out of git history.
 2. On a new branch, add the version and the Saxonica commit that published its zips to
    `tools/saxon-upstream.txt`.
 3. `tools/extract-source.sh 13.2`: it downloads the zips into `.saxon/`, replaces `java/` with

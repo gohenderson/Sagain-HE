@@ -15,7 +15,7 @@
 //   java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/FunctionReference.java \
 //       tests/Saxon.Tests/Functions/FunctionReference.inputs.txt > tests/Saxon.Tests/Functions/FunctionReference.expected.txt
 //
-// Copyright (c) the Saxon-HE.NET contributors.
+// Copyright (c) the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 

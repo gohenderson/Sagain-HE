@@ -2,7 +2,7 @@
 // ContextStackIterator) that the reference answers (QueryReference, CommandLineReference)
 // don't reach: the API's view of the context stack, and a lazy string's laziness.
 //
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 

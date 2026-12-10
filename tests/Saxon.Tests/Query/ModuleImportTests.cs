@@ -3,7 +3,7 @@
 // modules in files. The answers were checked against Saxon-HE 13.1's Java, which the
 // reference queries can't do, as they have no files to import.
 //
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
@@ -18,7 +18,7 @@ namespace Saxon.Tests.Query;
 public sealed class ModuleImportTests : IDisposable
 {
     private readonly Configuration _config = new();
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "xsltsharp-modules-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "sagain-modules-" + Guid.NewGuid().ToString("N"));
 
     public ModuleImportTests()
     {

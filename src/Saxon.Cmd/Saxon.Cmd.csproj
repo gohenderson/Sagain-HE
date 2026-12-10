@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The command line: "xsltsharp transform ..." and "xsltsharp query ...", Saxon's
+  <!-- The command line: "sagain transform ..." and "sagain query ...", Saxon's
        net.sf.saxon.Transform and net.sf.saxon.Query (src/Saxon/Cmd). -->
   <PropertyGroup>
     <TargetFrameworks>$(SaxonLibraryTargets)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>Saxon.Cmd</RootNamespace>
-    <AssemblyName>xsltsharp</AssemblyName>
-    <PackageId>XsltSharp.Cmd</PackageId>
+    <AssemblyName>sagain</AssemblyName>
+    <PackageId>Sagain-HE.Cmd</PackageId>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>

@@ -20,8 +20,8 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
-    <Authors>XsltSharp contributors; Saxonica Limited (the Java original)</Authors>
-    <Copyright>Copyright (c) Saxonica Limited and the XsltSharp contributors</Copyright>
+    <Authors>Sagain-HE contributors; Saxonica Limited (the Java original)</Authors>
+    <Copyright>Copyright (c) Saxonica Limited and the Sagain-HE contributors</Copyright>
     <PackageLicenseExpression>MPL-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/gohenderson/XsltSharp</PackageProjectUrl>
     <RepositoryUrl>https://github.com/gohenderson/XsltSharp</RepositoryUrl>

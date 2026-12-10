@@ -1,5 +1,5 @@
 // Ported from net/sf/saxon/trans/CommandLineOptions.java (Saxon-HE 13.1).
-// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Saxon-HE.NET contributors.
+// Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
@@ -934,9 +934,9 @@ internal sealed class CommandLineOptions
         return sb.ToString();
     }
 
-    /// <summary>The name of the command, for its usage message: "xsltsharp transform" or
-    /// "xsltsharp query" (the Java gives its class name, and SaxonCS "dotnet saxoncs transform").</summary>
+    /// <summary>The name of the command, for its usage message: "sagain transform" or
+    /// "sagain query" (the Java gives its class name, and SaxonCS "dotnet saxoncs transform").</summary>
     /// <param name="command">The <see cref="Cmd.Transform"/> or <see cref="Cmd.Query"/>.</param>
     public static string GetCommandName(object command) =>
-        "xsltsharp " + (command ?? throw new ArgumentNullException(nameof(command))).GetType().Name.ToLowerInvariant();
+        "sagain " + (command ?? throw new ArgumentNullException(nameof(command))).GetType().Name.ToLowerInvariant();
 }

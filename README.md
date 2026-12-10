@@ -1,4 +1,4 @@
-# XsltSharp
+# Sagain-HE
 
 A transparent, idiomatic C#/.NET port of Saxon-HE 13.1, the open-source XSLT 3.0, XQuery 3.1, and XPath 3.1 processor. The goal is to make Saxon's processing capabilities available to .NET applications without requiring a Java or GraalVM process.
 
@@ -7,16 +7,22 @@ A transparent, idiomatic C#/.NET port of Saxon-HE 13.1, the open-source XSLT 3.0
 - **Compatible:** The long-term goal is to provide a .NET API compatible with Saxon-HE, while preserving the behavior of the underlying Saxon implementation.
 - **Open:** The project uses the Mozilla Public License 2.0 (MPL-2.0) for applicable source files. See [LICENSE](LICENSE) and the relevant source-file notices.
 
-**Status:** Early development. The repository, reference build, and CI are established. Ported so far: `SaxonVersion`, Saxon's Unicode strings (`Saxon.Str`), atomic values (strings, booleans, numbers, dates, times, durations, QNames, and others) and their casts (`Saxon.Value`, `Saxon.Type`), the node and sequence model (`Saxon.Om`: names, namespaces, attributes, sequences, iterators, nodes, axes, and node tests), the tiny tree, and XPath 3.1's parser, compiler, optimizer and evaluator with most of its built-in functions (`Saxon.Expr`, `Saxon.Functions`, `Saxon.Sxpath`), serialization, and XQuery 3.1 apart from schema validation (`Saxon.Query`: the prolog, module imports, global variables, user functions, FLWOR expressions, node constructors, `typeswitch`, `switch`, `try`/`catch` and string constructors).
+**Status:** Alpha. Most of Saxon-HE 13.1 is ported: XPath 3.1 and its built-in functions, XQuery 3.1, XSLT 3.0 (including packages, accumulators, `xsl:merge`, `xsl:evaluate` and `fn:transform`), serialization, the `Saxon.Api` API (which follows SaxonCS's), and the `sagain` command line. CI runs the W3C QT3 and XSLT 3.0 test suites against the port and reports their pass rates (TESTING.md, "Conformance").
 
 Ported functionality is checked against the original Java implementation. See [ARCHITECTURE.md](ARCHITECTURE.md) for the implementation plan and porting conventions.
+
+## The name
+
+Sagain-HE: Saxon-HE for .NET. Again. There are already a few ports of Saxon-HE to C#; this is one more, written in the open.
 
 ## In this repository
 
 | Path | What |
 | --- | --- |
-| `src/Saxon/` | The C# port, distributed as the `XsltSharp` package. Targets .NET Framework 4.8 and .NET 6 through 11. |
-| `tests/Saxon.Tests/` | Automated tests (xUnit). |
+| `src/Saxon/` | The C# port, distributed as the `Sagain-HE` package. Targets .NET Framework 4.8 and .NET 6 through 11. |
+| `src/Saxon.Cmd/` | The `sagain` command line: `sagain transform` and `sagain query`, Saxon's `Transform` and `Query`. |
+| `tests/Saxon.Tests/` | Automated tests (xUnit), many checked against answers recorded from the Java. |
+| `tests/Saxon.Qt3/`, `tests/Saxon.Xslt30/` | Drivers for the W3C QT3 (XPath and XQuery) and XSLT 3.0 test suites. |
 | `java/` | Saxon-HE 13.1 Java source, extracted from Saxonica's source archive. See [`java/SOURCE.txt`](java/SOURCE.txt). CI builds this source as the reference implementation. |
 | `tools/` | Development scripts, including `extract-source.sh`, which downloads Saxonica's Saxon-HE 13.1 archives from the [`saxon-he-13.1-archive` release](https://github.com/gohenderson/XsltSharp/releases/tag/saxon-he-13.1-archive) (they are not kept in git), and `reference/`, which contains Java programs used to record reference results for tests. |
 
@@ -29,10 +35,12 @@ This repository is based on the [upstream Saxon-HE repository](https://github.co
 - [TESTING.md](TESTING.md): Test strategy and coverage.
 - [RELEASING.md](RELEASING.md): Release process.
 - [SECURITY.md](SECURITY.md): Vulnerability reporting and repository security practices.
+- [SAXON-BUGS.md](SAXON-BUGS.md): Bugs found in Saxon's Java while porting, and how the port handles them.
+- [UPSTREAM.md](UPSTREAM.md): Saxonica's original README for the upstream repository.
 
 ## Project status and affiliation
 
-XsltSharp is an independent, community-developed .NET port based on the open-source Saxon-HE project.
+Sagain-HE is an independent, community-developed .NET port based on the open-source Saxon-HE project.
 
 This project is not affiliated with, sponsored by, maintained by, or endorsed by Saxonica Limited. Saxon and Saxon-HE are names associated with the original Saxon project and its publisher.
 

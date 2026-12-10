@@ -2,7 +2,7 @@
 // API, shaped as in SaxonCS's published API (ARCHITECTURE.md, "Saxon.Api"). They import only
 // Saxon.Api, as code written for SaxonCS does.
 //
-// C# port copyright the Saxon-HE.NET contributors.
+// C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
