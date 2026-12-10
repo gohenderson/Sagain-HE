@@ -2462,6 +2462,42 @@ checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.
   instruction, so `application/xslt+xml`, the registered type, isn't recognized (112); the
   port accepts `application/xsl` and `application/xslt+xml` in their place.
 
+### `net.sf.saxon.sapling` and `sapling.dsl`: building trees (`Saxon.Sapling`)
+
+Ported: all of it. `SaplingNode` and its document, element, text, comment and
+processing-instruction nodes, `Saplings` (the factory methods), and the DSL
+(`CommonBuilder`, `DocumentBuilder`, `ElementBuilder`, `DocumentDsl`, `ElementDsl`), in
+`Saxon.Sapling` and `Saxon.Sapling.Dsl`. With them, `lib.ActiveSource` as `Lib.IActiveSource`,
+which `Sender` and `Controller.makeSourceTree` deliver.
+
+Differences:
+
+- Names follow .NET: `doc`, `elem` and `pi` are `Doc`, `Elem` and `Pi`, `getNodeKind()` is
+  `NodeKind`, `getStringValue()` is `StringValue`, `getResult()` is `Result`, and a builder's
+  `getDefaultNs()` is `DefaultNamespace` (its setter stays the fluent `DefaultNs`). The DSL's
+  functional interfaces `DocumentDsl` and `ElementDsl` are delegates. `CommonBuilder` is an
+  interface with default methods in the Java, which .NET Framework 4.8 hasn't got, so it is an
+  abstract class. The DSL's `DocumentBuilder` keeps its name, as `Saxon.Api.DocumentBuilder`
+  does; code that uses both namespaces names one with an alias.
+- `SaplingDocument` implements `javax.xml.transform.Source` in the Java. The port's `Source`
+  is a class, so a document implements `IActiveSource`, and `SaplingDocument.AsSource()` gives
+  it as a `Source` (for `DocumentBuilder.Build`, a stylesheet, a transformation or a query).
+  The Java's `setSystemId`, which always throws, isn't ported.
+- The Java keeps an element's attributes in an `ImmutableHashTrieMap`, so the order it
+  delivers them in follows their names' hash codes, which include the identity hash code of
+  the `NamespaceUri` object: the order changes from one program to another, even for
+  attributes in no namespace (checked against the Java reference build: three runs of the same
+  element with unrelated objects made first gave three orders). The port delivers them in the
+  order they were added, an attribute added again moving to the end with its new value, so
+  `SaplingReference.inputs.txt` gives no element more than one attribute.
+- The trees built are tiny trees: the port's configuration has no other default tree model.
+- A null child is refused with `ArgumentNullException`, where the Java fails with a
+  `NullPointerException`.
+
+Checked against the Java: `SaplingReferenceTests` builds the same trees as
+`tools/reference/SaplingReference.java` does with the Java, and expects the same answers
+(`SaplingReference.expected.txt`); `SaplingTests` checks the rest. No Java bugs found.
+
 ### External objects (`value.ObjectValue`, `type.JavaExternalObjectType`, `s9api.XdmExternalObject`)
 
 Ported: `value.AnyExternalObject` (`IAnyExternalObject`) and `ObjectValue`,

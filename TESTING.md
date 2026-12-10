@@ -303,6 +303,12 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   each, the operations building a document on a stack of containers) and
   `PushReference.expected.txt` (the serialized result or the node built, or the exception),
   checked by `PushReferenceTests`, except for the Java bug it lists (106).
+- The sapling API (`Saxon.Sapling`): `tools/reference/SaplingReference.java`, with
+  `tests/Saxon.Tests/Sapling/SaplingReference.inputs.txt` (one `name<tab>output<tab>op...` line
+  each, the operations building a tree of sapling nodes, directly or with the DSL) and
+  `SaplingReference.expected.txt` (the tree serialized, converted to an `XdmNode` or read
+  as a source, or the exception), checked by `SaplingReferenceTests`; `SaplingTests` checks
+  the rest.
 - External objects (`XdmExternalObject`): `tools/reference/ExternalReference.java`, with
   `tests/Saxon.Tests/Api/ExternalReference.inputs.txt` (one `name<tab>expression` line each,
   evaluated with variables bound to external objects of classes alike in Java and C#) and

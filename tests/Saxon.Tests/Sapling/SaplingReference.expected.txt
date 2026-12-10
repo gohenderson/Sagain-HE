@@ -1,0 +1,61 @@
+basic: <a>hello</a>
+basicXdm: DOCUMENT  <a>hello</a>
+basicSrc: DOCUMENT  <a>hello</a>
+baseUri: DOCUMENT http://example.com/base.xml <a/>
+baseUriSrc: DOCUMENT http://example.com/base.xml <a/>
+emptyDoc: 
+emptyDocXdm: DOCUMENT  
+element: ELEMENT  <a>x</a>
+nested: <a><b>x</b><c/></a>
+order: <!--first--><?p data?><a>one<!--two--><?three 3?>four</a><!--last-->
+mergeText: ELEMENT  <a>xyz</a>
+emptyText: ELEMENT  <a/>
+textInDoc: top<a/>
+textInDocXdm: DOCUMENT  top<a/>tail
+attr: <a x="1"/>
+attrReplace: <a x="2"/>
+attrEscape: <a x="&lt;&amp;&#34;&gt;">&lt;&amp;&gt;</a>
+attrEmpty: ELEMENT  <a x=""/>
+qname: <p:a xmlns:p="http://x/"/>
+qnameNoPrefix: <a xmlns="http://x/"><b xmlns=""/></a>
+qnameNoNs: <a/>
+qnamePrefixNoNs: !IllegalArgumentException No namespace URI for prefixed element name: p:a
+eqname: <a xmlns="http://x/"/>
+eqnameEmpty: <a/>
+eqnameSpaces: <a/>
+qnameAttr: <a xmlns:p="http://x/" p:b="v"/>
+qnameAttrNoPrefix: !IllegalArgumentException An attribute whose name is in a namespace must have a prefix
+qnameAttrNoNs: <a b="v"/>
+qnameAttrClash: !IllegalStateException Inconsistent namespace bindings for prefix 'p'
+qnameAttrSame: <a xmlns:p="http://p/" p:b="v"/>
+qnameAttrElemClash: !IllegalStateException Inconsistent namespace bindings for prefix 'p'
+attrXml: <a xml:lang="en"/>
+ns: <a xmlns:p="http://p/"/>
+nsDefault: <a xmlns="http://p/"/>
+nsEmpty: <a/>
+nsPrefixEmpty: !IllegalArgumentException Cannot bind non-empty prefix to empty URI
+nsTwice: <a xmlns:p="http://p/"/>
+nsClash: !IllegalStateException Inconsistent namespace bindings for prefix 'p'
+nsElemClash: !IllegalStateException Inconsistent namespace bindings for prefix 'p'
+nsElemDefaultClash: !IllegalStateException Inconsistent namespace bindings for prefix ''
+nsEqnameDefault: <a xmlns="http://p/"/>
+nsChild: <a xmlns:p="http://p/"><b/><p:c/></a>
+nsChildUndeclare: <a xmlns="http://p/"><b xmlns=""/></a>
+nsChildUndeclareXdm: ELEMENT  <a xmlns="http://p/">\n   <b xmlns=""/>\n</a>
+docInDoc: !IllegalArgumentException Cannot add document child to a document node
+docInElem: !IllegalArgumentException Cannot add document node as a child of an element node
+piEmpty: <?p?><a/>
+commentXdm: DOCUMENT  <!-- a comment --><a/>
+dslBasic: <a x="1">hello</a>
+dslDocUri: DOCUMENT http://example.com/d.xml <a/>
+dslElem: ELEMENT  <a>\n   <b>one</b>\n   <c/>\n   <!--note-->\n   <?p v?>\n</a>
+dslElemQ: ELEMENT  <p:a xmlns:p="http://p/">\n   <q:b xmlns:q="http://q/">one</q:b>\n</p:a>
+dslDefaultNs: <a xmlns="http://d/"><b><c>x</c></b></a>
+dslDefaultNsInElem: ELEMENT  <a>\n   <b xmlns="http://d/"/>\n   <c xmlns="http://d/">x</c>\n</a>
+dslDefaultNsPrefixed: ELEMENT  <a>\n   <p:b xmlns:p="http://d/"/>\n</a>
+dslDefaultNsEmpty: ELEMENT  <a>\n   <b/>\n</a>
+dslDefaultNsReset: <a xmlns="http://d/"><b xmlns=""/></a>
+dslDefaultNsQName: <p:a xmlns:p="http://p/"><b xmlns="http://d/"/></p:a>
+dslAttrs: <a xmlns:p="http://p/" xmlns:q="http://q/" p:x="1"/>
+dslNsClash: !IllegalStateException Inconsistent namespace bindings for prefix 'p'
+dslText: <!--c-->x<?p d?><a/>

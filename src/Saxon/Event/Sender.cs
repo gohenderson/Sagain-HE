@@ -15,7 +15,8 @@ namespace Saxon.Event;
 
 /// <summary>Sends the contents of a source to a receiver, by parsing it.</summary>
 /// <remarks>
-/// Only a <see cref="StreamSource"/> and a <see cref="NodeSource"/> are ported, each possibly
+/// Only a <see cref="StreamSource"/>, a <see cref="NodeSource"/> and a source that is an
+/// <see cref="IActiveSource"/> (such as <see cref="Sapling.SaplingDocument.AsSource"/>) are ported, each possibly
 /// in an <see cref="AugmentedSource"/> whose filters are applied. A source with neither stream
 /// nor reader is read from its system ID, as the Java's XML parser does. The Java's other parse
 /// options (validation, space stripping) aren't ported: the caller puts what it needs in the
@@ -56,6 +57,11 @@ public static class Sender
         if (source is NodeSource ns)
         {
             SendDocumentInfo(ns.Node, receiver, new Expr.Parser.Loc(systemId, -1, -1));
+            return;
+        }
+        if (source is IActiveSource active)
+        {
+            active.Deliver(receiver, null);
             return;
         }
         if (source is not StreamSource ss)
