@@ -937,7 +937,7 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
 
 ### `net.sf.saxon.lib` and `resource`: resources, and the unparsed-text functions
 
-Ported: `ResourceRequest`, `ResourceResolver` as `IResourceResolver`, `DirectResourceResolver`,
+Ported: `ResourceRequest`, `AugmentedSource` (in part) with `event.FilterFactory`, `ResourceResolver` as `IResourceResolver`, `DirectResourceResolver`,
 `UnparsedTextURIResolver` as `IUnparsedTextUriResolver`, `StandardUnparsedTextResolver`,
 `resource.ResourceLoader` (opening a URI, and readers in an encoding), `resource.EncodingDetector`;
 `Configuration.ResourceResolver` and `UnparsedTextUriResolver`, and
@@ -949,9 +949,12 @@ Shape (idiomatic .NET, same behaviour):
 
 - A resolver returns a `Lib.Source`: `StreamSource` (a `Stream` or a `TextReader`, and a
   system ID) stands for `javax.xml.transform.stream.StreamSource`. `TypedStreamSource`, which
-  adds a network resource's content type, `SAXSource` and `AugmentedSource` aren't ported;
-  a fragment identifier on a resolved resource (the Java's `IDFilter`) throws
-  `NotSupportedException`. For an XML resource, `DirectResourceResolver` gives a
+  adds a network resource's content type, and `SAXSource` aren't ported. `AugmentedSource`
+  has only its contained source and its filters (`event.FilterFactory` is a delegate), which
+  `Sender` applies; its other parse options aren't ported. A fragment identifier on a
+  resolved resource (`xsl:include href="m.xml#id"`) wraps it, as the Java does, in an
+  `AugmentedSource` with an `IDFilter`. The .NET parser doesn't report the types a DTD gives,
+  so the ID must be an `xml:id` (see `tree.tiny`). For an XML resource, `DirectResourceResolver` gives a
   `StreamSource` (with no stream if the URI can't be opened), which `doc()` parses, where the
   Java gives a `SAXSource` with the configuration's parser.
 - `IUnparsedTextUriResolver.Resolve` takes the absolute URI as a string (the Java's

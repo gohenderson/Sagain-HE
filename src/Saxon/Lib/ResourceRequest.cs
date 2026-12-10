@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Event;
 using Saxon.Trans;
 
 namespace Saxon.Lib;
@@ -84,10 +85,10 @@ public class ResourceRequest
     /// Asks each resolver in turn (skipping nulls) until one finds the resource.
     /// </summary>
     /// <param name="resolvers">The resolvers.</param>
-    /// <returns>The resource, or null if none of them found it.</returns>
+    /// <returns>The resource, or null if none of them found it. If the URI has a fragment
+    /// identifier, the resource is an <see cref="AugmentedSource"/> whose <see cref="IDFilter"/>
+    /// keeps only the element with that ID.</returns>
     /// <exception cref="XPathException">A resolver failed.</exception>
-    /// <exception cref="NotSupportedException">The URI has a fragment identifier and a resource
-    /// was found: selecting the element it identifies (Java's <c>IDFilter</c>) isn't ported yet.</exception>
     public Source? Resolve(params IResourceResolver?[] resolvers)
     {
         if (resolvers is null)
@@ -126,7 +127,9 @@ public class ResourceRequest
         }
         if (resolvedSource is not null && id is not null)
         {
-            throw new NotSupportedException("Selecting the element a fragment identifier names (IDFilter) isn't ported yet");
+            var augmented = AugmentedSource.MakeAugmentedSource(resolvedSource);
+            augmented.AddFilter(next => new IDFilter(next, id));
+            resolvedSource = augmented;
         }
         return resolvedSource;
     }
