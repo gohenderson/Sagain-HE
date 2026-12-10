@@ -70,7 +70,39 @@ public class CommandLineReferenceTests
     internal static string NormalizeNewLines(string s) =>
         Environment.NewLine == "\n" ? s : s.Replace(Environment.NewLine, "\n");
 
-    internal static List<string> RunAll(IEnumerable<string> lines, string dir)
+    // Copies a directory and what it holds.
+    private static void CopyDirectory(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var f in Directory.GetFiles(from))
+        {
+            File.Copy(f, Path.Combine(to, Path.GetFileName(f)));
+        }
+        foreach (var d in Directory.GetDirectories(from))
+        {
+            CopyDirectory(d, Path.Combine(to, Path.GetFileName(d)));
+        }
+    }
+
+    // Runs the commands in a copy of the directory, as the test runs for each target framework
+    // at once and the commands write out.xml there.
+    internal static List<string> RunAll(IEnumerable<string> lines, string source)
+    {
+        // Under the test build's own folder (one for each framework), not the temp folder, whose
+        // path can be a short (8.3) name on Windows.
+        var dir = Path.Combine(AppContext.BaseDirectory, "runs", Guid.NewGuid().ToString("N"), Path.GetFileName(source));
+        CopyDirectory(source, dir);
+        try
+        {
+            return RunAllIn(lines, dir);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(dir)!, true);
+        }
+    }
+
+    private static List<string> RunAllIn(IEnumerable<string> lines, string dir)
     {
         var output = new List<string>();
         var saved = Environment.CurrentDirectory;
