@@ -329,6 +329,16 @@ public partial class Configuration
     /// <returns>The template rule.</returns>
     public virtual Expr.Instruct.TemplateRule MakeTemplateRule() => new();
 
+    /// <summary>
+    /// Makes a user-defined function: a <see cref="Expr.Instruct.MemoFunction"/> if it is to
+    /// remember its results. (The Java also takes the declared streamability, which Saxon-HE
+    /// doesn't use.)
+    /// </summary>
+    /// <param name="memoFunction">Whether the function is to be a memo function.</param>
+    /// <returns>The function.</returns>
+    public virtual Expr.Instruct.UserFunction NewUserFunction(bool memoFunction) =>
+        memoFunction ? new Expr.Instruct.MemoFunction() : new Expr.Instruct.UserFunction();
+
     /// <summary>The type checker.</summary>
     /// <param name="backwardsCompatible">Whether XPath 1.0 compatibility mode is on.</param>
     public Expr.Parser.TypeChecker GetTypeChecker(bool backwardsCompatible) =>

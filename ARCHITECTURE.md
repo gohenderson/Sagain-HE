@@ -716,8 +716,8 @@ Shape (idiomatic .NET, same behaviour):
 
 - Function items: `IFunctionItem` is Java's `FunctionItem` interface; `AbstractFunction`
   implements it. XSLT's parts of user functions (components, visibility, streamability,
-  memo functions, tail calls, `xsl:function` attributes) and the SEF export of function items
-  aren't ported. `DynamicFunctionCall`'s rewrite of a call on a map or array to `map:get` or
+  tail calls, `xsl:function` attributes) and the SEF export of function items aren't ported
+  here; memo functions come with the stylesheet compiler. `DynamicFunctionCall`'s rewrite of a call on a map or array to `map:get` or
   `array:get` comes with maps and arrays.
 - `XPathEvaluator` builds the executable's run-time function library (for `function-lookup()`)
   as the Java does, without the integrated and extension function libraries, which aren't
@@ -1897,8 +1897,9 @@ Shape (idiomatic .NET, same behaviour):
   the chosen rule.
 - `WithParam`'s helpers take and return lists where the Java's take arrays.
 - A `LocalParam` used in an indexed filter is evaluated eagerly, as Saxon-EE's
-  `IndexedVariableEvaluator` isn't ported. The Java's temporary output state (which makes
-  writing to the result inside `xsl:param` or `xsl:with-param` an error) isn't ported yet.
+  `IndexedVariableEvaluator` isn't ported. As in the Java, `xsl:param` and `xsl:with-param`
+  are evaluated in temporary output state, so `xsl:result-document` reached from them is
+  XTDE1480 (see the stylesheet compiler).
 - `SimpleMode.GetRule` matches each rule with the major context of the context it's given,
   where the Java casts the context to a major context (the same object when, as always,
   it's given one).
@@ -2057,6 +2058,20 @@ Shape (idiomatic .NET, same behaviour):
   new context starts with its own component current (`UserFunction.makeNewContext`). References
   to global variables and functions (`GlobalVariableReference`, `UserFunctionReference`) are
   component invocations too, so a package that uses another can override what they refer to.
+- Memo functions (`expr.instruct.MemoFunction`): an `xsl:function` with `cache="yes"` or
+  `new-each-time="no"` is made by `Configuration.NewUserFunction` as a `MemoFunction`, which
+  keeps the results of calls for the transformation (as the controller's user data, as in the
+  Java), holding temporary nodes among the arguments as surrogates. Two differences: a cache
+  entry is built before it goes into its bucket, where the Java adds each argument as it goes,
+  so an argument it can't cache (a streamed or mutable node, which Saxon-HE's stylesheets
+  don't seem to pass) leaves part of an entry behind; and the port evaluates a function call
+  by pulling, never by pushing (`UserFunctionCall` has no push evaluator), so a memo function
+  called where the Java would push its result (`<xsl:sequence select="f:m(1)"/>` in a
+  sequence constructor) still uses the cache, where the Java's `UserFunction.process`
+  bypasses it and runs the body again (seen in its `xsl:message` output; the result written
+  is the same). `saxon:memo-function` is ignored, as in Saxon-HE, and so is the
+  `saxon:memo-function` annotation the Java adds to the function (function annotations of
+  `xsl:function` aren't ported).
 - A key's index that can be shared between transformations is held against its document in a
   `ConditionalWeakTable`, which keeps it while the document lives; the Java uses a weak hash
   map and keeps the index alive with the document's (or the document pool's) user data.
@@ -2133,14 +2148,14 @@ Shape (idiomatic .NET, same behaviour):
 Not ported yet, each failing with SXNP0001 when a stylesheet uses it:
 `xsl:import-schema`, the
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
-parameters. Also not ported: memo functions (`cache="yes"` and `new-each-time="no"` give an ordinary function),
+parameters. Also not ported:
 streaming (`streamable="yes"` is checked as a value and ignored), schema-aware processing,
 `saxon:explain`, and exporting a compiled stylesheet. Tail calls aren't ported (as for
 modes), so deep recursion uses the .NET stack.
 
-Checked against the Java: `XsltReferenceTests` compiles and runs the 379 stylesheets of
+Checked against the Java: `XsltReferenceTests` compiles and runs the 391 stylesheets of
 `XsltReference.inputs.txt` (literal result elements, most of the instructions and declarations above,
-modes, parameters and tunnel parameters, functions, variables, sorting, keys, XPath 1.0
+modes, parameters and tunnel parameters, functions and memo functions, variables, sorting, keys, XPath 1.0
 compatibility mode, grouping, `xsl:analyze-string`, `xsl:number`, `xsl:iterate`,
 `xsl:perform-sort`, `xsl:where-populated`, `xsl:on-empty`, attribute sets, character maps,
 `copy-of()`, `snapshot()`, `xsl:fork`, `xsl:result-document` and `current-output-uri()`, accumulators, `xsl:merge`,
@@ -2168,6 +2183,10 @@ Java bugs not kept:
   that isn't a wildcard (XTSE3032, XTSE3022), go on to check the name, and fail with an
   `ArrayIndexOutOfBoundsException` making a message for a component of kind -1; the port skips
   the name (SAXON-BUGS.md, 85).
+- `MemoFunction.MemoFunctionCache.sameValue` returns the answer for the first node in an
+  argument that isn't the same object as the cached one, so the rest of a sequence of nodes
+  isn't compared and a call can get the result cached for other arguments with the same hash
+  code; the port compares every item (SAXON-BUGS.md, 111).
 
 ### `net.sf.saxon.expr.accum`: accumulators
 
