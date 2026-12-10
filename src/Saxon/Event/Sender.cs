@@ -15,9 +15,11 @@ namespace Saxon.Event;
 
 /// <summary>Sends the contents of a source to a receiver, by parsing it.</summary>
 /// <remarks>
-/// Only a <see cref="StreamSource"/> is ported. A source with neither stream nor reader is read
-/// from its system ID, as the Java's XML parser does. The Java's parse options (filters,
-/// validation, space stripping) aren't ported: the caller puts what it needs in the pipeline.
+/// Only a <see cref="StreamSource"/> and a <see cref="NodeSource"/> are ported, each possibly
+/// in an <see cref="AugmentedSource"/> whose filters are applied. A source with neither stream
+/// nor reader is read from its system ID, as the Java's XML parser does. The Java's other parse
+/// options (validation, space stripping) aren't ported: the caller puts what it needs in the
+/// pipeline.
 /// Parsing is as <see cref="Configuration.BuildDocumentTree(Stream, string)"/> parses
 /// (SECURITY.md).
 /// </remarks>
@@ -40,6 +42,17 @@ public static class Sender
         }
         var systemId = source.SystemId;
         receiver.SystemId = systemId;
+        if (source is AugmentedSource augmented)
+        {
+            source = augmented.ContainedSource;
+            var filters = augmented.Filters;
+            for (var i = filters.Count - 1; i >= 0; i--)
+            {
+                var filter = filters[i](receiver);
+                filter.SystemId = source.SystemId;
+                receiver = filter;
+            }
+        }
         if (source is NodeSource ns)
         {
             SendDocumentInfo(ns.Node, receiver, new Expr.Parser.Loc(systemId, -1, -1));
