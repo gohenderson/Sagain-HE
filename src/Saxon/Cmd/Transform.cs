@@ -709,8 +709,14 @@ public class Transform
 
             if (useAssociatedStylesheet)
             {
-                // The Java compiles the stylesheet named by the source's <?xml-stylesheet?>
-                Quit("The -a option (the stylesheet named by <?xml-stylesheet?>) is not available in this port", 2);
+                if (wholeDirectory)
+                {
+                    ProcessDirectoryAssoc(sources, outputFile!, options);
+                }
+                else
+                {
+                    ProcessFileAssoc(sources[0], null, outputFile, options);
+                }
                 return;
             }
 
@@ -1028,6 +1034,79 @@ public class Transform
 
     /// <summary>The time from a high-resolution clock, in nanoseconds.</summary>
     protected static long Now() => Trans.Timer.NanoTime();
+
+    // Transforms each source in a directory with the stylesheet it names in <?xml-stylesheet?>.
+    private void ProcessDirectoryAssoc(List<Source> sources, FileInfo outputDir, CommandLineOptions options)
+    {
+        var failures = 0;
+        foreach (var source in sources)
+        {
+            var localName = GetLocalFileName(source);
+            try
+            {
+                ProcessFileAssoc(source, localName, outputDir, options);
+            }
+            catch (SaxonApiException err)
+            {
+                failures++;
+                Configuration.Logger.LogWarning("While processing " + localName + ": " + err.Message + '\n');
+            }
+        }
+        if (failures > 0)
+        {
+            throw new XPathException(failures + " transformation" + (failures == 1 ? "" : "s") + " failed");
+        }
+    }
+
+    // Transforms one source with the stylesheet it names in <?xml-stylesheet?>. With a local
+    // name, the output file is a directory to make the output file in.
+    private void ProcessFileAssoc(Source sourceInput, string? localName, FileInfo? outputFile, CommandLineOptions options)
+    {
+        var processor = _processor!;
+        var compiler = _compiler!;
+        if (ShowTime)
+        {
+            Configuration.Logger.LogInfo("Processing " + sourceInput.SystemId + " using associated stylesheet");
+        }
+        var startTime = Now();
+
+        var sourceDoc = processor.NewDocumentBuilder().Build(sourceInput);
+
+        var style = compiler.GetAssociatedStylesheet(sourceDoc.AsSource(), null, null, null);
+        var sheet = compiler.Compile(style);
+
+        if (ShowTime)
+        {
+            Configuration.Logger.LogInfo("Prepared associated stylesheet " + style.SystemId);
+        }
+
+        var transformer = NewTransformer(sheet, options);
+
+        var outFile = outputFile;
+        if (outFile is not null && Directory.Exists(outFile.FullName))
+        {
+            outFile = MakeOutputFile(outFile, localName!, sheet);
+        }
+
+        var serializer = outputFile is null ? processor.NewSerializer(Output) : processor.NewSerializer(outFile!);
+        try
+        {
+            options.SetSerializationProperties(serializer);
+        }
+        catch (ArgumentException e)
+        {
+            Quit(e.Message, 2);
+        }
+
+        transformer.SetGlobalContextItem(sourceDoc);
+        transformer.ApplyTemplates(sourceDoc, serializer);
+
+        if (ShowTime)
+        {
+            var endTime = Now();
+            Configuration.Logger.LogInfo("Execution time: " + Trans.Timer.ShowExecutionTimeNano(endTime - startTime));
+        }
+    }
 
     private static void ProcessDirectory(Transform t, List<Source> sources, XsltExecutable sheet, FileInfo outputDir,
                                          CommandLineOptions options)

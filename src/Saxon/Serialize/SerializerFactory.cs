@@ -32,7 +32,9 @@ namespace Saxon.Serialize;
 /// </para>
 /// <para>
 /// Ported so far: the xml, html, xhtml, text, json and adaptive output methods, and leaving the
-/// method out (<see cref="UncommittedSerializer"/>, which chooses by the first element). Saxon-PE's methods and next-in-chain (XSLT) aren't in Saxon-HE. A user-defined
+/// method out (<see cref="UncommittedSerializer"/>, which chooses by the first element). Saxon-PE's methods
+/// aren't in Saxon-HE, and <c>saxon:next-in-chain</c> fails as it does in Saxon-HE (see
+/// <see cref="PrepareNextStylesheet"/>). A user-defined
 /// method, which the Java loads as a Java class by name, isn't supported (SECURITY.md: no
 /// reflexive loading): it fails as an unknown class does in the Java (SXCH0004).
 /// </para>
@@ -48,6 +50,27 @@ public class SerializerFactory
 
     /// <summary>The configuration.</summary>
     public Configuration Configuration { get; }
+
+    /// <summary>
+    /// Prepares another stylesheet to handle this one's output (<c>saxon:next-in-chain</c>). For
+    /// internal use. Saxon-HE doesn't have the feature, so this always fails with a
+    /// <see cref="LicenseException"/>, as the Java does; Saxon-PE overrides it.
+    /// </summary>
+    /// <param name="pipe">The current pipeline.</param>
+    /// <param name="href">The next stylesheet's URI.</param>
+    /// <param name="baseUri">The base URI for resolving <paramref name="href"/>.</param>
+    /// <param name="writer">Where the current stylesheet's output goes.</param>
+    /// <returns>A replacement destination for the current stylesheet.</returns>
+    /// <exception cref="LicenseException">Always, in Saxon-HE.</exception>
+    public virtual SequenceReceiver? PrepareNextStylesheet(PipelineConfiguration pipe, string href, string baseUri, IUnicodeWriter writer)
+    {
+        if (pipe is null)
+        {
+            throw new ArgumentNullException(nameof(pipe));
+        }
+        pipe.Configuration.CheckLicensedFeature(Configuration.LicenseFeature.ProfessionalEdition, "saxon:next-in-chain", -1);
+        return null;
+    }
 
     /// <summary>A serialization pipeline that writes to a <see cref="IUnicodeWriter"/>.</summary>
     /// <param name="writer">Where the output goes.</param>
@@ -75,7 +98,9 @@ public class SerializerFactory
         var nextInChain = props.GetProperty(SaxonOutputKeys.NextInChain);
         if (!string.IsNullOrEmpty(nextInChain))
         {
-            throw new NotSupportedException("saxon:next-in-chain (another stylesheet) isn't ported yet");
+            var baseUri = props.GetProperty(SaxonOutputKeys.NextInChainBaseUri) ?? "";
+            return PrepareNextStylesheet(pipe, nextInChain!, baseUri, writer)
+                ?? throw new InvalidOperationException("No receiver for saxon:next-in-chain");
         }
         var paramDoc = props.GetProperty(SaxonOutputKeys.ParameterDocument);
         if (!string.IsNullOrEmpty(paramDoc))

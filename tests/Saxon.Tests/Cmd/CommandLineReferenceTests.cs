@@ -40,14 +40,19 @@ public class CommandLineReferenceTests
         // The port's parser puts an element at its name, not the end of its start tag
         // (ARCHITECTURE.md, tree.tiny), so the columns differ.
         ["t.staticError"] = "exit=2|out=|err=Error in {1 +} at char 4 in xsl:value-of/@select on line 3 column 6 of bad.xsl:\\n  XPST0003  Unexpected token <eof> before ...\\nErrors were reported during stylesheet compilation. Unexpected token <eof> before ...\\n|file=",
+        ["t.nextInChain"] = "exit=2|out=|err=Error at xsl:output on line 2 column 4 of nic.xsl:\\n  XTSE0020  Serialization parameter Q{.../saxon.sf.net/}next-in-chain is not available in Saxon-HE\\nError at xsl:output on line 2 column 4 of nic.xsl:\\n  XTSE0020  Serialization parameter Q{.../saxon.sf.net/}next-in-chain-base-uri is not\\n  available in Saxon-HE\\nErrors were reported during stylesheet compilation. Serialization parameter Q{.../saxon.sf.net/}next-in-chain is not available in Saxon-HE\\n|file=",
         // That, and Saxon's stack-trace diagnostics (the "In template rule" line) aren't ported.
         ["t.dynamicError"] = "exit=2|out=|err=Error at char 13 in expression in xsl:sequence/@select on line 3 column 6 of err.xsl:\\n  E01  It went wrong\\nIt went wrong\\n|file=",
         ["t.terminate"] = "exit=2|out=|err=Hello from xsl:message\\nStopping\\nError on line 5 column 48 of msg.xsl:\\n  XTMM9000  Processing terminated by xsl:message at line 5 in msg.xsl\\nProcessing terminated by xsl:message at line 5 in msg.xsl\\n|file=",
+        // The port's parser doesn't give a receiver's error the location being parsed (the
+        // Java's ReceivingContentHandler does), and the cause is .NET's exception.
+        ["t.fixedNsMissing"] = "exit=2|out=|err=Error \\n  SXXP0003  I/O error reported by XML parser processing\\n  {dir}/nope.xml. Caused by System.IO.FileNotFoundException: Could not find file '{dir}/nope.xml'.\\nI/O error reported by XML parser processing {dir}/nope.xml\\n|file=",
         // Bug 25: the Java reports a syntax error in a query that stands alone one column early.
         ["q.static"] = "exit=2|out=|err=Static error in {1+} at char 4 of {dir}/ \\n  XPST0003  Unexpected token <eof> before ...\\nStatic error(s) in query\\n|file=",
         // An unexpected exception's stack trace is .NET's.
         ["q.update"] = "exit=2|out=|err=System.NotSupportedException: XQuery Update is not supported in this Saxon Configuration\\n*",
         ["q.stream"] = "exit=2|out=|err=System.NotSupportedException: Streaming requires Saxon-EE\\n*",
+        ["t.fixedNsDocument"] = "exit=2|out=|err=System.ArgumentException: XSLT 4.0 requires Saxon-PE or higher (Parameter 'version')\\n*",
     };
 
     // The port names itself and its commands as SaxonCS does ("SaxonCS-HE 13.1 from Saxonica"),

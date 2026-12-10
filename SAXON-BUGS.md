@@ -127,6 +127,7 @@ a test (CLAUDE.md).
 | 108 | `trace/TraceEventMulticaster.endRuleSearch` | Takes a `SimpleMode`, so it overloads the listener's method instead of overriding it: with two trace listeners, the end of a rule search reaches neither | [#79] | No |
 | 109 | `trace/TraceCodeInjector.injectClause` | Wraps every operand of a FLWOR clause, so `-TC` on a query with `order by` or `group by` fails with an `AssertionError` | [#79] | No |
 | 110 | `trace/XQueryCoverageCodeInjector.isApplicable` | Wraps the step of a `SimpleStepExpression`, so `-TC` on any query with a path such as `//item` fails with a `ClassCastException` | [#79] | No |
+| 112 | `event/PIGrabber.processingInstruction` | Accepts the misspelt types `applicaton/xsl` and `application/xml+xslt`, so an `xml-stylesheet` instruction of type `application/xslt+xml` isn't found | [#PRNUM] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1877,6 +1878,27 @@ changes linked trees through the API.
   records its trace points).
 - **Test:** `TraceTests.CoverageOfAQueryWithOrderByOrGroupBy` (its `for` runs through a simple
   step), and `q.cover` in `TraceReferenceTests.TraceListenersDoAsTheJavaDoes`.
+- **Reported to Saxonica:** no.
+
+## `net.sf.saxon.event`
+
+### 112. `PIGrabber` accepts misspelt stylesheet types
+
+- **Java:** `event/PIGrabber.java`, `processingInstruction`, lines 137-138.
+- **What goes wrong:** an `xml-stylesheet` processing instruction is taken as naming a
+  stylesheet when its `type` is `text/xml`, `application/xml`, `text/xsl`, `applicaton/xsl` or
+  `application/xml+xslt`. The last two are misspellings of `application/xsl` and of
+  `application/xslt+xml` (the media type XSLT registers), so
+  `<?xml-stylesheet type="application/xslt+xml" href="s.xsl"?>` isn't found
+  ("No matching <?xml-stylesheet?> processing instruction found"), while
+  `type="applicaton/xsl"` is.
+- **Confirmed:** on the Java reference build, by `XsltCompiler.getAssociatedStylesheet` on a
+  document with each type, and by `net.sf.saxon.Transform -a` on a document whose instruction
+  has type `application/xslt+xml`.
+- **Port:** accepts `text/xml`, `application/xml`, `text/xsl`, `application/xsl` and
+  `application/xslt+xml`.
+- **Test:** `AssociatedStylesheetTests.TheRegisteredXsltTypeIsAccepted` and
+  `AssociatedStylesheetTests.TheMisspeltTypesAreNot`.
 - **Reported to Saxonica:** no.
 
 ## Adding a bug

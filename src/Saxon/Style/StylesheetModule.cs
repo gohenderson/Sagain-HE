@@ -22,8 +22,7 @@ namespace Saxon.Style;
 /// its includes and imports are spliced in.
 /// </summary>
 /// <remarks>
-/// Loading a compiled (exported) package and <c>getAssociatedStylesheet</c> (the
-/// <c>xml-stylesheet</c> processing instruction) aren't ported.
+/// Loading a compiled (exported) package isn't ported.
 /// </remarks>
 public class StylesheetModule
 {
@@ -190,6 +189,79 @@ public class StylesheetModule
         psm.StylesheetPackage.UpdatePreparedStylesheet(pss);
         pss.AddPackage(compilation.PackageData!);
         return pss;
+    }
+
+    /// <summary>
+    /// Gets the stylesheet that a document names in its <c>xml-stylesheet</c> processing
+    /// instructions (W3C "Associating Style Sheets with XML Documents") and that match the
+    /// criteria. Several matching stylesheets are imported, in order, by one made for them.
+    /// </summary>
+    /// <param name="config">The configuration.</param>
+    /// <param name="resolver">The resolver to try first for the stylesheets' URIs, or null.</param>
+    /// <param name="source">The document. It is read only as far as its document element.</param>
+    /// <param name="media">The media to match, or null. By default the media is ignored
+    /// (<see cref="Configuration.MediaQueryEvaluator"/>).</param>
+    /// <param name="title">The title to match, or null for the preferred stylesheets.</param>
+    /// <param name="charset">The charset to match, or null (not used, as in the Java).</param>
+    /// <returns>The stylesheet, to compile.</returns>
+    /// <exception cref="XPathException">No processing instruction matches, or the document
+    /// can't be read.</exception>
+    public static Source GetAssociatedStylesheet(Configuration config, IResourceResolver? resolver, Source source,
+                                                 string? media, string? title, string? charset)
+    {
+        if (config is null)
+        {
+            throw new ArgumentNullException(nameof(config));
+        }
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+        _ = charset;
+        var grabber = new PIGrabber(new Sink(config.MakePipelineConfiguration()))
+        {
+            Factory = config,
+            BaseUri = source.SystemId,
+            ResourceResolver = resolver,
+        };
+        grabber.SetCriteria(media, title);
+        try
+        {
+            // the parse stops at the first start tag
+            Sender.Send(source, grabber);
+        }
+        catch (XPathException err)
+        {
+            if (!grabber.IsTerminated)
+            {
+                throw new XPathException("Failed while looking for xml-stylesheet PI", err);
+            }
+        }
+        var sources = grabber.GetAssociatedStylesheets()
+            ?? throw new XPathException("No matching <?xml-stylesheet?> processing instruction found");
+        return CompositeStylesheet(source.SystemId, sources);
+    }
+
+    // A stylesheet that imports each of the sources in turn, or the one source.
+    private static Source CompositeStylesheet(string? baseUri, IReadOnlyList<Source> sources)
+    {
+        if (sources.Count == 1)
+        {
+            return sources[0];
+        }
+        if (sources.Count == 0)
+        {
+            throw new XPathException("No stylesheets were supplied");
+        }
+        var sb = new System.Text.StringBuilder(250);
+        sb.Append("<xsl:stylesheet version='1.0' ");
+        sb.Append(" xmlns:xsl='" + NamespaceConstant.Xslt + "'>");
+        foreach (var source in sources)
+        {
+            sb.Append("<xsl:import href='").Append(source.SystemId).Append("'/>");
+        }
+        sb.Append("</xsl:stylesheet>");
+        return new StreamSource(new StringReader(sb.ToString()), baseUri);
     }
 
     /// <summary>The module that includes or imports this one.</summary>

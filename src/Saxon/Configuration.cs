@@ -740,6 +740,15 @@ public partial class Configuration
     /// </summary>
     public IResourceResolver? ResourceResolver { get; set; }
 
+    /// <summary>
+    /// Decides whether the <c>media</c> pseudo-attribute of an <c>xml-stylesheet</c> processing
+    /// instruction matches the media asked for (<see cref="Api.XsltCompiler.GetAssociatedStylesheet"/>):
+    /// <c>Compare(piMedia, requestedMedia)</c> gives 0 for a match. Saxon doesn't implement CSS 3
+    /// media queries; the default gives 0 for everything, so the media is ignored. Comparing the
+    /// strings for equality is what earlier Saxon releases did.
+    /// </summary>
+    public IComparer<string> MediaQueryEvaluator { get; set; } = Comparer<string>.Create((_, _) => 0);
+
     private readonly Dictionary<string, IResourceCollection> _registeredCollections = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _fileExtensions = new(StringComparer.Ordinal)
     {
