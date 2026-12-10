@@ -433,6 +433,14 @@ the same wrong answer, so the port keeps it.
   Java answers `false` for `random-number-generator()?next instance of function() as
   map(xs:string, item())`, as the port does.
 - `fn-distinct-values-mixed-args-012`: the Java gives both `1.2` values too.
+- `app-spec-examples/fo-test-fn-contains-004` to `007`, `fo-test-fn-starts-with-004` to `007`,
+  `fo-test-fn-ends-with-004` to `008`, `fo-test-fn-substring-before-004` to `006` and
+  `fo-test-fn-substring-after-004` to `007` (XPath and XQuery): they expect the UCA collation's
+  `alternate=blanked` to ignore hyphens and asterisks. Saxon-HE accepts and ignores `alternate`,
+  so the Java answers `false`, `""`, `"abc"` and `"fghi"` exactly as the port does.
+- `app-spec-examples/fo-test-fn-id-001` and `002`, `fo-test-fn-element-with-id-001` and `002`,
+  and `fo-test-fn-idref-001` and `002` (XQuery): they use `validate lax`, and the catalogue
+  doesn't mark them as needing schema validation; the Java fails with XQST0009 too.
 
 ### XSLT 3.0
 
@@ -489,3 +497,17 @@ git clone https://github.com/w3c/xslt30-test /tmp/xslt30-test
 git -C /tmp/xslt30-test checkout fddf1cf920087e791f13315d68dfbe874d97dc56
 dotnet run --project tests/Saxon.Xslt30 -c Release -- /tmp/xslt30-test template 'apply-*' --failures
 ```
+
+The XSLT 3.0 failures left are Saxon-HE's own (the Java's `net.sf.saxon.Transform` gives the
+same result) or come from the collations:
+
+- `static-032`: the Java also puts the processing instruction first in `@kinds`.
+- `for-each-group-068`: the Java also gives `<one>3</one>` three times (the erratum E25
+  example of grouping by a non-transitive equality).
+- `number-2506`: the Java also numbers in English whatever the `lang`, as Saxon-HE has only
+  the English numberer.
+- `docbook-001`: DocBook's chunker needs an extension instruction Saxon-HE hasn't got, and the
+  Java stops with the same `xsl:message` (XTMM9000).
+- `sort-079`: the Java fails too, but differently: its `RuleBasedCollator` treats a hyphen as
+  ignorable at primary strength, where .NET's ICU orderings give it a primary weight
+  (ARCHITECTURE.md, collations).
