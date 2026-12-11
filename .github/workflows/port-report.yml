@@ -34,7 +34,15 @@ jobs:
 
       - name: Build
         run: |
-          python3 tools/port-report/port-report.py --out _site/index.html
+          # The logic diff (tools/port-report/README.md, "Logic diff") needs tree-sitter; the
+          # report itself needs only Python. The report's JSON gives the logic diff its member
+          # pairs, and the logic diff's summary gives the report its Logic column.
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet -r tools/port-report/requirements-logic.txt
+          .venv/bin/python -m unittest tools/port-report/test_pseudocode.py
+          .venv/bin/python tools/port-report/port-report.py --json artifacts/port-report.json --out artifacts/port-report.html
+          .venv/bin/python tools/port-report/logic-diff.py artifacts/port-report.json --pages _site
+          .venv/bin/python tools/port-report/port-report.py --logic artifacts/logic-summary.json --out _site/index.html
           cp _site/index.html _site/port-report.html
 
       - name: Configure Pages

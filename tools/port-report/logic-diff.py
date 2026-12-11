@@ -18,6 +18,7 @@ import argparse
 import collections
 import difflib
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -191,8 +192,75 @@ def compare(row, sources, renames, ctx):
             "kind": kind, "javaLine": line, "csLine": c[3], "csMember": bare(c[1]),
             "score": score, "javaTokens": len(jt), "csTokens": len(ct),
             "javaPseudo": jtext, "csPseudo": ctext, "diff": diff,
+            "hash": diff_hash(jtext, ctext), "rows": aligned(jtext, ctext),
         })
+    # A key for each member that tells overloads apart: "Foo.bar", then "Foo.bar#2"...
+    seen = collections.Counter()
+    for r in out:
+        seen[r["member"]] += 1
+        r["key"] = r["member"] + (f"#{seen[r['member']]}" if seen[r["member"]] > 1 else "")
     return out
+
+
+def diff_hash(jtext, ctext):
+    """A short hash of the difference ("" for none), which a review records: while the two
+    pseudocodes stay as they were, the review holds."""
+    if jtext == ctext:
+        return ""
+    return hashlib.sha1((jtext + "\0" + ctext).encode("utf-8")).hexdigest()[:10]
+
+
+def aligned(jtext, ctext):
+    """The two pseudocodes side by side: [[java line or None, C# line or None, tag]], tag "e"
+    (equal), "r" (changed), "d" (Java only) or "i" (C# only)."""
+    a, b = jtext.split("\n"), ctext.split("\n")
+    rows = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal":
+            rows += [[x, x, "e"] for x in a[i1:i2]]
+        elif op == "delete":
+            rows += [[x, None, "d"] for x in a[i1:i2]]
+        elif op == "insert":
+            rows += [[None, x, "i"] for x in b[j1:j2]]
+        else:
+            n = max(i2 - i1, j2 - j1)
+            for k in range(n):
+                x = a[i1 + k] if i1 + k < i2 else None
+                y = b[j1 + k] if j1 + k < j2 else None
+                rows.append([x, y, "r" if x is not None and y is not None else ("d" if y is None else "i")])
+    return rows
+
+
+REVIEWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logic-reviewed.json")
+
+
+def load_reviewed(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+def review_state(r, reviewed):
+    """same: no difference; ok: reviewed, and unchanged since; changed: reviewed, but the
+    difference isn't the one reviewed; new: never reviewed."""
+    if not r["hash"]:
+        return "same", None
+    entry = (reviewed.get(r["java"]) or {}).get(r["key"])
+    if not entry:
+        return "new", None
+    return ("ok" if entry.get("diff") == r["hash"] else "changed"), entry.get("why")
+
+
+def file_summary(rs):
+    """What the port report shows for a Java file: its score, how many members differ, and
+    how many of those need a look."""
+    return {
+        "s": weighted(rs), "n": len(rs),
+        "d": sum(1 for r in rs if r["state"] != "same"),
+        "u": sum(1 for r in rs if r["state"] in ("new", "changed")),
+    }
 
 
 def weighted(results):
@@ -225,14 +293,52 @@ def summary(results, files, guards):
     return "\n".join(lines)
 
 
+def record_review(results, reviewed, args):
+    """--review: writes the current hash of the named members' differences to the reviewed
+    file, with --why."""
+    java = next((r["java"] for r in results if fnmatch.fnmatch(r["java"], args.review[0])
+                 or fnmatch.fnmatch(r["java"], "*/" + args.review[0])), None)
+    if java is None:
+        raise SystemExit(f"no compared member pairs in {args.review[0]}")
+    wanted = set(args.review[1:])
+    picked = [r for r in results if r["java"] == java and r["hash"]
+              and (not wanted or r["key"] in wanted or r["member"] in wanted)]
+    unknown = wanted - {r["key"] for r in picked} - {r["member"] for r in picked}
+    if unknown:
+        raise SystemExit(f"{java} has no differing member {', '.join(sorted(unknown))}")
+    entries = reviewed.setdefault(java, {})
+    for r in picked:
+        entries[r["key"]] = {"diff": r["hash"], "why": args.why}
+    out = {k: reviewed[k] for k in sorted(reviewed, key=lambda k: (k != "$comment", k))}
+    for k in out:
+        if k != "$comment":
+            out[k] = dict(sorted(out[k].items()))
+    with open(args.reviewed, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    reviewed.clear()
+    reviewed.update(out)
+    print(f"Recorded {len(picked)} reviewed difference(s) in {java}", file=sys.stderr)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("report", help="the port report's --json output")
     ap.add_argument("--files", nargs="*", help="Java paths (relative to java/src/main/java) or globs")
     ap.add_argument("--out", default=os.path.join(REPO, "artifacts", "logic-diff.json"))
     ap.add_argument("--md", default=os.path.join(REPO, "artifacts", "logic-diff.md"))
+    ap.add_argument("--summary", default=os.path.join(REPO, "artifacts", "logic-summary.json"),
+                    help="per-file scores and review counts, for port-report.py --logic")
+    ap.add_argument("--pages", help="a folder to write logic/<java path>.json in, for the report's Logic view")
+    ap.add_argument("--reviewed", default=REVIEWED, help="the reviewed differences (logic-reviewed.json)")
+    ap.add_argument("--review", nargs="+", metavar=("JAVA", "MEMBER"),
+                    help="record the current difference of these members of a Java file as reviewed "
+                         "(every differing member of it when none are named)")
+    ap.add_argument("--why", default="", help="with --review: why the difference is fine")
     ap.add_argument("--no-renames", action="store_true", help="don't apply the renames learned from the matching")
     args = ap.parse_args()
+    if args.review and not args.files:
+        args.files = [args.review[0]]
 
     with open(args.report, encoding="utf-8") as f:
         rows = json.load(f)["rows"]
@@ -250,13 +356,34 @@ def main():
         except Exception as e:  # keep going: a prototype should report, not stop
             print(f"warning: {row['java']}: {type(e).__name__}: {e}", file=sys.stderr)
     guards = sum(s.guards for s in sources.values())
+    reviewed = load_reviewed(args.reviewed)
+    if args.review:
+        record_review(results, reviewed, args)
+        return  # the outputs would cover this one file: run again without --review for them
+    for r in results:
+        r["state"], r["why"] = review_state(r, reviewed)
+    by_file = collections.defaultdict(list)
+    for r in results:
+        by_file[r["java"]].append(r)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump({"renames": renames, "typeRenames": ctx["types"], "results": results}, f, indent=1)
+    with open(args.summary, "w", encoding="utf-8") as f:
+        json.dump({"files": {j: file_summary(rs) for j, rs in by_file.items()}}, f, separators=(",", ":"))
+    if args.pages:
+        for j, rs in by_file.items():
+            path = os.path.join(args.pages, "logic", j + ".json")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump([{k: r[k] for k in ("key", "member", "cs", "javaLine", "csLine", "csMember",
+                                               "score", "state", "why", "rows")} for r in rs],
+                          f, separators=(",", ":"))
     with open(args.md, "w", encoding="utf-8") as f:
         f.write(summary(results, chosen, guards))
+    states = collections.Counter(r["state"] for r in results)
     print(f"Wrote {args.out} and {args.md}: {len(results)} member pairs from {len(chosen)} files, "
-          f"weighted similarity {weighted(results)}", file=sys.stderr)
+          f"weighted similarity {weighted(results)}; differing: {states['new']} not reviewed, "
+          f"{states['changed']} changed since reviewed, {states['ok']} reviewed", file=sys.stderr)
 
 
 if __name__ == "__main__":

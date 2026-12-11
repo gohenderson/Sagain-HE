@@ -149,25 +149,56 @@ was written against, say). The script only reads this file, so regenerating the 
 a note; a note whose key matches no row is kept, and the script and page say so. The `--json`
 output lists every row with its key, which is what a pass that writes notes works from.
 
-## Logic diff (prototype)
+## Logic diff
 
-The report says whether a member has a C# counterpart, not whether its body does the same
-thing. `logic-diff.py` compares that: it lowers each matched Java method and its C# to one
+The members match says whether a member has a C# counterpart, not whether its body does the
+same thing. `logic-diff.py` compares that: it lowers each matched Java method and its C# to one
 pseudocode (`pseudocode.py`) and diffs the two.
 
 ```sh
 pip install -r tools/port-report/requirements-logic.txt        # tree-sitter, for this only
 python3 tools/port-report/port-report.py --json artifacts/port-report.json
-python3 tools/port-report/logic-diff.py artifacts/port-report.json                   # every file
-python3 tools/port-report/logic-diff.py artifacts/port-report.json --files 'functions/*'
+python3 tools/port-report/logic-diff.py artifacts/port-report.json --pages artifacts/site
+python3 tools/port-report/port-report.py --logic artifacts/logic-summary.json --out artifacts/site/index.html
 python3 -m unittest tools/port-report/test_pseudocode.py
 ```
 
 It reads the member matching from the report's JSON, so it compares the pairs the report shows
-(methods, constructors, and Java getters and setters matched to C# properties). It writes
-`artifacts/logic-diff.json` (for each pair: the similarity, both pseudocodes and their diff) and
-`artifacts/logic-diff.md` (the spread of scores, every file by score, and the 40 lowest members
-with their diffs). All 1,417 ported files take about 80 seconds.
+(methods, constructors, and Java getters and setters matched to C# properties). All 1,417
+ported files take about 80 seconds (`--files 'functions/*'` for fewer). It writes:
+
+- `artifacts/logic-summary.json`: each Java file's score and review counts, which
+  `port-report.py --logic` puts in the report's **Logic** column;
+- with `--pages DIR`, `DIR/logic/<java path>.json`: each matched method's two pseudocodes, lined
+  up, which Compare's **Logic** mode reads from beside the page (so open the page from a web
+  server, `python3 -m http.server -d artifacts/site`, not as a file);
+- `artifacts/logic-diff.json` (every pair, with both pseudocodes and their diff) and
+  `artifacts/logic-diff.md` (the spread of scores, every file by score, and the 40 lowest members
+  with their diffs), for reading outside the page.
+
+The Port report workflow builds all of this and publishes the `logic/` files with the page.
+The pseudocode isn't committed: like the page, it's rebuilt from the source.
+
+### Reviewing a difference
+
+The Logic column gives the file's score (its methods' similarity, weighted by size) and how
+many of its differing methods nobody has reviewed: "3 to review" links to the Logic mode, where
+the outline marks each method (red: to review, amber: reviewed, green: the same). Filter the
+column with `to review` to list them all.
+
+A reviewed difference is recorded in `logic-reviewed.json`, with a hash of the two pseudocodes
+and the reason:
+
+```sh
+python3 tools/port-report/logic-diff.py artifacts/port-report.json \
+    --review functions/Subsequence_3.java Subsequence_3.subSequence --why "SAXON-BUGS.md 26"
+```
+
+(`--review FILE` with no member records every differing method of the file.) While the two
+pseudocodes stay the same, the method counts as reviewed; when either side changes (the port is
+edited, or Saxon's Java is updated), its hash no longer matches and it's to review again. Read
+the diff before recording it: most differences are the port's rewrites, but some are bugs, a
+Java bug the port fixes (which belongs in SAXON-BUGS.md) or a gap in the port.
 
 The pseudocode keeps the logic and drops what the port's rules change on purpose:
 

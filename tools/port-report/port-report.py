@@ -669,9 +669,18 @@ def main():
     parser.add_argument("--ref", default="main",
                         help="branch, tag or commit the compare and GitHub links read (default: main)")
     parser.add_argument("--repo", help="GitHub owner/name (default: from the origin remote)")
+    parser.add_argument("--logic", help="logic-diff.py's --summary, for the Logic column and the "
+                                        "Compare view's Logic mode (README, \"Logic diff\")")
     args = parser.parse_args()
 
     data = build(args)
+    if args.logic:
+        with open(args.logic, encoding="utf-8") as f:
+            files = json.load(f)["files"]
+        for row in data["rows"]:
+            if row["java"] in files:
+                row["lg"] = files[row["java"]]
+        data["logic"] = True
     with open(os.path.join(HERE, "template.html"), encoding="utf-8") as f:
         template = f.read()
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
