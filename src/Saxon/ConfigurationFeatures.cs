@@ -44,9 +44,13 @@ public partial class Configuration
 
     private static readonly HashSet<int> StringFeatures = [FeatureCode.ZipUriPattern];
 
-    /// <summary>The tree model for source documents (Java <c>getTreeModel()</c>, <c>setTreeModel</c>,
-    /// Feature.TREE_MODEL): the tiny tree unless set.</summary>
-    public TreeModel DefaultTreeModel { get; set; } = Om.TreeModel.TinyTree;
+    /// <summary>The tree model for source documents, kept in <see cref="ParseOptions"/> (Java
+    /// <c>getTreeModel()</c>, <c>setTreeModel</c>, Feature.TREE_MODEL): the tiny tree unless set.</summary>
+    public TreeModel DefaultTreeModel
+    {
+        get => ParseOptions.Model;
+        set => ParseOptions = ParseOptions.WithModel(value ?? throw new ArgumentNullException(nameof(value)));
+    }
 
     /// <summary>Whether to report how long compiling and running take (Java <c>isTiming()</c>,
     /// Feature.TIMING); false by default.</summary>

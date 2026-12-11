@@ -1628,10 +1628,14 @@ New in the port:
   whether an attribute it reports as IDREF, NMTOKEN or ENTITY is IDREFS, NMTOKENS or ENTITIES.
   Declarations that use or come from parameter entities aren't seen there.
 - `Configuration.BuildDocumentTree` takes an `XmlReader`, a `TextReader` or a `Stream` and a
-  system ID, in place of the Java's JAXP `Source` and choice of tree model; it always builds a
-  tiny tree. The `TextReader` and `Stream` forms read the DTD, the external DTD and external
+  system ID, in place of the Java's JAXP `Source` and choice of tree model; these forms build a
+  tiny tree unless given a model. The `TextReader` and `Stream` forms read the DTD, the external DTD and external
   entities, as the Java's parser does, through the resource resolvers
-  ([SECURITY.md](SECURITY.md)).
+  ([SECURITY.md](SECURITY.md)). `BuildDocumentTree(Source, ParseOptions)` is the Java's: the
+  options' defaults come from the configuration, the tree is of the options' model, and the
+  events go through `Sender.Send` with the options' stripper and filters. As in the Java, a
+  `NodeSource` is copied into a new tree. A `StreamSource`'s stream and reader are always
+  closed afterwards: the Java's XML parser closes what it reads, and an `XmlReader` doesn't.
 - `Functions.JavaUri` parses and resolves URIs as `java.net.URI` does (server-based and
   registry-based authorities, IPv4 and IPv6 hosts, ports, escapes, `resolve`, `normalize`,
   `toASCIIString`, the constructor from components, and the same error messages), so that
@@ -3104,6 +3108,8 @@ Differences:
 - `SetModuleUriResolver(string)` and `MakeResourceResolver` take an assembly-qualified .NET
   class name, and throw `ArgumentException` where the Java throws `XPathException`.
   `MakeResourceResolver` doesn't accept a JAXP `URIResolver`.
+- `DefaultTreeModel` (the Java's `getTreeModel` and `setTreeModel`) is kept in `ParseOptions`, as
+  the Java keeps it in `defaultParseOptions`.
 
 Checked against the Java: `ConfigurationTests` asks the port what
 `tools/reference/ConfigurationReference.java` asks the Java (`ConfigurationReference.expected.txt`).
