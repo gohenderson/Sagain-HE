@@ -44,6 +44,9 @@ The script warns when a header names a Java file `java/` doesn't have.
   from green (0%) through amber to red (100% or more); a row with no file on the other side is
   dark red, and a left-out one gray. Sorting by it sorts by size, ignoring the sign, with a
   missing side as the largest.
+- **Members**: how many of the Java file's types, constructors and methods have a C#
+  counterpart (below), as "matched/total", sorting and filtering by the percentage. The chart
+  can show this instead of the line difference ("Chart: Member coverage").
 - **Classes**: type declarations, nested ones included, outside comments and strings: Java's
   `class`, `interface`, `enum`, `record`; C#'s `class`, `interface`, `enum`, `struct`,
   `record`, `delegate`. Anonymous classes aren't counted.
@@ -62,8 +65,36 @@ The script warns when a header names a Java file `java/` doesn't have.
   - the search box, which matches paths, statuses and notes in any column;
   - the tiles at the top, which show or hide each status.
   "Clear filters" resets them all.
-- **Compare** opens both files side by side, read from GitHub's latest `main`
-  (raw.githubusercontent.com), so it's always the current version, whenever the page was built.
+- **Compare** opens both files side by side, read from GitHub (raw.githubusercontent.com) at
+  the commit the report was built from, or `main` if that commit isn't on GitHub. "Aligned by
+  member" pads the two files so each matched member starts on the same row, the way a source
+  map lines up generated code with its source: green is matched, amber matched but out of
+  order (click to jump to it), red a Java member with no C# match, blue a C# member with no
+  Java one. The outline on the left lists the Java members; click one to go to it. "Plain"
+  shows the files as they are.
+
+## How members are matched
+
+`members.py` lists each file's members: the declarations at the top level of every type body
+(nested types too), after comments and strings are blanked, with method bodies skipped. Java
+members are then matched to the C# members of the files ported from them, by the port's
+naming rules (ARCHITECTURE.md, "Idiomatic C#"):
+
+- names compare ignoring case and underscores (`getFoo` → `GetFoo`, `foo` → `_foo`,
+  `MAX_VALUE` → `MaxValue`);
+- `getX()`, `setX(v)`, `isX()` and `hasX()` also match a property `X` (or `IsX`, `HasX`);
+- a type `Foo` also matches `IFoo`, and a Java interface the port made a delegate matches the
+  delegate (with its method);
+- `toString`, `hashCode`, `iterator` and `close` match `ToString`, `GetHashCode`,
+  `GetEnumerator` and `Dispose`;
+- among several candidates, the one in the same enclosing type, of the same kind and with the
+  same number of parameters wins; constructors pair up by parameter count;
+- a member whose doc comment names a Java member, as `(Java <c>oldName</c>)`, is matched to it
+  (renames, which ARCHITECTURE.md asks to be documented that way).
+
+What it can't see: a member split into several, or merged, or moved to another C# file the
+header doesn't name. Those show as unmatched, so a low percentage is a place to look, not
+proof of a gap.
 
 ## Notes
 

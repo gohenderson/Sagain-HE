@@ -5,6 +5,9 @@ each declares, a link that compares the two, and notes.
 
 Usage: python3 tools/port-report/port-report.py [--out FILE] [--json FILE] [--ref BRANCH]
 
+Members (types, constructors, methods, properties, fields) are listed by members.py and matched
+Java to C# by the port's naming rules, for the Members column and the aligned compare.
+
 The page is written to artifacts/port-report.html (git-ignored) unless --out says otherwise.
 Only the Python standard library is needed. See tools/port-report/README.md.
 
@@ -28,6 +31,10 @@ import re
 import subprocess
 import sys
 from collections import defaultdict
+
+sys.dont_write_bytecode = True  # no __pycache__ in tools/
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import members as member_scan  # noqa: E402  (tools/port-report/members.py)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -148,7 +155,18 @@ def measure(path):
         "lines": len(lines),
         "code": sum(1 for line in code.split("\n") if line.strip()),
         "types": count_types(code, csharp),
+        "members": member_scan.scan(code, text, csharp),
     }
+
+
+KIND_CODE = {"delegate": "D", "type": "T", "ctor": "C", "method": "M", "property": "P", "field": "F", "init": "I"}
+
+
+def outline(members):
+    """Members as compact lists for the page: [kind, name, first line, declaration line,
+    enclosing type]."""
+    return [[KIND_CODE[m.kind], m.name + ("()" if m.params is not None else ""), m.start, m.line,
+             ".".join(m.scope)] for m in members]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -234,6 +252,13 @@ def build(args):
     for java in java_files:
         parts = ported_from.get(java, [])
         cs_keys = ["C:" + cs for cs, _ in parts]
+        jm = metrics["J:" + java]["members"]
+        matches = member_scan.match(jm, [(cs, metrics["C:" + cs]["members"]) for cs, _ in parts])
+        counted = [i for i, m in enumerate(jm) if m.kind in member_scan.COUNTED]
+        matched = sum(1 for i in counted if matches[i] is not None)
+        java_outline = outline(jm)
+        for entry, ref in zip(java_outline, matches):
+            entry.extend(ref if ref else [-1, -1])
         if parts:
             partial = any(q for _, q in parts) and not any(q is None for _, q in parts)
             status = "partial" if partial else "ported"
@@ -251,7 +276,11 @@ def build(args):
         rows.append({
             "key": java,
             "java": java,
-            "cs": [{"path": cs, "part": q, "shared": claims_per_cs[cs]} for cs, q in parts],
+            "cs": [{"path": cs, "part": q, "shared": claims_per_cs[cs],
+                    "members": outline(metrics["C:" + cs]["members"])} for cs, q in parts],
+            "jmembers": java_outline,
+            "mt": len(counted),
+            "mm": matched if parts else 0,
             "jl": metrics["J:" + java]["lines"],
             "jc": metrics["J:" + java]["code"],
             "jt": metrics["J:" + java]["types"],
@@ -267,7 +296,8 @@ def build(args):
         rows.append({
             "key": cs,
             "java": None,
-            "cs": [{"path": cs, "part": None, "shared": 0}],
+            "cs": [{"path": cs, "part": None, "shared": 0, "members": outline(m["members"])}],
+            "jmembers": [], "mt": None, "mm": None,
             "jl": None, "jc": None, "jt": None,
             "cl": m["lines"], "cc": m["code"], "ct": m["types"],
             "status": "cs-only",

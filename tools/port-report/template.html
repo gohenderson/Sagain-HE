@@ -89,15 +89,33 @@
   #compare.open { display: flex; }
   #compare .bar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
   #compare .bar .title { font-weight: 600; }
-  #compare .panes { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
-  #compare .pane { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--border); }
+  #compare .panes { flex: 1; display: grid; grid-template-columns: 230px minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+  #compare .legend { margin: 0; }
+  .outline { overflow: auto; border-right: 1px solid var(--border); font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; padding-bottom: 20px; }
+  .outline .oh { font: 600 12px system-ui, sans-serif; padding: 8px 8px 4px; position: sticky; top: 0; background: var(--surface); }
+  .outline .oi { padding: 1px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid transparent; }
+  .outline .oi:hover { background: var(--surface-2); }
+  .oi.s-ok { border-left-color: var(--good); }
+  .oi.s-moved { border-left-color: var(--mid); }
+  .oi.s-miss { border-left-color: var(--bad); color: var(--bad); }
+  .oi.s-elsewhere { border-left-color: var(--text-2); color: var(--text-2); }
+  .oi.s-extra { border-left-color: var(--accent); }
+  #compare .pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--border); }
   #compare .pane .h { padding: 5px 10px; background: var(--surface-2); border-bottom: 1px solid var(--border);
                       font: 12px ui-monospace, monospace; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-  #compare pre { margin: 0; flex: 1; overflow: auto; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
-                 counter-reset: ln; padding: 4px 0; tab-size: 4; }
-  #compare pre span { display: block; padding-right: 12px; white-space: pre; }
-  #compare pre span::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 4.5em;
+  #compare pre { margin: 0; flex: 1; overflow: auto; font: 12px/18px ui-monospace, SFMono-Regular, Consolas, monospace;
+                 padding: 0; tab-size: 4; }
+  #compare pre .ln { height: 18px; padding-right: 12px; white-space: pre; border-left: 3px solid transparent; width: max-content; min-width: 100%; }
+  #compare pre .ln::before { content: attr(data-n); display: inline-block; width: 4.5em;
                               padding-right: 1em; text-align: right; color: var(--text-2); user-select: none; }
+  #compare pre .fill { background: repeating-linear-gradient(135deg, transparent 0 4px, var(--grid) 4px 5px); }
+  #compare pre .m-ok { border-left-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
+  #compare pre .m-moved { border-left-color: var(--mid); background: color-mix(in srgb, var(--mid) 16%, transparent); cursor: pointer; }
+  #compare pre .m-miss { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+  #compare pre .m-miss-soft { border-left-color: color-mix(in srgb, var(--bad) 50%, transparent); }
+  #compare pre .m-else { border-left-color: var(--text-2); }
+  #compare pre .m-extra { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  #compare pre .flash { background: var(--flash) !important; }
   #compare select { font: inherit; font-size: 12px; }
 </style>
 </head>
@@ -116,6 +134,12 @@
       <button data-mode="code" aria-pressed="false" title="Lines with code, leaving out blank lines and comments">Code lines</button>
     </span>
   </span>
+  <span>Chart
+    <span class="seg" id="metric">
+      <button data-metric="diff" aria-pressed="true" title="Bars show the % difference in lines">Line diff</button>
+      <button data-metric="members" aria-pressed="false" title="Bars show the share of Java members with no C# match">Member coverage</button>
+    </span>
+  </span>
   <span class="sortdesc" id="sortdesc"></span>
   <button class="btn" id="resetsort">Reset sort</button>
   <button class="btn" id="clearfilters">Clear filters</button>
@@ -126,11 +150,11 @@
   <canvas id="chart" role="img" aria-label="Line-count difference of every listed file, in table order"></canvas>
   <div class="axis"><span id="axl">first row</span><span id="axm"></span><span id="axr">last row</span></div>
   <div class="legend">
-    <span>Line-count difference</span>
-    <span>0%</span><span class="ramp"></span><span>100% or more</span>
+    <span id="lgname">Line-count difference</span>
+    <span id="lglo">0%</span><span class="ramp"></span><span id="lghi">100% or more</span>
     <span><span class="sw" style="background:var(--missing)"></span>No file on the other side</span>
     <span><span class="sw" style="background:var(--left-out)"></span>Left out on purpose (ARCHITECTURE.md)</span>
-    <span>Bar height also shows the difference. Hover for the file; click to jump to its row.</span>
+    <span>Bar height shows it too. Hover for the file; click to jump to its row.</span>
   </div>
 </div>
 
@@ -147,10 +171,21 @@
   <div class="bar">
     <button class="btn" id="cclose">Close (Esc)</button>
     <span class="title" id="ctitle"></span>
-    <label><input type="checkbox" id="csync" checked> Scroll together</label>
+    <span class="seg" id="cview">
+      <button data-view="aligned" aria-pressed="true" title="Pad both files so matched members line up">Aligned by member</button>
+      <button data-view="plain" aria-pressed="false" title="Both files as they are">Plain</button>
+    </span>
+    <label id="csyncwrap" style="display:none"><input type="checkbox" id="csync" checked> Scroll together</label>
+    <span class="legend">
+      <span><span class="sw" style="background:var(--good)"></span>matched</span>
+      <span><span class="sw" style="background:var(--mid)"></span>matched, moved (click)</span>
+      <span><span class="sw" style="background:var(--bad)"></span>Java only</span>
+      <span><span class="sw" style="background:var(--accent)"></span>C# only</span>
+    </span>
     <span class="meta" id="cmeta"></span>
   </div>
   <div class="panes">
+    <div class="outline" id="outline"></div>
     <div class="pane"><div class="h" id="jh"></div><pre id="jp"></pre></div>
     <div class="pane"><div class="h" id="ch"></div><pre id="cp"></pre></div>
   </div>
@@ -176,6 +211,7 @@ const COLUMNS = [
   { id: "clines", label: "C# lines",   num: true, title: "Summed over the C# files when there are several" },
   { id: "ctypes", label: "C# classes", num: true, title: "Type declarations: class, interface, enum, struct, record, delegate, nested ones included" },
   { id: "diff",   label: "% diff",     num: true, title: "(C# lines - Java lines) / Java lines. Sorts by size, ignoring the sign; a missing side sorts as the largest" },
+  { id: "members", label: "Members", num: true, title: "Java types, constructors and methods with a C# counterpart, matched by name (getX/setX to a property X, camelCase to PascalCase, an I prefix on interfaces, renames the C# doc comments name). Sorts and filters by the %" },
   { id: "status", label: "Status" },
   { id: "compare", label: "Compare", nosort: true },
   { id: "note",   label: "Notes",      title: "From tools/port-report/notes.json" },
@@ -202,6 +238,18 @@ function diff(r) {
   return (c - j) / j * 100;
 }
 function magnitude(r) { return missing(r) ? Infinity : Math.abs(diff(r)); }
+// Share of the Java file's types, constructors and methods that have a C# counterpart, 0-100.
+function coverage(r) {
+  if (r.java == null || r.mt == null) return null;
+  if (missing(r)) return 0;
+  return r.mt ? r.mm / r.mt * 100 : 100;
+}
+let metric = "diff";
+// How different the row is, 0-100+, for the chart and its colors, by the chosen metric.
+function badness(r) {
+  if (metric === "members") { const c = coverage(r); return c == null ? Infinity : 100 - c; }
+  return magnitude(r);
+}
 function csPath(r) { return r.cs.length ? r.cs[0].path : null; }
 
 function sortValue(r, id) {
@@ -213,6 +261,7 @@ function sortValue(r, id) {
     case "clines": return r.cs.length && r.cl != null ? cl(r) : null;
     case "ctypes": return r.ct;
     case "diff": return magnitude(r);
+    case "members": return coverage(r);
     case "status": return STATUS[r.status].label;
     case "note": return r.note || null;
   }
@@ -265,6 +314,15 @@ function colorFor(r) {
   if (missing(r)) return cssVar("--missing");
   return RAMP[Math.min(100, Math.round(Math.abs(diff(r))))];
 }
+function coverageColor(r) {
+  if (r.status === "not-ported") return cssVar("--left-out");
+  const c = coverage(r);
+  if (c == null || missing(r)) return cssVar("--missing");
+  return RAMP[Math.round(100 - c)];
+}
+function chartColor(r) {
+  return metric === "members" ? coverageColor(r) : colorFor(r);
+}
 
 const wrap = s => esc(s).replace(/\//g, "/<wbr>");
 function pathCell(p, prefix) {
@@ -309,6 +367,7 @@ function renderBody() {
       <td class="num">${r.cs.length ? fmt(cl(r)) : ""}</td>
       <td class="num">${fmt(r.ct)}</td>
       <td class="num"><span class="diff">${esc(dtext)}<span class="sw" style="background:${colorFor(r)}"></span></span></td>
+      <td class="num">${r.java == null || r.mt == null ? "" : `<span class="diff" title="${r.mm} of ${r.mt} Java types, constructors and methods matched">${r.mm}/${r.mt}<span class="sw" style="background:${coverageColor(r)}"></span></span>`}</td>
       <td class="status">${esc(st.label)}${reason}</td>
       <td>${cmp}</td>
       <td class="note">${esc(r.note)}</td>
@@ -340,10 +399,10 @@ function drawChart() {
   if (!n) return;
   const pw = w - GUTTER, bw = pw / n, gap = bw >= 4 ? 1 : 0;
   view.forEach((r, i) => {
-    const m = magnitude(r);
+    const m = badness(r);
     const frac = m === Infinity ? 1 : Math.max(0.03, Math.min(1, m / 100));
     const bh = (h - 4) * frac;
-    ctx.fillStyle = colorFor(r);
+    ctx.fillStyle = chartColor(r);
     ctx.fillRect(GUTTER + i * bw, h - bh, Math.max(bw - gap, 0.6), bh);
   });
   if (hover >= 0 && hover < n) {
@@ -364,7 +423,8 @@ function tip(r, i, ev) {
   const name = r.java ?? r.cs[0].path;
   const dline = r.java == null ? "New in the port: no Java file" : missing(r) ? "No C# file" :
     `${(d > 0 ? "+" : "") + d.toFixed(1)}%: ${fmt(jl(r))} Java lines, ${fmt(cl(r))} C# lines`;
-  t.innerHTML = `<div class="t">${i + 1}. ${esc(name)}</div><div>${esc(dline)}</div><div class="s">${esc(STATUS[r.status].label)}${r.cs.length && r.java ? " · " + esc(r.cs.map(c => c.path.split("/").pop()).join(", ")) : ""}</div>`;
+  const mline = r.java != null && r.mt ? `${r.mm} of ${r.mt} members matched (${Math.round(coverage(r))}%)` : "";
+  t.innerHTML = `<div class="t">${i + 1}. ${esc(name)}</div><div>${esc(dline)}</div>${mline ? `<div>${esc(mline)}</div>` : ""}<div class="s">${esc(STATUS[r.status].label)}${r.cs.length && r.java ? " · " + esc(r.cs.map(c => c.path.split("/").pop()).join(", ")) : ""}</div>`;
   t.style.display = "block";
   const x = Math.min(ev.clientX + 14, window.innerWidth - t.offsetWidth - 8);
   t.style.left = x + "px"; t.style.top = (ev.clientY + 16) + "px";
@@ -393,6 +453,7 @@ function numValue(r, id) {
     case "clines": return r.cs.length && r.cl != null ? cl(r) : null;
     case "ctypes": return r.ct;
     case "diff": return r.java == null || missing(r) ? Infinity : Math.abs(diff(r));
+    case "members": return coverage(r);
   }
 }
 function textValue(r, id) {
@@ -447,38 +508,195 @@ function update() {
 }
 
 // ------------------------------------------------------------------ side-by-side compare
-function raw(path) { return `https://raw.githubusercontent.com/${DATA.repo}/${DATA.ref}/${path}`; }
-async function loadInto(pre, path) {
-  pre.textContent = "Loading the latest version from GitHub…";
-  try {
-    const res = await fetch(raw(path), { cache: "no-store" });
-    if (!res.ok) throw new Error(res.status + " " + res.statusText);
-    const text = (await res.text()).replace(/\r\n?/g, "\n").replace(/\n$/, "");
-    pre.innerHTML = text.split("\n").map(l => `<span>${esc(l) || " "}</span>`).join("");
-    pre.scrollTop = 0;
-  } catch (e) {
-    pre.textContent = `Couldn't load ${raw(path)}: ${e.message}`;
+// "Aligned" view: the report knows each file's members (types, constructors, methods,
+// properties, fields) and which Java member each C# member was matched to. Matched members
+// that keep their order are anchors: the two files are padded so each anchor's lines start on
+// the same row, like a source map at member granularity. Matched members out of order are
+// "moved" (click to jump to the other side); unmatched ones are marked.
+const LINE_H = 18;
+let cmp = null;  // { row, java, cs, part, texts: {j, c}, view }
+let cview = "aligned";
+
+function rawAt(ref, path) { return `https://raw.githubusercontent.com/${DATA.repo}/${ref}/${path}`; }
+async function fetchText(path) {
+  // The members' line numbers are those of the commit the report was built from; read that.
+  for (const ref of [DATA.commit, DATA.ref]) {
+    try {
+      const res = await fetch(rawAt(ref, path), { cache: "no-store" });
+      if (res.ok) {
+        const text = (await res.text()).replace(/\r\n?/g, "\n").replace(/\n$/, "");
+        return { text, ref };
+      }
+    } catch (e) { /* try the next */ }
   }
+  throw new Error("couldn't read " + path + " from GitHub");
 }
-function openCompare(params) {
-  const java = params.get("java"), cs = params.get("cs");
-  const row = DATA.rows.find(r => r.java === java) || DATA.rows.find(r => r.cs.some(c => c.path === cs));
+
+const KIND = { T: "type", D: "delegate", C: "constructor", M: "method", P: "property", F: "field", I: "initializer" };
+const COUNTED = new Set(["T", "C", "M", "D"]);
+
+function memberPlan(row, part) {
+  const jm = row.jmembers || [], cm = (row.cs[part] || {}).members || [];
+  const cStatus = cm.map(() => ({ s: "extra" }));
+  const jStatus = jm.map(m => ({ s: "miss" }));
+  const pairs = [];
+  jm.forEach((m, i) => {
+    if (m[5] === part && m[6] >= 0) { pairs.push({ j: i, c: m[6] }); }
+    else if (m[5] >= 0) jStatus[i] = { s: "elsewhere", part: m[5] };
+  });
+  // Longest run of matches whose C# order follows the Java order: those are the anchors.
+  pairs.sort((a, b) => jm[a.j][2] - jm[b.j][2]);
+  const tails = [], prev = new Array(pairs.length).fill(-1), tailIdx = [];
+  pairs.forEach((p, k) => {
+    const key = cm[p.c][2];
+    let lo = 0, hi = tails.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (tails[mid] < key) lo = mid + 1; else hi = mid; }
+    tails[lo] = key; tailIdx[lo] = k; prev[k] = lo > 0 ? tailIdx[lo - 1] : -1;
+  });
+  const anchorSet = new Set();
+  for (let k = tailIdx[tails.length - 1] ?? -1; k >= 0; k = prev[k]) anchorSet.add(k);
+  const anchors = [];
+  pairs.forEach((p, k) => {
+    const anchor = anchorSet.has(k);
+    jStatus[p.j] = { s: anchor ? "ok" : "moved", other: cm[p.c] };
+    cStatus[p.c] = { s: anchor ? "ok" : "moved", other: jm[p.j] };
+    if (anchor) anchors.push([jm[p.j][2], cm[p.c][2]]);
+  });
+  return { jm, cm, jStatus, cStatus, anchors };
+}
+
+function lineHtml(text, n, cls, title) {
+  return `<div class="ln${cls ? " " + cls : ""}" data-n="${n}"${title ? ` title="${esc(title)}"` : ""}>${esc(text) || " "}</div>`;
+}
+
+function renderAligned() {
+  const { row, part, texts } = cmp;
+  const plan = memberPlan(row, part);
+  const J = texts.j ? texts.j.split("\n") : [], C = texts.c ? texts.c.split("\n") : [];
+  const jMark = new Map(), cMark = new Map();
+  const label = st => st.s === "ok" ? "" : st.s === "moved" ? `Moved: C# line ${st.other[3]}` : "";
+  plan.jm.forEach((m, i) => {
+    const st = plan.jStatus[i];
+    const cls = st.s === "ok" ? "m-ok" : st.s === "moved" ? "m-moved" : st.s === "elsewhere" ? "m-else" : (COUNTED.has(m[0]) ? "m-miss" : "m-miss-soft");
+    const title = st.s === "moved" ? `${KIND[m[0]]} ${m[1]}: in the C# at line ${st.other[3]} (click to jump)`
+      : st.s === "elsewhere" ? `${KIND[m[0]]} ${m[1]}: ported in ${row.cs[st.part].path}`
+      : st.s === "ok" ? `${KIND[m[0]]} ${m[1]} ↔ ${st.other[1]}` : `${KIND[m[0]]} ${m[1]}: no C# match found`;
+    jMark.set(m[3], { cls, title, jump: st.s === "moved" ? st.other[3] : null });
+  });
+  plan.cm.forEach((m, i) => {
+    const st = plan.cStatus[i];
+    const cls = st.s === "ok" ? "m-ok" : st.s === "moved" ? "m-moved" : "m-extra";
+    const title = st.s === "moved" ? `${KIND[m[0]]} ${m[1]}: in the Java at line ${st.other[3]} (click to jump)`
+      : st.s === "ok" ? `${KIND[m[0]]} ${m[1]} ↔ ${st.other[1]}` : `${KIND[m[0]]} ${m[1]}: no Java member matched`;
+    cMark.set(m[3], { cls, title, jump: st.s === "moved" ? st.other[3] : null });
+  });
+  const anchors = [[1, 1], ...plan.anchors.filter(a => a[0] > 1 || a[1] > 1), [J.length + 1, C.length + 1]];
+  const left = [], right = [];
+  const jRow = new Map(), cRow = new Map();  // source line -> aligned row
+  let rowN = 0;
+  for (let k = 0; k + 1 < anchors.length; k++) {
+    const [j0, c0] = anchors[k], [j1, c1] = anchors[k + 1];
+    const nj = Math.max(0, j1 - j0), nc = Math.max(0, c1 - c0), n = Math.max(nj, nc);
+    for (let t = 0; t < n; t++, rowN++) {
+      if (t < nj) {
+        const ln = j0 + t, mk = jMark.get(ln);
+        jRow.set(ln, rowN);
+        left.push(lineHtml(J[ln - 1], ln, mk && mk.cls, mk && mk.title).replace("<div", mk && mk.jump ? `<div data-jump="c${mk.jump}"` : "<div"));
+      } else left.push(`<div class="ln fill"></div>`);
+      if (t < nc) {
+        const ln = c0 + t, mk = cMark.get(ln);
+        cRow.set(ln, rowN);
+        right.push(lineHtml(C[ln - 1], ln, mk && mk.cls, mk && mk.title).replace("<div", mk && mk.jump ? `<div data-jump="j${mk.jump}"` : "<div"));
+      } else right.push(`<div class="ln fill"></div>`);
+    }
+  }
+  $("jp").innerHTML = left.join("");
+  $("cp").innerHTML = right.join("");
+  cmp.jRow = jRow; cmp.cRow = cRow;
+  renderOutline(plan);
+}
+
+function renderPlain() {
+  const { texts } = cmp;
+  $("jp").innerHTML = texts.j == null ? "" : texts.j.split("\n").map((l, i) => lineHtml(l, i + 1)).join("");
+  $("cp").innerHTML = texts.c == null ? "" : texts.c.split("\n").map((l, i) => lineHtml(l, i + 1)).join("");
+  cmp.jRow = cmp.cRow = null;
+  renderOutline(memberPlan(cmp.row, cmp.part));
+}
+
+function renderOutline(plan) {
+  const items = [];
+  const counted = plan.jm.map((m, i) => i).filter(i => COUNTED.has(plan.jm[i][0]));
+  const ok = counted.filter(i => plan.jStatus[i].s !== "miss").length;
+  items.push(`<div class="oh">Java members <span class="meta">${ok}/${counted.length} matched</span></div>`);
+  plan.jm.forEach((m, i) => {
+    if (m[0] === "F" || m[0] === "I") return;
+    const st = plan.jStatus[i].s;
+    const depth = m[4] ? m[4].split(".").length - 1 : 0;
+    items.push(`<div class="oi s-${st}" data-side="j" data-line="${m[3]}" style="padding-left:${8 + depth * 12}px" title="${esc(KIND[m[0]])}">${esc(m[1])}</div>`);
+  });
+  const extra = plan.cm.map((m, i) => [m, i]).filter(([m, i]) => plan.cStatus[i].s === "extra" && m[0] !== "F" && m[0] !== "I");
+  if (extra.length) {
+    items.push(`<div class="oh">Only in the C#</div>`);
+    for (const [m] of extra) items.push(`<div class="oi s-extra" data-side="c" data-line="${m[3]}" title="${esc(KIND[m[0]])}">${esc(m[1])}</div>`);
+  }
+  $("outline").innerHTML = items.join("");
+}
+
+function scrollToLine(side, line) {
+  const pane = side === "j" ? $("jp") : $("cp");
+  const map = side === "j" ? cmp.jRow : cmp.cRow;
+  const r = map ? map.get(line) : line - 1;
+  if (r == null) return;
+  pane.scrollTop = Math.max(0, r * LINE_H - pane.clientHeight / 3);
+  const el = pane.children[r];
+  if (el) { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1500); }
+  if (!map && side === "j" && $("csync").checked) { /* plain view: the other pane follows by proportion */ }
+}
+
+function renderCompare() {
+  if (!cmp || !cmp.texts) return;
+  for (const b of $("cview").children) b.setAttribute("aria-pressed", b.dataset.view === cview);
+  $("csyncwrap").style.display = cview === "plain" ? "" : "none";
+  (cview === "aligned" && cmp.texts.j != null && cmp.texts.c != null ? renderAligned : renderPlain)();
+  $("jp").scrollTop = $("cp").scrollTop = 0;
+}
+
+async function openCompare(params) {
+  const java = params.get("java"), csPath = params.get("cs");
+  const row = DATA.rows.find(r => r.java === java) || DATA.rows.find(r => r.cs.some(c => c.path === csPath));
+  if (!row) return;
+  const part = Math.max(0, row.cs.findIndex(c => c.path === csPath));
+  cmp = { row, java, cs: csPath, part, texts: null };
   $("compare").classList.add("open");
-  document.title = "Compare: " + (java || cs).split("/").pop();
-  $("ctitle").textContent = (java || "") + "  ↔  " + (cs || "");
-  $("cmeta").textContent = `Latest on ${DATA.ref}, read from GitHub`;
+  document.title = "Compare: " + (java || csPath).split("/").pop();
+  $("ctitle").textContent = (java ? java.split("/").pop() : "") + "  ↔  " + (csPath ? csPath.split("/").pop() : "");
   $("jh").innerHTML = java ? `<span>${esc(java)}</span><a href="${ghBlob(DATA.javaRoot + java)}" target="_blank" rel="noopener">GitHub</a>` : "No Java file";
-  const options = row && row.cs.length > 1
-    ? `<select id="cpick">${row.cs.map(c => `<option ${c.path === cs ? "selected" : ""}>${esc(c.path)}</option>`).join("")}</select>`
-    : `<span>${esc(cs || "")}</span>`;
-  $("ch").innerHTML = cs ? `${options}<span><a href="${ghBlob(cs)}" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/${DATA.repo}/commits/${DATA.ref}/${cs}" target="_blank" rel="noopener">History</a></span>` : "No C# file";
-  if (java) loadInto($("jp"), DATA.javaRoot + java); else $("jp").textContent = "";
-  if (cs) loadInto($("cp"), cs); else $("cp").textContent = "";
+  const options = row.cs.length > 1
+    ? `<select id="cpick">${row.cs.map(c => `<option ${c.path === csPath ? "selected" : ""}>${esc(c.path)}</option>`).join("")}</select>`
+    : `<span>${esc(csPath || "")}</span>`;
+  $("ch").innerHTML = csPath ? `${options}<span><a href="${ghBlob(csPath)}" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/${DATA.repo}/commits/${DATA.ref}/${csPath}" target="_blank" rel="noopener">History</a></span>` : "No C# file";
   const pick = $("cpick");
   if (pick) pick.onchange = () => { params.set("cs", pick.value); location.hash = "compare?" + params; };
+  $("jp").textContent = $("cp").textContent = "Loading from GitHub…";
+  $("outline").innerHTML = "";
+  try {
+    const [j, c] = await Promise.all([java ? fetchText(DATA.javaRoot + java) : null, csPath ? fetchText(csPath) : null]);
+    if (!cmp || cmp.row !== row) return;
+    cmp.texts = { j: j && j.text, c: c && c.text };
+    const refs = [j, c].filter(Boolean).map(x => x.ref);
+    const stale = refs.some(ref => ref !== DATA.commit);
+    $("cmeta").textContent = stale
+      ? `Read from ${DATA.ref}: the report's commit ${DATA.commit.slice(0, 10)} isn't on GitHub, so member lines may be off`
+      : `As of ${DATA.commit.slice(0, 10)}, the commit the report was built from`;
+    renderCompare();
+  } catch (e) {
+    $("jp").textContent = $("cp").textContent = e.message;
+  }
 }
 function closeCompare() {
   $("compare").classList.remove("open");
+  cmp = null;
   document.title = document.querySelector("title").dataset.base;
   if (location.hash.startsWith("#compare")) history.replaceState(null, "", location.pathname + location.search);
 }
@@ -490,15 +708,33 @@ function route() {
 let syncing = false;
 for (const [a, b] of [["jp", "cp"], ["cp", "jp"]]) {
   $(a).addEventListener("scroll", () => {
-    if (!$("csync").checked || syncing) return;
+    if (syncing) return;
     const src = $(a), dst = $(b);
-    syncing = true;
-    const f = src.scrollTop / Math.max(1, src.scrollHeight - src.clientHeight);
-    dst.scrollTop = f * (dst.scrollHeight - dst.clientHeight);
-    dst.scrollLeft = src.scrollLeft;
+    if (cview === "aligned") {
+      syncing = true;
+      dst.scrollTop = src.scrollTop; dst.scrollLeft = src.scrollLeft;
+    } else if ($("csync").checked) {
+      syncing = true;
+      const f = src.scrollTop / Math.max(1, src.scrollHeight - src.clientHeight);
+      dst.scrollTop = f * (dst.scrollHeight - dst.clientHeight);
+      dst.scrollLeft = src.scrollLeft;
+    }
     requestAnimationFrame(() => { syncing = false; });
   });
+  $(a).addEventListener("click", ev => {
+    const el = ev.target.closest("[data-jump]"); if (!el) return;
+    const j = el.dataset.jump;
+    scrollToLine(j[0], +j.slice(1));
+  });
 }
+$("outline").addEventListener("click", ev => {
+  const el = ev.target.closest(".oi"); if (!el) return;
+  scrollToLine(el.dataset.side, +el.dataset.line);
+});
+$("cview").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  cview = b.dataset.view; renderCompare();
+});
 
 // ------------------------------------------------------------------ wiring
 document.querySelector("title").dataset.base = document.title;
@@ -539,6 +775,16 @@ $("clearfilters").onclick = () => {
   update();
 };
 $("filter").addEventListener("input", ev => { filterText = ev.target.value.trim(); update(); });
+$("metric").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  metric = b.dataset.metric;
+  for (const x of $("metric").children) x.setAttribute("aria-pressed", x === b);
+  const m = metric === "members";
+  $("lgname").textContent = m ? "Java members with no C# match" : "Line-count difference";
+  $("lglo").textContent = m ? "none" : "0%";
+  $("lghi").textContent = m ? "all" : "100% or more";
+  drawChart();
+});
 $("mode").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
   mode = b.dataset.mode;
