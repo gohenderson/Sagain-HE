@@ -32,14 +32,15 @@ Every file gets one status. The page shows them as tiles in four groups.
 |---|---|---|
 | The port | Ported | A C# header names the Java file. Several C# files can name one Java file: they're listed together and their lines summed. |
 | | Ported in part | Every C# file that names it says `(in part)` or similar. |
-| Not ported yet | Used by ported code | No C# header names it, and a ported Java file refers to it: the port does that job another way, or hasn't yet. The reason names the files. |
-| | Used only by unported code | No C# header names it, and only Java files that aren't ported refer to it (for example the Gizmo tool and the pull API). |
+| Not ported yet | Missing feature | A feature the port doesn't have yet (`MISSING`), each one in ARCHITECTURE.md: loading SEF packages, `explain`, the FLWOR trace clause, `#ignorable` space stripping, `allowedProtocols`, configuration files, Gizmo. |
+| | Optimization | An optimization the port leaves out (`OPTIMIZATIONS`): optimizer rewrites and push-mode evaluation (only pull is ported). |
 | Not needed in an HE port on .NET | Needs Saxon-PE/EE | Only Saxon-PE or Saxon-EE uses it (`NEEDS_PE_EE`): XPath, XSLT and XQuery 4.0 (which need PE), XQuery Update, streaming, schema validation, the EE optimizer, SEF export and PE's extensions. |
 | | JAXP (Java XML API) | Saxon's implementation of JAXP, the Java API for XML Processing (`JAXP_REASONS`): its transformer and XPath APIs, SAX, StAX, DOM and datatypes. .NET has no such API to implement. |
 | | Java platform code | Java's own platform APIs that .NET has its own of (`JAVA_PLATFORM`): Java iterables, `java.util.regex`, Java double formatting, Java extension-function values and the like. |
 | | Java XML library adapters | `option.axiom`, `jdom2`, `xom`, `dom4j` (`NOT_PORTED_PACKAGES`). |
 | | Saxonica's transpiler hints | `net.sf.saxon.transpile`, read as hints, not ported. |
-| | Unused in Saxon-HE | No Java file refers to it. |
+| | Done another way in the port | Any other unported file that ported Java code refers to: a Java idiom .NET has its own of (functional interfaces, int collections, writers), or an interface folded into the classes that use it. The reason names the Java files that use it. |
+| | Unused in Saxon-HE | No Java file refers to it, or only unported ones do. |
 | | Package documentation | `package-info.java`: no code. |
 | New in C#: no Java file | SaxonCS's API, Stands in for Java's library, .NET XML bridges, Other | `// New in the port`, sorted by what the header says the file is. |
 

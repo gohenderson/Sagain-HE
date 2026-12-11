@@ -12,7 +12,7 @@
     --text: #191919; --text-2: #666666; --link: #1f6fd0; --accent: #257de0;
     --good: #23a047; --mid: #e3a514; --bad: #d4352d; --missing: #7d1416;
     --flash: #fff3b0; --left-out: #a9a9a5; --beyond: #8e9bb3; --jaxp: #a493b8;
-    --chain: #b8565b; --unused: #c9c2a8; --doc: #dcdad3; --transpile: #c4b292; --platform: #98a891;
+    --chain: #d77a4e; --replaced: #a7c4a0; --unused: #c9c2a8; --doc: #dcdad3; --transpile: #c4b292; --platform: #98a891;
     --cs-java: #6fa8e6; --cs-net: #4fb3b8; --cs-other: #9db9d8;
     color-scheme: light dark;
   }
@@ -22,7 +22,7 @@
       --text: #efefef; --text-2: #9c9c9c; --link: #6aa9f5; --accent: #338ced;
       --good: #2fb553; --mid: #e8b02a; --bad: #e5483f; --missing: #a32124;
       --flash: #4a4320; --left-out: #5b5b58; --beyond: #4c5870; --jaxp: #5f5272;
-      --chain: #7c3337; --unused: #6b6553; --doc: #42413d; --transpile: #6e6048; --platform: #526049;
+      --chain: #94512f; --replaced: #45603f; --unused: #6b6553; --doc: #42413d; --transpile: #6e6048; --platform: #526049;
       --cs-java: #2c66a3; --cs-net: #24797d; --cs-other: #4a6280;
     }
   }
@@ -219,13 +219,14 @@ const DATA = /*__DATA__*/null;
 const STATUS = {
   "ported":         { g: 0, label: "Ported", color: "var(--good)", shown: true },
   "partial":        { g: 0, label: "Ported in part", color: "var(--mid)", shown: true },
-  "java-gap":       { g: 1, tile: "Used by ported code", label: "Not ported: used by ported code", color: "var(--missing)", shown: true },
-  "java-chain":     { g: 1, tile: "Used only by unported code", label: "Not ported: used only by unported code", v: "--chain", shown: true },
+  "java-missing":   { g: 1, tile: "Missing feature", label: "Not ported: missing feature", color: "var(--missing)", shown: true },
+  "java-optim":     { g: 1, tile: "Optimization", label: "Not ported: optimization", v: "--chain", shown: true },
   "beyond-he":      { g: 2, label: "Needs Saxon-PE/EE", v: "--beyond" },
   "jaxp":           { g: 2, label: "JAXP (Java XML API)", v: "--jaxp" },
   "left-platform":  { g: 2, label: "Java platform code", v: "--platform" },
   "left-adapter":   { g: 2, label: "Java XML library adapters", v: "--left-out" },
   "left-transpile": { g: 2, label: "Saxonica's transpiler hints", v: "--transpile" },
+  "java-replaced":  { g: 2, label: "Done another way in the port", v: "--replaced" },
   "java-unused":    { g: 2, label: "Unused in Saxon-HE", v: "--unused" },
   "java-doc":       { g: 2, label: "Package documentation", v: "--doc" },
   "cs-api":         { g: 3, tile: "SaxonCS's API", label: "C# only: SaxonCS's API", v: "--accent" },

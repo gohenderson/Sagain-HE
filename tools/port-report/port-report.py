@@ -86,6 +86,20 @@ JAVA_PLATFORM = {
     "net/sf/saxon/regex/JavaRegularExpression.java": "java.util.regex engine: Saxon's own engine is ported",
     "net/sf/saxon/regex/JRegexIterator.java": "java.util.regex engine: Saxon's own engine is ported",
     "net/sf/saxon/regex/JTokenIterator.java": "java.util.regex engine: Saxon's own engine is ported",
+    "net/sf/saxon/lib/StandardErrorListener.java": "JAXP (Java's XML API): .NET has its own",
+    "net/sf/saxon/trans/NonDelegatingURIResolver.java": "JAXP (Java's XML API): .NET has its own",
+    "net/sf/saxon/tree/util/AttributeCollectionImpl.java": "SAX (Java's XML API): .NET has XmlReader",
+    "net/sf/saxon/pull/PullConsumer.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullEvent.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullFilter.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullProvider.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullPushCopier.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullPushTee.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullSource.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/resource/ActiveStreamSource.java": "Java platform classes: the port is the .NET platform",
+    "net/sf/saxon/trans/DynamicLoader.java": "Java class loading: the port is the .NET platform",
+    "net/sf/saxon/tree/iter/NodeWrappingAxisIterator.java": "Java XML library adapter support: the adapters are left out",
+    "net/sf/saxon/tree/iter/NodeWrappingFunction.java": "Java XML library adapter support: the adapters are left out",
     "net/sf/saxon/value/SaxonDuration.java": "JAXP datatype classes: dropped with the java.time interop",
     "net/sf/saxon/value/SaxonXMLGregorianCalendar.java": "JAXP datatype classes: dropped with the java.time interop",
 }
@@ -130,6 +144,13 @@ NEEDS_PE_EE = {
     "net/sf/saxon/type/coercion/JNodeCoercionPlan.java": _V4,
     "net/sf/saxon/type/coercion/GNodeCoercionPlan.java": _V4,
     "net/sf/saxon/type/coercion/GNodeSequenceConverter.java": _V4,
+    "net/sf/saxon/functions/Concat.java": _V4,
+    "net/sf/saxon/ma/Parcel.java": _V4,
+    "net/sf/saxon/type/coercion/ArrayCoercionPlan.java": _V4,
+    "net/sf/saxon/type/coercion/MapCoercionPlan.java": _V4,
+    "net/sf/saxon/expr/StaticContextOverlay.java": _V4,
+    "net/sf/saxon/functions/ContextDependentUserFunction.java": _V4,
+    "net/sf/saxon/type/AnyFunctionTypeWithAssertions.java": "Function annotation assertions: Saxon-EE",
     "net/sf/saxon/expr/PendingUpdateList.java": _UPDATE,
     "net/sf/saxon/expr/elab/UpdateElaborator.java": _UPDATE,
     "net/sf/saxon/expr/elab/UpdateEvaluator.java": _UPDATE,
@@ -174,6 +195,53 @@ NEEDS_PE_EE = {
 JAXP_REASONS = ("JAXP", "SAX", "StAX", "Java DOM")
 
 
+# Java files no C# file names that are features the port doesn't have yet (ARCHITECTURE.md says
+# so for each, under "Not ported"), and optimizations it leaves out: both still to port, and
+# shown. Any other file that ported code refers to has had its job done another way: Java idioms
+# (functional interfaces, int collections, writers) that .NET has its own of, or interfaces
+# folded into the classes that use them. A key ending "/" is a package.
+_SEF = "Loading compiled (SEF) packages"
+_EXPLAIN = "explain (the expression tree as XML)"
+MISSING = {
+    "net/sf/saxon/trans/PackageLoaderHE.java": _SEF,
+    "net/sf/saxon/trans/packages/IPackageLoader.java": _SEF,
+    "net/sf/saxon/expr/ConsumingOperand.java": _SEF,
+    "net/sf/saxon/event/CheckSumFilter.java": _SEF + " and their checksums",
+    "net/sf/saxon/trace/ExpressionPresenter.java": _EXPLAIN,
+    "net/sf/saxon/type/AlphaCode.java": _EXPLAIN + " and SEF type codes",
+    "net/sf/saxon/type/gnode/SchemaNodeTest.java": _EXPLAIN + " and SEF type codes",
+    "net/sf/saxon/expr/flwor/DiagnosticClause.java": "Saxon's trace clause in FLWOR (XQuery)",
+    "net/sf/saxon/expr/flwor/DiagnosticClausePull.java": "Saxon's trace clause in FLWOR (XQuery)",
+    "net/sf/saxon/expr/flwor/DiagnosticClausePush.java": "Saxon's trace clause in FLWOR (XQuery)",
+    "net/sf/saxon/event/IgnorableWhitespaceStripper.java": "saxon:strip-space=\"#ignorable\" (reported with SXNP0001)",
+    "net/sf/saxon/lib/ProtocolRestrictor.java": "The allowedProtocols feature (throws NotSupportedException)",
+    "net/sf/saxon/trans/ConfigurationReader.java": "Configuration files",
+    "net/sf/saxon/Gizmo.java": "Gizmo, Saxon's interactive command-line tool",
+    "net/sf/saxon/gizmo/": "Gizmo, Saxon's interactive command-line tool",
+}
+_PUSH = "Push-mode evaluation (only pull is ported)"
+OPTIMIZATIONS = {
+    "net/sf/saxon/expr/CompareToIntegerConstant.java": "Optimizer rewrite of a comparison with an integer",
+    "net/sf/saxon/expr/CompareToStringConstant.java": "Optimizer rewrite of a comparison with a string",
+    "net/sf/saxon/expr/sort/ConditionalSorter.java": "Optimizer: sorting into document order only when needed",
+    "net/sf/saxon/expr/elab/SharedAppendEvaluator.java": "Evaluating sequences into a shared buffer",
+    "net/sf/saxon/expr/elab/EagerPushEvaluator.java": _PUSH,
+    "net/sf/saxon/functions/PushableFunction.java": _PUSH,
+    "net/sf/saxon/event/TypeCheckingFilter.java": _PUSH + ": type checks on the push pipeline",
+    "net/sf/saxon/expr/flwor/TuplePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/CountClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/ForClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/ForClauseOuterPush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/GroupByClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/LetClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/OrderByClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/ReturnClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/TraceClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/WhereClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/WindowClausePush.java": _PUSH,
+}
+
+
 def java_only_status(java, java_words, ported_from):
     """The status and reason of a Java file no C# file names, by which Java files refer to it
     (by its simple name, in their code). A file that ported code refers to is a gap the port
@@ -181,15 +249,21 @@ def java_only_status(java, java_words, ported_from):
     one nothing refers to is unused in Saxon-HE."""
     if java.endswith("package-info.java"):
         return "java-doc", "Package documentation, no code"
+    why = classify(java, MISSING)
+    if why:
+        return "java-missing", why
+    why = classify(java, OPTIMIZATIONS)
+    if why:
+        return "java-optim", why
     name = java.rsplit("/", 1)[1][:-len(".java")]
     users = sorted(j for j, words in java_words.items() if j != java and name in words)
     short = lambda files: ", ".join(j.rsplit("/", 1)[1] for j in files[:3]) + (
         f" and {len(files) - 3} more" if len(files) > 3 else "")
     ported = [j for j in users if j in ported_from]
     if ported:
-        return "java-gap", "Used by ported " + short(ported)
+        return "java-replaced", "Done another way in the port; used by ported " + short(ported)
     if users:
-        return "java-chain", "Used only by unported " + short(users)
+        return "java-unused", "Used only by unported " + short(users)
     return "java-unused", "Nothing in Saxon-HE refers to it"
 
 
