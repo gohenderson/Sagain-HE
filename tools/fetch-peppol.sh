@@ -31,7 +31,8 @@ fetch ConnectingEurope/eInvoicing-EN16931 b17b2695e5e3e021945c38658326b78a76f80f
 
 jar="$dir/schxslt-1.10.1.jar"
 if [ ! -f "$jar" ]; then
-  curl -sSfL -o "$jar.part" https://repo1.maven.org/maven2/name/dmaus/schxslt/schxslt/1.10.1/schxslt-1.10.1.jar
+  # Maven Central sometimes answers 429 (too many requests) to CI runners: curl retries those.
+  curl -sSfL --retry 5 --retry-delay 20 -o "$jar.part" https://repo1.maven.org/maven2/name/dmaus/schxslt/schxslt/1.10.1/schxslt-1.10.1.jar
   echo "4f4f21edab7b37f96ad59ae12a344d3510f1092ac46b6d81a4efa0120b73cb58  $jar.part" | sha256sum -c --quiet
   mv "$jar.part" "$jar"
 fi
