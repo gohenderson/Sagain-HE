@@ -51,6 +51,129 @@ NOT_PORTED_PACKAGES = {
     "net/sf/saxon/dom/": "Java DOM adapter: replaced by the LINQ to XML wrappers",
 }
 
+# Java files for Java's own platform APIs (JAXP, SAX, StAX, java.util, java.util.regex), which
+# .NET has its own of; ARCHITECTURE.md ("Idiomatic C#", "Serialization", "s9api") says what the
+# port uses instead. A key ending "/" is a package. They are "Left out", with this reason.
+JAVA_PLATFORM = {
+    "net/sf/saxon/jaxp/": "JAXP (Java's XML API): .NET has its own",
+    "net/sf/saxon/xpath/": "JAXP XPath API: .NET has its own",
+    "net/sf/saxon/stax/": "StAX (Java's streaming XML API): .NET has XmlReader and XmlWriter",
+    "net/sf/saxon/java/": "Java platform classes: the port is the .NET platform",
+    "net/sf/saxon/tree/jiter/": "Java Iterable helpers: .NET uses IEnumerable",
+    "net/sf/saxon/serialize/jcs/": "Java double formatting: .NET's round-trip formatting does it",
+    "net/sf/saxon/Platform.java": "Java platform classes: the port is the .NET platform",
+    "net/sf/saxon/BasicTransformerFactory.java": "JAXP (Java's XML API): .NET has its own",
+    "net/sf/saxon/TransformerFactoryImpl.java": "JAXP (Java's XML API): .NET has its own",
+    "net/sf/saxon/event/ContentHandlerProxy.java": "SAX (Java's XML API): .NET has XmlReader",
+    "net/sf/saxon/event/ContentHandlerProxyLocator.java": "SAX (Java's XML API): .NET has XmlReader",
+    "net/sf/saxon/event/ReceivingContentHandler.java": "SAX (Java's XML API): .NET has XmlReader",
+    "net/sf/saxon/event/StreamWriterToReceiver.java": "StAX (Java's streaming XML API): .NET has XmlReader and XmlWriter",
+    "net/sf/saxon/event/EventSource.java": "JAXP (Java's XML API): .NET has its own",
+    "net/sf/saxon/lib/StandardErrorHandler.java": "SAX (Java's XML API): .NET has XmlReader",
+    "net/sf/saxon/lib/StAXResultHandler.java": "StAX (Java's streaming XML API): .NET has XmlReader and XmlWriter",
+    "net/sf/saxon/lib/DigestMaker.java": "Java cryptography wrapper: .NET has System.Security.Cryptography",
+    "net/sf/saxon/resource/ActiveSAXSource.java": "SAX (Java's XML API): .NET has XmlReader",
+    "net/sf/saxon/pull/ActiveStAXSource.java": "StAX (Java's streaming XML API): .NET has XmlReader and XmlWriter",
+    "net/sf/saxon/pull/StaxBridge.java": "StAX (Java's streaming XML API): .NET has XmlReader and XmlWriter",
+    "net/sf/saxon/pull/NamespaceContextImpl.java": "JAXP (Java's XML API): .NET has its own",
+    "net/sf/saxon/s9api/BuildingContentHandler.java": "SAX (Java's XML API): .NET has XmlReader",
+    "net/sf/saxon/s9api/BuildingStreamWriter.java": "StAX (Java's streaming XML API): .NET has XmlReader and XmlWriter",
+    "net/sf/saxon/s9api/BuildingStreamWriterImpl.java": "StAX (Java's streaming XML API): .NET has XmlReader and XmlWriter",
+    "net/sf/saxon/s9api/SAXDestination.java": "SAX (Java's XML API): .NET has XmlReader",
+    "net/sf/saxon/s9api/DOMDestination.java": "Java DOM adapter: replaced by the LINQ to XML wrappers",
+    "net/sf/saxon/expr/JPConverter.java": "Java extension-function values: .NET has no Java objects",
+    "net/sf/saxon/expr/PJConverter.java": "Java extension-function values: .NET has no Java objects",
+    "net/sf/saxon/regex/JavaRegularExpression.java": "java.util.regex engine: Saxon's own engine is ported",
+    "net/sf/saxon/regex/JRegexIterator.java": "java.util.regex engine: Saxon's own engine is ported",
+    "net/sf/saxon/regex/JTokenIterator.java": "java.util.regex engine: Saxon's own engine is ported",
+    "net/sf/saxon/value/SaxonDuration.java": "JAXP datatype classes: dropped with the java.time interop",
+    "net/sf/saxon/value/SaxonXMLGregorianCalendar.java": "JAXP datatype classes: dropped with the java.time interop",
+}
+
+# Java files that only Saxon-PE or Saxon-EE use: XPath, XSLT and XQuery 4.0 (which need PE, as
+# ARCHITECTURE.md reads Saxon-HE 13.1), XQuery Update, streaming, schema validation and the
+# EE optimizer. An HE port can't have them, so they get their own status, which the page
+# hides at first. A key ending "/" is a package.
+_V4 = "XPath, XSLT and XQuery 4.0: Saxon-PE"
+_UPDATE = "XQuery Update: Saxon-EE"
+_STREAM = "Streaming: Saxon-EE"
+_SCHEMA = "Schema validation: Saxon-EE"
+_PE = "Saxon-PE extension"
+NEEDS_PE_EE = {
+    "net/sf/saxon/ma/jnode/": _V4,
+    "net/sf/saxon/expr/AxisGetExpression.java": _V4,
+    "net/sf/saxon/expr/ContextValueSetter.java": _V4,
+    "net/sf/saxon/expr/FilterExpressionAM.java": _V4,
+    "net/sf/saxon/expr/flwor/WhileClause.java": _V4,
+    "net/sf/saxon/expr/flwor/WhileClausePull.java": _V4,
+    "net/sf/saxon/expr/flwor/WhileClausePush.java": _V4,
+    "net/sf/saxon/functions/ApplyTemplatesFn.java": _V4,
+    "net/sf/saxon/functions/AtomicEqual.java": _V4,
+    "net/sf/saxon/functions/CurrentMergeKeyArray.java": _V4,
+    "net/sf/saxon/functions/Siblings_1.java": _V4,
+    "net/sf/saxon/functions/hof/FunctionAnnotations.java": _V4,
+    "net/sf/saxon/functions/hof/FunctionIdentity.java": _V4,
+    "net/sf/saxon/ma/arrays/ArraySortBy.java": _V4,
+    "net/sf/saxon/s9api/XdmJNode.java": _V4,
+    "net/sf/saxon/pattern/JNodePattern.java": _V4,
+    "net/sf/saxon/pattern/SelectorTest.java": _V4,
+    "net/sf/saxon/pattern/RawSelectorNodeTest.java": _V4,
+    "net/sf/saxon/style/XSLSelect.java": _V4,
+    "net/sf/saxon/style/XSLSwitch.java": _V4,
+    "net/sf/saxon/style/XSLItemType.java": _V4,
+    "net/sf/saxon/style/AutoDocumentInhibitor.java": _V4,
+    "net/sf/saxon/trans/TypeAliasManager.java": _V4,
+    "net/sf/saxon/trans/rules/ShallowCopyAllRuleSet.java": _V4,
+    "net/sf/saxon/trans/rules/RuleSetWithTypeCheck.java": _V4,
+    "net/sf/saxon/type/SingletonEnumType.java": _V4,
+    "net/sf/saxon/type/coercion/SingletonEnumerationCoercionPlan.java": _V4,
+    "net/sf/saxon/type/coercion/JNodeCoercionPlan.java": _V4,
+    "net/sf/saxon/type/coercion/GNodeCoercionPlan.java": _V4,
+    "net/sf/saxon/type/coercion/GNodeSequenceConverter.java": _V4,
+    "net/sf/saxon/expr/PendingUpdateList.java": _UPDATE,
+    "net/sf/saxon/expr/elab/UpdateElaborator.java": _UPDATE,
+    "net/sf/saxon/expr/elab/UpdateEvaluator.java": _UPDATE,
+    "net/sf/saxon/functions/Put.java": _UPDATE,
+    "net/sf/saxon/query/UpdateAgent.java": _UPDATE,
+    "net/sf/saxon/expr/elab/StreamingArgumentEvaluator.java": _STREAM,
+    "net/sf/saxon/pattern/StreamingFunctionArgumentPattern.java": _STREAM,
+    "net/sf/saxon/trans/FunctionStreamability.java": _STREAM,
+    "net/sf/saxon/trans/FunctionStreamabilityHelper.java": _STREAM,
+    "net/sf/saxon/jaxp/StreamingFilterImpl.java": _STREAM,
+    "net/sf/saxon/jaxp/StreamingTransformerImpl.java": _STREAM,
+    "net/sf/saxon/expr/MultiSubscriptExpression.java": "EE optimizer",
+    "net/sf/saxon/expr/elab/IndexedVariableEvaluator.java": "EE optimizer",
+    "net/sf/saxon/expr/ExportAgent.java": "SEF export: Saxon-EE",
+    "net/sf/saxon/s9api/SchemaManager.java": _SCHEMA,
+    "net/sf/saxon/s9api/SchemaValidator.java": _SCHEMA,
+    "net/sf/saxon/s9api/XsdCompiler.java": _SCHEMA,
+    "net/sf/saxon/s9api/XsdSchema.java": _SCHEMA,
+    "net/sf/saxon/style/XSLImportSchema.java": _SCHEMA,
+    "net/sf/saxon/lib/Invalidity.java": _SCHEMA,
+    "net/sf/saxon/lib/InvalidityHandler.java": _SCHEMA,
+    "net/sf/saxon/lib/InvalidityHandlerWrappingErrorListener.java": _SCHEMA,
+    "net/sf/saxon/lib/InvalidityHandlerWrappingErrorReporter.java": _SCHEMA,
+    "net/sf/saxon/lib/InvalidityReportGenerator.java": _SCHEMA,
+    "net/sf/saxon/lib/StandardInvalidityHandler.java": _SCHEMA,
+    "net/sf/saxon/lib/SchemaURIResolver.java": _SCHEMA,
+    "net/sf/saxon/lib/ValidationStatisticsRecipient.java": _SCHEMA,
+    "net/sf/saxon/tree/wrapper/TypeStrippedDocument.java": _SCHEMA,
+    "net/sf/saxon/tree/wrapper/TypeStrippedNode.java": _SCHEMA,
+    "net/sf/saxon/type/ValidationParams.java": _SCHEMA,
+    "net/sf/saxon/type/PrecompiledSchemaSource.java": _SCHEMA,
+    "net/sf/saxon/option/exslt/": _PE,
+    "net/sf/saxon/expr/instruct/Doctype.java": _PE + " (saxon:doctype)",
+    "net/sf/saxon/query/QueryLibrary.java": "Separately compiled query libraries: Saxon-EE",
+}
+
+
+def classify(java, table):
+    """The reason a table gives for a Java file, by its own path or its package's."""
+    if java in table:
+        return table[java]
+    return next((why for key, why in table.items()
+                 if key.endswith("/") and java.startswith(key)), None)
+
 
 def git(*args):
     return subprocess.check_output(["git", "-C", REPO, *args], text=True)
@@ -274,6 +397,12 @@ def build(args):
             for prefix, why in NOT_PORTED_PACKAGES.items():
                 if java.startswith(prefix):
                     status, reason = "not-ported", why
+            why = classify(java, JAVA_PLATFORM)
+            if why:
+                status, reason = "not-ported", why
+            why = classify(java, NEEDS_PE_EE)
+            if why:
+                status, reason = "beyond-he", why
             if java in modelled:
                 reason = (reason + "; " if reason else "") + "Modelled on by " + ", ".join(
                     cs.rsplit("/", 1)[1] for cs in modelled[java])
