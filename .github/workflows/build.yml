@@ -120,9 +120,20 @@ jobs:
         run: dotnet format Saxon.slnx --verify-no-changes --no-restore
 
       # The Peppol BIS Billing 3 and EN 16931 rules and their unit tests, at pinned commits, for
-      # PeppolValidationTests (TESTING.md).
+      # PeppolValidationTests (TESTING.md). The assignment fails the step if the fetch fails
+      # (inside echo's argument, the failure was lost and the tests ran with an empty directory).
+      # Kept between runs, so Maven Central and GitHub are asked only when the pins change. A
+      # cache saved on main is shared with every pull request; fetch-peppol.sh skips what's there.
+      - name: Cache the Peppol validation rules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .peppol
+          key: peppol-${{ hashFiles('tools/fetch-peppol.sh') }}
+
       - name: Fetch the Peppol validation rules
-        run: echo "SAGAIN_PEPPOL_DIR=$(tools/fetch-peppol.sh)" >> "$GITHUB_ENV"
+        run: |
+          dir="$(tools/fetch-peppol.sh)"
+          echo "SAGAIN_PEPPOL_DIR=$dir" >> "$GITHUB_ENV"
 
       # On net8.0 to net11.0 (net48 is the next job's).
       - name: Tests
