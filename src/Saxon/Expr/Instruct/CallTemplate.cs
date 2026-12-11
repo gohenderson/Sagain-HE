@@ -84,6 +84,9 @@ public class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
     /// <summary>The called template.</summary>
     public NamedTemplate? TargetTemplate { get; set; }
 
+    /// <summary>The name of the template called, for traces.</summary>
+    public override StructuredQName? ObjectName => TargetTemplate?.TemplateName;
+
     /// <summary>Whether the call is in a tail position.</summary>
     public bool UsesTailRecursion { get; set; }
 

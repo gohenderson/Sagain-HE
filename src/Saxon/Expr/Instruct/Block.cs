@@ -121,6 +121,11 @@ public class Block : Instruction
     /// <inheritdoc/>
     public override string ExpressionName => "sequence";
 
+    /// <summary>Whether a parameter declared in this block (one of its children) is the binding.</summary>
+    /// <param name="binding">The variable binding.</param>
+    public override bool HasVariableBinding(IBinding binding) =>
+        binding is LocalParam && _operanda.Any(o => ReferenceEquals(o.ChildExpression, binding));
+
     /// <summary>The operands.</summary>
     public IReadOnlyList<Operand> Operanda => _operanda;
 
