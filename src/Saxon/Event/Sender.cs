@@ -18,14 +18,92 @@ namespace Saxon.Event;
 /// Only a <see cref="StreamSource"/>, a <see cref="NodeSource"/> and a source that is an
 /// <see cref="IActiveSource"/> (such as <see cref="Sapling.SaplingDocument.AsSource"/>) are ported, each possibly
 /// in an <see cref="AugmentedSource"/> whose filters are applied. A source with neither stream
-/// nor reader is read from its system ID, as the Java's XML parser does. The Java's other parse
-/// options (validation, space stripping) aren't ported: the caller puts what it needs in the
-/// pipeline.
+/// nor reader is read from its system ID, as the Java's XML parser does.
+/// <see cref="Send(Source, IReceiver, ParseOptions)"/> applies parse options as the Java does
+/// (filters, space stripping, closing the source); <see cref="Send(Source, IReceiver)"/>, new in
+/// the port, applies none, and the caller puts what it needs in the pipeline. Validation isn't
+/// ported (Java <c>makeValidator</c>): Saxon-HE has no schema validator, and the port's parser
+/// can't validate against a DTD.
 /// Parsing is as <see cref="Configuration.BuildDocumentTree(Stream, string)"/> parses
 /// (SECURITY.md).
 /// </remarks>
 public static class Sender
 {
+    /// <summary>
+    /// Parses a source and sends its events to a receiver, applying parse options: the
+    /// configuration's defaults fill in what isn't set (<see cref="ParseOptions.ApplyDefaults"/>),
+    /// the space-stripping rule's stripper sees the events first, then each filter in order, and
+    /// the source's stream or reader is closed afterwards if the options ask for it.
+    /// </summary>
+    /// <param name="source">The source. An <see cref="AugmentedSource"/>'s filters are added
+    /// after the options' own.</param>
+    /// <param name="receiver">The receiver.</param>
+    /// <param name="options">The options, or null for the configuration's.</param>
+    /// <exception cref="XPathException">The source isn't supported, can't be read (SXXP0003), or
+    /// isn't well-formed (SXXP0003).</exception>
+    /// <remarks>The Java closes the source only when it is an <c>AugmentedSource</c> that asks
+    /// for it; the port's <see cref="AugmentedSource"/> carries no options, so the options given
+    /// here say whether to close it.</remarks>
+    public static void Send(Source source, IReceiver receiver, ParseOptions? options)
+    {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+        if (receiver is null)
+        {
+            throw new ArgumentNullException(nameof(receiver));
+        }
+        var suppliedSource = source;
+        var pipe = receiver.PipelineConfiguration;
+        options ??= pipe.Configuration.ParseOptions;
+        var systemId = source.SystemId;
+        if (source is AugmentedSource augmented)
+        {
+            foreach (var ff in augmented.Filters)
+            {
+                options = options.WithFilter(ff);
+            }
+            source = augmented.ContainedSource;
+        }
+        options = options.ApplyDefaults(pipe.Configuration);
+
+        receiver.SystemId = systemId;
+        var next = receiver;
+        if (options.Filters is { } filters)
+        {
+            for (var i = filters.Count - 1; i >= 0; i--)
+            {
+                var filter = filters[i](next);
+                filter.SystemId = source.SystemId;
+                next = filter;
+            }
+        }
+        var strippingRule = options.SpaceStrippingRule;
+        if (strippingRule is not null && strippingRule is not NoElementsSpaceStrippingRule)
+        {
+            next = strippingRule.MakeStripper(next) ?? next;
+        }
+        try
+        {
+            if (source is IActiveSource active)
+            {
+                active.Deliver(next, options);
+            }
+            else
+            {
+                Send(source, next);
+            }
+        }
+        finally
+        {
+            if (options.IsPleaseCloseAfterUse)
+            {
+                ParseOptions.Close(suppliedSource);
+            }
+        }
+    }
+
     /// <summary>Parses a source and sends its events to a receiver.</summary>
     /// <param name="source">The source.</param>
     /// <param name="receiver">The receiver.</param>

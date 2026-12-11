@@ -77,10 +77,17 @@ public class Stripper : ProxyReceiver
         {
             preserve |= AlwaysStrip;
         }
-        if (!ReferenceEquals(type, Untyped.Instance) && preserve == 0 &&
-            (type.IsSimpleType || (type is IComplexType ct && ct.IsSimpleContent)))
+        if (!ReferenceEquals(type, Untyped.Instance))
         {
-            preserve |= SimpleContent;
+            if (preserve == 0 && (type.IsSimpleType || (type is IComplexType ct && ct.IsSimpleContent)))
+            {
+                // If the element has simple content, whitespace stripping is disabled.
+                preserve |= SimpleContent;
+            }
+            if (type is IComplexType { HasAssertions: true })
+            {
+                preserve |= AssertionsExist;
+            }
         }
         _top++;
         if (_top >= _stripStack.Length)
