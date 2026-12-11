@@ -137,8 +137,8 @@ a test (CLAUDE.md).
 | 118 | `style/StyleElement.getDefaultCollationName` | Ignores the default collation declared on the `XsltCompiler` | [#103] | No |
 | 119 | `dom/DocumentWrapper.getUnparsedEntityNames` | Gives a null name for every unparsed entity of a wrapped DOM | [#106] | No |
 | 120 | `query/XQueryParser.parseOptionDeclaration` | `declare option saxon:memo-function "true"` warns that it is ignored under Saxon-HE, then makes the next function a memo function anyway | [#116] | No |
-| 121 | `lib/ParseOptions.withTreeModel` and `merge` | Write the tree model under a key nothing reads, so `withTreeModel` does nothing and `merge` drops the other options' tree model | this PR | No |
-| 122 | `lib/ParseOptions.merge` | Sets `useXsiSchemaLocation` where it means `addCommentsAfterValidationErrors`, so the other options' request for comments is lost | this PR | No |
+| 121 | `lib/ParseOptions.withTreeModel` and `merge` | Write the tree model under a key nothing reads, so `withTreeModel` does nothing and `merge` drops the other options' tree model | [#124] | No |
+| 122 | `lib/ParseOptions.merge` | Sets `useXsiSchemaLocation` where it means `addCommentsAfterValidationErrors`, so the other options' request for comments is lost | [#124] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2171,3 +2171,4 @@ owner of this repository.
 [#103]: https://github.com/gohenderson/Sagain-HE/pull/103
 [#106]: https://github.com/gohenderson/Sagain-HE/pull/106
 [#116]: https://github.com/gohenderson/Sagain-HE/pull/116
+[#124]: https://github.com/gohenderson/Sagain-HE/pull/124
