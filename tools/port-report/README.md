@@ -82,6 +82,12 @@ The script warns when a header names a Java file `java/` doesn't have.
   Hover over a circle, or tap it on a touch screen, for the bug's number, what goes wrong and the
   line. The Status column lists a file's bugs ("Java bug fixed: #1"), so its filter finds them.
   The script warns when the table names a file `java/` doesn't have.
+  Each bug has a type, from `bug-types.json` (by its number in SAXON-BUGS.md): wrong result,
+  unexpected exception, wrong or lost error, stale state or cache, corrupts data or a tree,
+  XPath 4.0 rules in 3.1, performance or noise. The buttons under the chart show or hide the
+  markers of each type ("All", "None"); the tooltip and the Status column give the type. A new
+  bug in SAXON-BUGS.md needs a type there too: until it has one it's "Untyped", and the script
+  warns.
 - Filters, which narrow the chart as well as the table:
   - a box under each column header. Number columns take comparisons: `>50`, `<=10`, `=0`,
     `!=1`, a range `10-50`, and commas for "any of" (`<5, >200`). The % diff filter compares

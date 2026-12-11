@@ -246,13 +246,25 @@ OPTIMIZATIONS = {
 # Java bugs, from SAXON-BUGS.md's summary table: | # | `pkg/Class.member` | what goes wrong | ...
 
 
+BUG_TYPES = os.path.join(HERE, "bug-types.json")
+
+
+def bug_types():
+    """bug-types.json: ({type key: label}, {bug number: type key})."""
+    with open(BUG_TYPES, encoding="utf-8") as f:
+        data = json.load(f)
+    return data["types"], {int(n): t for n, t in data["bugs"].items()}
+
+
 def java_bugs(java_files, metrics):
-    """{java path: [[number, line, where, what], ...]} for each bug in SAXON-BUGS.md's summary.
+    """{java path: [[number, line, where, what, type], ...]} for each bug in SAXON-BUGS.md's
+    summary, its type from bug-types.json ("untyped" if it has none).
     The line is the named member's declaration (its first, for an overload), or the type's, so the
     page can mark the bug at its height in the file."""
     path = os.path.join(REPO, "SAXON-BUGS.md")
     if not os.path.exists(path):
         return {}
+    types, kinds = bug_types()
     java_set = set(java_files)
     by_name = defaultdict(list)
     for j in java_files:
@@ -280,7 +292,11 @@ def java_bugs(java_files, metrics):
         line = min((m.line for m in found), default=None)
         if line is None:
             line = min((m.line for m in members if m.name == parts[0]), default=1)
-        bugs[java].append([number, line, where, what])
+        kind = kinds.get(number)
+        if kind not in types:
+            print(f"warning: SAXON-BUGS.md #{number} has no type in bug-types.json", file=sys.stderr)
+            kind = "untyped"
+        bugs[java].append([number, line, where, what, kind])
     return bugs
 
 
@@ -617,6 +633,7 @@ def build(args):
         "commit": git("rev-parse", "HEAD").strip(),
         "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "orphanNotes": orphans,
+        "bugTypes": {**bug_types()[0], "untyped": "Untyped"},
     }
 
 

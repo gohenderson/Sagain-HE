@@ -64,6 +64,11 @@
           background: linear-gradient(90deg, var(--good), var(--mid), var(--bad)); }
   .legend .sw { display: inline-block; width: 12px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
   .legend .sw.dot { width: 9px; height: 9px; border-radius: 50%; }
+  .bugtypes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--text-2); }
+  .bugtypes button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+                     border-radius: 12px; padding: 2px 9px; cursor: pointer; }
+  .bugtypes button[aria-pressed="false"] { opacity: .45; }
+  .bugtypes button.link { border: 0; background: none; color: var(--link); padding: 2px 4px; }
   #tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--text);
          border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12.5px;
          box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; z-index: 20; max-width: min(520px, calc(100vw - 16px)); }
@@ -176,6 +181,7 @@
     <span><span class="sw dot" style="background:var(--bug)"></span>A Java bug the port fixes (SAXON-BUGS.md), at its place in the file: hover or tap it</span>
     <span>Hover for the file; click to jump to its row.</span>
   </div>
+  <div class="bugtypes" id="bugtypes" aria-label="Show the bug markers of these types"></div>
 </div>
 
 <div class="tablewrap">
@@ -425,11 +431,22 @@ function renderBody() {
 const GUTTER = 36;
 let hover = -1;
 let markers = [];  // the bug circles drawn last: { x, y, r: row, b: bug }
+const hiddenBugTypes = new Set();  // bug types whose markers aren't drawn
+
+function renderBugTypes() {
+  const counts = {};
+  for (const r of DATA.rows) for (const b of r.bugs ?? []) counts[b[4]] = (counts[b[4]] || 0) + 1;
+  const keys = Object.keys(DATA.bugTypes).filter(k => counts[k]);
+  if (!keys.length) { $("bugtypes").innerHTML = ""; return; }
+  $("bugtypes").innerHTML = `<span>Bug markers:</span>` + keys.map(k =>
+    `<button data-type="${k}" aria-pressed="${!hiddenBugTypes.has(k)}">${esc(DATA.bugTypes[k])} ${fmt(counts[k])}</button>`).join("") +
+    `<button class="link" data-all="1">All</button><button class="link" data-all="0">None</button>`;
+}
 
 // Java bugs (SAXON-BUGS.md) the port doesn't keep: [number, line, where, what].
 function bugsText(r) {
   return r.bugs?.length ? `Java ${r.bugs.length === 1 ? "bug" : "bugs"} fixed: ` +
-    r.bugs.map(b => "#" + b[0]).join(", ") : "";
+    r.bugs.map(b => `#${b[0]} (${DATA.bugTypes[b[4]]})`).join(", ") : "";
 }
 function markerAt(x, y, reach) {
   let best = null, bd = reach * reach;
@@ -440,8 +457,8 @@ function markerAt(x, y, reach) {
   return best;
 }
 function bugTip(m, ev) {
-  const t = $("tip"), [num, line, where, what] = m.b;
-  t.innerHTML = `<div class="t">Java bug #${num}: ${esc(where)}</div><div>${esc(what)}</div>` +
+  const t = $("tip"), [num, line, where, what, kind] = m.b;
+  t.innerHTML = `<div class="t">Java bug #${num}: ${esc(where)}</div><div class="s">${esc(DATA.bugTypes[kind])}</div><div>${esc(what)}</div>` +
     `<div class="s">${esc(m.r.java)}, line ${fmt(line)} of ${fmt(m.r.jl)}. The port doesn't keep it: SAXON-BUGS.md has how it was confirmed and the test.</div>`;
   t.style.left = "0px"; t.style.display = "block";  // measured at the left, where it isn't squeezed
   const x = Math.min(ev.clientX + 14, document.documentElement.clientWidth - t.offsetWidth - 8);
@@ -487,7 +504,7 @@ function drawChart() {
   view.forEach((r, i) => {
     if (!r.bugs?.length) return;
     const x = GUTTER + (xs[i] + xs[i + 1]) / 2 * pw;
-    for (const b of r.bugs) markers.push({ x, y: 4 + (h - 8) * Math.min(1, (b[1] - 0.5) / Math.max(1, r.jl)), r, b });
+    for (const b of r.bugs) if (!hiddenBugTypes.has(b[4])) markers.push({ x, y: 4 + (h - 8) * Math.min(1, (b[1] - 0.5) / Math.max(1, r.jl)), r, b });
   });
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = css.getPropertyValue("--surface").trim();
@@ -890,6 +907,7 @@ $("clearfilters").onclick = () => {
   for (const inp of $("filters").querySelectorAll("input")) inp.value = "";
   $("filter").value = ""; filterText = "";
   hiddenStatus.clear(); DEFAULT_HIDDEN.forEach(k => hiddenStatus.add(k)); renderTiles();
+  hiddenBugTypes.clear(); renderBugTypes();
   update();
 };
 $("filter").addEventListener("input", ev => { filterText = ev.target.value.trim(); update(); });
@@ -951,6 +969,18 @@ $("chart").addEventListener("click", ev => {
   tr.scrollIntoView({ block: "center", behavior: "smooth" });
   tr.classList.add("flash"); setTimeout(() => tr.classList.remove("flash"), 1600);
 });
+$("bugtypes").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.all) {
+    hiddenBugTypes.clear();
+    if (b.dataset.all === "0") Object.keys(DATA.bugTypes).forEach(k => hiddenBugTypes.add(k));
+  } else {
+    const k = b.dataset.type;
+    hiddenBugTypes.has(k) ? hiddenBugTypes.delete(k) : hiddenBugTypes.add(k);
+  }
+  renderBugTypes();
+  drawChart();
+});
 $("cclose").onclick = closeCompare;
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $("compare").classList.contains("open")) closeCompare(); });
 window.addEventListener("hashchange", route);
@@ -961,6 +991,7 @@ window.addEventListener("resize", () => {
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
 document.documentElement.style.setProperty("--controls-h", $("controls").offsetHeight + "px");
 renderTiles();
+renderBugTypes();
 renderFilters();
 update();
 route();
