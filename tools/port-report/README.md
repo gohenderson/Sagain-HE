@@ -9,6 +9,10 @@ python3 tools/port-report/port-report.py          # writes artifacts/port-report
 python3 tools/port-report/port-report.py --json artifacts/port-report.json   # the rows as JSON too
 ```
 
+The latest is published at https://gohenderson.github.io/Sagain-HE/ by the Port report
+workflow (`.github/workflows/port-report.yml`) whenever `main` changes `src/`, `java/src/` or this
+folder.
+
 Python 3.8 or later, standard library only. It reads the files git tracks, so it takes a few
 seconds and needs no build. `artifacts/` is git-ignored: the page is regenerated, not committed.
 Options: `--out`, `--json`, `--notes`, `--ref` (the branch the compare links read, `main` by
