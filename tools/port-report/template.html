@@ -11,7 +11,7 @@
     --surface: #ffffff; --surface-2: #f6f6f4; --border: #e2e2de; --grid: #ececea;
     --text: #191919; --text-2: #666666; --link: #1f6fd0; --accent: #257de0;
     --good: #23a047; --mid: #e3a514; --bad: #d4352d; --missing: #7d1416;
-    --flash: #fff3b0; --left-out: #a9a9a5;
+    --flash: #fff3b0; --left-out: #a9a9a5; --beyond: #8e9bb3;
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
@@ -19,7 +19,7 @@
       --surface: #191919; --surface-2: #222220; --border: #383836; --grid: #2c2c2a;
       --text: #efefef; --text-2: #9c9c9c; --link: #6aa9f5; --accent: #338ced;
       --good: #2fb553; --mid: #e8b02a; --bad: #e5483f; --missing: #a32124;
-      --flash: #4a4320; --left-out: #5b5b58;
+      --flash: #4a4320; --left-out: #5b5b58; --beyond: #4c5870;
     }
   }
   * { box-sizing: border-box; }
@@ -166,6 +166,7 @@
     <span id="lglo">0%</span><span class="ramp"></span><span id="lghi">100% or more</span>
     <span><span class="sw" style="background:var(--missing)"></span>No file on the other side</span>
     <span><span class="sw" style="background:var(--left-out)"></span>Left out on purpose (ARCHITECTURE.md)</span>
+    <span><span class="sw" style="background:var(--beyond)"></span>Needs Saxon-PE or EE (hidden at first)</span>
     <span>Hover for the file; click to jump to its row.</span>
   </div>
 </div>
@@ -211,6 +212,7 @@ const STATUS = {
   "partial":    { label: "Ported in part", color: "var(--mid)" },
   "java-only":  { label: "Java only",   color: "var(--missing)" },
   "not-ported": { label: "Left out",    color: "var(--left-out)" },
+  "beyond-he":  { label: "Needs Saxon-PE/EE", color: "var(--beyond)" },
   "cs-only":    { label: "C# only",     color: "var(--accent)" },
 };
 
@@ -233,7 +235,9 @@ const DEFAULT_SORT = [{ id: "java", dir: 1 }];
 let sort = DEFAULT_SORT.slice();
 let mode = "code";
 let filterText = "";
-const hiddenStatus = new Set();
+// What only Saxon-PE or EE has can't be ported to HE: hidden at first, and left out of the shares.
+const DEFAULT_HIDDEN = ["beyond-he"];
+const hiddenStatus = new Set(DEFAULT_HIDDEN);
 let view = [];
 
 const $ = id => document.getElementById(id);
@@ -242,7 +246,7 @@ const fmt = n => n == null ? "" : n.toLocaleString("en-US");
 
 function jl(r) { return mode === "code" ? r.jc : r.jl; }
 function cl(r) { return mode === "code" ? r.cc : r.cl; }
-function missing(r) { return r.java == null || r.status === "java-only" || r.status === "not-ported"; }
+function missing(r) { return r.java == null || r.cs.length === 0; }
 function diff(r) {
   if (missing(r)) return r.java == null ? null : -100;
   const j = jl(r), c = cl(r);
@@ -323,13 +327,16 @@ const RAMP = Array.from({ length: 101 }, (_, i) => {
   return oklabToCss(p.map((v, k) => v + (q[k] - v) * u));
 });
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function setAside(r) {
+  return r.status === "not-ported" ? cssVar("--left-out") : r.status === "beyond-he" ? cssVar("--beyond") : null;
+}
 function colorFor(r) {
-  if (r.status === "not-ported") return cssVar("--left-out");
+  if (setAside(r)) return setAside(r);
   if (missing(r)) return cssVar("--missing");
   return RAMP[Math.min(100, Math.round(Math.abs(diff(r))))];
 }
 function coverageColor(r) {
-  if (r.status === "not-ported") return cssVar("--left-out");
+  if (setAside(r)) return setAside(r);
   const c = coverage(r);
   if (c == null || missing(r)) return cssVar("--missing");
   return RAMP[Math.round(100 - c)];
@@ -471,10 +478,12 @@ function renderTiles() {
   for (const r of DATA.rows) {
     counts[r.status] = (counts[r.status] || 0) + 1;
     lines[r.status] = (lines[r.status] || 0) + (r.java == null ? 0 : jl(r));
-    total += r.java == null ? 0 : jl(r);
+    if (!hiddenStatus.has(r.status)) total += r.java == null ? 0 : jl(r);
   }
-  const share = k => k === "cs-only" || !total ? "" :
-    `<div class="l">${(lines[k] / total * 100).toFixed(1)}% of Java ${mode === "code" ? "code " : ""}lines</div>`;
+  // Shares are of the Java lines shown, so hiding a status takes it out of the whole.
+  const share = k => k === "cs-only" || !total ? "" : hiddenStatus.has(k)
+    ? `<div class="l">Hidden: not in the shares</div>`
+    : `<div class="l">${(lines[k] / total * 100).toFixed(1)}% of Java ${mode === "code" ? "code " : ""}lines shown</div>`;
   $("tiles").innerHTML = Object.entries(STATUS).filter(([k]) => counts[k]).map(([k, s]) =>
     `<button class="tile" data-status="${k}" aria-pressed="${!hiddenStatus.has(k)}" title="Click to show or hide these rows">
        <div class="n">${fmt(counts[k])}</div><div class="l"><span class="sw" style="background:${s.color}"></span>${esc(s.label)}</div>${share(k)}</button>`).join("");
@@ -813,7 +822,7 @@ $("clearfilters").onclick = () => {
   for (const k of Object.keys(colFilters)) delete colFilters[k];
   for (const inp of $("filters").querySelectorAll("input")) inp.value = "";
   $("filter").value = ""; filterText = "";
-  hiddenStatus.clear(); renderTiles();
+  hiddenStatus.clear(); DEFAULT_HIDDEN.forEach(k => hiddenStatus.add(k)); renderTiles();
   update();
 };
 $("filter").addEventListener("input", ev => { filterText = ev.target.value.trim(); update(); });
@@ -850,7 +859,8 @@ $("tiles").addEventListener("click", ev => {
   const b = ev.target.closest(".tile"); if (!b) return;
   const k = b.dataset.status;
   hiddenStatus.has(k) ? hiddenStatus.delete(k) : hiddenStatus.add(k);
-  b.setAttribute("aria-pressed", !hiddenStatus.has(k));
+  renderTiles();  // the shares change with what's shown
+  $("tiles").querySelector(`[data-status="${k}"]`).focus();
   update();
 });
 $("chart").addEventListener("mousemove", ev => {
