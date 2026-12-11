@@ -3016,6 +3016,50 @@ the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - A `file:` collection URI with an authority, a fragment or no hierarchical path fails with a
   Java `IllegalArgumentException` (103); the port raises FODC0002.
 
+### Configuration
+
+`Configuration` (in `Configuration.cs` and `ConfigurationFeatures.cs`) has what Saxon-HE on .NET
+needs: the edition's factories `NewConfiguration` and `NewLicensedConfiguration` (both give a
+Saxon-HE configuration), `Processor`, `Label`, `ProductTitle`, the licensing answers
+(`IsLicensedFeature` is always false, `RequireProfessionalLicense` and `CheckLicensedFeature`
+always throw), `ErrorReporterFactory` and `ReportFatalError`, `XmlVersion` and
+`MapSpecVersion`, the parse options' accessors (`SchemaValidationMode`, `IsValidation`,
+`IsXIncludeAware`, `IsStripsAllWhiteSpace`), `ModuleUriResolver`, `SetModuleUriResolver` and
+`MakeResourceResolver` (by .NET class name), `SetBooleanProperty`, the obsolete
+`SetParameterizedUriResolver`, `VendorFunctionSet` and `MakeBuiltInExtensionLibraryList`,
+`PermittedOptimizerOptions` (which the optimizer options and `OPTIMIZATION_LEVEL` are cut to, as
+in the Java), and the Saxon-HE answers `IsStreamabilityEnabled` and
+`IsExtensionElementAvailable` (false).
+
+What isn't ported is listed on the type, as `Not ported:` and `Not ported yet:` notes. In short:
+
+- Not ported yet: configuration files (`readConfiguration`), `allowedProtocols`
+  (`getProtocolRestrictor`) and loading SEF packages (`makePackageLoader`).
+- Saxon-PE and Saxon-EE: license files, schemas and validation, XQuery Update, streaming,
+  multithreading, bytecode, SEF export, Saxon-PE's extension functions, and XPath 4.0's record
+  and union types.
+- The Java platform: class loading (`getClass`, `setDynamicLoader`, `makeParser`, `makeEmitter`),
+  `isAssertionsEnabled`, cleaners, `close`, SAX parser pools and `SourceResolver`, external
+  object models, and the static `getConfiguration`, a helper for Saxonica's transpiler.
+- Factory hooks that Saxon-PE and Saxon-EE override, or that serve the debugger
+  (`makeSlotManager`, `makeStyleNodeFactory`, `makeStylesheetPackage`, `newExpressionParser`,
+  `makeStreamInstruction`, `getFocusTrackerFactory`, `makeSequenceExtent`,
+  `makeStaticQueryContext`, `makeTypeAliasManager`, `setDebugger`). The port's callers make
+  the Saxon-HE object themselves. A hook would have nothing to override it in an HE port.
+
+Differences:
+
+- `XmlVersion` is always `Xml10`: setting `Xml11` (or `XML_VERSION` to "1.1") throws
+  `NotSupportedException`, as the port reads and writes XML 1.0 only. In the same way,
+  `IsValidation` (DTD validation) and `IsXIncludeAware` can only be set false.
+- `ProductTitle` says "SaxonCS-HE", where the Java says "SaxonJ-HE": the platform's letter.
+- `SetModuleUriResolver(string)` and `MakeResourceResolver` take an assembly-qualified .NET
+  class name, and throw `ArgumentException` where the Java throws `XPathException`.
+  `MakeResourceResolver` doesn't accept a JAXP `URIResolver`.
+
+Checked against the Java: `ConfigurationTests` asks the port what
+`tools/reference/ConfigurationReference.java` asks the Java (`ConfigurationReference.expected.txt`).
+
 ### Configuration features (`lib.Feature`, `lib.FeatureKeys`, `lib.FeatureIndex`)
 
 Ported: `Feature` (as `Feature<T>`, with a static class `Feature` holding the 127 features as

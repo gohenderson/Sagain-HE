@@ -132,7 +132,8 @@ naming rules (ARCHITECTURE.md, "Idiomatic C#"):
 - one C# member stands for several Java members only as a property for a getter and setter, or
   as overloads merged into one with optional parameters (same type, different parameter counts);
 - a member whose doc comment names a Java member, as `(Java <c>oldName</c>)`, is matched to it
-  (renames, which ARCHITECTURE.md asks to be documented that way), and so are the overrides of
+  (renames, which ARCHITECTURE.md asks to be documented that way; a property's comment can name
+  its getter and its setter, `(Java <c>getX</c>, <c>setX</c>)`), and so are the overrides of
   a virtual or abstract member whose doc comment names one (`Expression.EqualsExpression`,
   "Java's subclasses override `<c>equals()</c>`"): the overrides needn't say it again.
 

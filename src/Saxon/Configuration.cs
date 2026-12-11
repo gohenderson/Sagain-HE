@@ -20,11 +20,63 @@ namespace Saxon;
 /// together. (Java <c>Configuration</c>.)
 /// </summary>
 /// <remarks>
-/// Only the parts the node model and the tiny tree need are ported so far: the name pool, the
-/// allocator of document numbers, <see cref="IsStreamedNode"/>, the few tree-building options,
-/// and <see cref="BuildDocumentTree(XmlReader, string, TreeModel)"/>, which builds a tree from an
-/// <see cref="XmlReader"/> (Java's version takes a JAXP <c>Source</c>). The rest of the Java class (options, resolvers, the schema and the factories for
-/// parsers, serializers and compilers) comes with the packages that use it.
+/// <para>The settings of Saxon-HE: the name pool, the default parse and serialization options,
+/// resolvers, collations, function libraries, the optimizer's options, the factories the
+/// compilers use, and the configuration features (in <c>ConfigurationFeatures.cs</c>). Trees are
+/// built from an <see cref="XmlReader"/>, a <see cref="TextReader"/> or a <see cref="Stream"/>
+/// (<see cref="BuildDocumentTree(XmlReader, string, TreeModel)"/>), where the Java takes a JAXP
+/// <c>Source</c>.</para>
+/// <para>Not ported yet: <c>readConfiguration</c>, <c>readConfigurationFile</c>,
+/// <c>makeConfigurationReader</c> (configuration files); <c>getProtocolRestrictor</c>
+/// (<c>allowedProtocols</c>); <c>makePackageLoader</c> (loading SEF packages). All three are
+/// missing features in ARCHITECTURE.md.</para>
+/// <para>Not ported: <c>instantiateConfiguration</c>, <c>makeLicensedConfiguration</c>,
+/// <c>setDynamicLoader</c>, <c>getDynamicLoader</c>, <c>getClass</c>, <c>makeParser</c>,
+/// <c>makeEmitter</c>, <c>isAssertionsEnabled</c>, <c>registerCleanupAction</c>,
+/// <c>getCleaner</c>, <c>close</c> (Java class loading, assertions, cleaners and the timing
+/// log: a class named by a feature is loaded with <c>Type.GetType</c>, ARCHITECTURE.md
+/// "Configuration features").</para>
+/// <para>Not ported: <c>importLicenseDetails</c>, <c>disableLicensing</c>,
+/// <c>isFeatureAllowedBySecondaryLicense</c>, <c>getLicenseFeature</c>,
+/// <c>getLicenseFeatures</c>, <c>displayLicenseMessage</c>, <c>registerLocalLicense</c>
+/// (license files, which only Saxon-PE and Saxon-EE read).</para>
+/// <para>Not ported: <c>getSourceParserClass</c>, <c>setSourceParserClass</c>,
+/// <c>getStyleParserClass</c>, <c>setStyleParserClass</c>, <c>getSourceParser</c>,
+/// <c>reuseSourceParser</c>, <c>getStyleParser</c>, <c>reuseStyleParser</c>, <c>loadParser</c>,
+/// <c>reportParserDetails</c>, <c>setSourceResolver</c>, <c>getSourceResolver</c>,
+/// <c>resolveSource</c> (SAX parsers and JAXP sources: the port parses with
+/// <c>XmlReader</c>).</para>
+/// <para>Not ported: <c>registerExternalObjectModel</c>, <c>deregisterExternalObjectModel</c>,
+/// <c>clearExternalObjectModels</c>, <c>getExternalObjectModel</c>,
+/// <c>getExternalObjectModels</c>, <c>unravel</c> (Java XML library adapters).</para>
+/// <para>Not ported: <c>loadSchema</c>, <c>emptySchema</c>, <c>needEnterpriseEdition</c>,
+/// <c>addSchemaSource</c>, <c>getSchemaForBuiltInNamespace</c>, <c>isSchemaAvailable</c>,
+/// <c>clearSchemaCache</c>, <c>getImportedNamespaces</c>, <c>getDeclaredSchemaParameters</c>,
+/// <c>checkTypeDerivationIsOK</c>, <c>prepareValidationReporting</c>,
+/// <c>getAnnotationStripper</c>, <c>addValidatorToPipeline</c>,
+/// <c>createValidityReporter</c>, <c>makeSchemaURIResolver</c>, <c>makeXsdCompiler</c>,
+/// <c>getXsdValidatorFunction</c> (schemas and validation need Saxon-EE).</para>
+/// <para>Not ported: <c>getXQueryUpdateFunctionSet</c>, <c>newPendingUpdateList</c> (XQuery
+/// Update); <c>makeStreamingTransformer</c>, <c>checkStrictStreamability</c>,
+/// <c>makeThreadManager</c>, <c>getMultithreadedItemMappingIterator</c>,
+/// <c>isJITEnabled</c> (streaming, multithreading and bytecode, Saxon-EE);
+/// <c>newExpressionExporter</c> (SEF export); <c>bindSaxonExtensionFunction</c>,
+/// <c>addExtensionBinders</c>, <c>loadStubFunctionLibrary</c>, <c>makeMethodMap</c>,
+/// <c>externalObjectAsMap</c>, <c>makeObjectLookupExpression</c>,
+/// <c>makeDeepLookupExpression</c>, <c>getBuiltInRecordType</c>, <c>makeUserUnionType</c>
+/// (Saxon-PE's extension functions and XPath 4.0 types).</para>
+/// <para>Not ported: <c>makeSlotManager</c>, <c>setDebugger</c>, <c>getDebugger</c>,
+/// <c>makeStyleNodeFactory</c>, <c>makeStylesheetPackage</c>, <c>newExpressionParser</c>,
+/// <c>makeStreamInstruction</c>, <c>getFocusTrackerFactory</c>, <c>makeSequenceExtent</c>,
+/// <c>makeStaticQueryContext</c>, <c>setStaticQueryContextFactory</c>,
+/// <c>makeTypeAliasManager</c> (factory hooks that Saxon-PE and Saxon-EE override, or that
+/// serve the debugger; the port's callers make the Saxon-HE objects directly, ARCHITECTURE.md
+/// "Configuration").</para>
+/// <para>Not ported: <c>getOutputURIResolver</c>, <c>setOutputURIResolver</c> (the port has
+/// <c>IResultDocumentResolver</c>); <c>getConfiguration</c> (a static helper for Saxonica's
+/// transpiler: use <c>context.Configuration</c>); <c>init</c> and
+/// <c>internalSetBooleanProperty</c> (the field initializers and <c>SetFeature</c> do their
+/// work).</para>
 /// </remarks>
 public partial class Configuration
 {
@@ -32,14 +84,43 @@ public partial class Configuration
     /// A marker for the API object (in the port, <c>Saxon.Api.Processor</c>) that made a
     /// configuration. (Java <c>Configuration.ApiProvider</c>.)
     /// </summary>
-#pragma warning disable CA1034, CA1040 // A nested marker interface, as in the Java
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "A nested marker interface, as in the Java.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1040:Avoid empty interfaces", Justification = "A marker interface, as in the Java.")]
     public interface IApiProvider
     {
     }
-#pragma warning restore CA1034, CA1040
 
-    /// <summary>The API object that made this configuration, or null.</summary>
+    /// <summary>
+    /// The API object that made this configuration, or null (Java <c>getProcessor</c>,
+    /// <c>setProcessor</c>). Extension functions can reach the processor through it.
+    /// </summary>
     public IApiProvider? Processor { get; set; }
+
+    /// <summary>
+    /// A new configuration of the class for this edition, Saxon-HE (Java
+    /// <c>newConfiguration</c>). The same as <c>new Configuration()</c>.
+    /// </summary>
+    public static Configuration NewConfiguration() => new();
+
+    /// <summary>
+    /// A new configuration for the edition the license allows (Java
+    /// <c>newLicensedConfiguration</c>). Saxon-HE has no license, so it's always a Saxon-HE
+    /// configuration.
+    /// </summary>
+    public static Configuration NewLicensedConfiguration() => new();
+
+    /// <summary>
+    /// A label for this configuration, which an application can use to tell configurations
+    /// apart; null unless set (Java <c>getLabel</c>, <c>setLabel</c>).
+    /// </summary>
+    public string? Label { get; set; }
+
+    /// <summary>
+    /// The product's name and version, as the <c>-t</c> option shows it (Java
+    /// <c>getProductTitle</c>): <see cref="SaxonVersion.ProductTitle"/>.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance member, as in the Java, where each edition gives its own title.")]
+    public string ProductTitle => SaxonVersion.ProductTitle;
 
     private Query.StaticQueryContext? _defaultStaticQueryContext;
     private Trans.CompilerInfo? _defaultXsltCompilerInfo;
@@ -226,9 +307,9 @@ public partial class Configuration
     /// </summary>
     public Expr.Parser.OptimizerOptions OptimizerOptions
     {
-        get => _optimizerOptions.Intersect(Expr.Parser.OptimizerOptions.FullHeOptimization);
+        get => _optimizerOptions.Intersect(PermittedOptimizerOptions);
         set => _optimizerOptions = (value ?? throw new ArgumentNullException(nameof(value)))
-            .Intersect(Expr.Parser.OptimizerOptions.FullHeOptimization);
+            .Intersect(PermittedOptimizerOptions);
     }
 
     /// <summary>
@@ -286,6 +367,30 @@ public partial class Configuration
         var require = feature == LicenseFeature.ProfessionalEdition ? "PE" : "EE";
         throw new Trans.LicenseException("Requested feature (" + name + ") requires Saxon-" + require,
                                          Trans.LicenseException.WrongConfiguration);
+    }
+
+    /// <summary>
+    /// Whether a feature is licensed: never, in Saxon-HE. (Saying yes would do no good: Saxon
+    /// would try to use the feature rather than do without it.)
+    /// </summary>
+    /// <param name="feature">The feature, a <see cref="LicenseFeature"/> constant.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method, as in the Java, where Saxon-PE and EE configurations allow more.")]
+    public bool IsLicensedFeature(int feature)
+    {
+        _ = feature;
+        return false;
+    }
+
+    /// <summary>Fails unless a Saxon-PE license is available, which in Saxon-HE it never is.</summary>
+    /// <param name="featureName">What needs the license, for the message (any name, such as "XQuery Update").</param>
+    /// <exception cref="Trans.LicenseException">Always, in Saxon-HE (<see cref="Trans.LicenseException.NotFound"/>).</exception>
+    public void RequireProfessionalLicense(string featureName)
+    {
+        if (!IsLicensedFeature(LicenseFeature.ProfessionalEdition))
+        {
+            throw new Trans.LicenseException("Use of " + featureName + " requires a license key for Saxon-PE or Saxon-EE",
+                                             Trans.LicenseException.NotFound);
+        }
     }
 
     private readonly Expr.Parser.TypeChecker _typeChecker = new();
@@ -565,16 +670,57 @@ public partial class Configuration
         {
             if (!_builtInExtensionLibraryList.TryGetValue(version, out var result))
             {
-                result = new Functions.FunctionLibraryList();
-                result.AddFunctionLibrary(Functions.Registry.VendorFunctionSetHE.Instance);
-                result.AddFunctionLibrary(Functions.MathFunctionSet.GetInstance(version));
-                result.AddFunctionLibrary(Ma.Map.MapFunctionSet.GetInstance(version));
-                result.AddFunctionLibrary(Ma.Arrays.ArrayFunctionSet.GetInstance(version));
-                result.AddFunctionLibrary(Functions.Registry.ExsltCommonFunctionSet.Instance);
+                result = MakeBuiltInExtensionLibraryList(version);
                 _builtInExtensionLibraryList[version] = result;
             }
             return result;
         }
+    }
+
+    /// <summary>
+    /// Makes the list <see cref="GetBuiltInExtensionLibraryList"/> keeps: in Saxon-HE, the
+    /// <c>saxon:</c> functions of <see cref="VendorFunctionSet"/>, then <c>math:</c>,
+    /// <c>map:</c>, <c>array:</c> and EXSLT's <c>exsl:</c>.
+    /// </summary>
+    /// <param name="version">The XPath version times ten (31 or 40).</param>
+    protected virtual Functions.FunctionLibraryList MakeBuiltInExtensionLibraryList(int version)
+    {
+        var result = new Functions.FunctionLibraryList();
+        result.AddFunctionLibrary(VendorFunctionSet);
+        result.AddFunctionLibrary(Functions.MathFunctionSet.GetInstance(version));
+        result.AddFunctionLibrary(Ma.Map.MapFunctionSet.GetInstance(version));
+        result.AddFunctionLibrary(Ma.Arrays.ArrayFunctionSet.GetInstance(version));
+        result.AddFunctionLibrary(Functions.Registry.ExsltCommonFunctionSet.Instance);
+        return result;
+    }
+
+    /// <summary>
+    /// The Saxon extension functions (namespace <c>saxon:</c>) this edition has (Java
+    /// <c>getVendorFunctionSet</c>): in Saxon-HE, <see cref="Functions.Registry.VendorFunctionSetHE"/>.
+    /// </summary>
+    public virtual Functions.Registry.BuiltInFunctionSet VendorFunctionSet => Functions.Registry.VendorFunctionSetHE.Instance;
+
+    /// <summary>
+    /// The optimizations this edition allows (Java <c>getPermittedOptimizerOptions</c>): in
+    /// Saxon-HE, <see cref="Expr.Parser.OptimizerOptions.FullHeOptimization"/>.
+    /// </summary>
+    public virtual Expr.Parser.OptimizerOptions PermittedOptimizerOptions => Expr.Parser.OptimizerOptions.FullHeOptimization;
+
+    /// <summary>
+    /// Whether streamability rules are applied (Java <c>isStreamabilityEnabled</c>): never in
+    /// Saxon-HE, where streamable constructs are evaluated as unstreamed ones.
+    /// </summary>
+    public virtual bool IsStreamabilityEnabled => false;
+
+    /// <summary>
+    /// Whether an extension instruction is available (Java <c>isExtensionElementAvailable</c>):
+    /// Saxon-HE has none, so never.
+    /// </summary>
+    /// <param name="qName">The instruction's name.</param>
+    public virtual bool IsExtensionElementAvailable(Om.StructuredQName qName)
+    {
+        _ = qName;
+        return false;
     }
 
     private Expr.IXPathContext? _conversionContext;
@@ -594,9 +740,46 @@ public partial class Configuration
     /// <summary>The default collation's URI: the Unicode code point collation unless changed.</summary>
     public string DefaultCollationName { get; set; } = NamespaceConstant.CodepointCollationUri;
 
+    /// <summary>XML 1.0 (for <see cref="XmlVersion"/>).</summary>
+    public const int Xml10 = 10;
+
+    /// <summary>XML 1.1 (for <see cref="XmlVersion"/>), which the port's parser doesn't read.</summary>
+    public const int Xml11 = 11;
+
     /// <summary>
-    /// Tests whether a code point is a valid XML character: by XML 1.0's rules, since choosing
-    /// XML 1.1 (Java <c>setXMLVersion</c>) isn't ported.
+    /// The XML version whose rules check characters and names, <see cref="Xml10"/> (Java
+    /// <c>getXMLVersion</c>, <c>setXMLVersion</c>, Feature.XML_VERSION). The port reads and
+    /// writes XML 1.0 only, so it's always <see cref="Xml10"/>.
+    /// </summary>
+    /// <exception cref="NotSupportedException">Set to <see cref="Xml11"/>.</exception>
+    /// <exception cref="ArgumentException">Set to another value.</exception>
+    public int XmlVersion
+    {
+        get => Xml10;
+        set
+        {
+            switch (value)
+            {
+                case Xml10:
+                    return;
+                case Xml11:
+                    throw new NotSupportedException("The port supports XML 1.0 only");
+                default:
+                    throw new ArgumentException("XML version must be Xml10 or Xml11", nameof(value));
+            }
+        }
+    }
+
+    /// <summary>
+    /// The version of the map specification in use (Java <c>getMapSpecVersion</c>): 31, XPath
+    /// 3.1's maps.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance member, as in the Java.")]
+    public int MapSpecVersion => 31;
+
+    /// <summary>
+    /// Tests whether a code point is a valid XML character: by XML 1.0's rules, as
+    /// <see cref="XmlVersion"/> is always 1.0.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance member, as in the Java, which depends on the configuration's XML version.")]
     public Func<int, bool> ValidCharacterChecker => Serialize.CharCode.XmlCharacterData.IsValid10;
@@ -707,10 +890,37 @@ public partial class Configuration
     public bool LineNumbering { get; set; }
 
     /// <summary>
-    /// A new error reporter: a <see cref="StandardErrorReporter"/> writing to <see cref="Logger"/>.
+    /// Makes the error reporters this configuration hands out (Java
+    /// <c>setErrorReporterFactory</c>); null, the default, for a
+    /// <see cref="StandardErrorReporter"/> writing to <see cref="Logger"/>.
+    /// </summary>
+    public Func<Configuration, IErrorReporter>? ErrorReporterFactory { get; set; }
+
+    /// <summary>
+    /// A new error reporter, from <see cref="ErrorReporterFactory"/> if it's set, otherwise a
+    /// <see cref="StandardErrorReporter"/> writing to <see cref="Logger"/>.
     /// (Java <c>makeErrorReporter()</c>.)
     /// </summary>
-    public virtual IErrorReporter MakeErrorReporter() => new StandardErrorReporter(Logger);
+    public virtual IErrorReporter MakeErrorReporter() =>
+        ErrorReporterFactory is { } factory ? factory(this) : new StandardErrorReporter(Logger);
+
+    /// <summary>
+    /// Reports a fatal error to a new error reporter (<see cref="MakeErrorReporter"/>), unless
+    /// it has been reported already, and marks it reported.
+    /// </summary>
+    /// <param name="err">The error.</param>
+    public void ReportFatalError(Trans.XPathException err)
+    {
+        if (err is null)
+        {
+            throw new ArgumentNullException(nameof(err));
+        }
+        if (!err.HasBeenReported)
+        {
+            MakeErrorReporter().Report(new Trans.XmlProcessingException(err));
+            err.HasBeenReported = true;
+        }
+    }
 
     /// <summary>
     /// Writes a result document of <c>xsl:result-document</c>; Saxon-EE overrides this to
@@ -922,6 +1132,64 @@ public partial class Configuration
     }
 
     private ParseOptions _parseOptions = new();
+
+    /// <summary>
+    /// The schema validation mode for source documents, a <see cref="Validation"/> code, kept in
+    /// <see cref="ParseOptions"/> (Java <c>getSchemaValidationMode</c>,
+    /// <c>setSchemaValidationMode</c>, Feature.SCHEMA_VALIDATION). Saxon-HE has no schemas, so,
+    /// as in the Java, it changes nothing when parsing.
+    /// </summary>
+    public int SchemaValidationMode
+    {
+        get => ParseOptions.SchemaValidationMode;
+        set => ParseOptions = ParseOptions.WithSchemaValidationMode(value);
+    }
+
+    /// <summary>
+    /// Whether source documents are validated against their DTD (Java <c>isValidation</c>,
+    /// <c>setValidation</c>): whether <see cref="ParseOptions"/>' DTD validation mode is strict
+    /// or lax. The port's parser can't validate against a DTD, so it can only be set false.
+    /// </summary>
+    /// <exception cref="NotSupportedException">Set true.</exception>
+    public bool IsValidation
+    {
+        get => ParseOptions.DtdValidationMode is Validation.Strict or Validation.Lax;
+        set
+        {
+            if (value)
+            {
+                throw new NotSupportedException("DTD validation is not available in the port");
+            }
+            ParseOptions = ParseOptions.WithDtdValidationMode(Validation.Strip);
+        }
+    }
+
+    /// <summary>
+    /// Whether XInclude is applied to source documents, stylesheets and schemas (Java
+    /// <c>isXIncludeAware</c>, <c>setXIncludeAware</c>, Feature.XINCLUDE), kept in
+    /// <see cref="ParseOptions"/>; false by default. The port's parser has no XInclude, so it
+    /// can only be set false.
+    /// </summary>
+    /// <exception cref="NotSupportedException">Set true.</exception>
+    public bool IsXIncludeAware
+    {
+        get => ParseOptions.IsXIncludeAware;
+        set
+        {
+            if (value)
+            {
+                throw new NotSupportedException("The configuration feature " + Lib.FeatureKeys.Xinclude + " is not available in the port");
+            }
+            ParseOptions = ParseOptions.WithXIncludeAware(false);
+        }
+    }
+
+    /// <summary>
+    /// Whether all whitespace text nodes are stripped from source documents (Java
+    /// <c>isStripsAllWhiteSpace</c>): whether <see cref="ParseOptions"/>' space-stripping rule
+    /// is <see cref="AllElementsSpaceStrippingRule"/>, as Feature.STRIP_WHITESPACE "all" sets.
+    /// </summary>
+    public bool IsStripsAllWhiteSpace => ParseOptions.SpaceStrippingRule == AllElementsSpaceStrippingRule.Instance;
 
     /// <summary>
     /// What reads the text of <c>unparsed-text()</c> and its relatives, unless a controller
