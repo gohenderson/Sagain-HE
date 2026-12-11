@@ -21,7 +21,12 @@ namespace Saxon.Api;
 /// </summary>
 /// <remarks>The port has no streaming, schema validation, tracing or JAXP listeners, so a
 /// transformer has no trace listener, validation mode or error listener of its own, and no
-/// JAXP <c>URIResolver</c> (ARCHITECTURE.md).</remarks>
+/// JAXP <c>URIResolver</c> (ARCHITECTURE.md). Not ported: <c>setURIResolver</c> and
+/// <c>getURIResolver</c> (JAXP; <see cref="ResourceResolver"/> instead), <c>setErrorListener</c>
+/// and <c>getErrorListener</c> (JAXP; <see cref="ErrorReporter"/> instead),
+/// <c>getMessageListener2</c> (the deprecated <c>MessageListener2</c>; <see cref="MessageListener"/>
+/// instead), <c>isStreamableSource</c> (streaming, Saxon-EE) and <c>makeTreeReceiver</c> (a
+/// receiver that runs the transformation when the document is closed stands in for it).</remarks>
 public abstract class AbstractXsltTransformer
 {
     private protected readonly Processor _processor;
@@ -34,8 +39,9 @@ public abstract class AbstractXsltTransformer
         _controller = controller;
     }
 
-    // The base output URI: where the principal result is taken to be written, and the base for
-    // the href of xsl:result-document. Each transformer gives it SaxonCS's name and type.
+    /// <summary>The base output URI: where the principal result is taken to be written, and the
+    /// base for the href of <c>xsl:result-document</c>. Each transformer gives it SaxonCS's name
+    /// and type. (Java <c>setBaseOutputURI</c> and <c>getBaseOutputURI</c>.)</summary>
     private protected string? BaseOutputUriString
     {
         get => _controller.BaseOutputUri;
@@ -70,7 +76,7 @@ public abstract class AbstractXsltTransformer
         set => _controller.ResourceResolver = value;
     }
 
-    /// <summary>What reads the text for <c>unparsed-text()</c> and its relatives.</summary>
+    /// <summary>What reads the text for <c>unparsed-text()</c> and its relatives. (Java <c>getUnparsedTextURIResolver()</c> and <c>setUnparsedTextURIResolver</c>.)</summary>
     public IUnparsedTextUriResolver UnparsedTextResolver
     {
         get => _controller.UnparsedTextUriResolver;
@@ -134,7 +140,9 @@ public abstract class AbstractXsltTransformer
             Uri abs;
             try
             {
-                abs = new Uri(Functions.ResolveUri.MakeAbsolute(href, baseUri?.ToString()).ToString());
+                // The Java's resolved file URIs are file:/a/b, which System.Uri doesn't take.
+                abs = Lib.EntityResolverWrappingResourceResolver.ToDotNetUri(
+                    Functions.ResolveUri.MakeAbsolute(href, baseUri?.ToString()).ToString());
             }
             catch (UriFormatException e)
             {
@@ -179,7 +187,7 @@ public abstract class AbstractXsltTransformer
     }
 
     /// <summary>What receives <c>xsl:message</c> output; by default the messages are written to
-    /// the standard error stream.</summary>
+    /// the standard error stream. (Java <c>setMessageHandler</c> and <c>getMessageHandler</c>.)</summary>
     public Action<Message> MessageListener
     {
         get => _controller.MessageHandler;

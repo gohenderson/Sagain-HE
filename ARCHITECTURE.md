@@ -2566,7 +2566,11 @@ Differences:
   `IExtensionFunction.ResultType` is implemented by each class.
 - `streams` uses `IEnumerable` and LINQ in place of `java.util.stream`: a `Step<T>` gives an
   `IEnumerable<T>` from an item, `XdmStream<T>` is an `IEnumerable<T>` with the Java's extra
-  operations, and the collectors are methods of `XdmStream`.
+  operations, and the collectors are methods of `XdmStream`. The Java's operations that give
+  an `XdmStream` are kept so that the stream's own methods can follow them: `filter` (as
+  `Where`), `distinct`, `sorted`, `peek`, `limit` and `skip` (`Distinct`, `Sorted`, `Peek`,
+  `Limit` and `Skip`, which hide LINQ's for an `XdmStream`); the rest of `java.util.stream`
+  is LINQ's, and the primitive and parallel streams aren't ported.
 - A covariant `getUnderlyingValue()` is a property that hides the base class's
   (`public new MapItem UnderlyingValue`).
 - Saxon-HE has no schema, so there is no `SchemaManager`, `SchemaValidator`, `XsdCompiler` or

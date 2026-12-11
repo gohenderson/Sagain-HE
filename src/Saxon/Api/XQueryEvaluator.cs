@@ -27,7 +27,10 @@ namespace Saxon.Api;
 /// <remarks>
 /// Not ported: schema validation of the source, JAXP's <c>URIResolver</c>, trace listeners, streamed queries,
 /// XQuery Update (Saxon-EE), and a context value that isn't a single item (XQuery 4.0)
-/// (ARCHITECTURE.md, "Differences").
+/// (ARCHITECTURE.md, "Differences"). By name: <c>setURIResolver</c> and <c>getURIResolver</c>
+/// (JAXP; <see cref="ResourceResolver"/> instead), <c>setErrorListener</c> and
+/// <c>getErrorListener</c> (JAXP; <see cref="ErrorReporter"/> instead), and
+/// <c>getUpdatedDocuments</c> (XQuery Update).
 /// </remarks>
 public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
 {
@@ -216,7 +219,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
         }
     }
 
-    /// <summary>The resolver for <c>unparsed-text()</c>, or null for the configuration's.</summary>
+    /// <summary>The resolver for <c>unparsed-text()</c>, or null for the configuration's. (Java <c>getUnparsedTextURIResolver()</c> and <c>setUnparsedTextURIResolver</c>.)</summary>
     public IUnparsedTextUriResolver? UnparsedTextResolver
     {
         get => UnderlyingQueryContext.UnparsedTextUriResolver;

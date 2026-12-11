@@ -22,7 +22,10 @@ namespace Saxon.Api;
 /// document builders, compilers and serializers that use it. (Java <c>s9api.Processor</c>.)
 /// </summary>
 /// <remarks>The port is Saxon-HE only, so there is no schema manager, XSD compiler or
-/// configuration file; JSON building and the push API come with the rest of the port.</remarks>
+/// configuration file. Not ported: <c>newXsdCompiler</c>, <c>getSchemaManager</c>,
+/// <c>makeSchemaManager</c> and <c>getLegacySchema</c> (schemas, Saxon-EE), and
+/// <c>makeStringCollator</c>, which <see cref="DeclareCollation(string, IComparer{string})"/>
+/// does in line, as Saxonica's .NET code does.</remarks>
 public class Processor : Configuration.IApiProvider
 {
     /// <summary>A processor with a new configuration.</summary>
@@ -74,7 +77,7 @@ public class Processor : Configuration.IApiProvider
         Implementation = config ?? throw new ArgumentNullException(nameof(config));
     }
 
-    /// <summary>The configuration.</summary>
+    /// <summary>The configuration. (Java <c>getUnderlyingConfiguration()</c>.)</summary>
     public Configuration Implementation { get; }
 
     /// <summary>
@@ -382,10 +385,10 @@ public class Processor : Configuration.IApiProvider
     /// <summary>Whether the processor is schema-aware: never, in Saxon-HE.</summary>
     public bool IsSchemaAware => false;
 
-    /// <summary>The Saxon product version, such as "13.1".</summary>
+    /// <summary>The Saxon product version, such as "13.1". (Java <c>getSaxonProductVersion()</c>.)</summary>
     public string ProductVersion => SaxonVersion.ProductVersion;
 
-    /// <summary>The Saxon edition: "HE".</summary>
+    /// <summary>The Saxon edition: "HE". (Java <c>getSaxonEdition()</c>.)</summary>
     public string Edition => Implementation.EditionCode;
 
     /// <summary>The product's name, edition and version, as the command line's <c>-t</c> shows it.</summary>

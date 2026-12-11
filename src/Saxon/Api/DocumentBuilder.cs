@@ -20,7 +20,11 @@ namespace Saxon.Api;
 /// </summary>
 /// <remarks>Saxon-HE has no schema validation; the port's parser has no DTD validation and no SAX
 /// or StAX building, so there is no schema validator, document projection, or building content
-/// handler or stream writer (ARCHITECTURE.md).</remarks>
+/// handler or stream writer (ARCHITECTURE.md). Not ported: <c>setSchemaValidator</c>,
+/// <c>getSchemaValidator</c> and <c>injectValidator</c> (schema validation),
+/// <c>setDocumentProjectionQuery</c> and <c>getDocumentProjectionQuery</c> (Saxon-EE),
+/// <c>newBuildingContentHandler</c> with its <c>BuildingContentHandlerImpl</c> (SAX), and
+/// <c>newBuildingStreamWriter</c> (StAX).</remarks>
 public class DocumentBuilder
 {
     private readonly Configuration _config;
@@ -60,7 +64,7 @@ public class DocumentBuilder
 #pragma warning restore CA1822
 
     /// <summary>Which whitespace text nodes to remove: <see cref="WhitespacePolicy.Unspecified"/>
-    /// by default.</summary>
+    /// by default. (Java <c>setWhitespaceStrippingPolicy</c> and <c>getWhitespaceStrippingPolicy</c>.)</summary>
     public WhitespacePolicy WhitespacePolicy { get; set; } = WhitespacePolicy.Unspecified;
 
     /// <summary>

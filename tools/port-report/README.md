@@ -134,7 +134,9 @@ naming rules (ARCHITECTURE.md, "Idiomatic C#"):
 - a member whose doc comment names a Java member, as `(Java <c>oldName</c>)`, is matched to it
   (renames, which ARCHITECTURE.md asks to be documented that way), and so are the overrides of
   a virtual or abstract member whose doc comment names one (`Expression.EqualsExpression`,
-  "Java's subclasses override `<c>equals()</c>`"): the overrides needn't say it again.
+  "Java's subclasses override `<c>equals()</c>`"): the overrides needn't say it again. A
+  property that a getter's note already matched can also take the setter its note names
+  (`(Java <c>setX</c> and <c>getX</c>)`), and the other way round.
 
 What it can't see: a member split into several, or merged, or moved to another C# file the
 header doesn't name. Those show as unmatched, so a low percentage is a place to look, not
