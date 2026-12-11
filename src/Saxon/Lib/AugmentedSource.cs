@@ -9,9 +9,23 @@ using Saxon.Event;
 namespace Saxon.Lib;
 
 /// <summary>
-/// A source with filters to apply to its events as it is parsed: what the port has of Java's
-/// <c>AugmentedSource</c>, whose other parse options aren't ported.
+/// A source with filters to apply to its events as it is parsed.
 /// </summary>
+/// <remarks>
+/// The Java's <c>AugmentedSource</c> carries a whole <c>ParseOptions</c>; the port's carries only
+/// the filters. Not ported: <c>getParseOptions</c>, <c>setParseOptions</c>, <c>setModel</c>,
+/// <c>getModel</c>, <c>setSchemaValidationMode</c>, <c>getSchemaValidation</c>,
+/// <c>setTopLevelElement</c>, <c>getTopLevelElement</c>, <c>setTopLevelType</c>,
+/// <c>getTopLevelType</c>, <c>setDTDValidationMode</c>, <c>getDTDValidation</c>,
+/// <c>setLineNumbering</c>, <c>isLineNumbering</c>, <c>isLineNumberingSet</c>,
+/// <c>setXMLReader</c>, <c>getXMLReader</c>, <c>setXIncludeAware</c>, <c>isXIncludeAware</c>,
+/// <c>isXIncludeAwareSet</c>, <c>setEntityResolver</c>, <c>getEntityResolver</c>,
+/// <c>setErrorReporter</c>, <c>getErrorReporter</c>, <c>setRequiredTargetNamespace</c>,
+/// <c>getRequiredTargetNamespace</c>, <c>setPleaseCloseAfterUse</c>,
+/// <c>isPleaseCloseAfterUse</c> and <c>close</c>. Those options are set on the configuration or
+/// on <see cref="Api.DocumentBuilder"/> instead. The system ID is copied from the wrapped source
+/// when the wrapper is made, where the Java reads it through.
+/// </remarks>
 public sealed class AugmentedSource : Source
 {
     private readonly List<FilterFactory> _filters = [];

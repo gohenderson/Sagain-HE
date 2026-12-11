@@ -1,0 +1,152 @@
+// New in the port: tests of Java behaviour that the port had left out and now keeps (found by
+// the port report's list of unmatched members in heavily tested classes), each checked against
+// the Java source.
+//
+// C# port copyright the Sagain-HE contributors.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+// of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Saxon.Api;
+using Saxon.Expr;
+using Saxon.Expr.Instruct;
+using Saxon.Expr.Parser;
+using Saxon.Lib;
+using Saxon.Sxpath;
+using Saxon.Type;
+using Saxon.Value;
+
+namespace Saxon.Tests;
+
+public class PortGapTests
+{
+    private readonly Processor _proc = new();
+
+    private Xslt30Transformer Load(string body)
+    {
+        var xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>"
+                  + "<xsl:output omit-xml-declaration='yes'/>"
+                  + "<xsl:template name='xsl:initial-template'>" + body + "</xsl:template></xsl:stylesheet>";
+        return _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(xsl), null)).Load30();
+    }
+
+    [Fact]
+    public void EachTransformationHasItsOwnCurrentDateTime()
+    {
+        // Java Controller.checkReadiness: currentDateTime is reset at the start of each
+        // transformation unless it was set with setCurrentDateTime.
+        var tr = Load("<xsl:value-of select='current-dateTime()'/>");
+        var first = tr.CallTemplate(null).ToString();
+        Thread.Sleep(50);
+        var second = tr.CallTemplate(null).ToString();
+        Assert.NotEqual(first, second);
+    }
+
+    [Fact]
+    public void ACurrentDateTimeThatWasSetIsKeptForEveryTransformation()
+    {
+        var tr = Load("<xsl:value-of select='current-dateTime()'/>");
+        tr.UnderlyingController.SetCurrentDateTime(DateTimeValue.Now());
+        var first = tr.CallTemplate(null).ToString();
+        Thread.Sleep(50);
+        Assert.Equal(first, tr.CallTemplate(null).ToString());
+    }
+
+    [Fact]
+    public void MessageCountsStartAgainForEachTransformation()
+    {
+        // Java XsltController.clearPerTransformationData clears messageCounters.
+        var tr = Load("<xsl:message>m</xsl:message><r/>");
+        tr.UnderlyingController.MessageHandler = _ => { };
+        tr.CallTemplate(null);
+        Assert.Equal(1, tr.UnderlyingController.MessageCounters.Values.Sum());
+        tr.CallTemplate(null);
+        Assert.Equal(1, tr.UnderlyingController.MessageCounters.Values.Sum());
+    }
+
+    [Fact]
+    public void AControllerCantBeUsedRecursively()
+    {
+        // Java Controller.checkReadiness throws IllegalStateException when inUse.
+        var tr = Load("<xsl:message>m</xsl:message><r/>");
+        var refused = false;
+        var nested = true;
+        tr.UnderlyingController.MessageHandler = _ =>
+        {
+            if (nested)
+            {
+                nested = false;
+                var e = Assert.Throws<InvalidOperationException>(() => tr.CallTemplate(null));
+                refused = e.Message.Contains("recursively or concurrently", StringComparison.Ordinal);
+            }
+        };
+        Assert.Equal("<r/>", tr.CallTemplate(null).ToString());
+        Assert.True(refused);
+        // and the controller is free again afterwards
+        Assert.Equal("<r/>", tr.CallTemplate(null).ToString());
+    }
+
+    [Fact]
+    public void ClearingTheDocumentPoolForgetsItsDocuments()
+    {
+        // Java Controller.clearDocumentPool.
+        var tr = Load("<r/>");
+        var doc = _proc.NewDocumentBuilder().Build(new StreamSource(new StringReader("<a/>"), null));
+        var controller = tr.UnderlyingController;
+        controller.DocumentPool.Add(doc.UnderlyingNode.TreeInfo, "urn:a");
+        Assert.NotNull(controller.DocumentPool.Find("urn:a"));
+        controller.ClearDocumentPool();
+        Assert.Null(controller.DocumentPool.Find("urn:a"));
+    }
+
+    private static List<string?> ParserWarnings(Configuration config)
+    {
+        var ev = new XPathEvaluator(config);
+        var warnings = new List<string?>();
+        ev.StaticContext.WarningHandler = (message, code, location) => warnings.Add(code);
+        ev.CreateExpression("true/x");
+        return warnings;
+    }
+
+    [Fact]
+    public void ParserWarningsCanBeSuppressed()
+    {
+        // Java XPathParser.warning checks Feature.SUPPRESS_XPATH_WARNINGS.
+        Assert.Equal(["SXWN9040"], ParserWarnings(new Configuration()));
+        var quiet = new Configuration();
+        quiet.SetConfigurationProperty(Lib.Feature.SuppressXpathWarnings, true);
+        Assert.Empty(ParserWarnings(quiet));
+    }
+
+    [Fact]
+    public void AFunctionThatCallsFunctionsKeepsItsDeclaredResultType()
+    {
+        // Java UserFunction.getResultType infers the type from the body only when it contains no
+        // user function calls.
+        var plain = new UserFunction { Body = Literal.MakeLiteral(Int64Value.MakeIntegerValue(1)) };
+        Assert.Equal(BuiltInAtomicType.Integer, plain.ResultType.PrimaryType);
+        var call = new UserFunctionCall();
+        call.SetStaticType(SequenceType.SingleInteger);
+        var calling = new UserFunction { Body = call };
+        Assert.Same(SequenceType.AnySequence, calling.ResultType);
+    }
+
+    [Theory]
+    [InlineData("function-lookup(xs:QName('fn:true'), 0)")]
+    [InlineData("apply(concat#2, ['a', 'b'])")]
+    [InlineData("for $x in 1 return $x")]
+    public void FunctionLookupAndApplyCountAsCallsOnFunctions(string xpath)
+    {
+        // Java ExpressionTool.refersToVariableOrFunction, which keeps a filter that uses them from
+        // being evaluated early.
+        var env = new IndependentContext(_proc.Implementation);
+        var exp = ExpressionTool.Make(xpath, env, 0, Tokenizer.EndOfInput);
+        Assert.True(ExpressionTool.RefersToVariableOrFunction(exp));
+    }
+
+    [Fact]
+    public void ALiteralRefersToNothing()
+    {
+        var env = new IndependentContext(_proc.Implementation);
+        Assert.False(ExpressionTool.RefersToVariableOrFunction(ExpressionTool.Make("1 + 2", env, 0, Tokenizer.EndOfInput)));
+    }
+}

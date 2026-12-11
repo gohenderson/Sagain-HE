@@ -15,10 +15,14 @@ namespace Saxon.Expr.Parser;
 
 /// <summary>Helpers for working with expressions.</summary>
 /// <remarks>
-/// Ported in part, as the core of XPath needs it. Not yet ported: the helpers for code injection,
-/// tail calls, user functions, templates, streaming, <c>current()</c>, variable replacement
-/// (<c>replaceVariableReferences</c>), and the branches of the ported helpers for FLWOR expressions, XSLT instructions
-/// and patterns.
+/// Not ported: the helpers for XQuery Update (<c>isNotAllowedInUpdatingContext</c>) and
+/// streaming (<c>clearStreamabilityData</c>); <c>markTailFunctionCalls</c>, a wrapper for
+/// <see cref="Expression.MarkTailFunctionCalls"/>, which callers use directly; and
+/// <c>getBaseURI</c> and <c>getCurrentDirectory</c>, which only the unported
+/// <c>RetainedStaticContext.getStaticBaseUri</c> uses. Nothing in Saxon-HE calls <c>containsLocalParam</c>,
+/// <c>containsSubexpression</c>, <c>computeEvaluationModesForUserFunctionCalls</c>,
+/// <c>hasTwoOrMoreOperands</c>, <c>isLocalConstructor</c> or <c>indent</c>, and
+/// <c>validateTree</c> is a debugging aid, so they aren't ported either.
 /// </remarks>
 public static class ExpressionTool
 {
@@ -695,15 +699,27 @@ public static class ExpressionTool
         return found;
     }
 
-    /// <summary>Whether an expression refers to a variable or calls a function.</summary>
+    /// <summary>
+    /// Whether an expression refers to a variable, binds one, or calls a function or template
+    /// (a user function, <c>xsl:call-template</c>, <c>xsl:apply-templates</c>,
+    /// <c>xsl:apply-imports</c>, <c>function-lookup</c> or <c>apply</c>).
+    /// </summary>
     /// <param name="exp">The expression to search.</param>
-    /// <remarks>
-    /// The Java also looks for user function calls, templates, <c>function-lookup</c> and
-    /// <c>apply</c>; none of those is ported yet, so the port looks for variable references and
-    /// bindings.
-    /// </remarks>
     public static bool RefersToVariableOrFunction(Expression exp) =>
-        Contains(exp, false, e => e is VariableReference || e is IBinding);
+        Contains(exp, false, e => e is VariableReference
+                                  || e is UserFunctionCall
+                                  || e is IBinding
+                                  || e is CallTemplate
+                                  || e is ApplyTemplates
+                                  || e is ApplyImports
+                                  || IsCallOnSystemFunction(e, "function-lookup")
+                                  || e.IsCallOn<ApplyFn>());
+
+    /// <summary>Whether an expression is a static call on a function with a local name.</summary>
+    /// <param name="e">The expression.</param>
+    /// <param name="localName">The function's local name.</param>
+    public static bool IsCallOnSystemFunction(Expression e, string localName) =>
+        e is StaticFunctionCall sfc && sfc.FunctionName is { } name && name.LocalPart == localName;
 
     /// <summary>Points the references to one variable binding at another.</summary>
     /// <param name="exp">The expression to search.</param>

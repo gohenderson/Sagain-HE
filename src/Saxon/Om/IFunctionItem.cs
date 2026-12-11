@@ -12,8 +12,8 @@ namespace Saxon.Om;
 /// <summary>A function item: an item that can be called (and the base of maps and arrays).</summary>
 /// <remarks>
 /// Not ported: <c>deepEquals</c> (Saxon's own deep equality, <c>SaxonDeepEqual</c>, which only
-/// the DOM wrapper uses), <c>getAnnotations</c> (XPath has no function annotations; XQuery's
-/// come with XQuery) and <c>export</c> (SEF files).
+/// the DOM wrapper uses), <c>getAnnotations</c> (in Saxon-HE the only annotation handler accepts every
+/// assertion in a function test, and <c>fn:function-annotations</c> is XPath 4.0's) and <c>export</c> (SEF files).
 /// </remarks>
 public interface IFunctionItem : IItem, ICallable
 {

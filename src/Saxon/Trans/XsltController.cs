@@ -48,6 +48,21 @@ public class XsltController : Controller
     /// <c>saxon:trace="yes"</c>, made when first needed.</summary>
     public Trace.TemplateRuleTraceListener? TemplateRuleTraceListener { get; set; }
 
+    /// <inheritdoc/>
+    /// <remarks>Also forgets the principal result's destinations and the message counts.</remarks>
+    protected override void ClearPerTransformationData()
+    {
+        base.ClearPerTransformationData();
+        lock (this)
+        {
+            _allOutputDestinations = null;
+        }
+        lock (_messageCounters)
+        {
+            _messageCounters.Clear();
+        }
+    }
+
     /// <summary>Counts a message with a given error code.</summary>
     /// <param name="code">The message's error code.</param>
     public void IncrementMessageCounter(StructuredQName code)
@@ -243,23 +258,32 @@ public class XsltController : Controller
         {
             throw new ArgumentNullException(nameof(source));
         }
-        var dest = PrepareOutputReceiver(destination);
-        var initialContext = NewXPathContext();
-        initialContext.Origin = this;
-        var mode = InitialMode;
-        if (Executable is PreparedStylesheet pss && !pss.IsEligibleInitialMode(_initialMode))
+        CheckReadiness();
+        try
         {
-            throw new XPathException("Requested initial mode " + mode.ModeName.DisplayName + " is not public or final", "XTDE0045");
+            var dest = PrepareOutputReceiver(destination);
+            var initialContext = NewXPathContext();
+            initialContext.Origin = this;
+            var mode = InitialMode;
+            if (Executable is PreparedStylesheet pss && !pss.IsEligibleInitialMode(_initialMode))
+            {
+                throw new XPathException("Requested initial mode " + mode.ModeName.DisplayName + " is not public or final", "XTDE0045");
+            }
+            var ordinaryParams = _initialTemplateParams is null ? null : new ParameterSet(_initialTemplateParams);
+            var tunnelParams = _initialTemplateTunnelParams is null ? null : new ParameterSet(_initialTemplateTunnelParams);
+            // The applicable accumulators of a source document are those of the initial mode
+            var finalMode = mode;
+            initialContext.TrackFocus(new ItemMappingIterator(source.Iterate(), item => PreprocessInput(item, finalMode)));
+            initialContext.SetCurrentMode(_initialMode);
+            initialContext.SetCurrentComponent(_initialMode);
+            Expression.DispatchTailCall(mode.ApplyTemplates(ordinaryParams, tunnelParams, null, dest, initialContext, Expr.Parser.Loc.None));
+            dest.Close();
         }
-        var ordinaryParams = _initialTemplateParams is null ? null : new ParameterSet(_initialTemplateParams);
-        var tunnelParams = _initialTemplateTunnelParams is null ? null : new ParameterSet(_initialTemplateTunnelParams);
-        // The applicable accumulators of a source document are those of the initial mode
-        var finalMode = mode;
-        initialContext.TrackFocus(new ItemMappingIterator(source.Iterate(), item => PreprocessInput(item, finalMode)));
-        initialContext.SetCurrentMode(_initialMode);
-        initialContext.SetCurrentComponent(_initialMode);
-        Expression.DispatchTailCall(mode.ApplyTemplates(ordinaryParams, tunnelParams, null, dest, initialContext, Expr.Parser.Loc.None));
-        dest.Close();
+        finally
+        {
+            InUse = false;
+            BaseOutputUri = null;
+        }
     }
 
     /// <summary>
@@ -277,31 +301,39 @@ public class XsltController : Controller
         {
             throw new ArgumentNullException(nameof(initialTemplateName));
         }
-        var dest = PrepareOutputReceiver(destination);
-        var initialContext = NewXPathContext();
-        initialContext.Origin = this;
-        if (GlobalContextValue is not null)
+        CheckReadiness();
+        try
         {
-            initialContext.CurrentIterator = new Tree.Iter.ManualIterator(GlobalContextValue.Head());
+            var dest = PrepareOutputReceiver(destination);
+            var initialContext = NewXPathContext();
+            initialContext.Origin = this;
+            if (GlobalContextValue is not null)
+            {
+                initialContext.CurrentIterator = new Tree.Iter.ManualIterator(GlobalContextValue.Head());
+            }
+            var ordinaryParams = _initialTemplateParams is null ? null : new ParameterSet(_initialTemplateParams);
+            var tunnelParams = _initialTemplateTunnelParams is null ? null : new ParameterSet(_initialTemplateTunnelParams);
+            var pack = (Style.StylesheetPackage)Executable!.TopLevelPackage!;
+            var initialComponent = pack.GetComponent(new SymbolicName(StandardNames.XslTemplate, initialTemplateName))
+                ?? throw new XPathException("Template " + initialTemplateName.DisplayName + " does not exist", "XTDE0040");
+            if (!pack.IsImplicitPackage && initialComponent.Visibility is not (Visibility.Public or Visibility.Final))
+            {
+                throw new XPathException("Template " + initialTemplateName.DisplayName + " is " +
+                                         initialComponent.Visibility.ToString().ToLowerInvariant(), "XTDE0040");
+            }
+            var t = (NamedTemplate)initialComponent.Actor;
+            var c2 = initialContext.NewContext();
+            c2.SetCurrentComponent(initialComponent);
+            c2.OpenStackFrame(t.StackFrameMap!);
+            c2.SetLocalParameters(ordinaryParams);
+            c2.SetTunnelParameters(tunnelParams);
+            Expression.DispatchTailCall(t.Expand(dest, c2));
+            dest.Close();
         }
-        var ordinaryParams = _initialTemplateParams is null ? null : new ParameterSet(_initialTemplateParams);
-        var tunnelParams = _initialTemplateTunnelParams is null ? null : new ParameterSet(_initialTemplateTunnelParams);
-        var pack = (Style.StylesheetPackage)Executable!.TopLevelPackage!;
-        var initialComponent = pack.GetComponent(new SymbolicName(StandardNames.XslTemplate, initialTemplateName))
-            ?? throw new XPathException("Template " + initialTemplateName.DisplayName + " does not exist", "XTDE0040");
-        if (!pack.IsImplicitPackage && initialComponent.Visibility is not (Visibility.Public or Visibility.Final))
+        finally
         {
-            throw new XPathException("Template " + initialTemplateName.DisplayName + " is " +
-                                     initialComponent.Visibility.ToString().ToLowerInvariant(), "XTDE0040");
+            InUse = false;
         }
-        var t = (NamedTemplate)initialComponent.Actor;
-        var c2 = initialContext.NewContext();
-        c2.SetCurrentComponent(initialComponent);
-        c2.OpenStackFrame(t.StackFrameMap!);
-        c2.SetLocalParameters(ordinaryParams);
-        c2.SetTunnelParameters(tunnelParams);
-        Expression.DispatchTailCall(t.Expand(dest, c2));
-        dest.Close();
     }
 
     private Event.ComplexContentOutputter PrepareOutputReceiver(Event.IReceiver destination)

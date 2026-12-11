@@ -21,11 +21,19 @@ namespace Saxon.Query;
 /// <see cref="DynamicQueryContext"/>.
 /// </summary>
 /// <remarks>
-/// Not ported yet: <c>run</c>, which serializes the result to a JAXP <c>Result</c> by push
-/// evaluation, and <c>evaluate</c> and <c>evaluateSingle</c>, which convert the items to Java
-/// objects; <see cref="Iterator"/> gives the items. Not ported: streaming and XQuery Update
-/// (Saxon-EE), the error reporter (errors are thrown), <c>explain</c> and
-/// <c>explainPathMap</c>.
+/// <see cref="Run"/> sends the result to a receiver; the API's destinations make the
+/// serializer that the Java's <c>run</c> makes from a JAXP <c>Result</c>
+/// (<c>validateOutputProperties</c>, <c>closeStreamIfNecessary</c>). The pull and push
+/// evaluators are made by <see cref="Iterator"/> and <see cref="Run"/>
+/// (<c>makePullEvaluator</c>, <c>makePushEvaluator</c>, <c>processQuery</c>), and
+/// <see cref="Expression"/> stands for <c>getChildExpression</c> and <c>setChildExpression</c>.
+/// Not ported: <c>evaluate</c> and <c>evaluateSingle</c>, which convert the items to Java
+/// objects (<see cref="Iterator"/> gives the items); streaming (<c>runStreamed</c>) and XQuery
+/// Update (<c>runUpdate</c>), which need Saxon-EE; the <c>ErrorReportingIterator</c>, which reports
+/// an error in the result to the error reporter before throwing it (errors are thrown); and <c>explain</c> and
+/// <c>explainPathMap</c>. <c>getExternalVariableNames</c>, which nothing calls, isn't ported:
+/// it lists the slots of the query body's stack frame, which hold its local variables (the
+/// external variables are global variables).
 /// </remarks>
 public class XQueryExpression : ILocation, Trace.ITraceableComponent
 {

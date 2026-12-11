@@ -17,9 +17,13 @@ namespace Saxon.Expr.Instruct;
 /// the action once for each item of the select expression, with that item as the focus.
 /// </summary>
 /// <remarks>
-/// Ported so far for XPath only. Not yet ported: XSLT's <c>separator</c> attribute (which needs
-/// text-node orphans), multi-threading (a Saxon-EE feature reached through the optimizer),
-/// update evaluation, streaming and export.
+/// Not ported: XSLT 4.0's <c>separator</c> attribute (<c>setSeparatorExpression</c>,
+/// <c>getSeparatorExpression</c>, <c>makeSeparator</c>), which needs Saxon-PE; multi-threading
+/// (<c>getThreads</c>, <c>setThreads</c>, <c>getNumberOfThreadsExpression</c>,
+/// <c>explainThreads</c>), which is Saxon-EE's; XQuery Update (<c>checkForUpdatingSubexpressions</c>,
+/// <c>elaborateForUpdate</c>); checking content against a schema type
+/// (<c>checkPermittedContents</c>, Saxon-EE); streaming (<c>getStreamerName</c>); and
+/// <c>export</c>.
 /// </remarks>
 public class ForEach : Instruction, IContextSwitchingExpression
 {
