@@ -38,11 +38,13 @@ The script warns when a header names a Java file `java/` doesn't have.
 
 ## The numbers
 
-- **Lines**: every line of the file, or, with the page's "Code lines" switch, the lines left
-  after blank lines and comments are taken out.
-- **% diff**: (C# lines − Java lines) / Java lines. Its color and bar height in the chart go
-  from green (0%) through amber to red (100% or more); a row with no file on the other side is
-  dark red, and a left-out one gray. Sorting by it sorts by size, ignoring the sign, with a
+- **Lines**: by default the lines left after blank lines and comments are taken out ("Count:
+  Code lines"), or every line of the file ("All lines"). Code lines are the default because
+  Saxon's Javadoc is often longer than the port's XML documentation, which made nearly every
+  file look much shorter in C#.
+- **% diff**: (C# lines − Java lines) / Java lines. Its color in the chart goes from green (0%)
+  through amber to red (100% or more); a row with no file on the other side is dark red, and a
+  left-out one gray. Sorting by it sorts by size, ignoring the sign, with a
   missing side as the largest.
 - **Members**: how many of the Java file's types, constructors and methods have a C#
   counterpart (below), as "matched/total", sorting and filtering by the percentage. The chart
@@ -54,7 +56,11 @@ The script warns when a header names a Java file `java/` doesn't have.
 ## The page
 
 - Click a column header to sort by it (again to reverse); shift-click to add it as the next
-  sort key. The chart is drawn in the table's order, first row on the left.
+  sort key. The chart is drawn in the table's order, first row on the left. By default every bar
+  is full height, so the color alone shows the difference ("Bars: Height shows it" makes taller
+  bars worse, as before), and each bar is as wide as its file's share of the Java lines ("Width:
+  Per file" makes them all as wide). So the chart's colors are in proportion to how much of
+  Saxon is in each state, not how many files.
 - Filters, which narrow the chart as well as the table:
   - a box under each column header. Number columns take comparisons: `>50`, `<=10`, `=0`,
     `!=1`, a range `10-50`, and commas for "any of" (`<5, >200`). The % diff filter compares
@@ -63,7 +69,8 @@ The script warns when a header names a Java file `java/` doesn't have.
     appear, `!word` for one that mustn't, and `(empty)` / `!(empty)` (for example, notes not
     written yet);
   - the search box, which matches paths, statuses and notes in any column;
-  - the tiles at the top, which show or hide each status.
+  - the tiles at the top, which show or hide each status. Each tile also gives its share of the
+    Java lines.
   "Clear filters" resets them all.
 - **Compare** opens both files side by side, read from GitHub (raw.githubusercontent.com) at
   the commit the report was built from, or `main` if that commit isn't on GitHub. "Aligned by
