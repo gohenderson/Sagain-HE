@@ -9,6 +9,8 @@ A transparent, idiomatic C#/.NET port of Saxon-HE 13.1, the open-source XSLT 3.0
 
 **Status:** Alpha. Most of Saxon-HE 13.1 is ported: XPath 3.1 and its built-in functions, XQuery 3.1, XSLT 3.0 (including packages, accumulators, `xsl:merge`, `xsl:evaluate` and `fn:transform`), serialization, the `Saxon.Api` API (which follows SaxonCS's), and the `sagain` command line. CI runs the W3C QT3 and XSLT 3.0 test suites against the port and reports their pass rates (TESTING.md, "Conformance").
 
+The [port report](https://gohenderson.github.io/Sagain-HE/) lists every Java file beside the C# ported from it, with line counts and a side-by-side compare, rebuilt whenever `main` changes.
+
 Ported functionality is checked against the original Java implementation. See [ARCHITECTURE.md](ARCHITECTURE.md) for the implementation plan and porting conventions.
 
 ## The name
@@ -36,6 +38,7 @@ This repository is based on the [upstream Saxon-HE repository](https://github.co
 - [RELEASING.md](RELEASING.md): Release process.
 - [SECURITY.md](SECURITY.md): Vulnerability reporting and repository security practices.
 - [SAXON-BUGS.md](SAXON-BUGS.md): Bugs found in Saxon's Java while porting, and how the port handles them.
+- [Port report](https://gohenderson.github.io/Sagain-HE/): Every Java file beside its C# port (built by `tools/port-report/`).
 - [UPSTREAM.md](UPSTREAM.md): Saxonica's original README for the upstream repository.
 
 ## Project status and affiliation
