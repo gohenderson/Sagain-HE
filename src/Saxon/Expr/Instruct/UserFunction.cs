@@ -17,14 +17,24 @@ using Saxon.Value;
 namespace Saxon.Expr.Instruct;
 
 /// <summary>
-/// A user-defined function: in XPath, the function an inline function expression
-/// (<c>function($x) { $x + 1 }</c>) makes. It is a function item.
+/// A user-defined function: an <c>xsl:function</c>, a function declared in a query's prolog,
+/// or the function an inline function expression (<c>function($x) { $x + 1 }</c>) makes. It
+/// is a function item.
 /// </summary>
 /// <remarks>
-/// In part, for XPath's inline functions: XSLT's and XQuery's functions (components,
-/// visibility, streamability, tail calls, inlining, updating functions, push
-/// evaluation and keyword arguments) come with XSLT and XQuery; <c>export</c> (SEF files)
-/// isn't ported.
+/// Not ported: annotations on the function item (<c>getAnnotations</c>, <c>setAnnotations</c>),
+/// as Saxon-HE's only annotation handler accepts every assertion and <c>fn:function-annotations</c>
+/// is XPath 4.0's; inlining (<c>isInlineable</c>, <c>setInlineable</c>, <c>markAsInlined</c>),
+/// which the port's optimizer doesn't do; updating functions (<c>setUpdating</c>,
+/// <c>isUpdating</c>, <c>setIxslUpdating</c>, <c>callUpdating</c>), which need XQuery Update or
+/// Saxon-JS; streamability (<c>setDeclaredStreamability</c>, <c>getDeclaredStreamability</c>,
+/// <c>prepareForStreaming</c>), push evaluation (<c>process</c>), <c>export</c> and
+/// <c>isExportable</c> (SEF files), <c>deepEquals</c> (Saxon's own deep equality), and XPath 4.0's
+/// optional parameters (<c>setArityRange</c>, <c>getDefaultValueExpression</c>,
+/// <c>makeExpandedArgumentArray</c>) with the <c>FunctionDefinition</c> interface
+/// (<c>getNumberOfParameters</c>, <c>getParameterName</c>). <c>acceptsNodesWithoutAtomization</c>
+/// isn't ported, as nothing calls it. The Java's <c>Determinism</c> is
+/// <see cref="FunctionDeterminism"/>.
 /// </remarks>
 public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITraceableComponent
 {
@@ -177,20 +187,23 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
     }
 
     /// <summary>
-    /// The result type: the declared one or, when that is <c>item()*</c>, the body's static type
-    /// (which the Java takes only when the body calls no user functions, which XPath can't).
+    /// The result type: the declared one or, when that is <c>item()*</c>, the body's static type,
+    /// taken only when the body calls no user functions (to keep recursion from going round).
     /// </summary>
     public SequenceType ResultType
     {
         get
         {
-            if (ReferenceEquals(_resultType, SequenceType.AnySequence) && Body is not null)
+            if (ReferenceEquals(_resultType, SequenceType.AnySequence) && Body is not null && !ContainsUserFunctionCalls(Body))
             {
                 _resultType = SequenceType.MakeSequenceType(Body.ItemType, Body.Cardinality);
             }
             return _resultType;
         }
     }
+
+    private static bool ContainsUserFunctionCalls(Expression exp) =>
+        exp is UserFunctionCall || exp.Operands().Any(o => ContainsUserFunctionCalls(o.ChildExpression));
 
     /// <summary>The declared result type.</summary>
     public SequenceType DeclaredResultType => _declaredResultType;

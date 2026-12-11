@@ -19,16 +19,25 @@ namespace Saxon;
 /// current date and time, the implicit timezone, and how the focus is tracked.
 /// </summary>
 /// <remarks>
-/// Ported so far: what XPath evaluation needs, the global variables, parameters and context
-/// item of XQuery, and space stripping of source documents built by
-/// <see cref="MakeSourceTree(Lib.Source)"/> or <c>doc()</c>. The rest of the Java class (the principal
-/// result, resource resolvers and error reporting) comes with the XSLT API. Supplied trees aren't wrapped to strip them (the Java's
-/// <c>SpaceStrippedDocument</c> isn't ported). A supplied global context item isn't checked against the
-/// configuration (there is one configuration class) or for schema validation (Saxon-EE).
+/// <para>A controller can be reused for one transformation after another, but not by two at
+/// once: <see cref="CheckReadiness"/> and <see cref="ClearPerTransformationData"/> reset what
+/// each run leaves behind. The document pool is kept (<see cref="ClearDocumentPool"/> empties
+/// it).</para>
+/// <para>Not ported: <c>reset</c> (JAXP's <c>Transformer.reset</c>); choosing the tree model
+/// (<c>setModel</c>, <c>getModel</c>, <c>makeBuilder</c>), as source trees are TinyTrees;
+/// turning off whitespace stripping of supplied trees (<c>setStripSourceTrees</c>,
+/// <c>isStripSourceTree</c>); schema validation (<c>setSchemaValidationMode</c>,
+/// <c>getSchemaValidationMode</c>, <c>isStylesheetStrippingTypeAnnotations</c>), which needs
+/// Saxon-EE; and the multi-threaded and memoizing focus trackers
+/// (<c>setMultithreadedFocusTrackerFactory</c>, <c>setMemoizingFocusTrackerFactory</c>), which
+/// Saxon-EE's optimizer uses. Errors are reported by the API that catches them (for example
+/// <see cref="Api.Xslt30Transformer"/>), not by the controller's <c>handleXPathException</c>.</para>
 /// </remarks>
 public class Controller : IContextOriginator
 {
     private DateTimeValue? _currentDateTime;
+    private bool _dateTimePreset;
+    private bool _globalContextValuePreset;
     private Func<ISequenceIterator, IFocusIterator> _focusTrackerFactory = FocusTrackingIterator.Track;
 
     /// <summary>A controller for an executable.</summary>
@@ -307,16 +316,34 @@ public class Controller : IContextOriginator
     }
 
     /// <summary>The documents this evaluation has loaded (by <c>doc()</c>), by their URIs.</summary>
-    public DocumentPool DocumentPool { get; } = new();
+    public DocumentPool DocumentPool { get; private set; } = new();
+
+    /// <summary>
+    /// Empties the document pool, dropping the key indexes built for its documents. The pool isn't
+    /// emptied between transformations, as documents they share are worth keeping, but this can
+    /// be useful when a controller is reused for unrelated ones.
+    /// </summary>
+    public void ClearDocumentPool()
+    {
+        if (Executable is not null)
+        {
+            foreach (var pack in Executable.Packages)
+            {
+                DocumentPool.DiscardIndexes(pack.KeyManager);
+            }
+        }
+        DocumentPool = new DocumentPool();
+    }
 
     private Trans.StylesheetCache? _stylesheetCache;
+    private readonly object _stylesheetCacheLock = new();
 
     /// <summary>The stylesheets <c>fn:transform</c> has compiled while this controller ran.</summary>
     public Trans.StylesheetCache StylesheetCache
     {
         get
         {
-            lock (DocumentPool)
+            lock (_stylesheetCacheLock)
             {
                 return _stylesheetCache ??= new Trans.StylesheetCache();
             }
@@ -371,6 +398,68 @@ public class Controller : IContextOriginator
             throw new Trans.XPathException("No timezone is present in supplied value of current date/time");
         }
         _currentDateTime = dateTime;
+        _dateTimePreset = true;
+    }
+
+    /// <summary>
+    /// Whether a transformation is running: set by <see cref="CheckReadiness"/> and cleared when
+    /// the transformation ends, so a controller isn't used recursively or by two threads at once.
+    /// </summary>
+    protected bool InUse { get; set; }
+
+    /// <summary>
+    /// Readies the controller for a transformation, which must reset <see cref="InUse"/> when it
+    /// ends: forgets the data of the previous one (<see cref="ClearPerTransformationData"/>) and,
+    /// unless it was set by <see cref="SetCurrentDateTime"/>, the current date and time.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The controller is already in use.</exception>
+    /// <exception cref="Trans.XPathException">There's no executable.</exception>
+    protected void CheckReadiness()
+    {
+        if (InUse)
+        {
+            throw new InvalidOperationException("The Controller is being used recursively or concurrently. This is not permitted.");
+        }
+        InUse = true;
+        ClearPerTransformationData();
+        if (Executable is null)
+        {
+            throw new Trans.XPathException("Stylesheet has not been prepared");
+        }
+        if (!_dateTimePreset)
+        {
+            _currentDateTime = null; // reset at start of each transformation
+        }
+    }
+
+    /// <summary>
+    /// Forgets what one transformation leaves behind, so a controller can be reused serially: the
+    /// user data and remembered <c>xsl:number</c> results, the principal result, paused tracing,
+    /// the stylesheet cache, the local key indexes, and the global context item unless it was set
+    /// by <see cref="SetGlobalContextItem(IItem?, bool)"/>.
+    /// </summary>
+    protected virtual void ClearPerTransformationData()
+    {
+        lock (_userDataLock)
+        {
+            _userDataTable.Clear();
+            _lastRememberedNode = null;
+            _lastRememberedNumber = -1;
+        }
+        PrincipalResult = null;
+        _tracingPaused = false;
+        lock (_stylesheetCacheLock)
+        {
+            _stylesheetCache = null;
+        }
+        lock (_localIndexesLock)
+        {
+            _localIndexes = null;
+        }
+        if (!_globalContextValuePreset)
+        {
+            GlobalContextValue = null;
+        }
     }
 
     /// <summary>The implicit timezone, in minutes: the current date and time's.</summary>
@@ -549,6 +638,7 @@ public class Controller : IContextOriginator
                 "Source document and stylesheet must use the same or compatible Configurations", "SXXP0004");
         }
         GlobalContextValue = (IGroundedValue?)contextItem;
+        _globalContextValuePreset = true;
     }
 
     /// <summary>
@@ -688,7 +778,11 @@ public class Controller : IContextOriginator
     }
 
     /// <summary>Removes the global context item.</summary>
-    public void ClearGlobalContextItem() => GlobalContextValue = null;
+    public void ClearGlobalContextItem()
+    {
+        GlobalContextValue = null;
+        _globalContextValuePreset = false;
+    }
 
     /// <summary>The global context item, or null.</summary>
     /// <exception cref="InvalidOperationException">The global context value isn't a single item.</exception>

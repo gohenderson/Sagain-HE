@@ -19,9 +19,14 @@ namespace Saxon.Query;
 /// <see cref="UserFunction"/> that's called, and binds the calls made before then.
 /// </summary>
 /// <remarks>
-/// Not ported: memo functions (<c>saxon:memo-function</c>), parameters' default values
-/// (XQuery 4.0), updating functions (XQuery Update, which needs Saxon-EE), tracing, extracting
-/// global variables (Saxon-EE), tail calls, and <c>explain</c>.
+/// Not ported: memo functions (<c>setMemoFunction</c>, <c>isMemoFunction</c>), as the parser
+/// ignores <c>saxon:memo-function</c> with Saxon-HE's warning; parameters' default values
+/// (<c>getDefaultValueExpression</c>, <c>setDefaultValueExpression</c>) and the
+/// <c>FunctionDefinition</c> interface, which are XQuery 4.0's; updating functions
+/// (<c>setUpdating</c>, <c>isUpdating</c>), which need XQuery Update and Saxon-EE; the
+/// properties for diagnostics (<c>getProperty</c>, <c>getProperties</c>,
+/// <c>getHostLanguage</c>, <c>getNamespaceResolver</c>), which nothing in Saxon-HE reads; and
+/// <c>explain</c>.
 /// </remarks>
 public class XQueryFunction : IDeclaration
 {

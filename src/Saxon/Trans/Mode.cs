@@ -21,8 +21,14 @@ namespace Saxon.Trans;
 /// match (its built-in rule set).
 /// </summary>
 /// <remarks>
-/// Not ported: streaming, exporting and explaining a mode, and the codes for exported built-in rule sets
-/// (<c>getCodeForBuiltInRuleSet</c>, <c>getBuiltInRuleSetForCode</c>).
+/// Not ported: exporting and explaining a mode (<c>export</c>, <c>exportUseAccumulators</c>,
+/// <c>exportTemplateRules</c>, <c>explain</c>, <c>explainTemplateRules</c>) and the codes for
+/// exported built-in rule sets (<c>getCodeForBuiltInRuleSet</c>,
+/// <c>getBuiltInRuleSetForCode</c>), which are for SEF files. <c>setStreamable</c> is the setter of
+/// <see cref="IsDeclaredStreamable"/>; <c>RuleFilter</c> and <c>RuleAction</c> are delegates;
+/// <c>handleRuleNotNull</c> and its <c>RuleInfo</c> result are inlined in
+/// <see cref="ApplyTemplates"/>; and the Java's <c>checkMustByUntyped</c> is
+/// <c>CheckMustBeUntyped</c>.
 /// </remarks>
 public abstract class Mode : Actor
 {
@@ -121,6 +127,9 @@ public abstract class Mode : Actor
 
     /// <inheritdoc/>
     public override SymbolicName SymbolicName => new(StandardNames.XslMode, ModeName);
+
+    /// <summary>The mode's name, as the name of the object it is (for diagnostics).</summary>
+    public StructuredQName ObjectName => ModeName;
 
     /// <summary>Whether the mode has no rules, and wasn't declared.</summary>
     public abstract bool IsEmpty { get; }

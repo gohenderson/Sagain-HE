@@ -89,6 +89,23 @@ public sealed class DocumentPool
         }
     }
 
+    /// <summary>Drops the key indexes a key manager holds for the documents in the pool.</summary>
+    /// <param name="keyManager">The key manager.</param>
+    public void DiscardIndexes(Trans.KeyManager keyManager)
+    {
+        if (keyManager is null)
+        {
+            throw new ArgumentNullException(nameof(keyManager));
+        }
+        lock (_lock)
+        {
+            foreach (var doc in _documentNameMap.Values)
+            {
+                keyManager.ClearDocumentIndexes(doc);
+            }
+        }
+    }
+
     /// <summary>Whether a document is in the pool.</summary>
     /// <param name="doc">The document.</param>
     public bool Contains(ITreeInfo doc)

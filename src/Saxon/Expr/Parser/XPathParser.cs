@@ -32,22 +32,23 @@ namespace Saxon.Expr.Parser;
 /// <see cref="Tokenizer"/> for the lexical analysis.
 /// </summary>
 /// <remarks>
-/// <para>Ported so far: the core of XPath 2.0, 3.0 and 3.1, that is literals, variables, the
-/// context item, parentheses, sequences, <c>for</c>, <c>let</c>, <c>some</c>, <c>every</c>,
-/// <c>if</c>, the arithmetic, comparison, logical, range, node-set and simple map operators,
-/// <c>cast as</c> and <c>castable as</c> to built-in atomic types, <c>instance of</c> and
-/// <c>treat as</c>, path expressions, axis steps with name and kind tests, predicates, static
-/// function calls and <c>||</c>.</para>
-/// <para>Constructs whose expressions aren't ported yet throw <see cref="NotSupportedException"/>:
-/// named function references and inline functions, partial application, casts to list and union
-/// types, maps, arrays, lookups, arrows, dynamic function calls, and function, map
-/// and array types. The
-/// XQuery and XSLT pattern subclasses, the accelerator and the code injector aren't ported.</para>
+/// <para>Ported: the XPath 3.1 grammar, which <see cref="Query.XQueryParser"/> and
+/// <see cref="Pattern.PatternParser"/> extend, and the code injector used for tracing.</para>
 /// <para>XPath 4.0 syntax needs Saxon-PE, so in Saxon-HE asking for it throws a
-/// <see cref="LicenseException"/>, as the Java does; the 4.0 branches of the parser aren't
-/// ported for that reason.</para>
-/// <para>Warnings are always reported: the configuration's <c>SUPPRESS_XPATH_WARNINGS</c>
-/// feature isn't ported yet.</para>
+/// <see cref="LicenseException"/>, as the Java does. The 4.0 branches of the parser aren't
+/// ported for that reason (<c>parseRecordType</c>, <c>parseEnumType</c>, <c>parseJNodeType</c>,
+/// <c>parseStringTemplate</c>, <c>parseMethodCall</c>, <c>parseMappingArrowPostfix</c>,
+/// <c>parseFilterExprAM</c>, <c>parseFocusFunction</c>, <c>parseUnionNodeTest</c>,
+/// <c>parseBracedActions</c>, <c>parseDeepUpdateExpression</c>, <c>makeOtherwiseExpression</c>,
+/// <c>isAllowArgumentKeywords</c>); the few places that could reach one throw
+/// <see cref="NotSupportedException"/>.</para>
+/// <para>Saxon-HE's <c>ParserExtension</c> is folded into the parser, so it can't be replaced
+/// (<c>setParserExtension</c>, <c>handleExternalFunctionDeclaration</c>). Not ported: the
+/// accelerator (<c>Accelerator</c>, <c>setAccelerator</c>), the diagnostics for calls to Java and .NET methods
+/// (<c>diagnoseCallToJavaMethod</c>, <c>diagnoseCallToCliMethod</c>), which need reflexive
+/// extension functions, and <c>setRangeVariableStack</c>, which nothing in Saxon-HE calls.
+/// <c>isNamespaceTestAllowed</c> isn't needed, as XPath 2.0 isn't supported.
+/// <c>parseConstant</c> is in <see cref="Query.XQueryParser"/>, its only user.</para>
 /// </remarks>
 public class XPathParser
 {
@@ -317,9 +318,12 @@ public class XPathParser
         {
             throw new ArgumentNullException(nameof(message));
         }
-        var s = T.RecentText(-1);
-        var prefix = (message.StartsWith("...", StringComparison.Ordinal) ? "near" : "in") + ' ' + Err.Wrap(s) + ":\n    ";
-        _env.IssueWarning(prefix + message, errorCode, MakeLocation());
+        if (!_env.Configuration.GetBooleanProperty(Lib.Feature.SuppressXpathWarnings))
+        {
+            var s = T.RecentText(-1);
+            var prefix = (message.StartsWith("...", StringComparison.Ordinal) ? "near" : "in") + ' ' + Err.Wrap(s) + ":\n    ";
+            _env.IssueWarning(prefix + message, errorCode, MakeLocation());
+        }
     }
 
     /// <summary>Sets the language and its version.</summary>
@@ -1252,7 +1256,6 @@ public class XPathParser
     /// <summary>Parses an ItemType.</summary>
     /// <returns>The item type.</returns>
     /// <exception cref="XPathException">A syntax or static error.</exception>
-    /// <exception cref="NotSupportedException">A function, map or array type, or an annotation.</exception>
     /// <remarks>
     /// XPath 4.0's types (<c>gnode()</c>, <c>jnode()</c>, <c>fn()</c>, records, enumerations,
     /// choices and type aliases) need Saxon-PE, so they aren't ported.

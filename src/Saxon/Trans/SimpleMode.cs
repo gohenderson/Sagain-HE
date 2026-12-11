@@ -23,11 +23,17 @@ namespace Saxon.Trans;
 /// an item are tested.
 /// </summary>
 /// <remarks>
-/// Not ported: accumulators (<c>use-accumulators</c>), streaming, exporting and explaining
-/// rules, the rule optimizer hooks (which do nothing in Saxon-HE), and the XSLT 4.0 <c>on-no-match="shallow-copy-all"</c> and
-/// <c>as</c> properties (<c>ShallowCopyAllRuleSet</c>, <c>RuleSetWithTypeCheck</c>).
-/// Adding a rule takes the precedence and minimum import precedence rather than the
-/// stylesheet module they come from (<c>StylesheetModule</c> comes with the compiler).
+/// Not ported: streaming (<c>prepareStreamability</c>, <c>computeStreamability</c>,
+/// <c>invertStreamableTemplates</c>), exporting and explaining rules
+/// (<c>exportTemplateRules</c>, <c>explainTemplateRules</c>, <c>RuleGroupAction</c>,
+/// <c>RuleGroupExplainAction</c>, <c>setGroup</c>), the rule optimizer hook
+/// (<c>optimizeRules</c>, which does nothing in Saxon-HE), and the XSLT 4.0
+/// <c>on-no-match="shallow-copy-all"</c> and <c>as</c> properties (<c>ShallowCopyAllRuleSet</c>,
+/// <c>RuleSetWithTypeCheck</c>). <c>findBestRuleForNodeInfo</c> is inlined in
+/// <see cref="GetRule(IItem, IXPathContext)"/>, and <c>RuleSorter</c> is replaced by a sort in
+/// <see cref="ComputeRankings"/>. Adding a rule takes the precedence and minimum import
+/// precedence rather than the stylesheet module they come from: the caller reads them from the
+/// module.
 /// </remarks>
 public class SimpleMode : Mode
 {

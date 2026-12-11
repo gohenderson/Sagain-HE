@@ -17,10 +17,15 @@ namespace Saxon.Trans;
 /// parameters, XSLT version and so on. (Java <c>CompilerInfo</c>.)
 /// </summary>
 /// <remarks>
-/// Not ported yet: the package library (packages come later), code injectors for tracing,
-/// optimizer options (just-in-time compilation is Saxon-EE's, so it is off), XQuery libraries
-/// for <c>saxon:import-query</c>, pre-loaded schemas, the output URI resolver, and the
-/// deprecated JAXP <c>URIResolver</c> and <c>ErrorListener</c>.
+/// Not ported: the deprecated JAXP <c>URIResolver</c>, <c>OutputURIResolver</c> and
+/// <c>ErrorListener</c> (<c>setURIResolver</c>, <c>getURIResolver</c>,
+/// <c>setOutputURIResolver</c>, <c>getOutputURIResolver</c>, <c>setErrorListener</c>,
+/// <c>getErrorListener</c>), superseded by <see cref="ResourceResolver"/>,
+/// <see cref="ErrorReporter"/> and the controller's result document resolver; XQuery libraries
+/// for <c>saxon:import-query</c> (<c>setXQueryLibraries</c>, <c>getQueryLibraries</c>), a
+/// Saxon-PE extension; pre-loaded schemas (<c>preLoadSchema</c>, <c>getPreLoadedSchema</c>,
+/// <c>getPreLoadedSchemata</c>), which need Saxon-EE; and <c>importStubFunctionLibrary</c>, which
+/// Saxon-HE's configuration can't do. Just-in-time compilation is Saxon-EE's, so it is off.
 /// </remarks>
 public class CompilerInfo
 {
