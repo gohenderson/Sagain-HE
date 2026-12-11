@@ -1,0 +1,4 @@
+# For logic-diff.py and pseudocode.py only; the port report itself needs nothing beyond Python.
+tree-sitter==0.27.0
+tree-sitter-java==0.23.5
+tree-sitter-c-sharp==0.24.0

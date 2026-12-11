@@ -1,0 +1,15 @@
+{
+  "$comment": "Differences between a Java method and its C# that someone has read and found fine, for the port report's Logic column. Key: the Java path relative to java/src/main/java, then the member (Type.method, #2 for a second overload). diff: the hash of the two pseudocodes when reviewed, so a later change shows again; why: the reason. Written by logic-diff.py --review, not by hand.",
+  "net/sf/saxon/expr/ArithmeticExpression.java": {
+    "ArithmeticExpression.getItemType": {
+      "diff": "ba44f2ddb4",
+      "why": "Same logic: the nested if is one condition with an or-pattern"
+    }
+  },
+  "net/sf/saxon/functions/Subsequence_3.java": {
+    "Subsequence_3.subSequence": {
+      "diff": "2711145c23",
+      "why": "SAXON-BUGS.md 26: the last position is capped at int.MaxValue"
+    }
+  }
+}
