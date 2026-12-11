@@ -11,7 +11,7 @@
     --surface: #ffffff; --surface-2: #f6f6f4; --border: #e2e2de; --grid: #ececea;
     --text: #191919; --text-2: #666666; --link: #1f6fd0; --accent: #257de0;
     --good: #23a047; --mid: #e3a514; --bad: #d4352d; --missing: #7d1416;
-    --flash: #fff3b0; --left-out: #a9a9a5; --beyond: #8e9bb3;
+    --flash: #fff3b0; --left-out: #a9a9a5; --beyond: #8e9bb3; --jaxp: #a493b8;
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
@@ -19,7 +19,7 @@
       --surface: #191919; --surface-2: #222220; --border: #383836; --grid: #2c2c2a;
       --text: #efefef; --text-2: #9c9c9c; --link: #6aa9f5; --accent: #338ced;
       --good: #2fb553; --mid: #e8b02a; --bad: #e5483f; --missing: #a32124;
-      --flash: #4a4320; --left-out: #5b5b58; --beyond: #4c5870;
+      --flash: #4a4320; --left-out: #5b5b58; --beyond: #4c5870; --jaxp: #5f5272;
     }
   }
   * { box-sizing: border-box; }
@@ -167,6 +167,7 @@
     <span><span class="sw" style="background:var(--missing)"></span>No file on the other side</span>
     <span><span class="sw" style="background:var(--left-out)"></span>Left out on purpose (ARCHITECTURE.md)</span>
     <span><span class="sw" style="background:var(--beyond)"></span>Needs Saxon-PE or EE (hidden at first)</span>
+    <span><span class="sw" style="background:var(--jaxp)"></span>Java's XML API, JAXP (hidden at first)</span>
     <span>Hover for the file; click to jump to its row.</span>
   </div>
 </div>
@@ -213,6 +214,7 @@ const STATUS = {
   "java-only":  { label: "Java only",   color: "var(--missing)" },
   "not-ported": { label: "Left out",    color: "var(--left-out)" },
   "beyond-he":  { label: "Needs Saxon-PE/EE", color: "var(--beyond)" },
+  "jaxp":       { label: "JAXP (Java XML API)", color: "var(--jaxp)" },
   "cs-only":    { label: "C# only",     color: "var(--accent)" },
 };
 
@@ -235,8 +237,9 @@ const DEFAULT_SORT = [{ id: "java", dir: 1 }];
 let sort = DEFAULT_SORT.slice();
 let mode = "code";
 let filterText = "";
-// What only Saxon-PE or EE has can't be ported to HE: hidden at first, and left out of the shares.
-const DEFAULT_HIDDEN = ["beyond-he"];
+// What only Saxon-PE or EE has can't be ported to HE, and JAXP has no .NET counterpart to
+// implement: both hidden at first, and left out of the shares.
+const DEFAULT_HIDDEN = ["beyond-he", "jaxp"];
 const hiddenStatus = new Set(DEFAULT_HIDDEN);
 let view = [];
 
@@ -328,7 +331,8 @@ const RAMP = Array.from({ length: 101 }, (_, i) => {
 });
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 function setAside(r) {
-  return r.status === "not-ported" ? cssVar("--left-out") : r.status === "beyond-he" ? cssVar("--beyond") : null;
+  const v = { "not-ported": "--left-out", "beyond-he": "--beyond", "jaxp": "--jaxp" }[r.status];
+  return v ? cssVar(v) : null;
 }
 function colorFor(r) {
   if (setAside(r)) return setAside(r);

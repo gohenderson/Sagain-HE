@@ -32,6 +32,7 @@ nothing is guessed from file names, because the port renames (`Receiver.java` â†
 | Ported in part | Every C# file that names it says `(in part)` or similar. |
 | Java only | No C# header names it: not ported yet, or folded into another file without saying so. `package-info.java` (package documentation) is labelled as such, and a Java file a C# header cites as "Modelled on" says which. |
 | Left out | A package ARCHITECTURE.md says the port leaves out or replaces (`NOT_PORTED_PACKAGES` in the script): `transpile`, `dom`, `option.axiom`, `jdom2`, `xom`, `dom4j`; or a file for one of Java's own platform APIs that .NET has its own of (`JAVA_PLATFORM`): JAXP, SAX, StAX, `java.util.regex`, Java iterables and the like. The reason is beside it. |
+| JAXP (Java XML API) | A left-out file for JAXP, the Java API for XML Processing (`JAXP_REASONS`): its transformer and XPath APIs, SAX, StAX, DOM and datatypes. Saxon implements them so Java code written against the standard API can use it; .NET has no such API to implement. The page hides them at first. |
 | Needs Saxon-PE/EE | A file only Saxon-PE or Saxon-EE uses (`NEEDS_PE_EE`): XPath, XSLT and XQuery 4.0 (which need PE), XQuery Update, streaming, schema validation, the EE optimizer, SEF export and PE's extensions. A Saxon-HE port can't have them, so the page hides them at first. The reason is beside it. |
 | C# only | `// New in the port`: there's no Java file. |
 
@@ -45,7 +46,7 @@ The script warns when a header names a Java file `java/` doesn't have.
   file look much shorter in C#.
 - **% diff**: (C# lines âˆ’ Java lines) / Java lines. Its color in the chart goes from green (0%)
   through amber to red (100% or more); a row with no file on the other side is dark red, a
-  left-out one gray, and one that needs Saxon-PE or EE slate blue. Sorting by it sorts by size, ignoring the sign, with a
+  left-out one gray, one that needs Saxon-PE or EE slate blue, and a JAXP one purple. Sorting by it sorts by size, ignoring the sign, with a
   missing side as the largest.
 - **Members**: how many of the Java file's types, constructors and methods have a C#
   counterpart (below), as "matched/total", sorting and filtering by the percentage. The chart
@@ -71,9 +72,9 @@ The script warns when a header names a Java file `java/` doesn't have.
     written yet);
   - the search box, which matches paths, statuses and notes in any column;
   - the tiles at the top, which show or hide each status. Each tile also gives its share of the
-    Java lines shown, so a hidden status is left out of the whole. "Needs Saxon-PE/EE" starts
-    hidden: with it, the shares are of what Saxon-HE has.
-  "Clear filters" resets them all (and hides "Needs Saxon-PE/EE" again).
+    Java lines shown, so a hidden status is left out of the whole. "Needs Saxon-PE/EE" and "JAXP"
+    start hidden: with them, the shares are of what a Saxon-HE port on .NET could have.
+  "Clear filters" resets them all (and hides those two again).
 - **Compare** opens both files side by side, read from GitHub (raw.githubusercontent.com) at
   the commit the report was built from, or `main` if that commit isn't on GitHub. "Aligned by
   member" pads the two files so each matched member starts on the same row, the way a source
