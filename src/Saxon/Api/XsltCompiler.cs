@@ -23,7 +23,14 @@ namespace Saxon.Api;
 /// Saxon-HE has no schemas, so <c>useSchema</c> isn't ported, and it can't load exported
 /// (SEF) packages, so <see cref="LoadLibraryPackage(Source)"/> always fails, as it does in the
 /// Java's Saxon-HE. Tracing and just-in-time compilation aren't available
-/// (ARCHITECTURE.md, "Differences").
+/// (ARCHITECTURE.md, "Differences"). Not ported: <c>useSchema</c>,
+/// <c>clearRegisteredSchemas</c> and <c>getUsedSchema</c> (schemas), <c>setURIResolver</c> and
+/// <c>getURIResolver</c> (JAXP; <see cref="ResourceResolver"/> and
+/// <see cref="StylesheetModuleResolver"/> instead), <c>setErrorListener</c> and
+/// <c>getErrorListener</c> (JAXP; <see cref="ErrorReporter"/> instead),
+/// <c>setGenerateByteCode</c> and <c>isGenerateByteCode</c> (deprecated in the Java, where
+/// they do nothing), <c>importXQueryEnvironment</c> (<c>saxon:import-query</c>, Saxon-PE), and
+/// <c>getPackageLibrary</c>, which the port reads in line.
 /// </remarks>
 public class XsltCompiler
 {
@@ -366,6 +373,13 @@ public class XsltCompiler
     /// <returns>Never returns.</returns>
     /// <exception cref="SaxonApiException">Always.</exception>
     public XsltExecutable LoadExecutablePackage(Uri location) => LoadLibraryPackage(location).Link();
+
+    /// <summary>Loads an exported (SEF) package from a source and links it. Saxon-HE can't, so
+    /// this always fails.</summary>
+    /// <param name="source">The package's source.</param>
+    /// <returns>Never returns.</returns>
+    /// <exception cref="SaxonApiException">Always.</exception>
+    public XsltExecutable LoadExecutablePackage(Source source) => LoadLibraryPackage(source).Link();
 
     /// <summary>Makes a compiled package available to <c>xsl:use-package</c> in stylesheets
     /// this compiler compiles.</summary>

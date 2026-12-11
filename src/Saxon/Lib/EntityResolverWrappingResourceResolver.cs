@@ -69,7 +69,7 @@ public class EntityResolverWrappingResourceResolver : XmlResolver
     }
 
     // System.Uri doesn't take the Java's file:/a/b form; it's file:///a/b.
-    private static Uri ToDotNetUri(string uri) =>
+    internal static Uri ToDotNetUri(string uri) =>
         new(uri.StartsWith("file:/", StringComparison.Ordinal) && !uri.StartsWith("file://", StringComparison.Ordinal)
             ? "file://" + uri.Substring(5)
             : uri);

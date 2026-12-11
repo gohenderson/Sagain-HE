@@ -18,8 +18,10 @@ namespace Saxon.Api;
 /// <c>keySet()</c>, <c>values()</c> and <c>entrySet()</c> give new .NET collections
 /// (<see cref="KeySet"/>, <see cref="Values"/>, and <see cref="EntrySet"/> of
 /// <see cref="DictionaryEntry"/>s, with <see cref="Entries"/> giving typed pairs). The deprecated
-/// <c>isEmpty()</c> is <see cref="IsEmpty"/>, as in SaxonCS. The unsupported <c>clear()</c> isn't
-/// kept.
+/// <c>isEmpty()</c> is <see cref="IsEmpty"/>, as in SaxonCS, and <see cref="IsEmptyMap"/> is
+/// kept too. Not ported: <c>clear()</c>, which only throws in the Java (an <c>XdmMap</c> is
+/// immutable, and the port's isn't a dictionary), and the private <c>XdmMapEntry</c>, whose
+/// place <see cref="DictionaryEntry"/> and <see cref="KeyValuePair{TKey, TValue}"/> take.
 /// </remarks>
 public class XdmMap : XdmFunctionItem
 {
@@ -43,6 +45,7 @@ public class XdmMap : XdmFunctionItem
     {
     }
 
+    /// <summary>The map of a dictionary's entries. (Java <c>fromJavaMap</c>.)</summary>
     private static MapItem FromDictionary(IEnumerable<KeyValuePair<XdmAtomicValue, XdmValue>> map)
     {
         if (map is null)
@@ -60,7 +63,7 @@ public class XdmMap : XdmFunctionItem
     /// <summary>The underlying map.</summary>
     public new MapItem UnderlyingValue => (MapItem)base.UnderlyingValue;
 
-    /// <summary>The number of entries.</summary>
+    /// <summary>The number of entries. (Java <c>mapSize()</c>.)</summary>
     public int Size => UnderlyingValue.Size;
 
     /// <summary>A map with an entry added or replaced.</summary>
@@ -88,7 +91,7 @@ public class XdmMap : XdmFunctionItem
     public HashSet<XdmAtomicValue> KeySet() =>
         new(UnderlyingValue.KeyValuePairs().Select(kvp => (XdmAtomicValue)Wrap(kvp.Key)));
 
-    /// <summary>The entries, as a new set of <see cref="DictionaryEntry"/>s (key and value).</summary>
+    /// <summary>The entries, as a new set of <see cref="DictionaryEntry"/>s (key and value). (Java <c>entrySet()</c>, whose entries are the private <c>XdmMapEntry</c>.)</summary>
     public HashSet<DictionaryEntry> EntrySet() => new(Entries.Select(e => new DictionaryEntry(e.Key, e.Value)));
 
     /// <summary>The map as a new dictionary.</summary>
@@ -101,8 +104,12 @@ public class XdmMap : XdmFunctionItem
     public IDictionary<XdmAtomicValue, XdmValue> AsMap() =>
         Entries.ToDictionary(e => e.Key, e => e.Value);
 
-    /// <summary>Whether the map is empty.</summary>
+    /// <summary>Whether the map has no entries. (Java's deprecated <c>isEmpty</c>, which
+    /// overrides <c>Map.isEmpty</c>; <see cref="IsEmptyMap"/> is the same.)</summary>
     public bool IsEmpty() => UnderlyingValue.IsEmpty;
+
+    /// <summary>Whether the map has no entries. (Java <c>isEmptyMap()</c>, since 12.9.)</summary>
+    public bool IsEmptyMap() => UnderlyingValue.IsEmpty;
 
     /// <summary>Whether the map has an entry with a key.</summary>
     /// <param name="key">The key.</param>

@@ -14,8 +14,20 @@ namespace Saxon.Api.Streams;
 /// </summary>
 /// <remarks>
 /// The Java's <c>XdmStream</c> wraps a <c>java.util.stream.Stream</c> and has its operations;
-/// here it is an <see cref="IEnumerable{T}"/>, and the general operations (<c>map</c>,
-/// <c>reduce</c>, <c>count</c> and so on) are LINQ's. The XDM-specific methods, and those of
+/// here it is an <see cref="IEnumerable{T}"/>. The operations that give an <c>XdmStream</c> in
+/// the Java are kept, so that the stream's own operations can follow them: <c>filter</c>
+/// (<see cref="Where"/>), <c>distinct</c>, <c>sorted</c>, <c>peek</c>, <c>limit</c> and
+/// <c>skip</c>. Not ported: the rest of <c>java.util.stream.Stream</c>, which are LINQ's
+/// (<c>map</c> is <c>Select</c>, <c>flatMap</c> is <c>SelectMany</c>, <c>reduce</c> is
+/// <c>Aggregate</c>, <c>collect</c>, <c>toArray</c>, <c>min</c>, <c>max</c>, <c>count</c>,
+/// <c>anyMatch</c>, <c>allMatch</c>, <c>noneMatch</c>, <c>findFirst</c>, <c>findAny</c>,
+/// <c>forEach</c> and <c>forEachOrdered</c> have LINQ or <c>foreach</c> equivalents, and
+/// <c>asIterable</c> is the stream itself), the primitive streams (<c>mapToInt</c>,
+/// <c>mapToLong</c>, <c>mapToDouble</c>, <c>flatMapToInt</c>, <c>flatMapToLong</c>,
+/// <c>flatMapToDouble</c>), and the parallel-stream and closing members (<c>spliterator</c>,
+/// <c>isParallel</c>, <c>sequential</c>, <c>parallel</c>, <c>unordered</c>, <c>onClose</c>,
+/// <c>close</c>): an <see cref="IEnumerable{T}"/> is sequential and has nothing to close. The
+/// XDM-specific methods, and those of
 /// <see cref="XdmCollectors"/>, are kept; where the Java returns an <c>Optional</c>, these return
 /// null for none. <see cref="UntilFirstInclusive"/> and <see cref="UntilFirstExclusive"/> stop at
 /// the first item that satisfies the condition, as documented; the Java's don't stop (bug 88,
@@ -46,9 +58,103 @@ public class XdmStream<T> : IEnumerable<T>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>The items that satisfy a condition.</summary>
+    /// <summary>The items that satisfy a condition. (Java <c>filter</c>.)</summary>
     /// <param name="predicate">The condition.</param>
     public XdmStream<T> Where(Func<T, bool> predicate) => new(Enumerable.Where(_base, predicate));
+
+    /// <summary>The items without duplicates (by <see cref="object.Equals(object)"/>), in order of
+    /// their first appearance. (Java <c>distinct()</c>.)</summary>
+    public XdmStream<T> Distinct() => new(Enumerable.Distinct(_base));
+
+    /// <summary>The items in their natural order, which they must have
+    /// (<see cref="IComparable{T}"/> or <see cref="IComparable"/>). (Java <c>sorted()</c>.)</summary>
+    /// <exception cref="InvalidOperationException">The items can't be compared, when the
+    /// stream is read.</exception>
+    public XdmStream<T> Sorted() => Sorted(Comparer<T>.Default);
+
+    /// <summary>The items in the order a comparer gives; equal items keep their order. (Java
+    /// <c>sorted(Comparator)</c>.)</summary>
+    /// <param name="comparer">The comparer.</param>
+    public XdmStream<T> Sorted(IComparer<T> comparer)
+    {
+        if (comparer is null)
+        {
+            throw new ArgumentNullException(nameof(comparer));
+        }
+        return new(_base.OrderBy(item => item, comparer));
+    }
+
+    /// <summary>The same items, calling an action on each as it is read. (Java <c>peek</c>.)</summary>
+    /// <param name="action">The action.</param>
+    public XdmStream<T> Peek(Action<T> action)
+    {
+        if (action is null)
+        {
+            throw new ArgumentNullException(nameof(action));
+        }
+        return new(_base.Select(item =>
+        {
+            action(item);
+            return item;
+        }));
+    }
+
+    /// <summary>At most the first <paramref name="maxSize"/> items. (Java <c>limit</c>; LINQ's
+    /// <c>Take</c>, keeping the stream's own operations.)</summary>
+    /// <param name="maxSize">How many items to keep.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxSize"/> is negative, as
+    /// the Java's <c>IllegalArgumentException</c>.</exception>
+    public XdmStream<T> Limit(long maxSize)
+    {
+        if (maxSize < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maxSize), maxSize, "The size must not be negative");
+        }
+        return new(TakeLong(_base, maxSize));
+    }
+
+    /// <summary>The items after the first <paramref name="n"/>. (Java <c>skip</c>; LINQ's
+    /// <c>Skip</c>, keeping the stream's own operations.)</summary>
+    /// <param name="n">How many items to skip.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="n"/> is negative, as the
+    /// Java's <c>IllegalArgumentException</c>.</exception>
+    public XdmStream<T> Skip(long n)
+    {
+        if (n < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(n), n, "The count must not be negative");
+        }
+        return new(SkipLong(_base, n));
+    }
+
+    private static IEnumerable<T> TakeLong(IEnumerable<T> items, long count)
+    {
+        if (count == 0)
+        {
+            yield break;
+        }
+        foreach (var item in items)
+        {
+            yield return item;
+            if (--count == 0)
+            {
+                yield break;
+            }
+        }
+    }
+
+    private static IEnumerable<T> SkipLong(IEnumerable<T> items, long count)
+    {
+        foreach (var item in items)
+        {
+            if (count > 0)
+            {
+                count--;
+                continue;
+            }
+            yield return item;
+        }
+    }
 
     /// <summary>The items a step gives from each item.</summary>
     /// <param name="mapper">The step.</param>

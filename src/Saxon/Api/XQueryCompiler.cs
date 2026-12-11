@@ -20,6 +20,8 @@ namespace Saxon.Api;
 /// <remarks>
 /// Saxon-HE has no schemas, streaming, XQuery Update or separately compiled libraries, so
 /// those settings can't be turned on; tracing isn't ported (ARCHITECTURE.md, "Differences").
+/// Not ported: <c>useSchema</c> (schemas), and <c>setErrorListener</c> and
+/// <c>getErrorListener</c> (JAXP; <see cref="ErrorReporter"/> instead).
 /// </remarks>
 public class XQueryCompiler
 {
@@ -147,7 +149,7 @@ public class XQueryCompiler
         }
     }
 
-    /// <summary>Whether queries are compiled for streaming. Always false: it needs Saxon-EE.</summary>
+    /// <summary>Whether queries are compiled for streaming. Always false: it needs Saxon-EE. (Java <c>setStreaming</c> and <c>isStreaming</c>.)</summary>
     /// <exception cref="NotSupportedException">Set to true.</exception>
     public bool StreamingEnabled
     {
@@ -267,6 +269,21 @@ public class XQueryCompiler
     public void CompileLibrary(Stream query) =>
         throw new NotSupportedException("Separate compilation of query libraries requires Saxon-EE");
 #pragma warning restore CA1822
+
+    /// <summary>Compiles a library module in a file separately. Saxon-HE can't, so once the
+    /// file is opened this always fails, as the Java does, as for a <see cref="Stream"/>.</summary>
+    /// <param name="query">The file.</param>
+    /// <exception cref="IOException">The file can't be opened.</exception>
+    /// <exception cref="NotSupportedException">Otherwise, always.</exception>
+    public void CompileLibrary(FileInfo query)
+    {
+        if (query is null)
+        {
+            throw new ArgumentNullException(nameof(query));
+        }
+        using var stream = query.OpenRead();
+        CompileLibrary(stream);
+    }
 
     /// <summary>Compiles a query.</summary>
     /// <param name="query">The text of the query.</param>

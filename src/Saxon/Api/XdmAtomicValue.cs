@@ -253,7 +253,7 @@ public class XdmAtomicValue : XdmItem
     /// <summary>
     /// The value as a boolean: a boolean itself, a number as its effective boolean value, and a
     /// string "1" or "true" (after trimming) as true.
-    /// </summary>
+    /// (Java <c>getBooleanValue()</c>.)</summary>
     /// <exception cref="SaxonApiException">The value isn't a boolean, number or string.</exception>
     public bool AsBoolean()
     {
@@ -275,7 +275,7 @@ public class XdmAtomicValue : XdmItem
     /// <summary>
     /// The value as a long: a boolean as 1 or 0, a number truncated, and a string converted as
     /// <c>xs:double</c>.
-    /// </summary>
+    /// (Java <c>getLongValue()</c>.)</summary>
     /// <exception cref="SaxonApiException">The value can't be converted.</exception>
     /// <remarks>The Java gives 0 for true and 1 for false (bug 87, SAXON-BUGS.md).</remarks>
     public long AsLong()
@@ -304,7 +304,7 @@ public class XdmAtomicValue : XdmItem
     /// <summary>
     /// The value as a double: a boolean as 1 or 0, a number converted, and a string converted
     /// by XSD 1.1's rules.
-    /// </summary>
+    /// (Java <c>getDoubleValue()</c>.)</summary>
     /// <exception cref="SaxonApiException">The value can't be converted.</exception>
     /// <remarks>The Java gives 0 for true and 1 for false (bug 87).</remarks>
     public double AsDouble()
@@ -330,7 +330,7 @@ public class XdmAtomicValue : XdmItem
         }
     }
 
-    /// <summary>The value as a decimal: a boolean as 1 or 0, a number converted, and a string parsed.</summary>
+    /// <summary>The value as a decimal: a boolean as 1 or 0, a number converted, and a string parsed. (Java <c>getDecimalValue()</c>.)</summary>
     /// <exception cref="SaxonApiException">The value can't be converted.</exception>
     /// <remarks>The Java gives 0 for true and 1 for false (bug 87).</remarks>
     public BigDecimal AsBigDecimal()
@@ -369,11 +369,11 @@ public class XdmAtomicValue : XdmItem
     public decimal AsDecimal() =>
         decimal.Parse(AsBigDecimal().ToPlainString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>The value as a <see cref="QName"/> if it's an <c>xs:QName</c> or <c>xs:NOTATION</c>, otherwise null.</summary>
+    /// <summary>The value as a <see cref="QName"/> if it's an <c>xs:QName</c> or <c>xs:NOTATION</c>, otherwise null. (Java <c>getQNameValue()</c>.)</summary>
     public QName? AsQName() =>
         UnderlyingValue is QualifiedNameValue qv ? new QName(qv.StructuredQName) : null;
 
-    /// <summary>The value as a <see cref="DateTimeOffset"/> if it's an <c>xs:dateTime</c> with a timezone, otherwise null.</summary>
+    /// <summary>The value as a <see cref="DateTimeOffset"/> if it's an <c>xs:dateTime</c> with a timezone, otherwise null. (Java <c>getOffsetDateTime()</c>; a <see cref="DateTimeOffset"/> also stands for its <c>getInstant()</c> and <c>getZonedDateTime()</c>.)</summary>
     public DateTimeOffset? GetDateTimeOffset() =>
         UnderlyingValue is DateTimeValue { HasTimezone: true } dtv ? dtv.ToDateTimeOffset() : null;
 
