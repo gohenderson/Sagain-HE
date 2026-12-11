@@ -119,6 +119,11 @@ jobs:
       - name: Code style
         run: dotnet format Saxon.slnx --verify-no-changes --no-restore
 
+      # The Peppol BIS Billing 3 and EN 16931 rules and their unit tests, at pinned commits, for
+      # PeppolValidationTests (TESTING.md).
+      - name: Fetch the Peppol validation rules
+        run: echo "SAGAIN_PEPPOL_DIR=$(tools/fetch-peppol.sh)" >> "$GITHUB_ENV"
+
       # On net8.0 to net11.0 (net48 is the next job's).
       - name: Tests
         run: dotnet test --solution Saxon.slnx --no-build -c Release --report-xunit-trx --results-directory TestResults

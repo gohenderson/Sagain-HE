@@ -14,3 +14,6 @@ java/target/
 .idea/
 .vscode/
 .DS_Store
+
+# Peppol validation artefacts tools/fetch-peppol.sh downloads
+.peppol/
