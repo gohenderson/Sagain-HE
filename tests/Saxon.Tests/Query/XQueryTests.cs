@@ -65,6 +65,21 @@ public class XQueryTests
     }
 
     [Fact]
+    public void TheMemoFunctionOptionIsIgnoredAsItsWarningSays()
+    {
+        // SAXON-BUGS.md 120: the Java warns that the option is ignored under Saxon-HE, but makes
+        // the next function a memo function all the same, so its result node is reused.
+        var warnings = new List<string?>();
+        var sqc = new StaticQueryContext(_config) { WarningHandler = (message, code, location) => warnings.Add(code) };
+        var items = Run(sqc, "declare namespace saxon = 'http://saxon.sf.net/'; "
+                             + "declare option saxon:memo-function 'true'; "
+                             + "declare function local:f($x) { <a/> }; "
+                             + "local:f(1) is local:f(1)");
+        Assert.Equal("false", Assert.Single(items).StringValue);
+        Assert.Contains("SXJX0001", warnings);
+    }
+
+    [Fact]
     public void AWindowClauseAfterClausesWithNoTuplesGivesNone()
     {
         // SAXON-BUGS.md 67: the Java reads a base iterator it never made, and throws

@@ -1712,6 +1712,9 @@ the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   collation when there's no static base URI; the port leaves it unresolved, which gives XQST0038.
 - `XQueryParser.readCollationName` throws `NullPointerException` for a relative collation in
   `order by` when there's no static base URI; the port leaves it unresolved, which gives XQST0076.
+- `XQueryParser.parseOptionDeclaration` warns that `declare option saxon:memo-function "true"`
+  is ignored under Saxon-HE, then makes the next function a memo function anyway; the port
+  ignores it, as the warning says.
 
 ### `net.sf.saxon.expr.flwor` and XQuery's `order by`: FLWOR expressions
 

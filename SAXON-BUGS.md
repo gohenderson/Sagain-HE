@@ -136,6 +136,7 @@ a test (CLAUDE.md).
 | 117 | `lib/CatalogResourceResolver.resolve` | A request for a DTD throws a `NullPointerException`: the name and public identifier aren't passed on | [#97] | No |
 | 118 | `style/StyleElement.getDefaultCollationName` | Ignores the default collation declared on the `XsltCompiler` | [#103] | No |
 | 119 | `dom/DocumentWrapper.getUnparsedEntityNames` | Gives a null name for every unparsed entity of a wrapped DOM | [#106] | No |
+| 120 | `query/XQueryParser.parseOptionDeclaration` | `declare option saxon:memo-function "true"` warns that it is ignored under Saxon-HE, then makes the next function a memo function anyway | [#116] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1344,6 +1345,26 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `XQueryTests.ARelativeOrderByCollationWithNoBaseUriIsUnknown`.
 - **Reported to Saxonica:** no.
 
+### 120. `XQueryParser.parseOptionDeclaration` makes a memo function it says it ignores
+
+- **Java:** `query/XQueryParser.java`, `parseOptionDeclaration()`, lines 1973-1990, with
+  `parseFunctionDeclaration()`, lines 1776-1784 and 1925, and `Configuration.newUserFunction`.
+- **What goes wrong:** for `declare option saxon:memo-function "true"` the parser warns
+  "saxon:memo-function option is ignored under Saxon-HE" (SXJX0001), but it sets
+  `memoFunction = true` before checking the edition, so the next function declared is compiled
+  as a `MemoFunction` (Saxon-HE's `Configuration.newUserFunction` makes one when asked). The
+  `%saxon:memo-function` annotation, by contrast, checks the edition first and really is
+  ignored. A memo function gives the same node back for the same arguments, so with
+  `declare function local:f($x) { <a/> }`, `local:f(1) is local:f(1)` is true after the
+  option and false after the annotation.
+- **Confirmed:** on the Java reference build, by `net.sf.saxon.Query` on that query: the
+  warning, then `true` (and `false` for a second function declared after the first, and for
+  the annotation).
+- **Port:** ignores the option, as its warning says (the result is `false`), and keeps the
+  warning.
+- **Test:** `XQueryTests.TheMemoFunctionOptionIsIgnoredAsItsWarningSays`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.tree.linked`
 
 The first four are in the methods that change a linked tree in place (`MutableNodeInfo`), which
@@ -2113,3 +2134,4 @@ owner of this repository.
 [#97]: https://github.com/gohenderson/Sagain-HE/pull/97
 [#103]: https://github.com/gohenderson/Sagain-HE/pull/103
 [#106]: https://github.com/gohenderson/Sagain-HE/pull/106
+[#116]: https://github.com/gohenderson/Sagain-HE/pull/116
