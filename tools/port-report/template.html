@@ -129,6 +129,14 @@
   #compare pre .m-extra { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   #compare pre .flash { background: var(--flash) !important; }
   #compare select { font: inherit; font-size: 12px; }
+  #compare pre .lg-h { background: var(--surface-2); font-weight: 600; border-left-color: var(--text-2); }
+  #compare pre .lg-r { border-left-color: var(--mid); background: color-mix(in srgb, var(--mid) 16%, transparent); }
+  #compare pre .lg-d { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+  #compare pre .lg-i { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .oi.lg-new, .oi.lg-changed { border-left-color: var(--bad); }
+  .oi.lg-ok { border-left-color: var(--mid); }
+  .oi.lg-same { border-left-color: var(--good); }
+  .oi .sc { float: right; color: var(--text-2); margin-left: 6px; }
 </style>
 </head>
 <body>
@@ -200,6 +208,7 @@
     <span class="seg" id="cview">
       <button data-view="aligned" aria-pressed="true" title="Pad both files so matched members line up">Aligned by member</button>
       <button data-view="plain" aria-pressed="false" title="Both files as they are">Plain</button>
+      <button data-view="logic" aria-pressed="false" title="Each matched method's Java and C# as one pseudocode, side by side (tools/port-report/logic-diff.py)">Logic</button>
     </span>
     <label id="csyncwrap" style="display:none"><input type="checkbox" id="csync" checked> Scroll together</label>
     <span class="legend">
@@ -255,10 +264,11 @@ const COLUMNS = [
   { id: "ctypes", label: "C# classes", num: true, title: "Type declarations: class, interface, enum, struct, record, delegate, nested ones included" },
   { id: "diff",   label: "% diff",     num: true, title: "(C# lines - Java lines) / Java lines. Sorts by size, ignoring the sign; a missing side sorts as the largest" },
   { id: "members", label: "Members", num: true, title: "Java types, constructors and methods with a C# counterpart, matched by name (getX/setX to a property X, camelCase to PascalCase, an I prefix on interfaces, renames the C# doc comments name). Sorts and filters by the %" },
+  { id: "logic", label: "Logic", num: true, title: "How alike each matched method's Java and C# are, lowered to one pseudocode (0-100, weighted by size), and how many differences nobody has reviewed yet (logic-reviewed.json). Sorts and filters by the score; type \"to review\" to find those. Compare, Logic shows the differences" },
   { id: "status", label: "Status" },
   { id: "compare", label: "Compare", nosort: true },
   { id: "note",   label: "Notes",      title: "From tools/port-report/notes.json" },
-];
+].filter(c => c.id !== "logic" || DATA.logic);
 
 const DEFAULT_SORT = [{ id: "java", dir: 1 }];
 let sort = DEFAULT_SORT.slice();
@@ -309,6 +319,7 @@ function sortValue(r, id) {
     case "ctypes": return r.ct;
     case "diff": return magnitude(r);
     case "members": return coverage(r);
+    case "logic": return r.lg ? r.lg.s : null;
     case "status": return STATUS[r.status].label;
     case "note": return r.note || null;
   }
@@ -388,6 +399,18 @@ function compareHref(r) {
   return "#compare?" + p.toString();
 }
 
+function logicText(r) {
+  const g = r.lg;
+  return g.u ? `${g.u} to review` : g.d ? "reviewed" : "same";
+}
+function logicCell(r) {
+  const g = r.lg;
+  if (!g) return "";
+  const title = `${g.n} matched methods compared: ${g.n - g.d} the same, ${g.d} different, ${g.u} of those not reviewed (or changed since)`;
+  return `<span class="diff" title="${esc(title)}">${g.s}%<span class="sw" style="background:${RAMP[100 - g.s]}"></span></span>` +
+    (g.u ? `<div><a class="badge" style="white-space:nowrap" href="${compareHref(r)}&view=logic" target="_blank" rel="noopener">${g.u} to review</a></div>` : "");
+}
+
 function renderHead() {
   $("head").innerHTML = COLUMNS.map(c => {
     const i = sort.findIndex(s => s.id === c.id);
@@ -420,6 +443,7 @@ function renderBody() {
       <td class="num">${fmt(r.ct)}</td>
       <td class="num"><span class="diff">${esc(dtext)}<span class="sw" style="background:${colorFor(r)}"></span></span></td>
       <td class="num">${r.java == null || r.mt == null ? "" : `<span class="diff" title="${r.mm} of ${r.mt} Java types, constructors and methods matched">${r.mm}/${r.mt}<span class="sw" style="background:${coverageColor(r)}"></span></span>`}</td>
+      ${DATA.logic ? `<td class="num">${logicCell(r)}</td>` : ""}
       <td class="status">${esc(st.label)}${reason}</td>
       <td>${cmp}</td>
       <td class="note">${esc(r.note)}</td>
@@ -589,6 +613,7 @@ function numValue(r, id) {
     case "ctypes": return r.ct;
     case "diff": return r.java == null || missing(r) ? Infinity : Math.abs(diff(r));
     case "members": return coverage(r);
+    case "logic": return r.lg ? r.lg.s : null;
   }
 }
 function textValue(r, id) {
@@ -598,6 +623,7 @@ function textValue(r, id) {
     case "status": return STATUS[r.status].label + " " + (r.reason || "") + " " + bugsText(r);
     case "note": return r.note || "";
     case "diff": return r.java == null ? "no Java" : missing(r) ? "no C#" : "";
+    case "logic": return r.lg ? `${r.lg.s} ${logicText(r)}` : "";
     default: { const v = numValue(r, id); return v == null ? "" : String(v); }
   }
 }
@@ -789,11 +815,60 @@ function scrollToLine(side, line) {
   if (!map && side === "j" && $("csync").checked) { /* plain view: the other pane follows by proportion */ }
 }
 
+// "Logic" view: each matched method's Java and C# lowered to one pseudocode by logic-diff.py,
+// published beside the page as logic/<java path>.json, the changed lines lined up.
+const LOGIC_STATE = { same: "the same", ok: "different, reviewed", changed: "different, changed since it was reviewed", new: "different, not reviewed" };
+
+async function loadLogic(c) {
+  const res = await fetch("logic/" + c.java + ".json", { cache: "no-store" });
+  if (!res.ok) throw new Error("No logic data next to this page (logic/" + c.java + ".json). Build it with logic-diff.py --pages and port-report.py --logic.");
+  c.logic = await res.json();
+}
+
+function renderLogic() {
+  const ms = cmp.logic.slice().sort((a, b) => a.javaLine - b.javaLine || a.csLine - b.csLine);
+  const left = [], right = [], jRow = new Map();
+  const cls = { e: "", r: "lg-r", d: "lg-d", i: "lg-i" };
+  let n = 0;
+  for (const m of ms) {
+    const head = `${m.member} ↔ ${m.csMember}: ${m.score}%, ${LOGIC_STATE[m.state]}`;
+    const title = (m.why ? "Reviewed: " + m.why + ". " : "") + `Java line ${m.javaLine}, ${m.cs} line ${m.csLine}`;
+    jRow.set(m.javaLine, n);
+    left.push(lineHtml(head, "", "lg-h", title));
+    right.push(lineHtml(m.cs.split("/").pop() + " " + m.csLine, "", "lg-h", title));
+    n++;
+    for (const [a, b, t] of m.rows) {
+      left.push(a == null ? `<div class="ln fill"></div>` : lineHtml(a, "", cls[t]));
+      right.push(b == null ? `<div class="ln fill"></div>` : lineHtml(b, "", cls[t]));
+      n++;
+    }
+    left.push(`<div class="ln"></div>`); right.push(`<div class="ln"></div>`); n++;
+  }
+  $("jp").innerHTML = left.join("") || "No matched methods with bodies to compare.";
+  $("cp").innerHTML = right.join("");
+  cmp.jRow = jRow; cmp.cRow = null;
+  const review = ms.filter(m => m.state === "new" || m.state === "changed").length;
+  $("outline").innerHTML = `<div class="oh">Methods <span class="meta">${review} to review</span></div>` +
+    ms.map(m => `<div class="oi lg-${m.state}" data-side="j" data-line="${m.javaLine}" title="${esc(LOGIC_STATE[m.state] + (m.why ? ": " + m.why : ""))}"><span class="sc">${m.score}</span>${esc(m.member)}</div>`).join("");
+}
+
 function renderCompare() {
   if (!cmp || !cmp.texts) return;
-  for (const b of $("cview").children) b.setAttribute("aria-pressed", b.dataset.view === cview);
+  if (cview === "logic" && !cmp.row.lg) cview = "aligned";
+  for (const b of $("cview").children) {
+    b.setAttribute("aria-pressed", b.dataset.view === cview);
+    if (b.dataset.view === "logic") b.style.display = cmp.row.lg ? "" : "none";
+  }
   $("csyncwrap").style.display = cview === "plain" ? "" : "none";
-  (cview === "aligned" && cmp.texts.j != null && cmp.texts.c != null ? renderAligned : renderPlain)();
+  if (cview === "logic" && !cmp.logic) {
+    const c = cmp;
+    $("jp").textContent = "Loading the pseudocode…"; $("cp").textContent = "";
+    loadLogic(c).then(() => { if (cmp === c) renderCompare(); })
+      .catch(e => { if (cmp === c) { $("jp").textContent = e.message; $("outline").innerHTML = ""; } });
+    return;
+  }
+  (cview === "logic" ? renderLogic
+    : cview === "aligned" && cmp.texts.j != null && cmp.texts.c != null ? renderAligned : renderPlain)();
   $("jp").scrollTop = $("cp").scrollTop = 0;
 }
 
@@ -803,6 +878,7 @@ async function openCompare(params) {
   if (!row) return;
   const part = Math.max(0, row.cs.findIndex(c => c.path === csPath));
   cmp = { row, java, cs: csPath, part, texts: null };
+  if (params.get("view") === "logic") cview = "logic";
   $("compare").classList.add("open");
   document.title = "Compare: " + (java || csPath).split("/").pop();
   $("ctitle").textContent = (java ? java.split("/").pop() : "") + "  ↔  " + (csPath ? csPath.split("/").pop() : "");
@@ -845,7 +921,7 @@ for (const [a, b] of [["jp", "cp"], ["cp", "jp"]]) {
   $(a).addEventListener("scroll", () => {
     if (syncing) return;
     const src = $(a), dst = $(b);
-    if (cview === "aligned") {
+    if (cview !== "plain") {
       syncing = true;
       dst.scrollTop = src.scrollTop; dst.scrollLeft = src.scrollLeft;
     } else if ($("csync").checked) {

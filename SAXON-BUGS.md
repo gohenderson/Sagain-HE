@@ -137,6 +137,8 @@ a test (CLAUDE.md).
 | 118 | `style/StyleElement.getDefaultCollationName` | Ignores the default collation declared on the `XsltCompiler` | [#103] | No |
 | 119 | `dom/DocumentWrapper.getUnparsedEntityNames` | Gives a null name for every unparsed entity of a wrapped DOM | [#106] | No |
 | 120 | `query/XQueryParser.parseOptionDeclaration` | `declare option saxon:memo-function "true"` warns that it is ignored under Saxon-HE, then makes the next function a memo function anyway | [#116] | No |
+| 121 | `lib/ParseOptions.withTreeModel` and `merge` | Write the tree model under a key nothing reads, so `withTreeModel` does nothing and `merge` drops the other options' tree model | [#124] | No |
+| 122 | `lib/ParseOptions.merge` | Sets `useXsiSchemaLocation` where it means `addCommentsAfterValidationErrors`, so the other options' request for comments is lost | [#124] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1085,6 +1087,40 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Port:** passes the name and public identifier on for a DTD too, and a DTD request with no
   name is looked up by its system and public identifiers.
 - **Test:** `CatalogResourceResolverTests.ResolvesAsTheJavaDoes` (`dtdDoctype`, `dtdPublic`).
+- **Reported to Saxonica:** no.
+
+### 121. `ParseOptions.withTreeModel` and `merge` write a tree model nothing reads
+
+- **Java:** `lib/ParseOptions.java`, `withTreeModel()`, lines 408-410, and `merge()`, line 260.
+- **What goes wrong:** both store the tree model under `Key.TREE_MODEL`, but `getModel()` and
+  `getTreeModel()` read `Key.MODEL`, and nothing reads `TREE_MODEL`. So
+  `withTreeModel(Builder.LINKED_TREE)` leaves the model the tiny tree, though its
+  documentation says it sets the tree model, and `merge` never takes the other options' tree
+  model (it writes the other's `getTreeModel()`, which is never null, under the unread key). An
+  `AugmentedSource` asking for a linked tree, merged into a document builder's options, builds
+  a tiny tree.
+- **Confirmed:** on the Java reference build:
+  `new ParseOptions().withTreeModel(Builder.LINKED_TREE)` gives `getTreeModel()` 1
+  (`Builder.TINY_TREE`) and `getModel()` `TinyTree`, and
+  `new ParseOptions().merge(new ParseOptions().withModel(TreeModel.LINKED_TREE))` gives
+  `getModel()` `TinyTree`.
+- **Port:** `WithTreeModel` sets the model (`WithModel(TreeModel.GetTreeModel(model))`), and
+  `Merge` takes the other options' model when it has one set.
+- **Test:** `ParseOptionsTests.WithTreeModelSetsTheModel`, `ParseOptionsTests.MergeTakesTheOtherOptionsTreeModel`.
+- **Reported to Saxonica:** no.
+
+### 122. `ParseOptions.merge` sets `useXsiSchemaLocation` for `addCommentsAfterValidationErrors`
+
+- **Java:** `lib/ParseOptions.java`, `merge()`, lines 293-296.
+- **What goes wrong:** the comment says "add comments if either set of options requests it",
+  but the code calls `withUseXsiSchemaLocation(true)`. So merging in options that ask for
+  comments after validation errors loses that request, and also turns `xsi:schemaLocation`
+  back on where the other options had just turned it off.
+- **Confirmed:** on the Java reference build: merging
+  `withAddCommentsAfterValidationErrors(true).withUseXsiSchemaLocation(false)` into new options
+  gives `isAddCommentsAfterValidationErrors()` false and `isUseXsiSchemaLocation()` true.
+- **Port:** sets `WithAddCommentsAfterValidationErrors(true)`.
+- **Test:** `ParseOptionsTests.MergeAddsCommentsAfterValidationErrorsIfEitherAsks`.
 - **Reported to Saxonica:** no.
 
 ## `net.sf.saxon.serialize`
@@ -2135,3 +2171,4 @@ owner of this repository.
 [#103]: https://github.com/gohenderson/Sagain-HE/pull/103
 [#106]: https://github.com/gohenderson/Sagain-HE/pull/106
 [#116]: https://github.com/gohenderson/Sagain-HE/pull/116
+[#124]: https://github.com/gohenderson/Sagain-HE/pull/124

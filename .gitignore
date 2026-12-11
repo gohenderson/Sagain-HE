@@ -17,3 +17,6 @@ java/target/
 
 # Peppol validation artefacts tools/fetch-peppol.sh downloads
 .peppol/
+
+# Python bytecode (tools/port-report)
+__pycache__/

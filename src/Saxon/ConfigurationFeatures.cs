@@ -44,8 +44,8 @@ public partial class Configuration
 
     private static readonly HashSet<int> StringFeatures = [FeatureCode.ZipUriPattern];
 
-    /// <summary>The tree model for source documents (Java <c>getTreeModel()</c>, Feature.TREE_MODEL):
-    /// the tiny tree unless set.</summary>
+    /// <summary>The tree model for source documents (Java <c>getTreeModel()</c>, <c>setTreeModel</c>,
+    /// Feature.TREE_MODEL): the tiny tree unless set.</summary>
     public TreeModel DefaultTreeModel { get; set; } = Om.TreeModel.TinyTree;
 
     /// <summary>Whether to report how long compiling and running take (Java <c>isTiming()</c>,
@@ -345,9 +345,9 @@ public partial class Configuration
             case FeatureCode.XqueryStaticErrorListenerClass:
             case FeatureCode.XsltStaticErrorListenerClass:
             case FeatureCode.XsltStaticUriResolverClass:
-            case FeatureCode.Xinclude when RequireBoolean(name, value):
                 throw new NotSupportedException("The configuration feature " + name + " is not available in the port");
             case FeatureCode.Xinclude:
+                IsXIncludeAware = RequireBoolean(name, value);
                 break;
             case FeatureCode.CollationUriResolver:
                 CollationUriResolver = value as ICollationUriResolver ?? throw new ArgumentException(
@@ -405,12 +405,16 @@ public partial class Configuration
                 LineNumbering = RequireBoolean(name, value);
                 break;
             case FeatureCode.ModuleUriResolver:
-                DefaultStaticQueryContext.ModuleUriResolver = value as IModuleUriResolver ?? throw new ArgumentException(
+                ModuleUriResolver = value as IModuleUriResolver ?? throw new ArgumentException(
                     "MODULE_URI_RESOLVER value must be an instance of Saxon.Lib.IModuleUriResolver");
                 break;
             case FeatureCode.ModuleUriResolverClass:
-                DefaultStaticQueryContext.ModuleUriResolver = InstantiateClassName<IModuleUriResolver>(name, value);
-                break;
+                {
+                    var resolver = InstantiateClassName<IModuleUriResolver>(name, value);
+                    (resolver as StandardModuleUriResolver)?.SetConfiguration(this);
+                    ModuleUriResolver = resolver;
+                    break;
+                }
             case FeatureCode.NamePool:
                 if (!ReferenceEquals(value, NamePool))
                 {
@@ -421,18 +425,18 @@ public partial class Configuration
             case FeatureCode.OptimizationLevel:
                 if (value is int v)
                 {
-                    OptimizerOptions = v == 0 ? new OptimizerOptions(0) : OptimizerOptions.FullEeOptimization.Intersect(OptimizerOptions.FullHeOptimization);
+                    OptimizerOptions = v == 0 ? new OptimizerOptions(0) : OptimizerOptions.FullEeOptimization.Intersect(PermittedOptimizerOptions);
                 }
                 else
                 {
                     var s = RequireString(name, value);
                     if (s.Length > 0 && s.All(c => c is >= '0' and <= '9'))
                     {
-                        OptimizerOptions = s == "0" ? new OptimizerOptions(0) : OptimizerOptions.FullEeOptimization.Intersect(OptimizerOptions.FullHeOptimization);
+                        OptimizerOptions = s == "0" ? new OptimizerOptions(0) : OptimizerOptions.FullEeOptimization.Intersect(PermittedOptimizerOptions);
                     }
                     else
                     {
-                        OptimizerOptions = new OptimizerOptions(s).Intersect(OptimizerOptions.FullHeOptimization);
+                        OptimizerOptions = new OptimizerOptions(s).Intersect(PermittedOptimizerOptions);
                     }
                 }
                 DefaultXsltCompilerInfo.OptimizerOptions = OptimizerOptions;
@@ -441,10 +445,10 @@ public partial class Configuration
                 RegexBacktrackingLimit = RequireInteger(name, value);
                 break;
             case FeatureCode.SchemaValidation:
-                SetSchemaValidationMode(RequireInteger(name, value));
+                SchemaValidationMode = RequireInteger(name, value);
                 break;
             case FeatureCode.SchemaValidationMode:
-                SetSchemaValidationMode(Validation.GetCode(RequireString(name, value)));
+                SchemaValidationMode = Validation.GetCode(RequireString(name, value));
                 break;
             case FeatureCode.StandardErrorOutputFile:
                 try
@@ -616,10 +620,7 @@ public partial class Configuration
                     {
                         throw new ArgumentException("XML_VERSION value must be \"1.0\" or \"1.1\" as a String");
                     }
-                    if (xv == "1.1")
-                    {
-                        throw new NotSupportedException("The port supports XML 1.0 only");
-                    }
+                    XmlVersion = xv == "1.0" ? Xml10 : Xml11;
                     break;
                 }
             case FeatureCode.XsdVersion:
@@ -674,9 +675,6 @@ public partial class Configuration
         }
     }
 
-    // Saxon-HE has no schema validation, and (as in the Java) ignores the mode when it parses.
-    private void SetSchemaValidationMode(int mode) => ParseOptions = ParseOptions.WithSchemaValidationMode(mode);
-
     /// <summary>The value of a configuration feature by its name (Java
     /// <c>getConfigurationProperty(String)</c>).</summary>
     /// <param name="name">The feature's name.</param>
@@ -697,6 +695,63 @@ public partial class Configuration
     /// <summary>Whether a boolean feature is on (Java <c>getBooleanProperty</c>).</summary>
     /// <param name="feature">The feature.</param>
     public bool GetBooleanProperty(Feature<bool> feature) => GetConfigurationProperty(feature);
+
+    /// <summary>Sets a boolean feature by its name (Java <c>setBooleanProperty(String, boolean)</c>).</summary>
+    /// <param name="propertyName">The feature's name.</param>
+    /// <param name="value">Its value.</param>
+    /// <exception cref="ArgumentException">The name isn't a feature, or it isn't a boolean one.</exception>
+    public void SetBooleanProperty(string propertyName, bool value) => SetConfigurationProperty(propertyName, value);
+
+    /// <summary>Sets a boolean feature (Java <c>setBooleanProperty(Feature, boolean)</c>).</summary>
+    /// <param name="feature">The feature.</param>
+    /// <param name="value">Its value.</param>
+    public void SetBooleanProperty(Feature<bool> feature, bool value) => SetConfigurationProperty(feature, value);
+
+    /// <summary>
+    /// Lets URIs given to <c>doc()</c> and <c>collection()</c> carry query parameters (Java
+    /// <c>setParameterizedURIResolver</c>): the same as setting
+    /// Feature.RECOGNIZE_URI_QUERY_PARAMETERS to true.
+    /// </summary>
+    [Obsolete("Set Feature.RecognizeUriQueryParameters to true instead")]
+    public void SetParameterizedUriResolver() => SetBooleanProperty(Feature.RecognizeUriQueryParameters, true);
+
+    /// <summary>
+    /// The resolver for XQuery module URIs in <c>import module</c>, that of
+    /// <see cref="DefaultStaticQueryContext"/>, which each new query compiler copies (Java
+    /// <c>getModuleURIResolver</c>, <c>setModuleURIResolver(ModuleURIResolver)</c>,
+    /// Feature.MODULE_URI_RESOLVER); null, for <see cref="StandardModuleUriResolver"/>, unless set.
+    /// </summary>
+    public IModuleUriResolver? ModuleUriResolver
+    {
+        get => DefaultStaticQueryContext.ModuleUriResolver;
+        set => DefaultStaticQueryContext.ModuleUriResolver = value;
+    }
+
+    /// <summary>
+    /// Sets <see cref="ModuleUriResolver"/> to a new instance of a class, by its
+    /// assembly-qualified .NET name (Java <c>setModuleURIResolver(String)</c>, which takes a
+    /// Java class name). A <see cref="StandardModuleUriResolver"/> is given this configuration.
+    /// </summary>
+    /// <param name="className">The class's name.</param>
+    /// <exception cref="ArgumentException">The class can't be loaded, or isn't an <see cref="IModuleUriResolver"/>.</exception>
+    public void SetModuleUriResolver(string className)
+    {
+        var resolver = InstantiateClassName<IModuleUriResolver>(FeatureKeys.ModuleUriResolverClass, className);
+        (resolver as StandardModuleUriResolver)?.SetConfiguration(this);
+        ModuleUriResolver = resolver;
+    }
+
+    /// <summary>
+    /// A new instance of a resource resolver class, by its assembly-qualified .NET name, as the
+    /// command line's <c>-r</c> option names one (Java <c>makeResourceResolver</c>, which takes
+    /// a Java class name, and also accepts a JAXP <c>URIResolver</c>). It isn't registered with
+    /// this configuration.
+    /// </summary>
+    /// <param name="className">The class's name.</param>
+    /// <exception cref="ArgumentException">The class can't be loaded, or isn't an <see cref="IResourceResolver"/>.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance method, as in the Java, which loads with the configuration's loader.")]
+    public IResourceResolver MakeResourceResolver(string className) =>
+        InstantiateClassName<IResourceResolver>(FeatureKeys.ResourceResolverClass, className);
 
     /// <summary>The value of a feature (Java <c>getFeature</c>).</summary>
     /// <param name="feature">The feature's data.</param>
@@ -757,8 +812,8 @@ public partial class Configuration
             FeatureCode.RecoveryPolicy => 0,
             FeatureCode.RecoveryPolicyName => "recoverWithWarnings",
             FeatureCode.RegexBacktrackingLimit => RegexBacktrackingLimit,
-            FeatureCode.SchemaValidation => ParseOptions.SchemaValidationMode,
-            FeatureCode.SchemaValidationMode => Validation.Describe(ParseOptions.SchemaValidationMode),
+            FeatureCode.SchemaValidation => SchemaValidationMode,
+            FeatureCode.SchemaValidationMode => Validation.Describe(SchemaValidationMode),
             FeatureCode.StripWhitespace => ParseOptions.SpaceStrippingRule switch
             {
                 AllElementsSpaceStrippingRule => "all",
@@ -785,8 +840,8 @@ public partial class Configuration
             FeatureCode.ValidationComments => false,
             FeatureCode.ValidationWarnings => IsValidationWarnings,
             FeatureCode.VersionWarning => false,
-            FeatureCode.Xinclude => false,
-            FeatureCode.XmlVersion => "1.0",
+            FeatureCode.Xinclude => IsXIncludeAware,
+            FeatureCode.XmlVersion => XmlVersion == Xml10 ? "1.0" : "1.1",
             FeatureCode.XqueryAllowUpdate => false,
             FeatureCode.XqueryConstructionMode => sqc.ConstructionMode,
             FeatureCode.XqueryDefaultElementNamespace => sqc.DefaultElementNamespace,

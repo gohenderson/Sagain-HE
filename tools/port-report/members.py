@@ -540,29 +540,20 @@ def match(java, parts, inherited=None):
                 result[i] = ref
                 break
 
-    # Renames the C# documents: "(Java <c>oldName</c>)" in a member's doc comment. A property
-    # that a Java getter already stands for may also stand for the setter it names ("(Java
-    # <c>setX</c> and <c>getX</c>)"), and the other way round.
-    def accessor(name):
-        m = re.match(r"(?:get|set|is)([A-Z]\w*)$", name)
-        return m.group(1) if m else None
-
+    # Renames the C# documents: "(Java <c>oldName</c>)" in a member's doc comment.
     for i, j in enumerate(java):
         if result[i] is not None or j.kind not in COUNTED:
             continue
         pat = re.compile(r"<c>(?:[\w.]*\.)?" + re.escape(j.name) + r"\b")
         for p, (_, members) in enumerate(parts):
             for k, c in enumerate(members):
-                if "Java" not in c.doc:
-                    continue
-                if (p, k) in used and not (
-                        j.kind == "method" and c.kind == "property" and accessor(j.name)
-                        and any(accessor(java[u].name) == accessor(j.name) for u in used_by.get((p, k), ()))):
+                # A property can stand for both a getter and a setter (or a set of them).
+                if ((p, k) in used and not (j.kind == "method" and c.kind == "property")) \
+                        or "Java" not in c.doc:
                     continue
                 if pat.search(c.doc):
                     result[i] = (p, k)
                     used.add((p, k))
-                    used_by.setdefault((p, k), []).append(i)
                     break
             if result[i] is not None:
                 break

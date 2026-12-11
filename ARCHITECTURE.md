@@ -598,7 +598,9 @@ build from parent and children, document order, paths and simple numbering) and
 `DocumentNumberAllocator`; `tree.NamespaceNode`; `tree.util.Orphan` (a parentless node, which
 `deep-equal()` makes; its `MutableNodeInfo` side comes with the mutable trees); `tree.wrapper.SiblingCountingNode`;
 `tree.iter.IncrementalIterator`; `type`'s `AnyType`, `Untyped` (their schema-type side, and
-of `ComplexType` only the variety and `isSimpleContent`, as `IComplexType`),
+`ComplexType` as `IComplexType` and `OpenContentVariety`, apart from the content-model
+questions that take a schema, such as `getElementParticleType`, which Saxon-HE never asks
+and the port has no `Schema` type for),
 `Affinity` and the schema-type part of `TypeHierarchy` (`Subsumption`); and the node cases
 of `trans.Err.depict`. `Configuration` is started as a partial class with only what nodes
 need (the name pool, document numbers, `isStreamedNode`). Of `ma.jnode`, only the types
@@ -1023,6 +1025,52 @@ Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   FOUT1170; the port gives FOUT1190.
 - `TextLinesIterator` (under `net.sf.saxon.tree.iter`) gives FOUT1200 for bytes that the given
   encoding can't decode, which `unparsed-text()` gives as FOUT1190; the port gives FOUT1190.
+
+### `net.sf.saxon.lib.ParseOptions` and `event.Sender`: parse options
+
+Ported: `ParseOptions`, as the Java has it: an immutable map from an option to its value
+(on the port's `ma.trie.ImmutableHashTrieMap`), holding only the options set, with the Java's
+cache of the last ten copies made, `merge`, `applyDefaults`, `close` and `toString`. The
+options are the space-stripping rule, filters, tree model, line numbering, DTD and schema
+validation modes, XInclude, the error reporter, the applicable accumulators, stability,
+trust, closing the source after use, entity-reference checking, attribute-default
+expansion, and the validation settings Saxon-HE keeps for code that passes them on (top-level
+element and type, `xsi:schemaLocation`, the error limit, going on and adding comments after
+errors). `Sender.send(Source, Receiver, ParseOptions)` is ported as
+`Sender.Send(Source, IReceiver, ParseOptions)`: it applies the configuration's defaults, then
+the space-stripping rule's stripper, then the filters, and closes the source afterwards if
+asked. `DocumentBuilder` builds and parses through the Java's `getParseOptions`, so a
+configuration's `STRIP_WHITESPACE` applies to a builder whose `WhitespacePolicy` is
+`Unspecified`, as in the Java.
+
+Differences:
+
+- Not ported: the SAX parser settings (`withParserFeature`, `withParserProperty` and their
+  getters, `withXMLReader`, `withXMLReaderMaker`, `obtainXMLReader`, `withEntityResolver`,
+  `withErrorHandler`): the port parses with System.Xml's `XmlReader`. And the schema
+  validator's (`withSchema`, `withValidationParams`, `withValidationStatisticsRecipient`,
+  `withInvalidityHandler`), whose types belong to Saxon-EE's validation.
+- `withDTDValidationMode` sets only the mode, as SaxonCS's does (the Java also sets SAX's
+  validation feature); `withXIncludeAware` keeps the setting, and
+  `Configuration.BuildDocumentTree(Source, ParseOptions)` refuses it (SaxonCS throws at once).
+- `applyDefaults` takes the DTD validation mode as `Skip`, as the port's parser can't
+  validate, and leaves the tree model alone: in the Java, `getModel()` is never null, so its
+  test for an unset model never succeeds. The port's configuration keeps its tree model and
+  line numbering apart from its `ParseOptions` (`DefaultTreeModel`, `LineNumbering`), so
+  `DocumentBuilder` sets the model from `DefaultTreeModel` where the Java's options carry it.
+- The port's `AugmentedSource` carries only filters, so `Sender.Send` adds them after the
+  options' own (as the Java's `merge` does) and closes the source when the given options ask,
+  where the Java asks the augmented source's.
+- `toString` gives the Java's key names (`LINE_NUMBERING=true `), in the trie's order.
+
+Java bugs not kept (each has a test in `ParseOptionsTests`, and each was checked against the
+Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `ParseOptions.withTreeModel` and `merge` write the tree model under a key nothing reads, so
+  `withTreeModel` does nothing and `merge` drops the other options' tree model (121); the
+  port's set the model.
+- `ParseOptions.merge` sets `useXsiSchemaLocation` where it means
+  `addCommentsAfterValidationErrors` (122); the port sets the latter.
 
 ### `net.sf.saxon.lib`: catalogs
 
@@ -3019,6 +3067,50 @@ the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   all.
 - A `file:` collection URI with an authority, a fragment or no hierarchical path fails with a
   Java `IllegalArgumentException` (103); the port raises FODC0002.
+
+### Configuration
+
+`Configuration` (in `Configuration.cs` and `ConfigurationFeatures.cs`) has what Saxon-HE on .NET
+needs: the edition's factories `NewConfiguration` and `NewLicensedConfiguration` (both give a
+Saxon-HE configuration), `Processor`, `Label`, `ProductTitle`, the licensing answers
+(`IsLicensedFeature` is always false, `RequireProfessionalLicense` and `CheckLicensedFeature`
+always throw), `ErrorReporterFactory` and `ReportFatalError`, `XmlVersion` and
+`MapSpecVersion`, the parse options' accessors (`SchemaValidationMode`, `IsValidation`,
+`IsXIncludeAware`, `IsStripsAllWhiteSpace`), `ModuleUriResolver`, `SetModuleUriResolver` and
+`MakeResourceResolver` (by .NET class name), `SetBooleanProperty`, the obsolete
+`SetParameterizedUriResolver`, `VendorFunctionSet` and `MakeBuiltInExtensionLibraryList`,
+`PermittedOptimizerOptions` (which the optimizer options and `OPTIMIZATION_LEVEL` are cut to, as
+in the Java), and the Saxon-HE answers `IsStreamabilityEnabled` and
+`IsExtensionElementAvailable` (false).
+
+What isn't ported is listed on the type, as `Not ported:` and `Not ported yet:` notes. In short:
+
+- Not ported yet: configuration files (`readConfiguration`), `allowedProtocols`
+  (`getProtocolRestrictor`) and loading SEF packages (`makePackageLoader`).
+- Saxon-PE and Saxon-EE: license files, schemas and validation, XQuery Update, streaming,
+  multithreading, bytecode, SEF export, Saxon-PE's extension functions, and XPath 4.0's record
+  and union types.
+- The Java platform: class loading (`getClass`, `setDynamicLoader`, `makeParser`, `makeEmitter`),
+  `isAssertionsEnabled`, cleaners, `close`, SAX parser pools and `SourceResolver`, external
+  object models, and the static `getConfiguration`, a helper for Saxonica's transpiler.
+- Factory hooks that Saxon-PE and Saxon-EE override, or that serve the debugger
+  (`makeSlotManager`, `makeStyleNodeFactory`, `makeStylesheetPackage`, `newExpressionParser`,
+  `makeStreamInstruction`, `getFocusTrackerFactory`, `makeSequenceExtent`,
+  `makeStaticQueryContext`, `makeTypeAliasManager`, `setDebugger`). The port's callers make
+  the Saxon-HE object themselves. A hook would have nothing to override it in an HE port.
+
+Differences:
+
+- `XmlVersion` is always `Xml10`: setting `Xml11` (or `XML_VERSION` to "1.1") throws
+  `NotSupportedException`, as the port reads and writes XML 1.0 only. In the same way,
+  `IsValidation` (DTD validation) and `IsXIncludeAware` can only be set false.
+- `ProductTitle` says "SaxonCS-HE", where the Java says "SaxonJ-HE": the platform's letter.
+- `SetModuleUriResolver(string)` and `MakeResourceResolver` take an assembly-qualified .NET
+  class name, and throw `ArgumentException` where the Java throws `XPathException`.
+  `MakeResourceResolver` doesn't accept a JAXP `URIResolver`.
+
+Checked against the Java: `ConfigurationTests` asks the port what
+`tools/reference/ConfigurationReference.java` asks the Java (`ConfigurationReference.expected.txt`).
 
 ### Configuration features (`lib.Feature`, `lib.FeatureKeys`, `lib.FeatureIndex`)
 

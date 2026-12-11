@@ -1,0 +1,35 @@
+newConfiguration.edition: HE
+newLicensedConfiguration.edition: HE
+label.default: null
+label.set: main
+processor.default: null
+isLicensedFeature.1: false
+isLicensedFeature.2: false
+isLicensedFeature.4: false
+isLicensedFeature.8: false
+requireProfessionalLicense: !LicenseException Use of XQuery Update requires a license key for Saxon-PE or Saxon-EE
+xmlVersion.default: 10
+xmlVersion.feature10: 10
+mapSpecVersion: 31
+permittedOptimizerOptions: lmtv
+optimizationLevel.all: lmtv
+isStreamabilityEnabled: false
+isExtensionElementAvailable: false
+vendorFunctionSet: VendorFunctionSetHE
+schemaValidationMode.default: 0
+schemaValidationMode.feature: 2
+schemaValidationMode.set: strict
+validation.default: false
+validation.false: false
+xIncludeAware.default: false
+xIncludeAware.false: false
+stripsAll.default: false
+stripsAll.all: true
+stripsAll.ignorable: false
+setBooleanProperty.feature: true
+setBooleanProperty.name: true
+setBooleanProperty.notBoolean: ok
+setParameterizedURIResolver: true
+moduleURIResolver.default: null
+moduleURIResolver.set: true
+reportFatalError: 1 true
