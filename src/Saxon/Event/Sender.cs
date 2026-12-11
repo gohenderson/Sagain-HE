@@ -163,7 +163,7 @@ public static class Sender
             }
             catch (Exception e) when (e is IOException or ArgumentException or NotSupportedException or UnauthorizedAccessException)
             {
-                throw new XPathException("I/O error reported by XML parser processing " + systemId + ": " + e.Message, e)
+                throw new XPathException("I/O error reported by XML parser processing " + systemId, e)
                     .WithErrorCode("SXXP0003");
             }
         }
@@ -176,7 +176,7 @@ public static class Sender
         }
         catch (IOException e)
         {
-            throw new XPathException("I/O error reported by XML parser processing " + systemId + ": " + e.Message, e)
+            throw new XPathException("I/O error reported by XML parser processing " + systemId, e)
                 .WithErrorCode("SXXP0003");
         }
         finally

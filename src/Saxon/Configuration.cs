@@ -1347,16 +1347,25 @@ public partial class Configuration
     }
 
     /// <summary>
-    /// Builds a tiny tree from a source, with parsing options. (Java
-    /// <c>buildDocumentTree(Source, ParseOptions)</c>.)
+    /// Builds a new tree from a source, with parsing options (Java
+    /// <c>buildDocumentTree(Source, ParseOptions)</c>). Options not set in
+    /// <paramref name="options"/> come from this configuration
+    /// (<see cref="ParseOptions.ApplyDefaults"/>); the tree is of the options' model, with line
+    /// numbers if <see cref="LineNumbering"/> or the options ask for them, and the events pass
+    /// through the options' space stripper and filters (<see cref="Sender.Send(Source, IReceiver, ParseOptions)"/>).
     /// </summary>
     /// <param name="source">A <see cref="StreamSource"/> (read from its stream, its reader or its
-    /// system ID) or a <see cref="NodeSource"/> (whose tree is returned as it is).</param>
-    /// <param name="options">The options; their space-stripping rule applies.</param>
+    /// system ID), an <see cref="AugmentedSource"/>, or a <see cref="NodeSource"/> (whose
+    /// document is copied: as in the Java, this always builds a new tree).</param>
+    /// <param name="options">The options.</param>
     /// <returns>The tree.</returns>
     /// <exception cref="Trans.XPathException">The document can't be read or isn't well-formed
-    /// (SXXP0003), or the options ask for DTD validation or XInclude, which the port's parser
-    /// can't do.</exception>
+    /// (SXXP0003), the source is a node other than a document node, or the options ask for DTD
+    /// validation or XInclude, which the port's parser can't do.</exception>
+    /// <remarks>The Java closes a stream it was given only if the options say
+    /// <c>pleaseCloseAfterUse</c>, but its XML parser closes what it has read; the port's
+    /// <see cref="XmlReader"/> doesn't, so a <see cref="StreamSource"/>'s stream and reader are
+    /// always closed afterwards.</remarks>
     public ITreeInfo BuildDocumentTree(Source source, ParseOptions options)
     {
         if (source is null)
@@ -1377,11 +1386,29 @@ public partial class Configuration
         {
             throw new Trans.XPathException("XInclude is not supported by this port's XML parser", "SXXP0003");
         }
-        if (source is NodeSource ns)
+        try
         {
-            return ns.Node.TreeInfo;
+            options = options.ApplyDefaults(this);
+            var pipe = MakePipelineConfiguration();
+            var builder = options.Model.MakeBuilder(pipe);
+            builder.LineNumbering = LineNumbering || options.IsLineNumbering;
+            builder.SystemId = source.SystemId;
+            Sender.Send(source, builder, options);
+            var newDoc = builder.CurrentRoot;
+            if (newDoc is null || newDoc.NodeKind != Type.SaxonType.Document)
+            {
+                throw new Trans.XPathException("Source object represents a node other than a document node");
+            }
+            builder.Reset();
+            return newDoc.TreeInfo;
         }
-        var rule = options.SpaceStrippingRule;
-        return Functions.DocumentFn.Parse(source, this, rule is NoElementsSpaceStrippingRule ? null : rule, "SXXP0003");
+        finally
+        {
+            var contained = source is AugmentedSource a ? a.ContainedSource : source;
+            if (contained is StreamSource)
+            {
+                ParseOptions.Close(contained);
+            }
+        }
     }
 }

@@ -11,6 +11,7 @@ using System.Globalization;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
+using Saxon.Type.GNode;
 using IXmlProcessingError = Saxon.Api.IXmlProcessingError;
 
 namespace Saxon.Tests;
@@ -213,5 +214,38 @@ public class ConfigurationTests
         var list = c.GetBuiltInExtensionLibraryList(31);
         Assert.Same(c.VendorFunctionSet, list.LibraryList[0]);
         Assert.Same(list, c.GetBuiltInExtensionLibraryList(30));
+    }
+
+    [Fact]
+    public void TheDefaultTreeModelIsKeptInTheParseOptions()
+    {
+        var c = new Configuration();
+        Assert.Same(TreeModel.TinyTree, c.DefaultTreeModel);
+        c.SetConfigurationProperty(Feature.TreeModelName, "linkedTree");
+        Assert.Same(TreeModel.LinkedTree, c.ParseOptions.Model);
+        Assert.Same(TreeModel.LinkedTree, c.DefaultTreeModel);
+        c.DefaultTreeModel = TreeModel.TinyTreeCondensed;
+        Assert.Same(TreeModel.TinyTreeCondensed, c.ParseOptions.Model);
+    }
+
+    [Fact]
+    public void BuildingFromASourceFollowsTheOptions()
+    {
+        var c = new Configuration();
+        var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes("<a>\n  <b/>\n</a>"));
+        var options = new ParseOptions().WithModel(TreeModel.LinkedTree).WithLineNumbering(true)
+            .WithSpaceStrippingRule(AllElementsSpaceStrippingRule.Instance);
+        var tree = c.BuildDocumentTree(new StreamSource(stream, "urn:a"), options);
+        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(tree.RootNode);
+        var a = (INodeInfo)tree.RootNode.IterateChildAxis(NodeKindType.Element).Next()!;
+        var b = (INodeInfo)a.IterateChildAxis(null).Next()!;
+        Assert.Equal("b", b.LocalPart);
+        Assert.Equal(2, b.LineNumber);
+        Assert.False(stream.CanRead);
+
+        // As in the Java, a node source is copied into a new tree, never returned as it is.
+        var copy = c.BuildDocumentTree(new NodeSource(tree.RootNode), new ParseOptions());
+        Assert.NotSame(tree, copy);
+        Assert.IsType<Saxon.Tree.Tiny.TinyDocumentImpl>(copy.RootNode);
     }
 }
