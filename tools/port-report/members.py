@@ -62,6 +62,30 @@ def _param_count(header, open_index):
     return count + 1 if seen else 0
 
 
+def _primary_ctor_params(header, t):
+    """The parameter count of a C# primary constructor after the type name t, or None."""
+    rest = header[t.end():]
+    k = 0
+    while k < len(rest) and rest[k].isspace():
+        k += 1
+    if k < len(rest) and rest[k] == "<":  # type parameters
+        depth = 0
+        while k < len(rest):
+            if rest[k] == "<":
+                depth += 1
+            elif rest[k] == ">":
+                depth -= 1
+                if depth == 0:
+                    k += 1
+                    break
+            k += 1
+        while k < len(rest) and rest[k].isspace():
+            k += 1
+    if k < len(rest) and rest[k] == "(":
+        return _param_count(rest, k)
+    return None
+
+
 def _classify(header, csharp, type_name):
     """Returns (kind, name, params) for a declaration header, or None."""
     h = header
@@ -108,7 +132,10 @@ def _classify(header, csharp, type_name):
         if not m:
             return None
         name = m.group(1)
-        words = [w for w in re.split(r"[\s<>\[\],?]+", before[: m.start()]) if w]
+        prefix = before[: m.start()]
+        while re.search(r"<[^<>]*>", prefix):  # type parameters: "public <T> Foo(...)"
+            prefix = re.sub(r"<[^<>]*>", " ", prefix)
+        words = [w for w in re.split(r"[\s<>\[\],?]+", prefix) if w]
         is_ctor = name == type_name and not [w for w in words if w not in MODIFIERS]
         if name in ("if", "for", "while", "switch", "catch", "return", "new", "throw"):
             return None
@@ -169,6 +196,13 @@ def scan(code, raw, csharp):
     def add(kind, name, params, at_line):
         members.append(Member(kind, name, params, at_line, scope()))
 
+    def add_primary_ctor(h, t, at_line):
+        """A C# primary constructor, "class Foo(int a) : Base(a)", is the type's constructor."""
+        if csharp:
+            count = _primary_ctor_params(h, t)
+            if count is not None:
+                add("ctor", t.group(2), count, at_line)
+
     # Outside any type (package, imports, namespace): look for type declarations only.
     while i < n:
         c = code[i]
@@ -186,6 +220,7 @@ def scan(code, raw, csharp):
                 if t:
                     add("type", t.group(2), None, header_line or line)
                     stack.append(("type", t.group(2), t.group(1) == "enum", t.group(1) == "enum"))
+                    add_primary_ctor(h, t, header_line or line)
                 else:
                     stack.append(("block", None))
                 reset()
@@ -201,6 +236,9 @@ def scan(code, raw, csharp):
                     add("delegate", d[1], d[2], header_line or line)
                 elif t:  # C# "record R(int A);"
                     add("type", t.group(2), None, header_line or line)
+                    stack.append(("type", t.group(2), False, False))
+                    add_primary_ctor(h, t, header_line or line)
+                    stack.pop()
                 reset()
             else:
                 if not c.isspace() and header_line is None:
@@ -265,6 +303,12 @@ def scan(code, raw, csharp):
             header_chars.append(c)
             i += 1
             continue
+        if c == "{" and "".join(header_chars).count("(") > "".join(header_chars).count(")"):
+            # Braces inside parentheses: an annotation's array, @CSharpModifiers(code={"public"}).
+            j = skip_block(i)
+            header_chars.append(code[i:j].replace("\n", " "))
+            i = j
+            continue
         if c == "{":
             h = "".join(header_chars)
             k = _classify(h, csharp, type_name)
@@ -272,6 +316,7 @@ def scan(code, raw, csharp):
                 add("type", k[1], None, header_line or line)
                 t = TYPE_DECL.search(h)
                 stack.append(("type", k[1], t.group(1) == "enum", t.group(1) == "enum"))
+                add_primary_ctor(h, t, header_line or line)
                 reset()
                 i += 1
                 continue
@@ -337,6 +382,8 @@ def java_keys(m):
             keys.append(_norm(g.group(2)))
             if g.group(1) in ("is", "has"):
                 keys.append(_norm(name))
+            elif g.group(1) == "set":  # setX(v) for a property IsX or HasX
+                keys += ["is" + _norm(g.group(2)), "has" + _norm(g.group(2))]
     if m.kind == "type":
         keys.append("i" + _norm(name))
     if m.kind == "method" and name in ("toString", "hashCode", "equals", "compareTo", "iterator", "close"):
@@ -357,14 +404,40 @@ def cs_keys(m):
 COUNTED = ("type", "ctor", "method")
 
 
-def match(java, parts):
+RENAME_NOTE = re.compile(r"<c>(?:[\w.]*\.)?([a-z]\w*)(?:\([^)]*\))?</c>")
+
+
+def inherited_renames(files):
+    """Renames that overrides inherit: a virtual or abstract C# member whose doc comment names
+    the Java member it stands for (Expression.EqualsExpression: "Java's subclasses override
+    <c>equals()</c>; here they override this"). Its overrides needn't say so again.
+
+    files: [(raw text, [Member])]. Returns {C# name: {Java names}}.
+    """
+    renames = {}
+    for raw, members in files:
+        lines = raw.split("\n")
+        for m in members:
+            if m.kind not in ("method", "property") or "Java" not in m.doc:
+                continue
+            decl = " ".join(lines[m.line - 1:m.line + 2]).split("(")[0]
+            if not re.search(r"\b(virtual|abstract)\b", decl):
+                continue
+            for note in RENAME_NOTE.finditer(m.doc):
+                if _norm(note.group(1)) != _norm(m.name):
+                    renames.setdefault(m.name, set()).add(note.group(1))
+    return renames
+
+
+def match(java, parts, inherited=None):
     """Matches Java members to the members of the C# parts.
 
-    java: [Member]; parts: [(cs path, [Member])]. Returns a list as long as java, each entry
-    None or (part index, member index).
+    java: [Member]; parts: [(cs path, [Member])]; inherited: inherited_renames(). Returns a
+    list as long as java, each entry None or (part index, member index).
     """
     result = [None] * len(java)
     used = set()
+    used_by = {}  # C# member -> the Java members matched to it
     index = {}
     for p, (_, members) in enumerate(parts):
         for k, m in enumerate(members):
@@ -385,22 +458,28 @@ def match(java, parts):
             return c.kind == "init"
         return c.kind in ("method", "property", "field")
 
+    def same_scope(j, c):
+        return bool(j.scope and c.scope) and _norm(j.scope[-1]) in (
+            _norm(c.scope[-1]), "i" + _norm(c.scope[-1]), _norm(c.scope[-1])[1:])
+
     def score(j, c, ref):
         s = 0
-        if j.scope and c.scope and _norm(j.scope[-1]) in (_norm(c.scope[-1]), "i" + _norm(c.scope[-1]), _norm(c.scope[-1])[1:]):
+        if same_scope(j, c):
             s += 4
         if j.kind == c.kind or (j.kind == "method" and c.kind == "property"):
             s += 2
         if j.params is not None and c.params is not None and j.params == c.params:
             s += 2
         if _norm(j.name) == _norm(c.name):
-            s += 1
+            s += 3  # hasNext() is the property HasNext before it's the method Next()
         if ref in used:
             s -= 6  # a getter and setter may share a property; prefer a fresh member
         return s
 
-    # Constructors match in order of declaration, per type.
-    for passes in (False, True):
+    # Pass 0 takes only members of the same enclosing type, so that a Java member whose type the
+    # C# lacks can't take another type's member first; pass 1 takes any unused member; pass 2
+    # lets merged overloads share one. Constructors match in order of declaration, per type.
+    for phase in (0, 1, 2):
         for i, j in enumerate(java):
             if result[i] is not None or j.kind == "init":
                 continue
@@ -410,8 +489,14 @@ def match(java, parts):
                     c = cs(ref)
                     if not kind_ok(j, c):
                         continue
-                    if ref in used and not passes and not (j.kind == "method" and c.kind == "property"):
+                    if phase == 0 and j.scope and c.scope and not same_scope(j, c):
                         continue
+                    if ref in used and not (j.kind == "method" and c.kind == "property"):
+                        # A C# member already matched stands for another Java member only as
+                        # merged overloads (optional parameters): same type, other arity.
+                        if phase < 2 or any(java[u].params == j.params or java[u].scope != j.scope
+                                             for u in used_by[ref]):
+                            continue
                     s = score(j, c, ref)
                     if best_score is None or s > best_score:
                         best, best_score = ref, s
@@ -427,6 +512,23 @@ def match(java, parts):
             if best is not None:
                 result[i] = best
                 used.add(best)
+                used_by.setdefault(best, []).append(i)
+
+    # A Java constructor with no parameters, where the C# type declares no constructor: C#'s
+    # implicit one, or a static class (a Java class with only a private constructor).
+    declares_ctor = {_norm(c.scope[-1]) for _, members in parts for c in members
+                     if c.kind == "ctor" and c.scope}
+    for i, j in enumerate(java):
+        if result[i] is not None or j.kind != "ctor" or j.params or not j.scope:
+            continue
+        for p, (_, members) in enumerate(parts):
+            for k, c in enumerate(members):
+                if c.kind == "type" and _norm(c.name) == _norm(j.scope[-1]) \
+                        and _norm(c.name) not in declares_ctor:
+                    result[i] = (p, k)
+                    break
+            if result[i] is not None:
+                break
 
     # A Java interface the port made a delegate: its methods are the delegate's Invoke.
     for i, j in enumerate(java):
@@ -451,6 +553,24 @@ def match(java, parts):
                     result[i] = (p, k)
                     used.add((p, k))
                     break
+            if result[i] is not None:
+                break
+
+    # Overrides of a member whose doc comment documents the rename (inherited_renames).
+    for i, j in enumerate(java):
+        if result[i] is not None or j.kind != "method" or not inherited:
+            continue
+        for p, (_, members) in enumerate(parts):
+            for k, c in enumerate(members):
+                if (p, k) in used or c.kind not in ("method", "property") \
+                        or j.name not in inherited.get(c.name, ()):
+                    continue
+                if (j.scope and c.scope and not same_scope(j, c)) or \
+                        (c.kind == "method" and c.params != j.params):
+                    continue
+                result[i] = (p, k)
+                used.add((p, k))
+                break
             if result[i] is not None:
                 break
     return result
