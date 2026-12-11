@@ -242,6 +242,48 @@ OPTIMIZATIONS = {
 }
 
 
+# ---------------------------------------------------------------------------------------------
+# Java bugs, from SAXON-BUGS.md's summary table: | # | `pkg/Class.member` | what goes wrong | ...
+
+
+def java_bugs(java_files, metrics):
+    """{java path: [[number, line, where, what], ...]} for each bug in SAXON-BUGS.md's summary.
+    The line is the named member's declaration (its first, for an overload), or the type's, so the
+    page can mark the bug at its height in the file."""
+    path = os.path.join(REPO, "SAXON-BUGS.md")
+    if not os.path.exists(path):
+        return {}
+    java_set = set(java_files)
+    by_name = defaultdict(list)
+    for j in java_files:
+        by_name[j.rsplit("/", 1)[1][:-len(".java")]].append(j)
+    bugs = defaultdict(list)
+    summary = read("SAXON-BUGS.md").split("\n## ", 2)[1]
+    for row in re.finditer(r"^\| *(\d+) *\| *`([^`]+)`([^|]*)\| *([^|]*?) *\|", summary, re.M):
+        number, ref, what = int(row.group(1)), row.group(2), row.group(4)
+        where = ref + row.group(3).rstrip()
+        ref = re.sub(r"\(.*", "", ref)  # parameter lists, as in NamespaceMap(List)
+        package, _, dotted = ref.rpartition("/")
+        parts = dotted.split(".")  # Class, any nested classes, then the member
+        java = f"net/sf/saxon/{package + '/' if package else ''}{parts[0]}.java"
+        if java not in java_set:  # a few name the class without its package
+            found = by_name.get(parts[0], [])
+            java = found[0] if len(found) == 1 else None
+        if java is None:
+            print(f"warning: SAXON-BUGS.md #{number} names {ref}, which java/ doesn't have",
+                  file=sys.stderr)
+            continue
+        members = metrics["J:" + java]["members"]
+        name = parts[-1] if len(parts) > 1 else parts[0]
+        nested = parts[1:-1]
+        found = [m for m in members if m.name == name and (not nested or m.scope[-1:] == nested[-1:])]
+        line = min((m.line for m in found), default=None)
+        if line is None:
+            line = min((m.line for m in members if m.name == parts[0]), default=1)
+        bugs[java].append([number, line, where, what])
+    return bugs
+
+
 def java_only_status(java, java_words, ported_from):
     """The status and reason of a Java file no C# file names, by which Java files refer to it
     (by its simple name, in their code). A file that ported code refers to is a gap the port
@@ -478,6 +520,8 @@ def build(args):
     java_words = {j: set(re.findall(r"[A-Za-z_$][\w$]*", strip_code(read(JAVA_ROOT + j), False)))
                   for j in java_files}
 
+    bugs = java_bugs(java_files, metrics)
+
     notes = load_notes(args.notes)
     rows, used_notes = [], set()
 
@@ -542,6 +586,7 @@ def build(args):
             "status": status,
             "reason": reason,
             "note": note_for(java),
+            "bugs": sorted(bugs.get(java, [])),
         })
     for cs, why in sorted(cs_only.items()):
         m = metrics["C:" + cs]

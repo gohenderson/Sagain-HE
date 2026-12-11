@@ -12,7 +12,7 @@
     --text: #191919; --text-2: #666666; --link: #1f6fd0; --accent: #257de0;
     --good: #23a047; --mid: #e3a514; --bad: #d4352d; --missing: #7d1416;
     --flash: #fff3b0; --left-out: #a9a9a5; --beyond: #8e9bb3; --jaxp: #a493b8;
-    --chain: #d77a4e; --replaced: #a7c4a0; --unused: #c9c2a8; --doc: #dcdad3; --transpile: #c4b292; --platform: #98a891;
+    --bug: #111111; --chain: #d77a4e; --replaced: #a7c4a0; --unused: #c9c2a8; --doc: #dcdad3; --transpile: #c4b292; --platform: #98a891;
     --cs-java: #6fa8e6; --cs-net: #4fb3b8; --cs-other: #9db9d8;
     color-scheme: light dark;
   }
@@ -22,7 +22,7 @@
       --text: #efefef; --text-2: #9c9c9c; --link: #6aa9f5; --accent: #338ced;
       --good: #2fb553; --mid: #e8b02a; --bad: #e5483f; --missing: #a32124;
       --flash: #4a4320; --left-out: #5b5b58; --beyond: #4c5870; --jaxp: #5f5272;
-      --chain: #94512f; --replaced: #45603f; --unused: #6b6553; --doc: #42413d; --transpile: #6e6048; --platform: #526049;
+      --bug: #ffffff; --chain: #94512f; --replaced: #45603f; --unused: #6b6553; --doc: #42413d; --transpile: #6e6048; --platform: #526049;
       --cs-java: #2c66a3; --cs-net: #24797d; --cs-other: #4a6280;
     }
   }
@@ -63,9 +63,10 @@
   .ramp { width: 160px; height: 10px; border-radius: 3px;
           background: linear-gradient(90deg, var(--good), var(--mid), var(--bad)); }
   .legend .sw { display: inline-block; width: 12px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+  .legend .sw.dot { width: 9px; height: 9px; border-radius: 50%; }
   #tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--text);
          border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12.5px;
-         box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; z-index: 20; max-width: 520px; }
+         box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; z-index: 20; max-width: min(520px, calc(100vw - 16px)); }
   #tip .t { font-weight: 600; word-break: break-all; }
   #tip .s { color: var(--text-2); }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
@@ -172,6 +173,7 @@
     <span id="lglo">0%</span><span class="ramp"></span><span id="lghi">100% or more</span>
     <span><span class="sw" style="background:var(--missing)"></span>No file on the other side</span>
     <span>Other colours: the file's status, as on its tile</span>
+    <span><span class="sw dot" style="background:var(--bug)"></span>A Java bug the port fixes (SAXON-BUGS.md), at its place in the file: hover or tap it</span>
     <span>Hover for the file; click to jump to its row.</span>
   </div>
 </div>
@@ -396,7 +398,8 @@ function renderBody() {
     const dtext = r.java == null ? "no Java" : missing(r) ? "no C#" : (d > 0 ? "+" : "") + d.toFixed(1) + "%";
     const cs = r.cs.map(c => `<div>${pathCell(c.path, "src/")}${c.part ? `<span class="badge">${esc(c.part)}</span>` : ""}${c.shared > 1 ? `<span class="badge" title="This C# file is ported from ${c.shared} Java files">shared ×${c.shared}</span>` : ""}</div>`).join("");
     const st = STATUS[r.status];
-    const reason = r.reason ? `<div class="reason">${esc(r.reason)}</div>` : "";
+    const reason = (r.reason ? `<div class="reason">${esc(r.reason)}</div>` : "") +
+      (r.bugs?.length ? `<div class="reason">${esc(bugsText(r))}</div>` : "");
     const cmp = r.java && r.cs.length
       ? `<a href="${compareHref(r)}" target="_blank" rel="noopener">Compare</a>`
       : r.java ? `<a href="${ghBlob(DATA.javaRoot + r.java)}" target="_blank" rel="noopener">Java</a>`
@@ -421,6 +424,29 @@ function renderBody() {
 
 const GUTTER = 36;
 let hover = -1;
+let markers = [];  // the bug circles drawn last: { x, y, r: row, b: bug }
+
+// Java bugs (SAXON-BUGS.md) the port doesn't keep: [number, line, where, what].
+function bugsText(r) {
+  return r.bugs?.length ? `Java ${r.bugs.length === 1 ? "bug" : "bugs"} fixed: ` +
+    r.bugs.map(b => "#" + b[0]).join(", ") : "";
+}
+function markerAt(x, y, reach) {
+  let best = null, bd = reach * reach;
+  for (const m of markers) {
+    const d = (m.x - x) ** 2 + (m.y - y) ** 2;
+    if (d <= bd) { best = m; bd = d; }
+  }
+  return best;
+}
+function bugTip(m, ev) {
+  const t = $("tip"), [num, line, where, what] = m.b;
+  t.innerHTML = `<div class="t">Java bug #${num}: ${esc(where)}</div><div>${esc(what)}</div>` +
+    `<div class="s">${esc(m.r.java)}, line ${fmt(line)} of ${fmt(m.r.jl)}. The port doesn't keep it: SAXON-BUGS.md has how it was confirmed and the test.</div>`;
+  t.style.left = "0px"; t.style.display = "block";  // measured at the left, where it isn't squeezed
+  const x = Math.min(ev.clientX + 14, document.documentElement.clientWidth - t.offsetWidth - 8);
+  t.style.left = Math.max(8, x) + "px"; t.style.top = (ev.clientY + 16) + "px";
+}
 function drawChart() {
   const cv = $("chart"), dpr = window.devicePixelRatio || 1;
   const w = cv.clientWidth, h = cv.clientHeight;
@@ -455,6 +481,21 @@ function drawChart() {
     ctx.fillStyle = css.getPropertyValue("--text").trim();
     ctx.fillRect(GUTTER + (xs[hover] + xs[hover + 1]) / 2 * pw - 1, 0, 2, h);
   }
+  // A circle for each Java bug the port fixes, on its file's bar, as far down as the bug is in
+  // the Java file (the bar standing for the whole file, top to bottom).
+  markers = [];
+  view.forEach((r, i) => {
+    if (!r.bugs?.length) return;
+    const x = GUTTER + (xs[i] + xs[i + 1]) / 2 * pw;
+    for (const b of r.bugs) markers.push({ x, y: 4 + (h - 8) * Math.min(1, (b[1] - 0.5) / Math.max(1, r.jl)), r, b });
+  });
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = css.getPropertyValue("--surface").trim();
+  ctx.fillStyle = css.getPropertyValue("--bug").trim();
+  for (const m of markers) {
+    ctx.beginPath(); ctx.arc(m.x, m.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  }
+  ctx.lineWidth = 1;
   $("axm").textContent = width === "lines"
     ? `${n.toLocaleString("en-US")} files, in table order, each as wide as its Java ${mode === "code" ? "code " : ""}lines`
     : `${n.toLocaleString("en-US")} files, in table order`;
@@ -488,10 +529,10 @@ function tip(r, i, ev) {
   const dline = r.java == null ? "New in the port: no Java file" : missing(r) ? "No C# file" :
     `${(d > 0 ? "+" : "") + d.toFixed(1)}%: ${fmt(jl(r))} Java lines, ${fmt(cl(r))} C# lines`;
   const mline = r.java != null && r.mt ? `${r.mm} of ${r.mt} members matched (${Math.round(coverage(r))}%)` : "";
-  t.innerHTML = `<div class="t">${i + 1}. ${esc(name)}</div><div>${esc(dline)}</div>${mline ? `<div>${esc(mline)}</div>` : ""}<div class="s">${esc(STATUS[r.status].label)}${r.cs.length && r.java ? " · " + esc(r.cs.map(c => c.path.split("/").pop()).join(", ")) : ""}</div>`;
-  t.style.display = "block";
-  const x = Math.min(ev.clientX + 14, window.innerWidth - t.offsetWidth - 8);
-  t.style.left = x + "px"; t.style.top = (ev.clientY + 16) + "px";
+  t.innerHTML = `<div class="t">${i + 1}. ${esc(name)}</div><div>${esc(dline)}</div>${mline ? `<div>${esc(mline)}</div>` : ""}<div class="s">${esc(STATUS[r.status].label)}${r.cs.length && r.java ? " · " + esc(r.cs.map(c => c.path.split("/").pop()).join(", ")) : ""}</div>${r.bugs?.length ? `<div class="s">${esc(bugsText(r))}</div>` : ""}`;
+  t.style.left = "0px"; t.style.display = "block";  // measured at the left, where it isn't squeezed
+  const x = Math.min(ev.clientX + 14, document.documentElement.clientWidth - t.offsetWidth - 8);
+  t.style.left = Math.max(8, x) + "px"; t.style.top = (ev.clientY + 16) + "px";
 }
 
 function renderTiles() {
@@ -537,7 +578,7 @@ function textValue(r, id) {
   switch (id) {
     case "java": return r.java || "";
     case "cs": return r.cs.map(c => c.path + (c.part ? " " + c.part : "") + (c.shared > 1 ? " shared" : "")).join(" ");
-    case "status": return STATUS[r.status].label + " " + (r.reason || "");
+    case "status": return STATUS[r.status].label + " " + (r.reason || "") + " " + bugsText(r);
     case "note": return r.note || "";
     case "diff": return r.java == null ? "no Java" : missing(r) ? "no C#" : "";
     default: { const v = numValue(r, id); return v == null ? "" : String(v); }
@@ -890,13 +931,22 @@ $("tiles").addEventListener("click", ev => {
   update();
 });
 $("chart").addEventListener("mousemove", ev => {
-  const i = rowAt(ev.offsetX);
+  const m = markerAt(ev.offsetX, ev.offsetY, 6);
+  const i = m ? view.indexOf(m.r) : rowAt(ev.offsetX);
   if (i !== hover) { hover = i; drawChart(); }
-  if (i >= 0) tip(view[i], i, ev); else $("tip").style.display = "none";
+  if (m) bugTip(m, ev); else if (i >= 0) tip(view[i], i, ev); else $("tip").style.display = "none";
 });
-$("chart").addEventListener("mouseleave", () => { $("tip").style.display = "none"; hover = -1; drawChart(); });
+// A mouse leaving hides the tip; after a tap it stays until the next tap or scroll.
+$("chart").addEventListener("pointerleave", ev => {
+  if (ev.pointerType !== "mouse") return;
+  $("tip").style.display = "none"; hover = -1; drawChart();
+});
+window.addEventListener("scroll", () => { if (hover >= 0 && $("tip").style.display === "block") { $("tip").style.display = "none"; hover = -1; drawChart(); } }, { passive: true });
 $("chart").addEventListener("click", ev => {
-  const i = rowAt(ev.offsetX); if (i < 0) return;
+  // A tap on a bug circle (touch screens have no hover) shows its details; elsewhere, the row.
+  const m = markerAt(ev.offsetX, ev.offsetY, ev.pointerType === "mouse" ? 6 : 12);
+  if (m && ev.pointerType !== "mouse") { hover = view.indexOf(m.r); drawChart(); bugTip(m, ev); return; }
+  const i = m ? view.indexOf(m.r) : rowAt(ev.offsetX); if (i < 0) return;
   const tr = document.querySelector(`#body tr[data-i="${i}"]`);
   tr.scrollIntoView({ block: "center", behavior: "smooth" });
   tr.classList.add("flash"); setTimeout(() => tr.classList.remove("flash"), 1600);

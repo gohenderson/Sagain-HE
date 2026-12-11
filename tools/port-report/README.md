@@ -75,6 +75,13 @@ The script warns when a header names a Java file `java/` doesn't have.
   bars worse, as before), and each bar is as wide as its file's share of the Java lines ("Width:
   Per file" makes them all as wide). So the chart's colors are in proportion to how much of
   Saxon is in each state, not how many files.
+- **Java bug markers.** A circle on a file's bar marks each Java bug the port doesn't keep, from
+  the summary table in SAXON-BUGS.md (`java_bugs` in the script). The bar stands for the whole
+  Java file, top to bottom, so the circle is as far down as the bug's member is in the file (its
+  declaration line over the file's lines; the type's line when the table names no member).
+  Hover over a circle, or tap it on a touch screen, for the bug's number, what goes wrong and the
+  line. The Status column lists a file's bugs ("Java bug fixed: #1"), so its filter finds them.
+  The script warns when the table names a file `java/` doesn't have.
 - Filters, which narrow the chart as well as the table:
   - a box under each column header. Number columns take comparisons: `>50`, `<=10`, `=0`,
     `!=1`, a range `10-50`, and commas for "any of" (`<5, >200`). The % diff filter compares
