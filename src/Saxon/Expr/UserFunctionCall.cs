@@ -56,6 +56,14 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponen
     /// <summary>The function called, once it's known.</summary>
     public UserFunction? Function => _function;
 
+    /// <summary>The name of the function called, for traces.</summary>
+    public override StructuredQName? ObjectName => FunctionName;
+
+    /// <summary>A property for traces: "target" gives the function called; others as for any expression.</summary>
+    /// <param name="name">The property's name.</param>
+    public override object? GetProperty(string name) =>
+        name == "target" ? _function : base.GetProperty(name);
+
     /// <inheritdoc/>
     public void SetFunction(UserFunction target) => _function = target;
 

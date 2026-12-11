@@ -6,6 +6,7 @@
 
 using Saxon.Expr;
 using Saxon.Om;
+using Saxon.Style;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Value;
@@ -18,9 +19,10 @@ namespace Saxon.Functions.Hof;
 /// empty sequence if not found.
 /// </summary>
 /// <remarks>
-/// The Java's handling of stylesheet packages (keeping unused functions, a package's own function
-/// library, abstract functions, declaring components) and its export agent belong to XSLT, which
-/// isn't ported; the configuration's list of disabled functions isn't ported either.
+/// A stylesheet that calls it keeps its unused functions, as in the Java. The rest of the Java's
+/// handling of stylesheet packages (a package's own function library, abstract functions,
+/// declaring components) and its export agent aren't ported; the configuration's list of
+/// disabled functions isn't ported either.
 /// </remarks>
 public class FunctionLookup : ContextAccessorFunction
 {
@@ -33,6 +35,20 @@ public class FunctionLookup : ContextAccessorFunction
 
     /// <inheritdoc/>
     public override int GetHashCode() => base.GetHashCode();
+
+    /// <summary>
+    /// Makes the call. A stylesheet that looks functions up keeps its unused functions, since the
+    /// lookup might need them.
+    /// </summary>
+    /// <param name="arguments">The arguments.</param>
+    public override Expression MakeFunctionCall(params Expression[] arguments)
+    {
+        if (RetainedStaticContext.PackageData is StylesheetPackage pack)
+        {
+            pack.SetRetainUnusedFunctions();
+        }
+        return base.MakeFunctionCall(arguments);
+    }
 
     /// <summary>
     /// Binds the context to the function's closure: the context item and position at the point of

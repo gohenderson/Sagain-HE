@@ -29,6 +29,15 @@ public class Doc : SystemFunction
         return args[0].Cardinality & ~StaticProperty.AllowsMany;
     }
 
+    /// <summary>
+    /// The special properties of a call: the result is at most one document node, which already
+    /// exists, so it's in document order with no duplicates.
+    /// </summary>
+    /// <param name="arguments">The arguments.</param>
+    public override int GetSpecialProperties(Expression[] arguments) =>
+        StaticProperty.OrderedNodeset | StaticProperty.PeerNodeset |
+        StaticProperty.NoNodesNewlyCreated | StaticProperty.SingleDocumentNodeset;
+
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)
     {
