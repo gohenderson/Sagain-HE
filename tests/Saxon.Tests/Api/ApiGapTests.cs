@@ -98,7 +98,7 @@ public class ApiGapTests
         Assert.Equal("xs:long", XdmAtomicValue.MakeAtomicValue(5L).TypeName.ToString());
         Assert.Equal("xs:string", XdmAtomicValue.MakeAtomicValue("s").TypeName.ToString());
         Assert.Equal("xs:double", XdmAtomicValue.MakeAtomicValue(1.0).TypeName.ToString());
-        Assert.Equal("xs:dateTimeStamp", XdmAtomicValue.MakeAtomicValue(DateTimeOffset.UnixEpoch).TypeName.ToString());
+        Assert.Equal("xs:dateTimeStamp", XdmAtomicValue.MakeAtomicValue(new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero)).TypeName.ToString());
         var same = new XdmAtomicValue(1);
         Assert.Same(same, XdmAtomicValue.MakeAtomicValue(same));
         Assert.Throws<ArgumentException>(() => XdmAtomicValue.MakeAtomicValue(new object()));
