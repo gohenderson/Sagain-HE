@@ -41,7 +41,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 JAVA_ROOT = "java/src/main/java/"
 
 # Packages ARCHITECTURE.md says the port leaves out or replaces with .NET's own ("Idiomatic
-# C#"). Their Java files are still listed, as "Java only", with this reason beside them.
+# C#"). Their Java files are still listed, with this reason beside them, set aside by status.
 NOT_PORTED_PACKAGES = {
     "net/sf/saxon/transpile/": "Saxonica's transpiler annotations: read as hints, not ported",
     "net/sf/saxon/option/axiom/": "Java XML library adapter: left out",
@@ -53,7 +53,7 @@ NOT_PORTED_PACKAGES = {
 
 # Java files for Java's own platform APIs (JAXP, SAX, StAX, java.util, java.util.regex), which
 # .NET has its own of; ARCHITECTURE.md ("Idiomatic C#", "Serialization", "s9api") says what the
-# port uses instead. A key ending "/" is a package. They are "Left out", with this reason.
+# port uses instead. A key ending "/" is a package. They are set aside as "Java platform code" (or "JAXP"), with this reason.
 JAVA_PLATFORM = {
     "net/sf/saxon/jaxp/": "JAXP (Java's XML API): .NET has its own",
     "net/sf/saxon/xpath/": "JAXP XPath API: .NET has its own",
@@ -86,6 +86,20 @@ JAVA_PLATFORM = {
     "net/sf/saxon/regex/JavaRegularExpression.java": "java.util.regex engine: Saxon's own engine is ported",
     "net/sf/saxon/regex/JRegexIterator.java": "java.util.regex engine: Saxon's own engine is ported",
     "net/sf/saxon/regex/JTokenIterator.java": "java.util.regex engine: Saxon's own engine is ported",
+    "net/sf/saxon/lib/StandardErrorListener.java": "JAXP (Java's XML API): .NET has its own",
+    "net/sf/saxon/trans/NonDelegatingURIResolver.java": "JAXP (Java's XML API): .NET has its own",
+    "net/sf/saxon/tree/util/AttributeCollectionImpl.java": "SAX (Java's XML API): .NET has XmlReader",
+    "net/sf/saxon/pull/PullConsumer.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullEvent.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullFilter.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullProvider.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullPushCopier.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullPushTee.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/pull/PullSource.java": "StAX (Java's streaming XML API): Saxon's pull API serves only the StAX bridge",
+    "net/sf/saxon/resource/ActiveStreamSource.java": "Java platform classes: the port is the .NET platform",
+    "net/sf/saxon/trans/DynamicLoader.java": "Java class loading: the port is the .NET platform",
+    "net/sf/saxon/tree/iter/NodeWrappingAxisIterator.java": "Java XML library adapter support: the adapters are left out",
+    "net/sf/saxon/tree/iter/NodeWrappingFunction.java": "Java XML library adapter support: the adapters are left out",
     "net/sf/saxon/value/SaxonDuration.java": "JAXP datatype classes: dropped with the java.time interop",
     "net/sf/saxon/value/SaxonXMLGregorianCalendar.java": "JAXP datatype classes: dropped with the java.time interop",
 }
@@ -130,6 +144,13 @@ NEEDS_PE_EE = {
     "net/sf/saxon/type/coercion/JNodeCoercionPlan.java": _V4,
     "net/sf/saxon/type/coercion/GNodeCoercionPlan.java": _V4,
     "net/sf/saxon/type/coercion/GNodeSequenceConverter.java": _V4,
+    "net/sf/saxon/functions/Concat.java": _V4,
+    "net/sf/saxon/ma/Parcel.java": _V4,
+    "net/sf/saxon/type/coercion/ArrayCoercionPlan.java": _V4,
+    "net/sf/saxon/type/coercion/MapCoercionPlan.java": _V4,
+    "net/sf/saxon/expr/StaticContextOverlay.java": _V4,
+    "net/sf/saxon/functions/ContextDependentUserFunction.java": _V4,
+    "net/sf/saxon/type/AnyFunctionTypeWithAssertions.java": "Function annotation assertions: Saxon-EE",
     "net/sf/saxon/expr/PendingUpdateList.java": _UPDATE,
     "net/sf/saxon/expr/elab/UpdateElaborator.java": _UPDATE,
     "net/sf/saxon/expr/elab/UpdateEvaluator.java": _UPDATE,
@@ -172,6 +193,149 @@ NEEDS_PE_EE = {
 # can use it; .NET has no such API to implement, so they get their own status, which the page
 # hides at first. Matched on the reasons above.
 JAXP_REASONS = ("JAXP", "SAX", "StAX", "Java DOM")
+
+
+# Java files no C# file names that are features the port doesn't have yet (ARCHITECTURE.md says
+# so for each, under "Not ported"), and optimizations it leaves out: both still to port, and
+# shown. Any other file that ported code refers to has had its job done another way: Java idioms
+# (functional interfaces, int collections, writers) that .NET has its own of, or interfaces
+# folded into the classes that use them. A key ending "/" is a package.
+_SEF = "Loading compiled (SEF) packages"
+_EXPLAIN = "explain (the expression tree as XML)"
+MISSING = {
+    "net/sf/saxon/trans/PackageLoaderHE.java": _SEF,
+    "net/sf/saxon/trans/packages/IPackageLoader.java": _SEF,
+    "net/sf/saxon/expr/ConsumingOperand.java": _SEF,
+    "net/sf/saxon/event/CheckSumFilter.java": _SEF + " and their checksums",
+    "net/sf/saxon/trace/ExpressionPresenter.java": _EXPLAIN,
+    "net/sf/saxon/type/AlphaCode.java": _EXPLAIN + " and SEF type codes",
+    "net/sf/saxon/type/gnode/SchemaNodeTest.java": _EXPLAIN + " and SEF type codes",
+    "net/sf/saxon/expr/flwor/DiagnosticClause.java": "Saxon's trace clause in FLWOR (XQuery)",
+    "net/sf/saxon/expr/flwor/DiagnosticClausePull.java": "Saxon's trace clause in FLWOR (XQuery)",
+    "net/sf/saxon/expr/flwor/DiagnosticClausePush.java": "Saxon's trace clause in FLWOR (XQuery)",
+    "net/sf/saxon/event/IgnorableWhitespaceStripper.java": "saxon:strip-space=\"#ignorable\" (reported with SXNP0001)",
+    "net/sf/saxon/lib/ProtocolRestrictor.java": "The allowedProtocols feature (throws NotSupportedException)",
+    "net/sf/saxon/trans/ConfigurationReader.java": "Configuration files",
+    "net/sf/saxon/Gizmo.java": "Gizmo, Saxon's interactive command-line tool",
+    "net/sf/saxon/gizmo/": "Gizmo, Saxon's interactive command-line tool",
+}
+_PUSH = "Push-mode evaluation (only pull is ported)"
+OPTIMIZATIONS = {
+    "net/sf/saxon/expr/CompareToIntegerConstant.java": "Optimizer rewrite of a comparison with an integer",
+    "net/sf/saxon/expr/CompareToStringConstant.java": "Optimizer rewrite of a comparison with a string",
+    "net/sf/saxon/expr/sort/ConditionalSorter.java": "Optimizer: sorting into document order only when needed",
+    "net/sf/saxon/expr/elab/SharedAppendEvaluator.java": "Evaluating sequences into a shared buffer",
+    "net/sf/saxon/expr/elab/EagerPushEvaluator.java": _PUSH,
+    "net/sf/saxon/functions/PushableFunction.java": _PUSH,
+    "net/sf/saxon/event/TypeCheckingFilter.java": _PUSH + ": type checks on the push pipeline",
+    "net/sf/saxon/expr/flwor/TuplePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/CountClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/ForClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/ForClauseOuterPush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/GroupByClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/LetClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/OrderByClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/ReturnClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/TraceClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/WhereClausePush.java": _PUSH,
+    "net/sf/saxon/expr/flwor/WindowClausePush.java": _PUSH,
+}
+
+
+# ---------------------------------------------------------------------------------------------
+# Java bugs, from SAXON-BUGS.md's summary table: | # | `pkg/Class.member` | what goes wrong | ...
+
+
+BUG_TYPES = os.path.join(HERE, "bug-types.json")
+
+
+def bug_types():
+    """bug-types.json: ({type key: label}, {bug number: type key})."""
+    with open(BUG_TYPES, encoding="utf-8") as f:
+        data = json.load(f)
+    return data["types"], {int(n): t for n, t in data["bugs"].items()}
+
+
+def java_bugs(java_files, metrics):
+    """{java path: [[number, line, where, what, type], ...]} for each bug in SAXON-BUGS.md's
+    summary, its type from bug-types.json ("untyped" if it has none).
+    The line is the named member's declaration (its first, for an overload), or the type's, so the
+    page can mark the bug at its height in the file."""
+    path = os.path.join(REPO, "SAXON-BUGS.md")
+    if not os.path.exists(path):
+        return {}
+    types, kinds = bug_types()
+    java_set = set(java_files)
+    by_name = defaultdict(list)
+    for j in java_files:
+        by_name[j.rsplit("/", 1)[1][:-len(".java")]].append(j)
+    bugs = defaultdict(list)
+    summary = read("SAXON-BUGS.md").split("\n## ", 2)[1]
+    for row in re.finditer(r"^\| *(\d+) *\| *`([^`]+)`([^|]*)\| *([^|]*?) *\|", summary, re.M):
+        number, ref, what = int(row.group(1)), row.group(2), row.group(4)
+        where = ref + row.group(3).rstrip()
+        ref = re.sub(r"\(.*", "", ref)  # parameter lists, as in NamespaceMap(List)
+        package, _, dotted = ref.rpartition("/")
+        parts = dotted.split(".")  # Class, any nested classes, then the member
+        java = f"net/sf/saxon/{package + '/' if package else ''}{parts[0]}.java"
+        if java not in java_set:  # a few name the class without its package
+            found = by_name.get(parts[0], [])
+            java = found[0] if len(found) == 1 else None
+        if java is None:
+            print(f"warning: SAXON-BUGS.md #{number} names {ref}, which java/ doesn't have",
+                  file=sys.stderr)
+            continue
+        members = metrics["J:" + java]["members"]
+        name = parts[-1] if len(parts) > 1 else parts[0]
+        nested = parts[1:-1]
+        found = [m for m in members if m.name == name and (not nested or m.scope[-1:] == nested[-1:])]
+        line = min((m.line for m in found), default=None)
+        if line is None:
+            line = min((m.line for m in members if m.name == parts[0]), default=1)
+        kind = kinds.get(number)
+        if kind not in types:
+            print(f"warning: SAXON-BUGS.md #{number} has no type in bug-types.json", file=sys.stderr)
+            kind = "untyped"
+        bugs[java].append([number, line, where, what, kind])
+    return bugs
+
+
+def java_only_status(java, java_words, ported_from):
+    """The status and reason of a Java file no C# file names, by which Java files refer to it
+    (by its simple name, in their code). A file that ported code refers to is a gap the port
+    filled another way or hasn't filled; one only unported code refers to goes with that code;
+    one nothing refers to is unused in Saxon-HE."""
+    if java.endswith("package-info.java"):
+        return "java-doc", "Package documentation, no code"
+    why = classify(java, MISSING)
+    if why:
+        return "java-missing", why
+    why = classify(java, OPTIMIZATIONS)
+    if why:
+        return "java-optim", why
+    name = java.rsplit("/", 1)[1][:-len(".java")]
+    users = sorted(j for j, words in java_words.items() if j != java and name in words)
+    short = lambda files: ", ".join(j.rsplit("/", 1)[1] for j in files[:3]) + (
+        f" and {len(files) - 3} more" if len(files) > 3 else "")
+    ported = [j for j in users if j in ported_from]
+    if ported:
+        return "java-replaced", "Done another way in the port; used by ported " + short(ported)
+    if users:
+        return "java-unused", "Used only by unported " + short(users)
+    return "java-unused", "Nothing in Saxon-HE refers to it"
+
+
+def cs_only_status(description):
+    """The status of a C# file with no Java original, by what its header says it is."""
+    if description.startswith("SaxonCS's") or "published API" in description:
+        return "cs-api"
+    if re.search(r"System\.Xml|XmlReader|XmlWriter|LINQ|of a DTD", description):
+        return "cs-dotnet"
+    if re.search(r"Java's|\bjava\.[a-z]|javax\.|xmlresolver", description):
+        return "cs-java"
+    if ".NET" in description:
+        return "cs-dotnet"
+    return "cs-other"
 
 
 def classify(java, table):
@@ -367,6 +531,13 @@ def build(args):
     for p in cs_files:
         metrics["C:" + p] = measure(p)
 
+    # The identifiers in each Java file's code (comments and strings taken out), to find which
+    # files refer to a file nobody ported.
+    java_words = {j: set(re.findall(r"[A-Za-z_$][\w$]*", strip_code(read(JAVA_ROOT + j), False)))
+                  for j in java_files}
+
+    bugs = java_bugs(java_files, metrics)
+
     notes = load_notes(args.notes)
     rows, used_notes = [], set()
 
@@ -398,16 +569,15 @@ def build(args):
             status = "partial" if partial else "ported"
             reason = "; ".join(f"{cs.rsplit('/', 1)[1]}: {q}" for cs, q in parts if q)
         else:
-            status, reason = "java-only", ""
-            if java.endswith("package-info.java"):
-                reason = "Package documentation, no code"
+            status, reason = java_only_status(java, java_words, ported_from)
             for prefix, why in NOT_PORTED_PACKAGES.items():
                 if java.startswith(prefix):
-                    status, reason = "not-ported", why
+                    status = "left-transpile" if "transpile/" in prefix else "left-adapter"
+                    reason = why
             why = classify(java, JAVA_PLATFORM)
             if why:
-                status, reason = "not-ported", why
-            if status == "not-ported" and reason.startswith(JAXP_REASONS):
+                status, reason = "left-platform", why
+            if status.startswith("left-") and reason.startswith(JAXP_REASONS):
                 status = "jaxp"
             why = classify(java, NEEDS_PE_EE)
             if why:
@@ -432,6 +602,7 @@ def build(args):
             "status": status,
             "reason": reason,
             "note": note_for(java),
+            "bugs": sorted(bugs.get(java, [])),
         })
     for cs, why in sorted(cs_only.items()):
         m = metrics["C:" + cs]
@@ -442,8 +613,8 @@ def build(args):
             "jmembers": [], "mt": None, "mm": None,
             "jl": None, "jc": None, "jt": None,
             "cl": m["lines"], "cc": m["code"], "ct": m["types"],
-            "status": "cs-only",
-            "reason": why,
+            "status": cs_only_status(why),
+            "reason": re.split(r"\s+(?:C# port copyright|Copyright \(c\))", why)[0],
             "note": note_for(cs),
         })
 
@@ -462,6 +633,7 @@ def build(args):
         "commit": git("rev-parse", "HEAD").strip(),
         "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "orphanNotes": orphans,
+        "bugTypes": {**bug_types()[0], "untyped": "Untyped"},
     }
 
 
