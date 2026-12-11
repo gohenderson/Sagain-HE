@@ -26,15 +26,26 @@ nothing is guessed from file names, because the port renames (`Receiver.java` �
 `IReceiver.cs`), splits (`Configuration.java` → `Configuration.cs` and
 `ConfigurationFeatures.cs`) and merges (`Saplings.java and package-info.java`).
 
-| Status | Meaning |
-|---|---|
-| Ported | A C# header names the Java file. Several C# files can name one Java file: they're listed together and their lines summed. |
-| Ported in part | Every C# file that names it says `(in part)` or similar. |
-| Java only | No C# header names it: not ported yet, or folded into another file without saying so. `package-info.java` (package documentation) is labelled as such, and a Java file a C# header cites as "Modelled on" says which. |
-| Left out | A package ARCHITECTURE.md says the port leaves out or replaces (`NOT_PORTED_PACKAGES` in the script): `transpile`, `dom`, `option.axiom`, `jdom2`, `xom`, `dom4j`; or a file for one of Java's own platform APIs that .NET has its own of (`JAVA_PLATFORM`): JAXP, SAX, StAX, `java.util.regex`, Java iterables and the like. The reason is beside it. |
-| JAXP (Java XML API) | A left-out file for JAXP, the Java API for XML Processing (`JAXP_REASONS`): its transformer and XPath APIs, SAX, StAX, DOM and datatypes. Saxon implements them so Java code written against the standard API can use it; .NET has no such API to implement. The page hides them at first. |
-| Needs Saxon-PE/EE | A file only Saxon-PE or Saxon-EE uses (`NEEDS_PE_EE`): XPath, XSLT and XQuery 4.0 (which need PE), XQuery Update, streaming, schema validation, the EE optimizer, SEF export and PE's extensions. A Saxon-HE port can't have them, so the page hides them at first. The reason is beside it. |
-| C# only | `// New in the port`: there's no Java file. |
+Every file gets one status. The page shows them as tiles in four groups.
+
+| Group | Status | Meaning |
+|---|---|---|
+| The port | Ported | A C# header names the Java file. Several C# files can name one Java file: they're listed together and their lines summed. |
+| | Ported in part | Every C# file that names it says `(in part)` or similar. |
+| Not ported yet | Used by ported code | No C# header names it, and a ported Java file refers to it: the port does that job another way, or hasn't yet. The reason names the files. |
+| | Used only by unported code | No C# header names it, and only Java files that aren't ported refer to it (for example the Gizmo tool and the pull API). |
+| Not needed in an HE port on .NET | Needs Saxon-PE/EE | Only Saxon-PE or Saxon-EE uses it (`NEEDS_PE_EE`): XPath, XSLT and XQuery 4.0 (which need PE), XQuery Update, streaming, schema validation, the EE optimizer, SEF export and PE's extensions. |
+| | JAXP (Java XML API) | Saxon's implementation of JAXP, the Java API for XML Processing (`JAXP_REASONS`): its transformer and XPath APIs, SAX, StAX, DOM and datatypes. .NET has no such API to implement. |
+| | Java platform code | Java's own platform APIs that .NET has its own of (`JAVA_PLATFORM`): Java iterables, `java.util.regex`, Java double formatting, Java extension-function values and the like. |
+| | Java XML library adapters | `option.axiom`, `jdom2`, `xom`, `dom4j` (`NOT_PORTED_PACKAGES`). |
+| | Saxonica's transpiler hints | `net.sf.saxon.transpile`, read as hints, not ported. |
+| | Unused in Saxon-HE | No Java file refers to it. |
+| | Package documentation | `package-info.java`: no code. |
+| New in C#: no Java file | SaxonCS's API, Stands in for Java's library, .NET XML bridges, Other | `// New in the port`, sorted by what the header says the file is. |
+
+The tiles of the first two groups are shown at first; the rest are hidden, so the shares are of
+what an HE port on .NET needs. "Who refers to it" is found by the file's simple name in the
+other Java files' code (comments and strings taken out), so it's a good guide, not a proof.
 
 The script warns when a header names a Java file `java/` doesn't have.
 
@@ -45,9 +56,9 @@ The script warns when a header names a Java file `java/` doesn't have.
   Saxon's Javadoc is often longer than the port's XML documentation, which made nearly every
   file look much shorter in C#.
 - **% diff**: (C# lines − Java lines) / Java lines. Its color in the chart goes from green (0%)
-  through amber to red (100% or more); a row with no file on the other side is dark red, a
-  left-out one gray, one that needs Saxon-PE or EE slate blue, and a JAXP one purple. Sorting by it sorts by size, ignoring the sign, with a
-  missing side as the largest.
+  through amber to red (100% or more); a Java file not ported yet is dark red, and
+  any other status takes its tile's colour. Sorting by it sorts by size, ignoring the sign, with
+  a missing side as the largest.
 - **Members**: how many of the Java file's types, constructors and methods have a C#
   counterpart (below), as "matched/total", sorting and filtering by the percentage. The chart
   can show this instead of the line difference ("Chart: Member coverage").
@@ -72,9 +83,9 @@ The script warns when a header names a Java file `java/` doesn't have.
     written yet);
   - the search box, which matches paths, statuses and notes in any column;
   - the tiles at the top, which show or hide each status. Each tile also gives its share of the
-    Java lines shown, so a hidden status is left out of the whole. "Needs Saxon-PE/EE" and "JAXP"
-    start hidden: with them, the shares are of what a Saxon-HE port on .NET could have.
-  "Clear filters" resets them all (and hides those two again).
+    Java lines shown, so a hidden status is left out of the whole. Only "The port" and "Not
+    ported yet" start shown: the shares are then of what a Saxon-HE port on .NET needs.
+  "Clear filters" resets them all (and hides the set-aside groups again).
 - **Compare** opens both files side by side, read from GitHub (raw.githubusercontent.com) at
   the commit the report was built from, or `main` if that commit isn't on GitHub. "Aligned by
   member" pads the two files so each matched member starts on the same row, the way a source

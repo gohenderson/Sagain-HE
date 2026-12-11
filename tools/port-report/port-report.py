@@ -41,7 +41,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 JAVA_ROOT = "java/src/main/java/"
 
 # Packages ARCHITECTURE.md says the port leaves out or replaces with .NET's own ("Idiomatic
-# C#"). Their Java files are still listed, as "Java only", with this reason beside them.
+# C#"). Their Java files are still listed, with this reason beside them, set aside by status.
 NOT_PORTED_PACKAGES = {
     "net/sf/saxon/transpile/": "Saxonica's transpiler annotations: read as hints, not ported",
     "net/sf/saxon/option/axiom/": "Java XML library adapter: left out",
@@ -53,7 +53,7 @@ NOT_PORTED_PACKAGES = {
 
 # Java files for Java's own platform APIs (JAXP, SAX, StAX, java.util, java.util.regex), which
 # .NET has its own of; ARCHITECTURE.md ("Idiomatic C#", "Serialization", "s9api") says what the
-# port uses instead. A key ending "/" is a package. They are "Left out", with this reason.
+# port uses instead. A key ending "/" is a package. They are set aside as "Java platform code" (or "JAXP"), with this reason.
 JAVA_PLATFORM = {
     "net/sf/saxon/jaxp/": "JAXP (Java's XML API): .NET has its own",
     "net/sf/saxon/xpath/": "JAXP XPath API: .NET has its own",
@@ -172,6 +172,38 @@ NEEDS_PE_EE = {
 # can use it; .NET has no such API to implement, so they get their own status, which the page
 # hides at first. Matched on the reasons above.
 JAXP_REASONS = ("JAXP", "SAX", "StAX", "Java DOM")
+
+
+def java_only_status(java, java_words, ported_from):
+    """The status and reason of a Java file no C# file names, by which Java files refer to it
+    (by its simple name, in their code). A file that ported code refers to is a gap the port
+    filled another way or hasn't filled; one only unported code refers to goes with that code;
+    one nothing refers to is unused in Saxon-HE."""
+    if java.endswith("package-info.java"):
+        return "java-doc", "Package documentation, no code"
+    name = java.rsplit("/", 1)[1][:-len(".java")]
+    users = sorted(j for j, words in java_words.items() if j != java and name in words)
+    short = lambda files: ", ".join(j.rsplit("/", 1)[1] for j in files[:3]) + (
+        f" and {len(files) - 3} more" if len(files) > 3 else "")
+    ported = [j for j in users if j in ported_from]
+    if ported:
+        return "java-gap", "Used by ported " + short(ported)
+    if users:
+        return "java-chain", "Used only by unported " + short(users)
+    return "java-unused", "Nothing in Saxon-HE refers to it"
+
+
+def cs_only_status(description):
+    """The status of a C# file with no Java original, by what its header says it is."""
+    if description.startswith("SaxonCS's") or "published API" in description:
+        return "cs-api"
+    if re.search(r"System\.Xml|XmlReader|XmlWriter|LINQ|of a DTD", description):
+        return "cs-dotnet"
+    if re.search(r"Java's|\bjava\.[a-z]|javax\.|xmlresolver", description):
+        return "cs-java"
+    if ".NET" in description:
+        return "cs-dotnet"
+    return "cs-other"
 
 
 def classify(java, table):
@@ -367,6 +399,11 @@ def build(args):
     for p in cs_files:
         metrics["C:" + p] = measure(p)
 
+    # The identifiers in each Java file's code (comments and strings taken out), to find which
+    # files refer to a file nobody ported.
+    java_words = {j: set(re.findall(r"[A-Za-z_$][\w$]*", strip_code(read(JAVA_ROOT + j), False)))
+                  for j in java_files}
+
     notes = load_notes(args.notes)
     rows, used_notes = [], set()
 
@@ -398,16 +435,15 @@ def build(args):
             status = "partial" if partial else "ported"
             reason = "; ".join(f"{cs.rsplit('/', 1)[1]}: {q}" for cs, q in parts if q)
         else:
-            status, reason = "java-only", ""
-            if java.endswith("package-info.java"):
-                reason = "Package documentation, no code"
+            status, reason = java_only_status(java, java_words, ported_from)
             for prefix, why in NOT_PORTED_PACKAGES.items():
                 if java.startswith(prefix):
-                    status, reason = "not-ported", why
+                    status = "left-transpile" if "transpile/" in prefix else "left-adapter"
+                    reason = why
             why = classify(java, JAVA_PLATFORM)
             if why:
-                status, reason = "not-ported", why
-            if status == "not-ported" and reason.startswith(JAXP_REASONS):
+                status, reason = "left-platform", why
+            if status.startswith("left-") and reason.startswith(JAXP_REASONS):
                 status = "jaxp"
             why = classify(java, NEEDS_PE_EE)
             if why:
@@ -442,8 +478,8 @@ def build(args):
             "jmembers": [], "mt": None, "mm": None,
             "jl": None, "jc": None, "jt": None,
             "cl": m["lines"], "cc": m["code"], "ct": m["types"],
-            "status": "cs-only",
-            "reason": why,
+            "status": cs_only_status(why),
+            "reason": re.split(r"\s+(?:C# port copyright|Copyright \(c\))", why)[0],
             "note": note_for(cs),
         })
 

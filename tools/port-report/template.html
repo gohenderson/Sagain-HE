@@ -12,6 +12,8 @@
     --text: #191919; --text-2: #666666; --link: #1f6fd0; --accent: #257de0;
     --good: #23a047; --mid: #e3a514; --bad: #d4352d; --missing: #7d1416;
     --flash: #fff3b0; --left-out: #a9a9a5; --beyond: #8e9bb3; --jaxp: #a493b8;
+    --chain: #b8565b; --unused: #c9c2a8; --doc: #dcdad3; --transpile: #c4b292; --platform: #98a891;
+    --cs-java: #6fa8e6; --cs-net: #4fb3b8; --cs-other: #9db9d8;
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
@@ -20,6 +22,8 @@
       --text: #efefef; --text-2: #9c9c9c; --link: #6aa9f5; --accent: #338ced;
       --good: #2fb553; --mid: #e8b02a; --bad: #e5483f; --missing: #a32124;
       --flash: #4a4320; --left-out: #5b5b58; --beyond: #4c5870; --jaxp: #5f5272;
+      --chain: #7c3337; --unused: #6b6553; --doc: #42413d; --transpile: #6e6048; --platform: #526049;
+      --cs-java: #2c66a3; --cs-net: #24797d; --cs-other: #4a6280;
     }
   }
   * { box-sizing: border-box; }
@@ -30,7 +34,9 @@
   header { padding: 20px 24px 8px; }
   h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
   .meta { color: var(--text-2); font-size: 12.5px; }
-  .tiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  .tilegroups { margin: 14px 0 4px; }
+  .tgh { color: var(--text-2); font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 8px; }
   .tile { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; min-width: 120px;
           background: var(--surface); cursor: pointer; user-select: none; text-align: left;
           font: inherit; color: inherit; }
@@ -123,7 +129,7 @@
 <header>
   <h1>Java to C# port report</h1>
   <div class="meta" id="meta"></div>
-  <div class="tiles" id="tiles"></div>
+  <div class="tilegroups" id="tiles"></div>
 </header>
 
 <div class="controls" id="controls">
@@ -165,9 +171,7 @@
     <span id="lgname">Line-count difference</span>
     <span id="lglo">0%</span><span class="ramp"></span><span id="lghi">100% or more</span>
     <span><span class="sw" style="background:var(--missing)"></span>No file on the other side</span>
-    <span><span class="sw" style="background:var(--left-out)"></span>Left out on purpose (ARCHITECTURE.md)</span>
-    <span><span class="sw" style="background:var(--beyond)"></span>Needs Saxon-PE or EE (hidden at first)</span>
-    <span><span class="sw" style="background:var(--jaxp)"></span>Java's XML API, JAXP (hidden at first)</span>
+    <span>Other colours: the file's status, as on its tile</span>
     <span>Hover for the file; click to jump to its row.</span>
   </div>
 </div>
@@ -208,15 +212,29 @@
 <script>
 const DATA = /*__DATA__*/null;
 
+// Every status, in tile order. A status with a "v" is drawn in that colour in the chart; the rest
+// by their line difference (or dark red, with no file on the other side). "shown" ones are
+// visible at first: the port and what's still to port. The others are set aside: they're no gap
+// in an HE port on .NET, or (C# only) have no Java lines to count.
 const STATUS = {
-  "ported":     { label: "Ported",      color: "var(--good)" },
-  "partial":    { label: "Ported in part", color: "var(--mid)" },
-  "java-only":  { label: "Java only",   color: "var(--missing)" },
-  "not-ported": { label: "Left out",    color: "var(--left-out)" },
-  "beyond-he":  { label: "Needs Saxon-PE/EE", color: "var(--beyond)" },
-  "jaxp":       { label: "JAXP (Java XML API)", color: "var(--jaxp)" },
-  "cs-only":    { label: "C# only",     color: "var(--accent)" },
+  "ported":         { g: 0, label: "Ported", color: "var(--good)", shown: true },
+  "partial":        { g: 0, label: "Ported in part", color: "var(--mid)", shown: true },
+  "java-gap":       { g: 1, tile: "Used by ported code", label: "Not ported: used by ported code", color: "var(--missing)", shown: true },
+  "java-chain":     { g: 1, tile: "Used only by unported code", label: "Not ported: used only by unported code", v: "--chain", shown: true },
+  "beyond-he":      { g: 2, label: "Needs Saxon-PE/EE", v: "--beyond" },
+  "jaxp":           { g: 2, label: "JAXP (Java XML API)", v: "--jaxp" },
+  "left-platform":  { g: 2, label: "Java platform code", v: "--platform" },
+  "left-adapter":   { g: 2, label: "Java XML library adapters", v: "--left-out" },
+  "left-transpile": { g: 2, label: "Saxonica's transpiler hints", v: "--transpile" },
+  "java-unused":    { g: 2, label: "Unused in Saxon-HE", v: "--unused" },
+  "java-doc":       { g: 2, label: "Package documentation", v: "--doc" },
+  "cs-api":         { g: 3, tile: "SaxonCS's API", label: "C# only: SaxonCS's API", v: "--accent" },
+  "cs-java":        { g: 3, tile: "Stands in for Java's library", label: "C# only: stands in for Java's library", v: "--cs-java" },
+  "cs-dotnet":      { g: 3, tile: ".NET XML bridges", label: "C# only: .NET XML bridges", v: "--cs-net" },
+  "cs-other":       { g: 3, tile: "Other", label: "C# only: other", v: "--cs-other" },
 };
+const GROUPS = ["The port", "Not ported yet", "Not needed in an HE port on .NET", "New in C#: no Java file"];
+for (const s of Object.values(STATUS)) if (s.v) s.color = `var(${s.v})`;
 
 const COLUMNS = [
   { id: "idx",    label: "#",          num: true,  title: "Position in the current sort" },
@@ -237,9 +255,8 @@ const DEFAULT_SORT = [{ id: "java", dir: 1 }];
 let sort = DEFAULT_SORT.slice();
 let mode = "code";
 let filterText = "";
-// What only Saxon-PE or EE has can't be ported to HE, and JAXP has no .NET counterpart to
-// implement: both hidden at first, and left out of the shares.
-const DEFAULT_HIDDEN = ["beyond-he", "jaxp"];
+// Set-aside statuses are hidden at first, and left out of the shares while hidden.
+const DEFAULT_HIDDEN = Object.keys(STATUS).filter(k => !STATUS[k].shown);
 const hiddenStatus = new Set(DEFAULT_HIDDEN);
 let view = [];
 
@@ -331,7 +348,7 @@ const RAMP = Array.from({ length: 101 }, (_, i) => {
 });
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 function setAside(r) {
-  const v = { "not-ported": "--left-out", "beyond-he": "--beyond", "jaxp": "--jaxp" }[r.status];
+  const v = STATUS[r.status].v;
   return v ? cssVar(v) : null;
 }
 function colorFor(r) {
@@ -485,12 +502,16 @@ function renderTiles() {
     if (!hiddenStatus.has(r.status)) total += r.java == null ? 0 : jl(r);
   }
   // Shares are of the Java lines shown, so hiding a status takes it out of the whole.
-  const share = k => k === "cs-only" || !total ? "" : hiddenStatus.has(k)
+  const share = k => k.startsWith("cs-") || !total ? "" : hiddenStatus.has(k)
     ? `<div class="l">Hidden: not in the shares</div>`
     : `<div class="l">${(lines[k] / total * 100).toFixed(1)}% of Java ${mode === "code" ? "code " : ""}lines shown</div>`;
-  $("tiles").innerHTML = Object.entries(STATUS).filter(([k]) => counts[k]).map(([k, s]) =>
+  const tile = ([k, s]) =>
     `<button class="tile" data-status="${k}" aria-pressed="${!hiddenStatus.has(k)}" title="Click to show or hide these rows">
-       <div class="n">${fmt(counts[k])}</div><div class="l"><span class="sw" style="background:${s.color}"></span>${esc(s.label)}</div>${share(k)}</button>`).join("");
+       <div class="n">${fmt(counts[k])}</div><div class="l"><span class="sw" style="background:${s.color}"></span>${esc(s.tile ?? s.label)}</div>${share(k)}</button>`;
+  $("tiles").innerHTML = GROUPS.map((name, g) => {
+    const tiles = Object.entries(STATUS).filter(([k, s]) => s.g === g && counts[k]);
+    return tiles.length ? `<div class="tgh">${esc(name)}</div><div class="tiles">${tiles.map(tile).join("")}</div>` : "";
+  }).join("");
 }
 
 // ------------------------------------------------------------------ column filters
