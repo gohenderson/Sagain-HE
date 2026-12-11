@@ -167,6 +167,13 @@ NEEDS_PE_EE = {
 }
 
 
+# Left-out files for JAXP, the Java API for XML Processing: its transformer and XPath APIs, SAX,
+# StAX, DOM and datatypes. Saxon implements them so Java code written against the standard API
+# can use it; .NET has no such API to implement, so they get their own status, which the page
+# hides at first. Matched on the reasons above.
+JAXP_REASONS = ("JAXP", "SAX", "StAX", "Java DOM")
+
+
 def classify(java, table):
     """The reason a table gives for a Java file, by its own path or its package's."""
     if java in table:
@@ -400,6 +407,8 @@ def build(args):
             why = classify(java, JAVA_PLATFORM)
             if why:
                 status, reason = "not-ported", why
+            if status == "not-ported" and reason.startswith(JAXP_REASONS):
+                status = "jaxp"
             why = classify(java, NEEDS_PE_EE)
             if why:
                 status, reason = "beyond-he", why
