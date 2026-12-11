@@ -9,7 +9,8 @@
     checks the committed reference answers are still what the Java says (below).
   - *.NET build and tests*: builds every target with warnings as errors, checks code style
     (`dotnet format --verify-no-changes`), runs the xUnit tests on net6.0, net7.0, net8.0,
-    net9.0, net10.0 and net11.0 (net6.0 and net7.0 as programs: BUILDING.md), and packs the library.
+    net9.0, net10.0 and net11.0 (net6.0 and net7.0 as programs: BUILDING.md), with the Peppol
+    validation rules fetched (below), and packs the library.
   - *.NET Framework 4.8 tests*: the tests on .NET Framework 4.8, on Windows.
 - **QT3 conformance** and **XSLT 3.0 conformance** (`build.yml`): the W3C test suites, below;
   they report pass rates in the job summary and don't fail the build.
@@ -338,6 +339,32 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
 
 To add inputs or operations, change the Java program and the C# test together, then
 regenerate the answers (BUILDING.md).
+
+## Peppol and EN 16931 validation
+
+`Peppol/PeppolValidationTests` validates e-invoices with the published business rules, which
+are Schematron run as XSLT: CEN's EN 16931 UBL rules (`EN16931-UBL-validation.xslt`) and
+OpenPeppol's Peppol BIS Billing 3 UBL rules (`PEPPOL-EN16931-UBL.sch`, compiled to XSLT by
+SchXslt on the port as the tests start). It checks them against the VEFA unit tests published
+with the rules: 1,497 invoices and credit notes, each listing the rules it must break (as an
+error or a warning) or must pass. CEN's tests and examples run the EN 16931 rules alone, as
+they aren't all Peppol invoices; Peppol's run both sets. The examples must break no rule.
+
+The rules, their tests and SchXslt are other projects' files (EUPL 1.2, and MIT for SchXslt),
+so they aren't committed. `tools/fetch-peppol.sh` fetches them at pinned commits (and SchXslt
+1.10.1 from Maven Central, checked by its SHA-256) into `.peppol/`, and the tests run when
+`SAGAIN_PEPPOL_DIR` names that directory; without it they are skipped:
+
+```sh
+tools/fetch-peppol.sh
+SAGAIN_PEPPOL_DIR=$PWD/.peppol dotnet test --project tests/Saxon.Tests/Saxon.Tests.csproj -f net10.0
+```
+
+CI's .NET job fetches them and runs the tests on net6.0 to net11.0 (not on .NET Framework 4.8,
+whose job is on Windows). When the rules were added, every one of the 1,497 test documents gave
+the same failed assertions, with the same flags, on the Java reference build as on the port,
+and the EN 16931 rules gave byte-identical reports for all 29 examples. To move to newer
+rules, change the commits in `tools/fetch-peppol.sh`.
 
 ## Conformance
 
