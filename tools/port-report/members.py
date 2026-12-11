@@ -547,7 +547,9 @@ def match(java, parts, inherited=None):
         pat = re.compile(r"<c>(?:[\w.]*\.)?" + re.escape(j.name) + r"\b")
         for p, (_, members) in enumerate(parts):
             for k, c in enumerate(members):
-                if (p, k) in used or "Java" not in c.doc:
+                # A property can stand for both a getter and a setter (or a set of them).
+                if ((p, k) in used and not (j.kind == "method" and c.kind == "property")) \
+                        or "Java" not in c.doc:
                     continue
                 if pat.search(c.doc):
                     result[i] = (p, k)

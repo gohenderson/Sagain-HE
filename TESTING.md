@@ -302,6 +302,10 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   and the feature names, codes and defaults): `tools/reference/FeatureReference.java`, with
   `tests/Saxon.Tests/Api/FeatureReference.inputs.txt` and `FeatureReference.expected.txt`,
   checked by `FeatureReferenceTests`, except for the Java bug it lists (104).
+- `Configuration`'s own members (the factories, licensing answers, label, XML version, parse
+  options, boolean properties, module URI resolver and fatal-error reporting):
+  `tools/reference/ConfigurationReference.java`, which takes no inputs, with
+  `tests/Saxon.Tests/ConfigurationReference.expected.txt`, checked by `ConfigurationTests`.
 - The push API (`Processor.NewPush`): `tools/reference/PushReference.java`, with
   `tests/Saxon.Tests/Api/PushReference.inputs.txt` (one `name<tab>destination<tab>op...` line
   each, the operations building a document on a stack of containers) and
