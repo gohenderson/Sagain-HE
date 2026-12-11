@@ -88,9 +88,18 @@ naming rules (ARCHITECTURE.md, "Idiomatic C#"):
 - `toString`, `hashCode`, `iterator` and `close` match `ToString`, `GetHashCode`,
   `GetEnumerator` and `Dispose`;
 - among several candidates, the one in the same enclosing type, of the same kind and with the
-  same number of parameters wins; constructors pair up by parameter count;
+  same number of parameters wins, and a member of the same name beats a property made from a
+  getter (`hasNext()` is `HasNext` before it's `Next()`); members of the same enclosing type
+  are matched first, so a Java type the C# lacks can't take another type's members;
+- constructors pair up by parameter count; a C# primary constructor (`class Sink(PipelineConfiguration
+  pipe)`) is a constructor, and a Java constructor with no parameters matches the type when the
+  C# type declares none (C#'s implicit constructor, or a static class);
+- one C# member stands for several Java members only as a property for a getter and setter, or
+  as overloads merged into one with optional parameters (same type, different parameter counts);
 - a member whose doc comment names a Java member, as `(Java <c>oldName</c>)`, is matched to it
-  (renames, which ARCHITECTURE.md asks to be documented that way).
+  (renames, which ARCHITECTURE.md asks to be documented that way), and so are the overrides of
+  a virtual or abstract member whose doc comment names one (`Expression.EqualsExpression`,
+  "Java's subclasses override `<c>equals()</c>`"): the overrides needn't say it again.
 
 What it can't see: a member split into several, or merged, or moved to another C# file the
 header doesn't name. Those show as unmatched, so a low percentage is a place to look, not

@@ -249,11 +249,15 @@ def build(args):
     def total(keys, field):
         return sum(metrics[k][field] for k in keys)
 
+    inherited = member_scan.inherited_renames(
+        [(read(cs), metrics["C:" + cs]["members"]) for cs in cs_files])
+
     for java in java_files:
         parts = ported_from.get(java, [])
         cs_keys = ["C:" + cs for cs, _ in parts]
         jm = metrics["J:" + java]["members"]
-        matches = member_scan.match(jm, [(cs, metrics["C:" + cs]["members"]) for cs, _ in parts])
+        matches = member_scan.match(jm, [(cs, metrics["C:" + cs]["members"]) for cs, _ in parts],
+                                    inherited)
         counted = [i for i, m in enumerate(jm) if m.kind in member_scan.COUNTED]
         matched = sum(1 for i in counted if matches[i] is not None)
         java_outline = outline(jm)
