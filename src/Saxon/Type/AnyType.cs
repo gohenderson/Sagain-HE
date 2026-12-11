@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/type/AnyType.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/type/AnyType.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -14,8 +14,10 @@ namespace Saxon.Type;
 /// The type xs:anyType: the complex type every type derives from, and the type annotation that matches anything. (Java <c>AnyType</c>.)
 /// </summary>
 /// <remarks>
-/// Of its <c>ComplexType</c> side, only the variety (mixed content) and simple content (none)
-/// are ported so far; the content model and attribute uses come with schema support.
+/// Not ported: <c>getKnownBaseType</c> (<see cref="BaseType"/> gives the same, as the port has
+/// no schema whose references could be unresolved), <c>analyzeContentExpression</c> (which
+/// does nothing for this type, and takes a schema), and the content-model questions that take a
+/// schema (<c>getElementParticleType</c> and the rest: see <see cref="IComplexType"/>).
 /// </remarks>
 public sealed class AnyType : IComplexType
 {
@@ -71,6 +73,36 @@ public sealed class AnyType : IComplexType
 
     /// <summary>False.</summary>
     public bool IsSimpleContent => false;
+
+    /// <summary>False: xs:anyType isn't abstract.</summary>
+    public bool IsAbstract => false;
+
+    /// <summary>True: its content is mixed.</summary>
+    public bool IsComplexContent => true;
+
+    /// <summary>False.</summary>
+    public bool IsAllContent => false;
+
+    /// <summary>Null: it hasn't simple content.</summary>
+    public ISimpleType? SimpleContentType => null;
+
+    /// <summary>False: xs:anyType is the root of the type hierarchy.</summary>
+    public bool IsRestricted => false;
+
+    /// <summary>False.</summary>
+    public bool IsEmptyContent => false;
+
+    /// <summary>True: the content may be empty.</summary>
+    public bool IsEmptiable => true;
+
+    /// <summary>True.</summary>
+    public bool IsMixedContent => true;
+
+    /// <summary>False.</summary>
+    public bool HasAssertions => false;
+
+    /// <summary><see cref="OpenContentVariety.Absent"/>.</summary>
+    public OpenContentVariety OpenContentMode => OpenContentVariety.Absent;
 
     /// <summary>False.</summary>
     public bool IsAtomicType => false;

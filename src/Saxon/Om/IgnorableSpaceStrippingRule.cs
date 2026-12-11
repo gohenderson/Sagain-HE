@@ -27,7 +27,7 @@ public sealed class IgnorableSpaceStrippingRule : ISpaceStrippingRule
     /// <inheritdoc/>
     public int IsSpacePreserving(INodeName nodeName, ISchemaType? schemaType) =>
         schemaType is not null && schemaType != Untyped.Instance && schemaType.IsComplexType
-        && schemaType is IComplexType ct && !ct.IsSimpleContent && ct.Variety != ComplexVariety.Mixed
+        && schemaType is IComplexType ct && !ct.IsSimpleContent && !ct.IsMixedContent
             ? Stripper.AlwaysStrip
             : Stripper.AlwaysPreserve;
 

@@ -125,8 +125,8 @@ public class DocumentBuilder
         {
             throw new ArgumentNullException(nameof(source));
         }
-        PrepareSource(source);
-        return Build(source.SystemId, receiver => Sender.Send(source, receiver));
+        var options = GetParseOptions(source);
+        return Build(source.SystemId, options, receiver => Sender.Send(source, receiver, options));
     }
 
     /// <summary>Builds a document from a file.</summary>
@@ -230,19 +230,9 @@ public class DocumentBuilder
         {
             throw new ArgumentNullException(nameof(reader));
         }
-        var systemId = string.IsNullOrEmpty(reader.BaseURI) ? _baseUri?.ToString() : reader.BaseURI;
-        return Build(systemId, receiver =>
-        {
-            try
-            {
-                XmlReaderSender.Send(reader, receiver, systemId);
-            }
-            catch (IOException e)
-            {
-                throw new XPathException("I/O error reported by XML parser processing " + systemId + ": " + e.Message, e)
-                    .WithErrorCode("SXXP0003");
-            }
-        });
+        var source = new XmlReaderSource(reader, _baseUri);
+        var options = GetParseOptions(source);
+        return Build(source.SystemId, options, receiver => Sender.Send(source, receiver, options));
     }
 
     /// <summary>
@@ -285,16 +275,16 @@ public class DocumentBuilder
         return Build(reader);
     }
 
-    private XdmNode Build(string? systemId, Action<IReceiver> send)
+    // The Java's Configuration.buildDocumentTree(source, options), given how to send the source.
+    private XdmNode Build(string? systemId, ParseOptions options, Action<IReceiver> send)
     {
         try
         {
             var pipe = _config.MakePipelineConfiguration();
-            var builder = (UnderlyingTreeModel ?? _config.DefaultTreeModel).MakeBuilder(pipe);
-            // As the Java's Configuration.buildDocumentTree: the configuration's line numbering too
-            builder.LineNumbering = LineNumbering || _config.LineNumbering;
+            var builder = options.Model.MakeBuilder(pipe);
+            builder.LineNumbering = _config.LineNumbering || options.IsLineNumbering;
             builder.SystemId = systemId;
-            send(MakeStripper(builder));
+            send(builder);
             var newDoc = builder.CurrentRoot!;
             if (newDoc.NodeKind != Type.SaxonType.Document)
             {
@@ -447,11 +437,11 @@ public class DocumentBuilder
         {
             throw new ArgumentNullException(nameof(destination));
         }
-        PrepareSource(source);
         try
         {
+            var options = GetParseOptions(source);
             var pipe = _config.MakePipelineConfiguration();
-            Sender.Send(source, MakeStripper(destination.GetReceiver(pipe, new SerializationProperties())));
+            Sender.Send(source, destination.GetReceiver(pipe, new SerializationProperties()), options);
         }
         catch (XPathException e)
         {
@@ -472,31 +462,35 @@ public class DocumentBuilder
         Parse(new StreamSource((Stream?)null, new Uri(file.FullName).AbsoluteUri), destination);
     }
 
-    private void PrepareSource(Source source)
+    // The Java's getParseOptions: the configuration's options, with this builder's tree model,
+    // whitespace stripping and line numbering, and the source given this builder's base URI if
+    // it has no system ID. (The Java's checks of the whitespace policy against DTD and schema
+    // validation can't fail here, as neither can be on, and its error reporter is the API's
+    // ErrorReporter, which Report calls.)
+    private ParseOptions GetParseOptions(Source source)
     {
+        var options = _config.ParseOptions.WithDtdValidationMode(Validation.Strip);
+        // The Java's options carry the configuration's tree model; the port's configuration
+        // keeps it apart, as DefaultTreeModel.
+        options = options.WithModel(UnderlyingTreeModel ?? _config.DefaultTreeModel);
+        var policy = WhitespacePolicy;
+        if (policy is not null && policy != WhitespacePolicy.Unspecified)
+        {
+            if (policy.Ordinal == WhitespacePolicy.PolicyXslt)
+            {
+                options = options.WithSpaceStrippingRule(NoElementsSpaceStrippingRule.Instance);
+                options = options.WithFilter(policy.MakeStripper);
+            }
+            else
+            {
+                options = options.WithSpaceStrippingRule(policy.SpaceStrippingRule);
+            }
+        }
+        options = options.WithLineNumbering(LineNumbering);
         if (source.SystemId is null && _baseUri is not null)
         {
             source.SystemId = _baseUri.ToString();
         }
-    }
-
-    // The Java's getParseOptions, applied as config.buildDocumentTree and Sender apply them.
-    private IReceiver MakeStripper(IReceiver next)
-    {
-        var policy = WhitespacePolicy;
-        if (policy is null || policy == WhitespacePolicy.Unspecified)
-        {
-            return next;
-        }
-        if (policy.Ordinal == WhitespacePolicy.PolicyXslt)
-        {
-            return policy.MakeStripper(next);
-        }
-        var rule = policy.SpaceStrippingRule;
-        if (rule is null || rule == NoElementsSpaceStrippingRule.Instance)
-        {
-            return next;
-        }
-        return rule.MakeStripper(next) ?? next;
+        return options;
     }
 }
