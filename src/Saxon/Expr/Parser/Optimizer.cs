@@ -308,11 +308,10 @@ public class Optimizer
         return changed;
     }
 
-    // Global variables aren't ported yet (they come with XSLT and XQuery).
-    private static LocalVariableReference MakeReference(IBinding variable) =>
-        variable is ILocalBinding local
-            ? new LocalVariableReference(local)
-            : throw new NotSupportedException("Global variables aren't ported yet");
+    private static VariableReference MakeReference(IBinding variable) =>
+        variable.IsGlobal
+            ? new GlobalVariableReference((GlobalVariable)variable)
+            : new LocalVariableReference((ILocalBinding)variable);
 
     /// <summary>Traces an optimizer decision, if tracing is on.</summary>
     /// <param name="message">What was done.</param>

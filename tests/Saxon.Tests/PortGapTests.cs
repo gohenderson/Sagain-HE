@@ -395,6 +395,29 @@ public class PortGapTests
         }
     }
 
+    [Fact]
+    public void FactoringOutTheContextItemCanUseAGlobalVariable()
+    {
+        // Java Optimizer.makeReference: a global variable gets a GlobalVariableReference.
+        var exp = _proc.NewXPathCompiler().Compile("string(.)").UnderlyingExpression.InternalExpression;
+        var gv = new Saxon.Expr.Instruct.GlobalVariable { VariableQName = new StructuredQName("", NamespaceUri.Null, "g") };
+        Assert.True(Saxon.Expr.Parser.Optimizer.FactorOutDot(exp, gv));
+        Assert.Contains(exp.Operands(), o => o.ChildExpression is GlobalVariableReference);
+    }
+
+    [Fact]
+    public void AnXPathContextDocumentIsWhatDocGivesForItsUri()
+    {
+        // Java XPathDynamicContext.setContextItem: a document with a system ID is put in the
+        // document pool, so doc() on that URI gives the same node instead of reading the file.
+        var builder = _proc.NewDocumentBuilder();
+        builder.BaseUri = new Uri("file:///nowhere/in.xml");
+        var doc = builder.Build(new StringReader("<a/>"));
+        var selector = _proc.NewXPathCompiler().Compile("doc('file:///nowhere/in.xml') is .").Load();
+        selector.ContextItem = doc;
+        Assert.True(((XdmAtomicValue)selector.EvaluateSingle()!).AsBoolean());
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
