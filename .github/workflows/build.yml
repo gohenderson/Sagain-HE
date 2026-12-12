@@ -124,7 +124,8 @@ jobs:
       # PeppolValidationTests (TESTING.md). The assignment fails the step if the fetch fails
       # (inside echo's argument, the failure was lost and the tests ran with an empty directory).
       # Kept between runs, so Maven Central and GitHub are asked only when the pins change. A
-      # cache saved on main is shared with every pull request; fetch-peppol.sh skips what's there.
+      # pull request restores the cache warm-caches.yml saves on main; fetch-peppol.sh skips what's
+      # there.
       - name: Cache the Peppol validation rules
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

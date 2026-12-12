@@ -18,6 +18,9 @@
 - **QT3 conformance** and **XSLT 3.0 conformance** (`build.yml`): the W3C test suites, below;
   they report pass rates in the job summary and don't fail the build.
 - **CodeQL** (`codeql.yml`): code scanning of the workflows and the C# (not the Java original: SECURITY.md).
+- **Warm caches** (`warm-caches.yml`): on main, saves the Peppol rules and the Java reference's
+  Maven repository as caches pull requests restore (a pull request can't restore another pull
+  request's caches), when what they hold changes and weekly.
 
 ## The tests
 
@@ -359,8 +362,9 @@ they aren't all Peppol invoices; Peppol's run both sets. The examples must break
 
 The rules, their tests and SchXslt are other projects' files (EUPL 1.2, and MIT for SchXslt),
 so they aren't committed. `tools/fetch-peppol.sh` fetches them at pinned commits (and SchXslt
-1.10.1 from Maven Central, checked by its SHA-256) into `.peppol/`, and the tests run when
-`SAGAIN_PEPPOL_DIR` names that directory; without it they are skipped:
+1.10.1 from Google's mirror of Maven Central, or Maven Central, checked by its SHA-256) into
+`.peppol/`, and the tests run when `SAGAIN_PEPPOL_DIR` names that directory; without it they
+are skipped:
 
 ```sh
 tools/fetch-peppol.sh
