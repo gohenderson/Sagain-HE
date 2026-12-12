@@ -164,11 +164,21 @@ public class PrincipalOutputGatekeeper : ProxyReceiver
     /// <summary>
     /// A receiver that writes a secondary result to the principal destination, with its own
     /// serialization parameters, or null if the controller has no
-    /// <see cref="XsltController.PrincipalDestination"/>.
+    /// <see cref="XsltController.PrincipalDestination"/> or the destination can't give one
+    /// (it throws a <see cref="SaxonApiException"/>).
     /// </summary>
     /// <param name="parameters">The serialization parameters.</param>
-    public IReceiver? MakeReceiver(SerializationProperties parameters) =>
-        _controller.PrincipalDestination?.Invoke(_controller.MakePipelineConfiguration(), parameters);
+    public IReceiver? MakeReceiver(SerializationProperties parameters)
+    {
+        try
+        {
+            return _controller.PrincipalDestination?.Invoke(_controller.MakePipelineConfiguration(), parameters);
+        }
+        catch (SaxonApiException)
+        {
+            return null;
+        }
+    }
 
     private string IdentifySystemId() => _controller.BaseOutputUri ?? "(no URI supplied)";
 

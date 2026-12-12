@@ -328,6 +328,10 @@ public sealed class Atomizer : UnaryExpression
         return copy;
     }
 
+    // xsl:message's termination and fn:error's error pass through unchanged, as in the Java.
+    private static bool KeepsItsOwnMessage(XPathException e) =>
+        e is Instruct.TerminationException or Functions.Error.UserDefinedXPathException;
+
     private XPathException AddRole(XPathException e, IXPathContext context) =>
         new XPathException(ExpandMessage(e.Message))
             .WithErrorCode(e.ErrorCodeQName)
@@ -343,7 +347,7 @@ public sealed class Atomizer : UnaryExpression
             var @base = BaseExpression.Iterate(context);
             return GetAtomizingIterator(@base, _untyped && _operandItemType is INodeTest);
         }
-        catch (XPathException e) when (_roleSupplier is not null)
+        catch (XPathException e) when (_roleSupplier is not null && !KeepsItsOwnMessage(e))
         {
             throw AddRole(e, context);
         }
@@ -501,7 +505,7 @@ public sealed class Atomizer : UnaryExpression
                     var @base = baseEval(context);
                     return GetAtomizingIterator(@base, oneToOne);
                 }
-                catch (XPathException e) when (expr._roleSupplier is not null)
+                catch (XPathException e) when (expr._roleSupplier is not null && !KeepsItsOwnMessage(e))
                 {
                     throw expr.AddRole(e, context);
                 }
