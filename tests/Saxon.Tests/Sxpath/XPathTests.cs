@@ -476,4 +476,16 @@ public class XPathTests
         // SAXON-BUGS.md 114: the Java gives Q(http://www.w3.org/2001/XMLSchema}numeric.
         Assert.Equal("Q{http://www.w3.org/2001/XMLSchema}numeric", Saxon.Type.NumericType.Instance.EQName);
     }
+
+    [Fact]
+    public void ANestedIntegerValueMadeFromAStringHasItsParts()
+    {
+        // SAXON-BUGS.md 123: the Java's NestedIntegerValue(String) constructor parses the string
+        // and drops the result, leaving a value whose toString and compareTo throw a
+        // NullPointerException. The port makes values from strings only with Parse.
+        var v = NestedIntegerValue.Parse("1.2");
+        Assert.Equal("1.2", v.ToString());
+        Assert.True(v > NestedIntegerValue.One);
+        Assert.True(v < NestedIntegerValue.Two);
+    }
 }

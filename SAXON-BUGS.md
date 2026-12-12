@@ -139,6 +139,7 @@ a test (CLAUDE.md).
 | 120 | `query/XQueryParser.parseOptionDeclaration` | `declare option saxon:memo-function "true"` warns that it is ignored under Saxon-HE, then makes the next function a memo function anyway | [#116] | No |
 | 121 | `lib/ParseOptions.withTreeModel` and `merge` | Write the tree model under a key nothing reads, so `withTreeModel` does nothing and `merge` drops the other options' tree model | [#124] | No |
 | 122 | `lib/ParseOptions.merge` | Sets `useXsiSchemaLocation` where it means `addCommentsAfterValidationErrors`, so the other options' request for comments is lost | [#124] | No |
+| 123 | `value/NestedIntegerValue(String)` | Parses the string and drops the result, so the value's `toString` and `compareTo` throw `NullPointerException` | [#144] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -325,6 +326,21 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Reported to Saxonica:** no.
 
 ## `net.sf.saxon.value`
+
+### 123. `NestedIntegerValue(String)` drops what it parses
+
+- **Java:** `value/NestedIntegerValue.java`, the constructor `NestedIntegerValue(String)`,
+  lines 30-32.
+- **What goes wrong:** the constructor calls the static `parse(v)`, which returns a new value,
+  and throws the result away, so the object's `value` array stays null. Its `toString`,
+  `compareTo` and `equals` then throw `NullPointerException`. Nothing in Saxon calls this
+  constructor (it uses `parse`), so only a user of the class meets it.
+- **Confirmed:** on the Java reference build: `NestedIntegerValue.parse("1.2")` gives `1.2`,
+  while `new NestedIntegerValue("1.2").toString()` throws `NullPointerException: Cannot load
+  from int array because "this.value" is null`, and so does `compareTo`.
+- **Port:** has no constructor from a string; `NestedIntegerValue.Parse` makes the value.
+- **Test:** `XPathTests.ANestedIntegerValueMadeFromAStringHasItsParts`.
+- **Reported to Saxonica:** no.
 
 ### 11. `SequenceExtent.Of.subsequence` throws for a negative length
 
@@ -2172,3 +2188,4 @@ owner of this repository.
 [#106]: https://github.com/gohenderson/Sagain-HE/pull/106
 [#116]: https://github.com/gohenderson/Sagain-HE/pull/116
 [#124]: https://github.com/gohenderson/Sagain-HE/pull/124
+[#144]: https://github.com/gohenderson/Sagain-HE/pull/144
