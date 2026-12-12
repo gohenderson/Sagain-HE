@@ -2,9 +2,9 @@
 
 ## The port (C#)
 
-Needs the .NET 11 SDK (`global.json`). It builds every target (`net48`, `net6.0` … `net11.0`:
+Needs the .NET 11 SDK (`global.json`). It builds every target (`net462`, `net48`, `net6.0` … `net11.0`:
 ARCHITECTURE.md, "Targets"); running the tests also needs the .NET 6, 7, 8, 9 and 10 runtimes, and
-Windows for net48. To build or test fewer targets, set them in the environment, for example
+Windows for net48 and net472 (the test target for the library's net462 build). To build or test fewer targets, set them in the environment, for example
 `SaxonLibraryTargets="net10.0;net11.0" SaxonTestTargets="net11.0"`.
 
 ```sh

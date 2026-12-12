@@ -6,8 +6,12 @@
   <ItemGroup>
     <!-- The library on .NET Framework 4.8 only (ARCHITECTURE.md, "Targets"). -->
     <PackageVersion Include="System.Memory" Version="4.6.3" />
+    <!-- The library on .NET Framework 4.6.2 only: ValueTuple (built into 4.7 and later) and
+         RuntimeInformation (built into 4.7.1 and later). ARCHITECTURE.md, "Targets". -->
+    <PackageVersion Include="System.ValueTuple" Version="4.6.2" />
+    <PackageVersion Include="System.Runtime.InteropServices.RuntimeInformation" Version="4.3.0" />
   </ItemGroup>
-  <!-- Tests: the latest versions on .NET Framework 4.8 and .NET 8 and up. -->
+  <!-- Tests: the latest versions on .NET Framework 4.7.2 and 4.8 and .NET 8 and up. -->
   <ItemGroup Condition="'$(TargetFramework)' != 'net6.0' and '$(TargetFramework)' != 'net7.0'">
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />

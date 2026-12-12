@@ -53,7 +53,7 @@ public partial class XQueryParser : XPathParser
 
     private static readonly StructuredQName SaxonMemoFunction = new("saxon", NamespaceUri.Saxon, "memo-function");
 
-    private readonly HashSet<StructuredQName> _outputPropertiesSeen = new(4);
+    private readonly HashSet<StructuredQName> _outputPropertiesSeen = new();
     private readonly List<Import> _schemaImports = new(5);
     private readonly List<Import> _moduleImports = new(5);
     private Executable? _executable;
@@ -81,7 +81,7 @@ public partial class XQueryParser : XPathParser
     }
 
     /// <summary>The namespaces of the modules imported.</summary>
-    public HashSet<NamespaceUri> ImportedModules { get; } = new(5);
+    public HashSet<NamespaceUri> ImportedModules { get; } = new();
 
     private QueryModule Module => (QueryModule)StaticContext;
 
@@ -1260,7 +1260,7 @@ public partial class XQueryParser : XPathParser
         var dfm = StaticContext.DecimalFormatManager;
         var dfs = formatName is null ? dfm.DefaultDecimalFormat : dfm.ObtainNamedDecimalFormat(formatName);
         dfs.SetHostLanguage(HostLanguage.XQUERY, 31);
-        var propertyNames = new HashSet<string>(10);
+        var propertyNames = new HashSet<string>();
         while (Tokenizer.CurrentToken != Token.Semicolon)
         {
             var offset = Tokenizer.CurrentTokenStartOffset;
