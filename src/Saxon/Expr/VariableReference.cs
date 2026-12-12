@@ -168,6 +168,7 @@ public abstract class VariableReference : Expression, IBindingReference
         if (_binding is LetExpression let && let.Sequence is Literal && !let.IsIndexedVariable)
         {
             var val = let.Sequence;
+            Optimizer.Trace(visitor.Configuration, "Replaced variable " + DisplayName + " by its value", val);
             _binding = null;
             return val.Copy(new RebindingMap());
         }
@@ -176,7 +177,14 @@ public abstract class VariableReference : Expression, IBindingReference
             _binding = null;
             var result = Literal.MakeLiteral(_constantValue, this);
             ExpressionTool.CopyLocationInfo(this, result);
+            Optimizer.Trace(visitor.Configuration, "Replaced variable " + DisplayName + " by its value", result);
             return result;
+        }
+        if (_binding is Instruct.GlobalParam { IsStatic: true, Body: Literal select })
+        {
+            _binding = null;
+            Optimizer.Trace(visitor.Configuration, "Replaced static parameter " + DisplayName + " by its value", select);
+            return select.Copy(new RebindingMap());
         }
         return this;
     }
