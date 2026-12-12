@@ -229,4 +229,40 @@ public class PortGapTests
         dqc.SetContextItem(mine.Implementation);
         Assert.Same(mine.Implementation, dqc.ContextItem);
     }
+
+    [Fact]
+    public void TheNameOfAMutableNodeIsASnapshotThatARenameDoesNotChange()
+    {
+        // Java NameOfNode.makeName: a mutable node's name is copied, so renaming the node
+        // afterwards leaves the name already taken unchanged.
+        var builder = _proc.NewDocumentBuilder();
+        builder.TreeModel = Saxon.Api.TreeModel.LinkedTree;
+        var doc = builder.Build(new StringReader("<a/>"));
+        var a = doc.Children().Single().Implementation;
+        Assert.IsAssignableFrom<IMutableNodeInfo>(a);
+        var name = NameOfNode.MakeName(a);
+        ((IMutableNodeInfo)a).Rename(new FingerprintedQName("", NamespaceUri.Null, "b"), false);
+        Assert.Equal("b", a.LocalPart);
+        Assert.Equal("a", name.LocalPart);
+    }
+
+    [Fact]
+    public void AModuleResolvedToAnAugmentedSourceIsReadFromTheSourceItWraps()
+    {
+        // Java StandardModuleURIResolver.toStreamSource unwraps an AugmentedSource.
+        var proc = new Processor();
+        proc.Implementation.ResourceResolver = new ModuleResolver();
+        var compiler = proc.NewXQueryCompiler();
+        var exec = compiler.Compile("import module namespace m='urn:m'; m:f()");
+        Assert.Equal("42", exec.Load().EvaluateSingle()!.ToString());
+    }
+
+    private sealed class ModuleResolver : IResourceResolver
+    {
+        public Source? Resolve(Saxon.Lib.ResourceRequest request) =>
+            request.Uri == "urn:m"
+                ? AugmentedSource.MakeAugmentedSource(new StreamSource(
+                    new StringReader("module namespace m='urn:m'; declare function m:f() { 42 };"), "urn:m"))
+                : null;
+    }
 }

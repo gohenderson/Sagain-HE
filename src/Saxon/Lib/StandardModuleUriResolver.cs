@@ -119,9 +119,17 @@ public class StandardModuleUriResolver : IModuleUriResolver
         return null;
     }
 
-    private static StreamSource ToStreamSource(Source src) =>
-        src as StreamSource ??
-        throw new XPathException("Resource resolver returned non-StreamSource for XQuery module", "XQST0059").AsStaticError();
+    private static StreamSource ToStreamSource(Source src)
+    {
+        if (src is AugmentedSource augmented)
+        {
+            src = augmented.ContainedSource;
+        }
+        // The Java also converts a SAXSource; the port has none.
+        return src as StreamSource ??
+               throw new XPathException("Resource resolver returned non-StreamSource for XQuery module", "XQST0059")
+                   .AsStaticError();
+    }
 
     /// <summary>Reads a module from a location hint.</summary>
     /// <param name="baseUri">The base URI for a relative hint.</param>
