@@ -52,7 +52,7 @@ public static class ToUpper
 
     private static void Special(int cp, string result) => Specials[cp] = result;
 
-    /// <summary>The string in upper case.</summary>
+    /// <summary>The string in upper case (Java <c>toUpper</c>).</summary>
     public static UnicodeString Transform(UnicodeString input)
     {
         if (input is null)
