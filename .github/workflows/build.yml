@@ -259,7 +259,7 @@ jobs:
           retention-days: 14
 
   dotnet-framework:
-    name: .NET Framework 4.8 tests
+    name: .NET Framework 4.6.2+ tests
     runs-on: windows-2025
     timeout-minutes: 20
     steps:
