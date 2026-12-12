@@ -50,7 +50,8 @@ public sealed class RuleSetWithWarnings : IBuiltInRuleSet
         var id = item is INodeInfo node
             ? "the node " + Navigator.GetPath(node)
             : "the atomic value " + item.UnicodeStringValue;
-        context.Configuration.Logger.LogWarning("Warning XTDE0555: No user-defined template rule matches " + id);
+        var warning = new XmlProcessingIncident("No user-defined template rule matches " + id, "XTDE0555").AsWarning();
+        context.Controller!.ErrorReporter.Report(warning);
     }
 
     /// <inheritdoc/>

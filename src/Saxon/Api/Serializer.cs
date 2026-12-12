@@ -587,7 +587,7 @@ public class Serializer : AbstractDestination
             var props = new SerializationProperties(LocallyDefinedProperties());
             var writer = OpenWriter(props);
             var tr = sf.GetReceiver(writer, props, _processor.Implementation.MakePipelineConfiguration());
-            Sender.Send(source, tr);
+            Sender.Send(source, tr, _processor.Implementation.ParseOptions);
             FinishWriter(writer);
             CloseAndNotify();
         }
@@ -608,7 +608,7 @@ public class Serializer : AbstractDestination
             var sw = new StringWriter();
             var tr = sf.GetReceiver(new UnicodeWriterToWriter(sw), new SerializationProperties(LocallyDefinedProperties()),
                 _processor.Implementation.MakePipelineConfiguration());
-            Sender.Send(source, tr);
+            Sender.Send(source, tr, _processor.Implementation.ParseOptions);
             CloseAndNotify();
             return sw.ToString();
         }
