@@ -339,4 +339,36 @@ public class PortGapTests
         Assert.Equal("SXXP0004", ex.ErrorCodeQName!.LocalPart);
         Assert.NotNull(query.Iterator(new Saxon.Query.DynamicQueryContext(_proc.Implementation)).Next());
     }
+
+    [Fact]
+    public void TheCurrentDateAndTimeAreKnownWithoutAController()
+    {
+        // Java DateTimeValue.getCurrentDateTime: with no controller, as when an expression is
+        // evaluated at compile time, the functions take the time now.
+        var context = new Saxon.Expr.EarlyEvaluationContext(_proc.Implementation);
+        Assert.IsType<Saxon.Value.DateValue>(new Saxon.Functions.DynamicContextAccessor.CurrentDate().Evaluate(context));
+        Assert.IsType<Saxon.Value.TimeValue>(new Saxon.Functions.DynamicContextAccessor.CurrentTime().Evaluate(context));
+        Assert.IsType<Saxon.Value.DateTimeValue>(new Saxon.Functions.DynamicContextAccessor.CurrentDateTime().Evaluate(context));
+        Assert.IsType<Saxon.Value.DayTimeDurationValue>(new Saxon.Functions.DynamicContextAccessor.ImplicitTimezone().Evaluate(context));
+    }
+
+    [Fact]
+    public void AStaticContextWarningGoesToTheConfigurationsErrorReporter()
+    {
+        // Java AbstractStaticContext.setConfiguration: the default warning handler reports a
+        // warning to a new error reporter from the configuration.
+        var reported = new List<IXmlProcessingError>();
+        var config = new Configuration { ErrorReporterFactory = _ => new ListReporter(reported) };
+        var env = new Saxon.Sxpath.IndependentContext(config);
+        env.IssueWarning("Something odd", "SXWN9000", null);
+        var warning = Assert.Single(reported);
+        Assert.True(warning.IsWarning);
+        Assert.Equal("Something odd", warning.Message);
+        Assert.Equal("SXWN9000", warning.ErrorCode!.LocalPart);
+    }
+
+    private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
+    {
+        public void Report(IXmlProcessingError processingError) => list.Add(processingError);
+    }
 }

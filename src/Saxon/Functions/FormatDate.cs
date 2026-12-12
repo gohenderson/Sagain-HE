@@ -312,7 +312,7 @@ public class FormatDate : SystemFunction
                     // because it's better to choose a date that isn't in summer time. We'll choose the first of
                     // January in the current year, unless that's in summer time in the country in question, in which
                     // case we'll choose first of July.
-                    var now = context.CurrentDateTime;
+                    var now = DateTimeValue.GetCurrentDateTime(context);
                     var year = now.Year;
                     var tzoffset = value.TimezoneInMinutes;
                     var baseDate = new DateTimeValue(year, 1, 1, 0, 0, BigDecimal.Zero, tzoffset);

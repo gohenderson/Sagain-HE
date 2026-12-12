@@ -28,8 +28,9 @@ public delegate void WarningHandler(string message, string? errorCode, ILocation
 /// integrated extension functions (the default function library leaves it out).
 /// </summary>
 /// <remarks>
-/// The Java's default warning handler goes to the configuration's error reporter, which isn't
-/// ported yet; the port's writes the warning to the standard error stream.
+/// The default warning handler reports to a new error reporter from the configuration, as the
+/// Java's does. A warning without a code or location is reported without them, where the Java's
+/// incident would refuse the null.
 /// </remarks>
 public abstract class AbstractStaticContext : IStaticContext
 {
@@ -52,7 +53,12 @@ public abstract class AbstractStaticContext : IStaticContext
         _config = config ?? throw new ArgumentNullException(nameof(config));
         DefaultCollationName = config.DefaultCollationName;
         WarningHandler = (message, code, locator) =>
-            Console.Error.WriteLine("Warning" + (locator is null || locator.LineNumber < 0 ? "" : " on line " + locator.LineNumber) + ": " + message);
+        {
+            var incident = code is null ? new XmlProcessingIncident(message)
+                : locator is null ? new XmlProcessingIncident(message, code)
+                : new XmlProcessingIncident(message, code, locator);
+            config.MakeErrorReporter().Report(incident.AsWarning());
+        };
     }
 
     /// <summary>
