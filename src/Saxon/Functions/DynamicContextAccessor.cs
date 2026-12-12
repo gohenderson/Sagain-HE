@@ -61,7 +61,7 @@ public abstract class DynamicContextAccessor : SystemFunction, IArityZeroFunctio
             {
                 throw new ArgumentNullException(nameof(context));
             }
-            return context.CurrentDateTime.GetComponent(AccessorComponent.Timezone)!;
+            return DateTimeValue.GetCurrentDateTime(context).GetComponent(AccessorComponent.Timezone)!;
         }
     }
 
@@ -75,7 +75,7 @@ public abstract class DynamicContextAccessor : SystemFunction, IArityZeroFunctio
             {
                 throw new ArgumentNullException(nameof(context));
             }
-            return context.CurrentDateTime;
+            return DateTimeValue.GetCurrentDateTime(context);
         }
     }
 
@@ -89,7 +89,7 @@ public abstract class DynamicContextAccessor : SystemFunction, IArityZeroFunctio
             {
                 throw new ArgumentNullException(nameof(context));
             }
-            return context.CurrentDateTime.ToDateValue();
+            return DateTimeValue.GetCurrentDateTime(context).ToDateValue();
         }
     }
 
@@ -103,7 +103,7 @@ public abstract class DynamicContextAccessor : SystemFunction, IArityZeroFunctio
             {
                 throw new ArgumentNullException(nameof(context));
             }
-            return context.CurrentDateTime.ToTimeValue();
+            return DateTimeValue.GetCurrentDateTime(context).ToTimeValue();
         }
     }
 

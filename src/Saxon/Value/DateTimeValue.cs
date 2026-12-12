@@ -31,8 +31,7 @@ namespace Saxon.Value;
 /// (<c>toOffsetDateTime</c>, <c>toZonedDateTime</c> and <c>toJavaInstant</c>) and
 /// <see cref="ToSystemDateTime"/> (<c>toLocalDateTime</c>). Left out: <c>fromCalendar</c>,
 /// <c>getCalendar</c>, <c>isSupported</c> and <c>getLong</c>.</para>
-/// <para>Not yet ported: <c>getCurrentDateTime(XPathContext)</c>, which needs the
-/// <c>Controller</c>, and <c>checkValidInJavascript</c>.</para>
+/// <para>Not yet ported: <c>checkValidInJavascript</c>.</para>
 /// </remarks>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
 #pragma warning disable CA1034 // Nested type keeps Java's structure: DateTimeValue.DateTimeComparable.
@@ -80,6 +79,15 @@ public sealed class DateTimeValue : CalendarValue, IXPathComparable
 
     /// <summary>The current date and time in the local timezone.</summary>
     public static DateTimeValue Now() => FromDateTimeOffset(DateTimeOffset.Now);
+
+    /// <summary>
+    /// The current date and time of a query or transformation: the controller's, which stays the
+    /// same while it runs, or <see cref="Now"/> where there is no controller, as when an
+    /// expression is evaluated at compile time.
+    /// </summary>
+    /// <param name="context">The dynamic context, or null.</param>
+    public static DateTimeValue GetCurrentDateTime(Saxon.Expr.IXPathContext? context) =>
+        context?.Controller is { } c ? c.CurrentDateTime : Now();
 
     /// <summary>
     /// The dateTime <paramref name="time"/> milliseconds after (or before) the start of 1970 in
