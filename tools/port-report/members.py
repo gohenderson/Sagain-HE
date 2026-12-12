@@ -12,7 +12,9 @@ TYPE_DECL = re.compile(
     r"(?<![\w.$@])(?:@)?(class|interface|enum|record|struct)\s+([A-Za-z_$][\w$]*)")
 JAVA_ANNOTATION = re.compile(r"@(?!interface\b)[\w.]+(?:\s*\((?:[^()]|\([^()]*\))*\))?")
 CS_ATTRIBUTE = re.compile(r"^\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]")
-IDENT_BEFORE = re.compile(r"([A-Za-z_$][\w$]*)\s*(?:<[^()]*>)?\s*$")
+# The name before "(" or "=", with its type parameters: "ListOfOne<T>" in
+# "List<T> ListOfOne<T>(", not "List" (the brackets may nest one deep: <Func<T, U>>).
+IDENT_BEFORE = re.compile(r"([A-Za-z_$][\w$]*)\s*(?:<(?:[^<>()]|<[^<>()]*>)*>)?\s*$")
 OPERATOR = re.compile(r"\boperator\s*([^\s(]+|\w+)\s*$")
 MODIFIERS = {
     "public", "private", "protected", "internal", "static", "final", "abstract", "sealed",
@@ -86,8 +88,8 @@ def _primary_ctor_params(header, t):
     return None
 
 
-def _classify(header, csharp, type_name):
-    """Returns (kind, name, params) for a declaration header, or None."""
+def _strip_attributes(header, csharp):
+    """The header without its leading C# attributes, or without Java's annotations."""
     h = header
     if csharp:
         while True:
@@ -95,8 +97,13 @@ def _classify(header, csharp, type_name):
             if not m:
                 break
             h = h[m.end():]
-    else:
-        h = JAVA_ANNOTATION.sub(" ", h)
+        return h
+    return JAVA_ANNOTATION.sub(" ", h)
+
+
+def _classify(header, csharp, type_name):
+    """Returns (kind, name, params) for a declaration header, or None."""
+    h = _strip_attributes(header, csharp)
     h = h.strip()
     if not h:
         return None
@@ -118,7 +125,7 @@ def _classify(header, csharp, type_name):
         elif c == "=" and depth == 0 and eq is None:
             nxt = h[i + 1] if i + 1 < len(h) else ""
             prev = h[i - 1] if i else ""
-            if nxt not in "=>" and prev not in "=!<>":
+            if nxt not in ("=", ">") and prev not in ("=", "!", "<", ">"):
                 eq = i
     if paren is not None and (eq is None or paren < eq):
         before = h[:paren]
@@ -157,6 +164,10 @@ def _classify(header, csharp, type_name):
 def scan(code, raw, csharp):
     """Lists the members of a file. code: the text with comments and strings blanked (same
     lines as raw); raw: the original text."""
+    if csharp:
+        # Preprocessor lines (#pragma, #if, #region) aren't declarations: "#pragma warning
+        # restore CA1034, CA1040" would otherwise start the next member's header.
+        code = re.sub(r"(?m)^[ \t]*#.*$", "", code)
     members = []
     n = len(code)
     line = 1
@@ -320,8 +331,10 @@ def scan(code, raw, csharp):
                 reset()
                 i += 1
                 continue
-            if k and k[0] == "field" and "=" in h:
+            if k and k[0] == "field" and "=" in _strip_attributes(h, csharp):
                 # An initializer with braces (array, anonymous class): skip it, go on to ";".
+                # Only an "=" outside the attributes counts: a property "{ get; }" under
+                # [SuppressMessage(..., Justification = "...")] has no initializer.
                 i = skip_block(i)
                 header_chars.append(" {} ")
                 continue
@@ -356,7 +369,7 @@ def _attach_docs(members, lines):
                 k -= 1
                 top = k
                 doc.append(s)
-            elif not s:
+            elif not s or s.startswith("#"):  # blank, or a C# preprocessor line
                 k -= 1
             else:
                 break
