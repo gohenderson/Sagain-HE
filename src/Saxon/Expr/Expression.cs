@@ -652,7 +652,7 @@ public abstract class Expression : IIdentityComparable, Trace.ITraceable
         set => _staticProperties = value;
     }
 
-    /// <summary>Computes the cardinality.</summary>
+    /// <summary>Computes the cardinality (Java <c>computeCardinality</c>; a Java subclass that overrides <c>getCardinality</c> instead overrides this here).</summary>
     protected abstract int ComputeCardinality();
 
     /// <summary>Computes the special properties (none, unless overridden).</summary>
@@ -660,7 +660,8 @@ public abstract class Expression : IIdentityComparable, Trace.ITraceable
 
     /// <summary>
     /// Computes the dependencies: this expression's own, and its children's (without the
-    /// focus, for children evaluated with a new focus).
+    /// focus, for children evaluated with a new focus) (Java <c>computeDependencies</c>; a Java
+    /// subclass that overrides <c>getDependencies</c> instead overrides this here).
     /// </summary>
     public virtual int ComputeDependencies()
     {

@@ -1563,7 +1563,7 @@ public abstract class StyleElement : ElementImpl
         return Parent is StyleElement se && se.IsWithinDeclaredStreamableConstruct();
     }
 
-    /// <summary>The node's generated identifier, as <c>generate-id()</c> gives it.</summary>
+    /// <summary>The node's generated identifier, as <c>generate-id()</c> gives it (Java <c>generateId</c>).</summary>
     protected string GenerateIdString()
     {
         var buff = new StringBuilder(16);

@@ -134,19 +134,19 @@ public sealed class SequenceType : IEquatable<SequenceType>
         return new SequenceType(primaryType, cardinality);
     }
 
-    /// <summary>Exactly one item of a type.</summary>
+    /// <summary>Exactly one item of a type (Java <c>one</c>).</summary>
     /// <param name="itemType">The item type.</param>
     public static SequenceType MakeOne(IItemType itemType) => new(itemType, StaticProperty.ExactlyOne);
 
-    /// <summary>Zero or one item of a type.</summary>
+    /// <summary>Zero or one item of a type (Java <c>optional</c>).</summary>
     /// <param name="itemType">The item type.</param>
     public static SequenceType MakeOptional(IItemType itemType) => new(itemType, StaticProperty.AllowsZeroOrOne);
 
-    /// <summary>Zero or more items of a type.</summary>
+    /// <summary>Zero or more items of a type (Java <c>zeroOrMore</c>).</summary>
     /// <param name="itemType">The item type.</param>
     public static SequenceType MakeZeroOrMore(IItemType itemType) => new(itemType, StaticProperty.AllowsZeroOrMore);
 
-    /// <summary>One or more items of a type.</summary>
+    /// <summary>One or more items of a type (Java <c>oneOrMore</c>).</summary>
     /// <param name="itemType">The item type.</param>
     public static SequenceType MakeOneOrMore(IItemType itemType) => new(itemType, StaticProperty.AllowsOneOrMore);
 

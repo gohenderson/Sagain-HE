@@ -78,7 +78,7 @@ public abstract class XdmItem : XdmValue
     /// <summary>Whether the item is a node.</summary>
     public bool IsNode() => UnderlyingValue is INodeInfo;
 
-    /// <summary>Whether the item is an atomic value.</summary>
+    /// <summary>Whether the item is an atomic value (Java <c>isAtomicValue</c>).</summary>
     public virtual bool IsAtomic() => UnderlyingValue is AtomicValue;
 
     /// <summary>1: an item is a sequence of one item.</summary>

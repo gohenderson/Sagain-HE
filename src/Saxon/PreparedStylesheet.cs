@@ -118,7 +118,7 @@ public class PreparedStylesheet : Executable
         }
     }
 
-    /// <summary>The top-level package.</summary>
+    /// <summary>The top-level package (Java <c>getTopLevelPackage</c>).</summary>
     public StylesheetPackage? TopLevelStylesheetPackage => (StylesheetPackage?)TopLevelPackage;
 
     /// <summary>The template rules and modes.</summary>

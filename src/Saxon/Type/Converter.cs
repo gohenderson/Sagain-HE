@@ -94,7 +94,7 @@ public abstract class Converter
     /// <summary>A converter that always succeeds.</summary>
     public abstract class UnfailingConverter : Converter
     {
-        /// <summary>Converts a value of the source type, which always succeeds.</summary>
+        /// <summary>Converts a value of the source type, which always succeeds (Java <c>convert</c>, which narrows the return type).</summary>
         public abstract AtomicValue ConvertValue(AtomicValue input);
 
         /// <inheritdoc/>

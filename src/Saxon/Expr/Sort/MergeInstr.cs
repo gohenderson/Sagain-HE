@@ -171,7 +171,7 @@ public class MergeInstr : Instruction
             }
         }
 
-        /// <summary>The <c>select</c> expression.</summary>
+        /// <summary>The <c>select</c> expression (Java <c>getRowSelect</c>).</summary>
         public Expression RowSelectExpression
         {
             get => RowSelectOp!.ChildExpression;

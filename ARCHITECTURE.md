@@ -50,6 +50,39 @@ transpiled by tools that aren't published; this port is written in the open inst
 - `net.sf.saxon.transpile` (Saxonica's annotations for their own transpiler) is read as a hint
   (`@CSharpReplaceBody` shows what Saxonica does on .NET) and not ported.
 
+### Renames by idiom
+
+These renames follow a rule, so the members that follow it carry no note. The port report's
+matcher knows them too (`IDIOMS` and `java_keys` in `tools/port-report/members.py`): change
+both together.
+
+| Java | C# | Why |
+|---|---|---|
+| `getX()`, `setX(v)`, `isX()`, `hasX()` | property `X`, `IsX`, `HasX` | .NET properties |
+| `toString`, `hashCode`, `equals`, `compareTo` | `ToString`, `GetHashCode`, `Equals`, `CompareTo` | `object` and `IComparable` |
+| `iterator()` | `GetEnumerator()` | `IEnumerable<T>` |
+| `next()` of a `java.util.Iterator` | `MoveNext()` (and `Current`) | `IEnumerator<T>`. Saxon's own `SequenceIterator.next()` stays `Next()` |
+| `close()` | `Dispose()` | `IDisposable` |
+| `size()` | `Count` | .NET collections |
+| `iterateX()`, with no parameters | `X` (an `IEnumerable<T>`) | `iteratePrefixes()` → `Prefixes()`, `iterateDeclaredPrefixes()` → `DeclaredPrefixes` |
+| `x()` in class `X` | `DoX()` | A member can't have its type's name (CS0542): `Contains.contains` → `DoContains` |
+
+Other renames say so in the member's doc comment, in the form `(Java <c>x</c>)`, which the port
+report reads. When a rename applies to every override of a member (a template method, or a
+name C# reserves), the note goes once on the virtual or abstract member, and the overrides
+don't repeat it:
+
+- `UnfailingConverter.ConvertValue` (Java `convert`, which narrows the return type: see
+  "`net.sf.saxon.value` and `net.sf.saxon.type`" below).
+- `Expression.ComputeCardinality` and `ComputeDependencies`, which the port's subclasses
+  override where Java's override `getCardinality` and `getDependencies`.
+- `CalendarValue.AddCore` and `AdjustTimezoneCore` (Java `add` and `adjustTimezone`, whose
+  overrides narrow the return type).
+- `AbstractOutputter.DeclareNamespace` (Java `namespace`, a C# keyword).
+- A member whose Java name is taken by a nested type (`AccumulatorFn.getPhase` and the enum
+  `Phase` → `FunctionPhase`), or a nested type whose name is taken by a member
+  (`UserFunction.Determinism` → `FunctionDeterminism`), gets a longer name.
+
 ## Targets
 
 The library targets **.NET Framework 4.8 and .NET 6, 7, 8, 9, 10 and 11** (`net48`,

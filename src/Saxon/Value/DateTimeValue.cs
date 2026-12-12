@@ -639,7 +639,7 @@ public sealed class DateTimeValue : CalendarValue, IXPathComparable
 
     /// <summary>
     /// The value as a <see cref="DateTimeOffset"/>, taking a value without a timezone as UTC.
-    /// Fractions of a second beyond 100 nanoseconds are truncated.
+    /// Fractions of a second beyond 100 nanoseconds are truncated (Java <c>toZonedDateTime</c>).
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The year is outside 1 to 9999.</exception>
     public DateTimeOffset ToDateTimeOffset()

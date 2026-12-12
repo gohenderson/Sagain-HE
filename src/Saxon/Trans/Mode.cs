@@ -382,6 +382,7 @@ public abstract class Mode : Actor
         }
     }
 
+    /// <summary>Fails if the item is a typed node and the mode says untyped (Java <c>checkMustByUntyped</c>).</summary>
     private void CheckMustBeUntyped(IItem item)
     {
         if (item is INodeInfo node && node.NodeKind is SaxonType.Element or SaxonType.Attribute)

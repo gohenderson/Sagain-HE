@@ -120,6 +120,7 @@ public class RegularSequenceChecker : ProxyReceiver
         return sb.ToString();
     }
 
+    /// <summary>Makes a transition, or fails (Java <c>transition</c>; <c>Transition</c> is the enum).</summary>
     private void DoTransition(Transition @event)
     {
         // Bug 106: the Java asserts every state has edges, but Final has none, so an event
