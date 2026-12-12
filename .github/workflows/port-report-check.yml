@@ -1,0 +1,45 @@
+name: Port report check
+
+# The port report's ratchet on pull requests (tools/port-report/README.md, "The check on pull
+# requests"): for each Java file a pull request touches, directly or through a C# file ported
+# from it, the matched-member count may not go down, and a Java member may not become unmatched
+# without a "Not ported" note. A Java @Override the C# stops overriding is a warning. Errors and
+# warnings are annotations; the job summary lists each touched file before and after.
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "java/src/**"
+      - "tools/port-report/**"
+      - ".github/workflows/port-report-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: port-report-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Member coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # the base branch, for the merge base the check compares with
+
+      - name: Test the report's scripts
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet -r tools/port-report/requirements-logic.txt
+          .venv/bin/python -m unittest discover -s tools/port-report -p "test_*.py"
+
+      - name: Check
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: .venv/bin/python tools/port-report/port-report.py --check "origin/$BASE_REF"

@@ -184,6 +184,30 @@ included, with the nested class in brackets, so the matcher can find their membe
 // net/sf/saxon/expr/instruct/Block.java (BlockElaborator.BlockIterator) (Saxon-HE 13.1).
 ```
 
+## The check on pull requests
+
+```sh
+python3 tools/port-report/port-report.py --check origin/main
+```
+
+builds the report twice, at `HEAD` and at its merge base with `origin/main` (in a temporary git
+worktree, with this checkout's scripts, so a change to the scripts moves both sides alike), and
+compares the Java files the branch touches: a Java file it changes, or one a changed C# file is
+ported from (by the header before or after). For each one:
+
+- **error** if its matched-member count goes down;
+- **error** if a Java type, constructor or method becomes unmatched (or is new and unmatched)
+  without a note: `Not ported:`, `Not ported yet:` or `Java override not needed:` ("Left out");
+- **warning** if a Java method marked `@Override` is newly unmatched, noted or not: the C# then
+  gets the base class's behaviour.
+
+The Port report check workflow (`.github/workflows/port-report-check.yml`) runs it, with the
+report scripts' tests, on every pull request that changes `src/`, `java/src/` or this folder. The
+errors and warnings are annotations on the Java lines, and the job summary has a table of each
+touched file's matched members before and after. So member coverage can only go up: port the
+member, or say why not. When a drop is right (the matcher used to count a wrong match), say so in
+the pull request.
+
 ## Notes
 
 `notes.json` holds the Notes column, keyed by the Java path relative to `java/src/main/java`
