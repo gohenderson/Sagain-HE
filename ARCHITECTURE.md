@@ -1454,7 +1454,9 @@ Shape (idiomatic .NET, same behaviour):
   order of its `HashMap` (the first field `explainMismatch` reports, and the result type),
   the port visits the fields in that order (`RecordType.FieldsInJavaHashOrder`). Where the
   Java's `getPrimitiveItemType` and `getAtomizedItemType` return null, the port gives the
-  record type itself and `xs:anyAtomicType`, as map types do. `ShapedMap.getWithPlan` (lookup
+  record type itself and `xs:anyAtomicType`, as map types do; `Type.getCommonSuperType`
+  still treats any two record types as sharing a primitive type, giving `map(*)` as the Java
+  does. `ShapedMap.getWithPlan` (lookup
   plans) isn't ported, as for `MapItem`. `SimpleLazyFunction` and `SimpleUnaryFunction` take
   .NET delegates for the Java's one-method interfaces.
 
