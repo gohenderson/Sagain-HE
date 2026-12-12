@@ -681,12 +681,22 @@ public class Controller : IContextOriginator
         rule != NoElementsSpaceStrippingRule.Instance;
 
     /// <summary>
-    /// The whitespace-stripping rule for source documents: the stylesheet's, or none. (The
-    /// Java's configuration-wide option to strip all whitespace isn't ported.)
+    /// The whitespace-stripping rule for source documents: all elements' if the configuration
+    /// strips all whitespace (<see cref="Feature.StripWhitespace"/> <c>all</c>), otherwise the
+    /// stylesheet's, or none.
     /// </summary>
-    public ISpaceStrippingRule SpaceStrippingRule =>
-        (Executable as PreparedStylesheet)?.TopLevelStylesheetPackage?.SpaceStrippingRule
-        ?? NoElementsSpaceStrippingRule.Instance;
+    public ISpaceStrippingRule SpaceStrippingRule
+    {
+        get
+        {
+            if (Configuration.ParseOptions.SpaceStrippingRule == AllElementsSpaceStrippingRule.Instance)
+            {
+                return AllElementsSpaceStrippingRule.Instance;
+            }
+            return (Executable as PreparedStylesheet)?.TopLevelStylesheetPackage?.SpaceStrippingRule
+                   ?? NoElementsSpaceStrippingRule.Instance;
+        }
+    }
 
     /// <summary>A filter that strips whitespace as <see cref="SpaceStrippingRule"/> says.</summary>
     /// <param name="next">The receiver that gets the stripped events.</param>
@@ -718,7 +728,7 @@ public class Controller : IContextOriginator
         builder.UseEventLocation = true;
         IReceiver r = builder;
         ISpaceStrippingRule rule = NoElementsSpaceStrippingRule.Instance;
-        if (IsStylesheetContainingStripSpace)
+        if (Configuration.IsStripsAllWhiteSpace || IsStylesheetContainingStripSpace)
         {
             r = MakeStripper(builder);
             rule = SpaceStrippingRule;
@@ -757,7 +767,7 @@ public class Controller : IContextOriginator
                 return existing.RootNode;
             }
         }
-        var rule = IsStylesheetContainingStripSpace ? SpaceStrippingRule : null;
+        var rule = Configuration.IsStripsAllWhiteSpace || IsStylesheetContainingStripSpace ? SpaceStrippingRule : null;
         ITreeInfo doc;
         if (source.Stream is null && source.Reader is null)
         {

@@ -15,10 +15,11 @@ namespace Saxon.Expr;
 /// focus, no variables and no current date and time, so evaluation that needs them fails.
 /// </summary>
 /// <remarks>
-/// Where the Java returns null (the major context, the stack frame, a clean context, a focus
-/// tracker), this throws <see cref="InvalidOperationException"/>, as the members aren't nullable
-/// here; callers doing early evaluation catch the failure and leave the expression unevaluated,
-/// as they do in the Java.
+/// What needs a dynamic context fails as the Java's <c>notAllowed()</c> does: a
+/// <see cref="NotSupportedException"/> (Java <c>UnsupportedOperationException</c>) whose inner
+/// exception is a <see cref="NoDynamicContextException"/>, which callers doing early evaluation
+/// (<see cref="FunctionCall.PreEvaluate"/>) catch to leave the expression unevaluated. The major
+/// context, which the Java gives as null, fails the same way, as it isn't nullable here.
 /// </remarks>
 public class EarlyEvaluationContext : IXPathContext
 {
@@ -29,13 +30,10 @@ public class EarlyEvaluationContext : IXPathContext
         Configuration = config ?? throw new ArgumentNullException(nameof(config));
     }
 
-    private static InvalidOperationException NoContext() =>
-        new("Internal error: early evaluation of subexpression with no context",
-            new NoDynamicContextException("early evaluation"));
-
-    /// <summary>Null: there are no local variables.</summary>
+    /// <summary>Not available: there are no local variables.</summary>
     /// <param name="slotNumber">The slot number.</param>
-    public ISequence? EvaluateLocalVariable(int slotNumber) => null;
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public ISequence? EvaluateLocalVariable(int slotNumber) => throw NotAllowed();
 
     /// <summary>Null: there is no caller; setting it does nothing.</summary>
     public IXPathContext? Caller
@@ -44,9 +42,9 @@ public class EarlyEvaluationContext : IXPathContext
         set { }
     }
 
-    /// <summary>Not available.</summary>
-    /// <exception cref="InvalidOperationException">Always.</exception>
-    public XPathContextMajor MajorContext => throw NoContext();
+    /// <summary>Not available (null in the Java).</summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public XPathContextMajor MajorContext => throw NotAllowed();
 
     /// <inheritdoc/>
     public Configuration Configuration { get; }
@@ -57,11 +55,12 @@ public class EarlyEvaluationContext : IXPathContext
     /// <summary>Null: there is no controller.</summary>
     public Controller? Controller => null;
 
-    /// <summary>Null: there is no focus; setting it does nothing.</summary>
+    /// <summary>Null: there is no focus; setting it isn't allowed.</summary>
+    /// <exception cref="NotSupportedException">When set.</exception>
     public IFocusIterator? CurrentIterator
     {
         get => null;
-        set { }
+        set => throw NotAllowed();
     }
 
     /// <summary>Fails: the context item is absent.</summary>
@@ -69,19 +68,19 @@ public class EarlyEvaluationContext : IXPathContext
     public int GetLast() => throw new XPathException("The context item is absent", "XPDY0002");
 
     /// <summary>Fails: the context item is absent.</summary>
-    /// <exception cref="XPathException">Always.</exception>
-    public bool IsAtLast() => throw new XPathException("The context item is absent");
+    /// <exception cref="XPathException">Always (XPDY0002).</exception>
+    public bool IsAtLast() => throw new XPathException("The context item is absent", "XPDY0002");
 
     /// <inheritdoc/>
     public NamePool NamePool => Configuration.NamePool;
 
     /// <summary>Not available.</summary>
-    /// <exception cref="InvalidOperationException">Always.</exception>
-    public StackFrame StackFrame => throw NoContext();
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public StackFrame StackFrame => throw NotAllowed();
 
     /// <summary>Not available.</summary>
-    /// <exception cref="InvalidOperationException">Always.</exception>
-    public XPathContextMajor NewCleanContext() => throw NoContext();
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public XPathContextMajor NewCleanContext() => throw NotAllowed();
 
     /// <summary>A new context, with a new controller.</summary>
     public XPathContextMajor NewContext() => new Controller(Configuration, null).NewXPathContext();
@@ -91,15 +90,14 @@ public class EarlyEvaluationContext : IXPathContext
 
     /// <summary>Not available.</summary>
     /// <param name="iter">The iterator.</param>
-    /// <exception cref="InvalidOperationException">Always.</exception>
-    public IFocusIterator TrackFocus(ISequenceIterator iter) => throw NoContext();
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public IFocusIterator TrackFocus(ISequenceIterator iter) => throw NotAllowed();
 
-    /// <summary>Does nothing: there are no local variables.</summary>
+    /// <summary>Not available: there are no local variables.</summary>
     /// <param name="slotNumber">The slot number.</param>
     /// <param name="value">The value.</param>
-    public void SetLocalVariable(int slotNumber, ISequence value)
-    {
-    }
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public void SetLocalVariable(int slotNumber, ISequence value) => throw NotAllowed();
 
     /// <summary>Fails: the current date and time aren't known at compile time.</summary>
     /// <exception cref="NoDynamicContextException">Always.</exception>
@@ -120,8 +118,8 @@ public class EarlyEvaluationContext : IXPathContext
     /// <inheritdoc/>
     public Sort.MergeGroupingIterator? CurrentMergeGroupIterator => throw NotAllowed();
 
-    /// <inheritdoc/>
-    public Regex.IRegexIterator? CurrentRegexIterator => throw NotAllowed();
+    /// <summary>Null: there is no current regex match.</summary>
+    public Regex.IRegexIterator? CurrentRegexIterator => null;
 
     /// <summary>Zero: setting it does nothing.</summary>
     public int TemporaryOutputState
@@ -159,8 +157,11 @@ public class EarlyEvaluationContext : IXPathContext
     /// <inheritdoc/>
     public Component? GetTargetComponent(int bindingSlot) => null;
 
-    private static NotSupportedException NotAllowed() =>
-        new("Internal error: early evaluation of subexpression with context dependencies");
+    private static NotSupportedException NotAllowed()
+    {
+        const string message = "Internal error: early evaluation of subexpression with no context";
+        return new NotSupportedException(message, new NoDynamicContextException(message));
+    }
 
     /// <inheritdoc/>
     public IEnumerable<Trace.ContextStackFrame> IterateStackFrames() => [];
