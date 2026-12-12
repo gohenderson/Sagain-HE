@@ -523,8 +523,17 @@ public static class SaxonType
         }
         var p1 = t1.PrimitiveItemType;
         var p2 = t2.PrimitiveItemType;
-        if (ReferenceEquals(p1, p2))
+        // The Java's record types have a null primitive type, so any two of them meet here too.
+        if (ReferenceEquals(p1, p2) || (t1 is Ma.Map.RecordType && t2 is Ma.Map.RecordType))
         {
+            if (t1.Genre == Genre.Array && t2.Genre == Genre.Array)
+            {
+                return Ma.Arrays.ArrayItemType.AnyArrayType;
+            }
+            if (t1.Genre == Genre.Map && t2.Genre == Genre.Map)
+            {
+                return Ma.Map.MapType.AnyMapType;
+            }
             return p1;
         }
         if ((ReferenceEquals(p1, BuiltInAtomicType.Decimal) && ReferenceEquals(p2, BuiltInAtomicType.Integer)) ||

@@ -673,6 +673,30 @@ public class PortGapTests
         Assert.Same(pipe, receiver.PipelineConfiguration);
     }
 
+    [Fact]
+    public void TwoRecordTypesHaveMapAsTheirCommonSuperType()
+    {
+        // Java Type.getCommonSuperType: record types have a null primitive type, so two of them
+        // share one, and two map types give map(*) (the Java reference gives "map(*)").
+        Assert.Same(Saxon.Ma.Map.MapType.AnyMapType,
+            SaxonType.GetCommonSuperType(Saxon.Ma.Map.RecordType.ValueRecord, Saxon.Ma.Map.RecordType.KeyValueRecord));
+    }
+
+    [Fact]
+    public void ResettingAStaticQueryContextClearsItsModuleResolverAndErrorReporter()
+    {
+        // Java StaticQueryContext.reset sets the module URI resolver to null and the error
+        // reporter back to the default (the Java reference gives null for the resolver).
+        var context = new Saxon.Query.StaticQueryContext(_proc.Implementation)
+        {
+            ModuleUriResolver = new StandardModuleUriResolver(),
+            ErrorReporter = new ListReporter([]),
+        };
+        context.Reset();
+        Assert.Null(context.ModuleUriResolver);
+        Assert.Null(context.ErrorReporter);
+    }
+
     private sealed class SinkResolver : Saxon.Lib.IResultDocumentResolver
     {
         public Saxon.Event.IReceiver Resolve(IXPathContext context, string href, string? baseUri,

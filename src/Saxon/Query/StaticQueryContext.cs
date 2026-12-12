@@ -95,12 +95,14 @@ public class StaticQueryContext
     public void Reset()
     {
         PredeclaredNamespaces = NamespaceMap.Empty;
+        ErrorReporter = null;
         ConstructionMode = Validation.Strip;
         IsPreserveBoundarySpace = false;
         IsEmptyLeast = true;
         RequiredContextValueType = SequenceType.SingleItem;
         DefaultFunctionNamespace = NamespaceUri.Fn;
         DefaultElementNamespace = NamespaceUri.Null;
+        ModuleUriResolver = null;
         DefaultCollationName = Configuration.DefaultCollationName;
         ClearNamespaces();
         OptimizerOptions = Configuration.OptimizerOptions;

@@ -32,7 +32,9 @@ namespace Saxon.Ma.Map;
 /// <see cref="ExplainMismatch"/> reports, and the result type, follow its order; the port
 /// visits the fields in that same order (<see cref="FieldsInJavaHashOrder"/>). Where the Java
 /// returns null for <c>getPrimitiveItemType</c> and <c>getAtomizedItemType</c>, the port gives
-/// the record type itself and <c>xs:anyAtomicType</c>, as map types do.
+/// the record type itself and <c>xs:anyAtomicType</c>, as map types do;
+/// <see cref="SaxonType.GetCommonSuperType(IItemType, IItemType)"/> still gives <c>map(*)</c>
+/// for two record types, as the Java does.
 /// </para>
 /// </remarks>
 public class RecordType : IFunctionItemType
