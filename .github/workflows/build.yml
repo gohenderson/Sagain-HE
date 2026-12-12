@@ -163,8 +163,10 @@ jobs:
       - name: Package (not published)
         run: dotnet pack src/Saxon/Saxon.csproj --no-build -c Release -o artifacts
 
+      # Only when something failed: nothing downloads it, and at ~17 MB a run, uploading it on
+      # every run was most of the repository's Actions storage.
       - name: Upload test results and package
-        if: always()
+        if: failure()
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -173,7 +175,7 @@ jobs:
             TestResults/
             artifacts/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 5
 
   qt3:
     name: QT3 conformance (XPath 3.1 and XQuery 3.1)
@@ -223,7 +225,7 @@ jobs:
             qt3-results.txt
             qt3-xquery-results.txt
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 7
 
   xslt30:
     name: XSLT 3.0 conformance
@@ -268,7 +270,7 @@ jobs:
           name: xslt30
           path: xslt30-results.txt
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 7
 
   dotnet-framework:
     name: .NET Framework 4.6.2+ tests
@@ -310,11 +312,11 @@ jobs:
           exit $LASTEXITCODE
 
       - name: Upload test results
-        if: always()
+        if: failure()
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dotnet-framework
           path: TestResults/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 5
