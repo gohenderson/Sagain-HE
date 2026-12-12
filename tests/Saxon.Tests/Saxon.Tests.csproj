@@ -14,10 +14,27 @@
     <IsTestProject>false</IsTestProject>
     <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net462'">
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <!-- net462: no xUnit v3 supports .NET Framework 4.6.2, so it uses xUnit v2 and is a library
+       that xUnit v2's console runner runs (TESTING.md):
+       xunit.console.exe tests/Saxon.Tests/bin/Release/net462/Saxon.Tests.dll
+       The Peppol tests are left out: they need Assert.Skip, which v2 hasn't got, and the
+       rules they check aren't fetched on Windows anyway. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net462'">
+    <OutputType>Library</OutputType>
+    <IsTestProject>false</IsTestProject>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <!-- Saxon.Tests.dll.config with binding redirects, which the runner applies. -->
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.console" />
+    <Compile Remove="Peppol/**" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

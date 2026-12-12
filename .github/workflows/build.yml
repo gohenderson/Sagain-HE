@@ -283,6 +283,20 @@ jobs:
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/Saxon.Tests/Saxon.Tests.csproj -c Release -f net472 --report-xunit-trx --results-directory TestResults
 
+      # net462: xUnit v2's console runner (no xUnit v3 supports 4.6.2), on this runner's .NET
+      # Framework 4.8, which runs a program built for 4.6.2 with 4.6.2's compatibility switches.
+      - name: Tests (net462)
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          dotnet build tests/Saxon.Tests/Saxon.Tests.csproj -c Release -f net462
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $packages = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
+          $runner = Get-ChildItem (Join-Path $packages 'xunit.runner.console/*/tools/net462/xunit.console.exe') | Select-Object -Last 1
+          New-Item -ItemType Directory -Force TestResults | Out-Null
+          & $runner.FullName tests/Saxon.Tests/bin/Release/net462/Saxon.Tests.dll -xml TestResults/net462.xml -noshadow
+          exit $LASTEXITCODE
+
       - name: Upload test results
         if: always()
         continue-on-error: true
