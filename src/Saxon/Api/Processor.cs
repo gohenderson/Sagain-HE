@@ -1,4 +1,5 @@
-// Ported from net/sf/saxon/s9api/Processor.java (Saxon-HE 13.1).
+// Ported from net/sf/saxon/s9api/Processor.java and
+// net/sf/saxon/lib/ChainedResourceResolver.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -301,6 +302,7 @@ public class Processor : Configuration.IApiProvider
             : mine;
     }
 
+    // A resolver that tries one resolver, then another if the first returns null.
     private sealed class ChainedResourceResolver(IResourceResolver first, IResourceResolver second) : IResourceResolver
     {
         public Source? Resolve(Lib.ResourceRequest request) => first.Resolve(request) ?? second.Resolve(request);

@@ -1,4 +1,5 @@
-// Ported from net/sf/saxon/expr/sort/LFUCache.java (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/sort/LFUCache.java and
+// net/sf/saxon/expr/sort/LFUCacheEntryWithCounter.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -26,8 +27,10 @@ public class LFUCache<TKey, TValue>
     private int _retentionThreshold = 1;
     private IDictionary<TKey, Entry> _map;
 
+    /// <summary>A cached value and how often it has been used (Java <c>LFUCacheEntryWithCounter</c>).</summary>
     private sealed class Entry
     {
+        /// <summary>Holds a value, not used yet (Java <c>LFUCacheEntryWithCounter</c>).</summary>
         public Entry(TValue value) => Value = value;
 
         public TValue Value { get; }
