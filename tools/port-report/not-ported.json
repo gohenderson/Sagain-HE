@@ -92,10 +92,7 @@
   "net/sf/saxon/serialize/MessageWarner.java": "JAXP (Java's XML API): sends xsl:message to a JAXP ErrorListener",
   "net/sf/saxon/serialize/UTF8Writer.java": "A faster UTF-8 Java Writer: .NET's StreamWriter with UTF8Encoding does it",
   "net/sf/saxon/serialize/UnicodeWriterResult.java": "JAXP (Java's XML API): a JAXP Result over a UnicodeWriter; the port passes the writer (SerializerFactory.cs)",
-  "net/sf/saxon/serialize/XML10ContentChecker.java": {
-    "reason": "With XML 1.1 configured, serializing as XML 1.0 doesn't reject characters XML 1.0 disallows (SERE0006)",
-    "yet": true
-  },
+  "net/sf/saxon/serialize/XML10ContentChecker.java": "Checks XML 1.0 output when the configuration allows XML 1.1: the port's configuration is XML 1.0 only (Configuration.XmlVersion)",
   "net/sf/saxon/str/AbstractUniStringConsumer.java": "A place for Saxonica's C# transpiler to put UniStringConsumer's default methods: the port has no UniStringConsumer",
   "net/sf/saxon/str/TwineConsumer.java": "Nothing in Saxon-HE uses it",
   "net/sf/saxon/str/UniStringConsumer.java": "The port's string consumers take UnicodeStrings through IUnicodeWriter instead (UnicodeBuilder, the outputters)",
