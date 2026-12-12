@@ -71,6 +71,7 @@ public class StaticQueryContext
         }
         Configuration = c.Configuration;
         BaseUri = c.BaseUri;
+        ModuleUriResolver = c.ModuleUriResolver;
         PredeclaredNamespaces = c.PredeclaredNamespaces;
         if (c._userDeclaredVariables is not null)
         {

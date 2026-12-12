@@ -383,6 +383,10 @@ public sealed class UType : IEquatable<UType>
         {
             return Saxon.Type.GNode.AnyGNodeType.Instance;
         }
+        if (Equals(Numeric))
+        {
+            return NumericType.Instance;
+        }
         return ChoiceItemType.Of(this);
     }
 
