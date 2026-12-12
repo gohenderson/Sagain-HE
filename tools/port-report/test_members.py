@@ -70,6 +70,16 @@ class ScanTest(unittest.TestCase):
         self.assertEqual([(m.kind, m.name) for m in found],
                          [("type", "Foo"), ("field", "A"), ("property", "B")])
 
+    def test_generic_method_returning_a_generic_type(self):
+        found = scan_cs(
+            "public static class Foo\n"
+            "{\n"
+            "    public static List<T> ListOfOne<T>(T element) => [element];\n"
+            "    public static Dictionary<K, List<V>> Group<K, V>(IEnumerable<V> items, Func<V, K> key) { return null; }\n"
+            "}\n")
+        self.assertEqual([(m.kind, m.name, m.params) for m in found],
+                         [("type", "Foo", None), ("method", "ListOfOne", 1), ("method", "Group", 2)])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -12,7 +12,9 @@ TYPE_DECL = re.compile(
     r"(?<![\w.$@])(?:@)?(class|interface|enum|record|struct)\s+([A-Za-z_$][\w$]*)")
 JAVA_ANNOTATION = re.compile(r"@(?!interface\b)[\w.]+(?:\s*\((?:[^()]|\([^()]*\))*\))?")
 CS_ATTRIBUTE = re.compile(r"^\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]")
-IDENT_BEFORE = re.compile(r"([A-Za-z_$][\w$]*)\s*(?:<[^()]*>)?\s*$")
+# The name before "(" or "=", with its type parameters: "ListOfOne<T>" in
+# "List<T> ListOfOne<T>(", not "List" (the brackets may nest one deep: <Func<T, U>>).
+IDENT_BEFORE = re.compile(r"([A-Za-z_$][\w$]*)\s*(?:<(?:[^<>()]|<[^<>()]*>)*>)?\s*$")
 OPERATOR = re.compile(r"\boperator\s*([^\s(]+|\w+)\s*$")
 MODIFIERS = {
     "public", "private", "protected", "internal", "static", "final", "abstract", "sealed",
