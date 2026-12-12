@@ -182,8 +182,8 @@ public static class Err
 
     /// <summary>A sequence for an error message: "()", one item, or the first three and the count.</summary>
     /// <remarks>
-    /// Closures (<c>value.SingletonClosure</c>, <c>MemoClosure</c>) aren't ported yet; any
-    /// sequence that isn't grounded shows as "(*lazily evaluated*)".
+    /// A closure shows its value once it has been evaluated, and says it hasn't been otherwise;
+    /// any other sequence that isn't grounded shows as "(*lazily evaluated*)".
     /// </remarks>
     public static string DepictSequence(ISequence? seq)
     {
@@ -204,6 +204,18 @@ public static class Err
                     return Depict(seq.Head());
                 }
                 return DepictSequenceStart(val.Iterate(), 3, val.Length);
+            }
+            if (seq is SingletonClosure sc)
+            {
+                if (!sc.IsBuilt)
+                {
+                    return "(*not-yet-evaluated singleton*)";
+                }
+                return sc.AsItem() is { } item ? Depict(item) : "()";
+            }
+            if (seq is MemoClosure mc)
+            {
+                return mc.SequenceAsIs is { } built ? DepictSequence(built) : "(*not-yet-evaluated sequence*)";
             }
             return "(*lazily evaluated*)";
         }
