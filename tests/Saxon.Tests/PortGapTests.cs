@@ -297,4 +297,46 @@ public class PortGapTests
         Assert.Contains("Trying ", text);
         Assert.DoesNotContain("count", text);
     }
+
+    [Fact]
+    public void ADocumentTestWithAUnionOfNamesNormalizesToAChoiceOfDocumentTests()
+    {
+        // Java DocumentNodeType.normalizeItemType: document-node(element(a|b)) is
+        // document-node(element(a)) | document-node(element(b)).
+        var a = new Saxon.Pattern.QName.LocalQNameTest("a");
+        var b = new Saxon.Pattern.QName.LocalQNameTest("b");
+        var element = new Saxon.Type.GNode.NamedXNodeType(
+            Saxon.Type.SaxonType.Element, new Saxon.Pattern.UnionQNameTest(a, b), _proc.Implementation);
+        var type = new Saxon.Type.GNode.DocumentNodeType(element);
+        var choice = Assert.IsType<ChoiceItemType>(type.NormalizeItemType());
+        Assert.Equal(2, choice.MemberTypes.Count);
+        Assert.All(choice.MemberTypes, m => Assert.IsType<Saxon.Type.GNode.DocumentNodeType>(m));
+    }
+
+    [Theory]
+    [InlineData("map{1:'a'} treat as function(xs:integer) as xs:integer",
+        "The supplied map contains an entry with key (1) whose corresponding value (\"a\") is not an instance of the return type in the function signature (xs:integer)")]
+    [InlineData("['a'] treat as function(xs:integer) as xs:integer",
+        "The supplied array contains an entry (\"a\") is not an instance of the return type in the function signature (xs:integer)")]
+    [InlineData("map{1:'a'} treat as function(xs:integer, xs:integer) as xs:integer",
+        "The function arity is 2; a map can only be supplied for a function type with arity 1")]
+    public void AMapOrArrayThatIsntAFunctionOfTheTypeIsExplained(string query, string explanation)
+    {
+        // Java SpecificFunctionType.explainMismatch: maps and arrays get their own explanations
+        // (messages checked against the Java).
+        var ex = Assert.ThrowsAny<SaxonApiException>(() => _proc.NewXQueryCompiler().Compile(query).Load().Evaluate());
+        Assert.Contains(explanation, ex.Message.Replace("\n", " "));
+    }
+
+    [Fact]
+    public void AQueryRunUnderAnIncompatibleConfigurationIsRefused()
+    {
+        // Java XQueryExpression.iterator: the dynamic context's configuration must be compatible
+        // with the query's (SXXP0004).
+        var query = _proc.NewXQueryCompiler().Compile("1").UnderlyingCompiledQuery;
+        var other = new Saxon.Query.DynamicQueryContext(new Processor().Implementation);
+        var ex = Assert.Throws<Saxon.Trans.XPathException>(() => query.Iterator(other));
+        Assert.Equal("SXXP0004", ex.ErrorCodeQName!.LocalPart);
+        Assert.NotNull(query.Iterator(new Saxon.Query.DynamicQueryContext(_proc.Implementation)).Next());
+    }
 }
