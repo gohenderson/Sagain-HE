@@ -15,6 +15,7 @@ on:
       - "tools/fetch-peppol.sh"
       - "java/pom.xml"
       - ".github/maven-settings.xml"
+      - ".github/maven-checksums/**"
       - ".github/workflows/warm-caches.yml"
   schedule:
     - cron: "29 4 * * 1"   # Mondays 04:29 UTC
@@ -52,6 +53,17 @@ jobs:
     name: Maven repository
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # As in Build: Maven fails on any artifact (plugin or dependency) whose SHA-256 isn't the one in
+    # .github/maven-checksums, checked against Maven Central (tools/update-maven-checksums.sh),
+    # so the mirror in maven-settings.xml can't substitute a different file (BUILDING.md).
+    env:
+      MAVEN_ARGS: >-
+        -Daether.artifactResolver.postProcessor.trustedChecksums=true
+        -Daether.artifactResolver.postProcessor.trustedChecksums.checksumAlgorithms=SHA-256
+        -Daether.artifactResolver.postProcessor.trustedChecksums.failIfMissing=true
+        -Daether.trustedChecksumsSource.summaryFile=true
+        -Daether.trustedChecksumsSource.summaryFile.originAware=false
+        -Daether.trustedChecksumsSource.summaryFile.basedir=${{ github.workspace }}/.github/maven-checksums
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

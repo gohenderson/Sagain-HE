@@ -38,6 +38,20 @@ mvn -q -f java/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" net.sf.saxon.Query -qs:'1+1'
 ```
 
+### Trusted checksums
+
+CI's Maven fetches through Google's mirror of Maven Central (`.github/maven-settings.xml`), as
+Maven Central answers CI's bursts of requests with 429. Maven only compares a download with the
+`.sha1` the same server sends, so CI also gives Maven the SHA-256 of every artifact the build
+uses, plugins included, in `.github/maven-checksums/checksums.sha256` (Maven Resolver's
+"trusted checksums", set in `MAVEN_ARGS` in `build.yml` and `warm-caches.yml`). An artifact
+whose SHA-256 differs, or isn't listed, fails the build, whichever server sent it.
+
+After changing `java/pom.xml` (a new Saxon version), regenerate the file and commit it.
+`tools/update-maven-checksums.sh` builds into an empty local repository, records each
+artifact's SHA-256, then downloads each one from Maven Central itself and checks it matches;
+`--check` only checks the committed file.
+
 Running the Java and the C# on the same input is how a ported part is checked (TESTING.md).
 After changing a reference program in `tools/reference/` or its inputs, regenerate its answers
 with the Java and commit them:
