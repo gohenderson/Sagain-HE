@@ -62,6 +62,17 @@ public class XPathDynamicContext
             throw new XPathException("Supplied context item does not match required context item type " + _contextItemType);
         }
         _contextObject.CurrentIterator = new ManualIterator(item);
+        // A document is registered under its system ID, so doc() on that URI gives this node.
+        if (item is INodeInfo { NodeKind: SaxonType.Document, SystemId: { } systemId } doc
+            && _contextObject.Controller is { } controller)
+        {
+            var pool = controller.DocumentPool;
+            var key = new DocumentKey(systemId);
+            if (pool.Find(key) is null)
+            {
+                pool.Add(doc.TreeInfo, key);
+            }
+        }
     }
 
     /// <summary>The context item, or null.</summary>
