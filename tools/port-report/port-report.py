@@ -4,6 +4,7 @@ file (or files) ported from it, with line counts, the difference between them, h
 each declares, a link that compares the two, and notes.
 
 Usage: python3 tools/port-report/port-report.py [--out FILE] [--json FILE] [--ref BRANCH]
+       python3 tools/port-report/port-report.py --check origin/main   (the pull-request check)
 
 Members (types, constructors, methods, properties, fields) are listed by members.py and matched
 Java to C# by the port's naming rules, for the Members column and the aligned compare.
@@ -23,6 +24,7 @@ row that has no Java file. The script only reads that file, so regenerating neve
 """
 
 import argparse
+import contextlib
 import datetime
 import html
 import json
@@ -30,6 +32,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 
 sys.dont_write_bytecode = True  # no __pycache__ in tools/
@@ -667,6 +670,132 @@ def build(args):
     }
 
 
+# ---------------------------------------------------------------------------------------------
+# --check: the ratchet a pull request must pass (README, "The check on pull requests").
+
+
+def member_keys(row, states):
+    """The keys of a row's counted Java members whose state is in states: "matched", "left"
+    ("Not ported:"), "noted" ("Not ported yet:") or "gap" (unmatched, with no note). A key is
+    (kind, enclosing types, name) and its occurrence, so overloads stay apart."""
+    seen, keys = defaultdict(int), {}
+    for i, m in enumerate(row["jmembers"]):
+        if m[0] not in ("T", "C", "M"):
+            continue
+        key = (m[0], m[4], m[1])
+        seen[key] += 1
+        state = "matched" if m[5] >= 0 else {"L": "left", "Y": "noted"}.get(
+            m[7] if len(m) > 7 else None, "gap")
+        if state in states:
+            keys[key + (seen[key],)] = i
+    return keys
+
+
+def build_at(args, commit):
+    """build(args) for another commit, in a temporary git worktree, with that commit's
+    not-ported.json and without its warnings."""
+    global REPO
+    tmp = tempfile.mkdtemp(prefix="port-report-base-")
+    git("worktree", "add", "--quiet", "--detach", tmp, commit)
+    here, REPO = REPO, tmp
+    try:
+        base_args = argparse.Namespace(**vars(args))
+        base_args.registry = os.path.join(tmp, "tools", "port-report", "not-ported.json")
+        with contextlib.redirect_stderr(open(os.devnull, "w")):
+            return build(base_args)
+    finally:
+        REPO = here
+        git("worktree", "remove", "--force", tmp)
+
+
+def check(args):
+    """Compares the report at HEAD with the report at its merge base with args.check. Each Java
+    file the pull request touches (the file itself, or a C# file ported from it) fails if its
+    matched-member count goes down, or if it gains an unmatched member without a "Not ported"
+    note; a newly unmatched Java @Override is a warning. Returns the exit status."""
+    base = git("merge-base", args.check, "HEAD").strip()
+    changed = [p for p in git("diff", "--name-only", base, "HEAD").split("\n") if p]
+    head_data = build(args)
+    base_data = build_at(args, base)
+    head_rows = {r["java"]: r for r in head_data["rows"] if r["java"]}
+    base_rows = {r["java"]: r for r in base_data["rows"] if r["java"]}
+
+    touched = set()
+    for path in changed:
+        if path.startswith(JAVA_ROOT) and path.endswith(".java"):
+            touched.add(path[len(JAVA_ROOT):])
+        elif path.startswith("src/") and path.endswith(".cs"):
+            for rows in (head_rows, base_rows):
+                touched.update(j for j, r in rows.items() if any(c["path"] == path for c in r["cs"]))
+
+    errors, warnings, table = [], [], []
+
+    def where(java, row, index):
+        if row is None or index is None:
+            return f"file={JAVA_ROOT}{java}"
+        return f"file={JAVA_ROOT}{java},line={row['jmembers'][index][3]}"
+
+    for java in sorted(touched):
+        new, old = head_rows.get(java), base_rows.get(java)
+        if new is None:  # the Java file itself is gone
+            continue
+        old_mm = old["mm"] if old else 0
+        counted = lambda r: (r["mt"] or 0) - (r["ml"] or 0) if r else 0
+        table.append((java, f"{old_mm}/{counted(old)}" if old else "new",
+                      f"{new['mm']}/{counted(new)}"))
+        if new["mm"] < old_mm:
+            errors.append((where(java, new, None),
+                           f"{java}: matched members went down from {old_mm} to {new['mm']}"))
+        gaps = member_keys(new, ("gap",))
+        before = member_keys(old, ("gap",)) if old else {}
+        for key, i in gaps.items():
+            if key not in before:
+                m = new["jmembers"][i]
+                errors.append((where(java, new, i),
+                               f"{java}: {m[1]} ({m[4]}) has no C# match and no \"Not ported\" note"))
+        jm = measure(JAVA_ROOT + java)["members"]
+        lines = read(JAVA_ROOT + java).split("\n")
+
+        def overrides(m):
+            """Whether a Java method is declared @Override (among its annotations, which come
+            before its name)."""
+            for text in lines[m.start - 1:m.line + 5]:
+                if "@Override" in text:
+                    return True
+                if re.search(r"\b" + re.escape(m.name) + r"\s*\(", text):
+                    return False
+            return False
+
+        missing_now = member_keys(new, ("gap", "left", "noted"))
+        missing_before = member_keys(old, ("gap", "left", "noted")) if old else {}
+        for key, i in missing_now.items():
+            if key not in missing_before and jm[i].kind == "method" and overrides(jm[i]):
+                m = new["jmembers"][i]
+                warnings.append((where(java, new, i),
+                                 f"{java}: the C# no longer overrides {m[1]} ({m[4]}), so it gets "
+                                 "the base class's behaviour"))
+
+    for loc, message in errors:
+        print(f"::error {loc}::{message}")
+    for loc, message in warnings:
+        print(f"::warning {loc}::{message}")
+    lines = [f"## Port report check against {base[:10]}", ""]
+    if table:
+        lines += ["| Java file | Matched before | Matched now |", "|---|---|---|"]
+        lines += [f"| `{j}` | {a} | {b} |" for j, a, b in table]
+    else:
+        lines.append("No ported Java file is touched.")
+    lines += [""] + [f"- **Error:** {m}" for _, m in errors] + [f"- Warning: {m}" for _, m in warnings]
+    summary = "\n".join(lines) + "\n"
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(summary)
+    else:
+        print(summary)
+    print(f"{len(touched)} Java files touched, {len(errors)} errors, {len(warnings)} warnings")
+    return 1 if errors else 0
+
+
 def load_notes(path):
     if not os.path.exists(path):
         return {}
@@ -703,8 +832,14 @@ def main():
     parser.add_argument("--repo", help="GitHub owner/name (default: from the origin remote)")
     parser.add_argument("--logic", help="logic-diff.py's --summary, for the Logic column and the "
                                         "Compare view's Logic mode (README, \"Logic diff\")")
+    parser.add_argument("--check", metavar="BASE",
+                        help="check a pull request against BASE (a branch or commit) instead of "
+                             "writing the page: fails if a touched Java file loses matched members "
+                             "or gains an unmatched member without a note (README)")
     args = parser.parse_args()
 
+    if args.check:
+        sys.exit(check(args))
     data = build(args)
     if args.logic:
         with open(args.logic, encoding="utf-8") as f:
