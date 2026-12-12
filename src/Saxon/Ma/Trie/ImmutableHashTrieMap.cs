@@ -55,6 +55,7 @@ public abstract class ImmutableHashTrieMap<TKey, TValue> : IImmutableMap<TKey, T
     IImmutableMap<TKey, TValue> IImmutableMap<TKey, TValue>.Remove(TKey key) => Remove(key);
 
     /// <inheritdoc/>
+    /// <remarks>Java <c>get</c>, which returns null for a missing key.</remarks>
     public bool TryGetValue(TKey key, out TValue value) => TryGetValue(0, key, out value);
 
     private protected abstract ImmutableHashTrieMap<TKey, TValue> Put(int shift, TKey key, TValue value);

@@ -27,7 +27,7 @@ public interface IOutputter : IReceiver
     /// <param name="properties">Options (<see cref="ReceiverOption"/>).</param>
     void StartElement(INodeName elemName, ISchemaType typeCode, ILocation location, int properties);
 
-    /// <summary>Notifies a namespace binding of the element being started.</summary>
+    /// <summary>Notifies a namespace binding of the element being started (Java <c>namespace</c>, a C# keyword).</summary>
     /// <param name="prefix">The prefix ("" for the default namespace).</param>
     /// <param name="namespaceUri">The namespace.</param>
     /// <param name="properties">Options (<see cref="ReceiverOption"/>).</param>

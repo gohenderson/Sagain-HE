@@ -556,6 +556,7 @@ public sealed class AxisExpression : Expression
     /// <summary>Evaluates an axis step, with a specialized evaluator for each axis.</summary>
     public class AxisExpressionElaborator : PullElaborator
     {
+        /// <summary>The error for an axis step from a node that doesn't exist (Java <c>reportDoesNotExist</c>, which throws it).</summary>
         private static XPathException DoesNotExist(Expression expression, IXPathContext context) =>
             new XPathException("The context item for axis step " + expression + " is absent")
                 .WithErrorCode("XPDY0002")
@@ -563,6 +564,7 @@ public sealed class AxisExpression : Expression
                 .WithLocation(expression.Location)
                 .AsTypeError();
 
+        /// <summary>The error for an axis step from an item that isn't a node (Java <c>reportIsNotNode</c>, which throws it).</summary>
         private static XPathException IsNotNode(Expression expression, IXPathContext context) =>
             new XPathException("The context item for axis step " + expression + " is not a node")
                 .WithErrorCode("XPTY0020")

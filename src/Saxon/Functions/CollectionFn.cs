@@ -30,6 +30,7 @@ public class CollectionFn : SystemFunction, ICallable
     /// <summary>The empty collection.</summary>
     public static readonly IResourceCollection EmptyCollection = new EmptyResourceCollection(EmptyCollectionUri);
 
+    /// <summary>The empty collection (Java <c>EmptyCollection</c>).</summary>
     private sealed class EmptyResourceCollection(string collectionUri) : IResourceCollection
     {
         public string? CollectionUri => collectionUri;

@@ -52,7 +52,7 @@ public static class ToLower
 
     private static void Special(int cp, string result) => Specials[cp] = result;
 
-    /// <summary>The string in lower case.</summary>
+    /// <summary>The string in lower case (Java <c>toLower</c>).</summary>
     public static UnicodeString Transform(UnicodeString input)
     {
         if (input is null)

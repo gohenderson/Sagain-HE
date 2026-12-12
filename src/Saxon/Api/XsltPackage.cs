@@ -28,7 +28,7 @@ public class XsltPackage
     /// <summary>The processor.</summary>
     public Processor Processor => _compiler.Processor;
 
-    /// <summary>The package's name, or null.</summary>
+    /// <summary>The package's name, or null (Java <c>getName</c>).</summary>
     public string? PackageName => UnderlyingPreparedPackage.PackageName;
 
     /// <summary>The package's version, as a string.</summary>

@@ -268,6 +268,7 @@ public static class QueryReader
         return sb.ToString();
     }
 
+    /// <summary>Decodes ASCII bytes (Java <c>fromAsciiByteArray</c>).</summary>
     private static string FromAscii(byte[] input, int start, int length)
     {
         var sb = new StringBuilder(length);

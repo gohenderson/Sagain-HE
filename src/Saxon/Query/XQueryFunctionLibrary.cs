@@ -225,7 +225,7 @@ public class XQueryFunctionLibrary : IXQueryFunctionBinder
     public XQueryFunction? GetDeclarationByKey(SymbolicName.F functionKey) =>
         GetDeclaration((functionKey ?? throw new ArgumentNullException(nameof(functionKey))).ComponentName, functionKey.Arity);
 
-    /// <summary>All the functions declared.</summary>
+    /// <summary>All the functions declared (Java <c>processAllFunctions</c>, which calls an action on each).</summary>
     public IEnumerable<XQueryFunction> AllFunctions =>
         _functionsByNamespace.Values.SelectMany(m => m.Values).SelectMany(l => l).ToList();
 

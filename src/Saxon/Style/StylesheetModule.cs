@@ -276,7 +276,7 @@ public class StylesheetModule
         set => _importer = value;
     }
 
-    /// <summary>The principal module of the package.</summary>
+    /// <summary>The principal module of the package (Java <c>getPrincipalStylesheetModule</c>).</summary>
     public virtual PrincipalStylesheetModule PrincipalModule => _importer!.PrincipalModule;
 
     /// <summary>The module's outermost element.</summary>

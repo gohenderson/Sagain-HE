@@ -422,7 +422,7 @@ public abstract class IntegerValue : DecimalValue
     /// <summary>The value as a big integer.</summary>
     public abstract BigInteger AsBigInteger();
 
-    /// <summary>-1, 0 or +1 by the sign of an int.</summary>
+    /// <summary>-1, 0 or +1 by the sign of an int (Java <c>signum</c>; <c>Signum</c> is the inherited property).</summary>
     protected static int SignumOf(int i) => (i >> 31) | (int)((uint)-i >> 31);
 
     /// <summary>

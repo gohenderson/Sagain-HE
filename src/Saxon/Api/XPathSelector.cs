@@ -127,7 +127,7 @@ public class XPathSelector : IEnumerable<XdmItem>
         }
     }
 
-    /// <summary>What reads the text for <c>unparsed-text()</c> and its relatives.</summary>
+    /// <summary>What reads the text for <c>unparsed-text()</c> and its relatives (Java <c>getUnparsedTextURIResolver</c>, <c>setUnparsedTextResolver</c>).</summary>
     public Lib.IUnparsedTextUriResolver UnparsedTextUriResolver
     {
         get => Controller.UnparsedTextUriResolver;

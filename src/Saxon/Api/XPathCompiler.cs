@@ -67,7 +67,8 @@ public class XPathCompiler
     }
 
     /// <summary>The XPath version: "2.0", "3.0", "3.1" or "4.0". "1.0" means 2.0 in backwards
-    /// compatibility mode, and "3.05" means 3.0.</summary>
+    /// compatibility mode, and "3.05" means 3.0 (Java <c>getLanguageVersion</c>,
+    /// <c>setLanguageVersion</c>).</summary>
     /// <exception cref="ArgumentException">Any other version.</exception>
     public string XPathLanguageVersion
     {

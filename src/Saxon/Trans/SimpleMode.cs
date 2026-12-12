@@ -449,6 +449,7 @@ public class SimpleMode : Mode
         return bestRule;
     }
 
+    /// <summary>The best rule for a node, or null (Java <c>findBestRuleForNodeInfo</c>).</summary>
     private Rule? FindBestRuleForNode(INodeInfo node, IXPathContext context)
     {
         RuleChain unnamedNodeChain;

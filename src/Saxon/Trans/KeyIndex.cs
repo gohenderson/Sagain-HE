@@ -26,7 +26,7 @@ namespace Saxon.Trans;
 /// </remarks>
 public class KeyIndex
 {
-    /// <summary>The state of an index.</summary>
+    /// <summary>The state of an index (Java <c>Status</c>, the name of the property here).</summary>
     public enum IndexStatus
     {
         /// <summary>Being built.</summary>

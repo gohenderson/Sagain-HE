@@ -641,6 +641,7 @@ public class Block : Instruction
             };
         }
 
+        /// <summary>Iterates over the results of the block's instructions (Java <c>BlockIterator</c>, a name taken here by the top-level class).</summary>
         private sealed class PullBlockIterator : AbstractBlockIterator
         {
             private readonly IXPathContext _context;

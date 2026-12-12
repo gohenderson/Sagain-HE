@@ -35,7 +35,7 @@ public class XSLPackage : XSLModuleRoot
         _declaredModes = LocalPart == "package";
     }
 
-    /// <summary>The package's name (the <c>name</c> attribute of <c>xsl:package</c>), or null.</summary>
+    /// <summary>The package's name (the <c>name</c> attribute of <c>xsl:package</c>), or null (Java <c>getName</c>).</summary>
     public string? PackageName
     {
         get

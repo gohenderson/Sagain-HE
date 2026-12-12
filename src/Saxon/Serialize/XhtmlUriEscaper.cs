@@ -76,7 +76,7 @@ public class XhtmlUriEscaper(IReceiver next) : HtmlUriEscaper(next)
 
     /// <summary>
     /// Whether an attribute holds a URI by the xhtml method's rule: a no-namespace attribute of
-    /// an XHTML-namespace element, with the names in lower case.
+    /// an XHTML-namespace element, with the names in lower case (Java <c>isURLAttribute</c>).
     /// </summary>
     /// <param name="element">The element's name.</param>
     /// <param name="attribute">The attribute's name.</param>

@@ -225,7 +225,7 @@ public class XdmNode : XdmItem
         return UnderlyingNode.GetAttributeValue(sq.NamespaceUri, sq.LocalPart);
     }
 
-    /// <summary>The value of an attribute in no namespace, or null if the node hasn't one.</summary>
+    /// <summary>The value of an attribute in no namespace, or null if the node hasn't one (Java <c>attribute</c>).</summary>
     /// <param name="name">The attribute's local name.</param>
     public string? GetAttributeValue(string name) => UnderlyingNode.GetAttributeValue(NamespaceUri.Null, name);
 

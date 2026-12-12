@@ -26,7 +26,7 @@ public class Error : SystemFunction
     /// <summary>Whether a call is vacuous: it is, since it never returns.</summary>
     public static bool IsVacuousExpression => true;
 
-    /// <summary>Raises the error.</summary>
+    /// <summary>Raises the error (Java <c>error</c>, the name of the class here).</summary>
     /// <param name="context">The dynamic context.</param>
     /// <param name="errorCode">The error code, or null.</param>
     /// <param name="desc">The description, or null.</param>

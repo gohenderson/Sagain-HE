@@ -55,7 +55,7 @@ public class LocalVariableReference : VariableReference
         return reference;
     }
 
-    /// <summary>The local binding, or null if not fixed up.</summary>
+    /// <summary>The local binding, or null if not fixed up (Java <c>getBinding</c>, <c>setBinding</c>).</summary>
     public ILocalBinding? LocalBinding
     {
         get => (ILocalBinding?)Binding;
