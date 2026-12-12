@@ -55,6 +55,7 @@ public abstract class TreeModel
     /// <summary>The model's name.</summary>
     public virtual string Name => ToString() ?? "";
 
+    /// <summary>The tiny tree (Java <c>TinyTree</c>, the name of the property here).</summary>
     private sealed class TinyTreeModel : TreeModel
     {
         public override Builder MakeBuilder(PipelineConfiguration pipe) =>
@@ -67,6 +68,7 @@ public abstract class TreeModel
         public override string Name => "TinyTree";
     }
 
+    /// <summary>The condensed tiny tree (Java <c>TinyTreeCondensed</c>, the name of the property here).</summary>
     private sealed class TinyTreeCondensedModel : TreeModel
     {
         public override Builder MakeBuilder(PipelineConfiguration pipe) =>
@@ -79,6 +81,7 @@ public abstract class TreeModel
         public override string Name => "TinyTreeCondensed";
     }
 
+    /// <summary>The linked tree (Java <c>LinkedTree</c>, the name of the property here).</summary>
     private sealed class LinkedTreeModel(bool mutable) : TreeModel
     {
         public override Builder MakeBuilder(PipelineConfiguration pipe) =>

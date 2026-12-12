@@ -125,7 +125,7 @@ public abstract class CalendarValue : AtomicValue, IAtomicMatchKey
     /// <exception cref="XPathException">The type can't take that kind of duration (XPTY0004), or the result is out of range.</exception>
     public CalendarValue Add(DurationValue duration) => AddCore(duration);
 
-    /// <summary>Adds a duration: the implementation of <see cref="Add"/>.</summary>
+    /// <summary>Adds a duration: the implementation of <see cref="Add"/> (Java <c>add</c>, which its overrides narrow).</summary>
     protected abstract CalendarValue AddCore(DurationValue duration);
 
     /// <summary>
@@ -173,7 +173,7 @@ public abstract class CalendarValue : AtomicValue, IAtomicMatchKey
     /// </remarks>
     public CalendarValue AdjustTimezone(int tz) => AdjustTimezoneCore(tz);
 
-    /// <summary>Moves to another timezone: the implementation of <see cref="AdjustTimezone(int)"/>.</summary>
+    /// <summary>Moves to another timezone: the implementation of <see cref="AdjustTimezone(int)"/> (Java <c>adjustTimezone</c>, which its overrides narrow).</summary>
     protected abstract CalendarValue AdjustTimezoneCore(int tz);
 
     /// <summary>The same instant in a timezone given as a duration.</summary>

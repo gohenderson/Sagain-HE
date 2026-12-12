@@ -27,7 +27,7 @@ public class XdmFunctionItem : XdmItem
     {
     }
 
-    /// <summary>The function's name, or null for an anonymous function.</summary>
+    /// <summary>The function's name, or null for an anonymous function (Java <c>getName</c>).</summary>
     public QName? FunctionName =>
         ((IFunctionItem)UnderlyingValue).FunctionName is { } sq ? new QName(sq) : null;
 

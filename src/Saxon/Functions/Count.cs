@@ -15,7 +15,7 @@ namespace Saxon.Functions;
 /// <remarks>Streaming (<c>getStreamerName</c>) isn't ported.</remarks>
 public class Count : SystemFunction, IArityOneFunction
 {
-    /// <summary>The number of items an iterator gives, reading them all unless it knows its length.</summary>
+    /// <summary>The number of items an iterator gives, reading them all unless it knows its length (Java <c>count</c>, the name of the class here).</summary>
     /// <param name="iter">The iterator.</param>
     public static int CountItems(ISequenceIterator iter)
     {

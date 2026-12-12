@@ -71,6 +71,7 @@ public class AccumulatorData(Accumulator? acc) : IAccumulatorData
         _building = false;
     }
 
+    /// <summary>Applies the accumulator's rules to a node and its descendants (Java <c>visit</c>).</summary>
     private ISequence VisitNode(INodeInfo node, ISequence value, IXPathContext context, Lib.ITraceListener? listener)
     {
         try

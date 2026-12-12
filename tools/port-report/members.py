@@ -399,10 +399,21 @@ def java_keys(m):
                 keys += ["is" + _norm(g.group(2)), "has" + _norm(g.group(2))]
     if m.kind == "type":
         keys.append("i" + _norm(name))
-    if m.kind == "method" and name in ("toString", "hashCode", "equals", "compareTo", "iterator", "close"):
-        keys.append({"toString": "tostring", "hashCode": "gethashcode", "equals": "equals",
-                     "compareTo": "compareto", "iterator": "getenumerator", "close": "dispose"}[name])
+    # The idiom table in ARCHITECTURE.md, "Idiomatic C#": renames that need no note.
+    if m.kind == "method":
+        if name in IDIOMS:
+            keys.append(IDIOMS[name])
+        g = re.match(r"iterate([A-Z]\w*)$", name)  # iteratePrefixes() -> Prefixes
+        if g and not m.params:
+            keys.append(_norm(g.group(1)))
+        if m.scope and _norm(name) == _norm(m.scope[-1]):  # Contains.contains() -> DoContains
+            keys.append("do" + _norm(name))
     return keys
+
+
+IDIOMS = {"toString": "tostring", "hashCode": "gethashcode", "equals": "equals",
+          "compareTo": "compareto", "iterator": "getenumerator", "close": "dispose",
+          "size": "count", "next": "movenext"}
 
 
 def cs_keys(m):

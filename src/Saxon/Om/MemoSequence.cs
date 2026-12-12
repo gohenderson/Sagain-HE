@@ -30,6 +30,7 @@ public class MemoSequence : ISequence
         InputIterator = iterator ?? throw new ArgumentNullException(nameof(iterator));
     }
 
+    /// <summary>How far the sequence has been read (Java <c>State</c>, the name of the property here).</summary>
     internal enum MemoState
     {
         Unread,

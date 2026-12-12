@@ -112,10 +112,10 @@ public class StringValue : AtomicValue
     /// <inheritdoc/>
     public override UnicodeString PrimitiveStringValue => Content;
 
-    /// <summary>The length in code points.</summary>
+    /// <summary>The length in code points (Java <c>length</c>).</summary>
     public long StringLength => Content.Length;
 
-    /// <summary>The length in code points, as an int.</summary>
+    /// <summary>The length in code points, as an int (Java <c>length32</c>).</summary>
     public int StringLength32 => Content.Length32;
 
     /// <summary>Whether the string is empty.</summary>

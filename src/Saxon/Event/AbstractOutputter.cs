@@ -90,6 +90,7 @@ public abstract class AbstractOutputter : IOutputter
     }
 
     /// <inheritdoc/>
+    /// <remarks>Java <c>namespace</c>, a C# keyword.</remarks>
     public abstract void DeclareNamespace(string prefix, NamespaceUri namespaceUri, int properties);
 
     /// <inheritdoc/>

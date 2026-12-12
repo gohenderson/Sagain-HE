@@ -259,6 +259,7 @@ public abstract class BinaryExpression : Expression
     public override string ToShortString() =>
         ParenthesizeShort(LhsExpression) + " " + DisplayOperator + " " + ParenthesizeShort(RhsExpression);
 
+    /// <summary>An operand for <see cref="ToShortString"/>, in parentheses if it's a binary expression that binds less tightly (Java <c>parenthesize</c>).</summary>
     private string ParenthesizeShort(Expression operand)
     {
         var operandStr = operand.ToShortString();

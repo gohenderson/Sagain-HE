@@ -33,7 +33,7 @@ public abstract class AccumulatorFn : SystemFunction, IContextAccessorFunction
         Unspecified,
     }
 
-    /// <summary>When the function takes the value.</summary>
+    /// <summary>When the function takes the value (Java <c>getPhase</c>; <c>Phase</c> is the enum).</summary>
     public abstract Phase FunctionPhase { get; }
 
     // The Java keeps a ManualIterator; the port keeps the item, as an iterator is disposable.

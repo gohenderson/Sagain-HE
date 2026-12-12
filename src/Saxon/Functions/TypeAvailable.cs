@@ -20,6 +20,7 @@ namespace Saxon.Functions;
 /// </remarks>
 public class TypeAvailable : SystemFunction
 {
+    /// <summary>Whether a type is available (Java <c>typeAvailable</c>, the name of the class here).</summary>
     private bool IsTypeAvailable(string lexicalName, Configuration config)
     {
         StructuredQName qName;

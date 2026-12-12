@@ -156,7 +156,7 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
         MinimumArity = parameters.Count(p => p.IsRequired);
     }
 
-    /// <summary>How far calls of an XSLT function may be merged (its <c>new-each-time</c> attribute).</summary>
+    /// <summary>How far calls of an XSLT function may be merged (its <c>new-each-time</c> attribute) (Java <c>Determinism</c>, the name of the property here).</summary>
     public enum FunctionDeterminism
     {
         /// <summary>Every call gives the same result for the same arguments (<c>new-each-time="no"</c>).</summary>
