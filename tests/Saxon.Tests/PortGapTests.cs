@@ -11,6 +11,7 @@ using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Lib;
+using Saxon.Om;
 using Saxon.Sxpath;
 using Saxon.Type;
 using Saxon.Value;
@@ -148,5 +149,70 @@ public class PortGapTests
     {
         var env = new IndependentContext(_proc.Implementation);
         Assert.False(ExpressionTool.RefersToVariableOrFunction(ExpressionTool.Make("1 + 2", env, 0, Tokenizer.EndOfInput)));
+    }
+
+    [Fact]
+    public void AFailureMadeFromAnXPathExceptionKeepsItsLocation()
+    {
+        // Java ValidationFailure.fromException: failure.setLocator(exception.getLocator()).
+        var e = new Saxon.Trans.XPathException("bad", "XTDE0001", new Loc("file:///a.xml", 12, 7));
+        var f = ValidationFailure.FromException(e);
+        Assert.Equal("file:///a.xml", f.SystemId);
+        Assert.Equal(12, f.LineNumber);
+        Assert.Equal(7, f.ColumnNumber);
+        Assert.Equal("XTDE0001", f.ErrorCode);
+    }
+
+    [Fact]
+    public void AFailureMadeFromAnXPathExceptionWithNoLocationHasNone()
+    {
+        var f = ValidationFailure.FromException(new Saxon.Trans.XPathException("bad"));
+        Assert.Null(f.SystemId);
+        Assert.Equal(-1, f.LineNumber);
+        Assert.Equal("FORG0001", f.ErrorCode);
+    }
+
+    [Fact]
+    public void EarlyEvaluationRefusesWhatNeedsADynamicContextAsTheJavaDoes()
+    {
+        // Java EarlyEvaluationContext.notAllowed(): UnsupportedOperationException caused by a
+        // NoDynamicContextException, for setCurrentIterator, setLocalVariable,
+        // evaluateLocalVariable, getCurrentGroupIterator and the like.
+        var c = new EarlyEvaluationContext(_proc.Implementation);
+        var e = Assert.Throws<NotSupportedException>(() => c.SetLocalVariable(0, EmptySequence.Instance));
+        Assert.IsType<Saxon.Trans.NoDynamicContextException>(e.InnerException);
+        Assert.IsType<Saxon.Trans.NoDynamicContextException>(
+            Assert.Throws<NotSupportedException>(() => c.CurrentIterator = null).InnerException);
+        Assert.IsType<Saxon.Trans.NoDynamicContextException>(
+            Assert.Throws<NotSupportedException>(() => c.EvaluateLocalVariable(0)).InnerException);
+        Assert.IsType<Saxon.Trans.NoDynamicContextException>(
+            Assert.Throws<NotSupportedException>(() => c.CurrentGroupIterator).InnerException);
+        // getCurrentRegexIterator is null, not an error, and isAtLast is XPDY0002.
+        Assert.Null(c.CurrentRegexIterator);
+        Assert.Equal("XPDY0002", Assert.Throws<Saxon.Trans.XPathException>(() => c.IsAtLast()).ErrorCodeQName!.LocalPart);
+    }
+
+    [Fact]
+    public void ANodeTypeWithAListTypeAtomizesToTheListsItemType()
+    {
+        // Java NamedXNodeType.getAtomizedItemType: a list type gives its item type.
+        var t = new Saxon.Type.GNode.NamedXNodeType(
+            Saxon.Type.SaxonType.Attribute, null, BuiltInListType.Nmtokens, false, _proc.Implementation);
+        Assert.Same(BuiltInAtomicType.Nmtoken, t.AtomizedItemType);
+    }
+
+    [Fact]
+    public void AConfigurationThatStripsAllWhitespaceStripsTheSourceDocument()
+    {
+        // Java Controller.getSpaceStrippingRule and makeSourceTree: with STRIP_WHITESPACE=all
+        // the source is stripped even when the stylesheet has no xsl:strip-space.
+        var proc = new Processor();
+        proc.Implementation.SetConfigurationProperty(Saxon.Lib.Feature.StripWhitespace, "all");
+        var xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>"
+                  + "<xsl:template match='/'><xsl:value-of select='count(//text())'/></xsl:template></xsl:stylesheet>";
+        var tr = proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(xsl), null)).Load30();
+        Assert.Same(AllElementsSpaceStrippingRule.Instance, tr.UnderlyingController.SpaceStrippingRule);
+        var result = tr.ApplyTemplates(new StringReader("<a> <b/> x </a>"), new Uri("file:///in.xml"));
+        Assert.Equal("1", result.ToString());
     }
 }

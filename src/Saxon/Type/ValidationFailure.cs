@@ -6,6 +6,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
+using Saxon.Api;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Value;
@@ -43,7 +44,7 @@ public class ValidationFailure : IConversionResult
         SetErrorCode(errorCode);
     }
 
-    /// <summary>A failure from an exception, keeping its message and error code.</summary>
+    /// <summary>A failure from an exception, keeping its message, error code and location.</summary>
     public static ValidationFailure FromException(Exception exception)
     {
         if (exception is null)
@@ -65,6 +66,7 @@ public class ValidationFailure : IConversionResult
             {
                 failure.ErrorCodeQName = xe.ErrorCodeQName;
             }
+            failure.SetLocator(xe.Location);
             return failure;
         }
         return new ValidationFailure(exception.Message);
@@ -125,6 +127,18 @@ public class ValidationFailure : IConversionResult
 
     /// <summary>The column of the error, or -1.</summary>
     public int ColumnNumber { get; set; } = -1;
+
+    /// <summary>Copies a location's public and system identifiers, line and column (nothing if it's null).</summary>
+    public void SetLocator(ILocation? locator)
+    {
+        if (locator is not null)
+        {
+            PublicId = locator.PublicId;
+            SystemId = locator.SystemId;
+            LineNumber = locator.LineNumber;
+            ColumnNumber = locator.ColumnNumber;
+        }
+    }
 
     /// <summary>Sets the error code, a local name in the <c>err</c> namespace (null for none).</summary>
     public void SetErrorCode(string? errorCode) =>

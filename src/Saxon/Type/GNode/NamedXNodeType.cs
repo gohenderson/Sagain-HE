@@ -288,8 +288,48 @@ public class NamedXNodeType : XNodeType, INamedXNodePredicate, INodeVectorMatchM
     /// <summary>The node kind.</summary>
     public override int PrimitiveType => _kind;
 
-    /// <summary>The type of a matching node's typed value: the content type if it's atomic, otherwise xs:anyAtomicType.</summary>
-    public override IPlainType AtomizedItemType => _schemaType as IAtomicType ?? BuiltInAtomicType.AnyAtomic;
+    /// <summary>
+    /// The type of a matching node's typed value: the content type if it's atomic, the item type
+    /// of a list type (or of a complex type's simple content) if that's atomic, otherwise
+    /// xs:anyAtomicType.
+    /// </summary>
+    public override IPlainType AtomizedItemType
+    {
+        get
+        {
+            try
+            {
+                if (_schemaType.IsAtomicType)
+                {
+                    return (IAtomicType)_schemaType;
+                }
+                if (_schemaType is IListType list)
+                {
+                    if (list.ItemType.IsAtomicType)
+                    {
+                        return (IAtomicType)list.ItemType;
+                    }
+                }
+                else if (_schemaType is IComplexType { IsSimpleContent: true } complex)
+                {
+                    var ctype = complex.SimpleContentType!;
+                    if (ctype.IsAtomicType)
+                    {
+                        return (IAtomicType)ctype;
+                    }
+                    if (ctype is IListType contentList && contentList.ItemType.IsAtomicType)
+                    {
+                        return (IAtomicType)contentList.ItemType;
+                    }
+                }
+            }
+            catch (MissingComponentException)
+            {
+                return BuiltInAtomicType.AnyAtomic;
+            }
+            return BuiltInAtomicType.AnyAtomic;
+        }
+    }
 
     /// <summary>Whether matching nodes can be atomized: true (see the remarks).</summary>
     public override bool IsAtomizable => true;
