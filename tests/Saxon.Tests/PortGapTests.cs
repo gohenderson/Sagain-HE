@@ -484,6 +484,45 @@ public class PortGapTests
         Assert.Equal("abc", writer.ToString());
     }
 
+    [Fact]
+    public void AContextForAStylesheetHasAnXsltController()
+    {
+        // Java XPathContextMajor(Item, Executable): a PreparedStylesheet gets an XsltController.
+        var pss = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'/>"), null))
+            .UnderlyingCompiledStylesheet;
+        Assert.IsType<Saxon.Trans.XsltController>(new XPathContextMajor(null, pss).Controller);
+        var xpathExec = new Saxon.Expr.Instruct.Executable(_proc.Implementation);
+        Assert.IsType<Controller>(new XPathContextMajor(null, xpathExec).Controller);
+    }
+
+    [Theory]
+    [InlineData("for $i in 1 to 3 let $x := $i return $x", "i True,x False")]
+    [InlineData("for $i in 1 to 3 let $x := $i where $x gt 1 return $i", "i True,x False,i True")]
+    public void AFlworVariableIsLoopingOnlyIfALoopingClauseComesBeforeItsUse(string query, string expected)
+    {
+        // Java ExpressionTool.isLoopingReference: for a variable bound in a FLWOR expression,
+        // FLWORExpression.hasLoopingVariableReference decides. The expected answers are the
+        // Java reference's for the same unoptimized queries.
+        var proc = new Processor();
+        proc.Implementation.SetConfigurationProperty(Saxon.Lib.Feature.OptimizationLevel, "0");
+        var exp = proc.NewXQueryCompiler().Compile(query).UnderlyingCompiledQuery.Expression;
+        var found = new List<string>();
+        void Walk(Expression e)
+        {
+            if (e is VariableReference { Binding: { } b } vr)
+            {
+                found.Add(vr.DisplayName + " " + ExpressionTool.IsLoopingReference(vr, b));
+            }
+            foreach (var o in e.Operands())
+            {
+                Walk(o.ChildExpression);
+            }
+        }
+        Walk(exp);
+        Assert.Equal(expected, string.Join(",", found));
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

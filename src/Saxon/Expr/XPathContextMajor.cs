@@ -44,7 +44,9 @@ public class XPathContextMajor : XPathContextMinor
         {
             throw new ArgumentNullException(nameof(exec));
         }
-        var controller = new Controller(exec.Configuration, exec);
+        var controller = exec is PreparedStylesheet
+            ? new XsltController(exec.Configuration, exec)
+            : new Controller(exec.Configuration, exec);
         Controller = controller;
         if (item is not null)
         {
