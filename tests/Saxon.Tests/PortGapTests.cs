@@ -432,6 +432,24 @@ public class PortGapTests
         Assert.Equal("a", Assert.IsAssignableFrom<INodeInfo>(result).LocalPart);
     }
 
+    [Fact]
+    public void AQueryPrologGoesOnAfterAReportedError()
+    {
+        // Java XQueryParser.parseProlog: an error that has already been reported (here
+        // XQST0033 from declarePrologNamespace, through reportError) is recovered from by
+        // skipping to the next semicolon, so later declarations are checked and their errors
+        // reported too. The Java reference reports both errors. The query then fails with the
+        // first error's code (the port throws the first error itself: ARCHITECTURE.md).
+        var reported = new List<Error>();
+        var compiler = _proc.NewXQueryCompiler();
+        compiler.ErrorReporter = reported.Add;
+        var ex = Assert.ThrowsAny<SaxonApiException>(() => compiler.Compile(
+            "declare namespace a='x'; declare namespace a='y'; declare namespace b='u'; declare namespace b='v'; 1"));
+        Assert.Equal(["XQST0033", "XQST0033"], reported.Select(e => e.ErrorCode!.LocalName));
+        Assert.Contains("\"b\"", reported[1].Message, StringComparison.Ordinal);
+        Assert.Equal("XQST0033", ex.ErrorCode!.LocalName);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
