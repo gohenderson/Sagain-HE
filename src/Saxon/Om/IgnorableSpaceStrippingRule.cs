@@ -11,9 +11,10 @@ namespace Saxon.Om;
 
 /// <summary>Strips whitespace that a DTD or schema says is ignorable: in element-only content.</summary>
 /// <remarks>
-/// The Java's stripper removes the whitespace a validating SAX parser reports as ignorable.
-/// The port's parser (an <see cref="System.Xml.XmlReader"/>) doesn't validate against a DTD,
-/// and Saxon-HE has no schemas, so no whitespace is ignorable and there's no stripper.
+/// The Java's stripper (<c>IgnorableWhitespaceStripper</c>) removes whitespace text in elements
+/// whose type annotation is a complex type with element-only content. Only schema validation
+/// gives such annotations, and Saxon-HE has no schemas (its built-in complex types allow mixed
+/// content), so the stripper would never remove anything and there is none.
 /// </remarks>
 public sealed class IgnorableSpaceStrippingRule : ISpaceStrippingRule
 {

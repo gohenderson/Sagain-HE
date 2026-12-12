@@ -869,6 +869,9 @@ last, `fn:collection` and `fn:uri-collection`, came with collections, below).
 
 Shape (idiomatic .NET, same behaviour):
 
+- With `Feature.TraceExternalFunctions` (`-TJ`), `FunctionLibraryList.Bind` logs its search as
+  the Java does, but each "Trying" line names the library's .NET type
+  (`Saxon.Query.XQueryFunctionLibrary`) where the Java names its Java class.
 - A `SystemFunction` is a function item (`AbstractFunction`), so `count#1` is the function
   itself, as in the Java. The context-dependent functions (`ContextAccessorFunction`, and
   `lang`, `id` and their kin, which implement `IContextAccessorFunction`) bind the dynamic
