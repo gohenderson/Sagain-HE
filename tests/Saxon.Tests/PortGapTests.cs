@@ -367,6 +367,34 @@ public class PortGapTests
         Assert.Equal("SXWN9000", warning.ErrorCode!.LocalPart);
     }
 
+    [Fact]
+    public void ASecondaryResultFallsBackWhenThePrincipalDestinationRefuses()
+    {
+        // Java PrincipalOutputGatekeeper.makeReceiver: a SaxonApiException from the principal
+        // destination gives null, so xsl:result-document uses the result document resolver.
+        var controller = new Saxon.Trans.XsltController(_proc.Implementation, null)
+        {
+            PrincipalDestination = (_, _) => throw new SaxonApiException("refused"),
+        };
+        var gatekeeper = new Saxon.Serialize.PrincipalOutputGatekeeper(controller, new Saxon.Event.Sink(controller.MakePipelineConfiguration()));
+        Assert.Null(gatekeeper.MakeReceiver(new Saxon.Serialize.SerializationProperties()));
+    }
+
+    [Fact]
+    public void AnAtomizerPassesFnErrorThroughUnchanged()
+    {
+        // Java Atomizer.iterate: fn:error's exception (and xsl:message's termination) isn't
+        // rewritten with the atomizer's role, so it keeps its type, message and error object.
+        var call = _proc.NewXPathCompiler().Compile("error(xs:QName('my'), 'boom', 42)").UnderlyingExpression.InternalExpression;
+        var atomizer = new Atomizer(call, () => new RoleDiagnostic(RoleDiagnostic.Function, "f", 0));
+        var context = new EarlyEvaluationContext(_proc.Implementation);
+        foreach (var run in new Action[] { () => atomizer.Iterate(context), () => atomizer.MakeElaborator().ElaborateForPull()(context) })
+        {
+            var ex = Assert.IsType<Saxon.Functions.Error.UserDefinedXPathException>(Assert.ThrowsAny<Saxon.Trans.XPathException>(run));
+            Assert.Equal("boom", ex.Message);
+        }
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
