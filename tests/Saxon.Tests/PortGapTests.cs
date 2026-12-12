@@ -697,6 +697,25 @@ public class PortGapTests
         Assert.Null(context.ErrorReporter);
     }
 
+    [Fact]
+    public void TheNumericUTypeGivesXsNumericAsItsItemType()
+    {
+        // Java UType.toItemType gives NumericType for the union of double, float and decimal
+        // (the Java reference gives xs:numeric), not a choice of the three.
+        Assert.Same(NumericType.Instance, UType.Numeric.ToItemType());
+    }
+
+    [Fact]
+    public void CopyingAStaticQueryContextKeepsItsModuleResolver()
+    {
+        // Java StaticQueryContext.copyFrom copies the module URI resolver with the other settings.
+        var resolver = new StandardModuleUriResolver();
+        var original = new Saxon.Query.StaticQueryContext(_proc.Implementation) { ModuleUriResolver = resolver };
+        var copy = new Saxon.Query.StaticQueryContext(_proc.Implementation);
+        copy.CopyFrom(original);
+        Assert.Same(resolver, copy.ModuleUriResolver);
+    }
+
     private sealed class SinkResolver : Saxon.Lib.IResultDocumentResolver
     {
         public Saxon.Event.IReceiver Resolve(IXPathContext context, string href, string? baseUri,
