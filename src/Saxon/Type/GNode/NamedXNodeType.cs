@@ -21,10 +21,6 @@ namespace Saxon.Type.GNode;
 /// <remarks>
 /// <para>Not ported yet, with what they wait for:</para>
 /// <list type="bullet">
-/// <item>in <see cref="NormalizeItemType"/>, turning a union of names into a choice of tests
-/// (<c>ChoiceItemType</c>): a test with a <see cref="UnionQNameTest"/> stays as it is;</item>
-/// <item>in <see cref="AtomizedItemType"/>, list types and complex types with simple content
-/// (schema support): their nodes give xs:anyAtomicType;</item>
 /// <item>in <see cref="IsAtomizable"/>, complex types with element-only content (schema
 /// support): every complex type ported so far allows mixed content, so it's always
 /// true;</item>
@@ -378,11 +374,18 @@ public class NamedXNodeType : XNodeType, INamedXNodePredicate, INodeVectorMatchM
     };
 
     /// <summary>
-    /// The simplest equivalent test: the plain node-kind test if any name, any type and nilled
-    /// elements are allowed, otherwise this test (see the remarks for unions of names).
+    /// The simplest equivalent test: a choice of tests for a union of names, the plain node-kind
+    /// test if any name, any type and nilled elements are allowed, otherwise this test.
     /// </summary>
     public override IItemType NormalizeItemType()
     {
+        if (_nameTest is UnionQNameTest union)
+        {
+            // element(a|b, T) is element(a, T) | element(b, T)
+            return new ChoiceItemType(union.Tests
+                .Select(IItemType (test) => new NamedXNodeType(_kind, test, _schemaType, _nillable, Configuration))
+                .ToList());
+        }
         if (_nameTest is AnyQNameTest && _nillable && ReferenceEquals(_schemaType, AnyType.Instance))
         {
             return NodeKindType.Of(_kind);
