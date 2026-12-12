@@ -2710,7 +2710,8 @@ Differences:
     `DeclaredType`, `Required` and `Location` (s9api's `DeclaredItemType`,
     `DeclaredCardinality` and `UnderlyingDeclaredType` stay).
   - `Saxon.Api.CommandExitException` has SaxonCS's `getCode()`; the engine's
-    `Saxon.CommandExitException`, which the commands throw, derives from it.
+    `Saxon.CommandExitException`, which the commands throw, derives from it. Its `Code` has a
+    protected setter, so each of the engine's constructors sets the code, as the Java's do.
     `IProcessorInitializer` is there for code that implements it; the command line's `-init`
     still isn't available.
 - `Processor` has SaxonCS's members: `UnderlyingConfiguration` is `Implementation`,

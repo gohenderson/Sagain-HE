@@ -1,5 +1,11 @@
 {
   "$comment": "Differences between a Java method and its C# that someone has read and found fine, for the port report's Logic column. Key: the Java path relative to java/src/main/java, then the member (Type.method, #2 for a second overload). diff: the hash of the two pseudocodes when reviewed, so a later change shows again; why: the reason. Written by logic-diff.py --review, not by hand.",
+  "net/sf/saxon/CommandExitException.java": {
+    "CommandExitException.CommandExitException#6": {
+      "diff": "ab175b9dfc",
+      "why": "The Java's constructor with enableSuppression and writableStackTrace isn't ported: .NET exceptions have neither (the matcher pairs it with the parameterless one)"
+    }
+  },
   "net/sf/saxon/expr/ArithmeticExpression.java": {
     "ArithmeticExpression.getItemType": {
       "diff": "ba44f2ddb4",

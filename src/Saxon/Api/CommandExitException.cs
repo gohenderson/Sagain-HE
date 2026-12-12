@@ -44,7 +44,7 @@ public class CommandExitException : Exception
     }
 
     /// <summary>The exit code.</summary>
-    public int Code { get; }
+    public int Code { get; protected set; }
 
     /// <summary>The exit code: <see cref="Code"/>.</summary>
 #pragma warning disable IDE1006, CA1024 // Named as in SaxonCS

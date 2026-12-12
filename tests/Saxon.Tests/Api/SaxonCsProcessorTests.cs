@@ -199,6 +199,21 @@ public class SaxonCsProcessorTests
     }
 
     [Fact]
+    public void EachCommandExitConstructorGivesTheJavasCodeAndMessage()
+    {
+        var cause = new InvalidOperationException("cause");
+        Assert.Equal((1, ""), Of(new Saxon.CommandExitException()));
+        Assert.Equal((3, ""), Of(new Saxon.CommandExitException(3)));
+        Assert.Equal((4, "four"), Of(new Saxon.CommandExitException(4, "four")));
+        Assert.Equal((1, "one"), Of(new Saxon.CommandExitException("one")));
+        var withCause = new Saxon.CommandExitException("why", cause);
+        Assert.Equal((1, "why"), Of(withCause));
+        Assert.Same(cause, withCause.InnerException);
+
+        static (int, string) Of(Saxon.CommandExitException e) => (e.Code, e.Message);
+    }
+
+    [Fact]
     public void TheProcessorDescribesItself()
     {
         Assert.Equal("HE", _proc.Edition);
