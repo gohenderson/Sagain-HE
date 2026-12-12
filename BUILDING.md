@@ -4,7 +4,7 @@
 
 Needs the .NET 11 SDK (`global.json`). It builds every target (`net462`, `net48`, `net6.0` … `net11.0`:
 ARCHITECTURE.md, "Targets"); running the tests also needs the .NET 6, 7, 8, 9 and 10 runtimes, and
-Windows for net48 and net472 (the test target for the library's net462 build). To build or test fewer targets, set them in the environment, for example
+Windows for net462, net472 and net48. To build or test fewer targets, set them in the environment, for example
 `SaxonLibraryTargets="net10.0;net11.0" SaxonTestTargets="net11.0"`.
 
 ```sh
@@ -19,6 +19,14 @@ The net6.0 and net7.0 tests use older xUnit packages (the newest need .NET 8;
 `Directory.Packages.props`), whose Microsoft.Testing.Platform the .NET 10 and 11 SDKs'
 `dotnet test` can't talk to, so `dotnet test` leaves them out and they run as programs, as
 above (xUnit's own runner; `-?` lists its options).
+
+The net462 tests use xUnit v2 (no xUnit v3 supports .NET Framework 4.6.2), so they're a library
+that xUnit v2's console runner runs, on Windows (CI's *.NET Framework 4.6.2+ tests* job):
+
+```powershell
+dotnet build tests/Saxon.Tests/Saxon.Tests.csproj -c Release -f net462
+~/.nuget/packages/xunit.runner.console/2.9.3/tools/net462/xunit.console.exe tests/Saxon.Tests/bin/Release/net462/Saxon.Tests.dll
+```
 
 ## The Java reference
 

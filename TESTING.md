@@ -11,8 +11,10 @@
     (`dotnet format --verify-no-changes`), runs the xUnit tests on net6.0, net7.0, net8.0,
     net9.0, net10.0 and net11.0 (net6.0 and net7.0 as programs: BUILDING.md), with the Peppol
     validation rules fetched (below), and packs the library.
-  - *.NET Framework 4.6.2+ tests*: the tests on .NET Framework 4.8, on Windows: net48, and net472,
-    which runs the library's net462 build.
+  - *.NET Framework 4.6.2+ tests*: the tests on .NET Framework 4.8, on Windows: net48; net472,
+    which runs the library's net462 build; and net462, on xUnit v2's console runner (no xUnit v3
+    supports 4.6.2), which runs it with 4.6.2's compatibility switches. The Peppol tests are
+    left out of net462 (they need `Assert.Skip`, which v2 hasn't got).
 - **QT3 conformance** and **XSLT 3.0 conformance** (`build.yml`): the W3C test suites, below;
   they report pass rates in the job summary and don't fail the build.
 - **CodeQL** (`codeql.yml`): code scanning of the workflows and the C# (not the Java original: SECURITY.md).

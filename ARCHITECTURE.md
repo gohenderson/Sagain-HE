@@ -132,12 +132,16 @@ get the net48 build, so they need none of net462's extra packages.
 - **Support:** .NET 6, 7, 8 and 9 are past Microsoft's end of support (8 and 9 ended on
   10 November 2026), but are targeted on purpose; `CheckEolTargetFramework` is off so the SDK
   doesn't warn.
-- **Tests** run on every target: net48 and net472 (Windows, its own CI job; net472 runs the
-  library's net462 build, since xUnit v3 needs .NET Framework 4.7.2), net6.0, net7.0, net8.0,
+- **Tests** run on every target: net462, net472 and net48 (Windows, its own CI job), net6.0,
+  net7.0, net8.0,
   net9.0, net10.0 and net11.0 (`SaxonTestTargets`). The latest xUnit v3, its Visual Studio
   runner and `Microsoft.NET.Test.Sdk` need .NET 8, so `Directory.Packages.props` gives net6.0
   and net7.0 the last versions that support them (xUnit v3 1.1.0, runner 3.0.2, test SDK
-  17.13.0), by a condition on the target framework. The tests' source is the same for all.
+  17.13.0), by a condition on the target framework. No xUnit v3 supports .NET Framework 4.6.2
+  (they need 4.7.2), so net462 uses xUnit v2 (2.9.3) and its console runner; v2 has the same
+  attributes and asserts except `Assert.Skip`, so only the Peppol tests, which use it, are left
+  out there. net472 runs the library's net462 build too, on xUnit v3. The tests' source is the
+  same for all.
 
 ## Strings: code points, not UTF-16
 
