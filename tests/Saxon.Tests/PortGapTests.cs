@@ -215,4 +215,18 @@ public class PortGapTests
         var result = tr.ApplyTemplates(new StringReader("<a> <b/> x </a>"), new Uri("file:///in.xml"));
         Assert.Equal("1", result.ToString());
     }
+
+    [Fact]
+    public void AQueryContextRefusesANodeFromAnIncompatibleConfiguration()
+    {
+        // Java DynamicQueryContext.setContextValue: a node must be built under the same or a
+        // compatible configuration.
+        var other = new Processor();
+        var node = other.NewDocumentBuilder().Build(new StringReader("<a/>"));
+        var dqc = new Saxon.Query.DynamicQueryContext(_proc.Implementation);
+        Assert.Throws<ArgumentException>(() => dqc.SetContextItem(node.Implementation));
+        var mine = _proc.NewDocumentBuilder().Build(new StringReader("<a/>"));
+        dqc.SetContextItem(mine.Implementation);
+        Assert.Same(mine.Implementation, dqc.ContextItem);
+    }
 }
