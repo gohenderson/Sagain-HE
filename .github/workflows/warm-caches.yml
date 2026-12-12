@@ -1,0 +1,88 @@
+name: Warm caches
+
+# Saves, on main, the caches Build restores: the Peppol validation rules (tools/fetch-peppol.sh)
+# and the Java reference's Maven repository. A pull request can restore caches saved on main,
+# but not caches saved by other pull requests, and Build runs only on pull requests; without
+# this, each pull request fetched everything again from Maven Central and GitHub.
+#
+# Runs when what the caches hold changes on main, weekly (GitHub evicts a cache nobody restores
+# for 7 days), and by hand. It does only the fetching, not Build's compiling and testing.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/fetch-peppol.sh"
+      - "java/pom.xml"
+      - ".github/maven-settings.xml"
+      - ".github/maven-checksums/**"
+      - ".github/workflows/warm-caches.yml"
+  schedule:
+    - cron: "29 4 * * 1"   # Mondays 04:29 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warm-caches
+  cancel-in-progress: true
+
+jobs:
+  peppol:
+    name: Peppol validation rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The same path and key as Build's "Cache the Peppol validation rules".
+      - name: Cache the Peppol validation rules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .peppol
+          key: peppol-${{ hashFiles('tools/fetch-peppol.sh') }}
+
+      - name: Fetch the Peppol validation rules
+        run: tools/fetch-peppol.sh
+
+  maven:
+    name: Maven repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # As in Build: Maven fails on any artifact (plugin or dependency) whose SHA-256 isn't the one in
+    # .github/maven-checksums, checked against Maven Central (tools/update-maven-checksums.sh),
+    # so the mirror in maven-settings.xml can't substitute a different file (BUILDING.md).
+    env:
+      MAVEN_ARGS: >-
+        -Daether.artifactResolver.postProcessor.trustedChecksums=true
+        -Daether.artifactResolver.postProcessor.trustedChecksums.checksumAlgorithms=SHA-256
+        -Daether.artifactResolver.postProcessor.trustedChecksums.failIfMissing=true
+        -Daether.trustedChecksumsSource.summaryFile=true
+        -Daether.trustedChecksumsSource.summaryFile.originAware=false
+        -Daether.trustedChecksumsSource.summaryFile.basedir=${{ github.workspace }}/.github/maven-checksums
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The same settings as Build's Java job, so the cache key is the same.
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: java/pom.xml
+
+      # What Build's Java job resolves: the plugins "package" runs and the dependencies
+      # dependency:build-classpath lists. Compiling is the cheapest sure way to fetch every
+      # plugin's own dependencies.
+      - name: Fetch the plugins and dependencies
+        run: |
+          tools/mvn.sh -B -ntp -s .github/maven-settings.xml -f java/pom.xml package
+          tools/mvn.sh -B -ntp -q -s .github/maven-settings.xml -f java/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt

@@ -22,6 +22,17 @@ jobs:
     name: Java reference
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # Maven fails on any artifact (plugin or dependency) whose SHA-256 isn't the one in
+    # .github/maven-checksums, checked against Maven Central (tools/update-maven-checksums.sh),
+    # so the mirror in maven-settings.xml can't substitute a different file (BUILDING.md).
+    env:
+      MAVEN_ARGS: >-
+        -Daether.artifactResolver.postProcessor.trustedChecksums=true
+        -Daether.artifactResolver.postProcessor.trustedChecksums.checksumAlgorithms=SHA-256
+        -Daether.artifactResolver.postProcessor.trustedChecksums.failIfMissing=true
+        -Daether.trustedChecksumsSource.summaryFile=true
+        -Daether.trustedChecksumsSource.summaryFile.originAware=false
+        -Daether.trustedChecksumsSource.summaryFile.basedir=${{ github.workspace }}/.github/maven-checksums
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -54,11 +65,11 @@ jobs:
         run: tools/verify-upstream.sh
 
       - name: Compile Saxon-HE (Maven)
-        run: mvn -B -ntp -s .github/maven-settings.xml -f java/pom.xml package
+        run: tools/mvn.sh -B -ntp -s .github/maven-settings.xml -f java/pom.xml package
 
       - name: Smoke test
         run: |
-          mvn -B -ntp -q -s .github/maven-settings.xml -f java/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt
+          tools/mvn.sh -B -ntp -q -s .github/maven-settings.xml -f java/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt
           cp="java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)"
           java -cp "$cp" net.sf.saxon.Version
           out="$(java -cp "$cp" net.sf.saxon.Query '-qs:string-join(for $i in 1 to 3 return string($i * 2), ",")' '!omit-xml-declaration=yes')"
@@ -124,7 +135,8 @@ jobs:
       # PeppolValidationTests (TESTING.md). The assignment fails the step if the fetch fails
       # (inside echo's argument, the failure was lost and the tests ran with an empty directory).
       # Kept between runs, so Maven Central and GitHub are asked only when the pins change. A
-      # cache saved on main is shared with every pull request; fetch-peppol.sh skips what's there.
+      # pull request restores the cache warm-caches.yml saves on main; fetch-peppol.sh skips what's
+      # there.
       - name: Cache the Peppol validation rules
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
