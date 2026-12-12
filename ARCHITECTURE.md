@@ -1778,7 +1778,11 @@ Shape (idiomatic .NET, same behaviour):
   message: the Java reports some (a duplicate namespace prefix, say) to the error reporter
   and throws "One or more static errors were reported during query analysis" with the first
   one's code. The codes are the same. With an error reporter (`StaticQueryContext.ErrorReporter`,
-  which `XQueryCompiler` sets), the error that ends compilation is reported to it once.
+  which `XQueryCompiler` sets), the error that ends compilation is reported to it once. As in the
+  Java, after an error that has been reported in the prolog (a duplicate namespace prefix, or a
+  module that can't be imported), the parser skips to the next `;` and goes on, so the errors in
+  later declarations are reported too; the first error is then thrown. A library module with
+  errors throws its first one.
 - `Annotation.GetHashCode` uses the name only (parameters are compared by `Equals`), so that
   annotations with equal parameters hash alike.
 - The context value is a single item, as in XQuery 3.1; XQuery 4.0's sequences as the context

@@ -56,6 +56,8 @@ public partial class XQueryParser : XPathParser
     private readonly HashSet<StructuredQName> _outputPropertiesSeen = new();
     private readonly List<Import> _schemaImports = new(5);
     private readonly List<Import> _moduleImports = new(5);
+    private int _errorCount;
+    private XPathException? _firstError;
     private Executable? _executable;
     private OutputProperties? _parameterDocProperties;
     private bool _foundCopyNamespaces;
@@ -307,7 +309,14 @@ public partial class XQueryParser : XPathParser
         }
         SetLocation(exp);
         ExpressionTool.SetDeepRetainedStaticContext(exp, env.MakeRetainedStaticContext());
-        return exp;
+        if (_errorCount == 0)
+        {
+            return exp;
+        }
+        // The Java throws "One or more static errors were reported during query analysis"
+        // with the first error's code; the port throws the first error, which has been
+        // reported (ARCHITECTURE.md, "Differences").
+        throw _firstError!;
     }
 
     private static readonly string[] AllowedVersions = ["1.0", "3.0", "3.1", "4.0"];
@@ -365,262 +374,295 @@ public partial class XQueryParser : XPathParser
         var allowDeclarations = true;
         while (true)
         {
-            if (TryKeywordPair("module", "namespace"))
+            try
             {
-                var uri = Module.ModuleNamespace;
-                if (uri is null)
+                if (TryKeywordPair("module", "namespace"))
                 {
-                    Grumble("Module declaration must not be used in a main module");
-                }
-                else
-                {
-                    Grumble("Module declaration appears more than once");
-                }
-                if (!allowModuleDecl)
-                {
-                    Grumble("Module declaration must precede other declarations in the query prolog");
-                }
-            }
-            allowModuleDecl = false;
-            if (TryKeyword("declare"))
-            {
-                if (TryKeyword("namespace"))
-                {
-                    if (!allowDeclarations)
+                    var uri = Module.ModuleNamespace;
+                    if (uri is null)
                     {
-                        Grumble("Namespace declarations cannot follow variables, functions, or options");
-                    }
-                    ParseNamespaceDeclaration();
-                }
-                else if (Tokenizer.CurrentToken == Token.Percent)
-                {
-                    // we have read "declare %"
-                    ProcessPreamble();
-                    allowDeclarations = false;
-                    var annotationList = ParseAnnotationsList();
-                    if (IsKeyword("function"))
-                    {
-                        annotationList.Check(StaticContext.Configuration, "DF");
-                        ParseFunctionDeclaration(annotationList);
-                    }
-                    else if (IsKeyword("variable"))
-                    {
-                        annotationList.Check(StaticContext.Configuration, "DV");
-                        ParseVariableDeclaration(annotationList);
-                    }
-                    else if (TryKeyword("type"))
-                    {
-                        annotationList.Check(StaticContext.Configuration, "DI");
-                        ParseItemTypeDeclaration();
+                        Grumble("Module declaration must not be used in a main module");
                     }
                     else
                     {
-                        Grumble("Annotations can appear only in 'declare variable' and 'declare function'");
+                        Grumble("Module declaration appears more than once");
                     }
-                }
-                else if (TryKeyword("fixed"))
-                {
-                    CheckLanguageVersion40("a fixed default namespace");
-                    ReadKeyword("default");
-                    var genre = ExpectName();
-                    switch (genre)
+                    if (!allowModuleDecl)
                     {
-                        case "element":
-                            if (!allowDeclarations)
-                            {
-                                Grumble("Namespace declarations cannot follow variables, functions, or options");
-                            }
-                            ParseDefaultElementNamespace(true);
-                            break;
-                        case "function":
-                            if (!allowDeclarations)
-                            {
-                                Grumble("Namespace declarations cannot follow variables, functions, or options");
-                            }
-                            ParseDefaultFunctionNamespace();
-                            break;
-                        default:
-                            Grumble("After 'declare fixed default', expected 'element' or 'function'");
-                            break;
+                        Grumble("Module declaration must precede other declarations in the query prolog");
                     }
                 }
-                else if (TryKeyword("default"))
+                allowModuleDecl = false;
+                if (TryKeyword("declare"))
                 {
-                    var genre = ExpectName();
-                    switch (genre)
+                    if (TryKeyword("namespace"))
                     {
-                        case "element":
-                            if (!allowDeclarations)
-                            {
-                                Grumble("Namespace declarations cannot follow variables, functions, or options");
-                            }
-                            ParseDefaultElementNamespace(false);
-                            break;
-                        case "function":
-                            if (!allowDeclarations)
-                            {
-                                Grumble("Namespace declarations cannot follow variables, functions, or options");
-                            }
-                            ParseDefaultFunctionNamespace();
-                            break;
-                        case "collation":
-                            if (!allowDeclarations)
-                            {
-                                Grumble("Collation declarations must appear earlier in the prolog");
-                            }
-                            ParseDefaultCollation();
-                            break;
-                        case "order":
-                            if (!allowDeclarations)
-                            {
-                                Grumble("Order declarations must appear earlier in the prolog");
-                            }
-                            ParseDefaultOrder();
-                            break;
-                        case "decimal-format":
-                            NextToken();
-                            ParseDefaultDecimalFormat();
-                            break;
-                        default:
-                            Grumble("After 'declare default', expected 'element', 'function', or 'collation'");
-                            break;
+                        if (!allowDeclarations)
+                        {
+                            Grumble("Namespace declarations cannot follow variables, functions, or options");
+                        }
+                        ParseNamespaceDeclaration();
                     }
-                }
-                else if (TryKeyword("boundary-space"))
-                {
-                    if (!allowDeclarations)
+                    else if (Tokenizer.CurrentToken == Token.Percent)
                     {
-                        Grumble("'declare boundary-space' must appear earlier in the query prolog");
+                        // we have read "declare %"
+                        ProcessPreamble();
+                        allowDeclarations = false;
+                        var annotationList = ParseAnnotationsList();
+                        if (IsKeyword("function"))
+                        {
+                            annotationList.Check(StaticContext.Configuration, "DF");
+                            ParseFunctionDeclaration(annotationList);
+                        }
+                        else if (IsKeyword("variable"))
+                        {
+                            annotationList.Check(StaticContext.Configuration, "DV");
+                            ParseVariableDeclaration(annotationList);
+                        }
+                        else if (TryKeyword("type"))
+                        {
+                            annotationList.Check(StaticContext.Configuration, "DI");
+                            ParseItemTypeDeclaration();
+                        }
+                        else
+                        {
+                            Grumble("Annotations can appear only in 'declare variable' and 'declare function'");
+                        }
                     }
-                    ParseBoundarySpaceDeclaration();
-                }
-                else if (TryKeyword("ordering"))
-                {
-                    if (!allowDeclarations)
+                    else if (TryKeyword("fixed"))
                     {
-                        Grumble("'declare ordering' must appear earlier in the query prolog");
+                        CheckLanguageVersion40("a fixed default namespace");
+                        ReadKeyword("default");
+                        var genre = ExpectName();
+                        switch (genre)
+                        {
+                            case "element":
+                                if (!allowDeclarations)
+                                {
+                                    Grumble("Namespace declarations cannot follow variables, functions, or options");
+                                }
+                                ParseDefaultElementNamespace(true);
+                                break;
+                            case "function":
+                                if (!allowDeclarations)
+                                {
+                                    Grumble("Namespace declarations cannot follow variables, functions, or options");
+                                }
+                                ParseDefaultFunctionNamespace();
+                                break;
+                            default:
+                                Grumble("After 'declare fixed default', expected 'element' or 'function'");
+                                break;
+                        }
                     }
-                    ParseOrderingDeclaration();
-                }
-                else if (TryKeyword("copy-namespaces"))
-                {
-                    if (!allowDeclarations)
+                    else if (TryKeyword("default"))
                     {
-                        Grumble("'declare copy-namespaces' must appear earlier in the query prolog");
+                        var genre = ExpectName();
+                        switch (genre)
+                        {
+                            case "element":
+                                if (!allowDeclarations)
+                                {
+                                    Grumble("Namespace declarations cannot follow variables, functions, or options");
+                                }
+                                ParseDefaultElementNamespace(false);
+                                break;
+                            case "function":
+                                if (!allowDeclarations)
+                                {
+                                    Grumble("Namespace declarations cannot follow variables, functions, or options");
+                                }
+                                ParseDefaultFunctionNamespace();
+                                break;
+                            case "collation":
+                                if (!allowDeclarations)
+                                {
+                                    Grumble("Collation declarations must appear earlier in the prolog");
+                                }
+                                ParseDefaultCollation();
+                                break;
+                            case "order":
+                                if (!allowDeclarations)
+                                {
+                                    Grumble("Order declarations must appear earlier in the prolog");
+                                }
+                                ParseDefaultOrder();
+                                break;
+                            case "decimal-format":
+                                NextToken();
+                                ParseDefaultDecimalFormat();
+                                break;
+                            default:
+                                Grumble("After 'declare default', expected 'element', 'function', or 'collation'");
+                                break;
+                        }
                     }
-                    ParseCopyNamespacesDeclaration();
-                }
-                else if (TryKeyword("base-uri"))
-                {
-                    if (!allowDeclarations)
+                    else if (TryKeyword("boundary-space"))
                     {
-                        Grumble("'declare base-uri' must appear earlier in the query prolog");
+                        if (!allowDeclarations)
+                        {
+                            Grumble("'declare boundary-space' must appear earlier in the query prolog");
+                        }
+                        ParseBoundarySpaceDeclaration();
                     }
-                    ParseBaseUriDeclaration();
-                }
-                else if (TryKeyword("decimal-format"))
-                {
-                    if (!allowDeclarations)
+                    else if (TryKeyword("ordering"))
                     {
-                        Grumble("'declare decimal-format' must appear earlier in the query prolog");
+                        if (!allowDeclarations)
+                        {
+                            Grumble("'declare ordering' must appear earlier in the query prolog");
+                        }
+                        ParseOrderingDeclaration();
                     }
-                    ParseDecimalFormatDeclaration();
-                }
-                else if (IsKeyword("variable"))
-                {
-                    allowDeclarations = false;
-                    ProcessPreamble();
-                    ParseVariableDeclaration(AnnotationList.Empty);
-                }
-                else if (TryKeyword("context"))
-                {
-                    allowDeclarations = false;
-                    ProcessPreamble();
-                    ParseContextItemDeclaration();
-                }
-                else if (IsKeyword("function"))
-                {
-                    allowDeclarations = false;
-                    ProcessPreamble();
-                    ParseFunctionDeclaration(AnnotationList.Empty);
-                }
-                else if (TryKeyword("updating"))
-                {
-                    ExpectKeyword("function");
-                    allowDeclarations = false;
-                    ProcessPreamble();
-                    // Saxon-HE's parser extension (needUpdate)
-                    Grumble("An updating function requires support for XQuery Update, available in Saxon-EE or higher");
-                }
-                else if (TryKeyword("option"))
-                {
-                    allowDeclarations = false;
-                    ParseOptionDeclaration();
-                }
-                else if (TryKeyword("type"))
-                {
-                    CheckSyntaxExtensions("declare type");
-                    allowDeclarations = false;
-                    ParseItemTypeDeclaration();
-                }
-                else if (TryKeyword("construction"))
-                {
-                    if (!allowDeclarations)
+                    else if (TryKeyword("copy-namespaces"))
                     {
-                        Grumble("'declare construction' must appear earlier in the query prolog");
+                        if (!allowDeclarations)
+                        {
+                            Grumble("'declare copy-namespaces' must appear earlier in the query prolog");
+                        }
+                        ParseCopyNamespacesDeclaration();
                     }
-                    ParseConstructionDeclaration();
-                }
-                else if (TryKeyword("revalidation"))
-                {
-                    if (!allowDeclarations)
+                    else if (TryKeyword("base-uri"))
                     {
-                        Grumble("'declare revalidation' must appear earlier in the query prolog");
+                        if (!allowDeclarations)
+                        {
+                            Grumble("'declare base-uri' must appear earlier in the query prolog");
+                        }
+                        ParseBaseUriDeclaration();
                     }
-                    ParseRevalidationDeclaration();
+                    else if (TryKeyword("decimal-format"))
+                    {
+                        if (!allowDeclarations)
+                        {
+                            Grumble("'declare decimal-format' must appear earlier in the query prolog");
+                        }
+                        ParseDecimalFormatDeclaration();
+                    }
+                    else if (IsKeyword("variable"))
+                    {
+                        allowDeclarations = false;
+                        ProcessPreamble();
+                        ParseVariableDeclaration(AnnotationList.Empty);
+                    }
+                    else if (TryKeyword("context"))
+                    {
+                        allowDeclarations = false;
+                        ProcessPreamble();
+                        ParseContextItemDeclaration();
+                    }
+                    else if (IsKeyword("function"))
+                    {
+                        allowDeclarations = false;
+                        ProcessPreamble();
+                        ParseFunctionDeclaration(AnnotationList.Empty);
+                    }
+                    else if (TryKeyword("updating"))
+                    {
+                        ExpectKeyword("function");
+                        allowDeclarations = false;
+                        ProcessPreamble();
+                        // Saxon-HE's parser extension (needUpdate)
+                        Grumble("An updating function requires support for XQuery Update, available in Saxon-EE or higher");
+                    }
+                    else if (TryKeyword("option"))
+                    {
+                        allowDeclarations = false;
+                        ParseOptionDeclaration();
+                    }
+                    else if (TryKeyword("type"))
+                    {
+                        CheckSyntaxExtensions("declare type");
+                        allowDeclarations = false;
+                        ParseItemTypeDeclaration();
+                    }
+                    else if (TryKeyword("construction"))
+                    {
+                        if (!allowDeclarations)
+                        {
+                            Grumble("'declare construction' must appear earlier in the query prolog");
+                        }
+                        ParseConstructionDeclaration();
+                    }
+                    else if (TryKeyword("revalidation"))
+                    {
+                        if (!allowDeclarations)
+                        {
+                            Grumble("'declare revalidation' must appear earlier in the query prolog");
+                        }
+                        ParseRevalidationDeclaration();
+                    }
+                    else
+                    {
+                        Grumble("Unknown keyword " + Tokenizer.CurrentToken + " after 'declare'");
+                    }
+                }
+                else if (TryKeyword("import"))
+                {
+                    if (TryKeyword("schema"))
+                    {
+                        if (!allowDeclarations)
+                        {
+                            Grumble("Import schema must appear earlier in the prolog");
+                        }
+                        ParseSchemaImport();
+                    }
+                    else if (TryKeyword("module"))
+                    {
+                        if (!allowDeclarations)
+                        {
+                            Grumble("Import module must appear earlier in the prolog");
+                        }
+                        ParseModuleImport();
+                    }
+                    else
+                    {
+                        Grumble("Unknown keyword " + Tokenizer.CurrentToken + " after 'import'");
+                    }
+                }
+                else if (Tokenizer.CurrentToken == Token.Eof)
+                {
+                    if (Module.ModuleNamespace is null)
+                    {
+                        Grumble("The main module must contain a query expression after any declarations in the prolog");
+                    }
+                    return;
                 }
                 else
                 {
-                    Grumble("Unknown keyword " + Tokenizer.CurrentToken + " after 'declare'");
+                    return;
                 }
+                ReadToken(Token.Semicolon);
             }
-            else if (TryKeyword("import"))
+            catch (XPathException err)
             {
-                if (TryKeyword("schema"))
+                err.MaybeSetLocation(MakeLocation());
+                if (!err.HasBeenReported)
                 {
-                    if (!allowDeclarations)
+                    ReportError(err);
+                }
+                // we've reported an error, attempt to recover by skipping to the
+                // next semicolon
+                while (Tokenizer.CurrentToken != Token.Semicolon)
+                {
+                    NextToken();
+                    if (Tokenizer.CurrentToken == Token.Eof)
                     {
-                        Grumble("Import schema must appear earlier in the prolog");
+                        return;
                     }
-                    ParseSchemaImport();
                 }
-                else if (TryKeyword("module"))
-                {
-                    if (!allowDeclarations)
-                    {
-                        Grumble("Import module must appear earlier in the prolog");
-                    }
-                    ParseModuleImport();
-                }
-                else
-                {
-                    Grumble("Unknown keyword " + Tokenizer.CurrentToken + " after 'import'");
-                }
+                NextToken();
             }
-            else if (Tokenizer.CurrentToken == Token.Eof)
-            {
-                if (Module.ModuleNamespace is null)
-                {
-                    Grumble("The main module must contain a query expression after any declarations in the prolog");
-                }
-                return;
-            }
-            else
-            {
-                return;
-            }
-            ReadToken(Token.Semicolon);
         }
+    }
+
+    // Counts and reports a static error to the module's error reporter, and throws it.
+    // ParseProlog recovers from an error reported here, so that the errors in later
+    // declarations are reported too; the query then fails with the first error's code.
+    private void ReportError(XPathException exception)
+    {
+        _errorCount++;
+        _firstError ??= exception;
+        Module.ReportStaticError(exception);
+        throw exception;
     }
 
     /// <inheritdoc/>
@@ -974,7 +1016,8 @@ public partial class XQueryParser : XPathParser
                 }
                 catch (XPathException err)
                 {
-                    throw err.MaybeWithLocation(MakeLocation());
+                    err.SetLocation(MakeLocation());
+                    ReportError(err);
                 }
             }
         }
@@ -1106,8 +1149,7 @@ public partial class XQueryParser : XPathParser
             }
             catch (XPathException err)
             {
-                // The Java reports the error to the module's error reporter, and throws it.
-                throw err.MaybeWithLocation(MakeLocation());
+                ReportError(err.MaybeWithLocation(MakeLocation()));
             }
         }
     }
@@ -1116,10 +1158,6 @@ public partial class XQueryParser : XPathParser
     /// <param name="queryString">The module's text.</param>
     /// <param name="env">The module's static context, which has its executable.</param>
     /// <exception cref="XPathException">A static error.</exception>
-    /// <remarks>
-    /// The Java counts the static errors reported, and throws one at the end; the port throws
-    /// the first.
-    /// </remarks>
     public void ParseLibraryModule(string queryString, QueryModule env)
     {
         if (queryString is null)
@@ -1179,6 +1217,12 @@ public partial class XQueryParser : XPathParser
         {
             Grumble("Unrecognized content found after the variable and function declarations in a library module");
         }
+        if (_errorCount != 0)
+        {
+            // The Java throws "Static errors were reported in the imported library module" with
+            // the first error's code; the port throws the first error (ARCHITECTURE.md, "Differences").
+            throw _firstError!;
+        }
     }
 
     private void ParseModuleDeclaration()
@@ -1205,7 +1249,7 @@ public partial class XQueryParser : XPathParser
         catch (XPathException err)
         {
             err.SetLocation(MakeLocation());
-            throw;
+            ReportError(err);
         }
     }
 
@@ -1351,7 +1395,8 @@ public partial class XQueryParser : XPathParser
         }
         catch (XPathException err)
         {
-            throw err.MaybeWithLocation(MakeLocation());
+            err.SetLocation(MakeLocation());
+            ReportError(err);
         }
         NextToken();
     }
