@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Str;
+using Saxon.Tree.Wrapper;
 
 namespace Saxon.Om;
 
@@ -26,10 +27,16 @@ public sealed class NameOfNode : INodeName, IEquatable<INodeName>
         _node = node;
     }
 
-    /// <summary>The name of <paramref name="node"/>.</summary>
+    /// <summary>The name of <paramref name="node"/>: a <see cref="NameOfNode"/>, unless the node is
+    /// mutable, in which case an immutable copy of its name is returned.</summary>
     /// <param name="node">The node.</param>
-    public static INodeName MakeName(INodeInfo node) =>
-        new NameOfNode(node ?? throw new ArgumentNullException(nameof(node)));
+    public static INodeName MakeName(INodeInfo node) => node switch
+    {
+        null => throw new ArgumentNullException(nameof(node)),
+        IMutableNodeInfo => new FingerprintedQName(node.QName),
+        AbstractVirtualNode virtualNode => new NameOfNode(virtualNode.UnderlyingNode),
+        _ => new NameOfNode(node),
+    };
 
     /// <inheritdoc/>
     public string Prefix => _node.Prefix;
