@@ -445,6 +445,9 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   `ArrayItemType.relationship` does.
 - `NumericType.getEQName` gives `Q(http://www.w3.org/2001/XMLSchema}numeric`, with a
   parenthesis for the brace; the port gives `Q{http://www.w3.org/2001/XMLSchema}numeric`.
+- `NestedIntegerValue(String)` parses the string and drops the result, so the value's
+  `toString` and `compareTo` throw; the port has no such constructor, and
+  `NestedIntegerValue.Parse` makes the value.
 
 ### `net.sf.saxon.om`: names, namespaces and attributes
 
