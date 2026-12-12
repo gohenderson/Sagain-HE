@@ -418,6 +418,20 @@ public class PortGapTests
         Assert.True(((XdmAtomicValue)selector.EvaluateSingle()!).AsBoolean());
     }
 
+    [Fact]
+    public void AnXPathExpressionCanRunWithinAnExistingController()
+    {
+        // Java XPathExpression.createDynamicContext(Controller, Item): the dynamic context shares
+        // the controller, so it sees the documents in the controller's document pool.
+        var config = _proc.Implementation;
+        var doc = _proc.NewDocumentBuilder().Build(new StringReader("<a/>"));
+        var controller = new Controller(config, null);
+        controller.DocumentPool.Add(((INodeInfo)doc.UnderlyingValue).TreeInfo, "file:///pooled.xml");
+        var expr = new XPathEvaluator(config).CreateExpression("doc('file:///pooled.xml')/a");
+        var result = expr.EvaluateSingle(expr.CreateDynamicContext(controller, null));
+        Assert.Equal("a", Assert.IsAssignableFrom<INodeInfo>(result).LocalPart);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

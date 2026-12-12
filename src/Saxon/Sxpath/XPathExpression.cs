@@ -70,6 +70,31 @@ public class XPathExpression
         return new XPathDynamicContext(_env.RequiredContextItemType, context, _stackFrameMap);
     }
 
+    /// <summary>
+    /// Makes a dynamic context within an existing controller, which it shares (its document
+    /// pool, resolvers and implicit timezone, for instance).
+    /// </summary>
+    /// <param name="controller">The controller, or null for the same as <see cref="CreateDynamicContext(IItem?)"/>.</param>
+    /// <param name="contextItem">The context item, or null.</param>
+    /// <returns>The dynamic context.</returns>
+    /// <exception cref="XPathException">The item doesn't match the required context item type.</exception>
+    public XPathDynamicContext CreateDynamicContext(Controller? controller, IItem? contextItem)
+    {
+        CheckContextItemType(contextItem);
+        if (controller is null)
+        {
+            return CreateDynamicContext(contextItem);
+        }
+        var context = controller.NewXPathContext();
+        context.OpenStackFrame(_stackFrameMap);
+        var dc = new XPathDynamicContext(_env.RequiredContextItemType, context, _stackFrameMap);
+        if (contextItem is not null)
+        {
+            dc.SetContextItem(contextItem);
+        }
+        return dc;
+    }
+
     private void CheckContextItemType(IItem? contextItem)
     {
         if (contextItem is not null)
