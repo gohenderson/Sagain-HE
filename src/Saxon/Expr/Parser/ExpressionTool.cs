@@ -362,7 +362,6 @@ public static class ExpressionTool
     /// </summary>
     /// <param name="reference">The reference.</param>
     /// <param name="binding">The variable's binding.</param>
-    /// <remarks>The branch for FLWOR expressions isn't ported yet.</remarks>
     public static bool IsLoopingReference(VariableReference reference, IBinding? binding)
     {
         if (reference is null)
@@ -376,6 +375,22 @@ public static class ExpressionTool
             if (parent is null)
             {
                 return true;
+            }
+            if (parent is Flwor.FlworExpression flwor)
+            {
+                if (binding is not null && flwor.HasVariableBinding(binding))
+                {
+                    // The variable is declared in one of the clauses of the FLWOR expression
+                    return flwor.HasLoopingVariableReference(binding);
+                }
+                // The variable is declared outside the FLWOR expression
+                if (HasLoopingSubexpression(parent, child))
+                {
+                    return true;
+                }
+                child = parent;
+                parent = child.ParentExpression;
+                continue;
             }
             if (parent.ExpressionName == "tryCatch")
             {
