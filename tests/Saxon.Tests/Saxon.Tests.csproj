@@ -28,8 +28,6 @@
     <OutputType>Library</OutputType>
     <IsTestProject>false</IsTestProject>
     <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
-    <!-- Saxon.Tests.dll.config with binding redirects, which the runner applies. -->
-    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
   </PropertyGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
     <PackageReference Include="xunit" />
