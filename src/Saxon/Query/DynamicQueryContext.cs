@@ -47,7 +47,20 @@ public class DynamicQueryContext
 
     /// <summary>Sets the context item (Java's <c>setContextValue</c>, for a single item).</summary>
     /// <param name="value">The item.</param>
-    public void SetContextItem(IItem value) => _contextValue = value ?? throw new ArgumentNullException(nameof(value), "Context item cannot be null");
+    /// <exception cref="ArgumentException">The item is a node built under a configuration that
+    /// isn't compatible with this one.</exception>
+    public void SetContextItem(IItem value)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value), "Context item cannot be null");
+        }
+        if (value is INodeInfo node && !node.Configuration.IsCompatible(Configuration))
+        {
+            throw new ArgumentException("Supplied node must be built using the same or a compatible Configuration", nameof(value));
+        }
+        _contextValue = value;
+    }
 
     /// <summary>The context value, or null if there's none.</summary>
     public IGroundedValue? ContextValue => _contextValue;
