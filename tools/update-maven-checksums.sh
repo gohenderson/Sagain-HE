@@ -33,8 +33,8 @@ if [ "${1:-}" != --check ]; then
     "-Daether.trustedChecksumsSource.summaryFile.basedir=$dir"
   )
   # The same goals as CI (build.yml's Java job), so the same artifacts.
-  mvn "${flags[@]}" package
-  mvn "${flags[@]}" dependency:build-classpath "-Dmdep.outputFile=$repo/cp.txt"
+  "$root/tools/mvn.sh" "${flags[@]}" package
+  "$root/tools/mvn.sh" "${flags[@]}" dependency:build-classpath "-Dmdep.outputFile=$repo/cp.txt"
   rm -f "$file.bak"
   LC_ALL=C sort -k2 -o "$file" "$file"
 fi

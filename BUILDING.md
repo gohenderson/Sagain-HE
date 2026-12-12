@@ -47,6 +47,10 @@ uses, plugins included, in `.github/maven-checksums/checksums.sha256` (Maven Res
 "trusted checksums", set in `MAVEN_ARGS` in `build.yml` and `warm-caches.yml`). An artifact
 whose SHA-256 differs, or isn't listed, fails the build, whichever server sent it.
 
+Which plugins Maven runs by default depends on Maven's version, so CI runs Maven 3.9.11 through
+`tools/mvn.sh` (it downloads that version once, checked by Apache's SHA-512) rather than the
+runner's own Maven.
+
 After changing `java/pom.xml` (a new Saxon version), regenerate the file and commit it.
 `tools/update-maven-checksums.sh` builds into an empty local repository, records each
 artifact's SHA-256, then downloads each one from Maven Central itself and checks it matches;
