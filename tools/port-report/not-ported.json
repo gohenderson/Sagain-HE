@@ -1,0 +1,7 @@
+{
+  "$comment": "Whole Java files the port leaves out on purpose, or hasn't ported yet, with the reason (tools/port-report/README.md, \"Left out\"). Key: the Java path relative to java/src/main/java (net/sf/saxon/Foo.java), or a package ending in \"/\". Value: the reason as a string (left out), or {\"reason\": \"...\", \"yet\": true} for a file still to port. The port report shows a left-out file as \"Left out\" and one still to port as \"Missing feature\". Name where the reason is written down (ARCHITECTURE.md) when there is one. Members of a ported file go in the C# file's doc comment instead: \"Not ported: <c>member</c> (reason).\"",
+  "net/sf/saxon/trans/UncheckedXPathException.java": ".NET has no checked exceptions: the port throws the XPathException itself (ARCHITECTURE.md, \"Idiomatic C#\")",
+  "net/sf/saxon/z/IntHashMap.java": "A Dictionary<int, T> (ARCHITECTURE.md)",
+  "net/sf/saxon/z/IntToIntHashMap.java": "A Dictionary<int, int> (ARCHITECTURE.md)",
+  "net/sf/saxon/lib/OutputURIResolver.java": "Superseded in Saxon by ResultDocumentResolver, which the port has (ARCHITECTURE.md)"
+}
