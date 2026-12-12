@@ -46,7 +46,7 @@ public sealed class ErrorType : GNodeType, IAtomicType, IUnionType
     public override bool Matches(IItem item) => false;
 
     /// <inheritdoc/>
-    public override string BasicAlphaCode => "";
+    public override string BasicAlphaCode => "X";
 
     /// <inheritdoc/>
     public override int PrimitiveType => SaxonType.Item;

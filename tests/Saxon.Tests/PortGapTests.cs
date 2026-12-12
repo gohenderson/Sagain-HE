@@ -575,6 +575,71 @@ public class PortGapTests
         Assert.Contains("Writing to file:/out/second.xml", log.ToString(), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void SerializingASourceUsesTheConfigurationsParseOptions()
+    {
+        // Java Serializer.serialize(Source) and serializeToString(Source) send the source with
+        // the configuration's parse options, so its whitespace stripping applies. The Java
+        // reference gives "<a><b/></a>" for this.
+        var proc = new Processor();
+        proc.Implementation.SetConfigurationProperty(Saxon.Lib.Feature.StripWhitespace, "all");
+        var sw = new StringWriter();
+        var serializer = proc.NewSerializer(sw);
+        serializer.SetOutputProperty(Serializer.Property.OmitXmlDeclaration, "yes");
+        serializer.Serialize(new StreamSource(new StringReader("<a> <b/> </a>"), null));
+        Assert.Equal("<a><b/></a>", sw.ToString());
+        Assert.Equal("<a><b/></a>", serializer.SerializeToString(new StreamSource(new StringReader("<a> <b/> </a>"), null)));
+    }
+
+    [Fact]
+    public void AWarningOnNoMatchGoesToTheErrorReporter()
+    {
+        // Java RuleSetWithWarnings.outputWarning reports XTDE0555 as a warning to the
+        // controller's error reporter. The Java reference reports the document node and then
+        // the element for this.
+        var transformer = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+            "<xsl:mode warning-on-no-match='yes' on-no-match='shallow-skip'/></xsl:stylesheet>"), null)).Load30();
+        var errors = new List<Error>();
+        transformer.ErrorReporter = errors.Add;
+        transformer.ApplyTemplates(new StreamSource(new StringReader("<a/>"), null));
+        Assert.Equal(["No user-defined template rule matches the node /", "No user-defined template rule matches the node /a"],
+            errors.Select(e => e.Message));
+        Assert.All(errors, e => Assert.True(e.IsWarning && e.ErrorCode?.LocalName == "XTDE0555"));
+    }
+
+    [Fact]
+    public void AValidationExceptionsFailureKeepsItsLocation()
+    {
+        // Java ValidationException.getValidationFailure copies the exception's locator.
+        var e = new ValidationException("bad");
+        e.WithLocation(new Saxon.Expr.Parser.Loc("file:///x.xml", 3, 4));
+        var failure = e.ValidationFailure;
+        Assert.Equal("file:///x.xml", failure.SystemId);
+        Assert.Equal(3, failure.LineNumber);
+        Assert.Equal(4, failure.ColumnNumber);
+    }
+
+    [Fact]
+    public void TheErrorTypesAlphaCodeIsX()
+    {
+        // Java ErrorType.getBasicAlphaCode.
+        Assert.Equal("X", ErrorType.Instance.BasicAlphaCode);
+    }
+
+    [Fact]
+    public void ALiteralFunctionItemMakesAFunctionLiteral()
+    {
+        // Java Literal.makeLiteral: a function item that isn't a map or an array gives a
+        // FunctionLiteral; a map gives a plain Literal.
+        var compiler = _proc.NewXPathCompiler();
+        var fn = (IFunctionItem)compiler.EvaluateSingle("abs#1", null)!.UnderlyingValue;
+        var literal = Assert.IsType<Saxon.Functions.Hof.FunctionLiteral>(Literal.MakeLiteral(fn));
+        Assert.Equal(fn.FunctionItemType, literal.ItemType);
+        var map = (IGroundedValue)compiler.EvaluateSingle("map{1:2}", null)!.UnderlyingValue;
+        Assert.IsType<Literal>(Literal.MakeLiteral(map));
+    }
+
     private sealed class SinkResolver : Saxon.Lib.IResultDocumentResolver
     {
         public Saxon.Event.IReceiver Resolve(IXPathContext context, string href, string? baseUri,

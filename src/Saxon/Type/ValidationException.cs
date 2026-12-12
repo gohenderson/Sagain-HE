@@ -56,7 +56,9 @@ public class ValidationException : XPathException
             {
                 return _failure;
             }
-            return new ValidationFailure(Message) { ErrorCodeQName = ErrorCodeQName };
+            var failure = new ValidationFailure(Message) { ErrorCodeQName = ErrorCodeQName };
+            failure.SetLocator(Location);
+            return failure;
         }
     }
 

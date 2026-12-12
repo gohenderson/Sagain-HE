@@ -17,10 +17,8 @@ namespace Saxon.Expr;
 
 /// <summary>A literal: an expression whose value is a constant, known at compile time.</summary>
 /// <remarks>
-/// Not yet ported: push evaluation (<c>process</c>), export
-/// (<c>export</c>, <c>exportValue</c>, <c>exportAtomicValue</c>) and function literals
-/// (<see cref="MakeLiteral(IGroundedValue)"/> gives a plain literal for a function item until
-/// function items are ported).
+/// Not yet ported: push evaluation (<c>process</c>) and export
+/// (<c>export</c>, <c>exportValue</c>, <c>exportAtomicValue</c>).
 /// </remarks>
 public class Literal : Expression
 {
@@ -317,7 +315,12 @@ public class Literal : Expression
     public static Literal MakeLiteral(IGroundedValue value)
     {
         value = (value ?? throw new ArgumentNullException(nameof(value))).Reduce();
-        return value is StringValue sv ? new StringLiteral(sv) : new Literal(value);
+        return value switch
+        {
+            StringValue sv => new StringLiteral(sv),
+            IFunctionItem fn and not Ma.MapOrArray => new Functions.Hof.FunctionLiteral(fn),
+            _ => new Literal(value),
+        };
     }
 
     /// <summary>Makes a literal with the location of another expression.</summary>
