@@ -52,13 +52,38 @@ public class FunctionLibraryList : IFunctionLibrary
     public Expression? Bind(SymbolicName.F symbolicName, Expression[] staticArgs, IDictionary<StructuredQName, int>? keywords,
                             IStaticContext env, IList<string> reasons)
     {
+        if (symbolicName is null)
+        {
+            throw new ArgumentNullException(nameof(symbolicName));
+        }
+        if (env is null)
+        {
+            throw new ArgumentNullException(nameof(env));
+        }
+        var config = env.Configuration;
+        var debug = config.GetBooleanProperty(Lib.Feature.TraceExternalFunctions)
+                    && !NamespaceUri.IsReserved(symbolicName.ComponentName.NamespaceUri);
+        var err = config.Logger;
+        if (debug)
+        {
+            err.LogInfo("Looking for function " + symbolicName.ComponentName.EQName + "#" + symbolicName.Arity);
+        }
         foreach (var lib in _libraryList)
         {
+            if (debug && lib is not FunctionLibraryList)
+            {
+                // The Java names the library's Java class; this names its .NET type.
+                err.LogInfo("Trying " + lib.GetType().FullName);
+            }
             var func = lib.Bind(symbolicName, staticArgs, keywords, env, reasons);
             if (func is not null)
             {
                 return func;
             }
+        }
+        if (debug)
+        {
+            err.LogInfo("Function " + symbolicName.ComponentName.EQName + " not found!");
         }
         return null;
     }
