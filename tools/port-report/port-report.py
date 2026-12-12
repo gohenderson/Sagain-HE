@@ -35,6 +35,7 @@ from collections import defaultdict
 sys.dont_write_bytecode = True  # no __pycache__ in tools/
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import members as member_scan  # noqa: E402  (tools/port-report/members.py)
+import not_ported  # noqa: E402  (tools/port-report/not_ported.py)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -552,6 +553,17 @@ def build(args):
 
     inherited = member_scan.inherited_renames(
         [(read(cs), metrics["C:" + cs]["members"]) for cs in cs_files])
+    cs_notes = {cs: not_ported.file_notes(metrics["C:" + cs]["members"]) for cs in cs_files}
+    registry = not_ported.load_registry(args.registry)
+    for key in registry:
+        if key.endswith("/"):
+            if not any(j.startswith(key) for j in java_files):
+                print(f"warning: not-ported.json names {key}, which java/ doesn't have", file=sys.stderr)
+        elif key not in java_set:
+            print(f"warning: not-ported.json names {key}, which java/ doesn't have", file=sys.stderr)
+        elif key in ported_from:
+            print(f"warning: not-ported.json names {key}, which a C# header says is ported",
+                  file=sys.stderr)
 
     for java in java_files:
         parts = ported_from.get(java, [])
@@ -562,8 +574,20 @@ def build(args):
         counted = [i for i, m in enumerate(jm) if m.kind in member_scan.COUNTED]
         matched = sum(1 for i in counted if matches[i] is not None)
         java_outline = outline(jm)
-        for entry, ref in zip(java_outline, matches):
+        notes = {}
+        for cs, _ in parts:
+            for name, found in cs_notes[cs].items():
+                notes.setdefault(name, []).extend(found)
+        left = pending = 0
+        for i, (entry, ref) in enumerate(zip(java_outline, matches)):
             entry.extend(ref if ref else [-1, -1])
+            state = None if ref else not_ported.member_state(jm[i], notes)
+            if state:
+                # "L" left out, "Y" not ported yet (not_ported.py), and the note's text.
+                entry.extend(state)
+                if jm[i].kind in member_scan.COUNTED:
+                    left += state[0] == not_ported.LEFT
+                    pending += state[0] == not_ported.PENDING
         if parts:
             partial = any(q for _, q in parts) and not any(q is None for _, q in parts)
             status = "partial" if partial else "ported"
@@ -582,6 +606,10 @@ def build(args):
             why = classify(java, NEEDS_PE_EE)
             if why:
                 status, reason = "beyond-he", why
+            entry = not_ported.registered(java, registry)
+            if entry:
+                status = "left-out" if entry[0] == not_ported.LEFT else "java-missing"
+                reason = entry[1]
             if java in modelled:
                 reason = (reason + "; " if reason else "") + "Modelled on by " + ", ".join(
                     cs.rsplit("/", 1)[1] for cs in modelled[java])
@@ -593,6 +621,8 @@ def build(args):
             "jmembers": java_outline,
             "mt": len(counted),
             "mm": matched if parts else 0,
+            "ml": left if parts else 0,
+            "my": pending if parts else 0,
             "jl": metrics["J:" + java]["lines"],
             "jc": metrics["J:" + java]["code"],
             "jt": metrics["J:" + java]["types"],
@@ -610,7 +640,7 @@ def build(args):
             "key": cs,
             "java": None,
             "cs": [{"path": cs, "part": None, "shared": 0, "members": outline(m["members"])}],
-            "jmembers": [], "mt": None, "mm": None,
+            "jmembers": [], "mt": None, "mm": None, "ml": None, "my": None,
             "jl": None, "jc": None, "jt": None,
             "cl": m["lines"], "cc": m["code"], "ct": m["types"],
             "status": cs_only_status(why),
@@ -666,6 +696,8 @@ def main():
     parser.add_argument("--json", help="also write the rows as JSON here (for the notes pass)")
     parser.add_argument("--notes", default=os.path.join(HERE, "notes.json"),
                         help="the notes file (default: tools/port-report/notes.json)")
+    parser.add_argument("--registry", default=not_ported.REGISTRY,
+                        help="whole Java files left out (default: tools/port-report/not-ported.json)")
     parser.add_argument("--ref", default="main",
                         help="branch, tag or commit the compare and GitHub links read (default: main)")
     parser.add_argument("--repo", help="GitHub owner/name (default: from the origin remote)")

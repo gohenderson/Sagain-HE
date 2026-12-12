@@ -12,7 +12,7 @@
     --text: #191919; --text-2: #666666; --link: #1f6fd0; --accent: #257de0;
     --good: #23a047; --mid: #e3a514; --bad: #d4352d; --missing: #7d1416;
     --flash: #fff3b0; --left-out: #a9a9a5; --beyond: #8e9bb3; --jaxp: #a493b8;
-    --bug: #111111; --chain: #d77a4e; --replaced: #a7c4a0; --unused: #c9c2a8; --doc: #dcdad3; --transpile: #c4b292; --platform: #98a891;
+    --bug: #111111; --chain: #d77a4e; --replaced: #a7c4a0; --unused: #c9c2a8; --doc: #dcdad3; --transpile: #c4b292; --platform: #98a891; --noted: #b7a6a0;
     --cs-java: #6fa8e6; --cs-net: #4fb3b8; --cs-other: #9db9d8;
     color-scheme: light dark;
   }
@@ -22,7 +22,7 @@
       --text: #efefef; --text-2: #9c9c9c; --link: #6aa9f5; --accent: #338ced;
       --good: #2fb553; --mid: #e8b02a; --bad: #e5483f; --missing: #a32124;
       --flash: #4a4320; --left-out: #5b5b58; --beyond: #4c5870; --jaxp: #5f5272;
-      --bug: #ffffff; --chain: #94512f; --replaced: #45603f; --unused: #6b6553; --doc: #42413d; --transpile: #6e6048; --platform: #526049;
+      --bug: #ffffff; --chain: #94512f; --replaced: #45603f; --unused: #6b6553; --doc: #42413d; --transpile: #6e6048; --platform: #526049; --noted: #6a5a54;
       --cs-java: #2c66a3; --cs-net: #24797d; --cs-other: #4a6280;
     }
   }
@@ -111,6 +111,8 @@
   .oi.s-moved { border-left-color: var(--mid); }
   .oi.s-miss { border-left-color: var(--bad); color: var(--bad); }
   .oi.s-elsewhere { border-left-color: var(--text-2); color: var(--text-2); }
+  .oi.s-left { border-left-color: var(--noted); color: var(--text-2); }
+  .oi.s-yet { border-left-color: var(--bad); color: var(--bad); font-style: italic; }
   .oi.s-extra { border-left-color: var(--accent); }
   #compare .pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--border); }
   #compare .pane .h { padding: 5px 10px; background: var(--surface-2); border-bottom: 1px solid var(--border);
@@ -126,6 +128,8 @@
   #compare pre .m-miss { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
   #compare pre .m-miss-soft { border-left-color: color-mix(in srgb, var(--bad) 50%, transparent); }
   #compare pre .m-else { border-left-color: var(--text-2); }
+  #compare pre .m-left { border-left-color: var(--noted); background: color-mix(in srgb, var(--noted) 14%, transparent); }
+  #compare pre .m-yet { border-left-color: var(--bad); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 14%, transparent) 0 6px, transparent 6px 9px); }
   #compare pre .m-extra { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   #compare pre .flash { background: var(--flash) !important; }
   #compare select { font: inherit; font-size: 12px; }
@@ -215,6 +219,7 @@
       <span><span class="sw" style="background:var(--good)"></span>matched</span>
       <span><span class="sw" style="background:var(--mid)"></span>matched, moved (click)</span>
       <span><span class="sw" style="background:var(--bad)"></span>Java only</span>
+      <span title="The C# says &quot;Not ported:&quot; (or &quot;Not ported yet:&quot;) for it"><span class="sw" style="background:var(--noted)"></span>left out</span>
       <span><span class="sw" style="background:var(--accent)"></span>C# only</span>
     </span>
     <span class="meta" id="cmeta"></span>
@@ -243,6 +248,7 @@ const STATUS = {
   "left-platform":  { g: 2, label: "Java platform code", v: "--platform" },
   "left-adapter":   { g: 2, label: "Java XML library adapters", v: "--left-out" },
   "left-transpile": { g: 2, label: "Saxonica's transpiler hints", v: "--transpile" },
+  "left-out":       { g: 2, tile: "Left out", label: "Left out (not-ported.json)", v: "--noted" },
   "java-replaced":  { g: 2, label: "Done another way in the port", v: "--replaced" },
   "java-unused":    { g: 2, label: "Unused in Saxon-HE", v: "--unused" },
   "java-doc":       { g: 2, label: "Package documentation", v: "--doc" },
@@ -297,7 +303,15 @@ function magnitude(r) { return missing(r) ? Infinity : Math.abs(diff(r)); }
 function coverage(r) {
   if (r.java == null || r.mt == null) return null;
   if (missing(r)) return 0;
-  return r.mt ? r.mm / r.mt * 100 : 100;
+  const t = counted(r);
+  return t ? r.mm / t * 100 : 100;
+}
+// The Java members that count: all but those the C# says it leaves out ("Not ported:").
+function counted(r) { return r.mt - (r.ml || 0); }
+function membersTitle(r) {
+  return `${r.mm} of ${counted(r)} Java types, constructors and methods matched` +
+    (r.ml ? `; ${r.ml} more left out (the C# says "Not ported:")` : "") +
+    (r.my ? `; ${r.my} of the unmatched noted "Not ported yet:"` : "");
 }
 let metric = "diff";
 let bars = "flat";      // "flat": every bar full height; "tall": height shows the metric too
@@ -442,7 +456,7 @@ function renderBody() {
       <td class="num">${r.cs.length ? fmt(cl(r)) : ""}</td>
       <td class="num">${fmt(r.ct)}</td>
       <td class="num"><span class="diff">${esc(dtext)}<span class="sw" style="background:${colorFor(r)}"></span></span></td>
-      <td class="num">${r.java == null || r.mt == null ? "" : `<span class="diff" title="${r.mm} of ${r.mt} Java types, constructors and methods matched">${r.mm}/${r.mt}<span class="sw" style="background:${coverageColor(r)}"></span></span>`}</td>
+      <td class="num">${r.java == null || r.mt == null ? "" : `<span class="diff" title="${esc(membersTitle(r))}">${r.mm}/${counted(r)}${r.ml ? `<span class="muted"> +${r.ml}</span>` : ""}<span class="sw" style="background:${coverageColor(r)}"></span></span>`}</td>
       ${DATA.logic ? `<td class="num">${logicCell(r)}</td>` : ""}
       <td class="status">${esc(st.label)}${reason}</td>
       <td>${cmp}</td>
@@ -569,7 +583,8 @@ function tip(r, i, ev) {
   const name = r.java ?? r.cs[0].path;
   const dline = r.java == null ? "New in the port: no Java file" : missing(r) ? "No C# file" :
     `${(d > 0 ? "+" : "") + d.toFixed(1)}%: ${fmt(jl(r))} Java lines, ${fmt(cl(r))} C# lines`;
-  const mline = r.java != null && r.mt ? `${r.mm} of ${r.mt} members matched (${Math.round(coverage(r))}%)` : "";
+  const mline = r.java != null && r.mt ? `${r.mm} of ${counted(r)} members matched (${Math.round(coverage(r))}%)` +
+    (r.ml ? `, ${r.ml} left out` : "") : "";
   t.innerHTML = `<div class="t">${i + 1}. ${esc(name)}</div><div>${esc(dline)}</div>${mline ? `<div>${esc(mline)}</div>` : ""}<div class="s">${esc(STATUS[r.status].label)}${r.cs.length && r.java ? " · " + esc(r.cs.map(c => c.path.split("/").pop()).join(", ")) : ""}</div>${r.bugs?.length ? `<div class="s">${esc(bugsText(r))}</div>` : ""}`;
   t.style.left = "0px"; t.style.display = "block";  // measured at the left, where it isn't squeezed
   const x = Math.min(ev.clientX + 14, document.documentElement.clientWidth - t.offsetWidth - 8);
@@ -704,6 +719,7 @@ function memberPlan(row, part) {
   jm.forEach((m, i) => {
     if (m[5] === part && m[6] >= 0) { pairs.push({ j: i, c: m[6] }); }
     else if (m[5] >= 0) jStatus[i] = { s: "elsewhere", part: m[5] };
+    else if (m[7]) jStatus[i] = { s: m[7] === "L" ? "left" : "yet", note: m[8] };
   });
   // Longest run of matches whose C# order follows the Java order: those are the anchors.
   pairs.sort((a, b) => jm[a.j][2] - jm[b.j][2]);
@@ -738,9 +754,11 @@ function renderAligned() {
   const label = st => st.s === "ok" ? "" : st.s === "moved" ? `Moved: C# line ${st.other[3]}` : "";
   plan.jm.forEach((m, i) => {
     const st = plan.jStatus[i];
-    const cls = st.s === "ok" ? "m-ok" : st.s === "moved" ? "m-moved" : st.s === "elsewhere" ? "m-else" : (COUNTED.has(m[0]) ? "m-miss" : "m-miss-soft");
+    const cls = st.s === "ok" ? "m-ok" : st.s === "moved" ? "m-moved" : st.s === "elsewhere" ? "m-else"
+      : st.s === "left" ? "m-left" : st.s === "yet" ? "m-yet" : (COUNTED.has(m[0]) ? "m-miss" : "m-miss-soft");
     const title = st.s === "moved" ? `${KIND[m[0]]} ${m[1]}: in the C# at line ${st.other[3]} (click to jump)`
       : st.s === "elsewhere" ? `${KIND[m[0]]} ${m[1]}: ported in ${row.cs[st.part].path}`
+      : st.s === "left" || st.s === "yet" ? `${KIND[m[0]]} ${m[1]}: ${st.note}`
       : st.s === "ok" ? `${KIND[m[0]]} ${m[1]} ↔ ${st.other[1]}` : `${KIND[m[0]]} ${m[1]}: no C# match found`;
     jMark.set(m[3], { cls, title, jump: st.s === "moved" ? st.other[3] : null });
   });
@@ -788,13 +806,15 @@ function renderPlain() {
 function renderOutline(plan) {
   const items = [];
   const counted = plan.jm.map((m, i) => i).filter(i => COUNTED.has(plan.jm[i][0]));
-  const ok = counted.filter(i => plan.jStatus[i].s !== "miss").length;
-  items.push(`<div class="oh">Java members <span class="meta">${ok}/${counted.length} matched</span></div>`);
+  const left = counted.filter(i => plan.jStatus[i].s === "left").length;
+  const ok = counted.filter(i => !["miss", "left", "yet"].includes(plan.jStatus[i].s)).length;
+  items.push(`<div class="oh">Java members <span class="meta">${ok}/${counted.length - left} matched${left ? `, ${left} left out` : ""}</span></div>`);
   plan.jm.forEach((m, i) => {
     if (m[0] === "F" || m[0] === "I") return;
     const st = plan.jStatus[i].s;
     const depth = m[4] ? m[4].split(".").length - 1 : 0;
-    items.push(`<div class="oi s-${st}" data-side="j" data-line="${m[3]}" style="padding-left:${8 + depth * 12}px" title="${esc(KIND[m[0]])}">${esc(m[1])}</div>`);
+    const why = plan.jStatus[i].note ? ": " + plan.jStatus[i].note : "";
+    items.push(`<div class="oi s-${st}" data-side="j" data-line="${m[3]}" style="padding-left:${8 + depth * 12}px" title="${esc(KIND[m[0]] + why)}">${esc(m[1])}</div>`);
   });
   const extra = plan.cm.map((m, i) => [m, i]).filter(([m, i]) => plan.cStatus[i].s === "extra" && m[0] !== "F" && m[0] !== "I");
   if (extra.length) {

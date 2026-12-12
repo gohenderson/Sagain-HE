@@ -20,8 +20,16 @@ transpiled by tools that aren't published; this port is written in the open inst
 - Every C# file starts with `// Ported from <path of the Java file> (Saxon-HE 13.1).` (one or
   more Java files), then Saxonica's copyright and the MPL 2.0 notice the Java file carries. A
   file that has no Java original says `// New in the port: …` and why.
+- The header names every Java file whose code the C# file absorbs, a nested class folded into
+  an existing class included, with the nested class in brackets:
+  `// Ported from …/BlockIterator.java and …/Block.java (BlockElaborator.BlockIterator) (Saxon-HE 13.1).`
 - A type or member that's renamed says so in its doc comment (for example `SaxonVersion`, Java
   `Version`, renamed so it doesn't clash with `System.Version`).
+- A Java member the port leaves out is named on the C# type in one form the port report reads:
+  `/// Not ported: <c>exportAttributes</c>, <c>getStreamerName</c> (SEF export and streaming).`,
+  `Not ported yet:` for one still to do, and `(Java override not needed: <c>name</c>, reason.)`
+  for an override the base class's member makes unnecessary. A whole Java file left out goes in
+  `tools/port-report/not-ported.json` with its reason. (tools/port-report/README.md, "Left out".)
 - Deliberate differences from the Java are listed in this file under "Differences", with the
   reason, so a reader never has to guess whether a difference is a bug.
 - Bugs found in Saxon's Java while porting are listed in [SAXON-BUGS.md](SAXON-BUGS.md): the

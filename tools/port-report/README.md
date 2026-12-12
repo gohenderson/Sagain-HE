@@ -39,6 +39,7 @@ Every file gets one status. The page shows them as tiles in four groups.
 | | Java platform code | Java's own platform APIs that .NET has its own of (`JAVA_PLATFORM`): Java iterables, `java.util.regex`, Java double formatting, Java extension-function values and the like. |
 | | Java XML library adapters | `option.axiom`, `jdom2`, `xom`, `dom4j` (`NOT_PORTED_PACKAGES`). |
 | | Saxonica's transpiler hints | `net.sf.saxon.transpile`, read as hints, not ported. |
+| | Left out | Named in `not-ported.json` (below, "Left out"), with the reason. |
 | | Done another way in the port | Any other unported file that ported Java code refers to: a Java idiom .NET has its own of (functional interfaces, int collections, writers), or an interface folded into the classes that use it. The reason names the Java files that use it. |
 | | Unused in Saxon-HE | No Java file refers to it, or only unported ones do. |
 | | Package documentation | `package-info.java`: no code. |
@@ -140,6 +141,48 @@ naming rules (ARCHITECTURE.md, "Idiomatic C#"):
 What it can't see: a member split into several, or merged, or moved to another C# file the
 header doesn't name. Those show as unmatched, so a low percentage is a place to look, not
 proof of a gap.
+
+## Left out
+
+What the port leaves out on purpose is written down in one fixed form, which the report reads
+(`not_ported.py`), so a deliberate omission stops counting as a gap and what's left is the real
+to-do list.
+
+**Members of a ported file.** A doc comment in the C# file, usually on the type, names them:
+
+```csharp
+/// Not ported: <c>exportAttributes</c>, <c>getStreamerName</c> (SEF export and streaming:
+/// ARCHITECTURE.md).
+/// Not ported yet: <c>parseStringTemplate</c> (XPath 4.0 string templates).
+/// (Java override not needed: <c>getImplementationMethod</c>, the base class's does the same.)
+```
+
+- `Not ported:` and `Java override not needed:` mean left out on purpose. Those members don't
+  count: Members shows "matched/counted", with "+N" for the N left out, and the percentage is
+  of the rest.
+- `Not ported yet:` means still to do. They still count as gaps, but they're written down.
+- The note runs from its colon to the end of its sentence (a full stop outside brackets) or of
+  its paragraph, so one note can name several members, each in `<c>…</c>`: `name`,
+  `name(args)` or `Class.name` (for a member of that nested class). A note whose colon ends its
+  `<para>` takes the `<list>` after it. Only members the matcher didn't match take a note's state,
+  so naming one that is matched does nothing.
+- Compare shows a left-out member in grey and one not ported yet hatched red; hover for the
+  note. The outline's count leaves out the left-out members too.
+
+**Whole Java files.** `not-ported.json` lists Java files (or packages, ending `/`) that no C#
+header names, with the reason: a string for a file left out (status "Left out"), or
+`{"reason": "…", "yet": true}` for one still to port ("Missing feature"). The script warns when
+an entry names a file `java/` doesn't have, or one a C# header says is ported. The tables at the
+top of `port-report.py` (`MISSING`, `NEEDS_PE_EE`, `JAVA_PLATFORM` and the rest) do the same job
+for whole groups of files and stay where they are.
+
+**Headers name every Java file a C# file absorbs**, nested classes folded into an existing class
+included, with the nested class in brackets, so the matcher can find their members:
+
+```csharp
+// Ported from net/sf/saxon/expr/instruct/BlockIterator.java and
+// net/sf/saxon/expr/instruct/Block.java (BlockElaborator.BlockIterator) (Saxon-HE 13.1).
+```
 
 ## Notes
 
