@@ -29,4 +29,10 @@
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
     <PackageReference Include="System.Memory" />
   </ItemGroup>
+  <!-- .NET Framework 4.6.2 only: ValueTuple and RuntimeInformation, which .NET Framework 4.7
+       and 4.7.1 added (ARCHITECTURE.md, "Targets"). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="System.ValueTuple" />
+    <PackageReference Include="System.Runtime.InteropServices.RuntimeInformation" />
+  </ItemGroup>
 </Project>

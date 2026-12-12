@@ -21,7 +21,7 @@ Sagain-HE: Saxon-HE for .NET. Again. There are already a few ports of Saxon-HE t
 
 | Path | What |
 | --- | --- |
-| `src/Saxon/` | The C# port, distributed as the `Sagain-HE` package. Targets .NET Framework 4.8 and .NET 6 through 11. |
+| `src/Saxon/` | The C# port, distributed as the `Sagain-HE` package. Targets .NET Framework 4.6.2 and 4.8 and .NET 6 through 11. |
 | `src/Saxon.Cmd/` | The `sagain` command line: `sagain transform` and `sagain query`, Saxon's `Transform` and `Query`. |
 | `tests/Saxon.Tests/` | Automated tests (xUnit), many checked against answers recorded from the Java. |
 | `tests/Saxon.Qt3/`, `tests/Saxon.Xslt30/` | Drivers for the W3C QT3 (XPath and XQuery) and XSLT 3.0 test suites. |

@@ -36,7 +36,7 @@ public class QueryModule : IStaticContext
     private readonly Dictionary<StructuredQName, GlobalVariable> _variables = new(10);
     private readonly Dictionary<StructuredQName, GlobalVariable>? _libraryVariables;
     private readonly Dictionary<StructuredQName, UndeclaredVariable> _undeclaredVariables = new(5);
-    private readonly HashSet<NamespaceUri> _importedModuleNamespaces = new(5);
+    private readonly HashSet<NamespaceUri> _importedModuleNamespaces = new();
     private readonly HashSet<QueryModule> _importedModules = [];
     private readonly QueryModule _topModule;
     private FunctionLibraryList _functionLibraryList = new();

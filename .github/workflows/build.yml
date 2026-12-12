@@ -273,9 +273,15 @@ jobs:
         with:
           global-json-file: global.json
 
-      # Windows has .NET Framework 4.8 itself; the test project adds net48 there.
+      # Windows has .NET Framework 4.8 itself; the test project adds net48 and net472 there.
       - name: Tests (net48)
         run: dotnet test --project tests/Saxon.Tests/Saxon.Tests.csproj -c Release -f net48 --report-xunit-trx --results-directory TestResults
+
+      # net472 tests the library's net462 build (NuGet picks it for 4.7.2; xUnit v3 needs
+      # 4.7.2, so there's no net462 test target). It runs on this runner's .NET Framework 4.8.
+      - name: Tests (net472, library net462)
+        if: ${{ !cancelled() }}
+        run: dotnet test --project tests/Saxon.Tests/Saxon.Tests.csproj -c Release -f net472 --report-xunit-trx --results-directory TestResults
 
       - name: Upload test results
         if: always()

@@ -93,11 +93,14 @@ don't repeat it:
 
 ## Targets
 
-The library targets **.NET Framework 4.8 and .NET 6, 7, 8, 9, 10 and 11** (`net48`,
-`net6.0` … `net11.0`; `SaxonLibraryTargets` in `Directory.Build.props`), built with the .NET 11
-SDK (`global.json`).
+The library targets **.NET Framework 4.6.2 and 4.8 and .NET 6, 7, 8, 9, 10 and 11** (`net462`,
+`net48`, `net6.0` … `net11.0`; `SaxonLibraryTargets` in `Directory.Build.props`), built with the
+.NET 11 SDK (`global.json`). The net462 build serves .NET Framework 4.6.2 to 4.7.2; 4.8 and later
+get the net48 build, so they need none of net462's extra packages.
 
-- **One source for every target, written as if .NET Framework 4.8 were the only one.** No
+- **One source for every target, written as if .NET Framework 4.6.2 were the only one** (it
+  was 4.8 until net462 was added; the only change needed then was dropping the capacity
+  argument of `new HashSet<T>(int)`, which 4.7.2 added). No
   `#if` and no per-platform implementations: where a newer API has no .NET Framework
   equivalent, the port uses the older one everywhere (for
   example `if (x is null) throw new ArgumentNullException(nameof(x))` rather than
@@ -110,8 +113,11 @@ SDK (`global.json`).
   compiler handles alone (nullable references, primary constructors, collection expressions,
   pattern matching) are used everywhere.
 - **One package, on .NET Framework only: `System.Memory`** (Microsoft's), for `Span<T>` and
-  `ReadOnlySpan<T>`, which .NET 6 and later have built in. NuGet installs it for net48 users;
-  other targets get nothing extra. Building net48 on Linux or macOS uses Microsoft's
+  `ReadOnlySpan<T>`, which .NET 6 and later have built in. NuGet installs it for net462 and
+  net48 users; other targets get nothing extra. On net462 only, two more of Microsoft's
+  packages supply what .NET Framework 4.7 and 4.7.1 added: `System.ValueTuple` (tuples, used
+  across the port) and `System.Runtime.InteropServices.RuntimeInformation` (OS checks in
+  `Lib.Catalog.CatalogUris` and `sagain -t`). Building net48 on Linux or macOS uses Microsoft's
   .NET Framework reference assemblies, which the SDK downloads by itself; they're build-time
   only and not shipped.
 - **Other packages only for a big job.** A well-known, maintained, widely used NuGet package
@@ -126,7 +132,8 @@ SDK (`global.json`).
 - **Support:** .NET 6, 7, 8 and 9 are past Microsoft's end of support (8 and 9 ended on
   10 November 2026), but are targeted on purpose; `CheckEolTargetFramework` is off so the SDK
   doesn't warn.
-- **Tests** run on every target: net48 (Windows, its own CI job), net6.0, net7.0, net8.0,
+- **Tests** run on every target: net48 and net472 (Windows, its own CI job; net472 runs the
+  library's net462 build, since xUnit v3 needs .NET Framework 4.7.2), net6.0, net7.0, net8.0,
   net9.0, net10.0 and net11.0 (`SaxonTestTargets`). The latest xUnit v3, its Visual Studio
   runner and `Microsoft.NET.Test.Sdk` need .NET 8, so `Directory.Packages.props` gives net6.0
   and net7.0 the last versions that support them (xUnit v3 1.1.0, runner 3.0.2, test SDK

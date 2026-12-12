@@ -33,7 +33,7 @@ public class DistinctValues : CollatingFunctionFixed
         private readonly ISequenceIterator _base;
         private readonly IStringCollator _collator;
         private readonly IXPathContext _context;
-        private readonly HashSet<IAtomicMatchKey> _lookup = new(40);
+        private readonly HashSet<IAtomicMatchKey> _lookup = new();
         private Action? _onDuplicates;
         private readonly int _specVersion;
 
