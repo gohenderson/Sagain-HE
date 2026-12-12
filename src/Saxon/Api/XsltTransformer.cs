@@ -250,7 +250,7 @@ public class XsltTransformer : AbstractXsltTransformer, IDestination
     {
         var destination = Destination ?? throw new InvalidOperationException("No destination has been supplied");
         var rt = GetReceivingTransformer(_controller, _parameters, destination);
-        return new SequenceNormalizerWithSpaceSeparator(rt);
+        return new SequenceNormalizerWithSpaceSeparator(rt) { PipelineConfiguration = pipe };
     }
 
     /// <summary>Does nothing: the transformation runs when its receiver is closed.</summary>

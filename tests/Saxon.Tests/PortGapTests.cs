@@ -640,6 +640,39 @@ public class PortGapTests
         Assert.IsType<Literal>(Literal.MakeLiteral(map));
     }
 
+    [Fact]
+    public void AnXsltFunctionComputingAtomicValuesWithValueOfGivesAWarning()
+    {
+        // Java UserFunction.typeCheck warns (SXWN9032) when a function body is xsl:value-of
+        // and the declared result type is atomic but not xs:string. The Java reference gives
+        // the same warning for this stylesheet.
+        var compiler = _proc.NewXsltCompiler();
+        var errors = new List<Error>();
+        compiler.ErrorReporter = errors.Add;
+        compiler.Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:f='f' xmlns:xs='http://www.w3.org/2001/XMLSchema'>" +
+            "<xsl:function name='f:f' as='xs:integer'><xsl:value-of select='1'/></xsl:function>" +
+            "<xsl:function name='f:g' as='xs:string'><xsl:value-of select='1'/></xsl:function>" +
+            "<xsl:template name='xsl:initial-template'><xsl:sequence select='f:f(), f:g()'/></xsl:template>" +
+            "</xsl:stylesheet>"), null));
+        var warning = Assert.Single(errors);
+        Assert.True(warning.IsWarning);
+        Assert.Equal("SXWN9032", warning.ErrorCode?.LocalName);
+    }
+
+    [Fact]
+    public void AnXsltTransformersReceiverTakesTheCallersPipelineConfiguration()
+    {
+        // Java XsltTransformer.getReceiver sets the given pipeline configuration on the
+        // receiver it returns.
+        var transformer = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'/>"), null)).Load();
+        transformer.Destination = new XdmDestination();
+        var pipe = _proc.Implementation.MakePipelineConfiguration();
+        var receiver = transformer.GetReceiver(pipe, new Saxon.Serialize.SerializationProperties());
+        Assert.Same(pipe, receiver.PipelineConfiguration);
+    }
+
     private sealed class SinkResolver : Saxon.Lib.IResultDocumentResolver
     {
         public Saxon.Event.IReceiver Resolve(IXPathContext context, string href, string? baseUri,

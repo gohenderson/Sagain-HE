@@ -283,7 +283,15 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
             throw new ArgumentNullException(nameof(visitor));
         }
         var exp = Body ?? throw new InvalidOperationException("No body");
-        // The Java warns here about an XSLT function body that is xsl:value-of.
+        if (exp is ValueOf valueOf
+            && valueOf.Select.ItemType.IsAtomicType
+            && _declaredResultType.PrimaryType.IsAtomicType
+            && !ReferenceEquals(_declaredResultType.PrimaryType, BuiltInAtomicType.String))
+        {
+            visitor.StaticContext.IssueWarning(
+                "A function that computes atomic values should use xsl:sequence rather than xsl:value-of",
+                SaxonErrorCode.SXWN9032, Location);
+        }
         ExpressionTool.ResetPropertiesWithinSubtree(exp);
         Expression exp2;
         try
