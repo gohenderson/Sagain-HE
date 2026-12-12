@@ -7,7 +7,10 @@
 using System.Text;
 using Saxon.Expr;
 using Saxon.Expr.Parser;
+using Saxon.Ma.Arrays;
+using Saxon.Ma.Map;
 using Saxon.Om;
+using Saxon.Trans;
 using Saxon.Type.Coercion;
 using Saxon.Value;
 
@@ -16,8 +19,7 @@ namespace Saxon.Type;
 /// <summary>A function type with a signature: <c>function(A, B) as R</c>.</summary>
 /// <remarks>
 /// Not ported: annotation assertions (XPath has none) and <c>makeFunctionSequenceCoercer</c>
-/// (<see cref="IFunctionItemType"/>). A map matches the type as a function of one argument;
-/// arrays come with arrays.
+/// (<see cref="IFunctionItemType"/>). A map matches the type as a function of one argument.
 /// </remarks>
 public class SpecificFunctionType : AnyFunctionType
 {
@@ -331,6 +333,61 @@ public class SpecificFunctionType : AnyFunctionType
         if (item is not IFunctionItem f)
         {
             return null;
+        }
+        if (item is MapItem map)
+        {
+            if (Arity != 1)
+            {
+                return "The function arity is " + Arity + "; a map can only be supplied for a function type with arity 1";
+            }
+            if (_argTypes[0].Cardinality != StaticProperty.ExactlyOne || !_argTypes[0].PrimaryType.IsPlainType)
+            {
+                return "The function argument is of type " + _argTypes[0] +
+                       "; a map can only be supplied for a function type whose argument type is atomic";
+            }
+            foreach (var pair in map.KeyValuePairs())
+            {
+                if (!_resultType.Matches(pair.Value))
+                {
+                    var s = "The supplied map contains an entry with key (" + pair.Key +
+                            ") whose corresponding value (" + Err.DepictSequence(pair.Value) +
+                            ") is not an instance of the return type in the function signature (" +
+                            _resultType + ")";
+                    var more = _resultType.ExplainMismatch(pair.Value);
+                    return more is null ? s : s + ". " + more;
+                }
+            }
+        }
+        if (item is ArrayItem array)
+        {
+            // Bug 2938: an array is an instance of function(X) as Y if X is a subtype of
+            // xs:integer and every member is an instance of Y
+            if (Arity != 1)
+            {
+                return "The function arity is " + Arity + "; an array can only be supplied for a function type with arity 1";
+            }
+            if (_argTypes[0].Cardinality != StaticProperty.ExactlyOne || !_argTypes[0].PrimaryType.IsPlainType)
+            {
+                return "The function argument is of type " + _argTypes[0] +
+                       "; an array can only be supplied for a function type whose argument type is xs:integer";
+            }
+            var rel = Subsumption.ComputeRelationship(_argTypes[0].PrimaryType, BuiltInAtomicType.Integer);
+            if (rel is not (Affinity.SameType or Affinity.SubsumedBy))
+            {
+                return "The function expects an argument of type " + _argTypes[0] +
+                       "; an array can only be supplied for a function that expects an integer";
+            }
+            foreach (var member in array.Members())
+            {
+                if (!_resultType.Matches(member))
+                {
+                    var s = "The supplied array contains an entry (" + Err.DepictSequence(member) +
+                            ") is not an instance of the return type in the function signature (" +
+                            _resultType + ")";
+                    var more = _resultType.ExplainMismatch(member);
+                    return more is null ? s : s + ". " + more;
+                }
+            }
         }
         var other = f.FunctionItemType;
         if (Arity != f.Arity)

@@ -176,7 +176,7 @@ public class XQueryExpression : ILocation, Trace.ITraceableComponent
         {
             throw new ArgumentNullException(nameof(env));
         }
-        if (env.Configuration != _executable.Configuration)
+        if (!env.Configuration.IsCompatible(_executable.Configuration))
         {
             throw new XPathException("The query must be compiled and executed under the same Configuration", "SXXP0004");
         }

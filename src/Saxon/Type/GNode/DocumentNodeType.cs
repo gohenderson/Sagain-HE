@@ -105,9 +105,17 @@ public class DocumentNodeType : XNodeType, IEquatable<DocumentNodeType>
     /// <summary>Whether <paramref name="other"/> is a document test with an equal element test.</summary>
     public bool Equals(DocumentNodeType? other) => other is not null && other.ElementTest.Equals(ElementTest);
 
-    /// <summary>A document test with the element test normalized, if that gives a node test; otherwise this test.</summary>
-    public override IItemType NormalizeItemType() =>
-        ElementTest.NormalizeItemType() is XNodeType x2 ? new DocumentNodeType(x2) : this;
+    /// <summary>
+    /// A document test with the element test normalized: a document test, a choice of document
+    /// tests if the element test becomes a choice, otherwise this test.
+    /// </summary>
+    public override IItemType NormalizeItemType() => ElementTest.NormalizeItemType() switch
+    {
+        XNodeType x2 => new DocumentNodeType(x2),
+        ChoiceItemType c2 => new ChoiceItemType(
+            c2.MemberTypes.Select(IItemType (it) => new DocumentNodeType((XNodeType)it)).ToList()),
+        _ => this,
+    };
 
     /// <summary>
     /// Why the item doesn't match: text node children, more than one element, or an element
