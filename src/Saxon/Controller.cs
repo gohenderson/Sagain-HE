@@ -537,6 +537,17 @@ public class Controller : IContextOriginator
         {
             return null;
         }
+        // Check that any nodes belong to the right configuration
+        var config = Configuration;
+        var iter = val.Iterate();
+        for (var next = iter.Next(); next is not null; next = iter.Next())
+        {
+            if (next is INodeInfo n && !config.IsCompatible(n.Configuration))
+            {
+                throw new Trans.XPathException("A node supplied in a global parameter must be built using the same Configuration " +
+                                               "that was used to compile the stylesheet or query", "SXXP0004");
+            }
+        }
         // register a supplied document in the pool, so that document-uri() and doc() find it
         if (val is INodeInfo { NodeKind: Type.SaxonType.Document } node)
         {

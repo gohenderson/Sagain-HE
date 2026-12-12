@@ -450,6 +450,40 @@ public class PortGapTests
         Assert.Equal("XQST0033", ex.ErrorCode!.LocalName);
     }
 
+    [Fact]
+    public void AGlobalParameterNodeMustComeFromACompatibleConfiguration()
+    {
+        // Java Controller.getConvertedParameter: a node built with another configuration gives
+        // SXXP0004, as the Java reference does for this query.
+        var doc = new Processor().NewDocumentBuilder().Build(new StringReader("<a/>"));
+        var evaluator = _proc.NewXQueryCompiler().Compile("declare variable $x external; count($x)").Load();
+        evaluator.SetExternalVariable(new QName("x"), doc);
+        var ex = Assert.ThrowsAny<SaxonApiException>(() => evaluator.Evaluate());
+        Assert.Equal("SXXP0004", ex.ErrorCode!.LocalName);
+    }
+
+    [Fact]
+    public void AReferenceToAStaticParameterIsReplacedByItsValue()
+    {
+        // Java VariableReference.optimize: a reference to a static global parameter whose select
+        // is a literal becomes the literal. The Java reference logs the same optimizer trace
+        // for this stylesheet.
+        var proc = new Processor();
+        var log = new StringWriter();
+        proc.Implementation.Logger = new StandardLogger(log);
+        proc.Implementation.SetConfigurationProperty(Saxon.Lib.Feature.TraceOptimizerDecisions, true);
+        var exec = proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+            "<xsl:param name='p' static='yes' select=\"'abc'\"/>" +
+            "<xsl:template name='xsl:initial-template'><xsl:value-of select='$p'/></xsl:template></xsl:stylesheet>"), null));
+        Assert.Contains("Replaced static parameter p by its value", log.ToString(), StringComparison.Ordinal);
+        var writer = new StringWriter();
+        var serializer = proc.NewSerializer(writer);
+        serializer.SetOutputProperty(Serializer.Property.OmitXmlDeclaration, "yes");
+        exec.Load30().CallTemplate(null, serializer);
+        Assert.Equal("abc", writer.ToString());
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
