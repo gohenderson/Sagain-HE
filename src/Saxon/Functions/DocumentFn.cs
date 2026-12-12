@@ -245,6 +245,10 @@ public class DocumentFn : SystemFunction
         {
             // Get a Source from the resource resolvers
             var source = ResolveUri(href, baseUri, documentKey.ToString(), c);
+            if (source is EmptySource)
+            {
+                return null;
+            }
             // Java: sourceIsTree(source), for a tree the resolver supplies (NodeSource; the
             // port has no DOMSource), stripped as the stylesheet asks
             var newDoc = source is NodeSource ns

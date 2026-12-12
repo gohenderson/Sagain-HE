@@ -317,8 +317,7 @@ public class SerializerFactory
         var method = properties.GetProperty(OutputKeys.Method);
         if (method is "json" or "adaptive")
         {
-            return receiver as SequenceReceiver
-                ?? throw new NotSupportedException("A receiver that isn't a SequenceReceiver (TreeReceiver) isn't ported yet");
+            return receiver as SequenceReceiver ?? new TreeReceiver(receiver);
         }
         var pipe = receiver.PipelineConfiguration;
         var separator = properties.GetProperty(SaxonOutputKeys.ItemSeparator);

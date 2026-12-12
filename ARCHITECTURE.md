@@ -1185,6 +1185,9 @@ Shape (idiomatic .NET, same behaviour):
   Saxon's Java parser reads them, through the resource resolvers. The Java strips whitespace in
   element-only content declared by a DTD (`IgnorableSpaceStrippingRule`), which isn't ported
   (as for `parse-xml()`).
+- A resource resolver can return `Lib.EmptySource.Instance` for a document it won't supply, as
+  in the Java: `document()` then returns an empty sequence, `doc()` fails with FODC0002,
+  `doc-available()` is false, and an `xsl:include` or `xsl:import` includes an empty module.
 - Only a `StreamSource` from a resource resolver is parsed; one with neither stream nor reader
   is read from its system ID with `ResourceLoader` (so only `file:` URIs), as the Java's XML
   parser opens it. The stream is always closed after parsing.
@@ -1261,8 +1264,9 @@ Shape (idiomatic .NET, same behaviour):
   `ReceiverEvent`, as a class named `Event` would clash with the namespace) holds the events
   back until the first element chooses html, xhtml or xml; its destination is an
   `IUnicodeWriter`, as for the factory, and `Abortable` is its `Abort` method.
-  `XML10ContentChecker` (for XML 1.1 input), `TreeReceiver`, and the
-  validation filter of schema-aware Saxon aren't ported. Saxon-PE's methods aren't in
+  `XML10ContentChecker` (for XML 1.1 input: the port's configuration is XML 1.0 only) and the
+  validation filter of schema-aware Saxon aren't ported. `TreeReceiver` is: a json or adaptive
+  destination that isn't a `SequenceReceiver` gets one, as in the Java. Saxon-PE's methods aren't in
   Saxon-HE. `saxon:next-in-chain` (XSLT) fails as it does in Saxon-HE:
   `PrepareNextStylesheet` throws the "requires Saxon-PE" `LicenseException`.
 - A user-defined method, a class the Java loads by name, isn't loaded (SECURITY.md): it is
@@ -1675,7 +1679,8 @@ New in the port:
   ([SECURITY.md](SECURITY.md)). `BuildDocumentTree(Source, ParseOptions)` is the Java's: the
   options' defaults come from the configuration, the tree is of the options' model, and the
   events go through `Sender.Send` with the options' stripper and filters. As in the Java, a
-  `NodeSource` is copied into a new tree. A `StreamSource`'s stream and reader are always
+  `NodeSource` is copied into a new tree; a node of another configuration goes through a
+  `NamePoolConverter`, since each configuration has its own name pool. A `StreamSource`'s stream and reader are always
   closed afterwards: the Java's XML parser closes what it reads, and an `XmlReader` doesn't.
 - `Functions.JavaUri` parses and resolves URIs as `java.net.URI` does (server-based and
   registry-based authorities, IPv4 and IPv6 hosts, ports, escapes, `resolve`, `normalize`,

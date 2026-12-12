@@ -209,6 +209,13 @@ public static class Sender
             throw new ArgumentNullException(nameof(location));
         }
         var pipe = receiver.PipelineConfiguration;
+        var targetNamePool = pipe.Configuration.NamePool;
+        if (top.Configuration.NamePool != targetNamePool)
+        {
+            // This allows a document in one Configuration to be copied to another, changing
+            // name codes as necessary
+            receiver = new NamePoolConverter(receiver, top.Configuration.NamePool, targetNamePool);
+        }
         var copier = new LocationCopier(top.NodeKind == Type.SaxonType.Document, location.SystemId);
         pipe.CopyInformee = copier.NotifyElementNode;
         receiver.Open();

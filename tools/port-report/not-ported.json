@@ -2,19 +2,11 @@
   "$comment": "Whole Java files the port leaves out on purpose, or hasn't ported yet, with the reason (tools/port-report/README.md, \"Left out\"). Key: the Java path relative to java/src/main/java (net/sf/saxon/Foo.java), or a package ending in \"/\". Value: the reason as a string (left out), or {\"reason\": \"...\", \"yet\": true} for a file still to port. The port report shows a left-out file as \"Left out\" and one still to port as \"Missing feature\". Name where the reason is written down (ARCHITECTURE.md) when there is one. Members of a ported file go in the C# file's doc comment instead: \"Not ported: <c>member</c> (reason).\"",
   "net/sf/saxon/event/CopyInformee.java": "A Java functional interface: the port uses a .NET delegate (PipelineConfiguration.CopyInformee is a Func<INodeInfo, object?>)",
   "net/sf/saxon/event/LineNumberRetainer.java": "Adjusts the locations a SAX parser reports: the port parses with XmlReader, which reports the start of each event",
-  "net/sf/saxon/event/NamePoolConverter.java": {
-    "reason": "Copying a node into a builder of another Configuration (Sender.SendDocumentInfo) keeps the old NamePool's fingerprints",
-    "yet": true
-  },
   "net/sf/saxon/event/PathMaintainer.java": "Nothing in Saxon-HE uses it (a diagnostic filter)",
   "net/sf/saxon/event/ProxyReceiverWithExpandedStreamResult.java": "Carries a JAXP StreamResult down the serializer pipeline: the port's destinations open their own streams (SerializerFactory)",
   "net/sf/saxon/event/ReceiverWithOutputProperties.java": "A marker interface with one implementation, Emitter, which has its members (Emitter.cs)",
   "net/sf/saxon/event/SinkOutputter.java": "Nothing in Saxon-HE uses it",
   "net/sf/saxon/event/TransformerReceiver.java": "JAXP's TransformerHandler as a Receiver: its one Saxon-HE use, TimingTraceListener, builds the document and transforms it directly",
-  "net/sf/saxon/event/TreeReceiver.java": {
-    "reason": "SerializerFactory throws NotSupportedException for a json or adaptive destination that isn't a SequenceReceiver",
-    "yet": true
-  },
   "net/sf/saxon/event/Valve.java": "Diverts a compiled (SEF) package while reading a stylesheet: loading SEF packages isn't ported (ARCHITECTURE.md)",
   "net/sf/saxon/expr/CallableDelegate.java": "A wrapper that lets Saxonica's C# transpiler pass a lambda where Java takes an interface: the port takes a .NET delegate (CallableFunction takes the delegate)",
   "net/sf/saxon/expr/ErrorIterator.java": "Nothing in Saxon-HE uses it (Java's way round checked exceptions)",
@@ -49,10 +41,6 @@
   "net/sf/saxon/functions/registry/ExtensionFunctionFactory.java": "A marker for Java and .NET reflexive extension functions (Saxon-PE)",
   "net/sf/saxon/functions/registry/OnDemandFunctionSet.java": "Loads a function library's Java class when first used: Nothing in Saxon-HE uses it, and the port has no class loading",
   "net/sf/saxon/lib/ChainedEntityResolver.java": "SAX (Java's XML API): .NET has XmlReader",
-  "net/sf/saxon/lib/EmptySource.java": {
-    "reason": "A resolver can't make doc() or document() return an empty sequence",
-    "yet": true
-  },
   "net/sf/saxon/lib/ErrorReporterToListener.java": "JAXP (Java's XML API): reports to a JAXP ErrorListener",
   "net/sf/saxon/lib/ExternalObjectModel.java": "Plug-in Java XML object models (DOM, JDOM, XOM): the adapters are left out, and the port's LINQ to XML wrappers are built in",
   "net/sf/saxon/lib/IDynamicLoader.java": "Java class loading: the port is the .NET platform",

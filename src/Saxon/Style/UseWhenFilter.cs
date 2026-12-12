@@ -229,6 +229,11 @@ public class UseWhenFilter : ProxyReceiver
         var source = request.Resolve(resolver, config.ResourceResolver, new DirectResourceResolver(config))
                      ?? throw new XPathException("Unable to resolve " + elemName.DisplayName + " stylesheet URI " + href, "XTSE0165")
                          .WithLocation(location);
+        if (source is EmptySource)
+        {
+            source = new StreamSource(
+                new StringReader("<xsl:transform version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'/>"), null);
+        }
         try
         {
             var includedDoc = StylesheetModule.LoadStylesheetModule(source, false, _compilation, newPrecedence);

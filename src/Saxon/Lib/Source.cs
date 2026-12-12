@@ -14,7 +14,7 @@ namespace Saxon.Lib;
 public abstract class Source
 {
     /// <summary>The resource's absolute URI, or null.</summary>
-    public string? SystemId { get; set; }
+    public virtual string? SystemId { get; set; }
 }
 
 /// <summary>
