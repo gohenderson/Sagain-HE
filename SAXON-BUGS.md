@@ -139,7 +139,7 @@ a test (CLAUDE.md).
 | 120 | `query/XQueryParser.parseOptionDeclaration` | `declare option saxon:memo-function "true"` warns that it is ignored under Saxon-HE, then makes the next function a memo function anyway | [#116] | No |
 | 121 | `lib/ParseOptions.withTreeModel` and `merge` | Write the tree model under a key nothing reads, so `withTreeModel` does nothing and `merge` drops the other options' tree model | [#124] | No |
 | 122 | `lib/ParseOptions.merge` | Sets `useXsiSchemaLocation` where it means `addCommentsAfterValidationErrors`, so the other options' request for comments is lost | [#124] | No |
-| 123 | `value/NestedIntegerValue(String)` | Parses the string and drops the result, so the value's `toString` and `compareTo` throw `NullPointerException` | [#144] | No |
+| 123 | `value/NestedIntegerValue(String)` | Parses the string and drops the result, so the value's `toString` and `compareTo` throw `NullPointerException` | [#145] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2188,4 +2188,4 @@ owner of this repository.
 [#106]: https://github.com/gohenderson/Sagain-HE/pull/106
 [#116]: https://github.com/gohenderson/Sagain-HE/pull/116
 [#124]: https://github.com/gohenderson/Sagain-HE/pull/124
-[#144]: https://github.com/gohenderson/Sagain-HE/pull/144
+[#145]: https://github.com/gohenderson/Sagain-HE/pull/145
