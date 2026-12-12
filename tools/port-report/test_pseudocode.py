@@ -26,6 +26,16 @@ class SameLogic(unittest.TestCase):
     def same(self, j, c, jp="Object x", cp="object x"):
         self.assertEqual(java(j, jp), cs(c, cp))
 
+    def test_implicit_super_calls(self):
+        # Java's "super();" and C#'s ": base()" are what both languages do with neither.
+        j = P.text(P.Source("class A extends B {\n  A(int c) {\n    super();\n    code = c;\n  }\n}\n", False).body(2, "A"))
+        c1 = P.text(P.Source("class A : B\n{\n  A(int c)\n  {\n    Code = c;\n  }\n}\n", True).body(3, "A"))
+        c2 = P.text(P.Source("class A : B\n{\n  A(int c)\n    : base()\n  {\n    Code = c;\n  }\n}\n", True).body(3, "A"))
+        self.assertEqual(j, c1)
+        self.assertEqual(j, c2)
+        with_args = P.text(P.Source("class A extends B {\n  A(int c) {\n    super(c);\n  }\n}\n", False).body(2, "A"))
+        self.assertIn("super", with_args)
+
     def test_getters_and_collections(self):
         self.same("return foo.getBar().size();", "return foo.Bar.Count;")
         self.same("return list.get(0).isEmpty();", "return list[0].IsEmpty;")

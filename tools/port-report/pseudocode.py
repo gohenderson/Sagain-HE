@@ -83,6 +83,11 @@ CS_PATTERNS = ("constant_pattern", "declaration_pattern", "recursive_pattern", "
                "discard", "parenthesized_pattern")
 
 
+
+def _has_arguments(args):
+    """Whether a call's argument list has any arguments (comments aside)."""
+    return args is not None and any(c.type not in COMMENTS for c in args.named_children)
+
 class _Out:
     def __init__(self):
         self.lines = []  # [(indent, [tokens])]
@@ -235,8 +240,10 @@ class _Lowerer:
             if c.type == "constructor_initializer":
                 self.had_body = True
                 kw = "this" if any(k.type == "this" for k in c.children) else "super"
-                self.o.t(kw)
                 args = next((k for k in c.named_children if k.type == "argument_list"), None)
+                if kw == "super" and not _has_arguments(args):
+                    continue  # ": base()" is what C# does anyway
+                self.o.t(kw)
                 self.args(args)
                 self.o.nl()
         body = n.child_by_field_name("body")
@@ -288,8 +295,12 @@ class _Lowerer:
             return
         if t == "explicit_constructor_invocation":
             ctor = n.child_by_field_name("constructor")
-            o.t("this" if ctor is not None and ctor.type == "this" else "super")
-            self.args(n.child_by_field_name("arguments"))
+            kw = "this" if ctor is not None and ctor.type == "this" else "super"
+            args = n.child_by_field_name("arguments")
+            if kw == "super" and not _has_arguments(args):
+                return  # "super()" is what Java does anyway, and C# too
+            o.t(kw)
+            self.args(args)
         elif t == "local_variable_declaration":
             self.declarators(n)
         elif t == "local_declaration_statement":

@@ -13,24 +13,30 @@ namespace Saxon;
 /// </summary>
 public class CommandExitException : Api.CommandExitException
 {
+    // Each constructor sets the code itself, as the Java's do; the code is kept in the
+    // Api.CommandExitException base, where SaxonCS's API has it. The Java's constructor with
+    // enableSuppression and writableStackTrace isn't ported: .NET exceptions have neither.
+
     /// <summary>Creates the exception with exit code 1.</summary>
     public CommandExitException()
     {
+        Code = 1;
     }
 
     /// <summary>Creates the exception with an exit code.</summary>
     /// <param name="code">The exit code.</param>
     public CommandExitException(int code)
-        : base(code, "")
     {
+        Code = code;
     }
 
     /// <summary>Creates the exception with an exit code and a message.</summary>
     /// <param name="code">The exit code.</param>
     /// <param name="message">The message.</param>
     public CommandExitException(int code, string message)
-        : base(code, message)
+        : base(message)
     {
+        Code = code;
     }
 
     /// <summary>Creates the exception with exit code 1 and a message.</summary>
@@ -38,6 +44,7 @@ public class CommandExitException : Api.CommandExitException
     public CommandExitException(string message)
         : base(message)
     {
+        Code = 1;
     }
 
     /// <summary>Creates the exception with exit code 1, a message and a cause.</summary>
@@ -46,5 +53,6 @@ public class CommandExitException : Api.CommandExitException
     public CommandExitException(string message, Exception innerException)
         : base(message, innerException)
     {
+        Code = 1;
     }
 }
