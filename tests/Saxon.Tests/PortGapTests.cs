@@ -265,4 +265,20 @@ public class PortGapTests
                     new StringReader("module namespace m='urn:m'; declare function m:f() { 42 };"), "urn:m"))
                 : null;
     }
+
+    [Fact]
+    public void ANodeTypeWithAUnionOfNamesNormalizesToAChoiceOfTypes()
+    {
+        // Java NamedXNodeType.normalizeItemType: element(a|b) is element(a) | element(b).
+        var config = _proc.Implementation;
+        var a = new Saxon.Pattern.QName.LocalQNameTest("a");
+        var b = new Saxon.Pattern.QName.LocalQNameTest("b");
+        var type = new Saxon.Type.GNode.NamedXNodeType(
+            Saxon.Type.SaxonType.Element, new Saxon.Pattern.UnionQNameTest(a, b), config);
+        var choice = Assert.IsType<ChoiceItemType>(type.NormalizeItemType());
+        Assert.Equal(2, choice.MemberTypes.Count);
+        var names = choice.MemberTypes.Cast<Saxon.Type.GNode.NamedXNodeType>().Select(t => t.QNameTest).ToList();
+        Assert.Contains(a, names);
+        Assert.Contains(b, names);
+    }
 }
