@@ -815,6 +815,10 @@ public static class ExpressionTool
                 }
             }
         }
+        if (exp is Instruct.LocalParam { SlotNumber: < 0 } param)
+        {
+            param.SlotNumber = nextFree++;
+        }
         if (exp is Flwor.FlworExpression flwor)
         {
             foreach (var c in flwor.ClauseList)

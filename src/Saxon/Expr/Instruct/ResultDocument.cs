@@ -239,6 +239,29 @@ public class ResultDocument : Instruction, IContextOriginator
         context.CurrentOutputUri = savedOutputUri;
     }
 
+    /// <summary>With timing on, logs where a secondary result is written.</summary>
+    /// <param name="context">The dynamic context.</param>
+    /// <param name="result">The receiver for the result.</param>
+    public static void TraceDestination(IXPathContext context, IReceiver result)
+    {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        if (result is null)
+        {
+            throw new ArgumentNullException(nameof(result));
+        }
+        var config = context.Configuration;
+        if (config.IsTiming)
+        {
+            // The Java names a StreamResult, SAXResult or DOMResult without a system ID; a
+            // receiver is none of those, so it's named by its class.
+            var dest = result.SystemId ?? result.GetType().FullName;
+            config.Logger.LogInfo("Writing to " + dest);
+        }
+    }
+
     /// <summary>Opens the destination of the result document.</summary>
     /// <param name="context">The dynamic context.</param>
     /// <returns>An opened outputter writing to the destination.</returns>
@@ -284,6 +307,7 @@ public class ResultDocument : Instruction, IContextOriginator
             {
                 var resolver = controller.ResultDocumentResolver ?? StandardResultDocumentResolver.Instance;
                 output = MakeReceiver(hrefValue, StaticBaseUriString, context, resolver, serParams, IsResolveAgainstStaticBase);
+                TraceDestination(context, output);
             }
             catch (XPathException e)
             {

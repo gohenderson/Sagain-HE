@@ -523,6 +523,68 @@ public class PortGapTests
         Assert.Equal(expected, string.Join(",", found));
     }
 
+    [Fact]
+    public void AnEvaluatedClosureIsDepictedByItsValue()
+    {
+        // Java Err.depictSequence: a SingletonClosure or MemoClosure is described by its value
+        // once it has been evaluated, and as not yet evaluated before that.
+        var context = new XPathContextMajor(null, new Executable(_proc.Implementation));
+        var many = _proc.NewXPathCompiler().Compile("1 to 3").UnderlyingExpression.InternalExpression;
+        var memo = new MemoClosure(many, many.MakeElaborator().ElaborateForPull(), context);
+        Assert.Equal("(*not-yet-evaluated sequence*)", Saxon.Trans.Err.DepictSequence(memo));
+        var all = memo.Reduce();
+        Assert.Equal(Saxon.Trans.Err.DepictSequence(all), Saxon.Trans.Err.DepictSequence(memo));
+        var one = _proc.NewXPathCompiler().Compile("42").UnderlyingExpression.InternalExpression;
+        var single = new SingletonClosure(one, one.MakeElaborator().ElaborateForPull(), context);
+        Assert.Equal("(*not-yet-evaluated singleton*)", Saxon.Trans.Err.DepictSequence(single));
+        var item = single.AsItem()!;
+        Assert.Equal(Saxon.Trans.Err.Depict(item), Saxon.Trans.Err.DepictSequence(single));
+    }
+
+    [Fact]
+    public void AllocatingSlotsGivesALocalParamWithoutOneTheNextSlot()
+    {
+        // Java ExpressionTool.allocateSlots: a LocalParam whose slot number is still negative
+        // takes the next free slot.
+        var param = new LocalParam();
+        Assert.Equal(6, ExpressionTool.AllocateSlots(param, 5, null));
+        Assert.Equal(5, param.SlotNumber);
+        Assert.Equal(6, ExpressionTool.AllocateSlots(param, 6, null));
+        Assert.Equal(5, param.SlotNumber);
+    }
+
+    [Fact]
+    public void WithTimingASecondaryResultLogsWhereItIsWritten()
+    {
+        // Java ResultDocument.processLeft calls traceDestination, which, with timing on, logs
+        // "Writing to" and the destination's system ID.
+        var config = new Configuration { IsTiming = true };
+        var log = new StringWriter();
+        config.Logger = new StandardLogger(log);
+        var pss = Saxon.Style.Compilation.CompileSingletonPackage(config, new Saxon.Trans.CompilerInfo(config),
+            new StreamSource(new StringReader(
+                "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+                "<xsl:template name='xsl:initial-template'><xsl:result-document href='second.xml'><a/></xsl:result-document></xsl:template>" +
+                "</xsl:stylesheet>"), "file:///t/s.xsl"));
+        var controller = pss.NewController();
+        controller.InitializeController(new GlobalParameterSet());
+        controller.BaseOutputUri = "file:/out/principal.xml";
+        controller.ResultDocumentResolver = new SinkResolver();
+        var output = new Saxon.Event.Sink(controller.MakePipelineConfiguration());
+        controller.CallTemplate(new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template"), output);
+        Assert.Contains("Writing to file:/out/second.xml", log.ToString(), StringComparison.Ordinal);
+    }
+
+    private sealed class SinkResolver : Saxon.Lib.IResultDocumentResolver
+    {
+        public Saxon.Event.IReceiver Resolve(IXPathContext context, string href, string? baseUri,
+            Saxon.Serialize.SerializationProperties properties) =>
+            new Saxon.Event.Sink(context.Controller!.MakePipelineConfiguration())
+            {
+                SystemId = Saxon.Lib.StandardResultDocumentResolver.ResolveUri(href, baseUri),
+            };
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
