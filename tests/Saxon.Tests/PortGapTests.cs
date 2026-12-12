@@ -281,4 +281,20 @@ public class PortGapTests
         Assert.Contains(a, names);
         Assert.Contains(b, names);
     }
+
+    [Fact]
+    public void TracingExternalFunctionsLogsTheSearchForAFunction()
+    {
+        // Java FunctionLibraryList.bind: with TRACE_EXTERNAL_FUNCTIONS, the search for a function
+        // in a namespace that isn't reserved is logged.
+        var proc = new Processor();
+        var log = new StringWriter();
+        proc.Implementation.Logger = new StandardLogger(log);
+        proc.Implementation.SetConfigurationProperty(Saxon.Lib.Feature.TraceExternalFunctions, true);
+        proc.NewXQueryCompiler().Compile("declare function local:f() { 1 }; local:f(), count(())");
+        var text = log.ToString();
+        Assert.Contains("Looking for function Q{http://www.w3.org/2005/xquery-local-functions}f#0", text);
+        Assert.Contains("Trying ", text);
+        Assert.DoesNotContain("count", text);
+    }
 }
