@@ -1890,11 +1890,16 @@ Differences:
 - A sort key with a `data-type` (XSLT's `xsl:sort`) uses `TextComparer` or `NumericComparer`
   (`NumericComparer11` for XSD 1.1), ported with XSLT.
 
+Saxon's `trace` clause (`for $x in 1 to 3 trace $x return $x`) is ported as
+`DiagnosticClause` and `DiagnosticClausePull`, without `DiagnosticClausePush`: it writes each
+tuple's items to the trace function's destination. As FLWOR expressions are always pulled, its
+lines are labelled `FLWOR<-` where the Java's push mode (the `Query` command's top-level
+expression, for one) writes `FLWOR->`; the tuple and item numbers and the items are the same.
+
 Not ported yet: XQuery 4.0's clauses (`for member`, `for key`/`value`, `while`, and
-destructuring `let`), which throw `NotSupportedException`; Saxon's `trace` clause
-(`DiagnosticClause`); and `FLWORExpression`'s streaming and export (`explain`) methods. The
-tracing code injector is ported (`TraceClause`, `TraceClausePull` and `ClauseInfo`; see
-`trace`), without `TraceClausePush`.
+destructuring `let`), which throw `NotSupportedException`; and `FLWORExpression`'s streaming
+and export (`explain`) methods. The tracing code injector is ported (`TraceClause`,
+`TraceClausePull` and `ClauseInfo`; see `trace`), without `TraceClausePush`.
 
 Checked against the Java: the FLWOR, `order by`, `group by` and window sections of
 `QueryReference.inputs.txt`; QT3's `prod-ForClause`, `prod-LetClause`, `prod-WhereClause`,
@@ -1909,6 +1914,10 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `WindowClausePull.nextTuple` checks a window against the window variable's type only when it
   passes the window to `despatch`, so a window that ends in the same step as an earlier one is
   given out unchecked; the port checks every window before giving it out.
+- `DiagnosticClausePull.nextTuple` (and `DiagnosticClausePush.processTuple`) writes to the trace
+  function's destination without testing for null, so a `trace` clause fails with
+  `NullPointerException` when the destination is set to null; the port writes nothing, as
+  `fn:trace` does (the test is in `PortGapTests`).
 
 ### `net.sf.saxon.expr.instruct` and `event`: node constructors and push evaluation
 

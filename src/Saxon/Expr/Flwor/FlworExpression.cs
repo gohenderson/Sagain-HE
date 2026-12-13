@@ -234,6 +234,7 @@ public class FlworExpression : Expression
         if (options.IsSet(OptimizerOptions.InlineVariables))
         {
             bool tryAgain;
+            var changed = false;
             do
             {
                 tryAgain = false;
@@ -269,9 +270,21 @@ public class FlworExpression : Expression
                         }
                     }
                 }
+                changed |= tryAgain;
             }
             while (tryAgain);
-            // (The Java then removes trace clauses left next to each other; tracing isn't ported.)
+
+            // If changed, removes any trace clauses left next to each other.
+            if (changed)
+            {
+                for (var i = _clauses.Count - 1; i >= 1; i--)
+                {
+                    if (_clauses[i].ClauseKey == Clause.ClauseName.Trace && _clauses[i - 1].ClauseKey == Clause.ClauseName.Trace)
+                    {
+                        _clauses.RemoveAt(i);
+                    }
+                }
+            }
         }
 
         var depends = _clauses.Any(w => w is WhereClause wc && w.IsRepeated && ExpressionTool.DependsOnFocus(wc.Predicate));

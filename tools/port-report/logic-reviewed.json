@@ -5580,8 +5580,8 @@
       "why": "Same logic: Add as the operand processor; nothing to wrap"
     },
     "FLWORExpression.optimize": {
-      "diff": "1d95053409",
-      "why": "Same logic: the trace clause isn't ported (ARCHITECTURE.md), so there are no adjacent trace clauses to remove; Any for the loops"
+      "diff": "82233db590",
+      "why": "Same logic: Any for the loops; the adjacent trace clauses are removed as in the Java"
     },
     "FLWORExpression.rewriteForOrLet": {
       "diff": "60d3d7b68b",
@@ -17560,8 +17560,8 @@
       "why": "Same logic: the pragma's name is its first token (Substring takes a length, hence -4)"
     },
     "XQueryParser.parseFLWORExpression": {
-      "diff": "e5a259482b",
-      "why": "Documented: XQuery 4.0's clauses and Saxon's trace clause (DiagnosticClause) aren't ported yet and throw NotSupportedException (ARCHITECTURE.md)"
+      "diff": "ece446c888",
+      "why": "Documented: XQuery 4.0's clauses aren't ported yet and throw NotSupportedException (ARCHITECTURE.md); the trace clause is the same"
     },
     "XQueryParser.parseForClause": {
       "diff": "67c915a58a",
@@ -17678,6 +17678,10 @@
     "XQueryParser.parseTextNodeConstructor": {
       "diff": "b85da03d07",
       "why": "Same logic: the port's names"
+    },
+    "XQueryParser.parseTraceClause": {
+      "diff": "ef9a8f7ff4",
+      "why": "Same logic: IsRepeated for setRepeated"
     },
     "XQueryParser.parseTryCatchExpression": {
       "diff": "8f81492eeb",

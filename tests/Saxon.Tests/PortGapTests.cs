@@ -1535,6 +1535,106 @@ public class PortGapTests
         Assert.StartsWith(start, logger.Lines[0], StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void AFlworTraceClauseWritesEachTuplesItems()
+    {
+        // Java XQueryParser.parseTraceClause and DiagnosticClausePull.nextTuple: Saxon's trace
+        // clause writes the items of its expression for each tuple. The lines are what the Java
+        // reference gives for count(...), which pulls the tuples.
+        var logger = new ListLogger();
+        var ev = _proc.NewXQueryCompiler().Compile("count(for $x in 1 to 3 trace ($x, 'a') return $x)").Load();
+        ev.TraceFunctionLogger = logger;
+        Assert.Equal("3", ev.EvaluateSingle()!.ToString());
+        Assert.Equal(
+            ["FLWOR<- 1/1: xs:integer: 1", "FLWOR<- 1/2: xs:string: a", "FLWOR<- 2/1: xs:integer: 2",
+             "FLWOR<- 2/2: xs:string: a", "FLWOR<- 3/1: xs:integer: 3", "FLWOR<- 3/2: xs:string: a"],
+            logger.Lines);
+    }
+
+    [Fact]
+    public void AFlworTraceClauseWithNoTraceDestinationWritesNothing()
+    {
+        // Java DiagnosticClausePull.nextTuple passes the trace function's destination to
+        // Trace.traceItem without testing it for null, so with the destination set to null the
+        // Java reference fails with NullPointerException (SAXON-BUGS.md 135). The port writes
+        // nothing, as fn:trace does.
+        var ev = _proc.NewXQueryCompiler().Compile("count(for $x in 1 to 3 trace $x return $x)").Load();
+        ev.TraceFunctionLogger = null;
+        Assert.Equal("3", ev.EvaluateSingle()!.ToString());
+    }
+
+    [Fact]
+    public void InliningALetClauseLeavesNoTraceClausesNextToEachOther()
+    {
+        // Java FLWORExpression.optimize: after inlining or removing let clauses, removes a trace
+        // clause that follows another, so the clause before the let isn't traced twice. The
+        // Java reference's listener sees these events.
+        var compiler = _proc.NewXQueryCompiler();
+        compiler.CompileWithTracing = true;
+        var ev = compiler.Compile(
+            "declare function local:f() { for $x in 1 to 2 let $y := $x where $x gt 0 return $y }; local:f()").Load();
+        var recorder = new ClauseRecorder();
+        ev.TraceListener = recorder;
+        Assert.Equal("1 2", string.Join(" ", ev.Evaluate().Select(i => i.ToString())));
+        string[] tuple = ["enter {condition=. gt 0}", "enter {var=$x}", "leave", "leave"];
+        Assert.Equal([.. tuple, .. tuple, .. tuple], recorder.Events);
+    }
+
+    private sealed class ClauseRecorder : ITraceListener
+    {
+        public List<string> Events { get; } = [];
+
+        public void SetOutputDestination(Logger stream)
+        {
+        }
+
+        public void Open(Controller controller)
+        {
+        }
+
+        public void Close()
+        {
+        }
+
+        public void Enter(Saxon.Trace.ITraceable instruction, IDictionary<string, object?> properties, IXPathContext context)
+        {
+            if (instruction is Saxon.Expr.Flwor.ClauseInfo)
+            {
+                Events.Add("enter {" + string.Join(", ", properties.Select(p => p.Key + "=" + p.Value)) + "}");
+            }
+        }
+
+        public void Leave(Saxon.Trace.ITraceable instruction)
+        {
+            if (instruction is Saxon.Expr.Flwor.ClauseInfo)
+            {
+                Events.Add("leave");
+            }
+        }
+
+        public void StartCurrentItem(IItem currentItem)
+        {
+        }
+
+        public void EndCurrentItem(IItem currentItem)
+        {
+        }
+
+        public object? Checkpoint() => null;
+
+        public void Recover(object? checkpoint, Saxon.Trans.XPathException err)
+        {
+        }
+
+        public void StartRuleSearch()
+        {
+        }
+
+        public void EndRuleSearch(object rule, Saxon.Trans.Mode mode, IItem item)
+        {
+        }
+    }
+
     private sealed class ListLogger : Logger
     {
         public List<string> Lines { get; } = [];
