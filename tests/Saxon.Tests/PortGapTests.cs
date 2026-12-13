@@ -1090,6 +1090,32 @@ public class PortGapTests
         Assert.IsType<Atomizer>(kept.Simplify());
     }
 
+    [Fact]
+    public void AnAxisStepWhoseTestOverlapsTheAxisGetsTheirIntersectionAsItsType()
+    {
+        // Java AxisExpression.checkPlausibility: when the axis's target type overlaps the node test
+        // without subsuming it, the step's item type is their intersection (a CombinedNodeTest).
+        // The port threw NotSupportedException. The type is the Java reference's.
+        var config = new Configuration();
+        var env = new IndependentContext(config);
+        env.SetOptimizerOptions(new OptimizerOptions("lvmtd")); // with void expressions, which run the check
+        var step = new AxisExpression(AxisInfo.Attribute, Saxon.Pattern.MultipleNodeKindTest.DocElemAttr);
+        step.SetRetainedStaticContext(env.MakeRetainedStaticContext());
+        var checkedStep = step.TypeCheck(ExpressionVisitor.Make(env), config.MakeContextItemStaticInfo(Saxon.Type.GNode.NodeKindType.Element));
+        Assert.IsType<AxisExpression>(checkedStep);
+        Assert.Equal("attribute()", checkedStep.ItemType.ToString());
+    }
+
+    [Fact]
+    public void TheFunctionUTypesItemTypeIsAnyFunction()
+    {
+        // Java UType.toItemType(PrimitiveUType) gives AnyFunctionType for FUNCTION (the port gave
+        // item()); EXTENSION gives item(). The types are the Java reference's.
+        Assert.Equal("function(*)", UType.ToItemType(PrimitiveUType.Function).ToString());
+        Assert.Equal("function(*)", UType.Function.ToItemType().ToString());
+        Assert.Equal("item()", UType.ToItemType(PrimitiveUType.Extension).ToString());
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
