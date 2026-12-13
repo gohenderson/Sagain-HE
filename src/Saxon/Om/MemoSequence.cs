@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr;
+using Saxon.Expr.Elab;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Value;
@@ -16,10 +17,6 @@ namespace Saxon.Om;
 /// and by more than one reader at a time, without evaluating anything twice. (Java
 /// <c>MemoSequence</c>.)
 /// </summary>
-/// <remarks>
-/// Not yet ported: <c>setLearningEvaluator</c>, which tells the evaluator of a variable when
-/// it has been read to the end (<c>expr.LearningEvaluator</c>).
-/// </remarks>
 public class MemoSequence : ISequence
 {
     private const string AlreadyFailed = "Attempting to read a local variable when an error in that variable has already been reported";
@@ -50,6 +47,25 @@ public class MemoSequence : ISequence
     internal int Used { get; private set; }
 
     internal MemoState State { get; set; } = MemoState.Unread;
+
+    private LearningEvaluator? _learningEvaluator;
+    private int _serialNumber;
+
+    /// <summary>
+    /// Sets the evaluator to tell when the sequence has been read to the end, which it uses to
+    /// switch from lazy to eager evaluation.
+    /// </summary>
+    /// <param name="caller">The learning evaluator.</param>
+    /// <param name="serialNumber">The serial number of the closure, for the evaluator.</param>
+    public void SetLearningEvaluator(LearningEvaluator caller, int serialNumber)
+    {
+        _learningEvaluator = caller;
+        _serialNumber = serialNumber;
+    }
+
+    // Tells the learning evaluator that the sequence was read to the end. Only completion is
+    // reported, or constructs like "if (!empty(x)) then x" would report more than once.
+    internal void ReportCompletion() => _learningEvaluator?.ReportCompletion(_serialNumber);
 
     /// <summary>The first item, or null.</summary>
     /// <exception cref="XPathException">Evaluating the first item failed.</exception>
@@ -243,6 +259,7 @@ public sealed class ProgressiveIterator : ILastPositionFinder, IGroundedIterator
                     container.State = MemoSequence.MemoState.AllRead;
                     container.Condense();
                     _position = -2;
+                    container.ReportCompletion();
                     return null;
                 }
             }
@@ -346,8 +363,12 @@ public sealed class ProgressiveIterator : ILastPositionFinder, IGroundedIterator
             new ReadOnlyListSlice<IItem>(container.Reservoir!, _position + 1, container.Used - (_position + 1)));
     }
 
-    /// <summary>Does nothing (the Java tells the learning evaluator, which isn't ported yet).</summary>
+    /// <summary>Tells the learning evaluator, if the sequence has been read to the end.</summary>
     public void Dispose()
     {
+        if (MemoSequence.State == MemoSequence.MemoState.AllRead)
+        {
+            MemoSequence.ReportCompletion();
+        }
     }
 }

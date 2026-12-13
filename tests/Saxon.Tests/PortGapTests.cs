@@ -1116,6 +1116,41 @@ public class PortGapTests
         Assert.Equal("item()", UType.ToItemType(PrimitiveUType.Extension).ToString());
     }
 
+    [Fact]
+    public void APathThatStartsWithDocKeepsItsFilterOnTheLastStep()
+    {
+        // Java SlashExpression.optimize: a/b[filter] becomes (a/b)[filter], to help indexing,
+        // unless the path starts with doc() or document() (for streaming). The port made the
+        // rewrite for doc() paths too. The expression classes are the Java reference's.
+        var ev = new XPathEvaluator(new Configuration());
+        Assert.IsType<SlashExpression>(ev.CreateExpression("doc('file:///x.xml')/a/b[@c]").InternalExpression);
+        Assert.IsType<FilterExpression>(ev.CreateExpression("/a/b[@c]").InternalExpression);
+    }
+
+    [Fact]
+    public void AVariableReadToTheEndTenTimesIsThenEvaluatedEagerly()
+    {
+        // Java MemoClosure.makeSequence gives the learning evaluator to its MemoSequence, which
+        // reports when it has been read to the end (MemoSequence.ProgressiveIterator.next and
+        // close); after ten complete reads the evaluator switches to eager evaluation. The port's
+        // MemoSequence didn't report, so evaluation stayed lazy. The Java reference gives nine
+        // more MemoClosures and then a grounded value.
+        var xe = new XPathEvaluator(new Configuration()).CreateExpression("(1 to 5) ! (. * 2)");
+        var e = xe.InternalExpression;
+        var ctx = xe.CreateDynamicContext().XPathContextObject;
+        var le = Saxon.Expr.Elab.LearningEvaluator.MakeLearningEvaluator(e, e.MakeElaborator().Lazily(true, false));
+        for (var i = 0; i < 10; i++)
+        {
+            var s = le.Evaluate(ctx);
+            Assert.IsType<MemoClosure>(s);
+            var it = s.Iterate();
+            while (it.Next() is not null)
+            {
+            }
+        }
+        Assert.IsAssignableFrom<IGroundedValue>(le.Evaluate(ctx));
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

@@ -600,7 +600,7 @@ Shape (idiomatic .NET, same behaviour):
 
 Not yet ported (they need packages that come later): `GroundedValue.containsNode` and
 `FocusTrackingIterator.getSiblingPosition` (nodes); `Item.isStreamed` (streaming isn't in
-Saxon-HE) and `getLabel` (`ma`); `MemoSequence.setLearningEvaluator` (`expr`);
+Saxon-HE) and `getLabel` (`ma`);
 `AtomizingIterator.setRoleDiagnostic` (`expr.parser.RoleDiagnostic`); `ArrayIterator.OfNodes`,
 `AdjacentTextNodeMergingIterator`, `NodeWrappingAxisIterator` and the other node iterators;
 `TextLinesIterator`, `UnparsedTextIterator` and `SequenceIteratorOverJavaIterator`; the rest of
