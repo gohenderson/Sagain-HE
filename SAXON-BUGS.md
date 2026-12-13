@@ -144,6 +144,7 @@ a test (CLAUDE.md).
 | 125 | `style/StyleElement.getSchemaType` | For a `type` attribute under a schema role with no schema, reports XTSE4045 and then fails with `NullPointerException` | [#184] | No |
 | 126 | `value/IntegerValue.stringToInteger` | For a string of 17 or more characters, takes non-ASCII digits (such as Arabic-Indic ones) and a `-` after a `+`, which the short path and the XSD rules reject | [#192] | No |
 | 127 | `lib/SerializerFactory.injectCharacterMapExpander` | When the stylesheet has a character map but `use-character-maps` is empty, fails with `NullPointerException` | [#200] | No |
+| 128 | `style/UseWhenFilter.processStaticVariable` | A static `xsl:variable` or `xsl:param` with no `name` attribute fails with `NullPointerException` instead of a static error | [#201] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -413,6 +414,24 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Port:** `SerializerFactory.InjectCharacterMapExpander` returns the receiver unchanged when
   there's no expander, so the output is written without a character map (`<out>abc</out>`).
 - **Test:** `PortGapTests.AnEmptyUseCharacterMapsIsNoCharacterMap`.
+- **Reported to Saxonica:** no.
+
+### 128. `UseWhenFilter.processStaticVariable` fails on a static variable with no name
+
+- **Java:** `style/UseWhenFilter.java`, `processStaticVariable`, line 526.
+- **What goes wrong:** static variables and parameters are handled while the stylesheet is
+  read, before the elements are validated. The `name` attribute's value is passed to
+  `StructuredQName.fromLexicalQName` without a null check, so a static `xsl:variable` or
+  `xsl:param` with no `name` fails with a `NullPointerException`, which the `catch` for
+  `XPathException` around it doesn't catch, and the compilation ends with a Java stack trace.
+- **Confirmed:** on the Java reference build: `Transform -it` with a stylesheet holding
+  `<xsl:variable static="yes" select="1"/>` fails with "Cannot invoke String.length() because
+  lexicalName is null" at `StructuredQName.fromLexicalQName`, called from
+  `UseWhenFilter.java:526`.
+- **Port:** `UseWhenFilter.ProcessStaticVariable` treats a missing name as an empty one, so the
+  compilation fails with the static error "Invalid variable name:. Invalid QName {}" (FOCA0002),
+  as for any other invalid name.
+- **Test:** `PortGapTests.AStaticVariableWithNoNameIsAStaticError`.
 - **Reported to Saxonica:** no.
 
 ### 11. `SequenceExtent.Of.subsequence` throws for a negative length
@@ -2266,3 +2285,4 @@ owner of this repository.
 [#184]: https://github.com/gohenderson/Sagain-HE/pull/184
 [#192]: https://github.com/gohenderson/Sagain-HE/pull/192
 [#200]: https://github.com/gohenderson/Sagain-HE/pull/200
+[#201]: https://github.com/gohenderson/Sagain-HE/pull/201
