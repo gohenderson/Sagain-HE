@@ -271,7 +271,7 @@ public abstract class StyleElement : ElementImpl
         {
             if (qName.HasUri(NamespaceUri.Xslt))
             {
-                if (qName.LocalPart == "initial-template" && this is XSLTemplate or XSLCallTemplate)
+                if (qName.LocalPart == "initial-template" && this is XSLTemplate or XSLCallTemplate or XSLAcceptExpose)
                 {
                     return qName;
                 }
