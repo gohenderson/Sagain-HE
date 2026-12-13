@@ -185,7 +185,7 @@ public class VennExpression : BinaryExpression
         Lhs.TypeCheck(visitor, contextInfo);
         Rhs.TypeCheck(visitor, contextInfo);
 
-        // The Java skips these checks when an operand is a pattern; patterns aren't ported yet.
+        // The Java skips these checks for a pattern operand; the port's pattern parser never makes one.
         var opName = Operator.ToDisplayString();
         RoleDiagnostic Role0() => new(RoleDiagnostic.BinaryExpr, opName, 0);
         var lhs2 = tc.StaticTypeCheck(LhsExpression, SequenceType.GNodeSequence, Role0, visitor);
