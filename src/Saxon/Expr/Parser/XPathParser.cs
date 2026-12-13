@@ -4435,7 +4435,7 @@ public class XPathParser
         /// expression that stands alone (<see cref="MakeNestedLocation"/>, SAXON-BUGS.md 25), so
         /// that a message, which adds 1 to a nested location's column, doesn't add it twice.
         /// </summary>
-        public bool CountsColumnsFromOne { get; init; }
+        public bool CountsColumnsFromOne { get; set; }
 
         /// <inheritdoc/>
         public string? SystemId => ContainingLocation.SystemId;
