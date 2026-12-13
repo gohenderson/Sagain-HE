@@ -1829,6 +1829,19 @@ public class PortGapTests
         Assert.Equal("Required type is xs:integer; supplied value has type function", e.Message);
     }
 
+    [Fact]
+    public void TheChoiceOfAnyItemIncludesFunctions()
+    {
+        // Java ChoiceItemType.CHOICE_OF_ANY includes function(*); the port's left it out, so
+        // item() didn't subsume a choice with a function member. On the Java reference,
+        // item() SUBSUMES (element()|function(*)), and the choice is SUBSUMED_BY item().
+        var th = _proc.Implementation.TypeHierarchy;
+        var choice = ChoiceItemType.Of(Saxon.Type.GNode.NodeKindType.Element, AnyFunctionType.Instance);
+        Assert.Equal(Affinity.Subsumes, th.Relationship(AnyItemType.Instance, choice));
+        Assert.Equal(Affinity.SubsumedBy, th.Relationship(choice, AnyItemType.Instance));
+        Assert.Contains(AnyFunctionType.Instance, ChoiceItemType.ChoiceOfAny.MemberTypes);
+    }
+
     private sealed class ListLogger : Logger
     {
         public List<string> Lines { get; } = [];
