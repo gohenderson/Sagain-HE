@@ -329,6 +329,10 @@ public abstract class VariableReference : Expression, IBindingReference
                 {
                     d |= StaticProperty.DependsOnAssignableGlobals;
                 }
+                if (_binding is Instruct.GlobalParam)
+                {
+                    d |= StaticProperty.DependsOnRuntimeEnvironment;
+                }
             }
             else
             {

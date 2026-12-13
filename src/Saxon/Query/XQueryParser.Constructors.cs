@@ -731,7 +731,15 @@ public partial class XQueryParser
             }
             else
             {
-                end = ScanAttributeContent(delim);
+                try
+                {
+                    end = ScanAttributeContent(delim);
+                }
+                catch (XPathException err) when (!err.HasBeenReported)
+                {
+                    Grumble(err.Message);
+                    throw;
+                }
             }
             if (end >= t.Input.Length)
             {

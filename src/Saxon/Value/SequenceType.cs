@@ -43,6 +43,9 @@ public sealed class SequenceType : IEquatable<SequenceType>
     /// <summary><c>xs:anyAtomicType</c>.</summary>
     public static SequenceType SingleAtomic => BuiltInAtomicType.AnyAtomic.One();
 
+    /// <summary><c>xs:untypedAtomic</c>.</summary>
+    public static SequenceType SingleUntypedAtomic => BuiltInAtomicType.UntypedAtomic.One();
+
     /// <summary><c>xs:anyAtomicType?</c>.</summary>
     public static SequenceType OptionalAtomic => BuiltInAtomicType.AnyAtomic.ZeroOrOne();
 
