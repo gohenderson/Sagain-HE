@@ -941,6 +941,21 @@ public class PortGapTests
         Assert.Equal(message, e.Message);
     }
 
+    [Theory]
+    [InlineData("Q{x}f()", true, "Cannot find a 0-argument function named Q{x}f()")]
+    [InlineData("Q{x}f()", false, "Cannot find a 0-argument function named Q{x}f(). External function calls have been disabled")]
+    [InlineData("string(1,2,3,4,5,6,7)", true, "Cannot find a 7-argument function named Q{http://www.w3.org/2005/xpath-functions}string(). The namespace URI and local name are recognized, but the number of arguments is wrong")]
+    [InlineData("string(1,2,3,4,5,6,7)", false, "Cannot find a 7-argument function named Q{http://www.w3.org/2005/xpath-functions}string(). External function calls have been disabled")]
+    public void AMissingFunctionSaysWhenExternalFunctionsAreDisabled(string xpath, bool allow, string message)
+    {
+        // Java XPathParser.reportMissingFunction says "External function calls have been
+        // disabled" instead of the other explanations when ALLOW_EXTERNAL_FUNCTIONS is off. The
+        // messages are the Java reference's.
+        var config = new Configuration { AllowExternalFunctions = allow };
+        var e = Assert.ThrowsAny<Saxon.Trans.XPathException>(() => new XPathEvaluator(config).CreateExpression(xpath));
+        Assert.Equal(message, e.Message);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
