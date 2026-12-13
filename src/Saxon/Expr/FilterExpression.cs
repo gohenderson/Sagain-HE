@@ -788,6 +788,10 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
                 return StaticProperty.AllowsZeroOrOne;
             }
         }
+        if (Filter is IsLastExpression { Condition: true })
+        {
+            return StaticProperty.AllowsZeroOrOne;
+        }
         if (!Value.Cardinality.AllowsMany(Base.Cardinality))
         {
             return StaticProperty.AllowsZeroOrOne;

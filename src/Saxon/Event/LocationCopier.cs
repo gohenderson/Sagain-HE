@@ -17,6 +17,10 @@ namespace Saxon.Event;
 /// </summary>
 public class LocationCopier
 {
+    /// <summary>The name under which the copier is left in the pipeline configuration (Java
+    /// <c>CopyInformee.class.getName()</c>).</summary>
+    public const string ComponentName = "net.sf.saxon.event.CopyInformee";
+
     private readonly bool _wholeDocument;
 
     /// <summary>Creates the copier.</summary>

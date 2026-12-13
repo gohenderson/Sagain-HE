@@ -850,6 +850,37 @@ public class PortGapTests
         Assert.Equal("MINE", error.ErrorCode!.LocalPart);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ACopiedNodeTakesTheSystemIdOfTheLocationCopier(bool linked)
+    {
+        // Java TinyBuilder.open and LinkedTreeBuilder.open take the system ID from the
+        // LocationCopier that Sender.sendDocumentInfo leaves in the pipeline. The Java reference
+        // gives http://b/y.xml for the document, not the builder's own system ID, and keeps
+        // http://a/x.xml for the element.
+        var doc = _proc.NewDocumentBuilder().Build(new StreamSource(new StringReader("<a><b/></a>"), "http://a/x.xml"));
+        var pipe = _proc.Implementation.MakePipelineConfiguration();
+        Saxon.Event.Builder builder = linked ? new Saxon.Tree.Linked.LinkedTreeBuilder(pipe) : new Saxon.Tree.Tiny.TinyBuilder(pipe);
+        builder.SystemId = "http://c/z.xml";
+        Saxon.Event.Sender.SendDocumentInfo(doc.UnderlyingNode, builder, new Loc("http://b/y.xml", -1, -1));
+        var root = builder.CurrentRoot!;
+        Assert.Equal("http://b/y.xml", root.SystemId);
+        Assert.Equal("http://a/x.xml", root.Children().First().SystemId);
+    }
+
+    [Fact]
+    public void AFilterOnLastGivesAtMostOneItem()
+    {
+        // Java FilterExpression.computeCardinality: a filter that is IsLastExpression(true)
+        // gives zero or one item, as in the Java reference; IsLastExpression(false) doesn't.
+        var seq = new SequenceExtent<IItem>([Int64Value.MakeIntegerValue(1), Int64Value.MakeIntegerValue(2)]);
+        Assert.Equal(StaticProperty.AllowsZeroOrOne,
+            new FilterExpression(Literal.MakeLiteral(seq), new IsLastExpression(true)).Cardinality);
+        Assert.Equal(StaticProperty.AllowsZeroOrMore,
+            new FilterExpression(Literal.MakeLiteral(seq), new IsLastExpression(false)).Cardinality);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

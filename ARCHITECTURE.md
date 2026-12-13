@@ -1732,8 +1732,7 @@ from an external entity still get the entity's URI as their system ID, from the 
 of an entity that has a relative `xml:base`. Line and column numbers are where the reader puts
 a node: for an element its name, rather than the end of its start tag as with SAX.
 
-Not ported yet: the `LocationCopier` step in `TinyBuilder.open` (it comes with the copying
-code of `event`); `TinyBuilderCondensed`'s table of text values (the Java code that used it is
+Not ported yet: `TinyBuilderCondensed`'s table of text values (the Java code that used it is
 commented out); schema-typed trees beyond what `TinyTree` does with built-in types (Saxon-HE
 has no schema processor); `TinyElementImpl`'s
 `hasUniformNamespaces` (always false) and unused `isSkipValidator`.
