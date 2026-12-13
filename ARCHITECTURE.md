@@ -834,7 +834,8 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `RangeExpression.makeConstantRange` makes a constant range too big for a `long` empty when
   it starts at 0; the port gives XPDY0130, as for the same range at run time.
 - `XPathParser.makeNestedLocation` reports a syntax error in a standalone expression two
-  lines early, with a column counted from 0; the port gives the line and column from 1.
+  lines early, with a column counted from 0; the port gives the line and column from 1 (the
+  error reporter's message still gives the Java's column, which adds 1 to a nested one).
 - `ListCastableFunction.call` takes the first item of its argument as an atomic value, so
   `$node castable as xs:NMTOKENS` fails with a `ClassCastException`; the port atomizes the
   argument, as `UnionCastableFunction` does.

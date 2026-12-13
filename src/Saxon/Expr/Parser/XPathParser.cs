@@ -4329,7 +4329,7 @@ public class XPathParser
         }
         if (standalone)
         {
-            return new NestedLocation(new Loc(_env.SystemId, 1, -1), line, column + 1, nearbyText);
+            return new NestedLocation(new Loc(_env.SystemId, 1, -1), line, column + 1, nearbyText) { CountsColumnsFromOne = true };
         }
         return new NestedLocation(containingLoc, line, column, nearbyText);
     }
@@ -4427,8 +4427,15 @@ public class XPathParser
         /// <summary>The container's location.</summary>
         public ILocation ContainingLocation { get; }
 
-        /// <inheritdoc/>
+        /// <summary>The column: from 0, as in the Java, unless <see cref="CountsColumnsFromOne"/>.</summary>
         public int ColumnNumber { get; }
+
+        /// <summary>
+        /// Whether <see cref="ColumnNumber"/> counts from 1. New in the port: true for an
+        /// expression that stands alone (<see cref="MakeNestedLocation"/>, SAXON-BUGS.md 25), so
+        /// that a message, which adds 1 to a nested location's column, doesn't add it twice.
+        /// </summary>
+        public bool CountsColumnsFromOne { get; set; }
 
         /// <inheritdoc/>
         public string? SystemId => ContainingLocation.SystemId;
