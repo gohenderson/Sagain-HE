@@ -240,6 +240,10 @@ public class XSLKey : StyleElement, IStylesheetComponent
                 collator = null;
                 _collationName = null;
             }
+            else if (collator is SimpleCollation { CanReturnCollationKeys: false })
+            {
+                CompileError("The collation used for xsl:key must be capable of generating collation keys", "XTSE1210");
+            }
         }
 
         if (_use is null)

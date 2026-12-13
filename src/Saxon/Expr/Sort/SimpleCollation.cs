@@ -47,6 +47,13 @@ public sealed class SimpleCollation : IStringCollator
     /// <inheritdoc/>
     public bool IsEqualToEmpty(UnicodeString s1) => ComparesEqual(s1, EmptyUnicodeString.Instance);
 
+    /// <summary>
+    /// Whether the collation can produce collation keys, which only a comparer that is itself an
+    /// <see cref="IStringCollator"/> can (Java <c>JavaPlatform.canReturnCollationKeys</c>, which asks
+    /// whether the comparator is a <c>java.text.Collator</c>).
+    /// </summary>
+    public bool CanReturnCollationKeys => Comparator is IStringCollator;
+
     /// <inheritdoc/>
     public IAtomicMatchKey GetCollationKey(UnicodeString s)
     {

@@ -126,8 +126,7 @@ public class SaplingDocument : SaplingNode, IActiveSource
     /// Converts the document to a regular tree, returning its document node.
     /// </summary>
     /// <param name="config">The configuration.</param>
-    /// <returns>The document node of the new tree, in the tiny tree (the port's only default
-    /// tree model).</returns>
+    /// <returns>The document node of the new tree, in the configuration's tree model.</returns>
     /// <exception cref="XPathException">A constraint was broken.</exception>
     public INodeInfo ToNodeInfo(Configuration config)
     {
@@ -136,7 +135,8 @@ public class SaplingDocument : SaplingNode, IActiveSource
             throw new ArgumentNullException(nameof(config));
         }
         var pipe = config.MakePipelineConfiguration();
-        var builder = TreeModel.TinyTree.MakeBuilder(pipe);
+        var treeModel = config.ParseOptions.Model;
+        var builder = treeModel.MakeBuilder(pipe);
         builder.Open();
         Deliver(builder, config.ParseOptions);
         builder.Close();

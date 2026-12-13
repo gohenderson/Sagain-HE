@@ -260,8 +260,7 @@ public class SaplingElement : SaplingNode
     /// Converts the element to a regular tree (a parentless element), returning its root.
     /// </summary>
     /// <param name="config">The configuration.</param>
-    /// <returns>The element at the root of the new tree, in the tiny tree (the port's only
-    /// default tree model).</returns>
+    /// <returns>The element at the root of the new tree, in the configuration's tree model.</returns>
     /// <exception cref="XPathException">A constraint was broken.</exception>
     public INodeInfo ToNodeInfo(Configuration config)
     {
@@ -270,7 +269,8 @@ public class SaplingElement : SaplingNode
             throw new ArgumentNullException(nameof(config));
         }
         var pipe = config.MakePipelineConfiguration();
-        var builder = TreeModel.TinyTree.MakeBuilder(pipe);
+        var treeModel = config.ParseOptions.Model;
+        var builder = treeModel.MakeBuilder(pipe);
         builder.Open();
         Deliver(builder, null);
         builder.Close();

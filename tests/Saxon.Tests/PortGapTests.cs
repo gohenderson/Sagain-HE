@@ -1175,6 +1175,41 @@ public class PortGapTests
             errors.Where(e => e.IsWarning && e.ErrorCode?.LocalPart == "SXWN9036").Select(e => e.Message));
     }
 
+    [Fact]
+    public void ASaplingTreeIsBuiltInTheConfigurationsTreeModel()
+    {
+        // Java SaplingElement.toNodeInfo and SaplingDocument.toNodeInfo build the tree with the
+        // tree model of the configuration's parse options; the port always made a tiny tree.
+        // The node classes are the Java reference's.
+        var config = new Configuration();
+        Assert.IsType<Saxon.Tree.Tiny.TinyElementImpl>(Saxon.Sapling.Saplings.Elem("a").ToNodeInfo(config));
+        config.DefaultTreeModel = Saxon.Om.TreeModel.LinkedTree;
+        Assert.IsType<Saxon.Tree.Linked.ElementImpl>(Saxon.Sapling.Saplings.Elem("a").ToNodeInfo(config));
+        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(
+            Saxon.Sapling.Saplings.Doc().WithChild(Saxon.Sapling.Saplings.Elem("a")).ToNodeInfo(config));
+    }
+
+    [Fact]
+    public void AKeyWithACollationThatCantMakeKeysIsAStaticError()
+    {
+        // Java XSLKey.compileDeclaration reports XTSE1210 when the key's collation can't produce
+        // collation keys (Platform.canReturnCollationKeys: a declared comparator that isn't a
+        // Collator). The port compiled the key and failed only when it was used. The error is
+        // the Java reference's.
+        var proc = new Processor();
+        proc.DeclareCollation("http://x/c", StringComparer.OrdinalIgnoreCase);
+        var compiler = proc.NewXsltCompiler();
+        var errors = new List<IXmlProcessingError>();
+        compiler.SetErrorList(errors);
+        Assert.Throws<SaxonApiException>(() => compiler.Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+            "<xsl:key name='k' match='a' use='.' collation='http://x/c'/>" +
+            "<xsl:template name='xsl:initial-template'><r/></xsl:template></xsl:stylesheet>"), null)));
+        var error = Assert.Single(errors, e => !e.IsWarning);
+        Assert.Equal("XTSE1210", error.ErrorCode!.LocalPart);
+        Assert.Equal("The collation used for xsl:key must be capable of generating collation keys", error.Message);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
