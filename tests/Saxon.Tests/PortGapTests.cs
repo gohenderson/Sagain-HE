@@ -1507,6 +1507,17 @@ public class PortGapTests
         Assert.Equal(HostLanguage.XSLT, new Executable(_proc.Implementation).HostLanguage);
     }
 
+    [Fact]
+    public void StaticBaseUriWithNoStaticBaseUriIsEmpty()
+    {
+        // Java StaticBaseUri.makeFunctionCall makes new AnyURIValue(null) when there's no static
+        // base URI (an s9api XQueryCompiler with no base URI), so compiling static-base-uri()
+        // fails with NullPointerException on the Java reference (SAXON-BUGS.md 134). The port
+        // gives the empty sequence, the function's result for an absent static base URI.
+        var query = _proc.NewXQueryCompiler().Compile("count(static-base-uri())");
+        Assert.Equal("0", query.Load().EvaluateSingle()!.ToString());
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

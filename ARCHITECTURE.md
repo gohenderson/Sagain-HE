@@ -1020,6 +1020,10 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
   registered as a context item accessor, so a dynamic call of `copy-of#0` with no context item
   fails with a `NullPointerException`; the port raises XPDY0002 (132; the test is in
   `PortGapTests`).
+- `StaticBaseUri.makeFunctionCall` makes an `AnyURIValue` of the static base URI with no test
+  for an absent one, so with no static base URI (an s9api `XQueryCompiler` with no base URI)
+  compiling `static-base-uri()` fails with a `NullPointerException`; the port gives the empty
+  sequence (134; the test is in `PortGapTests`).
 
 ### `net.sf.saxon.lib` and `resource`: resources, and the unparsed-text functions
 

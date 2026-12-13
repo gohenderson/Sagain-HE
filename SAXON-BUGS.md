@@ -150,6 +150,7 @@ a test (CLAUDE.md).
 | 131 | `z/IntRangeToIntMap.clear` | Leaves the count as it was, so after a `clear` `size()` reports the old ranges and `isEmpty()` is false | [#204] | No |
 | 132 | `functions/CopyOfFn.call` | `copy-of#0` called with no context item fails with `NullPointerException` instead of XPDY0002 | [#207] | No |
 | 133 | `s9api/QName.fromEQName` | Reads the first two characters before it tests the length, so `fromEQName("Q")` and `fromEQName("")` fail with `StringIndexOutOfBoundsException` | [#208] | No |
+| 134 | `functions/StaticBaseUri.makeFunctionCall` | `static-base-uri()` with no static base URI fails to compile with `NullPointerException` instead of giving the empty sequence | [#218] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -513,6 +514,23 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Port:** tests the length first, so `Q` is a name in no namespace; the empty string fails
   with `ArgumentException` "Missing local part in EQName", as `Q{u}` does (bug 86).
 - **Test:** `PortGapTests.AnEQNameOfOneOrNoCharactersIsReadSafely`.
+- **Reported to Saxonica:** no.
+
+### 134. `StaticBaseUri.makeFunctionCall` fails with no static base URI
+
+- **Java:** `functions/StaticBaseUri.java`, `makeFunctionCall`, line 31 (and `call`, line 22,
+  for a relocatable package).
+- **What goes wrong:** the call is made into the literal `new AnyURIValue(...)` of the static
+  base URI with no test for an absent one, and `AnyURIValue` rejects null, so when there's no
+  static base URI (an s9api `XQueryCompiler` with no base URI) compiling `static-base-uri()`
+  fails with a `NullPointerException`. The function's result for an absent static base URI is
+  the empty sequence.
+- **Confirmed:** on the Java reference build: `new Processor(false).newXQueryCompiler().
+  compile("count(static-base-uri())")` throws `NullPointerException` from
+  `StringView.<init>`, through `AnyURIValue.<init>` and `StaticBaseUri.makeFunctionCall`
+  (`StaticBaseUri.java:31`).
+- **Port:** the empty sequence, so the query gives 0.
+- **Test:** `PortGapTests.StaticBaseUriWithNoStaticBaseUriIsEmpty`.
 - **Reported to Saxonica:** no.
 
 ### 11. `SequenceExtent.Of.subsequence` throws for a negative length
@@ -2371,3 +2389,4 @@ owner of this repository.
 [#204]: https://github.com/gohenderson/Sagain-HE/pull/204
 [#207]: https://github.com/gohenderson/Sagain-HE/pull/207
 [#208]: https://github.com/gohenderson/Sagain-HE/pull/208
+[#218]: https://github.com/gohenderson/Sagain-HE/pull/218

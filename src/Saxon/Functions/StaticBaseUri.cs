@@ -23,7 +23,8 @@ public class StaticBaseUri : SystemFunction
     /// <inheritdoc/>
     public override Expression MakeFunctionCall(params Expression[] arguments) => Literal.MakeLiteral(MakeValue());
 
-    // Java: new AnyURIValue(getStaticBaseUriString()), with a null URI giving a null value; here it's the empty sequence.
+    // The Java makes new AnyURIValue(null) with no static base URI, which fails with
+    // NullPointerException (SAXON-BUGS.md 134); the function's result is then the empty sequence.
     private IGroundedValue MakeValue()
     {
         var b = RetainedStaticContext.StaticBaseUriString;
