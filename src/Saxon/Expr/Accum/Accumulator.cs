@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/expr/accum/Accumulator.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/accum/Accumulator.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Accum;
 
 /// <summary>An XSLT 3.0 accumulator (<c>xsl:accumulator</c>): its initial value and its rules.</summary>
-/// <remarks>Not ported: exporting a compiled accumulator (SEF files).</remarks>
+/// <remarks>Not ported: <c>export</c> (SEF files).</remarks>
 public class Accumulator : Actor
 {
     /// <summary>An accumulator with no rules yet.</summary>

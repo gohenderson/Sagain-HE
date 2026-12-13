@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/functions/SnapshotFn.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/functions/SnapshotFn.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -14,8 +14,9 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>snapshot()</c>.</summary>
 /// <remarks>
-/// The helpers that build a snapshot as a real tree (<c>openAncestors</c>,
-/// <c>closeAncestors</c>, <c>makeAncestorList</c>), used for streaming, aren't ported.
+/// Not ported: the helpers that build a snapshot as a real tree (<c>openAncestors</c>,
+/// <c>closeAncestors</c>, <c>makeAncestorList</c>) and <c>getStreamerName</c>, used for
+/// streaming.
 /// </remarks>
 public class SnapshotFn : SystemFunction
 {

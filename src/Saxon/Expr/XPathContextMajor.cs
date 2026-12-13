@@ -16,8 +16,11 @@ namespace Saxon.Expr;
 /// <see cref="IXPathContext"/>.
 /// </summary>
 /// <remarks>
-/// Not ported yet: <c>getErrorReporter</c> (the controller's <c>ErrorReporter</c> is used).
-/// Not ported: thread managers (multithreading: Saxon-EE).
+/// Not ported yet: <c>getErrorReporter</c> and <c>setErrorReporter</c> (the controller's
+/// <c>ErrorReporter</c> is used). Not ported: thread managers (<c>ThreadManager</c>,
+/// <c>getThreadManager</c>, <c>createThreadManager</c>, <c>waitForChildThreads</c>:
+/// multithreading, Saxon-EE), and <c>resetParameterValues</c>, which nothing in Saxon-HE calls
+/// (tail calls use <see cref="RequestTailCall"/>).
 /// The Java's constructor from an item and an executable makes an <c>XsltController</c> for a
 /// stylesheet; here it always makes a <see cref="Saxon.Controller"/>.
 /// </remarks>

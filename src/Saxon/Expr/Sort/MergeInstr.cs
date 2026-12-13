@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/expr/sort/MergeInstr.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/sort/MergeInstr.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -21,8 +21,16 @@ namespace Saxon.Expr.Sort;
 
 /// <summary>The <c>xsl:merge</c> instruction.</summary>
 /// <remarks>
-/// Not ported: streamed merge sources (Saxon-HE has no streaming), validation of the documents
-/// read by <c>for-each-source</c> (Saxon-HE has no schemas), and export. The merge inputs are
+/// Not ported: streamed merge sources (<c>prepareForStreaming</c>, <c>getStreamerName</c>:
+/// Saxon-HE has no streaming), validation of the documents read by <c>for-each-source</c>
+/// (<c>checkPermittedContents</c>: Saxon-HE has no schemas), and <c>export</c> (SEF files).
+/// <c>MergeSource</c>'s <c>copy</c>, <c>setRowSelect</c>, <c>getMergeKeyDefinitionSet</c> and
+/// <c>setMergeKeyDefinitionSet</c> are <see cref="MergeSource.CopyMergeSource"/>,
+/// <see cref="MergeSource.InitRowSelect"/> and <see cref="MergeSource.MergeKeyDefinitions"/>
+/// (Java override not needed: <c>copy</c>, <c>setRowSelect</c>, <c>getMergeKeyDefinitionSet</c>,
+/// <c>setMergeKeyDefinitionSet</c>, renamed). The Java's <c>getLastPositionFinder</c>
+/// is the private class <c>MergeLastPositionFinder</c> (Java override not needed:
+/// <c>getLastPositionFinder</c>, the class does it). The merge inputs are
 /// read through <see cref="IMergeInputIterator"/>s, where the Java wraps each item and its keys
 /// in an item (<c>ObjectValue</c>) to use sequence iterators.
 /// </remarks>

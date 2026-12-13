@@ -23,7 +23,8 @@ namespace Saxon.Expr;
 /// </para>
 /// <para>
 /// Not ported yet: <c>getErrorReporter</c> (the controller's <c>ErrorReporter</c> is used).
-/// Not ported: thread managers (multithreading: Saxon-EE).
+/// Not ported: thread managers (<c>getThreadManager</c>, <c>waitForChildThreads</c>:
+/// multithreading, Saxon-EE).
 /// </para>
 /// </remarks>
 public interface IXPathContext

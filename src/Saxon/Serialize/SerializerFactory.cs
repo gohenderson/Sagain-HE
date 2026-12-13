@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/lib/SerializerFactory.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/lib/SerializerFactory.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -26,9 +26,15 @@ namespace Saxon.Serialize;
 /// <para>
 /// The port puts this class in <c>Saxon.Serialize</c> (the Java's is in <c>net.sf.saxon.lib</c>)
 /// with the rest of serialization. The destination is an <see cref="IUnicodeWriter"/> (the
-/// Java's <c>UnicodeWriterResult</c>); writing bytes to a stream in an encoding
-/// (<c>StreamResult</c> and <c>ExpandedStreamResult</c>), and the destinations that aren't
-/// serialized (SAX, StAX, a tree builder), come with the APIs that use them.
+/// Java's <c>UnicodeWriterResult</c>); the API's destinations write bytes to a stream.
+/// Not ported: the JAXP <c>Result</c> forms (<c>getReceiver</c> for a <c>Result</c>,
+/// <c>getReceiverForNonSerializedResult</c>, <c>saveExpandedResult</c>) and StAX
+/// (<c>getXMLStreamWriter</c>); the constructor from a <c>PipelineConfiguration</c>
+/// (<c>SerializerFactory</c>); <c>canonicalJsonIsSupported</c> (always true in the Java);
+/// <c>createSaxonSerializationMethod</c> (Saxon-PE's methods) and
+/// <c>createUserDefinedOutputMethod</c> (no reflexive loading); <c>newXML10ContentChecker</c>
+/// (XML 1.1 output); and <c>newSequenceWrapper</c> (<see cref="Query.QueryResult"/> makes its
+/// <see cref="Query.SequenceWrapper"/> itself).
 /// </para>
 /// <para>
 /// Ported: the xml, html, xhtml, text, json and adaptive output methods, and leaving the

@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/expr/StaticContext.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/StaticContext.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -17,8 +17,11 @@ namespace Saxon.Expr;
 /// its namespaces, variables, base URI and default collation.
 /// </summary>
 /// <remarks>
-/// Not ported: the imported schema (Saxon-EE) and type aliases (XPath 4.0). Keys are found
-/// through <c>PackageData.KeyManager</c>.
+/// Not ported: the imported schema (<c>getImportedSchema</c>: Saxon-EE), type aliases
+/// (<c>resolveTypeAlias</c>: XPath 4.0), and <c>getKeyManager</c> (keys are found through
+/// <c>PackageData.KeyManager</c>). <c>declarePrologNamespace</c> is on the classes that have a
+/// prolog (<see cref="Sxpath.AbstractStaticContext"/> and the query module) rather than here
+/// (Java override not needed: <c>declarePrologNamespace</c>, on the implementations).
 /// </remarks>
 public interface IStaticContext
 {
