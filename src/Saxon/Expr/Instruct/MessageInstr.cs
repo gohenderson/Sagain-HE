@@ -78,6 +78,8 @@ public class MessageInstr : Instruction
     public override Expression Copy(RebindingMap rebindings)
     {
         var exp = new MessageInstr(Select.Copy(rebindings), Terminate.Copy(rebindings), ErrorCode.Copy(rebindings));
+        // The Java's copy leaves isAssert out, so a copied xsl:assert acts as an xsl:message
+        // (SAXON-BUGS.md, 129).
         exp._isAssert = _isAssert;
         ExpressionTool.CopyLocationInfo(this, exp);
         return exp;
