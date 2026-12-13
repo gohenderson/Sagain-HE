@@ -15,7 +15,7 @@ using Saxon.Value;
 
 namespace Saxon.Style;
 
-/// <summary>The common part of <c>xsl:sort</c> and <c>xsl:merge-key</c> (which isn't ported yet).</summary>
+/// <summary>The common part of <c>xsl:sort</c> and <c>xsl:merge-key</c>.</summary>
 public abstract class XSLSortOrMergeKey : StyleElement
 {
     /// <summary>The compiled sort key.</summary>

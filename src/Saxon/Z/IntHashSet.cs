@@ -13,7 +13,7 @@ namespace Saxon.Z;
 /// A set of ints held in an open-addressing hash table, as in Saxon. One int, the "no data"
 /// value (int.MinValue by default), can't be a member.
 /// </summary>
-/// <remarks>Not yet ported: <c>equals(Object)</c> and <c>containsSome</c>.</remarks>
+/// <remarks>Not ported: <c>containsSome</c>, which nothing in Saxon-HE calls.</remarks>
 public sealed class IntHashSet : IntSet
 {
     private const int Nbit = 30;

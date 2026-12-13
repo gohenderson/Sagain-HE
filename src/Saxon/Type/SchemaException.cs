@@ -9,7 +9,7 @@ using Saxon.Trans;
 namespace Saxon.Type;
 
 /// <summary>An error in a schema.</summary>
-/// <remarks>Not yet ported: the constructor with a location (<c>s9api</c>).</remarks>
+/// <remarks>Not ported yet: the constructor with a location.</remarks>
 public class SchemaException : XPathException
 {
     /// <summary>An error with a message.</summary>

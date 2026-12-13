@@ -18,7 +18,7 @@ namespace Saxon.Om;
 /// <remarks>
 /// Immutable: each <c>With…</c> method returns a new parser (or this one, if nothing changes).
 /// The Java's <c>XQueryParser.Unescaper</c> callback is a <see cref="Func{T, TResult}"/> here
-/// (<c>query</c> isn't ported yet).
+/// (the XQuery parser's unescaper).
 /// </remarks>
 public class QNameParser
 {

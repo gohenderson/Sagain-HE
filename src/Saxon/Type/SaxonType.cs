@@ -17,10 +17,8 @@ namespace Saxon.Type;
 /// </summary>
 /// <remarks>
 /// Node kind codes are DOM's; the codes for built-in atomic types are fingerprints from
-/// <see cref="StandardNames"/>. Not yet ported: <c>XNODE_TYPE</c>, <c>ITEM_TYPE</c>,
-/// <c>isNodeType</c> and <c>unlabelItem</c>; <see cref="GetItemType(IItem, TypeHierarchy)"/> and
-/// <see cref="GetCommonSuperType(IItemType, IItemType, TypeHierarchy)"/> handle atomic values and
-/// nodes so far (not maps, arrays, functions, JNodes or external objects).
+/// <see cref="StandardNames"/>. Not ported yet: <c>XNODE_TYPE</c>, <c>ITEM_TYPE</c>,
+/// <c>isNodeType</c> and <c>unlabelItem</c>.
 /// </remarks>
 public static class SaxonType
 {
@@ -333,7 +331,7 @@ public static class SaxonType
     /// <summary>The item type of an item (as specific as is cheap to work out).</summary>
     /// <param name="item">The item, or null (giving <c>item()</c>).</param>
     /// <param name="th">The type hierarchy, or null to use the node's configuration's.</param>
-    /// <exception cref="NotSupportedException">The item is a JNode or external object (not ported yet).</exception>
+    /// <exception cref="NotSupportedException">The item is a JNode (XPath 4.0, not ported).</exception>
     public static IItemType GetItemType(IItem? item, TypeHierarchy? th)
     {
         switch (item)
@@ -444,7 +442,6 @@ public static class SaxonType
     /// <param name="t1">One type.</param>
     /// <param name="t2">The other.</param>
     /// <param name="th">The type hierarchy.</param>
-    /// <remarks>Maps and external object types aren't ported yet.</remarks>
     public static IItemType GetCommonSuperType(IItemType t1, IItemType t2, TypeHierarchy th)
     {
         if (t1 is null)

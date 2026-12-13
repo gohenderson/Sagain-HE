@@ -17,8 +17,8 @@ namespace Saxon.Expr;
 
 /// <summary>A literal: an expression whose value is a constant, known at compile time.</summary>
 /// <remarks>
-/// Not yet ported: push evaluation (<c>process</c>) and export
-/// (<c>export</c>, <c>exportValue</c>, <c>exportAtomicValue</c>).
+/// Not ported yet: push evaluation (<c>process</c>). Not ported: export (<c>export</c>,
+/// <c>exportValue</c>, <c>exportAtomicValue</c>: SEF files).
 /// </remarks>
 public class Literal : Expression
 {

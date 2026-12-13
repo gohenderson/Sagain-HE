@@ -317,7 +317,6 @@ public abstract class BuiltInFunctionSet : IFunctionLibrary
     /// <param name="name">The local name.</param>
     /// <param name="arity">The number of arguments.</param>
     /// <exception cref="XPathException">XPST0017: there's no such function, or not with that arity.</exception>
-    /// <exception cref="NotSupportedException">The function isn't ported yet.</exception>
     public SystemFunction MakeFunction(string name, int arity)
     {
         var entry = GetFunctionDetails(name, arity);

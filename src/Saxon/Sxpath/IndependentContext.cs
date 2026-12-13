@@ -22,7 +22,7 @@ namespace Saxon.Sxpath;
 /// namespaces, variables and context item type are set through this object.
 /// </summary>
 /// <remarks>
-/// Not yet ported: imported schemas (Saxon-HE has none).
+/// Not ported: imported schemas (Saxon-HE has none).
 /// </remarks>
 public class IndependentContext : AbstractStaticContext, INamespaceResolver
 {

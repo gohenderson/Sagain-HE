@@ -17,9 +17,8 @@ namespace Saxon.Expr;
 /// its namespaces, variables, base URI and default collation.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the imported schema, decimal formats, keys, type
-/// aliases, the optimizer options, prolog namespaces and the early evaluation context; they
-/// come with functions, XQuery and XSLT.
+/// Not ported: the imported schema (Saxon-EE) and type aliases (XPath 4.0). Keys are found
+/// through <c>PackageData.KeyManager</c>.
 /// </remarks>
 public interface IStaticContext
 {

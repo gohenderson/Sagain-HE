@@ -14,10 +14,6 @@ namespace Saxon.Expr;
 /// focus, whether it may be evaluated repeatedly, how its value is used, and the type it must
 /// have.
 /// </summary>
-/// <remarks>
-/// Not yet ported: <c>FLWOR_TUPLE_CONSTRAINED</c> and <c>PATTERN</c>, which come with FLWOR
-/// expressions and patterns.
-/// </remarks>
 public sealed class OperandRole
 {
 #pragma warning disable CS1591 // The flags and roles are as their names say.

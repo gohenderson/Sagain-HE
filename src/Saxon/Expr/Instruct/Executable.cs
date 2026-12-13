@@ -21,7 +21,7 @@ namespace Saxon.Expr.Instruct;
 /// shared by all its parts.
 /// </summary>
 /// <remarks>
-/// Not yet ported: <c>explainGlobalVariables</c> (SEF files).
+/// Not ported yet: <c>explainGlobalVariables</c> (<c>explain</c>).
 /// </remarks>
 public class Executable
 {

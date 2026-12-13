@@ -23,9 +23,10 @@ namespace Saxon.Sxpath;
 public delegate void WarningHandler(string message, string? errorCode, ILocation? location);
 
 /// <summary>
-/// The parts of a static context that most implementations share. Type aliases (XPath 4.0),
-/// decimal formats and keys aren't ported yet, nor is the configuration's library of
-/// integrated extension functions (the default function library leaves it out).
+/// The parts of a static context that most implementations share. Keys are found through
+/// <see cref="PackageData"/> (<c>PackageData.KeyManager</c>) rather than a <c>getKeyManager</c>
+/// here. Not ported: type aliases (<c>setTypeAlias</c>, <c>resolveTypeAlias</c>, XPath 4.0) and
+/// the Java's extension binders (<c>addExtensionBinders</c>, which bind Java classes).
 /// </summary>
 /// <remarks>
 /// The default warning handler reports to a new error reporter from the configuration, as the

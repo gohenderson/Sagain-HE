@@ -16,7 +16,7 @@ namespace Saxon.Expr;
 
 /// <summary>A quantified expression: <c>some $x in seq satisfies cond</c> or <c>every $x in seq satisfies cond</c>.</summary>
 /// <remarks>
-/// Not yet ported: XQuery Update checks, streaming and export.
+/// Not ported: XQuery Update checks, streaming and export (Saxon-EE).
 /// </remarks>
 public class QuantifiedExpression : Assignation
 {

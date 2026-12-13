@@ -23,9 +23,7 @@ namespace Saxon.Expr;
 /// (<c>GNodeSequenceConverter</c>) isn't ported: in 4.0 mode the left operand is type-checked
 /// against <c>gnode()*</c> as in the Java, without the conversion. The warning for an array
 /// constructor after <c>/</c> comes with arrays (PR 5).</para>
-/// <para>The rewrite of <c>copy-of</c> when streaming in <see cref="Optimize"/>, export and streaming aren't ported. Nor is the check that keeps
-/// a path starting with <c>doc()</c> or <c>document()</c> from having its last predicate moved
-/// outside it: those functions aren't ported yet.</para>
+/// <para>The rewrite of <c>copy-of</c> when streaming in <see cref="Optimize"/>, export and streaming aren't ported.</para>
 /// </remarks>
 public class SlashExpression : BinaryExpression, IContextSwitchingExpression
 {

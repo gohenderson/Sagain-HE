@@ -18,9 +18,8 @@ namespace Saxon.Expr.Instruct;
 /// their result to an output); XPath's comma operator (<see cref="Block"/>) is one too.
 /// </summary>
 /// <remarks>
-/// Ported in part: push evaluation (<c>process</c>), parameter assembly and
-/// <c>getInstructionNameCode</c>-based names aren't ported yet, as push evaluation needs
-/// <c>event</c>. <see cref="Iterate"/> uses the elaborator's pull evaluation.
+/// Push evaluation (<c>process</c>) isn't ported yet (only pull evaluation is):
+/// <see cref="Iterate"/> uses the elaborator's pull evaluation.
 /// </remarks>
 public abstract class Instruction : Expression
 {

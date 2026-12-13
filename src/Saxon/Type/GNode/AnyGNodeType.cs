@@ -12,7 +12,7 @@ namespace Saxon.Type.GNode;
 /// <summary>
 /// The type <c>gnode()</c>, which every node matches, XML or JSON. (Java <c>AnyGNodeType</c>.)
 /// </summary>
-/// <remarks><c>asChoiceItemType</c> isn't ported yet.</remarks>
+/// <remarks>The Java's <c>asChoiceItemType</c> is <see cref="ChoiceItemType.AsChoice"/>.</remarks>
 public sealed class AnyGNodeType : GNodeType
 {
     private AnyGNodeType()

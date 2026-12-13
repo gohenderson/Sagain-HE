@@ -18,7 +18,7 @@ namespace Saxon.Expr;
 /// learns what it can about the variable's value (its type, or the value itself if it's a constant).
 /// </summary>
 /// <remarks>
-/// Not yet ported: push evaluation and export.
+/// Not ported yet: push evaluation. Not ported: export (SEF files).
 /// </remarks>
 public abstract class VariableReference : Expression, IBindingReference
 {

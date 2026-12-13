@@ -13,8 +13,8 @@ namespace Saxon.Type;
 /// answers. There is one for each <see cref="Configuration"/>.
 /// </summary>
 /// <remarks>
-/// Not yet ported: <c>normalizeItemType</c>, which splits <c>element(a|b)</c> into a choice
-/// type (<c>ChoiceItemType</c> comes with the function and map types).
+/// Not ported yet: <c>normalizeItemType</c>, which splits <c>element(a|b)</c> into a choice
+/// type.
 /// </remarks>
 public class TypeHierarchy
 {

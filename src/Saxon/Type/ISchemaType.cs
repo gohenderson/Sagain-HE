@@ -10,8 +10,7 @@ namespace Saxon.Type;
 
 /// <summary>A schema type: a simple type or a complex type.</summary>
 /// <remarks>
-/// Not yet ported: <c>analyzeContentExpression</c> and <c>atomize(NodeInfo)</c>, which need
-/// <c>expr</c> and <c>om</c>.
+/// Not ported yet: <c>analyzeContentExpression</c>.
 /// </remarks>
 public interface ISchemaType : ISchemaComponent
 {

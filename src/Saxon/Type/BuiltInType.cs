@@ -9,10 +9,6 @@ using Saxon.Om;
 namespace Saxon.Type;
 
 /// <summary>A register of the built-in schema types, by fingerprint and by local name.</summary>
-/// <remarks>
-/// Not yet ported: xs:anyType, xs:untyped and xs:error (complex types, which come with the
-/// node model) and the built-in list types.
-/// </remarks>
 public static class BuiltInType
 {
     private static readonly Dictionary<int, ISchemaType> Lookup = new(100);

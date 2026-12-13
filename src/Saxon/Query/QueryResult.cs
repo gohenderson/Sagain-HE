@@ -13,7 +13,7 @@ namespace Saxon.Query;
 
 /// <summary>Serializes query results.</summary>
 /// <remarks>
-/// Ported so far: serializing a node or a sequence to an <see cref="IUnicodeWriter"/>, which the
+/// Ported: serializing a node or a sequence to an <see cref="IUnicodeWriter"/>, which the
 /// json and adaptive methods use for nodes. The Java's destinations are JAXP <c>Result</c>s;
 /// <c>rewriteToDisk</c> and the other destinations aren't ported (the command line has its own).
 /// </remarks>

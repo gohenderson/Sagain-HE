@@ -16,8 +16,8 @@ namespace Saxon.Expr;
 /// <see cref="IXPathContext"/>.
 /// </summary>
 /// <remarks>
-/// Not yet ported: parameters, tail calls, the current mode, template, group and regex
-/// iterators, thread managers and error reporters (XQuery and XSLT).
+/// Not ported yet: <c>getErrorReporter</c> (the controller's <c>ErrorReporter</c> is used).
+/// Not ported: thread managers (multithreading: Saxon-EE).
 /// The Java's constructor from an item and an executable makes an <c>XsltController</c> for a
 /// stylesheet; here it always makes a <see cref="Saxon.Controller"/>.
 /// </remarks>

@@ -14,9 +14,9 @@ namespace Saxon.Z;
 /// in ascending order.
 /// </summary>
 /// <remarks>
-/// Not yet ported: Java's <c>IntToIntMap</c> interface (this is its only implementation so far),
+/// Not ported yet: Java's <c>IntToIntMap</c> interface (this is its only implementation),
 /// the constructor from arrays of start and end points (which leaves the values unset), and
-/// <c>keyIterator()</c>, which needs <c>IntRangeSet</c>. Java's <c>put</c> and <c>remove</c>,
+/// <c>keyIterator()</c>. Java's <c>put</c> and <c>remove</c>,
 /// which only throw, are left out.
 /// </remarks>
 public class IntRangeToIntMap

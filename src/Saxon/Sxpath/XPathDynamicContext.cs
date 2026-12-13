@@ -20,9 +20,9 @@ namespace Saxon.Sxpath;
 /// the values of the external variables. Made by <see cref="XPathExpression.CreateDynamicContext()"/>.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the collection finder, error reporter and unparsed-text
-/// resolver, and registering a document context item in the controller's document pool
-/// (there is no document pool yet).
+/// Not ported yet: <c>getCollectionFinder</c>, <c>setCollectionFinder</c>,
+/// <c>getErrorReporter</c>, <c>setErrorReporter</c>, <c>getUnparsedTextURIResolver</c> and
+/// <c>setUnparsedTextURIResolver</c>.
 /// </remarks>
 public class XPathDynamicContext
 {

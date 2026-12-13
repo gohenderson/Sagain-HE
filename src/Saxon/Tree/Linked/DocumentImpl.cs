@@ -24,8 +24,7 @@ namespace Saxon.Tree.Linked;
 /// navigation doesn't show. (Java <c>DocumentImpl</c>.)
 /// </summary>
 /// <remarks>
-/// The Java's space-stripping rule (<c>setSpaceStrippingRule</c>, <c>getSpaceStrippingRule</c>)
-/// isn't ported yet: it comes with whitespace stripping in the push pipeline. A missing public
+/// A missing public
 /// identifier of an unparsed entity is kept as "", as <see cref="ITreeInfo.GetUnparsedEntity"/> says.
 /// </remarks>
 public sealed class DocumentImpl : ParentNodeImpl, ITreeInfo, IMutableDocumentInfo

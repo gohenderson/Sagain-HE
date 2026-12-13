@@ -12,11 +12,8 @@ namespace Saxon.Type;
 /// How types relate: whether one subsumes another. (Java <c>Subsumption</c>.)
 /// </summary>
 /// <remarks>
-/// Ported so far: the relationships of schema types, of sequence types, and of item types
-/// whose genre is any item, atomic (including union types), XNode, JNode, function, map (and
-/// record) or array. Not yet: external objects and enumeration types (which come with the
-/// packages that have them), and <c>schema-element()</c>/<c>schema-attribute()</c> tests
-/// (schema-aware, so not in HE).
+/// Not ported: <c>schema-element()</c>/<c>schema-attribute()</c> tests (schema-aware, so not in
+/// HE).
 /// </remarks>
 public static class Subsumption
 {

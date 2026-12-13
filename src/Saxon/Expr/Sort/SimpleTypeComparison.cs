@@ -16,8 +16,8 @@ namespace Saxon.Expr.Sort;
 /// for schema facets such as enumerations.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the <c>EqualityMatcher</c> interface it implements, which nothing else
-/// needs yet.
+/// Not ported: the <c>EqualityMatcher</c> interface it implements, which nothing else
+/// needs.
 /// </remarks>
 [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Instance methods, as in the Java, for the EqualityMatcher interface it will implement.")]
 public sealed class SimpleTypeComparison

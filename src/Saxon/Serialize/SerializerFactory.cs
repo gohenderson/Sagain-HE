@@ -31,7 +31,7 @@ namespace Saxon.Serialize;
 /// serialized (SAX, StAX, a tree builder), come with the APIs that use them.
 /// </para>
 /// <para>
-/// Ported so far: the xml, html, xhtml, text, json and adaptive output methods, and leaving the
+/// Ported: the xml, html, xhtml, text, json and adaptive output methods, and leaving the
 /// method out (<see cref="UncommittedSerializer"/>, which chooses by the first element). Saxon-PE's methods
 /// aren't in Saxon-HE, and <c>saxon:next-in-chain</c> fails as it does in Saxon-HE (see
 /// <see cref="PrepareNextStylesheet"/>). A user-defined

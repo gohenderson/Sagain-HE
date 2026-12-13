@@ -17,8 +17,7 @@ namespace Saxon.Expr;
 /// of <c>let</c>, <c>for</c> and quantified (<c>some</c>, <c>every</c>) expressions.
 /// </summary>
 /// <remarks>
-/// Not yet ported: XQuery Update checks (<c>checkForUpdatingSubexpressions</c>),
-/// and <c>suppressValidation</c>.
+/// Not ported: XQuery Update checks (<c>checkForUpdatingSubexpressions</c>: Saxon-EE).
 /// </remarks>
 public abstract class Assignation : Expression, ILocalBinding
 {

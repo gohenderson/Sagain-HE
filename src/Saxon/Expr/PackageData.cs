@@ -15,8 +15,7 @@ namespace Saxon.Expr;
 /// global variables.
 /// </summary>
 /// <remarks>
-/// Not yet ported: imported schemas, licensing, accumulators, global
-/// variables and type aliases, which come with XSLT and XQuery.
+/// Not ported: imported schemas and licensing (Saxon-EE), and type aliases (XPath 4.0).
 /// </remarks>
 public class PackageData
 {

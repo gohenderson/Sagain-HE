@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Type;
 
 /// <summary>The item type <c>item()</c>, which matches every item. (Java <c>AnyItemType</c>, an enum with one instance.)</summary>
-/// <remarks>Not yet ported: <c>asChoiceItemType</c> and <c>getCoercionPlan</c> (<c>type.coercion</c>).</remarks>
+/// <remarks>The Java's <c>asChoiceItemType</c> is <see cref="ChoiceItemType.AsChoice"/>.</remarks>
 public sealed class AnyItemType : IItemTypeWithSequenceTypeCache
 {
     private readonly SequenceTypeCache _cache;

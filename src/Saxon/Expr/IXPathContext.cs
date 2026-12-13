@@ -22,10 +22,8 @@ namespace Saxon.Expr;
 /// expression.
 /// </para>
 /// <para>
-/// Only what XPath evaluation needs is ported so far. Not yet: parameters, the current mode,
-/// template rule, group, merge group and regex iterators, the current component, output state,
-/// error reporters, thread managers and the stack of frames for
-/// diagnostics, which come with XQuery and XSLT.
+/// Not ported yet: <c>getErrorReporter</c> (the controller's <c>ErrorReporter</c> is used).
+/// Not ported: thread managers (multithreading: Saxon-EE).
 /// </para>
 /// </remarks>
 public interface IXPathContext

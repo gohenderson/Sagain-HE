@@ -19,10 +19,9 @@ namespace Saxon.Om;
 /// and <see cref="Items(IGroundedValue)"/> (Java <c>GroundedValue.asIterable()</c>), which let
 /// .NET code read a sequence with <c>foreach</c> and LINQ.</para>
 /// <para><c>getItemType</c> is <see cref="Saxon.Type.SaxonType.GetItemType(ISequence, Saxon.Type.TypeHierarchy)"/>
-/// here, beside the other item-type helpers. Not yet ported: <c>convertToJava</c> (Java objects),
-/// <c>getSequenceType</c> and <c>getUType</c>, <c>process</c> (<c>event.Outputter</c>), and
-/// <c>joinSequences</c> with <c>MultiSequenceIterator</c>
-/// (<c>expr.instruct.AbstractBlockIterator</c>). <c>makeSequenceArray</c> and
+/// here, beside the other item-type helpers. Not ported: <c>convertToJava</c> (Java objects).
+/// Not ported yet: <c>getSequenceType</c>, <c>getUType</c>, and <c>joinSequences</c> with
+/// <c>MultiSequenceIterator</c>. <c>makeSequenceArray</c> and
 /// <c>fromItems</c> aren't needed: C# makes arrays of interfaces itself.</para>
 /// </remarks>
 public static class SequenceTool

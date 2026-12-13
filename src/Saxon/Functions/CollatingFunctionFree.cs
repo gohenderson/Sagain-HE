@@ -42,7 +42,7 @@ public class CollatingFunctionFree : SystemFunction
                 var collUri = new JavaUri(coll);
                 if (!collUri.IsAbsolute)
                 {
-                    // Java resolves with ResolveURI.makeAbsolute(), not ported yet
+                    // Java resolves with ResolveURI.makeAbsolute()
                     var baseUri = StaticBaseUriString ?? throw new FormatException("no base URI");
                     coll = new JavaUri(baseUri).Resolve(collUri).ToString();
                 }

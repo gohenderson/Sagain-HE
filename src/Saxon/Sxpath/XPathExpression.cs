@@ -15,10 +15,6 @@ namespace Saxon.Sxpath;
 /// A compiled free-standing XPath expression, made by <see cref="XPathEvaluator.CreateExpression"/>.
 /// It can be evaluated many times, each with its own <see cref="XPathDynamicContext"/>.
 /// </summary>
-/// <remarks>
-/// Not yet ported: the overload that takes a <c>Controller</c>, and expressions made from
-/// patterns.
-/// </remarks>
 public class XPathExpression
 {
     private readonly IStaticContext _env;

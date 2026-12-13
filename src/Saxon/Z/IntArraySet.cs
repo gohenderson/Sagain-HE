@@ -15,7 +15,7 @@ namespace Saxon.Z;
 /// <remarks>
 /// The Java's <c>add</c> and <c>remove</c> copy one int too many when the value isn't at the
 /// end, so they throw <c>ArrayIndexOutOfBoundsException</c>; the port copies the right number
-/// (SAXON-BUGS.md). Not yet ported: <c>equals(Object)</c>.
+/// (SAXON-BUGS.md).
 /// </remarks>
 public sealed class IntArraySet : IntSet
 {

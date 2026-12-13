@@ -21,10 +21,10 @@ namespace Saxon.Expr.Instruct;
 /// sequence constructor).
 /// </summary>
 /// <remarks>
-/// Not yet ported: push and update evaluation, the shared-append lazy evaluator (which needs
-/// <c>ZenoSequence</c>), <c>mergeAdjacentTextInstructions</c> (XSLT text nodes),
-/// <c>checkPermittedContents</c>, XQuery Update checks, XPath 1.0 compatibility in
-/// <see cref="StaticTypeCheck"/>, and export.
+/// Not ported yet: push evaluation, the shared-append lazy evaluator
+/// (<c>SharedAppendEvaluator</c>) and XPath 1.0 compatibility in <see cref="StaticTypeCheck"/>.
+/// Not ported: update evaluation and XQuery Update checks, <c>checkPermittedContents</c>
+/// (schema-aware) and export (SEF files).
 /// </remarks>
 public class Block : Instruction
 {

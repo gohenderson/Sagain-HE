@@ -15,9 +15,8 @@ namespace Saxon.Expr.Parser;
 /// Expressions share one where these are the same.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the imported schema, decimal formats, <c>getStaticBaseUri()</c> as a
-/// <c>java.net.URI</c> (the URI handling comes with <c>functions</c>) and <c>reinstate()</c>
-/// (with <c>sxpath</c>'s <c>IndependentContext</c> built from it).
+/// Not ported: the imported schema (Saxon-EE). Not ported yet: <c>getStaticBaseUri()</c> as a
+/// <c>java.net.URI</c> (<see cref="StaticBaseUriString"/> is the string).
 /// </remarks>
 public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStaticContext>
 {

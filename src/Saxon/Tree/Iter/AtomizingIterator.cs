@@ -14,8 +14,8 @@ namespace Saxon.Tree.Iter;
 /// which may be several atomic values or none. (Java <c>AtomizingIterator</c>.)
 /// </summary>
 /// <remarks>
-/// Not yet ported: <c>setRoleDiagnostic</c>, which adds what was being atomized to an error
-/// message (<c>expr.parser.RoleDiagnostic</c>).
+/// Not ported yet: <c>setRoleDiagnostic</c>, which adds what was being atomized to an error
+/// message.
 /// </remarks>
 public class AtomizingIterator : IAtomicIterator
 {

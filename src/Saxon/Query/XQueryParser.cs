@@ -1626,8 +1626,8 @@ public partial class XQueryParser : XPathParser
         {
             throw new ArgumentNullException(nameof(annotations));
         }
-        // The Java notes here that a function is declared, which decides how module imports
-        // share function libraries (they aren't ported yet).
+        // The Java notes here that a function is declared (foundFunctionDeclaration), which
+        // only feeds an argument of applyModuleImport that it doesn't use.
         if (annotations.Includes(SaxonMemoFunction))
         {
             Warning("saxon:memo-function option is ignored under Saxon-HE", "SXJX0001");
@@ -2080,7 +2080,7 @@ public partial class XQueryParser : XPathParser
     /// <exception cref="XPathException">A static error.</exception>
     /// <remarks>
     /// The Java's 4.0 clauses (<c>for member/key/value</c>, <c>while</c>, destructuring
-    /// <c>let</c>) and Saxon's <c>trace</c> clause aren't ported yet.
+    /// <c>let</c>) aren't ported yet.
     /// </remarks>
     protected override Expression ParseFLWORExpression()
     {

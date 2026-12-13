@@ -7,7 +7,7 @@
 namespace Saxon.Type;
 
 /// <summary>What an atomic value carries besides its value: its type.</summary>
-/// <remarks>Not yet ported: <c>getLabel()</c>, a map of extra properties (<c>ma</c>).</remarks>
+/// <remarks>Not ported yet: <c>getLabel()</c>, a map of extra properties.</remarks>
 public interface IAtomicMetadata
 {
     /// <summary>The atomic type.</summary>

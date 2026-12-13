@@ -301,11 +301,10 @@ Shape (idiomatic .NET, same behaviour):
 - `UnicodeString` implements `IAtomicMatchKey` (Java: `AtomicMatchKey`); its `AsAtomic()` is
   the codepoint collation key, as in the Java.
 
-Not yet ported (they need packages that come later):
-
-- `UnicodeBuilder` as a `java.io.Writer` and `UniStringConsumer`, and its `toStringItem`
-  (`trans`); `UniStringConsumer`, `AbstractUniStringConsumer` and `TwineConsumer` (the push pipeline, `event`).
-- `ZenoString`'s unused private `consolidate`/`consolidate1` and its `System.err` diagnostics.
+Not ported: `UnicodeBuilder` as a `java.io.Writer` (.NET hasn't got one); `TwineConsumer`,
+which nothing in Saxon-HE uses, and `AbstractUniStringConsumer`, a place for Saxonica's
+transpiler; and `ZenoString`'s unused private `consolidate`/`consolidate1` and its
+`System.err` diagnostics. Not ported yet: `UnicodeBuilder.toStringItem`.
 
 Java bugs not kept (each has a test in `UnicodeStringTests`, and each was checked against the
 Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
@@ -419,7 +418,7 @@ Shape (idiomatic .NET, same behaviour):
   `IUnionType` whose `IsAtomicType` and `IsPlainType` are false. `ErrorType.GetStringConverter`
   returns null, as the Java's does, though the interface says it doesn't.
 - xs:language is checked by hand against the pattern the Java gives its regular expression
-  engine (`regex` isn't ported yet), and `castableAsDecimal` likewise.
+  engine, and `castableAsDecimal` likewise.
 - `IntegerValue.StringToInteger` parses long strings of digits with .NET's `BigInteger.Parse`,
   which takes only ASCII digits; Java's `BigInteger(String)` would also take other Unicode
   digits, but Saxon never passes it any (its own check rejects them first).
@@ -482,7 +481,7 @@ Shape (idiomatic .NET, same behaviour):
 - Nested classes became top-level ones: `NamePool.NamePoolLimitException` →
   `NamePoolLimitException`, `AttributeInfo.Deleted` → `DeletedAttributeInfo`.
 - `QNameParser.withUnescaper` takes a `Func<string, string>` instead of an
-  `XQueryParser.Unescaper` (`query` isn't ported yet).
+  `XQueryParser.Unescaper`.
 - `NamePool` serializes allocation with `lock` (Java `synchronized`), and maps names to
   fingerprints with a `ConcurrentDictionary`.
 - `LargeAttributeMap` keeps a list and a dictionary from name to position instead of Java's
@@ -601,13 +600,11 @@ Shape (idiomatic .NET, same behaviour):
 - CA1716 (`Next` and `Step` are VB keywords) and CA1711 (`LookaheadIteratorImpl`'s suffix)
   are suppressed for these names, to keep the Java's.
 
-Not yet ported (they need packages that come later): `GroundedValue.containsNode` and
-`FocusTrackingIterator.getSiblingPosition` (nodes); `Item.isStreamed` (streaming isn't in
-Saxon-HE) and `getLabel` (`ma`);
-`AtomizingIterator.setRoleDiagnostic` (`expr.parser.RoleDiagnostic`); `ArrayIterator.OfNodes`,
-`AdjacentTextNodeMergingIterator`, `NodeWrappingAxisIterator` and the other node iterators;
-`TextLinesIterator`, `UnparsedTextIterator` and `SequenceIteratorOverJavaIterator`; the rest of
-`SequenceTool` and `ExpressionTool` (see their doc comments).
+Not ported yet: `GroundedValue.containsNode`, `FocusTrackingIterator.getSiblingPosition`,
+`Item.getLabel`, `AtomizingIterator.setRoleDiagnostic`, and `SequenceTool`'s
+`getSequenceType`, `getUType` and `joinSequences`. Not ported: `Item.isStreamed` (streaming
+isn't in Saxon-HE), `NodeWrappingAxisIterator` (the Java XML library adapters) and
+`SequenceIteratorOverJavaIterator`.
 
 Java bugs not kept (each has a test in `SequenceTests`, and each was checked against the Java
 reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
@@ -692,13 +689,10 @@ Shape (idiomatic .NET, same behaviour):
   it has a name but isn't in the tables of principal node kinds and isn't found by
   `GetAxisNumber`.
 
-Not yet ported (they need packages that come later): `NodeInfo.deliver` and the copy to an
-`Outputter` (the rest of the push pipeline, `event`); `asActiveSource` (`lib`); the
-space-stripping rule of `TreeInfo` (`om.SpaceStrippingRule`); the `xsl:number` numbering and
-the controller's remembered numbers; the cached sequence types of the node tests (`SequenceType`), their
-coercion plans (`type.coercion`), choice item types and matchers; schema-aware parts of
-`NamedXNodeType` (list types, simple content, anonymous types: Saxon-HE has no schema
-processor, so only built-in types reach them).
+Not ported yet: `NodeInfo.deliver` and `asActiveSource`, `Navigator.copy` to an `Outputter`,
+and the controller's remembered numbers for `Navigator.getNumberSimple`. Not ported: the
+schema-aware parts of `NamedXNodeType` (list types, simple content, anonymous types: Saxon-HE
+has no schema processor, so only built-in types reach them).
 
 Port bug fixed: `BuiltInAtomicType.EQName` used the static `Name` (the type xs:Name) instead
 of the type's own name, so every built-in type said `Q{…XMLSchema}Name`.
@@ -795,8 +789,6 @@ Shape (idiomatic .NET, same behaviour):
   ported; `RetainedStaticContext.Reinstate` doesn't copy the imported schema, which isn't
   ported either.
 
-Not yet ported (they come in the next pull requests): maps, arrays and lookups; XSLT's and XQuery's sorting (`SortExpression`
-and its sort keys), and patterns. The parser throws `NotSupportedException` for the constructs.
 
 Checked against the Java: `XPathReferenceTests` evaluates each expression of
 `XPathReference.inputs.txt` (with variables and documents) and compares its result, or its
@@ -890,7 +882,7 @@ Shape (idiomatic .NET, same behaviour):
 - `fn:for-each-pair` maps pairs of items held in arrays: the Java wraps each pair in an
   `ObjectValue` item for a `MappingIterator`.
 - `fn:analyze-string()` builds its result with a `TinyBuilder`, giving it the events the
-  Java's `ComplexContentOutputter` (not ported yet) would pass on: the same tree. The
+  Java's `ComplexContentOutputter` would pass on: the same tree. The
   regex functions (`RegexFunction` and its subclasses) are otherwise as in the Java, compiling
   the expression once when the pattern and flags are literals.
 - `fn:trace` writes to `Controller.TraceFunctionDestination`, a `Lib.Logger` that starts as the
@@ -1833,13 +1825,10 @@ FLWOR expressions are in `net.sf.saxon.expr.flwor`, below.
 
 Node constructors are in `net.sf.saxon.expr.instruct`, below.
 
-Not ported yet: `typeswitch`, `switch`, `try`/`catch`, string constructors, extension
-expressions, library modules and `import module` (`ApplyModuleImport` throws
-`NotSupportedException`),
-running a query to a destination (`XQueryExpression.run`), memo functions and the parts of
-user functions only XSLT uses (components, binding slots, streamability), XQuery Update
-(which Saxon-HE hasn't got either), and annotation assertions in function types
-(`%a function(...)` is parsed and the annotations are dropped).
+Not ported: memo functions (the parser ignores `saxon:memo-function` with Saxon-HE's warning),
+XQuery Update (which Saxon-HE hasn't got either), and annotation assertions in function types
+(`%a function(...)` is parsed and the annotations are dropped, as Saxon-HE's only annotation
+handler accepts every assertion).
 
 Checked against the Java: `QueryReferenceTests` compiles and runs each query of
 `QueryReference.inputs.txt` and compares its result, or its error code and message, with what
@@ -1908,8 +1897,7 @@ and export (`explain`) methods. The tracing code injector is ported (`TraceClaus
 
 Checked against the Java: the FLWOR, `order by`, `group by` and window sections of
 `QueryReference.inputs.txt`; QT3's `prod-ForClause`, `prod-LetClause`, `prod-WhereClause`,
-`prod-CountClause`, `prod-OrderByClause`, `prod-GroupByClause` and `prod-WindowClause` tests,
-whose failures left are node constructors and other parts not ported yet.
+`prod-CountClause`, `prod-OrderByClause`, `prod-GroupByClause` and `prod-WindowClause` tests.
 
 Java bugs not kept (each has a test in `XQueryTests`, and each was checked against the Java
 reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):

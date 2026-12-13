@@ -299,7 +299,7 @@ public class ConversionRules
         };
     }
 
-    // Java Subsumption.derivesFrom (Subsumption isn't ported yet): whether t1 is t2 or derived from it.
+    // Java Subsumption.derivesFrom (as Subsumption.DerivesFrom): whether t1 is t2 or derived from it.
     private static bool DerivesFrom(IAtomicType t1, IAtomicType t2)
     {
         ISchemaType? t = t1;

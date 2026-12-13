@@ -10,7 +10,6 @@ namespace Saxon.Functions;
 /// A component of a date, time, duration or QName, as the accessor functions such as
 /// <c>fn:year-from-dateTime</c> extract it. (Java <c>AccessorFn.Component</c>, a nested enum.)
 /// </summary>
-/// <remarks>Not yet ported: the <c>AccessorFn</c> functions themselves, which need <c>expr</c>.</remarks>
 public enum AccessorComponent
 {
     /// <summary>The year.</summary>

@@ -16,7 +16,7 @@ namespace Saxon.Event;
 /// After the events, <see cref="CurrentRoot"/> is the root of the tree. (Java <c>Builder</c>.)
 /// </summary>
 /// <remarks>
-/// Not yet ported: the timing messages (<c>setTiming</c>), which need Saxon's logger. The
+/// Not ported yet: the timing messages (<c>setTiming</c>). The
 /// Java's constants for tree models are here for the code that chooses a model, with "Model"
 /// added to their names (<c>TINY_TREE</c> is <see cref="TinyTreeModel"/>) so that they don't hide
 /// the classes of those names in subclasses.

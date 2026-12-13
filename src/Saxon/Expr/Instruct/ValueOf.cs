@@ -23,7 +23,7 @@ namespace Saxon.Expr.Instruct;
 /// direct element constructors (XSLT's <c>xsl:value-of</c> and <c>xsl:text</c>).
 /// </summary>
 /// <remarks>
-/// XSLT's parts aren't ported yet: the <c>cdata</c> option, <c>checkPermittedContents</c>
+/// Not ported yet: XSLT 4.0's <c>cdata</c> option. Not ported: <c>checkPermittedContents</c>
 /// (schema-aware), and the push function's streaming of string content
 /// (<c>TextNodeOutputStreamer</c>), which gives the same result as the general case.
 /// </remarks>

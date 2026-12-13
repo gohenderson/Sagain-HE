@@ -18,7 +18,7 @@ namespace Saxon.Expr.Sort;
 /// <summary>
 /// One sort key: the key expression and how to compare its values (order, collation, empty
 /// values first or last). XQuery's <c>order by</c> makes these; so does XSLT's
-/// <c>xsl:sort</c>, whose data types (<c>text</c> and <c>number</c>) aren't ported yet.
+/// <c>xsl:sort</c>, with its data types (<c>text</c> and <c>number</c>).
 /// </summary>
 public class SortKeyDefinition : PseudoExpression
 {

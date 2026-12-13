@@ -16,7 +16,7 @@ namespace Saxon.Om;
 /// </summary>
 /// <remarks>
 /// The other iterator must be at its start, and from then on be read only through this one.
-/// Not yet ported: <c>getSiblingPosition</c>, which needs nodes.
+/// Not ported yet: <c>getSiblingPosition</c>.
 /// </remarks>
 public class FocusTrackingIterator : IFocusIterator, ILookaheadIterator, IGroundedIterator, ILastPositionFinder
 {
