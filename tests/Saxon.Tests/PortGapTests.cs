@@ -1635,6 +1635,52 @@ public class PortGapTests
         }
     }
 
+    private const string NamedTemplateInstructionStylesheet =
+        "<xsl:stylesheet version='4.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema'" +
+        " xmlns:my='urn:my' extension-element-prefixes='my' exclude-result-prefixes='#all'>" +
+        "<xsl:output omit-xml-declaration='yes'/>" +
+        "<xsl:template name='my:t'>" +
+        "<xsl:param name='b' as='xs:boolean' select='false()'/><xsl:param name='n' as='xs:integer' select='0'/>" +
+        "<xsl:param name='s' as='xs:string' select=\"''\"/><xsl:param name='seq' as='xs:integer*' select='()'/>" +
+        "<r b='{$b}' n='{$n + 1}' s='{$s}' seq='{count($seq)}'/></xsl:template>" +
+        "<xsl:template name='my:count'><xsl:param name='n' as='xs:integer'/>" +
+        "<xsl:choose><xsl:when test='$n gt 0'><my:count n='{$n - 1}'/></xsl:when><xsl:otherwise>done</xsl:otherwise></xsl:choose>" +
+        "</xsl:template>" +
+        "<xsl:template name='xsl:initial-template'>" +
+        "<out><my:t b='yes' n='{1+1}' s=\"a{'b'}c\" seq='1 to 5' other='x'/><my:t/><my:count n='20000'/></out>" +
+        "</xsl:template></xsl:stylesheet>";
+
+    [Fact]
+    public void AnXslt4ElementWithANamedTemplatesNameCallsIt()
+    {
+        // Java AbsentExtensionElement.processAllAttributes: in XSLT 4.0, an extension instruction
+        // with the name of a named template calls it, each attribute that names a parameter giving
+        // its value (a boolean through saxon:yes-no-boolean, another single atomic type from the
+        // attribute value template as untyped atomic, anything else as an XPath expression).
+        // The port reported XTDE1450. The expected output is the Java reference's; the deep
+        // recursion is a tail call (AbsentExtensionElement.markTailCalls).
+        var tr = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(NamedTemplateInstructionStylesheet), null)).Load30();
+        Assert.Equal("<out><r b=\"true\" n=\"3\" s=\"abc\" seq=\"5\"/><r b=\"false\" n=\"1\" s=\"\" seq=\"0\"/>done</out>",
+            tr.CallTemplate(null).ToString().Replace("\n", "").Replace("   ", ""));
+    }
+
+    [Fact]
+    public void AnXslt4ElementCallingANamedTemplateMustGiveItsRequiredParameters()
+    {
+        // Java AbsentExtensionElement.processAllAttributes reports XTSE0690 for a required
+        // parameter with no attribute, with the Java reference's message.
+        var compiler = _proc.NewXsltCompiler();
+        var errors = new List<IXmlProcessingError>();
+        compiler.SetErrorList(errors);
+        Assert.Throws<SaxonApiException>(() => compiler.Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='4.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:my='urn:my' extension-element-prefixes='my'>" +
+            "<xsl:template name='my:t'><xsl:param name='p' required='yes'/><xsl:value-of select='$p'/></xsl:template>" +
+            "<xsl:template name='xsl:initial-template'><out><my:t/></out></xsl:template></xsl:stylesheet>"), null)));
+        var error = Assert.Single(errors, e => !e.IsWarning);
+        Assert.Equal("XTSE0690", error.ErrorCode!.LocalPart);
+        Assert.Equal("No value supplied for required parameter $p", error.Message);
+    }
+
     private sealed class ListLogger : Logger
     {
         public List<string> Lines { get; } = [];
