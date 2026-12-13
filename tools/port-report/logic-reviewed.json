@@ -5534,6 +5534,42 @@
       "why": "Same logic: the StringBuilder is a concatenation"
     }
   },
+  "net/sf/saxon/expr/flwor/DiagnosticClause.java": {
+    "DiagnosticClause.copy": {
+      "diff": "56bc6cd3ed",
+      "why": "Same logic: an object initializer"
+    },
+    "DiagnosticClause.getClauseKey": {
+      "diff": "0f90edd414",
+      "why": "Same logic: the enum is qualified"
+    },
+    "DiagnosticClause.getSequence": {
+      "diff": "bf79c47bc4",
+      "why": "Same logic: throws if the expression isn't set yet, where the Java would throw NullPointerException"
+    },
+    "DiagnosticClause.processOperands": {
+      "diff": "79618bcc67",
+      "why": "Same logic: the operand processor is a delegate"
+    },
+    "DiagnosticClause.refineVariableType": {
+      "diff": "b6453b7975",
+      "why": "Same logic: a pattern variable; a null check on the list"
+    },
+    "DiagnosticClause.toShortString": {
+      "diff": "00baa774e2",
+      "why": "Same logic: string concatenation instead of a StringBuilder"
+    },
+    "DiagnosticClause.toString": {
+      "diff": "8af7d88f9e",
+      "why": "Same logic: string concatenation instead of a StringBuilder"
+    }
+  },
+  "net/sf/saxon/expr/flwor/DiagnosticClausePull.java": {
+    "DiagnosticClausePull.nextTuple": {
+      "diff": "8b6efb039e",
+      "why": "Java bug 135 (SAXON-BUGS.md): with no trace destination the port writes nothing; the iterator is disposed"
+    }
+  },
   "net/sf/saxon/expr/flwor/FLWORExpression.java": {
     "FLWORExpression.clauseHasBinding": {
       "diff": "8f7e0595eb",
