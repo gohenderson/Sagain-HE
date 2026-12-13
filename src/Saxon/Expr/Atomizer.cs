@@ -7,6 +7,7 @@
 using System.Globalization;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Ma.Arrays;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
 using Saxon.Trans;
@@ -409,6 +410,14 @@ public sealed class Atomizer : UnaryExpression
         if (@in is DotNetExternalObjectType)
         {
             return @in.AtomizedItemType;
+        }
+        if (@in is ArrayItemType arrayType)
+        {
+            return arrayType.MemberType.PrimaryType.AtomizedItemType ?? ErrorType.Instance;
+        }
+        if (@in is IFunctionItemType)
+        {
+            return ErrorType.Instance;
         }
         return BuiltInAtomicType.AnyAtomic;
     }
