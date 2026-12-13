@@ -1227,8 +1227,10 @@ public partial class Configuration
     /// <summary>The rules for converting between atomic types (Java <c>getConversionRules()</c>).</summary>
     public ConversionRules ConversionRules { get; } = ConversionRules.Default;
 
-    /// <summary>Makes a pipeline configuration for this configuration.</summary>
-    public PipelineConfiguration MakePipelineConfiguration() => new(this);
+    /// <summary>Makes a pipeline configuration for this configuration, with its default parse
+    /// options and a new error reporter.</summary>
+    public PipelineConfiguration MakePipelineConfiguration() =>
+        new(this, ParseOptions) { ErrorReporter = MakeErrorReporter() };
 
     /// <summary>
     /// Builds a tiny tree from a whole document read by <paramref name="reader"/>, and returns

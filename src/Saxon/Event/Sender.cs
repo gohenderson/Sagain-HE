@@ -38,7 +38,7 @@ public static class Sender
     /// <param name="source">The source. An <see cref="AugmentedSource"/>'s filters are added
     /// after the options' own.</param>
     /// <param name="receiver">The receiver.</param>
-    /// <param name="options">The options, or null for the configuration's.</param>
+    /// <param name="options">The options, or null for the receiver's pipeline's.</param>
     /// <exception cref="XPathException">The source isn't supported, can't be read (SXXP0003), or
     /// isn't well-formed (SXXP0003).</exception>
     /// <remarks>The Java closes the source only when it is an <c>AugmentedSource</c> that asks
@@ -56,7 +56,7 @@ public static class Sender
         }
         var suppliedSource = source;
         var pipe = receiver.PipelineConfiguration;
-        options ??= pipe.Configuration.ParseOptions;
+        options ??= pipe.ParseOptions;
         var systemId = source.SystemId;
         if (source is AugmentedSource augmented)
         {

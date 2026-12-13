@@ -1727,6 +1727,55 @@ public class PortGapTests
         Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(tiny.FirstItem);
     }
 
+    [Fact]
+    public void DocAndSaxonDocBuildTreesOfTheControllersTreeModel()
+    {
+        // Java DocumentFn.makeDoc and SaxonDoc build the document with Controller.makeBuilder, so
+        // with the linked tree set they give linked trees (as a Java check program saw); the
+        // port parsed them into tiny trees.
+        var file = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(file, "<a> <b/> </a>");
+            var uri = new Uri(file).AbsoluteUri;
+            var proc = new Processor();
+            proc.Implementation.DefaultTreeModel = Saxon.Om.TreeModel.LinkedTree;
+            var doc = (XdmNode)proc.NewXQueryCompiler().Compile("doc('" + uri + "')").Load().EvaluateSingle()!;
+            Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(doc.UnderlyingNode);
+            var xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:saxon='http://saxon.sf.net/'>" +
+                      "<xsl:template name='xsl:initial-template'><xsl:sequence select=\"saxon:doc('" + uri + "', map{})\"/></xsl:template>" +
+                      "</xsl:stylesheet>";
+            var tr = proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(xsl), null)).Load30();
+            var sdoc = (XdmNode)tr.CallTemplate(null);
+            Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(sdoc.UnderlyingNode);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
+    public void APipelineCarriesParseOptionsAndAnErrorReporter()
+    {
+        // Java Configuration.makePipelineConfiguration gives the configuration's parse options
+        // and a new error reporter; Controller.makePipelineConfiguration the controller's error
+        // reporter and the controller; the copy constructor keeps them. The port's pipeline had
+        // none of them.
+        var config = _proc.Implementation;
+        var pipe = config.MakePipelineConfiguration();
+        Assert.Same(config.ParseOptions.Model, pipe.ParseOptions.Model);
+        Assert.NotNull(pipe.ParseOptions.ErrorReporter);
+        var controller = new Controller(config);
+        var cpipe = controller.MakePipelineConfiguration();
+        Assert.Same(controller, cpipe.Controller);
+        Assert.Same(controller.ErrorReporter, cpipe.ErrorReporter);
+        var copy = new Saxon.Event.PipelineConfiguration(cpipe);
+        Assert.Same(cpipe.ParseOptions, copy.ParseOptions);
+        Assert.Same(controller, copy.Controller);
+        Assert.Equal(HostLanguage.XSLT, copy.HostLanguage);
+    }
+
     private sealed class ListLogger : Logger
     {
         public List<string> Lines { get; } = [];
