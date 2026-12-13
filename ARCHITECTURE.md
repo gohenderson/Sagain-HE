@@ -1320,6 +1320,9 @@ Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `XHTMLURIEscaper.startElement` calls the html method's test for URI attributes (case-blind,
   any namespace), not its own; the port escapes only no-namespace attributes of XHTML
   elements, case-sensitively.
+- `SerializerFactory.injectCharacterMapExpander` fails with a `NullPointerException` when the
+  stylesheet has a character map but `use-character-maps` is empty (no expander is made); the
+  port serializes without a character map (127; its test is in `PortGapTests`).
 
 ### `net.sf.saxon.expr.number` and `lib.Numberer`: numberers
 

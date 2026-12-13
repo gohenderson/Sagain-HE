@@ -1326,6 +1326,23 @@ public class PortGapTests
         Assert.Equal("x", sw.ToString());
     }
 
+    [Fact]
+    public void AnEmptyUseCharacterMapsIsNoCharacterMap()
+    {
+        // Java SerializerFactory.injectCharacterMapExpander (bug 127): when the stylesheet has a
+        // character map but use-character-maps is empty, makeCharacterMapExpander returns null
+        // and the Java fails with a NullPointerException. The port writes the output unmapped.
+        var exec = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+            "<xsl:character-map name='m'><xsl:output-character character='a' string='b'/></xsl:character-map>" +
+            "<xsl:output use-character-maps='' omit-xml-declaration='yes'/>" +
+            "<xsl:template name='xsl:initial-template'><out>abc</out></xsl:template></xsl:stylesheet>"), null));
+        var sw = new StringWriter();
+        var transformer = exec.Load30();
+        transformer.CallTemplate(null, transformer.NewSerializer(sw));
+        Assert.Equal("<out>abc</out>", sw.ToString());
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

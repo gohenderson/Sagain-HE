@@ -143,6 +143,7 @@ a test (CLAUDE.md).
 | 124 | `Controller.initializeController` | Reports a parameter error to the error reporter without marking it reported, so `XsltTransformer.transform` reports it a second time | [#167] | No |
 | 125 | `style/StyleElement.getSchemaType` | For a `type` attribute under a schema role with no schema, reports XTSE4045 and then fails with `NullPointerException` | [#184] | No |
 | 126 | `value/IntegerValue.stringToInteger` | For a string of 17 or more characters, takes non-ASCII digits (such as Arabic-Indic ones) and a `-` after a `+`, which the short path and the XSD rules reject | [#192] | No |
+| 127 | `lib/SerializerFactory.injectCharacterMapExpander` | When the stylesheet has a character map but `use-character-maps` is empty, fails with `NullPointerException` | [#200] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -395,6 +396,23 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Port:** `IntegerValue.StringToInteger` takes only ASCII digits after one sign on both paths,
   so both strings fail with FORG0001.
 - **Test:** `XPathTests.ALongIntegerStringTakesOnlyAsciiDigitsAfterOneSign`.
+- **Reported to Saxonica:** no.
+
+### 127. `SerializerFactory.injectCharacterMapExpander` fails for an empty `use-character-maps`
+
+- **Java:** `lib/SerializerFactory.java`, `injectCharacterMapExpander`, lines 791-792.
+- **What goes wrong:** when the serialization parameters have a character map index (the
+  stylesheet declares an `xsl:character-map`) and `use-character-maps` is set but names no map
+  (`use-character-maps=""`), `CharacterMapIndex.makeCharacterMapExpander` returns null, and
+  `injectCharacterMapExpander` calls `setUseNullMarkers` on it, so serialization fails with a
+  `NullPointerException`.
+- **Confirmed:** on the Java reference build: `Transform -it` with a stylesheet holding
+  `<xsl:character-map name="m">`, `<xsl:output use-character-maps=""/>` and a template that
+  writes `<out>abc</out>` fails with "Cannot invoke ... setUseNullMarkers(boolean) because
+  expander is null" at `SerializerFactory.java:792`.
+- **Port:** `SerializerFactory.InjectCharacterMapExpander` returns the receiver unchanged when
+  there's no expander, so the output is written without a character map (`<out>abc</out>`).
+- **Test:** `PortGapTests.AnEmptyUseCharacterMapsIsNoCharacterMap`.
 - **Reported to Saxonica:** no.
 
 ### 11. `SequenceExtent.Of.subsequence` throws for a negative length
@@ -2247,3 +2265,4 @@ owner of this repository.
 [#167]: https://github.com/gohenderson/Sagain-HE/pull/167
 [#184]: https://github.com/gohenderson/Sagain-HE/pull/184
 [#192]: https://github.com/gohenderson/Sagain-HE/pull/192
+[#200]: https://github.com/gohenderson/Sagain-HE/pull/200

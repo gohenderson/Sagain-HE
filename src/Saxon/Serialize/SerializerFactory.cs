@@ -494,6 +494,7 @@ public class SerializerFactory
             if (useMaps is not null)
             {
                 var expander = charMapIndex.MakeCharacterMapExpander(useMaps, output, this);
+                // Null when use-character-maps names no map (Java bug 127, SAXON-BUGS.md)
                 if (expander is not null)
                 {
                     expander.UseNullMarkers = useNullMarkers;
