@@ -141,6 +141,7 @@ a test (CLAUDE.md).
 | 122 | `lib/ParseOptions.merge` | Sets `useXsiSchemaLocation` where it means `addCommentsAfterValidationErrors`, so the other options' request for comments is lost | [#124] | No |
 | 123 | `value/NestedIntegerValue(String)` | Parses the string and drops the result, so the value's `toString` and `compareTo` throw `NullPointerException` | [#145] | No |
 | 124 | `Controller.initializeController` | Reports a parameter error to the error reporter without marking it reported, so `XsltTransformer.transform` reports it a second time | [#167] | No |
+| 125 | `style/StyleElement.getSchemaType` | For a `type` attribute under a schema role with no schema, reports XTSE4045 and then fails with `NullPointerException` | [#183] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -358,6 +359,24 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Port:** `Controller.InitializeController` marks the error reported, so both report it once.
 - **Test:** `PortGapTests.AnXsltTransformerReportsAMissingRequiredParameterOnce` (and
   `PortGapTests.AMissingRequiredParameterGoesToTheErrorReporter` for the single report).
+- **Reported to Saxonica:** no.
+
+### 125. `StyleElement.getSchemaType` fails after reporting a missing schema role
+
+- **Java:** `style/StyleElement.java`, `getSchemaType`, line 1614, and `getImportedSchema`,
+  lines 1498-1504.
+- **What goes wrong:** for a type name that isn't built in, `getSchemaType` calls
+  `getImportedSchema().getSchemaType(...)`. When the element's schema role (XSLT 4.0's
+  `schema-role` attribute) has no imported schema, `getImportedSchema` reports XTSE4045 and
+  returns null, and `getSchemaType` then fails with a `NullPointerException`, so the compilation
+  ends with a Java stack trace instead of its errors. (The default role always has a schema:
+  Saxon-HE's empty one, so a name there is XTSE1520.)
+- **Confirmed:** on the Java reference build: `Transform` with a version 4.0 stylesheet holding
+  `<xsl:element name="a" type="f:t" schema-role="x"/>` reports XTSE1660 and XTSE4045, then
+  prints the `NullPointerException` from `StyleElement.getSchemaType`.
+- **Port:** `StyleElement.GetSchemaType` reports XTSE4045 and returns null, so the compilation
+  fails with its reported errors.
+- **Test:** `PortGapTests.ATypeAttributeNamingAnUnknownTypeIsReported`.
 - **Reported to Saxonica:** no.
 
 ### 11. `SequenceExtent.Of.subsequence` throws for a negative length
@@ -2208,3 +2227,4 @@ owner of this repository.
 [#124]: https://github.com/gohenderson/Sagain-HE/pull/124
 [#145]: https://github.com/gohenderson/Sagain-HE/pull/145
 [#167]: https://github.com/gohenderson/Sagain-HE/pull/167
+[#183]: https://github.com/gohenderson/Sagain-HE/pull/183

@@ -2435,6 +2435,9 @@ Java bugs not kept:
 - `StyleElement.getDefaultCollationName` falls back to the configuration's default collation,
   so a collation declared with `XsltCompiler.declareDefaultCollation` is never used; the port
   falls back to the compiler's, then the configuration's (SAXON-BUGS.md, 118).
+- `StyleElement.getSchemaType`, for a type under a schema role with no schema, reports XTSE4045
+  and then fails with a `NullPointerException`; the port reports XTSE4045 alone
+  (SAXON-BUGS.md, 125).
 
 ### `net.sf.saxon.expr.accum`: accumulators
 
