@@ -148,6 +148,7 @@ a test (CLAUDE.md).
 | 129 | `expr/instruct/MessageInstr.copy` | Leaves out `isAssert`, so an `xsl:assert` in a template rule (whose body is always copied) acts as an `xsl:message`: it fails with assertions turned off at run time, and the error names `xsl:message` | [#203] | No |
 | 130 | `functions/TransformFn.Deliverer.postProcess` | With no base output URI and no static base URI, a `post-process` function makes `fn:transform` fail with `NullPointerException` | [#203] | No |
 | 131 | `z/IntRangeToIntMap.clear` | Leaves the count as it was, so after a `clear` `size()` reports the old ranges and `isEmpty()` is false | [#204] | No |
+| 132 | `functions/CopyOfFn.call` | `copy-of#0` called with no context item fails with `NullPointerException` instead of XPDY0002 | [#207] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -480,6 +481,23 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   callers, the case-mapping tables of `ToLower` and `ToUpper`, never clear one.)
 - **Port:** `IntRangeToIntMap.Clear` sets `Count` to 0.
 - **Test:** `PortGapTests.ClearingAnIntRangeToIntMapEmptiesIt`.
+- **Reported to Saxonica:** no.
+
+### 132. `CopyOfFn.call` fails with no context item
+
+- **Java:** `functions/CopyOfFn.java`, `call`, lines 38-39; `functions/registry/
+  XPath31FunctionSet.java`, lines 72-75.
+- **What goes wrong:** `copy-of` with no arguments is registered without the `CITEM` property
+  (`snapshot#0` is a `ContextItemAccessorFunction`), so a dynamic call of `copy-of#0` reaches
+  `CopyOfFn.call`, which takes the context item as its input and calls `iterate()` on it. With
+  no context item that's null, and the call fails with a `NullPointerException` where XPDY0002
+  is due.
+- **Confirmed:** on the Java reference build: `let $f := copy-of#0 return count($f())` in an
+  `xsl:initial-template` fails with "Cannot invoke Sequence.iterate() because in is null" from
+  `CopyOfFn.java:39`; the same with `snapshot#0` or `name#0` gives XPDY0002 "Context item for
+  fn:snapshot is absent".
+- **Port:** `CopyOfFn.Call` raises XPDY0002 "Context item for fn:copy-of is absent".
+- **Test:** `PortGapTests.ADynamicCallOfCopyOfWithNoContextItemIsXpdy0002`.
 - **Reported to Saxonica:** no.
 
 ### 11. `SequenceExtent.Of.subsequence` throws for a negative length
@@ -2336,3 +2354,4 @@ owner of this repository.
 [#201]: https://github.com/gohenderson/Sagain-HE/pull/201
 [#203]: https://github.com/gohenderson/Sagain-HE/pull/203
 [#204]: https://github.com/gohenderson/Sagain-HE/pull/204
+[#207]: https://github.com/gohenderson/Sagain-HE/pull/207

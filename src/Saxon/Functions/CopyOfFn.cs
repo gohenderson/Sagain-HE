@@ -9,6 +9,7 @@ using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trans;
 using Saxon.Tree.Wrapper;
 using Saxon.Value;
 
@@ -31,7 +32,12 @@ public class CopyOfFn : SystemFunction
         {
             throw new ArgumentNullException(nameof(context));
         }
-        ISequence @in = arguments.Length == 0 ? (ISequence?)context.ContextItem ?? EmptySequence.Instance : arguments[0];
+        // SAXON-BUGS.md 132: copy-of#0 isn't registered as a context item accessor, so a dynamic
+        // call with no context item reaches here; the Java fails with a NullPointerException.
+        ISequence @in = arguments.Length == 0
+            ? (ISequence?)context.ContextItem
+              ?? throw new XPathException("Context item for " + FunctionName.DisplayName + " is absent", "XPDY0002")
+            : arguments[0];
         var input = @in.Iterate();
         var output = ItemMappingIterator.Map(input, item =>
         {
