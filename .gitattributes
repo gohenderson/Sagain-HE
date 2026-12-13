@@ -6,3 +6,12 @@
 # Saxonica's Java source, exactly as published.
 java/src/** -text
 java/notices/** -text
+
+# GitHub language stats (Linguist). This repository is a C# port; the Java under java/ is
+# Saxonica's upstream source kept only as the porting reference, and tools/ holds port and
+# release tooling (Java reference harnesses, Python report scripts, shell). Neither is product
+# code, so leave both out of the language bar. Files stay visible and searchable as usual.
+java/** linguist-vendored
+tools/** linguist-vendored
+# Saxon's schema component model files (*.scm) are XML, not Scheme.
+*.scm linguist-language=XML
