@@ -177,13 +177,19 @@ public sealed class QName : IEquatable<QName>
     /// <exception cref="ArgumentException">The name has no closing brace or no local part.</exception>
     /// <remarks>
     /// As for <see cref="FromClarkName"/>, the port reports a missing local part, which the
-    /// Java doesn't (bug 86).
+    /// Java doesn't (bug 86). The Java reads the first two characters before it tests the length,
+    /// so <c>Q</c> and the empty string fail with <c>StringIndexOutOfBoundsException</c> (bug
+    /// 133); here <c>Q</c> is a name in no namespace and the empty string has no local part.
     /// </remarks>
     public static QName FromEQName(string expandedName)
     {
         if (expandedName is null)
         {
             throw new ArgumentNullException(nameof(expandedName));
+        }
+        if (expandedName.Length == 0)
+        {
+            throw new ArgumentException("Missing local part in EQName");
         }
         string namespaceUri;
         string localName;

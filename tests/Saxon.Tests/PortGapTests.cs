@@ -1457,6 +1457,39 @@ public class PortGapTests
         Assert.Equal("1", Load("<xsl:variable name='d'><a/></xsl:variable><xsl:sequence select='let $f := copy-of#0 return count($d!$f())'/>").CallTemplate(null).ToString());
     }
 
+    [Fact]
+    public void AnEQNameOfOneOrNoCharactersIsReadSafely()
+    {
+        // Java QName.fromEQName reads charAt(0) and charAt(1) before it tests the length, so "Q"
+        // and "" fail with StringIndexOutOfBoundsException on the Java reference
+        // (SAXON-BUGS.md 133). "Q" is a name in no namespace, as "Qa" is on the Java.
+        var q = QName.FromEQName("Q");
+        Assert.Equal("Q", q.LocalName);
+        Assert.Equal("", q.Uri);
+        Assert.Equal("Missing local part in EQName", Assert.Throws<ArgumentException>(() => QName.FromEQName("")).Message);
+    }
+
+    [Fact]
+    public void AnAmbiguousRuleMatchWarningGoesToTheErrorReporter()
+    {
+        // Java SimpleMode.reportAmbiguity sends the warning for warning-on-multiple-match to
+        // Controller.warning, so the transformer's error reporter gets it; the Java reference
+        // reports one XTDE0540 warning and gives "2". The port logged it instead.
+        var transformer = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+            "<xsl:output omit-xml-declaration='yes'/>" +
+            "<xsl:mode on-multiple-match='use-last' warning-on-multiple-match='yes'/>" +
+            "<xsl:template match='a'>1</xsl:template><xsl:template match='a'>2</xsl:template>" +
+            "</xsl:stylesheet>"), null)).Load30();
+        var errors = new List<Error>();
+        transformer.ErrorReporter = errors.Add;
+        var result = transformer.ApplyTemplates(new StreamSource(new StringReader("<a/>"), null));
+        Assert.Equal("2", result.ToString());
+        var warning = Assert.Single(errors);
+        Assert.True(warning.IsWarning);
+        Assert.Equal("XTDE0540", warning.ErrorCode?.LocalName);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

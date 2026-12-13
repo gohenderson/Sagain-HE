@@ -2907,6 +2907,10 @@ checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.
 
 - `QName.fromClarkName` and `fromEQName` never find a missing local part (86); the port
   reports it.
+- `QName.fromEQName` reads the first two characters before it tests the length, so `Q` and
+  the empty string fail with `StringIndexOutOfBoundsException` (133); the port makes `Q` a
+  name in no namespace and reports the empty string's missing local part (the test is in
+  `PortGapTests`).
 - `XdmAtomicValue.getLongValue`, `getDoubleValue` and `getDecimalValue` give 0 for true and 1
   for false (87); the port gives 1 for true.
 - `XdmStream.untilFirstInclusive` and `untilFirstExclusive` don't stop at the first match
