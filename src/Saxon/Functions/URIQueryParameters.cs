@@ -18,8 +18,8 @@ namespace Saxon.Functions;
 /// <c>URIQueryParameters</c>.)
 /// </summary>
 /// <remarks>
-/// Each parameter is null when the URI doesn't give it (the Java's empty <c>Optional</c>). Not
-/// ported: <c>parser</c>, which names a Java SAX parser class (it is ignored); and
+/// Each parameter is null when the URI doesn't give it (the Java's empty <c>Optional</c>).
+/// Not ported: <c>parser</c>, which names a Java SAX parser class (it is ignored); and
 /// <c>xinclude=yes</c> fails, as in Saxonica's .NET product, because the port's parser has no
 /// XInclude. A <c>select</c> glob becomes a .NET regular expression where the Java makes a
 /// <c>java.util.regex</c> one; the two agree on what a glob can contain.

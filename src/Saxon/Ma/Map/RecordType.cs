@@ -36,6 +36,11 @@ namespace Saxon.Ma.Map;
 /// <see cref="SaxonType.GetCommonSuperType(IItemType, IItemType)"/> still gives <c>map(*)</c>
 /// for two record types, as the Java does.
 /// </para>
+/// <para>
+/// Not ported yet: <c>getArity</c> (1, as for <see cref="MapType.Arity"/>). The Java's
+/// <c>f</c>, a shorthand for making a field, isn't needed here (Java override not needed:
+/// <c>f</c>, the constructor is called directly).
+/// </para>
 /// </remarks>
 public class RecordType : IFunctionItemType
 {

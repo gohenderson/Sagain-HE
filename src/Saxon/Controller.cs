@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/Controller.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/Controller.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -29,7 +29,8 @@ namespace Saxon;
 /// Saxon-EE; and the multi-threaded and memoizing focus trackers
 /// (<c>setMultithreadedFocusTrackerFactory</c>, <c>setMemoizingFocusTrackerFactory</c>), which
 /// Saxon-EE's optimizer uses. Errors are reported by the API that catches them (for example
-/// <see cref="Api.Xslt30Transformer"/>), not by the controller's <c>handleXPathException</c>.</para>
+/// <see cref="Api.Xslt30Transformer"/>). Not ported: <c>handleXPathException</c>, which unwraps
+/// errors from a Java SAX parser.</para>
 /// </remarks>
 public class Controller : IContextOriginator
 {

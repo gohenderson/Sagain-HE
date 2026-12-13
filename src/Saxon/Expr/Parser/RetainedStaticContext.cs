@@ -15,7 +15,8 @@ namespace Saxon.Expr.Parser;
 /// Expressions share one where these are the same.
 /// </summary>
 /// <remarks>
-/// Not ported: the imported schema (Saxon-EE). Not ported yet: <c>getStaticBaseUri()</c> as a
+/// Not ported: the imported schema (<c>setImportedSchema</c>, <c>getImportedSchema</c>,
+/// <c>getImportedSchemaRoleName</c>: Saxon-EE). Not ported yet: <c>getStaticBaseUri()</c> as a
 /// <c>java.net.URI</c> (<see cref="StaticBaseUriString"/> is the string).
 /// </remarks>
 public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStaticContext>

@@ -1020,7 +1020,7 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
 
 ### `net.sf.saxon.lib` and `resource`: resources, and the unparsed-text functions
 
-Ported: `ResourceRequest`, `AugmentedSource` (in part) with `event.FilterFactory`, `ResourceResolver` as `IResourceResolver`, `DirectResourceResolver`,
+Ported: `ResourceRequest`, `AugmentedSource` with `event.FilterFactory`, `ResourceResolver` as `IResourceResolver`, `DirectResourceResolver`,
 `EntityResolverWrappingResourceResolver` (as an `XmlResolver`),
 `UnparsedTextURIResolver` as `IUnparsedTextUriResolver`, `StandardUnparsedTextResolver`,
 `resource.ResourceLoader` (opening a URI, and readers in an encoding), `resource.EncodingDetector`;
@@ -1245,7 +1245,7 @@ Ported: `functions.Serialize`; `serialize.Emitter`, `XMLEmitter`, `TEXTEmitter`,
 `SequenceReceiver`'s `flatten` and `decompose`; and `ResultDocument`'s static
 `setSerializationProperty`. Then the json and adaptive methods: `JSONEmitter`,
 `JSONSerializer` and `AdaptiveEmitter`, with `event.SequenceWriter` and `Sink`,
-`query.QueryResult`'s `serialize` (in part) and `serialize.jcs.NumberToJSON` (in part). Then
+`query.QueryResult`'s `serialize` (in part) and `serialize.jcs.NumberToJSON`. Then
 the html and xhtml methods: `HTMLEmitter`, `HTML40Emitter`, `HTML50Emitter`, `XHTML1Emitter`,
 `XHTML5Emitter`, `HTMLTagHashSet`, `HTMLIndenter`, `MetaTagAdjuster`, `HTMLURIEscaper`,
 `XHTMLURIEscaper`, `XHTMLPrefixRemover` and `event.NamespaceReducer`.

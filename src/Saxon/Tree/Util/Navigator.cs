@@ -30,8 +30,9 @@ namespace Saxon.Tree.Util;
 /// <para>Not ported yet: <c>copy</c> to an <c>Outputter</c> (the copy to an
 /// <see cref="IReceiver"/> is ported), and the controller's remembered numbers that
 /// <c>getNumberSimple</c> and <c>getPath</c> use when given a dynamic context (here they take
-/// none). Not ported: <c>ChildrenAsIterable</c>, which
-/// <see cref="NodeInfoDefaults.Children(INodeInfo)"/> replaces.</para>
+/// none). Not ported: <c>ChildrenAsIterable</c> and its <c>iterator</c>, which
+/// <see cref="NodeInfoDefaults.Children(INodeInfo)"/> replaces, and <c>getNodeTestForPattern</c>,
+/// which nothing in Saxon-HE calls.</para>
 /// <para>
 /// The filtering iterators close the iterator they filter when they're disposed; the Java's
 /// don't. <see cref="GetBaseUri(INodeInfo)"/> resolves a relative <c>xml:base</c> with

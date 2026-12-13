@@ -17,8 +17,8 @@ namespace Saxon.Trans.Rules;
 /// <remarks>
 /// A rule manager made from a stylesheet package declares its modes in that package; one made
 /// from a configuration (for tests, and XQuery's use) declares them in none. Registering a rule
-/// takes the module's import precedences rather than the module. Not
-/// ported: the compiler information (<c>CompilerInfo</c>), streaming, and explaining.
+/// takes the module's import precedences rather than the module.
+/// Not ported: the compiler information (<c>CompilerInfo</c>), streaming, and explaining.
 /// </remarks>
 public sealed class RuleManager
 {

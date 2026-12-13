@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/query/StaticQueryContext.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/query/StaticQueryContext.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -29,9 +29,14 @@ namespace Saxon.Query;
 /// starts with those defaults (the configuration has no default context to change).
 /// </para>
 /// <para>
-/// Not ported: schema-awareness, streaming and XQuery Update (Saxon-EE),
-/// separately compiled libraries, tracing (code injectors), the error listener, reporting warnings
-/// to the error reporter (they go to <see cref="WarningHandler"/>), the name pool, and preloaded schemas.
+/// Not ported: schema-awareness, streaming (<c>setStreaming</c>, <c>isStreaming</c>) and XQuery
+/// Update (<c>isUpdating</c>), which need Saxon-EE; separately compiled libraries
+/// (<c>compileLibrary</c>, <c>getCompiledLibrary</c>, <c>getCompiledLibraries</c>: Saxon-EE);
+/// tracing (code injectors); the error listener (<c>setErrorListener</c>,
+/// <c>getErrorListener</c>); reporting warnings to the error reporter (they go to
+/// <see cref="WarningHandler"/>); the name pool (<c>getNamePool</c>); preloaded schemas
+/// (<c>preLoadSchema</c>, <c>getPreLoadedSchema</c>); and <c>getExtensionFunctionLibrary</c>
+/// (Java extension functions).
 /// </para>
 /// </remarks>
 public class StaticQueryContext

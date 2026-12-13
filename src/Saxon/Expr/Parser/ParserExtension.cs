@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/expr/parser/ParserExtension.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/parser/ParserExtension.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -15,8 +15,15 @@ namespace Saxon.Expr.Parser;
 /// Parsing of the parts of XPath that need more than the XPath parser itself.
 /// </summary>
 /// <remarks>
-/// In part: only <see cref="TemporaryXsltVariableBinding"/>. The Java's parsing of inline
-/// functions, dot functions and type patterns is in <see cref="XPathParser"/> in the port.
+/// Only <see cref="TemporaryXsltVariableBinding"/>. The Java's parsing of inline functions and
+/// dot functions is in <see cref="XPathParser"/> in the port. Not ported: the hooks that
+/// Saxon-PE and Saxon-EE override for their extensions, XQuery Update and schema imports
+/// (<c>lookupStar</c>, <c>needExtension</c>, <c>needUpdate</c>,
+/// <c>handleExternalFunctionDeclaration</c>, <c>parseExtendedItemType</c>,
+/// <c>parseTypePattern</c>, <c>parseItemTypeDeclaration</c>, <c>parseRevalidationDeclaration</c>,
+/// <c>parseUpdatingFunctionDeclaration</c>, <c>parseExtendedExprSingle</c>,
+/// <c>processSchemaImports</c>, <c>parseDeepUpdateExpression</c>), which in Saxon-HE only
+/// report that the feature needs another edition.
 /// </remarks>
 public static class ParserExtension
 {

@@ -16,7 +16,8 @@ namespace Saxon.Trans;
 /// A mode from a used package together with the template rules that override it in an
 /// <c>xsl:override</c>: the overriding rules are tried first, then the used package's.
 /// </summary>
-/// <remarks>Exporting and explaining the rules aren't ported.</remarks>
+/// <remarks>Not ported: <c>exportTemplateRules</c> (SEF files). Not ported yet:
+/// <c>explainTemplateRules</c> (<c>explain</c>).</remarks>
 public class CompoundMode : Mode
 {
     private readonly Mode _base;

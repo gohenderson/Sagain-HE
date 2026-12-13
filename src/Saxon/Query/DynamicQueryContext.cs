@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/query/DynamicQueryContext.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/query/DynamicQueryContext.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -19,7 +19,9 @@ namespace Saxon.Query;
 /// </summary>
 /// <remarks>
 /// Not ported: resource resolvers (documents are read through the configuration's resolver),
-/// the error listener, trace listeners, schema validation (Saxon-EE), and a
+/// the error listener (<c>setErrorListener</c>, <c>getErrorListener</c>), trace listeners,
+/// schema validation (<c>setSchemaValidationMode</c>, <c>getSchemaValidationMode</c>:
+/// Saxon-EE), and a
 /// context value that isn't a single item (XQuery 4.0, which needs Java's <c>Parcel</c>).
 /// </remarks>
 public class DynamicQueryContext
