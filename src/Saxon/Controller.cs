@@ -574,9 +574,23 @@ public class Controller : IContextOriginator
     public void InitializeController(GlobalParameterSet parameters)
     {
         _binderies = [];
-        Executable!.CheckSuppliedParameters(parameters);
+        try
+        {
+            Executable!.CheckSuppliedParameters(parameters);
+        }
+        catch (Trans.XPathException e)
+        {
+            if (!e.HasBeenReported)
+            {
+                // SAXON-BUGS.md 124: the Java doesn't mark the error reported, so a caller
+                // that reports unreported errors (XsltTransformer.transform) reports it again.
+                ErrorReporter.Report(new Trans.XmlProcessingException(e));
+                e.HasBeenReported = true;
+                throw;
+            }
+        }
         _globalParameters = parameters ?? throw new ArgumentNullException(nameof(parameters));
-        var gcr = Executable.GlobalContextRequirement;
+        var gcr = Executable!.GlobalContextRequirement;
         if (gcr is not null && GlobalContextValue is null && gcr.DefaultValue is not null)
         {
             GlobalContextValue = Value.SequenceExtent.From(gcr.DefaultValue.Iterate(NewXPathContext()));

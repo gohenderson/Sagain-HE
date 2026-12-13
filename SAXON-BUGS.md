@@ -140,6 +140,7 @@ a test (CLAUDE.md).
 | 121 | `lib/ParseOptions.withTreeModel` and `merge` | Write the tree model under a key nothing reads, so `withTreeModel` does nothing and `merge` drops the other options' tree model | [#124] | No |
 | 122 | `lib/ParseOptions.merge` | Sets `useXsiSchemaLocation` where it means `addCommentsAfterValidationErrors`, so the other options' request for comments is lost | [#124] | No |
 | 123 | `value/NestedIntegerValue(String)` | Parses the string and drops the result, so the value's `toString` and `compareTo` throw `NullPointerException` | [#145] | No |
+| 124 | `Controller.initializeController` | Reports a parameter error to the error reporter without marking it reported, so `XsltTransformer.transform` reports it a second time | [#167] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -340,6 +341,23 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   from int array because "this.value" is null`, and so does `compareTo`.
 - **Port:** has no constructor from a string; `NestedIntegerValue.Parse` makes the value.
 - **Test:** `XPathTests.ANestedIntegerValueMadeFromAStringHasItsParts`.
+- **Reported to Saxonica:** no.
+
+### 124. `Controller.initializeController` leaves a reported error unmarked
+
+- **Java:** `Controller.java`, `initializeController`, lines 1153-1160, and
+  `s9api/XsltTransformer.java`, `transform`, lines 369-373.
+- **What goes wrong:** when `checkSuppliedParameters` fails (for example XTDE0050, a required
+  parameter with no value), `initializeController` reports the error to the controller's error
+  reporter and rethrows it, but doesn't call `setHasBeenReported(true)`. `XsltTransformer.transform`
+  then sees an unreported error and reports it again, so an error reporter gets the same error
+  twice. (`Xslt30Transformer` doesn't report it again, so it gets it once.)
+- **Confirmed:** on the Java reference build: with a stylesheet whose parameter is required
+  and not supplied, the error reporter set on an `XsltTransformer` receives XTDE0050 twice, and
+  the one on an `Xslt30Transformer` receives it once.
+- **Port:** `Controller.InitializeController` marks the error reported, so both report it once.
+- **Test:** `PortGapTests.AnXsltTransformerReportsAMissingRequiredParameterOnce` (and
+  `PortGapTests.AMissingRequiredParameterGoesToTheErrorReporter` for the single report).
 - **Reported to Saxonica:** no.
 
 ### 11. `SequenceExtent.Of.subsequence` throws for a negative length
@@ -2189,3 +2207,4 @@ owner of this repository.
 [#116]: https://github.com/gohenderson/Sagain-HE/pull/116
 [#124]: https://github.com/gohenderson/Sagain-HE/pull/124
 [#145]: https://github.com/gohenderson/Sagain-HE/pull/145
+[#167]: https://github.com/gohenderson/Sagain-HE/pull/167
