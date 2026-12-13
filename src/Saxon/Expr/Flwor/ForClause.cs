@@ -230,8 +230,11 @@ public class ForClause : Clause
         }
         if (changed)
         {
-            // (The Java keeps a call on key() after a root expression as it is; keys aren't ported.)
             if (head is null)
+            {
+                Sequence = selection;
+            }
+            else if (head is RootExpression && selection.IsCallOn<KeyFn>())
             {
                 Sequence = selection;
             }
