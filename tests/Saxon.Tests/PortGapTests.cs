@@ -816,6 +816,40 @@ public class PortGapTests
         Assert.Equal(["SXWN9028"], warnings);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheXsltControllerReportsADynamicErrorOnce(bool callTemplate)
+    {
+        // Java XsltController.callTemplate and applyTemplates catch an XPathException and call
+        // handleXPathException, which reports it to the error reporter (once) and rethrows it.
+        var config = new Configuration();
+        var pss = Saxon.Style.Compilation.CompileSingletonPackage(config, new Saxon.Trans.CompilerInfo(config),
+            new StreamSource(new StringReader(
+                "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+                "<xsl:template name='xsl:initial-template' match='.'><xsl:sequence select=\"error(QName('', 'MINE'), 'boom')\"/></xsl:template>" +
+                "</xsl:stylesheet>"), "file:///t/s.xsl"));
+        var controller = pss.NewController();
+        var reported = new List<IXmlProcessingError>();
+        controller.ErrorReporter = new ListReporter(reported);
+        controller.InitializeController(new GlobalParameterSet());
+        var output = new Saxon.Event.Sink(controller.MakePipelineConfiguration());
+        var e = Assert.ThrowsAny<Saxon.Trans.XPathException>(() =>
+        {
+            if (callTemplate)
+            {
+                controller.CallTemplate(new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template"), output);
+            }
+            else
+            {
+                controller.ApplyTemplates(StringValue.MakeStringValue("x"), output);
+            }
+        });
+        Assert.True(e.HasBeenReported);
+        var error = Assert.Single(reported);
+        Assert.Equal("MINE", error.ErrorCode!.LocalPart);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

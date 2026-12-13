@@ -250,7 +250,7 @@ public class XsltController : Controller
     /// </remarks>
     /// <param name="source">The items to apply templates to.</param>
     /// <param name="destination">Where the principal result goes.</param>
-    /// <exception cref="XPathException">A dynamic error, or XTDE0045 if the initial mode doesn't
+    /// <exception cref="XPathException">A dynamic error (reported to the error reporter first), or XTDE0045 if the initial mode doesn't
     /// exist or isn't public or final.</exception>
     public void ApplyTemplates(ISequence source, Event.IReceiver destination)
     {
@@ -279,6 +279,12 @@ public class XsltController : Controller
             Expression.DispatchTailCall(mode.ApplyTemplates(ordinaryParams, tunnelParams, null, dest, initialContext, Expr.Parser.Loc.None));
             dest.Close();
         }
+        catch (XPathException err)
+        {
+            // Java handleXPathException: report the error (once) and rethrow it.
+            ReportFatalError(err);
+            throw;
+        }
         finally
         {
             InUse = false;
@@ -293,7 +299,7 @@ public class XsltController : Controller
     /// </summary>
     /// <param name="initialTemplateName">The template's name.</param>
     /// <param name="destination">Where the principal result goes.</param>
-    /// <exception cref="XPathException">A dynamic error, or XTDE0040 if the template doesn't exist
+    /// <exception cref="XPathException">A dynamic error (reported to the error reporter first), or XTDE0040 if the template doesn't exist
     /// or isn't public or final.</exception>
     public void CallTemplate(StructuredQName initialTemplateName, Event.IReceiver destination)
     {
@@ -329,6 +335,12 @@ public class XsltController : Controller
             c2.SetTunnelParameters(tunnelParams);
             Expression.DispatchTailCall(t.Expand(dest, c2));
             dest.Close();
+        }
+        catch (XPathException err)
+        {
+            // Java handleXPathException: report the error (once) and rethrow it.
+            ReportFatalError(err);
+            throw;
         }
         finally
         {
