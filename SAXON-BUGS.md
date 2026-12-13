@@ -141,7 +141,7 @@ a test (CLAUDE.md).
 | 122 | `lib/ParseOptions.merge` | Sets `useXsiSchemaLocation` where it means `addCommentsAfterValidationErrors`, so the other options' request for comments is lost | [#124] | No |
 | 123 | `value/NestedIntegerValue(String)` | Parses the string and drops the result, so the value's `toString` and `compareTo` throw `NullPointerException` | [#145] | No |
 | 124 | `Controller.initializeController` | Reports a parameter error to the error reporter without marking it reported, so `XsltTransformer.transform` reports it a second time | [#167] | No |
-| 125 | `style/StyleElement.getSchemaType` | For a `type` attribute under a schema role with no schema, reports XTSE4045 and then fails with `NullPointerException` | [#183] | No |
+| 125 | `style/StyleElement.getSchemaType` | For a `type` attribute under a schema role with no schema, reports XTSE4045 and then fails with `NullPointerException` | [#184] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2227,4 +2227,4 @@ owner of this repository.
 [#124]: https://github.com/gohenderson/Sagain-HE/pull/124
 [#145]: https://github.com/gohenderson/Sagain-HE/pull/145
 [#167]: https://github.com/gohenderson/Sagain-HE/pull/167
-[#183]: https://github.com/gohenderson/Sagain-HE/pull/183
+[#184]: https://github.com/gohenderson/Sagain-HE/pull/184
