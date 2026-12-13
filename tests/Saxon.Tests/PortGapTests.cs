@@ -1807,6 +1807,28 @@ public class PortGapTests
         Assert.Equal("No value was supplied for the required static parameter $p", e.Message);
     }
 
+    [Theory]
+    [InlineData("function($a){$a}")]
+    [InlineData("map{1:2}")]
+    [InlineData("[1,2]")]
+    [InlineData("concat#2")]
+    public void AFunctionItemsUTypeIsFunction(string expression)
+    {
+        // Java UType.getUType(Item): a function item (maps and arrays are function items) gives
+        // UType.FUNCTION; the port gave VOID. It shows in the message for a variable given a
+        // value of the wrong type, which on the Java reference ends "supplied value has type
+        // function" for each of these.
+        var compiler = _proc.NewXPathCompiler();
+        var value = compiler.Evaluate(expression, null);
+        Assert.Equal(UType.Function, UType.GetUType((IItem)value.Unwrap().Head()!));
+
+        var typed = _proc.NewXPathCompiler();
+        typed.DeclareVariable(new QName("x"), XdmAtomicType.Integer, OccurrenceIndicator.One);
+        var selector = typed.Compile("$x").Load();
+        var e = Assert.ThrowsAny<Exception>(() => selector.SetVariable(new QName("x"), value));
+        Assert.Equal("Required type is xs:integer; supplied value has type function", e.Message);
+    }
+
     private sealed class ListLogger : Logger
     {
         public List<string> Lines { get; } = [];

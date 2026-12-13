@@ -14,8 +14,9 @@ namespace Saxon.Type.Coercion;
 /// plan is tried in turn, and the first one's error is reported if none succeeds.
 /// </summary>
 /// <remarks>
-/// Function types aren't ported yet, so the Java's function coercion of a matching function item
-/// is left out.
+/// Not ported: the Java's function coercion (<c>CoercedFunction</c>) of a function item that
+/// matches a function-type alternative. Only XPath 4.0's choice types can have one, and XPath
+/// 4.0 needs Saxon-PE (ARCHITECTURE.md).
 /// </remarks>
 public sealed class ChoiceCoercionPlan : AtomicCoercionPlan
 {
