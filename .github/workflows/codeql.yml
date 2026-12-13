@@ -4,11 +4,13 @@ name: CodeQL
 # queries. The Java reference (java/) isn't scanned: it's Saxonica's code, kept exactly as
 # published, so its findings can't be fixed here; SECURITY.md lists what the first scan found
 # there, for the port to handle. Findings show under Security → Code scanning, and the weekly
-# Security report lists any that are open. Runs on every pull request (so the required
-# "CodeQL" check always reports) and weekly.
+# Security report lists any that are open. During the port phase it runs weekly on main (and
+# on demand) rather than on every pull request: bulk-ported code mirrors the Java on purpose,
+# so per-PR alerts were mostly noise and slowed every PR. To go back to per-PR scanning, add
+# `pull_request:` below, then re-add the "CodeQL" required check and the code scanning rule to
+# the "Protect main" ruleset.
 
 on:
-  pull_request:
   schedule:
     - cron: "17 13 * * 1"   # Mondays 13:17 UTC
   workflow_dispatch:
