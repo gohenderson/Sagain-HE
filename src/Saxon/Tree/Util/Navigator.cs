@@ -935,6 +935,10 @@ public static class Navigator
             {
                 // fall through
             }
+            else if (d is VirtualCopy)
+            {
+                // fall through
+            }
             else
             {
                 return false;
