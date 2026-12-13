@@ -104,6 +104,14 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
         var cit = config.MakeContextItemStaticInfo(startType).WithContextSetter(Start);
         Rhs.TypeCheck(visitor, cit);
 
+        // Give a warning if people write a/[x = 3]
+        if (RhsExpression is Ma.Arrays.SquareArrayConstructor sq && sq.NumberOfOperands == 1)
+        {
+            visitor.StaticContext.IssueWarning("An array constructor appears immediately after '/' or '//'. Perhaps " +
+                "'/*[predicate]' was intended? If not, consider using '!' rather than '/' to remove this warning.",
+                Trans.SaxonErrorCode.SXWN9028, sq.Location);
+        }
+
         // A/B where A is //* or descendant-or-self::node()/x can often use the descendant axis.
         Expression? e2 = SimplifyDescendantPath(visitor.StaticContext);
         if (e2 is not null)

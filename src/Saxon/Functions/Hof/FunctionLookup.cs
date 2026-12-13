@@ -89,6 +89,10 @@ public class FunctionLookup : ContextAccessorFunction
         {
             throw new ArgumentNullException(nameof(context));
         }
+        if (context.Configuration.IsDisabledFunction(name))
+        {
+            return null;
+        }
         var controller = context.Controller;
         var exec = controller?.Executable;
         var rsc = RetainedStaticContext;

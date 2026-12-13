@@ -921,7 +921,8 @@ Shape (idiomatic .NET, same behaviour):
   `java.net.URL` and its protocol handlers, throws `NotSupportedException`.
   `ResolveUri.MakeAbsolute` with no base and a relative URI resolves it against the current
   directory, as the Java does (`tryToExpand`); `resolve-uri` itself never gets there.
-- `function-lookup()` doesn't port the configuration's disabled functions (not ported).
+- A function disabled with `Configuration.DisableFunction` isn't found by `function-lookup()`
+  or `function-available()`, as in the Java.
 - Export and import for SEF files (`exportAttributes`, `importAttributes`) and streaming
   (`getStreamerName`) aren't ported.
 - `math:` uses `System.Math`, which may differ from `java.lang.Math` in the last bit for some
