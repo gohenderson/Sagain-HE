@@ -111,6 +111,12 @@ public sealed class Atomizer : UnaryExpression
             // done at compile time), then return the sequence
             return operand.Copy(new RebindingMap());
         }
+        if (operand is Instruct.ValueOf valueOf &&
+            !Event.ReceiverOption.Contains(valueOf.Options, Event.ReceiverOption.DisableEscaping))
+        {
+            // XSLT users tend to use ValueOf unnecessarily
+            return valueOf.ConvertToCastAsString();
+        }
         BaseExpression = operand;
         return this;
     }
