@@ -147,6 +147,7 @@ a test (CLAUDE.md).
 | 128 | `style/UseWhenFilter.processStaticVariable` | A static `xsl:variable` or `xsl:param` with no `name` attribute fails with `NullPointerException` instead of a static error | [#201] | No |
 | 129 | `expr/instruct/MessageInstr.copy` | Leaves out `isAssert`, so an `xsl:assert` in a template rule (whose body is always copied) acts as an `xsl:message`: it fails with assertions turned off at run time, and the error names `xsl:message` | [#203] | No |
 | 130 | `functions/TransformFn.Deliverer.postProcess` | With no base output URI and no static base URI, a `post-process` function makes `fn:transform` fail with `NullPointerException` | [#203] | No |
+| 131 | `z/IntRangeToIntMap.clear` | Leaves the count as it was, so after a `clear` `size()` reports the old ranges and `isEmpty()` is false | [#204] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -466,6 +467,19 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   because chars is null" from `TransformFn.java:1187`.
 - **Port:** `Deliverer.PostProcess` passes the empty string for an absent URI.
 - **Test:** `PortGapTests.TransformPostProcessGetsAnEmptyUriWithNoBaseOutputUri`.
+- **Reported to Saxonica:** no.
+
+### 131. `IntRangeToIntMap.clear` leaves the count
+
+- **Java:** `z/IntRangeToIntMap.java`, `clear`, lines 97-102.
+- **What goes wrong:** `clear` makes new arrays and sets `used` to 0 but leaves `count`, the
+  number of ints in all the ranges, as it was. After a `clear`, `size()` still reports the old
+  ranges and `isEmpty()` is false, although `get` finds nothing.
+- **Confirmed:** on the Java reference build: `new IntRangeToIntMap(4)`, `addEntry(1, 5, 7)`,
+  `clear()` gives `size()` 5, `isEmpty()` false and `get(3)` `Integer.MIN_VALUE`. (Saxon's own
+  callers, the case-mapping tables of `ToLower` and `ToUpper`, never clear one.)
+- **Port:** `IntRangeToIntMap.Clear` sets `Count` to 0.
+- **Test:** `PortGapTests.ClearingAnIntRangeToIntMapEmptiesIt`.
 - **Reported to Saxonica:** no.
 
 ### 11. `SequenceExtent.Of.subsequence` throws for a negative length
@@ -2321,3 +2335,4 @@ owner of this repository.
 [#200]: https://github.com/gohenderson/Sagain-HE/pull/200
 [#201]: https://github.com/gohenderson/Sagain-HE/pull/201
 [#203]: https://github.com/gohenderson/Sagain-HE/pull/203
+[#204]: https://github.com/gohenderson/Sagain-HE/pull/204

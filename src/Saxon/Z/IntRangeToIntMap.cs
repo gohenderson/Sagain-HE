@@ -44,6 +44,7 @@ public class IntRangeToIntMap
         _endPoints = new int[4];
         _values = new int[4];
         _used = 0;
+        // The Java leaves the count as it was (SAXON-BUGS.md, 131).
         Count = 0;
     }
 

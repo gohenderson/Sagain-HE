@@ -1402,6 +1402,31 @@ public class PortGapTests
         Assert.Equal("uri=", query.Load().EvaluateSingle()!.ToString());
     }
 
+    [Fact]
+    public void CastableOfAnUnatomizedArrayIsFalse()
+    {
+        // Java CastableExpression's boolean elaborator answers false for an array among the items
+        // (checked against the Java with the same expression built directly); the port had left
+        // the case out because arrays weren't ported, and failed with XPTY0004.
+        var config = _proc.Implementation;
+        var array = new Saxon.Ma.Arrays.SimpleArrayItem([Int64Value.MakeIntegerValue(1)]);
+        var castable = new CastableExpression(Literal.MakeLiteral(array), BuiltInAtomicType.Integer, false);
+        Assert.False(castable.EffectiveBooleanValue(new EarlyEvaluationContext(config)));
+    }
+
+    [Fact]
+    public void ClearingAnIntRangeToIntMapEmptiesIt()
+    {
+        // Java IntRangeToIntMap.clear (bug 131) leaves the count alone, so after a clear size()
+        // still reports the old ranges and isEmpty() is false. The port resets it.
+        var map = new Saxon.Z.IntRangeToIntMap(4);
+        map.AddEntry(1, 5, 7);
+        map.Clear();
+        Assert.Equal(0, map.Count);
+        Assert.True(map.IsEmpty);
+        Assert.Equal(int.MinValue, map.Get(3));
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

@@ -1654,6 +1654,8 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `IntRangeSet` miscounts its size after `addRange` puts a range before or between others,
   in its copy constructor and after `clear`; the port keeps the count.
 - `IntBlockSet.size` is one short; the port counts both ends.
+- `IntRangeToIntMap.clear` leaves the count, so `size` and `isEmpty` still see the old
+  ranges; the port resets it (131; the test is in `PortGapTests`).
 - `IntComplementSet.add` gives false when it adds the value and true when it doesn't, and
   `containsAll` of the universal set is true exactly when it shouldn't be; the port gives the
   right answers.
