@@ -1518,6 +1518,30 @@ public class PortGapTests
         Assert.Equal("0", query.Load().EvaluateSingle()!.ToString());
     }
 
+    [Theory]
+    [InlineData("1 +", "Static error in {1 +} at char 4 ")]
+    [InlineData("  1 2", "Static error in {  1 2} at char 6 ")]
+    [InlineData("1 +\n  (2, 3", "Static error in {1 +\\n  (2, 3} on line 2 at column 9 ")]
+    public void AQuerySyntaxErrorMessageGivesTheJavasColumn(string query, string start)
+    {
+        // Java StandardErrorReporter.constructFirstLine adds 1 to a NestedLocation's column,
+        // which counts from 0. The port's location for an expression that stands alone counts
+        // columns from 1 already (SAXON-BUGS.md 25), so the message gave one column more than
+        // the Java's. Each expected start is what the Java reference's Query command reports.
+        var logger = new ListLogger();
+        var compiler = _proc.NewXQueryCompiler();
+        compiler.UnderlyingStaticContext.ErrorReporter = new StandardErrorReporter(logger);
+        Assert.ThrowsAny<SaxonApiException>(() => compiler.Compile(query));
+        Assert.StartsWith(start, logger.Lines[0], StringComparison.Ordinal);
+    }
+
+    private sealed class ListLogger : Logger
+    {
+        public List<string> Lines { get; } = [];
+
+        public override void Println(string message, int severity) => Lines.Add(message);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

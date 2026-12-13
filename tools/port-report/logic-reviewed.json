@@ -9098,8 +9098,8 @@
       "why": "Same logic: ordinal StartsWith; C#'s Substring takes a length; the port's QNames.Parse; grumble throws, so the Java's return null is dead"
     },
     "XPathParser.makeNestedLocation": {
-      "diff": "7d42bb4eac",
-      "why": "Java bug 25 (SAXON-BUGS.md)"
+      "diff": "1f8309b26b",
+      "why": "Java bug 25 (SAXON-BUGS.md); the standalone location is marked as counting columns from 1, so the error reporter does not add 1 again"
     },
     "XPathParser.makeNodeName": {
       "diff": "f7b97fab02",
@@ -13488,8 +13488,8 @@
   },
   "net/sf/saxon/lib/StandardErrorReporter.java": {
     "StandardErrorReporter.constructFirstLine": {
-      "diff": "8bdb25b943",
-      "why": "Same logic: FormatExtraContext takes the error (its failing expression); getLocationMessage is getLocationMessageText of the location"
+      "diff": "caf70e0b18",
+      "why": "Same logic: FormatExtraContext takes the error (its failing expression); getLocationMessage is getLocationMessageText of the location; a nested column already counted from 1 (bug 25) is not counted again, so the message gives the Java's column"
     },
     "StandardErrorReporter.error": {
       "diff": "e2c5ffc3a4",

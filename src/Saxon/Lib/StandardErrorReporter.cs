@@ -178,7 +178,9 @@ public class StandardErrorReporter : StandardDiagnostics, IErrorReporter
         {
             var outerLoc = nestedLoc.ContainingLocation;
             var line = nestedLoc.LocalLineNumber + 1;
-            var column = nestedLoc.ColumnNumber + 1;
+            // The Java's nested columns count from 0; the port's for an expression that stands
+            // alone count from 1 already (SAXON-BUGS.md 25).
+            var column = nestedLoc.ColumnNumber + (nestedLoc.CountsColumnsFromOne ? 0 : 1);
             var lineInfo = line <= 1 ? "" : "on line " + Str(line) + ' ';
             var columnInfo = column <= 1 ? "" : "at " + (line <= 1 ? "char " : "column ") + Str(column) + ' ';
             var extraContext = FormatExtraContext(error, nestedLoc.NearbyText);

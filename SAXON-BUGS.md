@@ -671,7 +671,9 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   instead of line 1, column 4 and line 2, column 9.
 - **Confirmed:** on the Java reference build, through the XPath API.
 - **Port:** nests the location in line 1 of the expression and counts columns from 1, so
-  syntax errors and other errors give the same line and column.
+  syntax errors and other errors give the same line and column. Such a location says so
+  (`NestedLocation.CountsColumnsFromOne`), so that `StandardErrorReporter`, which adds 1 to a
+  nested location's column as the Java's does, gives the Java's message (`1 +` "at char 4").
 - **Test:** `XPathTests.ASyntaxErrorSaysWhere`.
 - **Reported to Saxonica:** no.
 
