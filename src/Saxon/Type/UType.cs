@@ -223,9 +223,9 @@ public sealed class UType : IEquatable<UType>
 
     /// <summary>
     /// The UType of an item: its node kind for an XML node, its type for an atomic value,
-    /// <see cref="Extension"/> for an external object, otherwise <see cref="Void"/>. (Function
-    /// items and JNodes, which would give <see cref="Function"/> and <see cref="JNode"/>,
-    /// aren't ported yet.)
+    /// <see cref="Function"/> for a function item (maps and arrays too), <see cref="Extension"/>
+    /// for an external object, otherwise <see cref="Void"/>. (JNodes, which would give
+    /// <see cref="JNode"/>, are XPath 4.0's and aren't ported.)
     /// </summary>
     /// <param name="item">The item.</param>
     public static UType GetUType(IItem item) => item switch
@@ -233,6 +233,7 @@ public sealed class UType : IEquatable<UType>
         null => throw new ArgumentNullException(nameof(item)),
         INodeInfo node => FromTypeCode(node.NodeKind),
         AtomicValue value => value.UType,
+        IFunctionItem => Function,
         _ when item.Genre == Genre.External => Extension,
         _ => Void,
     };

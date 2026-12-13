@@ -1807,6 +1807,41 @@ public class PortGapTests
         Assert.Equal("No value was supplied for the required static parameter $p", e.Message);
     }
 
+    [Theory]
+    [InlineData("function($a){$a}")]
+    [InlineData("map{1:2}")]
+    [InlineData("[1,2]")]
+    [InlineData("concat#2")]
+    public void AFunctionItemsUTypeIsFunction(string expression)
+    {
+        // Java UType.getUType(Item): a function item (maps and arrays are function items) gives
+        // UType.FUNCTION; the port gave VOID. It shows in the message for a variable given a
+        // value of the wrong type, which on the Java reference ends "supplied value has type
+        // function" for each of these.
+        var compiler = _proc.NewXPathCompiler();
+        var value = compiler.Evaluate(expression, null);
+        Assert.Equal(UType.Function, UType.GetUType((IItem)value.Unwrap().Head()!));
+
+        var typed = _proc.NewXPathCompiler();
+        typed.DeclareVariable(new QName("x"), XdmAtomicType.Integer, OccurrenceIndicator.One);
+        var selector = typed.Compile("$x").Load();
+        var e = Assert.ThrowsAny<Exception>(() => selector.SetVariable(new QName("x"), value));
+        Assert.Equal("Required type is xs:integer; supplied value has type function", e.Message);
+    }
+
+    [Fact]
+    public void TheChoiceOfAnyItemIncludesFunctions()
+    {
+        // Java ChoiceItemType.CHOICE_OF_ANY includes function(*); the port's left it out, so
+        // item() didn't subsume a choice with a function member. On the Java reference,
+        // item() SUBSUMES (element()|function(*)), and the choice is SUBSUMED_BY item().
+        var th = _proc.Implementation.TypeHierarchy;
+        var choice = ChoiceItemType.Of(Saxon.Type.GNode.NodeKindType.Element, AnyFunctionType.Instance);
+        Assert.Equal(Affinity.Subsumes, th.Relationship(AnyItemType.Instance, choice));
+        Assert.Equal(Affinity.SubsumedBy, th.Relationship(choice, AnyItemType.Instance));
+        Assert.Contains(AnyFunctionType.Instance, ChoiceItemType.ChoiceOfAny.MemberTypes);
+    }
+
     private sealed class ListLogger : Logger
     {
         public List<string> Lines { get; } = [];

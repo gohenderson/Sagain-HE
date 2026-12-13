@@ -17,11 +17,8 @@ namespace Saxon.Type;
 /// child axis.
 /// </summary>
 /// <remarks>
-/// In part. Function types aren't ported, so <see cref="ChoiceOfAny"/> leaves out
-/// <c>AnyFunctionType</c>; <c>NumericType</c> isn't ported either,
-/// so a choice of numeric types has <c>xs:anyAtomicType</c> as its primitive type.
-/// <c>makeChoiceItemType</c> (which needs <c>LocalUnionType</c>) and <c>getCoercionPlan</c>
-/// come with the packages that need them. .NET Framework has no default interface methods, so
+/// Not ported: <c>makeChoiceItemType</c>, which only XPath 4.0's parser calls (XPath 4.0 needs
+/// Saxon-PE). .NET Framework has no default interface methods, so
 /// the Java's <c>ItemType.asChoiceItemType()</c> is the static <see cref="AsChoice"/> here.
 /// </remarks>
 public class ChoiceItemType : IItemType
@@ -365,9 +362,10 @@ public class ChoiceItemType : IItemType
         NodeKindType.ProcessingInstruction,
     };
 
-    /// <summary>A choice of every kind of item (without functions, which aren't ported).</summary>
+    /// <summary>A choice of every kind of item: JNodes, each kind of XNode, functions and each primitive atomic type.</summary>
     public static readonly ChoiceItemType ChoiceOfAny =
-        new(new IItemType[] { Ma.JNode.AnyJNodeType.Instance }.Concat(XNodeMembers).Concat(AtomicMembers).ToArray());
+        new(new IItemType[] { Ma.JNode.AnyJNodeType.Instance }.Concat(XNodeMembers)
+            .Concat(new IItemType[] { AnyFunctionType.Instance }).Concat(AtomicMembers).ToArray());
 
     /// <summary>A choice of every kind of GNode: JNodes and each kind of XNode.</summary>
     public static readonly ChoiceItemType ChoiceOfGNode =
