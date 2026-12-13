@@ -361,7 +361,7 @@ public class ConditionalBlock : Instruction
                                 }
                                 break;
                             default:
-                                pushers[i](significantItemDetector, context);
+                                Expression.DispatchTailCall(pushers[i](significantItemDetector, context));
                                 break;
                         }
                     }

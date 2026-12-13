@@ -18,9 +18,7 @@ namespace Saxon.Expr;
 /// learns what it can about the variable's value (its type, or the value itself if it's a constant).
 /// </summary>
 /// <remarks>
-/// Not yet ported: the replacement of static XSLT parameters by their values in
-/// <see cref="Optimize"/>, the XSLT and XQuery binding kinds in <see cref="GetStaticUType"/>, and
-/// push evaluation and export.
+/// Not yet ported: push evaluation and export.
 /// </remarks>
 public abstract class VariableReference : Expression, IBindingReference
 {
@@ -250,7 +248,10 @@ public abstract class VariableReference : Expression, IBindingReference
     {
         if (_binding is not null)
         {
-            if (_binding.IsGlobal || (_binding is LetExpression let && let.IsInstruction))
+            if (_binding.IsGlobal ||
+                _binding is Instruct.LocalParam ||
+                (_binding is LetExpression let && let.IsInstruction) ||
+                _binding is Flwor.LocalVariableBinding)
             {
                 var st = _binding.RequiredType;
                 return st is not null ? st.PrimaryType.UType : UType.Any;
