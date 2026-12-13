@@ -5534,6 +5534,42 @@
       "why": "Same logic: the StringBuilder is a concatenation"
     }
   },
+  "net/sf/saxon/expr/flwor/DiagnosticClause.java": {
+    "DiagnosticClause.copy": {
+      "diff": "56bc6cd3ed",
+      "why": "Same logic: an object initializer"
+    },
+    "DiagnosticClause.getClauseKey": {
+      "diff": "0f90edd414",
+      "why": "Same logic: the enum is qualified"
+    },
+    "DiagnosticClause.getSequence": {
+      "diff": "bf79c47bc4",
+      "why": "Same logic: throws if the expression isn't set yet, where the Java would throw NullPointerException"
+    },
+    "DiagnosticClause.processOperands": {
+      "diff": "79618bcc67",
+      "why": "Same logic: the operand processor is a delegate"
+    },
+    "DiagnosticClause.refineVariableType": {
+      "diff": "b6453b7975",
+      "why": "Same logic: a pattern variable; a null check on the list"
+    },
+    "DiagnosticClause.toShortString": {
+      "diff": "00baa774e2",
+      "why": "Same logic: string concatenation instead of a StringBuilder"
+    },
+    "DiagnosticClause.toString": {
+      "diff": "8af7d88f9e",
+      "why": "Same logic: string concatenation instead of a StringBuilder"
+    }
+  },
+  "net/sf/saxon/expr/flwor/DiagnosticClausePull.java": {
+    "DiagnosticClausePull.nextTuple": {
+      "diff": "8b6efb039e",
+      "why": "Java bug 135 (SAXON-BUGS.md): with no trace destination the port writes nothing; the iterator is disposed"
+    }
+  },
   "net/sf/saxon/expr/flwor/FLWORExpression.java": {
     "FLWORExpression.clauseHasBinding": {
       "diff": "8f7e0595eb",
@@ -5580,8 +5616,8 @@
       "why": "Same logic: Add as the operand processor; nothing to wrap"
     },
     "FLWORExpression.optimize": {
-      "diff": "1d95053409",
-      "why": "Same logic: the trace clause isn't ported (ARCHITECTURE.md), so there are no adjacent trace clauses to remove; Any for the loops"
+      "diff": "82233db590",
+      "why": "Same logic: Any for the loops; the adjacent trace clauses are removed as in the Java"
     },
     "FLWORExpression.rewriteForOrLet": {
       "diff": "60d3d7b68b",
@@ -17560,8 +17596,8 @@
       "why": "Same logic: the pragma's name is its first token (Substring takes a length, hence -4)"
     },
     "XQueryParser.parseFLWORExpression": {
-      "diff": "e5a259482b",
-      "why": "Documented: XQuery 4.0's clauses and Saxon's trace clause (DiagnosticClause) aren't ported yet and throw NotSupportedException (ARCHITECTURE.md)"
+      "diff": "ece446c888",
+      "why": "Documented: XQuery 4.0's clauses aren't ported yet and throw NotSupportedException (ARCHITECTURE.md); the trace clause is the same"
     },
     "XQueryParser.parseForClause": {
       "diff": "67c915a58a",
@@ -17678,6 +17714,10 @@
     "XQueryParser.parseTextNodeConstructor": {
       "diff": "b85da03d07",
       "why": "Same logic: the port's names"
+    },
+    "XQueryParser.parseTraceClause": {
+      "diff": "ef9a8f7ff4",
+      "why": "Same logic: IsRepeated for setRepeated"
     },
     "XQueryParser.parseTryCatchExpression": {
       "diff": "8f81492eeb",

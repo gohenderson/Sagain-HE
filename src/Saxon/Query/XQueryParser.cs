@@ -2140,7 +2140,7 @@ public partial class XQueryParser : XPathParser
             }
             else if (IsKeyword("trace"))
             {
-                throw new NotSupportedException("Saxon's 'trace' clause isn't ported");
+                ParseTraceClause(flwor, clauseList);
             }
             else if (IsKeyword("stable") || IsKeyword("order"))
             {
@@ -2371,6 +2371,17 @@ public partial class XQueryParser : XPathParser
         var v = new Expr.Flwor.LocalVariableBinding(varQName, SequenceType.AnySequence);
         clause.RangeVariable = v;
         DeclareRangeVariable(v);
+    }
+
+    // TraceClause ::= "trace" Expr (a Saxon extension)
+    private void ParseTraceClause(Expr.Flwor.FlworExpression flwor, List<Expr.Flwor.Clause> clauseList)
+    {
+        var clause = new Expr.Flwor.DiagnosticClause();
+        SetLocation(clause, Tokenizer.CurrentTokenStartOffset);
+        clause.IsRepeated = ContainsLoopingClause(clauseList);
+        clauseList.Add(clause);
+        NextToken();
+        clause.InitSequence(flwor, ParseExpression());
     }
 
     private void ParseGroupByClause(Expr.Flwor.FlworExpression flwor, List<Expr.Flwor.Clause> clauseList)
