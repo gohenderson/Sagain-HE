@@ -211,8 +211,11 @@ public abstract class BuiltInFunctionSet : IFunctionLibrary
                 var fn = MakeFunction(localName, staticArgs.Length);
                 fn.RetainedStaticContext = rsc;
                 var f = fn.MakeFunctionCall(staticArgs);
-                // (The Java makes a true function call here if an argument is a "?" placeholder,
-                // for partial application, an XPath 3.0 feature that isn't ported yet.)
+                if (f is not SystemFunctionCall && staticArgs.Any(arg => arg is PlaceHolder))
+                {
+                    // a partial application needs a function call
+                    f = fn.MakeTrueFunctionCall(staticArgs);
+                }
                 f.SetRetainedStaticContext(rsc);
                 return f;
             }
