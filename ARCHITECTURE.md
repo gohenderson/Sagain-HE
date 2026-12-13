@@ -922,7 +922,8 @@ Shape (idiomatic .NET, same behaviour):
   `ResolveUri.MakeAbsolute` with no base and a relative URI resolves it against the current
   directory, as the Java does (`tryToExpand`); `resolve-uri` itself never gets there.
 - A function disabled with `Configuration.DisableFunction` isn't found by `function-lookup()`
-  or `function-available()`, as in the Java.
+  or `function-available()`, and a static call or named reference to it is XPST0017, as in
+  the Java.
 - Export and import for SEF files (`exportAttributes`, `importAttributes`) and streaming
   (`getStreamerName`) aren't ported.
 - `math:` uses `System.Math`, which may differ from `java.lang.Math` in the last bit for some

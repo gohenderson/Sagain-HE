@@ -19,8 +19,7 @@ namespace Saxon.Expr;
 /// declared, so it's bound when the expression is simplified, once the whole query is parsed.
 /// </summary>
 /// <remarks>
-/// Not ported: keyword arguments and default values for parameters (XPath 4.0), and checking
-/// for functions disabled in the configuration (which isn't ported, so none is).
+/// Not ported: keyword arguments and default values for parameters (XPath 4.0).
 /// </remarks>
 public class DraftFunctionCall : DraftExpression
 {
@@ -106,6 +105,11 @@ public class DraftFunctionCall : DraftExpression
                 .WithAcceptEQName(true, _queryModule.XPathVersion)
                 .WithUnescaper(new XQueryParser.Unescaper(_queryModule.Configuration.ValidCharacterChecker).Unescape);
             qName = qp.Parse(_lexicalName, NamespaceUri.Null);
+        }
+        if (_queryModule.Configuration.IsDisabledFunction(qName))
+        {
+            throw new XPathException("Function " + qName.EQName + " has been disabled in this Saxon Configuration", "XPST0017")
+                .WithLocation(Location);
         }
         var functionName = new SymbolicName.F(qName, arity);
         return MakeFunctionCall(lib, functionName);
