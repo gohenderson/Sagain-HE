@@ -271,9 +271,9 @@ public sealed class AxisExpression : Expression
         {
             _itemType = _test.ItemType;
         }
-        else if (target is INodeTest)
+        else if (target is INodeTest targetTest)
         {
-            throw new NotSupportedException("CombinedNodeTest is not ported yet");
+            _itemType = new CombinedNodeTest(targetTest, OperatorSymbol.Intersect, _test).ItemType;
         }
         else
         {
