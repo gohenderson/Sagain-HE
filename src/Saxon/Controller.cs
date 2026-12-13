@@ -254,6 +254,12 @@ public class Controller : IContextOriginator
         message ??= "Unspecified warning";
         var warning = new Trans.XmlProcessingIncident(message, errorCode, locator).AsWarning();
         ErrorReporter.Report(warning);
+        // The user's error reporter can make the warning fatal by setting a termination message
+        if (warning.TerminationMessage is not null)
+        {
+            throw new Trans.XPathException("Error reporter promoted warning to fatal error: " + warning.TerminationMessage,
+                warning.ErrorCode?.LocalPart);
+        }
     }
 
     /// <summary>

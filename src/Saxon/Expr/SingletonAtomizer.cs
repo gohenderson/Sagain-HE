@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Ma.Map;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
 using Saxon.Trans;
@@ -80,10 +81,24 @@ public sealed class SingletonAtomizer : UnaryExpression
         }
         if (!operandType.IsAtomizable)
         {
-            var err = operandType is XNodeType && visitor.StaticContext.PackageData.IsSchemaAware
-                ? new XPathException("Cannot atomize an element that is defined in the schema to have element-only content",
-                                     "FOTY0012")
-                : new XPathException("Type " + operandType + " is not atomizable", "XPTY0004");
+            XPathException err;
+            if (operandType is MapType)
+            {
+                err = new XPathException("Cannot atomize a map (" + ToShortString() + ")", "FOTY0013");
+            }
+            else if (operandType is IFunctionItemType)
+            {
+                err = new XPathException("Cannot atomize a function item", "FOTY0013");
+            }
+            else if (operandType is XNodeType && visitor.StaticContext.PackageData.IsSchemaAware)
+            {
+                err = new XPathException("Cannot atomize an element that is defined in the schema to have element-only content",
+                    "FOTY0012");
+            }
+            else
+            {
+                err = new XPathException("Type " + operandType + " is not atomizable", "XPTY0004");
+            }
             throw err.AsTypeError()
                 .WithLocation(Location)
                 .WithFailingExpression(ParentExpression);

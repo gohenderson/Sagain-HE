@@ -881,6 +881,66 @@ public class PortGapTests
             new FilterExpression(Literal.MakeLiteral(seq), new IsLastExpression(false)).Cardinality);
     }
 
+    [Theory]
+    [InlineData("string(attribute x {'a'})", true)]
+    [InlineData("string(comment{'a'})", true)]
+    [InlineData("string(text{'a'})", false)]
+    public void TheStringOfASimpleNodeConstructorIsItsContent(string query, bool folded)
+    {
+        // Java String_1.makeOptimizedFunctionCall replaces string() of a simple node
+        // constructor that gives exactly one node with the constructor's select expression. The
+        // Java reference compiles the first two to the string literal "a", and keeps fn:string
+        // for the text node constructor, which can give no node.
+        var exp = new Saxon.Query.StaticQueryContext(_proc.Implementation).CompileQuery(query);
+        Assert.Equal(folded, exp.Expression is StringLiteral lit && lit.StringValue.ToString() == "a");
+    }
+
+    [Fact]
+    public void AWarningWithATerminationMessageStopsTheTransformation()
+    {
+        // Java Controller.warning throws when the error reporter gives the warning a termination
+        // message. The Java reference reports the pattern's FORG0001 warning, then fails with
+        // "Error reporter promoted warning to fatal error: stop" (FORG0001), reported as an error.
+        var xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema'>"
+                  + "<xsl:template match='*[xs:integer(@a) = 1]'>one</xsl:template>"
+                  + "<xsl:template match='/'><xsl:apply-templates select='*'/></xsl:template></xsl:stylesheet>";
+        var tr = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(xsl), null)).Load30();
+        var doc = _proc.NewDocumentBuilder().Build(new StreamSource(new StringReader("<r a='x'/>"), null));
+        var reported = new List<string>();
+        tr.ErrorReporter = err =>
+        {
+            reported.Add((err.IsWarning ? "warning " : "error ") + err.ErrorCode?.LocalName);
+            if (err.IsWarning)
+            {
+                err.TerminationMessage = "stop";
+            }
+        };
+        var e = Assert.Throws<SaxonApiException>(() => tr.ApplyTemplates(doc));
+        Assert.Equal("Error reporter promoted warning to fatal error: stop", e.Message);
+        Assert.Equal(["warning FORG0001", "error FORG0001"], reported);
+    }
+
+    [Theory]
+    [InlineData(true, "Cannot atomize a map ({})")]
+    [InlineData(false, "Cannot atomize a function item")]
+    public void ASingletonAtomizerOfAMapOrFunctionGivesFoty0013(bool map, string message)
+    {
+        // Java SingletonAtomizer.typeCheck gives FOTY0013 with these messages for a map or a
+        // function item, as in the Java reference, rather than XPTY0004.
+        var config = new Configuration();
+        var env = new IndependentContext(config);
+        var operand = map
+            ? Literal.MakeLiteral(Saxon.Ma.Map.EmptyMap.GetInstance(31))
+            : new XPathEvaluator(config).CreateExpression("function(){1}").InternalExpression;
+        operand.SetRetainedStaticContext(env.MakeRetainedStaticContext());
+        var atomizer = new SingletonAtomizer(operand, () => new RoleDiagnostic(RoleDiagnostic.Function, "f", 0), true);
+        atomizer.SetRetainedStaticContext(env.MakeRetainedStaticContext());
+        var e = Assert.Throws<Saxon.Trans.XPathException>(() =>
+            atomizer.TypeCheck(ExpressionVisitor.Make(env), config.DefaultContextItemStaticInfo));
+        Assert.Equal("FOTY0013", e.ErrorCodeQName?.LocalPart);
+        Assert.Equal(message, e.Message);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

@@ -6,6 +6,7 @@
 
 using Saxon.Expr;
 using Saxon.Expr.Elab;
+using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Type;
@@ -49,6 +50,10 @@ public class String_1 : ScalarSystemFunction
         if (th.IsSubType(arg.ItemType, BuiltInAtomicType.String) && arg.Cardinality == StaticProperty.ExactlyOne)
         {
             return arg;
+        }
+        if (arg is SimpleNodeConstructor snc && arg.Cardinality == StaticProperty.ExactlyOne)
+        {
+            return snc.Select;
         }
         return null;
     }

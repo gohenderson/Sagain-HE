@@ -110,7 +110,9 @@ public sealed class PatternTests : IDisposable
         var b1 = (INodeInfo)tree.SelectId("b1", false)!;
         Assert.False(pat.MatchesItem(b1, context));
         Assert.Contains("FORG0001", _log.ToString(), StringComparison.Ordinal);
-        Assert.Contains("An error occurred matching pattern {", _log.ToString(), StringComparison.Ordinal);
+        // The controller's error reporter wraps the message, as the Java's does
+        Assert.Contains("An error occurred matching pattern {",
+            System.Text.RegularExpressions.Regex.Replace(_log.ToString(), @"\s+", " "), StringComparison.Ordinal);
     }
 
     [Fact]

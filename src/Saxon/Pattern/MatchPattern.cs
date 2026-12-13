@@ -121,8 +121,9 @@ public abstract class MatchPattern : PseudoExpression
         {
             throw ex;
         }
-        Warning("An error occurred matching pattern {" + this + "}: " + ex.Message,
-            ex.ErrorCodeQName?.EQName ?? "Q{" + NamespaceUri.Err + "}XXXX9999");
+        (context ?? throw new ArgumentNullException(nameof(context))).Controller!.Warning(
+            "An error occurred matching pattern {" + this + "}: " + ex.Message,
+            ex.ErrorCodeQName?.EQName ?? "Q{" + NamespaceUri.Err + "}XXXX9999", Location);
     }
 
     /// <summary>Simplifies the pattern (Java <c>simplify</c>).</summary>
