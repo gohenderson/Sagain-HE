@@ -2444,6 +2444,9 @@ Java bugs not kept:
 - `StyleElement.getSchemaType`, for a type under a schema role with no schema, reports XTSE4045
   and then fails with a `NullPointerException`; the port reports XTSE4045 alone
   (SAXON-BUGS.md, 125).
+- `UseWhenFilter.processStaticVariable` fails with a `NullPointerException` for a static
+  `xsl:variable` or `xsl:param` with no `name`; the port reports it as an invalid variable name
+  (SAXON-BUGS.md, 128).
 
 ### `net.sf.saxon.expr.accum`: accumulators
 

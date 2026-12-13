@@ -487,6 +487,7 @@ public class UseWhenFilter : ProxyReceiver
         try
         {
             var qNameFormat = languageLevel >= 40 ? StructuredQName.Qupl : StructuredQName.Qul;
+            // A missing name is an invalid one (Java bug 128, SAXON-BUGS.md)
             varName = StructuredQName.FromLexicalQName(nameStr ?? "", false, qNameFormat, nsResolver);
         }
         catch (XPathException err)

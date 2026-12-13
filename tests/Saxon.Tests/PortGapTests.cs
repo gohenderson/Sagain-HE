@@ -1343,6 +1343,24 @@ public class PortGapTests
         Assert.Equal("<out>abc</out>", sw.ToString());
     }
 
+    [Fact]
+    public void AStaticVariableWithNoNameIsAStaticError()
+    {
+        // Java UseWhenFilter.processStaticVariable (bug 128) passes the missing name to
+        // StructuredQName.fromLexicalQName and fails with a NullPointerException. The port
+        // reports it as an invalid variable name, a static error.
+        var errors = new List<Error>();
+        var compiler = _proc.NewXsltCompiler();
+        compiler.ErrorReporter = errors.Add;
+        Assert.Throws<SaxonApiException>(() => compiler.Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+            "<xsl:variable static='yes' select='1'/>" +
+            "<xsl:template name='xsl:initial-template'><out/></xsl:template></xsl:stylesheet>"), null)));
+        var error = Assert.Single(errors);
+        Assert.Equal("FOCA0002", error.ErrorCode?.LocalName);
+        Assert.StartsWith("Invalid variable name", error.Message, StringComparison.Ordinal);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
