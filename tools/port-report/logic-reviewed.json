@@ -22758,8 +22758,12 @@
       "why": "Documented: XSLT 4.0's use of a named template's name as an instruction isn't ported (class remarks), so there's no compiled instruction"
     },
     "AbsentExtensionElement.markTailCalls": {
-      "diff": "45dd3fa564",
-      "why": "Same logic: the instruction is only set by the XSLT 4.0 named-template call, which isn't ported"
+      "diff": "3ccc5fbd3f",
+      "why": "Same logic: the Java's useTailRecursion field is never read, so the port has none"
+    },
+    "AbsentExtensionElement.processAllAttributes": {
+      "diff": "05d1589a9f",
+      "why": "Same logic: the XSLT 4.0 call of a named template is built in MakeCallTemplate, as the Java builds it inline"
     },
     "AbsentExtensionElement.validateSubtree": {
       "diff": "52e123822b",

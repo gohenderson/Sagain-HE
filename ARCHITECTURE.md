@@ -2269,8 +2269,9 @@ Ported: the compiler's frame, `Compilation`, `CompilerInfo`, `StylesheetModule`,
 `PrincipalStylesheetModule`, `StylesheetPackage`, `ComponentDeclaration`, `StyleNodeFactory`,
 `StyleElement`, `UseWhenFilter` and `UseWhenStaticContext`, `ExpressionContext`,
 `AttributeValueTemplate`, `TextValueTemplateNode`, `SourceBinding`, `DataElement`,
-`AbsentExtensionElement`, `LiteralResultElement` (with simplified stylesheets) and
-`StylesheetFunctionLibrary`; the declarations `xsl:stylesheet`/`xsl:transform` (`XSLStylesheet`,
+`AbsentExtensionElement` (with XSLT 4.0's extension instruction that has a named template's
+name and calls it, its attributes giving the parameters), `LiteralResultElement` (with
+simplified stylesheets) and `StylesheetFunctionLibrary`; the declarations `xsl:stylesheet`/`xsl:transform` (`XSLStylesheet`,
 `XSLModuleRoot`), `xsl:include`, `xsl:import`, `xsl:template`, `xsl:function`, `xsl:variable`,
 `xsl:param`, `xsl:mode`, `xsl:output`, `xsl:strip-space` and `xsl:preserve-space`,
 `xsl:namespace-alias`, `xsl:decimal-format`, `xsl:global-context-item`; the instructions
