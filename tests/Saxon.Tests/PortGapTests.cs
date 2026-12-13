@@ -1427,6 +1427,23 @@ public class PortGapTests
         Assert.Equal(int.MinValue, map.Get(3));
     }
 
+    [Fact]
+    public void AnExposedInitialTemplateNameIsNotAReservedNameError()
+    {
+        // Java StyleElement.makeQName lets xsl:accept and xsl:expose (XSLAcceptExpose) use the
+        // name xsl:initial-template, as xsl:template and xsl:call-template can; the port had left
+        // them out and reported XTSE0080. With component="function" the Java's error (checked on
+        // the Java reference build) is XTSE3020, as no such function exists.
+        var errors = new List<Error>();
+        var compiler = _proc.NewXsltCompiler();
+        compiler.ErrorReporter = errors.Add;
+        Assert.Throws<SaxonApiException>(() => compiler.Compile(new StreamSource(new StringReader(
+            "<xsl:package version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' name='http://example.com/p'>" +
+            "<xsl:expose component='function' names='xsl:initial-template#0' visibility='public'/>" +
+            "<xsl:template name='xsl:initial-template'><a/></xsl:template></xsl:package>"), null)));
+        Assert.Equal(["XTSE3020"], errors.Select(e => e.ErrorCode?.LocalName));
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
