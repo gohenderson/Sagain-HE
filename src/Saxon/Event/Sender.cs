@@ -217,6 +217,7 @@ public static class Sender
             receiver = new NamePoolConverter(receiver, top.Configuration.NamePool, targetNamePool);
         }
         var copier = new LocationCopier(top.NodeKind == Type.SaxonType.Document, location.SystemId);
+        pipe.SetComponent(LocationCopier.ComponentName, copier);
         pipe.CopyInformee = copier.NotifyElementNode;
         receiver.Open();
         switch (top.NodeKind)

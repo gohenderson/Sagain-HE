@@ -16,11 +16,6 @@ namespace Saxon.Tree.Tiny;
 /// <summary>
 /// Builds a tiny tree (<see cref="TinyTree"/>) from a stream of receiver events.
 /// </summary>
-/// <remarks>
-/// Java's <c>open()</c> also took the system identifier from a <c>LocationCopier</c> in the
-/// pipeline when copying with event locations; that class isn't ported yet, so that step is
-/// left out.
-/// </remarks>
 public class TinyBuilder : Builder
 {
     private enum Eligibility
@@ -107,6 +102,12 @@ public class TinyBuilder : Builder
             UniformBaseUri = true;
             _tree.UniformBaseUri = BaseUri;
             _tree.Durability = Durability;
+        }
+
+        if (UseEventLocation &&
+            PipelineConfiguration.GetComponent(LocationCopier.ComponentName) is LocationCopier copier)
+        {
+            SystemId = copier.SystemId;
         }
 
         base.Open();

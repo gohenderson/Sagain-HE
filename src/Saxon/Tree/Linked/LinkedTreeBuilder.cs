@@ -18,11 +18,6 @@ namespace Saxon.Tree.Linked;
 /// Builds a linked tree from a stream of receiver events. A tree that starts with an element
 /// rather than a document gets a hidden (imaginary) document node. (Java <c>LinkedTreeBuilder</c>.)
 /// </summary>
-/// <remarks>
-/// Java's <c>open()</c> also took the system identifier from a <c>LocationCopier</c> in the
-/// pipeline when copying with event locations; that class isn't ported yet, so that step is
-/// left out (as in <see cref="Tiny.TinyBuilder"/>).
-/// </remarks>
 public class LinkedTreeBuilder : Builder
 {
     private readonly Stack<NamespaceMap> _namespaceStack = new();
@@ -116,6 +111,12 @@ public class LinkedTreeBuilder : Builder
         _depth = 0;
         _size[_depth] = 0;
         _arrays ??= new List<NodeImpl[]>(20);
+        if (UseEventLocation &&
+            PipelineConfiguration.GetComponent(LocationCopier.ComponentName) is LocationCopier copier)
+        {
+            SystemId = copier.SystemId;
+        }
+
         base.Open();
     }
 
