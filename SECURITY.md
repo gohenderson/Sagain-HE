@@ -46,7 +46,8 @@ resolver-controlled paths, sanitised log messages, and matching integer widths.
 
 ## How the repository is checked
 
-- **CodeQL** on every pull request and weekly (workflows and C#), security-extended queries.
+- **CodeQL** weekly on `main` and on demand (workflows and C#), security-extended queries. It
+  runs per pull request again once the port phase is over.
 - **Dependabot**: security updates for NuGet, Maven and GitHub Actions; version updates for
   NuGet and Actions.
 - **Secret scanning** with push protection.

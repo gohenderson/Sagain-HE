@@ -9,7 +9,8 @@ of the port), BUILDING.md, TESTING.md and SECURITY.md before changing things.
   squash-merges. Never approve deployments or releases; the owner runs releases.
 - Commit messages: a short summary line in sentence case starting with the area ("Port: …",
   "CI: …", "Docs: …", "Java: …"), then a body explaining why.
-- CI must be green before saying something's done: Java reference, .NET build and tests, CodeQL.
+- CI must be green before saying something's done: Java reference, .NET build and tests. (CodeQL
+  runs weekly on main during the port phase, not on pull requests.)
 - Add tests with every ported part, checked against the Java original where possible.
 - Update ARCHITECTURE.md (and its "Differences") when the port departs from the Java.
 - Every bug found in Saxon's Java goes into SAXON-BUGS.md in the same pull request that finds
