@@ -150,9 +150,14 @@ public class Controller : IContextOriginator
     /// </summary>
     public Lib.IResourceResolver? ResourceResolver { get; set; }
 
-    /// <summary>Makes a pipeline configuration for this controller, whose host language is the executable's.</summary>
-    /// <remarks>Parse options and error reporters come later.</remarks>
-    public PipelineConfiguration MakePipelineConfiguration() => new(Configuration) { Controller = this };
+    /// <summary>
+    /// Makes a pipeline configuration for this controller, whose host language is the
+    /// executable's: the configuration's parse options with the controller's error reporter.
+    /// </summary>
+    /// <remarks>The Java also sets the controller's schema validation mode, which Saxon-HE
+    /// leaves as the configuration's (it has no schema validation).</remarks>
+    public PipelineConfiguration MakePipelineConfiguration() =>
+        new(Configuration, Configuration.ParseOptions.WithErrorReporter(ErrorReporter)) { Controller = this };
 
     /// <summary>
     /// The tree model for the trees the controller builds (source documents and temporary

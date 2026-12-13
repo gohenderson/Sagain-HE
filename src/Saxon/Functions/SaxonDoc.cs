@@ -162,7 +162,8 @@ public class SaxonDoc : SystemFunction, ICallable
         // The Java's source resolver returns the StreamSource as it is.
         Source source = new StreamSource { SystemId = abs.ToAsciiString() };
         var rule = options.SpaceStrippingRule;
-        return DocumentFn.Parse(source, config, rule is NoElementsSpaceStrippingRule ? null : rule, "SXXP0003");
+        var model = context.Controller?.Model ?? config.ParseOptions.Model;
+        return DocumentFn.Parse(source, config, rule is NoElementsSpaceStrippingRule ? null : rule, model, "SXXP0003");
     }
 
     /// <inheritdoc/>

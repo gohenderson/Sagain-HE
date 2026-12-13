@@ -47,7 +47,7 @@ public class StreamAvailable : SystemFunction, ICallable
         try
         {
             var tester = new StreamTester(context.Configuration.MakePipelineConfiguration());
-            DocumentFn.SendDoc(uri, StaticBaseUriString, context, null, tester);
+            DocumentFn.SendDoc(uri, StaticBaseUriString, RetainedStaticContext.PackageData, context, null, tester, new Lib.ParseOptions());
         }
         catch (QuitParsingException)
         {

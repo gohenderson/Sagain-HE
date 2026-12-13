@@ -253,7 +253,7 @@ public class DocumentFn : SystemFunction
             // port has no DOMSource), stripped as the stylesheet asks
             var newDoc = source is NodeSource ns
                 ? (controller.PrepareInputTree(ns.Node) ?? ns.Node).TreeInfo
-                : Parse(source, config, rule is NoElementsSpaceStrippingRule ? null : rule);
+                : Parse(source, config, rule is NoElementsSpaceStrippingRule ? null : rule, controller.Model);
 
             // Another thread may have built the same document and put it in the pool: if so,
             // use that one.
@@ -285,8 +285,9 @@ public class DocumentFn : SystemFunction
     // its system ID, as the Java's XML parser does.
     // parserErrorCode is the code for the parser's errors: doc()'s FODC0002, or saxon:doc()'s
     // SXXP0003, which the Java's saxon:doc leaves as the parser reports it.
+    // model is the tree model to build: the controller's (Java Controller.makeBuilder).
     internal static ITreeInfo Parse(Source source, Configuration config, ISpaceStrippingRule? spaceStrippingRule,
-                                    string parserErrorCode = "FODC0002")
+                                    Om.TreeModel model, string parserErrorCode = "FODC0002")
     {
         var systemId = source.SystemId;
         var ss = source as StreamSource ?? throw new XPathException(
@@ -310,7 +311,7 @@ public class DocumentFn : SystemFunction
                     throw new XPathException("I/O error reported by XML parser processing " + systemId, e).WithErrorCode("SXXP0003");
                 }
             }
-            return config.BuildDocumentTree(reader, reader is null ? stream : null, systemId, spaceStrippingRule);
+            return config.BuildDocumentTree(reader, reader is null ? stream : null, systemId, spaceStrippingRule, model);
         }
         catch (IOException e)
         {
@@ -469,15 +470,20 @@ public class DocumentFn : SystemFunction
     /// </summary>
     /// <param name="href">The URI, perhaps relative.</param>
     /// <param name="baseUri">The base URI, or null.</param>
+    /// <param name="packageData">The package of the call (which makes no difference to the
+    /// document's key).</param>
     /// <param name="context">The dynamic context.</param>
     /// <param name="locator">The location of the call, for errors.</param>
     /// <param name="output">The receiver of the events.</param>
+    /// <param name="parseOptions">The options for parsing, or null for the receiver's pipeline's.</param>
     /// <exception cref="XPathException">The document can't be read (FODC0005 or FODC0002).</exception>
     /// <remarks>
     /// With a fragment identifier, only the element with that ID is sent (<see cref="IDFilter"/>).
     /// There is no streaming, so the Java's <c>request.streamable</c> makes no difference.
     /// </remarks>
-    public static void SendDoc(string href, string? baseUri, IXPathContext context, ILocation? locator, IReceiver output)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "As in the Java.")]
+    public static void SendDoc(string href, string? baseUri, PackageData? packageData, IXPathContext context, ILocation? locator,
+                               IReceiver output, ParseOptions? parseOptions)
     {
         if (href is null)
         {
@@ -534,10 +540,14 @@ public class DocumentFn : SystemFunction
                 source = new NodeSource(startNode.Root);
             }
         }
+        if (controller.Configuration.IsTiming)
+        {
+            controller.Configuration.Logger.LogInfo("Streaming input document " + source.SystemId);
+        }
         output.PipelineConfiguration = pipe;
         try
         {
-            Sender.Send(source, output);
+            Sender.Send(source, output, parseOptions);
         }
         catch (XPathException e)
         {

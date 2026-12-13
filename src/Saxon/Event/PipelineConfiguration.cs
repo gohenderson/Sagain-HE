@@ -10,23 +10,28 @@ using Saxon.Om;
 namespace Saxon.Event;
 
 /// <summary>
-/// What the receivers of one pipeline share: the configuration, the host language, and
-/// named components that one stage leaves for another. (Java <c>PipelineConfiguration</c>.)
+/// What the receivers of one pipeline share: the configuration, the controller (if any), the
+/// parse options and error reporter, the host language, and named components that one stage
+/// leaves for another. (Java <c>PipelineConfiguration</c>.)
 /// </summary>
-/// <remarks>
-/// Not yet ported, because the packages they need come later: the parse options
-/// (<c>ParseOptions</c>), the error reporter, the controller, the XPath context and
-/// <c>abort</c>. Without a controller, the host language is only what's set here.
-/// </remarks>
 public class PipelineConfiguration
 {
     private Dictionary<string, object?>? _components;
 
-    /// <summary>A pipeline for a configuration.</summary>
+    /// <summary>A pipeline for a configuration, with empty parse options.</summary>
     /// <param name="config">The configuration.</param>
     public PipelineConfiguration(Configuration config)
+        : this(config, new Lib.ParseOptions())
+    {
+    }
+
+    /// <summary>A pipeline for a configuration, with parse options.</summary>
+    /// <param name="config">The configuration.</param>
+    /// <param name="parseOptions">The options for parsing documents in the pipeline.</param>
+    public PipelineConfiguration(Configuration config, Lib.ParseOptions parseOptions)
     {
         Configuration = config ?? throw new ArgumentNullException(nameof(config));
+        ParseOptions = parseOptions ?? throw new ArgumentNullException(nameof(parseOptions));
     }
 
     /// <summary>A copy of another pipeline's settings (but not its copy informee).</summary>
@@ -39,6 +44,7 @@ public class PipelineConfiguration
         }
         Configuration = p.Configuration;
         Controller = p.Controller;
+        ParseOptions = p.ParseOptions;
         _hostLanguage = p._hostLanguage;
         HostLanguageVersion = p.HostLanguageVersion;
         XPathContext = p.XPathContext;
@@ -50,6 +56,20 @@ public class PipelineConfiguration
 
     /// <summary>The configuration.</summary>
     public Configuration Configuration { get; set; }
+
+    /// <summary>The options for parsing documents in the pipeline (for <see cref="Sender"/>
+    /// when it's given none).</summary>
+    public Lib.ParseOptions ParseOptions { get; set; }
+
+    /// <summary>
+    /// Where errors and warnings go: the parse options' error reporter if they have one, else the
+    /// controller's, else a new one from the configuration. Setting it sets the parse options'.
+    /// </summary>
+    public Lib.IErrorReporter ErrorReporter
+    {
+        get => ParseOptions.ErrorReporter ?? Controller?.ErrorReporter ?? Configuration.MakeErrorReporter();
+        set => ParseOptions = ParseOptions.WithErrorReporter(value);
+    }
 
     /// <summary>The controller the pipeline is working for, or null if none.</summary>
     public Controller? Controller { get; set; }

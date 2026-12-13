@@ -211,6 +211,10 @@
       "diff": "514d62a9c9",
       "why": "Same logic: null-coalescing"
     },
+    "Configuration.makePipelineConfiguration": {
+      "diff": "6103d87d6b",
+      "why": "Same logic: an object initializer"
+    },
     "Configuration.makeResourceResolver": {
       "diff": "005c43b721",
       "why": "Same logic: instantiating the class by name is in InstantiateClassName; JAXP URIResolvers aren't ported"
@@ -428,6 +432,10 @@
     "Controller.makeFocusTracker": {
       "diff": "be6dabe05d",
       "why": "Same logic: a FocusIterator is returned as it is, otherwise the factory's tracker"
+    },
+    "Controller.makePipelineConfiguration": {
+      "diff": "cf1b8ca774",
+      "why": "Same logic for Saxon-HE: the schema validation mode is the configuration's (no schema validation, class remarks); an object initializer"
     },
     "Controller.makeSourceTree": {
       "diff": "1b35ea0347",
@@ -1075,9 +1083,17 @@
     }
   },
   "net/sf/saxon/event/PipelineConfiguration.java": {
+    "PipelineConfiguration.PipelineConfiguration": {
+      "diff": "64a649177b",
+      "why": "Same logic: chains to the (config, options) constructor with empty options"
+    },
     "PipelineConfiguration.PipelineConfiguration#2": {
-      "diff": "9a7b85403e",
-      "why": "Pairing: the Java's (config, options) constructor is matched to the C# copy constructor"
+      "diff": "fe37cae8bf",
+      "why": "Same logic: the configuration is a property"
+    },
+    "PipelineConfiguration.PipelineConfiguration#3": {
+      "diff": "6bfcf64c5a",
+      "why": "Same logic: the copy informee starts null; the dynamic context is the XPathContext property"
     },
     "PipelineConfiguration.abort": {
       "diff": "81e5e6a700",
@@ -1086,6 +1102,10 @@
     "PipelineConfiguration.getComponent": {
       "diff": "af677ec709",
       "why": "Same logic: TryGetValue instead of a null check"
+    },
+    "PipelineConfiguration.getErrorReporter": {
+      "diff": "b0e626ed24",
+      "why": "Same logic: null-coalescing; the setter is the property's"
     },
     "PipelineConfiguration.getHostLanguage": {
       "diff": "597f0a6e22",
@@ -1290,7 +1310,7 @@
   },
   "net/sf/saxon/event/Sender.java": {
     "Sender.send": {
-      "diff": "09293d3d58",
+      "diff": "caa5a68f61",
       "why": "Documented: the port's AugmentedSource carries no parse options (see the remarks); validators are Saxon-EE's; a source that isn't active is parsed by the other Send"
     },
     "Sender.sendDocumentInfo": {
@@ -10904,8 +10924,8 @@
       "why": "Documented: ExtractFragment has already rejected a fragment that isn't an NCName (method comment)"
     },
     "DocumentFn.makeDoc": {
-      "diff": "a6fc0b652c",
-      "why": "Same logic: the document is fetched the same way, with the controller required"
+      "diff": "4ba33fc382",
+      "why": "Same logic: the document is fetched the same way, with the controller required, into a tree of the controller's model (Parse)"
     },
     "DocumentFn.makeFunctionCall": {
       "diff": "d8a72720b4",
@@ -10914,6 +10934,10 @@
     "DocumentFn.resolveURI": {
       "diff": "ff7a419620",
       "why": "Same logic: the same steps; FormatException for URISyntaxException"
+    },
+    "DocumentFn.sendDoc": {
+      "diff": "1fb90476ef",
+      "why": "Same logic: ResolveUri asks the resource resolvers as the Java's request does (no streaming in the port); a NodeSource for an active source; the key's stripping options don't change it (ComputeStylesheetDocumentKey)"
     }
   },
   "net/sf/saxon/functions/DocumentUri_1.java": {
@@ -11932,8 +11956,8 @@
       "why": "Same logic: a type pattern and a throw expression; SetParseOptions doesn't use the context in the Java either"
     },
     "SaxonDoc.fetch": {
-      "diff": "4b21dfece5",
-      "why": "Same logic: the document is fetched the same way; the controller isn't needed"
+      "diff": "6a01bfff95",
+      "why": "Same logic: the document is fetched the same way, into a tree of the controller's model"
     },
     "SaxonDoc.makeOptionsParameter": {
       "diff": "27e09975b4",
@@ -12066,8 +12090,8 @@
       "why": "Java bug not kept: the Java fails on an empty sequence (SAXON-BUGS.md 98)"
     },
     "StreamAvailable.isAvailable": {
-      "diff": "a50293e66e",
-      "why": "Same logic for the port's SendDoc, which takes no package data or parse options (DocumentFn.sendDoc is held back for the parse options work)"
+      "diff": "34415ab2f1",
+      "why": "Same logic: the static context is read directly"
     }
   },
   "net/sf/saxon/functions/StringJoin.java": {
