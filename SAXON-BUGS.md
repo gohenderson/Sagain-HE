@@ -145,8 +145,8 @@ a test (CLAUDE.md).
 | 126 | `value/IntegerValue.stringToInteger` | For a string of 17 or more characters, takes non-ASCII digits (such as Arabic-Indic ones) and a `-` after a `+`, which the short path and the XSD rules reject | [#192] | No |
 | 127 | `lib/SerializerFactory.injectCharacterMapExpander` | When the stylesheet has a character map but `use-character-maps` is empty, fails with `NullPointerException` | [#200] | No |
 | 128 | `style/UseWhenFilter.processStaticVariable` | A static `xsl:variable` or `xsl:param` with no `name` attribute fails with `NullPointerException` instead of a static error | [#201] | No |
-| 129 | `expr/instruct/MessageInstr.copy` | Leaves out `isAssert`, so an `xsl:assert` in a template rule (whose body is always copied) acts as an `xsl:message`: it fails with assertions turned off at run time, and the error names `xsl:message` | [#202] | No |
-| 130 | `functions/TransformFn.Deliverer.postProcess` | With no base output URI and no static base URI, a `post-process` function makes `fn:transform` fail with `NullPointerException` | [#202] | No |
+| 129 | `expr/instruct/MessageInstr.copy` | Leaves out `isAssert`, so an `xsl:assert` in a template rule (whose body is always copied) acts as an `xsl:message`: it fails with assertions turned off at run time, and the error names `xsl:message` | [#203] | No |
+| 130 | `functions/TransformFn.Deliverer.postProcess` | With no base output URI and no static base URI, a `post-process` function makes `fn:transform` fail with `NullPointerException` | [#203] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2320,4 +2320,4 @@ owner of this repository.
 [#192]: https://github.com/gohenderson/Sagain-HE/pull/192
 [#200]: https://github.com/gohenderson/Sagain-HE/pull/200
 [#201]: https://github.com/gohenderson/Sagain-HE/pull/201
-[#202]: https://github.com/gohenderson/Sagain-HE/pull/202
+[#203]: https://github.com/gohenderson/Sagain-HE/pull/203
