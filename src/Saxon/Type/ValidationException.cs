@@ -34,7 +34,7 @@ public class ValidationException : XPathException
 
     /// <summary>An exception for a validation failure, with its message and error code.</summary>
     public ValidationException(ValidationFailure failure)
-        : base((failure ?? throw new ArgumentNullException(nameof(failure))).Message, failure.ErrorCode)
+        : base((failure ?? throw new ArgumentNullException(nameof(failure))).Message, failure.ErrorCode, failure.Locator)
     {
         _failure = failure;
     }

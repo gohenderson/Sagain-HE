@@ -971,6 +971,30 @@ public class PortGapTests
         Assert.Equal(expected, Atomizer.GetAtomizedItemType(exp, false).ToString());
     }
 
+    [Fact]
+    public void AValidationFailuresExceptionHasTheFailuresLocation()
+    {
+        // Java ValidationException(ValidationFailure) passes the failure as the exception's
+        // location, and ValidationFailure.makeException sets a location the kept exception
+        // doesn't have yet. The results are the Java reference's.
+        var vf = new ValidationFailure("bad");
+        vf.SetLocator(new Loc("file:/x.xsl", 5, 3));
+        var e = vf.MakeException();
+        Assert.Equal("file:/x.xsl", e.Location!.SystemId);
+        Assert.Equal(5, e.Location.LineNumber);
+        Assert.Equal(3, e.Location.ColumnNumber);
+        Assert.Equal("FORG0001", e.ErrorCodeQName!.LocalPart);
+
+        var vf2 = new ValidationFailure("bad");
+        var e2 = vf2.MakeException();
+        Assert.Equal(-1, e2.Location!.LineNumber);
+        vf2.SetLocator(new Loc("file:/y.xsl", 7, 2));
+        var e3 = vf2.MakeException();
+        Assert.Same(e2, e3);
+        Assert.Equal("file:/y.xsl", e3.Location!.SystemId);
+        Assert.Equal(7, e3.Location.LineNumber);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
