@@ -148,7 +148,7 @@ a test (CLAUDE.md).
 | 129 | `expr/instruct/MessageInstr.copy` | Leaves out `isAssert`, so an `xsl:assert` in a template rule (whose body is always copied) acts as an `xsl:message`: it fails with assertions turned off at run time, and the error names `xsl:message` | [#203] | No |
 | 130 | `functions/TransformFn.Deliverer.postProcess` | With no base output URI and no static base URI, a `post-process` function makes `fn:transform` fail with `NullPointerException` | [#203] | No |
 | 131 | `z/IntRangeToIntMap.clear` | Leaves the count as it was, so after a `clear` `size()` reports the old ranges and `isEmpty()` is false | [#204] | No |
-| 132 | `functions/CopyOfFn.call` | `copy-of#0` called with no context item fails with `NullPointerException` instead of XPDY0002 | [#206] | No |
+| 132 | `functions/CopyOfFn.call` | `copy-of#0` called with no context item fails with `NullPointerException` instead of XPDY0002 | [#207] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2354,4 +2354,4 @@ owner of this repository.
 [#201]: https://github.com/gohenderson/Sagain-HE/pull/201
 [#203]: https://github.com/gohenderson/Sagain-HE/pull/203
 [#204]: https://github.com/gohenderson/Sagain-HE/pull/204
-[#206]: https://github.com/gohenderson/Sagain-HE/pull/206
+[#207]: https://github.com/gohenderson/Sagain-HE/pull/207
