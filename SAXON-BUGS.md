@@ -151,7 +151,7 @@ a test (CLAUDE.md).
 | 132 | `functions/CopyOfFn.call` | `copy-of#0` called with no context item fails with `NullPointerException` instead of XPDY0002 | [#207] | No |
 | 133 | `s9api/QName.fromEQName` | Reads the first two characters before it tests the length, so `fromEQName("Q")` and `fromEQName("")` fail with `StringIndexOutOfBoundsException` | [#208] | No |
 | 134 | `functions/StaticBaseUri.makeFunctionCall` | `static-base-uri()` with no static base URI fails to compile with `NullPointerException` instead of giving the empty sequence | [#218] | No |
-| 135 | `expr/flwor/DiagnosticClausePull.nextTuple` | Saxon's FLWOR `trace` clause fails with `NullPointerException` when the trace function's destination is set to null, where `fn:trace` writes nothing | [#220] | No |
+| 135 | `expr/flwor/DiagnosticClausePull.nextTuple` | Saxon's FLWOR `trace` clause fails with `NullPointerException` when the trace function's destination is set to null, where `fn:trace` writes nothing | [#221] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2411,4 +2411,4 @@ owner of this repository.
 [#207]: https://github.com/gohenderson/Sagain-HE/pull/207
 [#208]: https://github.com/gohenderson/Sagain-HE/pull/208
 [#218]: https://github.com/gohenderson/Sagain-HE/pull/218
-[#220]: https://github.com/gohenderson/Sagain-HE/pull/220
+[#221]: https://github.com/gohenderson/Sagain-HE/pull/221
