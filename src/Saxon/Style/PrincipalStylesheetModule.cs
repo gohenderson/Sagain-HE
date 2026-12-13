@@ -996,7 +996,7 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
     public OutputProperties GatherOutputProperties(StructuredQName? formatQName)
     {
         var found = formatQName is null;
-        var details = new OutputProperties();
+        var details = new OutputProperties(Configuration.DefaultSerializationProperties);
         var precedences = new Dictionary<string, int>(10);
         for (var i = TopLevel.Count - 1; i >= 0; i--)
         {

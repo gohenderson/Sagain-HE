@@ -1273,6 +1273,59 @@ public class PortGapTests
         Assert.Equal("Invalid character '&' (x26) in expression", error.Message);
     }
 
+    private static VariableReference SingleVariableReference(Expression exp)
+    {
+        var refs = new List<VariableReference>();
+        ExpressionTool.ProcessExpressionTree(exp, null, (e, _) =>
+        {
+            if (e is VariableReference vr)
+            {
+                refs.Add(vr);
+            }
+            return false;
+        });
+        return Assert.Single(refs);
+    }
+
+    [Fact]
+    public void AReferenceToALocalParamOrFlworVariableHasItsDeclaredUType()
+    {
+        // Java VariableReference.getStaticUType uses the declared type of a LocalParam and a
+        // LocalVariableBinding (an XQuery FLWOR clause's variable); the port gave UType.Any for
+        // both, with a note that these binding kinds weren't ported. The Java reference gives
+        // "decimal" for the xs:integer parameter and "string" for the xs:string variable.
+        var exec = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' " +
+            "xmlns:xs='http://www.w3.org/2001/XMLSchema'><xsl:template name='t'>" +
+            "<xsl:param name='p' as='xs:integer' required='yes'/><xsl:sequence select='$p'/>" +
+            "</xsl:template></xsl:stylesheet>"), null));
+        var param = SingleVariableReference(
+            exec.UnderlyingCompiledStylesheet.GetNamedTemplate(new StructuredQName("", NamespaceUri.Null, "t"))!.Body!);
+        Assert.IsType<LocalParam>(param.Binding);
+        Assert.Equal(UType.Decimal, param.GetStaticUType(UType.Any));
+        var forVar = SingleVariableReference(_proc.NewXQueryCompiler()
+            .Compile("for $x as xs:string in ('a', 'b') count $c return $x").UnderlyingCompiledQuery.Expression);
+        Assert.IsType<Saxon.Expr.Flwor.LocalVariableBinding>(forVar.Binding);
+        Assert.Equal(UType.String, forVar.GetStaticUType(UType.Any));
+    }
+
+    [Fact]
+    public void AStylesheetsOutputPropertiesDefaultToTheConfigurations()
+    {
+        // Java PrincipalStylesheetModule.gatherOutputProperties starts from the configuration's
+        // default serialization properties; the port started from none. With method=text set
+        // as the default, the Java reference writes "x" for <a>x</a>.
+        var proc = new Processor();
+        proc.Implementation.DefaultSerializationProperties.SetProperty("method", "text");
+        var exec = proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+            "<xsl:template name='xsl:initial-template'><a>x</a></xsl:template></xsl:stylesheet>"), null));
+        var sw = new StringWriter();
+        var transformer = exec.Load30();
+        transformer.CallTemplate(null, transformer.NewSerializer(sw));
+        Assert.Equal("x", sw.ToString());
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
