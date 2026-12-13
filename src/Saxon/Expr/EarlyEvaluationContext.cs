@@ -83,7 +83,7 @@ public class EarlyEvaluationContext : IXPathContext
     public XPathContextMajor NewCleanContext() => throw NotAllowed();
 
     /// <summary>A new context, with a new controller.</summary>
-    public XPathContextMajor NewContext() => new Controller(Configuration, null).NewXPathContext();
+    public XPathContextMajor NewContext() => new Controller(Configuration).NewXPathContext();
 
     /// <summary>A new minor context, from a new context with a new controller.</summary>
     public XPathContextMinor NewMinorContext() => NewContext().NewMinorContext();
