@@ -1490,6 +1490,23 @@ public class PortGapTests
         Assert.Equal("XTDE0540", warning.ErrorCode?.LocalName);
     }
 
+    [Fact]
+    public void AControllerMadeOutsideAStylesheetReportsErrorsAsXslt()
+    {
+        // Java Controller(Configuration) makes a dummy executable, whose host language is XSLT,
+        // so Controller.reportFatalError labels an error from a controller made by
+        // EarlyEvaluationContext.newContext or JsonBuilder as XSLT. The Java reference gives
+        // "XSLT" here; the port made those controllers with no executable, leaving it unset.
+        var controller = new EarlyEvaluationContext(_proc.Implementation).NewContext().Controller!;
+        var reported = new List<IXmlProcessingError>();
+        controller.ErrorReporter = new ListReporter(reported);
+        var err = new Saxon.Trans.XPathException("boom", "FOER0000");
+        controller.ReportFatalError(err);
+        Assert.Equal("XSLT", err.HostLanguage);
+        Assert.Single(reported);
+        Assert.Equal(HostLanguage.XSLT, new Executable(_proc.Implementation).HostLanguage);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

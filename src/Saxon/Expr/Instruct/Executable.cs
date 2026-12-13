@@ -51,7 +51,7 @@ public class Executable
     public Functions.FunctionLibraryList? FunctionLibrary { get; set; }
 
     /// <summary>The host language.</summary>
-    public HostLanguage HostLanguage { get; set; }
+    public HostLanguage HostLanguage { get; set; } = HostLanguage.XSLT;
 
     /// <summary>Whether the executable is schema-aware.</summary>
     public bool IsSchemaAware { get; set; }

@@ -57,7 +57,7 @@ public class JsonBuilder
     {
         try
         {
-            var context = new Controller(_config, null).NewXPathContext();
+            var context = new Controller(_config).NewXPathContext();
             var content = UnparsedTextFunction.Codepoints(_ => true, jsonReader);
             var result = ParseJsonFn.Parse(content, options, context);
             return XdmValue.Wrap(result is null ? EmptySequence.Instance : result);

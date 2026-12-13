@@ -40,6 +40,14 @@ public class Controller : IContextOriginator
     private bool _globalContextValuePreset;
     private Func<ISequenceIterator, IFocusIterator> _focusTrackerFactory = FocusTrackingIterator.Track;
 
+    /// <summary>A controller with a dummy XSLT executable, for evaluation outside a stylesheet or
+    /// query (Java <c>Controller(Configuration)</c>).</summary>
+    /// <param name="config">The configuration.</param>
+    public Controller(Configuration config)
+        : this(config, new Executable(config ?? throw new ArgumentNullException(nameof(config))))
+    {
+    }
+
     /// <summary>A controller for an executable.</summary>
     /// <param name="config">The configuration.</param>
     /// <param name="executable">The executable, or null.</param>

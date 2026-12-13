@@ -346,8 +346,8 @@
   },
   "net/sf/saxon/Controller.java": {
     "Controller.Controller": {
-      "diff": "c629bc221a",
-      "why": "Same logic: the Java's two constructors are one in the C#, which also sets the fields the Java's reset() sets"
+      "diff": "ebd8d99892",
+      "why": "Same logic: chains to the two-argument constructor with a new dummy Executable, which sets the configuration, document pool and reset state"
     },
     "Controller.Controller#2": {
       "diff": "6949e9e013",
@@ -2662,8 +2662,8 @@
       "why": "Same logic: the not-allowed exception thrown directly (the Java's return is unreachable)"
     },
     "EarlyEvaluationContext.newContext": {
-      "diff": "bf5073fbd1",
-      "why": "Same logic: one expression"
+      "diff": "837b13f923",
+      "why": "Same logic: inlined local; Controller(Configuration) now makes the dummy XSLT executable as in the Java"
     },
     "EarlyEvaluationContext.notAllowed": {
       "diff": "168716e6ba",
@@ -18698,8 +18698,8 @@
       "why": "Same logic: a collection initializer"
     },
     "JsonBuilder.parseJson#2": {
-      "diff": "25df659c8b",
-      "why": "Same logic: a lambda for IntSetPredicate.ALWAYS_TRUE; an empty sequence for a null result"
+      "diff": "609622618b",
+      "why": "Same logic: Controller(Configuration) now makes the dummy XSLT executable as in the Java; the lambda is IntSetPredicate.ALWAYS_TRUE, and a null result is the empty sequence as XdmValue.wrap(null) gives"
     }
   },
   "net/sf/saxon/s9api/Message.java": {
