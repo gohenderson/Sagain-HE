@@ -320,10 +320,15 @@ public class XsltCompiler
         }
         try
         {
-            var compilation = new Compilation(_config, new CompilerInfo(UnderlyingCompilerInfo))
+            // A source that is an already-built stylesheet tree is compiled with the compilation
+            // that built it.
+            Compilation? compilation = null;
+            if (source is NodeSource { Node: Tree.Linked.DocumentImpl doc } && doc.DocumentElement is StyleElement elem)
             {
-                IsLibraryPackage = true,
-            };
+                compilation = elem.Compilation;
+            }
+            compilation ??= new Compilation(_config, new CompilerInfo(UnderlyingCompilerInfo));
+            compilation.IsLibraryPackage = true;
             var pack = new XsltPackage(this, compilation.CompilePackage(source).StylesheetPackage);
             var errors = compilation.ErrorCount;
             if (errors > 0)

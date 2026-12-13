@@ -20119,6 +20119,10 @@
       "diff": "41a8ded583",
       "why": "Same logic: FileSource makes the file's source"
     },
+    "XsltCompiler.compilePackage": {
+      "diff": "f4b6ec103e",
+      "why": "Same logic: a property pattern; the port has no UncheckedXPathException or XmlProcessingAbort to unwrap"
+    },
     "XsltCompiler.compilePackage#2": {
       "diff": "344612b689",
       "why": "Same logic: FileSource makes the file's source"
@@ -22838,8 +22842,8 @@
       "why": "Same logic: the port's names"
     },
     "Compilation.compilePackage": {
-      "diff": "a9868b2779",
-      "why": "Same logic: finding the stylesheet element is in StylesheetModule.LoadStylesheetModule; nodes aren't Sources in the port"
+      "diff": "c0732bf11f",
+      "why": "Same logic: a source that is a built xsl:package tree goes to CompilePackage(INodeInfo), which does the rest; finding the stylesheet element is in StylesheetModule.LoadStylesheetModule; nodes aren't Sources in the port"
     },
     "Compilation.compileSingletonPackage": {
       "diff": "6860fcefbd",

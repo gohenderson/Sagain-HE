@@ -1776,6 +1776,37 @@ public class PortGapTests
         Assert.Equal(HostLanguage.XSLT, copy.HostLanguage);
     }
 
+    [Fact]
+    public void CompilingABuiltStylesheetTreeUsesTheCompilationThatBuiltIt()
+    {
+        // Java XsltCompiler.compilePackage and Compilation.compilePackage: a source that is an
+        // already-built stylesheet tree (a linked DocumentImpl whose document element is a
+        // StyleElement) is compiled as it is, with the compilation that built it; the port
+        // parsed it again with a new one. Here the static parameter given to the first
+        // compilation is still there, so the package compiles and $v is "from A", as on the
+        // Java reference; parsing the text again gives XTDE0050, as there.
+        const string xsl = "<xsl:package version='3.0' name='urn:p' package-version='1' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+                           "<xsl:param name='p' static='yes' required='yes'/>" +
+                           "<xsl:variable name='v' select='$p' visibility='public'/></xsl:package>";
+        var compilerA = _proc.NewXsltCompiler();
+        compilerA.SetParameter(new QName("p"), new XdmAtomicValue("from A"));
+        var compilationA = new Saxon.Style.Compilation(_proc.Implementation, new Saxon.Trans.CompilerInfo(compilerA.UnderlyingCompilerInfo));
+        compilationA.SetMinimalPackageData();
+        var doc = Saxon.Style.StylesheetModule.LoadStylesheetModule(
+            new StreamSource(new StringReader(xsl), null), true, compilationA, NestedIntegerValue.Two)!;
+
+        var compilerB = _proc.NewXsltCompiler();
+        var pack = compilerB.CompilePackage(new NodeSource(doc));
+        compilerB.ImportPackage(pack);
+        var tr = compilerB.Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:use-package name='urn:p'/>" +
+            "<xsl:template name='xsl:initial-template'><xsl:value-of select='$v'/></xsl:template></xsl:stylesheet>"), null)).Load30();
+        Assert.EndsWith("from A", tr.CallTemplate(null).ToString(), StringComparison.Ordinal);
+
+        var e = Assert.Throws<SaxonApiException>(() => _proc.NewXsltCompiler().CompilePackage(new StreamSource(new StringReader(xsl), null)));
+        Assert.Equal("No value was supplied for the required static parameter $p", e.Message);
+    }
+
     private sealed class ListLogger : Logger
     {
         public List<string> Lines { get; } = [];
