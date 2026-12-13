@@ -716,6 +716,41 @@ public class PortGapTests
         Assert.Same(resolver, copy.ModuleUriResolver);
     }
 
+    private const string RequiredParamStylesheet =
+        "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+        "<xsl:param name='p' required='yes'/>" +
+        "<xsl:template name='xsl:initial-template'><a/></xsl:template></xsl:stylesheet>";
+
+    [Fact]
+    public void AMissingRequiredParameterGoesToTheErrorReporter()
+    {
+        // Java Controller.initializeController reports a parameter error to the controller's
+        // error reporter before throwing it. The Java reference reports XTDE0050 once and
+        // throws it from Xslt30Transformer.callTemplate.
+        var transformer = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(RequiredParamStylesheet), null)).Load30();
+        var errors = new List<Error>();
+        transformer.ErrorReporter = errors.Add;
+        var e = Assert.Throws<SaxonApiException>(() => transformer.CallTemplate(null, new XdmDestination()));
+        Assert.Equal("XTDE0050", e.ErrorCode?.LocalName);
+        Assert.Equal(["XTDE0050"], errors.Select(r => r.ErrorCode?.LocalName));
+    }
+
+    [Fact]
+    public void AnXsltTransformerReportsAMissingRequiredParameterOnce()
+    {
+        // Java bug 124 (SAXON-BUGS.md): Controller.initializeController reports the error
+        // without marking it reported, so XsltTransformer.transform reports it again (the Java
+        // reference reports XTDE0050 twice). The port reports it once.
+        var transformer = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(RequiredParamStylesheet), null)).Load();
+        var errors = new List<Error>();
+        transformer.ErrorReporter = errors.Add;
+        transformer.InitialTemplate = new QName("http://www.w3.org/1999/XSL/Transform", "initial-template");
+        transformer.Destination = new XdmDestination();
+        var e = Assert.Throws<SaxonApiException>(transformer.Transform);
+        Assert.Equal("XTDE0050", e.ErrorCode?.LocalName);
+        Assert.Equal(["XTDE0050"], errors.Select(r => r.ErrorCode?.LocalName));
+    }
+
     private sealed class SinkResolver : Saxon.Lib.IResultDocumentResolver
     {
         public Saxon.Event.IReceiver Resolve(IXPathContext context, string href, string? baseUri,

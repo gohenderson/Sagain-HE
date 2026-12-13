@@ -2900,6 +2900,9 @@ checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.
   that destination's close listeners run twice (92); the port does it once.
 - `XQueryCompiler.compile(File)` leaves the file's URI as the compiler's base URI when the
   query has errors (93); the port restores it.
+- `Controller.initializeController` reports a parameter error without marking it reported, so
+  `XsltTransformer.transform` reports it to the error reporter a second time (124); the port
+  reports it once.
 - `RegularSequenceChecker` fails with a `NullPointerException` on any event after `close`
   (its `FINAL` state has no edges), so the push API's second document does (106); the port
   throws the checker's own "Event OPEN is not permitted in state FINAL".
