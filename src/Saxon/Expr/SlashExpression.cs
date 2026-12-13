@@ -270,16 +270,19 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
         // Rewrite a/b[filter] as (a/b)[filter] to improve the chance of indexing
         if (!_indexingDisabled)
         {
-            // (The Java avoids the rewrite if the path starts with doc() or document(), for
-            // streaming reasons; those functions aren't ported yet, so no path can.)
-            var lastStep = LastStep;
-            if (lastStep is FilterExpression lastFilter && !lastFilter.IsPositional(th))
+            var firstStep = FirstStep;
+            if (!(firstStep.IsCallOn<Functions.Doc>() || firstStep.IsCallOn<Functions.DocumentFn>()))
             {
-                var leading = LeadingSteps;
-                var p2 = ExpressionTool.MakePathExpression(leading, lastFilter.SelectExpression);
-                Expression f2 = new FilterExpression(p2, lastFilter.Filter);
-                ExpressionTool.CopyLocationInfo(this, f2);
-                return f2.Optimize(visitor, contextInfo);
+                // Avoid the rewrite if the path starts with doc() for streaming reasons
+                var lastStep = LastStep;
+                if (lastStep is FilterExpression lastFilter && !lastFilter.IsPositional(th))
+                {
+                    var leading = LeadingSteps;
+                    var p2 = ExpressionTool.MakePathExpression(leading, lastFilter.SelectExpression);
+                    Expression f2 = new FilterExpression(p2, lastFilter.Filter);
+                    ExpressionTool.CopyLocationInfo(this, f2);
+                    return f2.Optimize(visitor, contextInfo);
+                }
             }
 
             if (!visitor.IsOptimizeForStreaming)

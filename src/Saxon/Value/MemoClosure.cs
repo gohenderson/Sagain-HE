@@ -15,11 +15,6 @@ namespace Saxon.Value;
 /// A closure that remembers the items it has read, so it can be read more than once and the
 /// expression is evaluated at most once.
 /// </summary>
-/// <remarks>
-/// As in the Java, a grounded input is reported to the learning evaluator as complete; the
-/// Java also tells a <c>MemoSequence</c> to report when it is read to the end, which the port's
-/// <see cref="MemoSequence"/> doesn't do yet (it only means evaluation stays lazy).
-/// </remarks>
 public class MemoClosure : Closure
 {
     private readonly object _sync = new();
@@ -65,6 +60,10 @@ public class MemoClosure : Closure
             else
             {
                 _sequence = SequenceTool.ToMemoSequence(InputIterator);
+                if (_sequence is MemoSequence ms && LearningEvaluator is not null)
+                {
+                    ms.SetLearningEvaluator(LearningEvaluator, SerialNumber);
+                }
             }
         }
     }
