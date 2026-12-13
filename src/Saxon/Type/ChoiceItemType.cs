@@ -365,7 +365,7 @@ public class ChoiceItemType : IItemType
     /// <summary>A choice of every kind of item: JNodes, each kind of XNode, functions and each primitive atomic type.</summary>
     public static readonly ChoiceItemType ChoiceOfAny =
         new(new IItemType[] { Ma.JNode.AnyJNodeType.Instance }.Concat(XNodeMembers)
-            .Append(AnyFunctionType.Instance).Concat(AtomicMembers).ToArray());
+            .Concat(new IItemType[] { AnyFunctionType.Instance }).Concat(AtomicMembers).ToArray());
 
     /// <summary>A choice of every kind of GNode: JNodes and each kind of XNode.</summary>
     public static readonly ChoiceItemType ChoiceOfGNode =
