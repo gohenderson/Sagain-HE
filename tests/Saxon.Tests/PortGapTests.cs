@@ -956,6 +956,21 @@ public class PortGapTests
         Assert.Equal(message, e.Message);
     }
 
+    [Theory]
+    [InlineData("[1, 2]", "xs:integer")]
+    [InlineData("abs#1", "xs:error")]
+    [InlineData("map{1:2}", "xs:error")]
+    [InlineData("[abs#1]", "xs:anyAtomicType")]
+    [InlineData("1", "xs:integer")]
+    public void TheAtomizedTypeOfAnArrayIsItsMembersAndOfAFunctionIsAnError(string xpath, string expected)
+    {
+        // Java Atomizer.getAtomizedItemType: an array type gives its member type's atomized type,
+        // and any other function item type (a map included) gives xs:error. The types are the
+        // Java reference's.
+        var exp = _proc.NewXPathCompiler().Compile(xpath).UnderlyingExpression.InternalExpression;
+        Assert.Equal(expected, Atomizer.GetAtomizedItemType(exp, false).ToString());
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
