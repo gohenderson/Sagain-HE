@@ -426,6 +426,10 @@ public class Controller : IContextOriginator
         {
             throw new InvalidOperationException("The Controller is being used recursively or concurrently. This is not permitted.");
         }
+        if (_binderies is null)
+        {
+            throw new InvalidOperationException("The Controller has not been initialized");
+        }
         InUse = true;
         ClearPerTransformationData();
         if (Executable is null)
@@ -516,7 +520,7 @@ public class Controller : IContextOriginator
     /// <summary>The rule manager of the stylesheet (XSLT), which holds its modes; null for XQuery and XPath.</summary>
     public virtual Trans.Rules.RuleManager? RuleManager => null;
 
-    private Dictionary<PackageData, Bindery> _binderies = [];
+    private Dictionary<PackageData, Bindery>? _binderies; // null until InitializeController
     private readonly object _bindingLock = new();
     private readonly Dictionary<GlobalVariable, HashSet<GlobalVariable>> _globalVariableDependencies = [];
     private GlobalParameterSet _globalParameters = new();
@@ -619,7 +623,8 @@ public class Controller : IContextOriginator
     {
         lock (_bindingLock)
         {
-            if (!_binderies.TryGetValue(packageData, out var b))
+            // As in the Java, only after InitializeController.
+            if (!_binderies!.TryGetValue(packageData, out var b))
             {
                 b = new Bindery(packageData);
                 _binderies[packageData] = b;

@@ -1030,6 +1030,46 @@ public class PortGapTests
         Assert.Equal("xs:error", onlyMessage.ItemType.ToString());
     }
 
+    [Theory]
+    [InlineData("3.0", "", "XTSE1520", "There is no type named f:t in an imported schema")]
+    [InlineData("4.0", " schema-role='x'", "XTSE4045", "There is no imported schema with role 'x'")]
+    public void ATypeAttributeNamingAnUnknownTypeIsReported(string version, string role, string code, string message)
+    {
+        // Java StyleElement.getSchemaType: the default schema role has Saxon-HE's empty schema,
+        // so a type that isn't built in is XTSE1520; a role with no schema is XTSE4045 (where the
+        // Java then fails with a NullPointerException, SAXON-BUGS.md 125). The errors are the
+        // Java reference's.
+        var compiler = _proc.NewXsltCompiler();
+        var errors = new List<Error>();
+        compiler.ErrorReporter = errors.Add;
+        Assert.ThrowsAny<SaxonApiException>(() => compiler.Compile(new StreamSource(new StringReader(
+            $"<xsl:stylesheet version='{version}' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:f='urn:f'>" +
+            $"<xsl:template name='xsl:initial-template'><xsl:element name='a' type='f:t'{role}/></xsl:template>" +
+            "</xsl:stylesheet>"), null)));
+        Assert.Equal(["XTSE1660", code], errors.Select(e => e.ErrorCode?.LocalName));
+        Assert.Equal(message, errors[1].Message);
+    }
+
+    [Fact]
+    public void AnXsltControllerMustBeInitializedBeforeItRuns()
+    {
+        // Java Controller.checkReadiness throws IllegalStateException when initializeController
+        // hasn't been called (no binderies yet).
+        var config = new Configuration();
+        var pss = Saxon.Style.Compilation.CompileSingletonPackage(config, new Saxon.Trans.CompilerInfo(config),
+            new StreamSource(new StringReader(
+                "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+                "<xsl:template name='xsl:initial-template'><a/></xsl:template>" +
+                "</xsl:stylesheet>"), "file:///t/s.xsl"));
+        var controller = pss.NewController();
+        var output = new Saxon.Event.Sink(controller.MakePipelineConfiguration());
+        var name = new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template");
+        var e = Assert.Throws<InvalidOperationException>(() => controller.CallTemplate(name, output));
+        Assert.Equal("The Controller has not been initialized", e.Message);
+        controller.InitializeController(new GlobalParameterSet());
+        controller.CallTemplate(name, output);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

@@ -1126,8 +1126,13 @@ public abstract class StyleElement : ElementImpl
 
     /// <summary>
     /// The schema type named in a <c>type</c> attribute: a built-in type. Saxon-HE imports no
-    /// schemas, so any other name is an error (XTSE1520).
+    /// schemas: the default schema role has an empty schema, so any other name is an error
+    /// (XTSE1520), and any other role has no schema (XTSE4045).
     /// </summary>
+    /// <remarks>
+    /// For a role with no schema, the Java reports XTSE4045 and then fails with a
+    /// <c>NullPointerException</c> (SAXON-BUGS.md, 125). The port returns <see langword="null"/>.
+    /// </remarks>
     public ISchemaType? GetSchemaType(string typeAtt)
     {
         try
@@ -1169,7 +1174,13 @@ public abstract class StyleElement : ElementImpl
                 }
                 return t;
             }
-            CompileError("There is no imported schema with role '" + SchemaRole + "'", "XTSE4045");
+            var role = SchemaRole;
+            if (role.Length != 0)
+            {
+                CompileError("There is no imported schema with role '" + role + "'", "XTSE4045");
+                return null;
+            }
+            CompileError("There is no type named " + typeAtt + " in an imported schema", "XTSE1520");
             return null;
         }
         catch (QNameException err)
