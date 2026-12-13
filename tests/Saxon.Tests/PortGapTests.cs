@@ -1210,6 +1210,69 @@ public class PortGapTests
         Assert.Equal("The collation used for xsl:key must be capable of generating collation keys", error.Message);
     }
 
+    [Fact]
+    public void ATextOnlyVariableUsedAsAStringIsBoundToItsStringValue()
+    {
+        // Java LetExpression.optimize rewrites <xsl:variable>text</xsl:variable> to bind the
+        // text's xs:untypedAtomic value instead of a document node when every reference only
+        // atomizes it; the port's note said XSLT's DocumentInstr wasn't ported. The Java
+        // reference's -explain shows a cast to xs:untypedAtomic with the type 1AZ.
+        var exec = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+            "<xsl:param name='p' select=\"'x'\"/>" +
+            "<xsl:template name='xsl:initial-template'>" +
+            "<xsl:variable name='v'><xsl:value-of select='$p'/>-<xsl:value-of select='$p'/></xsl:variable>" +
+            "<r a='{$v}' b='{string-length($v)}'/>" +
+            "</xsl:template></xsl:stylesheet>"), null));
+        var template = exec.UnderlyingCompiledStylesheet.GetNamedTemplate(
+            new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template"))!;
+        var let = Assert.IsType<LetExpression>(template.Body);
+        Assert.IsType<CastExpression>(let.Sequence);
+        Assert.Equal(SequenceType.SingleUntypedAtomic, let.RequiredType);
+        var result = new XdmDestination();
+        var transformer = exec.Load30();
+        transformer.CallTemplate(null, result);
+        Assert.Equal("<r a=\"x-x\" b=\"3\"/>", result.XdmNode!.ToString());
+    }
+
+    [Fact]
+    public void AReferenceToAGlobalParameterDependsOnTheRuntimeEnvironment()
+    {
+        // Java VariableReference.getIntrinsicDependencies adds DEPENDS_ON_RUNTIME_ENVIRONMENT
+        // for a reference to a GlobalParam; the port left it out. The Java reference gives true
+        // for the reference to $p.
+        var exp = _proc.NewXQueryCompiler().Compile("declare variable $p external := 1; $p")
+            .UnderlyingCompiledQuery.Expression;
+        var refs = new List<VariableReference>();
+        ExpressionTool.ProcessExpressionTree(exp, null, (e, _) =>
+        {
+            if (e is VariableReference vr)
+            {
+                refs.Add(vr);
+            }
+            return false;
+        });
+        var reference = Assert.Single(refs);
+        Assert.IsType<GlobalParam>(reference.Binding);
+        Assert.NotEqual(0, reference.IntrinsicDependencies & StaticProperty.DependsOnRuntimeEnvironment);
+    }
+
+    [Fact]
+    public void ALexicalErrorInAnAttributeExpressionIsASyntaxError()
+    {
+        // Java XQueryParser.parseDirectElementConstructor reports an error from scanning an
+        // attribute's content that hasn't been reported yet as XPST0003 at the current token;
+        // the port let the tokenizer's error through with no code. The Java reference gives
+        // "XPST0003  Invalid character '&' (x26) in expression".
+        var reported = new List<Error>();
+        var compiler = _proc.NewXQueryCompiler();
+        compiler.ErrorReporter = reported.Add;
+        Assert.ThrowsAny<SaxonApiException>(() => compiler.Compile("<a b=\"{&amp;}\"/>"));
+        var error = Assert.Single(reported);
+        Assert.Equal("XPST0003", error.ErrorCode!.LocalName);
+        Assert.Equal("Invalid character '&' (x26) in expression", error.Message);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

@@ -7,6 +7,7 @@
 using Saxon.Event;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
@@ -15,6 +16,7 @@ using Saxon.Trans;
 using Saxon.Tree.Tiny;
 using Saxon.Type;
 using Saxon.Type.GNode;
+using Saxon.Value;
 
 namespace Saxon.Expr.Instruct;
 
@@ -42,6 +44,31 @@ public class DocumentInstr : ParentNodeConstructor
 
     /// <summary>The text, if it is text only and constant.</summary>
     public UnicodeString? ConstantText { get; }
+
+    /// <summary>For a text-only document, an expression that gives its string value as an
+    /// <c>xs:untypedAtomic</c>.</summary>
+    /// <returns>The expression.</returns>
+    /// <exception cref="InvalidOperationException">The document isn't text only.</exception>
+    public Expression GetStringValueExpression()
+    {
+        if (!IsTextOnly)
+        {
+            throw new InvalidOperationException("GetStringValueExpression() called on non-text-only document instruction");
+        }
+        if (ConstantText is not null)
+        {
+            return new StringLiteral(StringValue.MakeUntypedAtomic(ConstantText));
+        }
+        if (ContentExpression is ValueOf valueOf)
+        {
+            return valueOf.ConvertToCastAsString();
+        }
+        var fn = SystemFunction.MakeCall(
+            "string-join", RetainedStaticContext, ContentExpression, new StringLiteral(StringValue.EmptyString));
+        var cast = new CastExpression(fn, BuiltInAtomicType.UntypedAtomic, false);
+        ExpressionTool.CopyLocationInfo(this, cast);
+        return cast;
+    }
 
     /// <inheritdoc/>
     public override IEnumerable<Operand> Operands() => ContentOp is null ? [] : [ContentOp];

@@ -171,8 +171,24 @@ public class LetExpression : Assignation
             return Action.Optimize(visitor, contextInfo);
         }
 
-        // (The Java also turns an XSLT <xsl:variable> holding only text into one with a select
-        // attribute; XSLT's DocumentInstr isn't ported.)
+        // if this is an XSLT construct of the form <xsl:variable>text</xsl:variable>, try to replace
+        // it by <xsl:variable select="..."/>. This can be done if all the references to the variable use
+        // its value as a string (rather than, say, as a node or as a boolean)
+        if (Sequence is Instruct.DocumentInstr { IsTextOnly: true } doc)
+        {
+            // Ensure the list of references is accurate
+            VerifyReferences();
+            // Check whether all uses of the variable are atomized or stringified
+            if (AllReferencesAreFlattened())
+            {
+                var stringValueExpression = doc.GetStringValueExpression();
+                stringValueExpression = stringValueExpression.TypeCheck(visitor, contextInfo);
+                Sequence = stringValueExpression;
+                RequiredType = SequenceType.SingleUntypedAtomic;
+                AdoptChildExpression(Sequence);
+                RefineTypeInformation(RequiredType.PrimaryType, RequiredType.Cardinality, null, 0, this);
+            }
+        }
 
         // If the initializing expression has (potential) side-effects, prevent optimizations such as elimination
         // of unused variables
@@ -369,6 +385,11 @@ public class LetExpression : Assignation
 
     /// <inheritdoc/>
     public override double Cost => Sequence.Cost + Action.Cost;
+
+    // Whether every reference to the variable uses its value by atomizing it or taking its string
+    // value (not, say, by testing whether a node exists or taking its effective boolean value).
+    // False may mean "not known".
+    private bool AllReferencesAreFlattened() => ReferenceList is { } references && references.All(r => r.IsFlattened);
 
     /// <inheritdoc/>
     public override bool IsVacuousExpression => Action.IsVacuousExpression;
