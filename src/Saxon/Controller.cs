@@ -23,9 +23,7 @@ namespace Saxon;
 /// once: <see cref="CheckReadiness"/> and <see cref="ClearPerTransformationData"/> reset what
 /// each run leaves behind. The document pool is kept (<see cref="ClearDocumentPool"/> empties
 /// it).</para>
-/// <para>Not ported: <c>reset</c> (JAXP's <c>Transformer.reset</c>); choosing the tree model
-/// (<c>setModel</c>, <c>getModel</c>, <c>makeBuilder</c>), as source trees are TinyTrees;
-/// turning off whitespace stripping of supplied trees (<c>setStripSourceTrees</c>,
+/// <para>Not ported: <c>reset</c> (JAXP's <c>Transformer.reset</c>); turning off whitespace stripping of supplied trees (<c>setStripSourceTrees</c>,
 /// <c>isStripSourceTree</c>); schema validation (<c>setSchemaValidationMode</c>,
 /// <c>getSchemaValidationMode</c>, <c>isStylesheetStrippingTypeAnnotations</c>), which needs
 /// Saxon-EE; and the multi-threaded and memoizing focus trackers
@@ -58,6 +56,7 @@ public class Controller : IContextOriginator
         TraceFunctionDestination = config.Logger;
         UnparsedTextUriResolver = config.UnparsedTextUriResolver;
         ErrorReporter = config.MakeErrorReporter();
+        Model = config.ParseOptions.Model;
         ITraceListener? tracer;
         try
         {
@@ -151,19 +150,22 @@ public class Controller : IContextOriginator
     /// </summary>
     public Lib.IResourceResolver? ResourceResolver { get; set; }
 
-    /// <summary>Makes a pipeline configuration for this controller, with the executable's host language.</summary>
-    /// <remarks>
-    /// The Java's pipeline asks the controller for the host language when it's unknown; the
-    /// port sets it here. Parse options and error reporters come later.
-    /// </remarks>
-    public PipelineConfiguration MakePipelineConfiguration()
+    /// <summary>Makes a pipeline configuration for this controller, whose host language is the executable's.</summary>
+    /// <remarks>Parse options and error reporters come later.</remarks>
+    public PipelineConfiguration MakePipelineConfiguration() => new(Configuration) { Controller = this };
+
+    /// <summary>
+    /// The tree model for the trees the controller builds (source documents and temporary
+    /// trees): the configuration's (<see cref="Saxon.Configuration.DefaultTreeModel"/>) unless set.
+    /// </summary>
+    public TreeModel Model { get; set; }
+
+    /// <summary>A builder for the controller's tree model, numbering lines if the configuration does.</summary>
+    public Builder MakeBuilder()
     {
-        var pipe = new PipelineConfiguration(Configuration);
-        if (Executable is { } exec)
-        {
-            pipe.HostLanguage = exec.HostLanguage;
-        }
-        return pipe;
+        var b = Model.MakeBuilder(MakePipelineConfiguration());
+        b.LineNumbering = Configuration.LineNumbering;
+        return b;
     }
 
     /// <summary>Makes a collector for the items of a new result sequence.</summary>
@@ -768,7 +770,7 @@ public class Controller : IContextOriginator
     // whitespace as the stylesheet says, and registers the document under its system ID.
     private INodeInfo MakeActiveSourceTree(Lib.Source source)
     {
-        var builder = TreeModel.TinyTree.MakeBuilder(MakePipelineConfiguration());
+        var builder = MakeBuilder();
         builder.UseEventLocation = true;
         IReceiver r = builder;
         ISpaceStrippingRule rule = NoElementsSpaceStrippingRule.Instance;
@@ -817,11 +819,11 @@ public class Controller : IContextOriginator
         {
             using var stream = Resource.ResourceLoader.UrlStream(Configuration,
                 systemId ?? throw new Trans.XPathException("The source has no input and no system ID"));
-            doc = Configuration.BuildDocumentTree(null, stream, systemId, rule);
+            doc = Configuration.BuildDocumentTree(null, stream, systemId, rule, Model);
         }
         else
         {
-            doc = Configuration.BuildDocumentTree(source.Reader, source.Stream, systemId, rule);
+            doc = Configuration.BuildDocumentTree(source.Reader, source.Stream, systemId, rule, Model);
         }
         if (systemId is not null)
         {

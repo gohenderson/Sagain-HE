@@ -17,8 +17,8 @@ namespace Saxon.Ma.Json;
 
 /// <summary>A handler for the JSON parser that builds the XML representation of JSON (json-to-xml).</summary>
 /// <remarks>
-/// The Java writes through a <c>ComplexContentOutputter</c> (not ported yet) to the controller's
-/// builder; the port gives a <see cref="TinyBuilder"/> the same events, holding each element
+/// The Java writes through a <c>ComplexContentOutputter</c> to the controller's builder; the
+/// port gives the controller's builder the same events directly, holding each element
 /// back until its attributes are known, with the namespace of its name (<c>fn:</c>'s, as the
 /// default namespace) as the outputter would add it. Validation (type annotations from the
 /// schema for the XML representation) needs a schema-aware processor, which Saxon-HE isn't:
@@ -30,7 +30,7 @@ public class JsonHandlerXml : JsonHandler
     private const string Prefix = "";
     private static readonly NamespaceMap Namespaces = NamespaceMap.Of(Prefix, NamespaceUri.Fn);
 
-    private readonly TinyBuilder _builder;
+    private readonly Builder _builder;
     private readonly Stack<UnicodeString> _keys = new();
     private readonly Stack<bool> _inMap = new();
     private readonly Stack<HashSet<UnicodeString>> _mapKeys = new();
@@ -86,12 +86,13 @@ public class JsonHandlerXml : JsonHandler
         {
             throw new XPathException("Schema validation not supported in this configuration", "FOJS0004");
         }
-        _builder = new TinyBuilder(config.MakePipelineConfiguration())
+        _builder = (context.Controller ?? throw new Trans.NoDynamicContextException("No controller available")).MakeBuilder();
+        if (_builder is TinyBuilder tiny)
         {
-            Statistics = config.TreeStatistics.TemporaryTreeStatistics,
-            SystemId = rsc.StaticBaseUriString,
-            Durability = Durability.Temporary,
-        };
+            tiny.Statistics = config.TreeStatistics.TemporaryTreeStatistics;
+        }
+        _builder.SystemId = rsc.StaticBaseUriString;
+        _builder.Durability = Durability.Temporary;
         _builder.Open();
         _builder.StartDocument(ReceiverOption.None);
     }

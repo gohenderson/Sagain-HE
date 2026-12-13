@@ -409,8 +409,12 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
             throw new InvalidOperationException("No destination has been supplied");
         }
         var controller = PrimeController();
-        var sourceTreeBuilder = Om.TreeModel.TinyTree.MakeBuilder(controller.MakePipelineConfiguration());
+        var sourceTreeBuilder = controller.MakeBuilder();
         sourceTreeBuilder.Durability = Durability.Lasting;
+        if (sourceTreeBuilder is Tree.Tiny.TinyBuilder tiny)
+        {
+            tiny.Statistics = controller.Configuration.TreeStatistics.SourceDocumentStatistics;
+        }
         IReceiver output = controller.MakeStripper(sourceTreeBuilder);
         var sn = properties.MakeSequenceNormalizer(output);
         sn.OnClose(() =>

@@ -1324,12 +1324,26 @@ public partial class Configuration
     /// <param name="systemId">The document's URI, or null.</param>
     /// <param name="spaceStrippingRule">Which whitespace text nodes to remove, or null to keep them all.</param>
     /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
-    public ITreeInfo BuildDocumentTree(TextReader? text, Stream? bytes, string? systemId, ISpaceStrippingRule? spaceStrippingRule)
+    public ITreeInfo BuildDocumentTree(TextReader? text, Stream? bytes, string? systemId, ISpaceStrippingRule? spaceStrippingRule) =>
+        BuildDocumentTree(text, bytes, systemId, spaceStrippingRule, TreeModel.TinyTree);
+
+    /// <summary>
+    /// Parses a document from text or bytes as
+    /// <see cref="BuildDocumentTree(TextReader?, Stream?, string?, ISpaceStrippingRule?)"/> does,
+    /// building a tree of the given model.
+    /// </summary>
+    /// <param name="text">The document's text, or null to read <paramref name="bytes"/>.</param>
+    /// <param name="bytes">The document's bytes, read when <paramref name="text"/> is null.</param>
+    /// <param name="systemId">The document's URI, or null.</param>
+    /// <param name="spaceStrippingRule">Which whitespace text nodes to remove, or null to keep them all.</param>
+    /// <param name="model">The kind of tree to build.</param>
+    /// <exception cref="Trans.XPathException">The document isn't well-formed (SXXP0003).</exception>
+    public ITreeInfo BuildDocumentTree(TextReader? text, Stream? bytes, string? systemId, ISpaceStrippingRule? spaceStrippingRule, TreeModel model)
     {
         using var reader = text is not null
             ? XmlReaderSender.CreateReader(this, text, systemId)
             : XmlReaderSender.CreateReader(this, bytes ?? throw new ArgumentNullException(nameof(bytes)), systemId);
-        return BuildDocumentTree(reader, systemId, TreeModel.TinyTree, spaceStrippingRule);
+        return BuildDocumentTree(reader, systemId, model, spaceStrippingRule);
     }
 
     /// <summary>

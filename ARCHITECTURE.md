@@ -1283,9 +1283,7 @@ Shape (idiomatic .NET, same behaviour):
 - The json method's SERE0021 error names the item's class as the Java does
   (`class net.sf.saxon.functions.Abs`), made from the port's namespace and class name; where
   the port renamed a class, the name is the port's.
-- `SequenceWriter` always builds tiny trees: the Java's choice of tree model, and mutable
-  (linked) trees, come later. `AdaptiveEmitter.setNormalizationForm`, which does nothing,
-  isn't ported.
+- `AdaptiveEmitter.setNormalizationForm`, which does nothing, isn't ported.
 - `HTMLURIEscaper.escapeURL` takes no configuration (the Java's doesn't use it), and its
   `isUrlAttribute` is static. `HTMLEmitter.setEscapeNonAscii` and `startContentOLD`, which
   nothing calls, aren't ported. `NamespaceReducer`, which in 13.1 records no namespaces (only
@@ -1720,6 +1718,13 @@ New in the port:
   `NodeSource` is copied into a new tree; a node of another configuration goes through a
   `NamePoolConverter`, since each configuration has its own name pool. A `StreamSource`'s stream and reader are always
   closed afterwards: the Java's XML parser closes what it reads, and an `XmlReader` doesn't.
+- A controller builds its trees (source documents it parses, the receiving source tree of
+  `XQueryEvaluator` and `Xslt30Transformer` as destinations, temporary documents,
+  `xsl:message`, `analyze-string`, `parse-xml-fragment` and `json-to-xml`) with
+  `Controller.MakeBuilder`, of its `Model`, which starts as the configuration's default tree
+  model, as in the Java. `SequenceWriter` builds of its own `TreeModel` if set, else the
+  controller's, else the configuration's, and a linked tree when a mutable tree is asked for and
+  that model isn't mutable. `parse-xml` builds a tiny tree, as the Java does.
 - `Functions.JavaUri` parses and resolves URIs as `java.net.URI` does (server-based and
   registry-based authorities, IPv4 and IPv6 hosts, ports, escapes, `resolve`, `normalize`,
   `toASCIIString`, the constructor from components, and the same error messages), so that
@@ -2980,7 +2985,7 @@ Differences:
   element with unrelated objects made first gave three orders). The port delivers them in the
   order they were added, an attribute added again moving to the end with its new value, so
   `SaplingReference.inputs.txt` gives no element more than one attribute.
-- The trees built are tiny trees: the port's configuration has no other default tree model.
+- The trees built are of the configuration's default tree model, as in the Java.
 - A null child is refused with `ArgumentNullException`, where the Java fails with a
   `NullPointerException`.
 

@@ -219,8 +219,8 @@ public class MessageInstr : Instruction
                     errorCode = new StructuredQName("err", NamespaceUri.Err, "XTMM9000");
                 }
                 controller.IncrementMessageCounter(errorCode);
-                var pipe = controller.MakePipelineConfiguration();
-                var builder = new TinyBuilder(pipe) { Durability = Durability.Temporary };
+                var builder = controller.MakeBuilder();
+                builder.Durability = Durability.Temporary;
                 var cco = new ComplexContentOutputter(builder);
                 IOutputter rec = new MessageAdapter(cco);
                 rec.Open();

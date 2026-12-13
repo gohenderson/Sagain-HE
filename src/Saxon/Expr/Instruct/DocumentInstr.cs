@@ -252,13 +252,14 @@ public class DocumentInstr : ParentNodeConstructor
                 {
                     var controller = context.Controller ?? throw new NoDynamicContextException("No controller available");
                     var pipe = controller.MakePipelineConfiguration();
-                    var builder = new TinyBuilder(pipe)
+                    var builder = controller.MakeBuilder();
+                    builder.UseEventLocation = false;
+                    builder.Durability = Durability.Temporary;
+                    if (builder is TinyBuilder tiny)
                     {
-                        UseEventLocation = false,
-                        Durability = Durability.Temporary,
-                        Statistics = expr._treeStatistics,
-                        BaseUri = staticBaseUri,
-                    };
+                        tiny.Statistics = expr._treeStatistics;
+                    }
+                    builder.BaseUri = staticBaseUri;
                     pipe.SetHostLanguage(hostLanguage, hostLanguageVersion);
                     builder.PipelineConfiguration = pipe;
                     var output = ComplexContentOutputter.MakeComplexContentReceiver(builder);

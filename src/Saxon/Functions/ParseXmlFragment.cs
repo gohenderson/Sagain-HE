@@ -61,11 +61,8 @@ public class ParseXmlFragment : SystemFunction
     {
         try
         {
-            if (context.Controller is null)
-            {
-                throw new XPathException("parse-xml-fragment() function is not available in this environment");
-            }
-            var config = context.Configuration;
+            var controller = context.Controller
+                ?? throw new XPathException("parse-xml-fragment() function is not available in this environment");
             var xml = inputArg.StringValue;
             if (xml.Length != 0 && xml[0] == '﻿')
             {
@@ -85,12 +82,13 @@ public class ParseXmlFragment : SystemFunction
             var settings = XmlReaderSender.MakeReaderSettings();
             settings.ConformanceLevel = ConformanceLevel.Fragment;
             settings.DtdProcessing = DtdProcessing.Prohibit;
-            var builder = new TinyBuilder(config.MakePipelineConfiguration())
+            var builder = controller.MakeBuilder();
+            builder.Durability = Durability.Temporary;
+            if (builder is TinyBuilder tiny)
             {
-                Statistics = config.TreeStatistics.FnParseStatistics,
-                LineNumbering = config.LineNumbering,
-                SystemId = baseUri,
-            };
+                tiny.Statistics = controller.Configuration.TreeStatistics.FnParseStatistics;
+            }
+            builder.SystemId = baseUri;
             using (var reader = XmlReader.Create(new StringReader(xml), settings, baseUri))
             {
                 XmlReaderSender.Send(reader, builder, baseUri, true);
@@ -99,6 +97,10 @@ public class ParseXmlFragment : SystemFunction
             if (node is TinyDocumentImpl doc)
             {
                 doc.SetBaseUri(baseUri);
+            }
+            else if (node is Tree.Linked.DocumentImpl linkedDoc)
+            {
+                linkedDoc.SetBaseUri(baseUri);
             }
             builder.Reset();
             return node;
