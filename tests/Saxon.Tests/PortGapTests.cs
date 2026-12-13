@@ -1151,6 +1151,30 @@ public class PortGapTests
         Assert.IsAssignableFrom<IGroundedValue>(le.Evaluate(ctx));
     }
 
+    [Fact]
+    public void AnUndoubledQuantifierInARegexAttributeGetsAWarning()
+    {
+        // Java AttributeValueTemplate.make warns (SXWN9036) when the regex AVT of
+        // xsl:analyze-string has {n} or {n,m}, which was probably meant as a quantifier. The
+        // messages are the Java reference's.
+        var compiler = _proc.NewXsltCompiler();
+        var errors = new List<IXmlProcessingError>();
+        compiler.SetErrorList(errors);
+        compiler.Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+            "<xsl:template name='xsl:initial-template'>" +
+            "<xsl:analyze-string select='.' regex='[0-9]{{2}}[0-9]{1}'><xsl:matching-substring/></xsl:analyze-string>" +
+            "<xsl:analyze-string select='.' regex='[0-9]{2,3}'><xsl:matching-substring/></xsl:analyze-string>" +
+            "<xsl:value-of select='.' separator='{1}'/>" +
+            "</xsl:template></xsl:stylesheet>"), null));
+        Assert.Equal(
+            [
+                "Found {1} in regex attribute: perhaps {{1}} was intended? (The attribute is an AVT, so curly braces should be doubled)",
+                "Found {2,3} in regex attribute: perhaps {{2,3}} was intended? (The attribute is an AVT, so curly braces should be doubled)",
+            ],
+            errors.Where(e => e.IsWarning && e.ErrorCode?.LocalPart == "SXWN9036").Select(e => e.Message));
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

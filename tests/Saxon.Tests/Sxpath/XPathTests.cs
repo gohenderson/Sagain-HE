@@ -488,4 +488,18 @@ public class XPathTests
         Assert.True(v > NestedIntegerValue.One);
         Assert.True(v < NestedIntegerValue.Two);
     }
+
+    [Fact]
+    public void ALongIntegerStringTakesOnlyAsciiDigitsAfterOneSign()
+    {
+        // SAXON-BUGS.md 126: for 17 or more characters the Java's IntegerValue.stringToInteger
+        // uses Long.parseLong or BigInteger, which take Arabic-Indic digits and "+-"; the Java
+        // reference gives "true" and -12345678901234567 here. Shorter strings are rejected.
+        var arabicIndic = "codepoints-to-string((1633 to 1641, 1632, 1633 to 1641))";
+        Assert.False(((BooleanValue)Assert.Single(Run(arabicIndic + " castable as xs:integer"))).EffectiveBooleanValue());
+        Assert.False(((BooleanValue)Assert.Single(Run("'+-12345678901234567' castable as xs:integer"))).EffectiveBooleanValue());
+        Assert.False(((BooleanValue)Assert.Single(Run("'+-1' castable as xs:integer"))).EffectiveBooleanValue());
+        Assert.Equal("-12345678901234567", Assert.Single(Run("xs:integer('-12345678901234567')")).StringValue);
+        Assert.Equal("12345678901234567", Assert.Single(Run("xs:integer(' +12345678901234567 ')")).StringValue);
+    }
 }

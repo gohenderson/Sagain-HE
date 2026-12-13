@@ -448,6 +448,9 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `NestedIntegerValue(String)` parses the string and drops the result, so the value's
   `toString` and `compareTo` throw; the port has no such constructor, and
   `NestedIntegerValue.Parse` makes the value.
+- `IntegerValue.stringToInteger` converts a string of 17 or more characters with
+  `Long.parseLong` or `BigInteger`, which take non-ASCII digits and a `-` after the `+`; the
+  port takes ASCII digits after one sign, as for shorter strings (126).
 
 ### `net.sf.saxon.om`: names, namespaces and attributes
 

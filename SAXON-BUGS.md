@@ -142,6 +142,7 @@ a test (CLAUDE.md).
 | 123 | `value/NestedIntegerValue(String)` | Parses the string and drops the result, so the value's `toString` and `compareTo` throw `NullPointerException` | [#145] | No |
 | 124 | `Controller.initializeController` | Reports a parameter error to the error reporter without marking it reported, so `XsltTransformer.transform` reports it a second time | [#167] | No |
 | 125 | `style/StyleElement.getSchemaType` | For a `type` attribute under a schema role with no schema, reports XTSE4045 and then fails with `NullPointerException` | [#184] | No |
+| 126 | `value/IntegerValue.stringToInteger` | For a string of 17 or more characters, takes non-ASCII digits (such as Arabic-Indic ones) and a `-` after a `+`, which the short path and the XSD rules reject | [#192] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -377,6 +378,23 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Port:** `StyleElement.GetSchemaType` reports XTSE4045 and returns null, so the compilation
   fails with its reported errors.
 - **Test:** `PortGapTests.ATypeAttributeNamingAnUnknownTypeIsReported`.
+- **Reported to Saxonica:** no.
+
+### 126. `IntegerValue.stringToInteger` takes non-ASCII digits and "+-" in long strings
+
+- **Java:** `value/IntegerValue.java`, `stringToInteger`, lines 300-315.
+- **What goes wrong:** a string of up to 16 characters (after trimming) is converted digit by
+  digit, taking only ASCII digits after one optional sign. A longer one is passed to
+  `Long.parseLong` or `new BigInteger(String)` after a leading `+` is dropped. Those take any
+  Unicode decimal digits (`Character.digit`) and a leading `-`, so a long string of Arabic-Indic
+  digits is an integer, and so is `+-12345678901234567`. The XSD lexical form of `xs:integer` is
+  ASCII digits after one optional sign, and shorter strings like these are rejected.
+- **Confirmed:** on the Java reference build: `Query` with
+  `let $s := codepoints-to-string((1633 to 1641, 1632, 1633 to 1641)) return ($s castable as xs:integer, xs:integer($s) + 1, xs:integer("+-12345678901234567"))`
+  gives `true 1234567890123456790 -12345678901234567`.
+- **Port:** `IntegerValue.StringToInteger` takes only ASCII digits after one sign on both paths,
+  so both strings fail with FORG0001.
+- **Test:** `XPathTests.ALongIntegerStringTakesOnlyAsciiDigitsAfterOneSign`.
 - **Reported to Saxonica:** no.
 
 ### 11. `SequenceExtent.Of.subsequence` throws for a negative length
@@ -2228,3 +2246,4 @@ owner of this repository.
 [#145]: https://github.com/gohenderson/Sagain-HE/pull/145
 [#167]: https://github.com/gohenderson/Sagain-HE/pull/167
 [#184]: https://github.com/gohenderson/Sagain-HE/pull/184
+[#192]: https://github.com/gohenderson/Sagain-HE/pull/192

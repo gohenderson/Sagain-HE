@@ -84,7 +84,13 @@ public static class AttributeValueTemplate
                 {
                     throw new XPathException("Missing closing '}' after expression in value template `" + avt + "`", "XTSE0350");
                 }
-                // (The Java warns of {n} or {n,m} in the regex of xsl:analyze-string, which comes later.)
+                var elem = ExpressionContext.GetXsltElement(env);
+                if (elem is XSLAnalyzeString && IsIntegerOrIntegerPair(exp))
+                {
+                    env.IssueWarning("Found {" + ShowIntegers(exp) + "} in regex attribute: perhaps {{" +
+                                     ShowIntegers(exp) + "}} was intended? (The attribute is an AVT, so curly braces should be doubled)",
+                        SaxonErrorCode.SXWN9036, exp.Location);
+                }
                 if (env.IsInBackwardsCompatibleMode)
                 {
                     components.Add(MakeFirstItem(exp, env));
@@ -112,6 +118,43 @@ public static class AttributeValueTemplate
         }
         result.SetLocation(env.ContainingLocation);
         return result;
+    }
+
+    // Whether the expression is an integer literal or a literal pair of integers, which in the
+    // regex of xsl:analyze-string was probably meant as a regex quantifier.
+    private static bool IsIntegerOrIntegerPair(Expression exp)
+    {
+        if (exp is Literal lit)
+        {
+            var val = lit.GroundedValue;
+            if (val is IntegerValue)
+            {
+                return true;
+            }
+            if (val.Length == 2)
+            {
+                return val.ItemAt(0) is IntegerValue && val.ItemAt(1) is IntegerValue;
+            }
+        }
+        return false;
+    }
+
+    // The integer or pair of integers of such a literal, for the warning.
+    private static string ShowIntegers(Expression exp)
+    {
+        if (exp is Literal lit)
+        {
+            var val = lit.GroundedValue;
+            if (val is IntegerValue)
+            {
+                return val.ToString()!;
+            }
+            if (val.Length == 2 && val.ItemAt(0) is IntegerValue i0 && val.ItemAt(1) is IntegerValue i1)
+            {
+                return i0 + "," + i1;
+            }
+        }
+        return "";
     }
 
     private static void AddStringComponent(List<Expression> components, string avt, int start, int end)

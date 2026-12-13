@@ -284,12 +284,15 @@ public abstract class IntegerValue : DecimalValue
         {
             s = s.Substring(start, last + 1 - start);
         }
-        if (s[0] == '+')
+        var signed = s[0] == '+';
+        if (signed)
         {
             s = s.Substring(1);
         }
-        // Java parses with BigInteger(String), which also takes non-ASCII digits; this takes only ASCII.
-        if (s.Length > 0 && (s[0] != '-' || s.Length > 1) && IsAsciiDigits(s, s[0] == '-' ? 1 : 0))
+        // SAXON-BUGS.md 126: the Java parses with Long.parseLong and BigInteger(String), which
+        // also take non-ASCII digits and a "-" after the "+"; this takes ASCII digits after one
+        // sign, as the short path does.
+        if (s.Length > 0 && (s[0] != '-' || (!signed && s.Length > 1)) && IsAsciiDigits(s, s[0] == '-' ? 1 : 0))
         {
             return s.Length < 16
                 ? new Int64Value(long.Parse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture))
