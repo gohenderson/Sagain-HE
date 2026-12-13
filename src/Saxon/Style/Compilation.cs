@@ -108,6 +108,18 @@ public class Compilation
             throw new ArgumentNullException(nameof(source));
         }
         SetMinimalPackageData();
+        // A source that is an already-built xsl:package tree is compiled as it is.
+        var root = (source as NodeSource)?.Node;
+        var outermost = root?.NodeKind switch
+        {
+            Type.SaxonType.Document => (INodeInfo?)root.IterateChildAxis(Type.GNode.NodeKindType.Element).Next(),
+            Type.SaxonType.Element => root,
+            _ => null,
+        };
+        if (outermost is XSLPackage)
+        {
+            return CompilePackage(root!);
+        }
         var document = StylesheetModule.LoadStylesheetModule(source, true, this, NestedIntegerValue.Two)
             ?? throw new XPathException("No stylesheet element found at " + source.SystemId, "XPST0010");
         return CompilePackage(document);
