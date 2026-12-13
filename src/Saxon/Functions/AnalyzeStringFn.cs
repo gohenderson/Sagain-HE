@@ -18,10 +18,10 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:analyze-string()</c>.</summary>
 /// <remarks>
-/// The Java writes the result through a <c>ComplexContentOutputter</c> (not ported yet) to the
-/// controller's builder; the port gives a <see cref="TinyBuilder"/> the same events, with
-/// each element's attributes and its one namespace (the default namespace, <c>fn:</c>'s) as
-/// the outputter would pass them on.
+/// The Java writes the result through a <c>ComplexContentOutputter</c> to the controller's
+/// builder; the port gives the controller's builder the same events directly, with each
+/// element's attributes and its one namespace (the default namespace, <c>fn:</c>'s) as the
+/// outputter would pass them on.
 /// </remarks>
 public class AnalyzeStringFn : RegexFunction
 {
@@ -54,14 +54,14 @@ public class AnalyzeStringFn : RegexFunction
         var input = inputItem is null ? EmptyUnicodeString.Instance : inputItem.UnicodeStringValue;
         var re = GetRegularExpression(arguments, 1, 2)!;
         var iter = re.Analyze(input);
-        var config = context.Configuration;
-        var builder = new TinyBuilder(config.MakePipelineConfiguration())
+        var controller = context.Controller ?? throw new Trans.NoDynamicContextException("No controller available");
+        var builder = controller.MakeBuilder();
+        if (builder is TinyBuilder tiny)
         {
-            Statistics = config.TreeStatistics.SourceDocumentStatistics,
-            LineNumbering = config.LineNumbering,
-            BaseUri = StaticBaseUriString,
-            Durability = Durability.Temporary,
-        };
+            tiny.Statistics = controller.Configuration.TreeStatistics.SourceDocumentStatistics;
+        }
+        builder.BaseUri = StaticBaseUriString;
+        builder.Durability = Durability.Temporary;
         var handler = new LocalRegexMatchHandler(builder);
         builder.Open();
         StartElement(builder, ResultName, EmptyAttributeMap.Instance);
@@ -85,13 +85,13 @@ public class AnalyzeStringFn : RegexFunction
         return builder.CurrentRoot!;
     }
 
-    private static void StartElement(TinyBuilder builder, INodeName name, IAttributeMap attributes) =>
+    private static void StartElement(Builder builder, INodeName name, IAttributeMap attributes) =>
         builder.StartElement(name, Untyped.Instance, attributes, Namespaces, Loc.None, ReceiverOption.None);
 
     private static AttributeInfo Attribute(NoNamespaceName name, int value) =>
         new(name, BuiltInAtomicType.UntypedAtomic, value.ToString(CultureInfo.InvariantCulture), Loc.None, ReceiverOption.None);
 
-    private sealed class LocalRegexMatchHandler(TinyBuilder builder) : IRegexMatchHandler
+    private sealed class LocalRegexMatchHandler(Builder builder) : IRegexMatchHandler
     {
         public void Characters(UnicodeString s) => builder.Characters(s, Loc.None, ReceiverOption.None);
 

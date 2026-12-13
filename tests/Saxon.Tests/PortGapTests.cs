@@ -1681,6 +1681,52 @@ public class PortGapTests
         Assert.Equal("No value supplied for required parameter $p", error.Message);
     }
 
+    [Theory]
+    [InlineData("document{<a/>}", "DocumentImpl")]
+    [InlineData("parse-xml-fragment('<a/>')", "DocumentImpl")]
+    [InlineData("analyze-string('a', 'a')", "ElementImpl")]
+    [InlineData("json-to-xml('[1]')", "DocumentImpl")]
+    [InlineData("parse-xml('<a/>')", "TinyDocumentImpl")]
+    public void TemporaryTreesAreOfTheConfigurationsTreeModel(string query, string nodeClass)
+    {
+        // Java Controller.makeBuilder: the trees a controller builds (here a document
+        // constructor's, parse-xml-fragment's, analyze-string's and json-to-xml's) are of its
+        // tree model, the configuration's unless set; parse-xml always builds a tiny tree. The
+        // port always built tiny trees. The classes are the ones a Java check program saw with
+        // Feature.TREE_MODEL set to the linked tree.
+        var proc = new Processor();
+        proc.Implementation.DefaultTreeModel = Saxon.Om.TreeModel.LinkedTree;
+        var node = (XdmNode)proc.NewXQueryCompiler().Compile(query).Load().EvaluateSingle()!;
+        Assert.Equal(nodeClass, node.UnderlyingNode.GetType().Name);
+    }
+
+    [Fact]
+    public void ASequenceWritersTreesAreOfTheControllersTreeModel()
+    {
+        // Java SequenceWriter.createTree: a tree built from events written to a sequence is of
+        // the controller's tree model (here the linked tree), or a linked tree when a mutable
+        // one is asked for; the port always built a tiny tree.
+        var proc = new Processor();
+        proc.Implementation.DefaultTreeModel = Saxon.Om.TreeModel.LinkedTree;
+        var controller = new Controller(proc.Implementation);
+        var collector = controller.AllocateSequenceOutputter();
+        collector.Open();
+        collector.StartDocument(Saxon.Event.ReceiverOption.None);
+        collector.EndDocument();
+        collector.StartDocument(Saxon.Event.ReceiverOption.MutableTree);
+        collector.EndDocument();
+        collector.Close();
+        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(collector.List[0]);
+        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(collector.List[1]);
+
+        var tiny = new Controller(_proc.Implementation).AllocateSequenceOutputter();
+        tiny.Open();
+        tiny.StartDocument(Saxon.Event.ReceiverOption.MutableTree);
+        tiny.EndDocument();
+        tiny.Close();
+        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(tiny.FirstItem);
+    }
+
     private sealed class ListLogger : Logger
     {
         public List<string> Lines { get; } = [];

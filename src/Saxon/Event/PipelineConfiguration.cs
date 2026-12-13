@@ -38,7 +38,8 @@ public class PipelineConfiguration
             throw new ArgumentNullException(nameof(p));
         }
         Configuration = p.Configuration;
-        HostLanguage = p.HostLanguage;
+        Controller = p.Controller;
+        _hostLanguage = p._hostLanguage;
         HostLanguageVersion = p.HostLanguageVersion;
         XPathContext = p.XPathContext;
         if (p._components is not null)
@@ -50,8 +51,27 @@ public class PipelineConfiguration
     /// <summary>The configuration.</summary>
     public Configuration Configuration { get; set; }
 
-    /// <summary>The host language, <see cref="Api.HostLanguage.UNKNOWN"/> unless set.</summary>
-    public HostLanguage HostLanguage { get; set; } = HostLanguage.UNKNOWN;
+    /// <summary>The controller the pipeline is working for, or null if none.</summary>
+    public Controller? Controller { get; set; }
+
+    private HostLanguage _hostLanguage = HostLanguage.UNKNOWN;
+
+    /// <summary>
+    /// The host language: when it hasn't been set, the controller's executable's, or
+    /// <see cref="Api.HostLanguage.UNKNOWN"/> if there's no controller.
+    /// </summary>
+    public HostLanguage HostLanguage
+    {
+        get
+        {
+            if (_hostLanguage == HostLanguage.UNKNOWN && Controller?.Executable is { } exec)
+            {
+                _hostLanguage = exec.HostLanguage;
+            }
+            return _hostLanguage;
+        }
+        set => _hostLanguage = value;
+    }
 
     /// <summary>The version of the host language, times ten (31 for 3.1, the default).</summary>
     public int HostLanguageVersion { get; private set; } = 31;
@@ -64,7 +84,7 @@ public class PipelineConfiguration
     /// <param name="version">The version, times ten.</param>
     public void SetHostLanguage(HostLanguage language, int version)
     {
-        HostLanguage = language;
+        _hostLanguage = language;
         HostLanguageVersion = version;
     }
 

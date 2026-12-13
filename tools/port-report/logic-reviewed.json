@@ -350,8 +350,8 @@
       "why": "Same logic: chains to the two-argument constructor with a new dummy Executable, which sets the configuration, document pool and reset state"
     },
     "Controller.Controller#2": {
-      "diff": "6949e9e013",
-      "why": "Same logic: the Java's two constructors are one in the C#, which also sets the fields the Java's reset() sets"
+      "diff": "6f62b45cf4",
+      "why": "Same logic: the Java's two constructors are one in the C#, which also sets the fields the Java's reset() sets, the tree model among them"
     },
     "Controller.allocateSequenceOutputter": {
       "diff": "6b8e7601bc",
@@ -420,6 +420,10 @@
     "Controller.isStylesheetContainingStripSpace": {
       "diff": "71691faeb7",
       "why": "Same logic: a pattern"
+    },
+    "Controller.makeBuilder": {
+      "diff": "fd70a8f2c0",
+      "why": "Same logic: the builder's timing messages aren't ported (Builder remarks)"
     },
     "Controller.makeFocusTracker": {
       "diff": "be6dabe05d",
@@ -1072,7 +1076,7 @@
   },
   "net/sf/saxon/event/PipelineConfiguration.java": {
     "PipelineConfiguration.PipelineConfiguration#2": {
-      "diff": "baa33744c1",
+      "diff": "9a7b85403e",
       "why": "Pairing: the Java's (config, options) constructor is matched to the C# copy constructor"
     },
     "PipelineConfiguration.abort": {
@@ -1082,6 +1086,10 @@
     "PipelineConfiguration.getComponent": {
       "diff": "af677ec709",
       "why": "Same logic: TryGetValue instead of a null check"
+    },
+    "PipelineConfiguration.getHostLanguage": {
+      "diff": "597f0a6e22",
+      "why": "Same logic: the controller's executable is null-checked (the port's Controller may have none)"
     },
     "PipelineConfiguration.setComponent": {
       "diff": "d6445989e3",
@@ -1388,8 +1396,8 @@
       "why": "Same logic: the orphan is made by a helper"
     },
     "SequenceWriter.createTree": {
-      "diff": "ab544e99a6",
-      "why": "Documented as not yet ported: trees are always tiny trees here (see the class remarks)"
+      "diff": "0886a77ae1",
+      "why": "Same logic: pattern variables; the builder's timing messages aren't ported (Builder remarks)"
     },
     "SequenceWriter.processingInstruction": {
       "diff": "a25e5b76d8",
@@ -6866,8 +6874,8 @@
       "why": "Same logic: the port's names"
     },
     "DocumentInstr.DocumentInstrElaborator.elaborateForItem": {
-      "diff": "63c1abc1c7",
-      "why": "Same logic: a helper makes the text fragment"
+      "diff": "600e47ff01",
+      "why": "Same logic: a helper makes the text fragment; the pipe's XPath context is only for schema validation diagnostics (Saxon-EE)"
     },
     "DocumentInstr.DocumentInstrElaborator.elaborateForPush": {
       "diff": "bc05fe4d87",
@@ -7558,8 +7566,8 @@
       "why": "Same logic: StringLiteral takes the string"
     },
     "MessageInstr.MessageInstrElaborator.elaborateForPush": {
-      "diff": "d3f411c9d2",
-      "why": "Same logic: Console.Error for standardErrorResult; the port builds the message tree with a TinyBuilder from the controller's pipeline (Controller.makeBuilder is unported: HANDOFF); Message for makeMessage"
+      "diff": "11219c6f39",
+      "why": "Same logic: Console.Error for standardErrorResult; Message for makeMessage; the builder's timing messages aren't ported"
     },
     "MessageInstr.copy": {
       "diff": "5e73dd2063",
@@ -10384,8 +10392,8 @@
       "why": "Same logic: the lookahead group element and its attributes are written through a helper"
     },
     "AnalyzeStringFn.call": {
-      "diff": "f4b278fb43",
-      "why": "Documented: the class remarks explain the tiny tree builder in place of the outputter and the controller's builder"
+      "diff": "2e48e241e6",
+      "why": "Documented: the class remarks explain the events given to the controller's builder in place of the outputter"
     }
   },
   "net/sf/saxon/functions/ApplyFn.java": {
@@ -11712,8 +11720,8 @@
       "why": "Not ported: XPath 4.0's options argument; the 3.1 path is the same"
     },
     "ParseXmlFragment.evalParseXmlFragment": {
-      "diff": "eca78f6a01",
-      "why": "Same logic: the fragment is parsed with System.Xml's fragment conformance, as the class's remarks say"
+      "diff": "c718b40e34",
+      "why": "Same logic: the fragment is parsed with System.Xml's fragment conformance, as the class's remarks say, into the controller's builder"
     }
   },
   "net/sf/saxon/functions/PathFn.java": {
@@ -14012,8 +14020,8 @@
   },
   "net/sf/saxon/ma/json/JsonHandlerXML.java": {
     "JsonHandlerXML.JsonHandlerXML": {
-      "diff": "95e74ac5a2",
-      "why": "Same logic: the builder set-up is written for the port's builder; init's flag handling is inlined"
+      "diff": "38c1bf348c",
+      "why": "Same logic: the controller's builder is given the events directly (class remarks); init's flag handling is inlined"
     },
     "JsonHandlerXML.characters": {
       "diff": "c7d502a277",
@@ -18472,8 +18480,8 @@
       "why": "Same logic: a pattern"
     },
     "AbstractXsltTransformer.getReceivingTransformer": {
-      "diff": "2cf4ea9e05",
-      "why": "Same logic: the Java's streamable-mode branch is Saxon-EE; the rest builds the same transforming receiver"
+      "diff": "c321ebaab1",
+      "why": "Same logic: the Java's streamable-mode branch is Saxon-EE; the rest builds the same transforming receiver from the controller's builder"
     },
     "AbstractXsltTransformer.getTraceFunctionDestination": {
       "diff": "be71736366",
@@ -19414,6 +19422,10 @@
     "XQueryEvaluator.getExternalVariable": {
       "diff": "81f86cf6f1",
       "why": "Same logic: the query context's parameters"
+    },
+    "XQueryEvaluator.getReceiver": {
+      "diff": "41ce8f3a52",
+      "why": "Same logic: PrimeController makes or initializes the controller; Run notifies the destination (SAXON-BUGS.md, as the comment says)"
     },
     "XQueryEvaluator.getResourceResolver": {
       "diff": "f30b314e4b",

@@ -8,6 +8,7 @@ using Saxon.Api;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Tree.Linked;
 using Saxon.Tree.Tiny;
 using Saxon.Tree.Util;
 using Saxon.Type;
@@ -18,10 +19,6 @@ namespace Saxon.Event;
 /// A receiver that turns its input into items and hands each one to <see cref="Write"/>:
 /// tree events at the top level are built into a tree first.
 /// </summary>
-/// <remarks>
-/// Trees are always tiny trees here: the Java's choice of tree model (<c>TreeModel</c>, and the
-/// controller's builder) and mutable trees (the linked tree) come later.
-/// </remarks>
 public abstract class SequenceWriter(PipelineConfiguration pipe) : SequenceReceiver(pipe)
 {
     private Builder? _builder;
@@ -37,7 +34,7 @@ public abstract class SequenceWriter(PipelineConfiguration pipe) : SequenceRecei
     {
         if (_builder is null)
         {
-            CreateTree();
+            CreateTree(ReceiverOption.Contains(properties, ReceiverOption.MutableTree));
         }
         if (_level++ == 0)
         {
@@ -49,10 +46,46 @@ public abstract class SequenceWriter(PipelineConfiguration pipe) : SequenceRecei
     public override void SetUnparsedEntity(string name, string systemId, string? publicId) =>
         _builder?.SetUnparsedEntity(name, systemId, publicId);
 
-    private void CreateTree()
+    /// <summary>
+    /// The tree model for the trees built from events written to the sequence, or null (the
+    /// default) for the controller's, or the configuration's when there's no controller; but
+    /// when a mutable tree is asked for and that model isn't mutable, a linked tree.
+    /// </summary>
+    public Om.TreeModel? TreeModel { get; set; }
+
+    // Makes a (skeletal) tree to hold a document or element node; mutable if the tree must
+    // allow updates in place (other than the first writing of its nodes).
+    private void CreateTree(bool mutable)
     {
         var pipe = PipelineConfiguration;
-        _builder = new TinyBuilder(pipe) { Durability = Durability.Temporary };
+        if (TreeModel is not null)
+        {
+            _builder = TreeModel.MakeBuilder(pipe);
+        }
+        else if (pipe.Controller is { } controller)
+        {
+            if (mutable)
+            {
+                if (controller.Model.IsMutable)
+                {
+                    _builder = controller.MakeBuilder();
+                    _builder.Durability = Durability.Mutable;
+                }
+                else
+                {
+                    _builder = new LinkedTreeBuilder(pipe, Durability.Mutable);
+                }
+            }
+            else
+            {
+                _builder = controller.MakeBuilder();
+                _builder.Durability = Durability.Temporary;
+            }
+        }
+        else
+        {
+            _builder = pipe.Configuration.ParseOptions.Model.MakeBuilder(pipe);
+        }
         _builder.PipelineConfiguration = pipe;
         _builder.SystemId = SystemId;
         _builder.BaseUri = SystemId;
@@ -81,7 +114,7 @@ public abstract class SequenceWriter(PipelineConfiguration pipe) : SequenceRecei
     {
         if (_builder is null)
         {
-            CreateTree();
+            CreateTree(ReceiverOption.Contains(properties, ReceiverOption.MutableTree));
         }
         _builder!.StartElement(elemName, type, attributes, namespaces, location, properties);
         _level++;
