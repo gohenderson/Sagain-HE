@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/query/XQueryExpression.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/query/XQueryExpression.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -23,15 +23,15 @@ namespace Saxon.Query;
 /// <remarks>
 /// <see cref="Run"/> sends the result to a receiver; the API's destinations make the
 /// serializer that the Java's <c>run</c> makes from a JAXP <c>Result</c>
-/// (<c>validateOutputProperties</c>, <c>closeStreamIfNecessary</c>). The pull and push
+/// (Java override not needed: <c>validateOutputProperties</c>, <c>closeStreamIfNecessary</c>, the API does it). The pull and push
 /// evaluators are made by <see cref="Iterator"/> and <see cref="Run"/>
-/// (<c>makePullEvaluator</c>, <c>makePushEvaluator</c>, <c>processQuery</c>), and
-/// <see cref="Expression"/> stands for <c>getChildExpression</c> and <c>setChildExpression</c>.
+/// (Java override not needed: <c>makePullEvaluator</c>, <c>makePushEvaluator</c>, <c>processQuery</c>, done there), and
+/// <see cref="Expression"/> stands for <c>getChildExpression</c> and <c>setChildExpression</c> (Java override not needed: <c>getChildExpression</c>, <c>setChildExpression</c>, the property).
 /// Not ported: <c>evaluate</c> and <c>evaluateSingle</c>, which convert the items to Java
 /// objects (<see cref="Iterator"/> gives the items); streaming (<c>runStreamed</c>) and XQuery
-/// Update (<c>runUpdate</c>), which need Saxon-EE; the <c>ErrorReportingIterator</c>, which reports
-/// an error in the result to the error reporter before throwing it (errors are thrown); and <c>explain</c> and
-/// <c>explainPathMap</c>. <c>getExternalVariableNames</c>, which nothing calls, isn't ported:
+/// Update (<c>runUpdate</c>), which need Saxon-EE; the <c>ErrorReportingIterator</c> (its <c>next</c> and <c>close</c>), which reports
+/// an error in the result to the error reporter before throwing it (errors are thrown); <c>explain</c> and
+/// <c>explainPathMap</c>; and <c>getExternalVariableNames</c>, which nothing calls:
 /// it lists the slots of the query body's stack frame, which hold its local variables (the
 /// external variables are global variables).
 /// </remarks>

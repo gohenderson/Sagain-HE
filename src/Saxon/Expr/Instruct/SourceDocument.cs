@@ -25,7 +25,9 @@ namespace Saxon.Expr.Instruct;
 /// </summary>
 /// <remarks>
 /// The Java keeps the parse options; the port keeps the only ones it can apply, the space
-/// stripping rule and the accumulators. Export isn't ported.
+/// stripping rule and the accumulators, given to the constructor. Not ported:
+/// <c>setUsedAccumulators</c>, which only the SEF loader calls; <c>export</c> and
+/// <c>getExportTag</c> (SEF files). Not ported yet: <c>push</c> (push evaluation).
 /// </remarks>
 public class SourceDocument : Instruction
 {

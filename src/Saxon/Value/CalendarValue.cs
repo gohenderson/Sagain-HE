@@ -21,7 +21,7 @@ namespace Saxon.Value;
 /// <remarks>
 /// <para>The timezone is held in minutes, or <see cref="NoTimezone"/> if there is none.</para>
 /// <para><c>subtract</c> takes the implicit timezone (or <see cref="MissingTimezone"/>) where
-/// the Java takes an <c>XPathContext</c>, which isn't ported yet.</para>
+/// the Java takes an <c>XPathContext</c>, from which it reads only the implicit timezone.</para>
 /// <para>Left out: <c>getCalendar()</c> and <c>getXMLGregorianCalendar()</c>, which give Java's
 /// <c>GregorianCalendar</c> and <c>javax.xml.datatype.XMLGregorianCalendar</c>; .NET has neither.
 /// <see cref="DateTimeValue"/> converts to and from <see cref="DateTimeOffset"/> and
@@ -135,7 +135,7 @@ public abstract class CalendarValue : AtomicValue, IAtomicMatchKey
     /// <param name="other">The value to subtract, of the same type.</param>
     /// <param name="implicitTimezone">
     /// The implicit timezone in minutes, or <see cref="MissingTimezone"/> if it isn't known.
-    /// (The Java takes the <c>XPathContext</c>, which isn't ported yet.)
+    /// (The Java takes the <c>XPathContext</c>, for its implicit timezone.)
     /// </param>
     /// <exception cref="NoDynamicContextException">The implicit timezone is needed but not known.</exception>
     /// <exception cref="XPathException">The other value is of another type (XPTY0004), or the result is out of range.</exception>

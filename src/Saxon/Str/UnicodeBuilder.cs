@@ -14,9 +14,8 @@ namespace Saxon.Str;
 /// part widens from 8 to 16 or 24 bits per code point as wider code points arrive, so each
 /// segment uses the narrowest width its own code points allow. <see cref="ToUnicodeString"/>
 /// copies the structure into a <see cref="SegmentedString"/>.</para>
-/// <para>Not yet ported: the Java class is also a <c>java.io.Writer</c> and a
-/// <c>UniStringConsumer</c>, and has <c>toStringItem</c>; those come with the serializer and
-/// <c>net.sf.saxon.value</c>.</para>
+/// <para>The Java class is also a <c>java.io.Writer</c>, which .NET hasn't got. Not ported
+/// yet: <c>toStringItem</c>.</para>
 /// </remarks>
 public sealed class UnicodeBuilder : IUnicodeWriter
 {

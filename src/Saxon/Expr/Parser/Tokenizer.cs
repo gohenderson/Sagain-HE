@@ -1119,7 +1119,7 @@ public sealed class Tokenizer
         return true;
     }
 
-    // The Java matches Saxon's regular expression \i\c*(\s+.*)? (regex isn't ported yet): a name
+    // The Java matches Saxon's regular expression \i\c*(\s+.*)?; this checks it by hand: a name
     // start character, name characters, then optionally whitespace and anything but newlines.
     private static bool LooksLikePI(string s)
     {

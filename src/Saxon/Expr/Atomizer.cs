@@ -23,8 +23,8 @@ namespace Saxon.Expr;
 /// array by its members' atomized values), as <c>fn:data()</c> does.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the checks for function items, maps, arrays and JNodes (which aren't
-/// ported), schema-typed content beyond untyped and simple types, and export.
+/// Not ported: JNodes (XPath 4.0), schema-typed content beyond untyped and simple types
+/// (Saxon-EE), and export (SEF files).
 /// </remarks>
 public sealed class Atomizer : UnaryExpression
 {
@@ -219,7 +219,7 @@ public sealed class Atomizer : UnaryExpression
             }
             return false; // can't happen? - fail safe
         }
-        // (Complex types with simple content aren't ported yet.)
+        // (Complex types with simple content need a schema: Saxon-EE.)
         return false;
     }
 
@@ -379,7 +379,6 @@ public sealed class Atomizer : UnaryExpression
     /// <summary>The item type of the atomized value of an expression.</summary>
     /// <param name="operand">The expression.</param>
     /// <param name="alwaysUntyped">Whether nodes are known to be untyped.</param>
-    /// <remarks>Arrays and function items aren't ported yet.</remarks>
     public static IItemType GetAtomizedItemType(Expression operand, bool alwaysUntyped)
     {
         if (operand is null)

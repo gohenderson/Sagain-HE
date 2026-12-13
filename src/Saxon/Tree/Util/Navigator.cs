@@ -27,17 +27,12 @@ namespace Saxon.Tree.Util;
 /// numbering. (Java <c>Navigator</c>.)
 /// </summary>
 /// <remarks>
-/// <para>Ported so far: what nodes and axes need. Not ported yet, with what they wait for:</para>
-/// <list type="bullet">
-/// <item><c>getNumberSingle</c>, <c>getNumberAny</c> and <c>getNumberMulti</c>, for
-/// <c>xsl:number</c> (patterns and the dynamic context), and <c>getNumberSimple</c>'s and
-/// <c>getPath</c>'s use of the controller's remembered numbers (here they take no
-/// context);</item>
-/// <item><c>copy</c> to an <c>Outputter</c> (the copy to an <see cref="IReceiver"/> is
-/// ported), and <c>isAncestorOrSelf</c>'s case for virtual copies (<c>tree.wrapper</c>);</item>
-/// <item><c>ChildrenAsIterable</c>, which <see cref="NodeInfoDefaults.Children(INodeInfo)"/>
-/// replaces.</item>
-/// </list>
+/// <para>Not ported yet: <c>copy</c> to an <c>Outputter</c> (the copy to an
+/// <see cref="IReceiver"/> is ported), and the controller's remembered numbers that
+/// <c>getNumberSimple</c> and <c>getPath</c> use when given a dynamic context (here they take
+/// none). Not ported: <c>ChildrenAsIterable</c> and its <c>iterator</c>, which
+/// <see cref="NodeInfoDefaults.Children(INodeInfo)"/> replaces, and <c>getNodeTestForPattern</c>,
+/// which nothing in Saxon-HE calls.</para>
 /// <para>
 /// The filtering iterators close the iterator they filter when they're disposed; the Java's
 /// don't. <see cref="GetBaseUri(INodeInfo)"/> resolves a relative <c>xml:base</c> with
@@ -289,7 +284,8 @@ public static class Navigator
 
     /// <summary>
     /// A path to the node as an XPath expression, such as <c>/a/b[2]/@c</c>, for messages.
-    /// (Java <c>getPath(node)</c>; the overload with a dynamic context isn't ported yet.)
+    /// (Java <c>getPath(node)</c>. Not ported: the overload with a dynamic context, which only
+    /// the Java's own recursion calls.)
     /// </summary>
     /// <param name="node">The node, or null for "".</param>
     public static string GetPath(INodeInfo? node)

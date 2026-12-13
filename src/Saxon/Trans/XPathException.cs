@@ -19,7 +19,7 @@ namespace Saxon.Trans;
 /// through methods that can't throw checked exceptions, isn't ported: .NET has no checked
 /// exceptions, so the port throws the <see cref="XPathException"/> itself
 /// (ARCHITECTURE.md, "Differences"). JAXP's <c>TransformerException.getLocator()</c> is
-/// <see cref="Location"/>. Not yet ported: <c>makeXPathException</c>.
+/// <see cref="Location"/>. Not ported yet: <c>makeXPathException</c>.
 /// </remarks>
 public class XPathException : Exception
 {

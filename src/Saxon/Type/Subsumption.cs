@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/type/Subsumption.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/type/Subsumption.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -12,11 +12,10 @@ namespace Saxon.Type;
 /// How types relate: whether one subsumes another. (Java <c>Subsumption</c>.)
 /// </summary>
 /// <remarks>
-/// Ported so far: the relationships of schema types, of sequence types, and of item types
-/// whose genre is any item, atomic (including union types), XNode, JNode, function, map (and
-/// record) or array. Not yet: external objects and enumeration types (which come with the
-/// packages that have them), and <c>schema-element()</c>/<c>schema-attribute()</c> tests
-/// (schema-aware, so not in HE).
+/// Not ported: <c>schema-element()</c>/<c>schema-attribute()</c> tests
+/// (<c>schemaDeclarationAffinity</c>: schema-aware, so not in HE). The Java's helpers
+/// <c>makeAffinityTable</c> and <c>toSet</c> are done inline (Java override not needed:
+/// <c>makeAffinityTable</c>, <c>toSet</c>, inline).
 /// </remarks>
 public static class Subsumption
 {

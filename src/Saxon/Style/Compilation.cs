@@ -22,8 +22,7 @@ namespace Saxon.Style;
 /// variables, and the modules being loaded. (Java <c>Compilation</c>.)
 /// </summary>
 /// <remarks>
-/// Packages aren't ported yet: a compilation compiles one package, the stylesheet itself, and
-/// <c>xsl:use-package</c> isn't recognized. Timing (the Java's <c>TIMING</c> flag) isn't ported.
+/// Not ported: timing (the Java's <c>TIMING</c> flag).
 /// </remarks>
 public class Compilation
 {

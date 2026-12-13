@@ -19,8 +19,8 @@ namespace Saxon.Value;
 /// positions count code points.
 /// </summary>
 /// <remarks>
-/// Not yet ported: <c>CharacterIterator</c>, which nothing uses (<see cref="IterateCharacters"/>
-/// does its job), and <c>Builder</c> (<c>UniStringConsumer</c>).
+/// Not ported: <c>CharacterIterator</c>, which nothing uses (<see cref="IterateCharacters"/>
+/// does its job). Not ported yet: <c>Builder</c>.
 /// </remarks>
 public class StringValue : AtomicValue
 {

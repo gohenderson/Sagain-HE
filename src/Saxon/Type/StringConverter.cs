@@ -183,8 +183,8 @@ public abstract class StringConverter : Converter
     /// <summary>Converts to xs:language.</summary>
     /// <remarks>
     /// Java matches the pattern <c>[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*</c> (erratum E2-25 to XML
-    /// Schema Part 2) with Saxon's regular expression engine, which isn't ported yet; this checks
-    /// the same pattern by hand.
+    /// Schema Part 2) with Saxon's regular expression engine; this checks the same pattern by
+    /// hand.
     /// </remarks>
     public class StringToLanguage : StringConverter
     {

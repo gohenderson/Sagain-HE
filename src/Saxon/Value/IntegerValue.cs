@@ -21,8 +21,8 @@ namespace Saxon.Value;
 /// any size.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the <c>div</c>, <c>mod</c> and <c>idiv</c> overloads that take a location
-/// for diagnostics (locations aren't ported yet).
+/// Not ported: the <c>div</c>, <c>mod</c> and <c>idiv</c> overloads that take a location
+/// for diagnostics, which nothing in Saxon-HE calls.
 /// </remarks>
 public abstract class IntegerValue : DecimalValue
 {

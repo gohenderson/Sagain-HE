@@ -18,8 +18,8 @@ namespace Saxon.Expr;
 /// failed at compile time with an error that must only be raised if it's actually evaluated.
 /// </summary>
 /// <remarks>
-/// The Java keeps an <c>XmlProcessingError</c>; that interface isn't ported yet, so this keeps the
-/// <see cref="XPathException"/> itself. Export is not yet ported.
+/// The Java keeps an <c>XmlProcessingError</c>; this keeps the <see cref="XPathException"/>
+/// itself. Not ported: export (SEF files).
 /// </remarks>
 public class ErrorExpression : Expression
 {

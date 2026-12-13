@@ -20,8 +20,8 @@ namespace Saxon.Expr;
 /// range variable bound to the item, and concatenates the results.
 /// </summary>
 /// <remarks>
-/// Not yet ported: push and update evaluation, <c>markTailFunctionCalls</c>,
-/// <c>checkPermittedContents</c> and export.
+/// Not ported yet: push evaluation. Not ported: update evaluation (XQuery Update),
+/// <c>checkPermittedContents</c> (schema-aware) and export (SEF files).
 /// </remarks>
 public class ForExpression : Assignation
 {

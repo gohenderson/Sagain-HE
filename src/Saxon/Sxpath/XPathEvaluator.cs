@@ -20,9 +20,6 @@ namespace Saxon.Sxpath;
 /// Compiles free-standing XPath expressions, with an <see cref="IndependentContext"/> as their
 /// static context.
 /// </summary>
-/// <remarks>
-/// Not yet ported: the executable's library of user functions.
-/// </remarks>
 public class XPathEvaluator
 {
     /// <summary>Creates an evaluator.</summary>

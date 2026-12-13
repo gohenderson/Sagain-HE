@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/event/PipelineConfiguration.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/event/PipelineConfiguration.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -14,6 +14,10 @@ namespace Saxon.Event;
 /// parse options and error reporter, the host language, and named components that one stage
 /// leaves for another. (Java <c>PipelineConfiguration</c>.)
 /// </summary>
+/// <remarks>
+/// Not ported: <c>setUseXsiSchemaLocation</c>, <c>setRecoverFromValidationErrors</c> and
+/// <c>isRecoverFromValidationErrors</c> (schema validation: Saxon-EE).
+/// </remarks>
 public class PipelineConfiguration
 {
     private Dictionary<string, object?>? _components;

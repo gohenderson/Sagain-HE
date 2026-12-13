@@ -16,8 +16,7 @@ namespace Saxon.Type;
 /// typing items, used in static type checking. Two UTypes with the same bits are equal.
 /// </summary>
 /// <remarks>
-/// Not yet ported: <c>toItemType()</c>, <c>matches(Item)</c> and <c>getUType(Item)</c>, which
-/// need node, function and choice types. The Java compares UTypes with <c>==</c> in a few
+/// The Java compares UTypes with <c>==</c> in a few
 /// places, which is object identity there; here <c>==</c> compares the bits.
 /// </remarks>
 public sealed class UType : IEquatable<UType>
@@ -361,10 +360,6 @@ public sealed class UType : IEquatable<UType>
     };
 
     /// <summary>The most specific item type that this UType allows.</summary>
-    /// <remarks>
-    /// In part: Java's <c>NumericType</c> isn't ported yet, so the numeric UType gives a
-    /// <see cref="ChoiceItemType"/> of the three numeric types, like other unions.
-    /// </remarks>
     public IItemType ToItemType()
     {
         var p = Decompose();

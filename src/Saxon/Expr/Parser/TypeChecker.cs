@@ -18,8 +18,8 @@ namespace Saxon.Expr.Parser;
 /// the expression can never succeed.
 /// </summary>
 /// <remarks>
-/// In part: <c>makePromotingConverter</c> (for the coercion plans) and the external object
-/// and function coercion branches are not yet ported. XPath 1.0 compatibility mode uses the
+/// Not ported: <c>makePromotingConverter</c>, which only the SEF loader uses, and the branch for
+/// Java external object types (Java extension functions). XPath 1.0 compatibility mode uses the
 /// subclass <see cref="Compat.TypeChecker10"/>.
 /// </remarks>
 public class TypeChecker

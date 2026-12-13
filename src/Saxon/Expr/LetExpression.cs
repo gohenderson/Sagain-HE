@@ -19,9 +19,8 @@ namespace Saxon.Expr;
 /// this; the parser makes a chain of these for a <c>let</c> with several variables.)
 /// </summary>
 /// <remarks>
-/// <para>Not yet ported: push and update evaluation,
-/// <c>checkPermittedContents</c>, <c>markTailFunctionCalls</c>, <c>gatherProperties</c> and
-/// export.</para>
+/// <para>Not ported yet: push evaluation. Not ported: update evaluation (XQuery Update),
+/// <c>checkPermittedContents</c> (schema-aware) and export (SEF files).</para>
 /// <para>Indexed variables (an optimization) use eager evaluation until indexing is ported.</para>
 /// </remarks>
 public class LetExpression : Assignation

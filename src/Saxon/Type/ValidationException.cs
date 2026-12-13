@@ -9,7 +9,7 @@ using Saxon.Trans;
 namespace Saxon.Type;
 
 /// <summary>A value is invalid for its type, or a conversion failed.</summary>
-/// <remarks>Not yet ported: the invalid node and its path (<c>om</c>, <c>tree</c>).</remarks>
+/// <remarks>Not ported yet: the invalid node and its path.</remarks>
 public class ValidationException : XPathException
 {
     private readonly ValidationFailure? _failure;

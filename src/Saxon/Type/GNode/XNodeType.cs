@@ -13,7 +13,6 @@ namespace Saxon.Type.GNode;
 /// <summary>
 /// The base of the node types that match XML nodes (not JNodes). (Java <c>XNodeType</c>.)
 /// </summary>
-/// <remarks><c>getCoercionPlan</c> isn't ported yet (<c>type.coercion</c>).</remarks>
 public abstract class XNodeType : GNodeType
 {
     /// <summary><see cref="Om.Genre.XNode"/>.</summary>

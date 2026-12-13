@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/expr/PackageData.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/PackageData.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -15,8 +15,11 @@ namespace Saxon.Expr;
 /// global variables.
 /// </summary>
 /// <remarks>
-/// Not yet ported: imported schemas, licensing, accumulators, global
-/// variables and type aliases, which come with XSLT and XQuery.
+/// Not ported: imported schemas (<c>setImportedSchema</c>, <c>getImportedSchema</c>,
+/// <c>getImportedSchemata</c>) and licensing (<c>setLocalLicenseId</c>,
+/// <c>getLocalLicenseId</c>), which are Saxon-EE's; relocatable packages (<c>isRelocatable</c>,
+/// <c>setRelocatable</c>), which matter only for exported SEF files; and type aliases
+/// (<c>setTypeAliasManager</c>, <c>obtainTypeAliasManager</c>: XPath 4.0).
 /// </remarks>
 public class PackageData
 {

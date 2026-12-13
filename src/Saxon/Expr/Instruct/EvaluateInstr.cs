@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/expr/instruct/EvaluateInstr.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/instruct/EvaluateInstr.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -28,8 +28,9 @@ namespace Saxon.Expr.Instruct;
 /// </summary>
 /// <remarks>
 /// Compiled expressions are kept in a cache for each instruction, held by the controller and
-/// keyed by the expression's text, base URI, schema awareness and namespace context. Export
-/// isn't ported.
+/// keyed by the expression's text, base URI, schema awareness and namespace context (Java
+/// override not needed: <c>CacheKey</c>, a value tuple is the key). Not ported: <c>export</c> (SEF files), and
+/// <c>setActualParameters</c>, the Java's other name for <c>setActualParams</c>.
 /// </remarks>
 public sealed class EvaluateInstr : Expression
 {

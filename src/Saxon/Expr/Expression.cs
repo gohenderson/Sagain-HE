@@ -30,11 +30,10 @@ namespace Saxon.Expr;
 /// makes.
 /// </para>
 /// <para>
-/// Not yet ported: push evaluation (<c>process</c>, which writes to an <c>Outputter</c>:
-/// <c>event</c>), <c>export</c> and <c>explain</c> (<c>trace.ExpressionPresenter</c>),
-/// streaming, XQuery Update and tail calls; they come with the
-/// packages that need them. <c>getStaticBaseURI()</c> waits for the URI handling of
-/// <c>functions</c>; <see cref="StaticBaseUriString"/> is here.
+/// Not ported yet: push evaluation (<c>process</c>, which writes to an <c>Outputter</c>), and
+/// <c>explain</c> (<c>trace.ExpressionPresenter</c>). Not ported: <c>export</c> (SEF files),
+/// streaming and XQuery Update (Saxon-EE). The Java's <c>getStaticBaseURI()</c> is
+/// <see cref="StaticBaseUriString"/>.
 /// </para>
 /// <para>
 /// As in the Java, <see cref="GetHashCode"/> is computed once by <see cref="ComputeHashCode"/>

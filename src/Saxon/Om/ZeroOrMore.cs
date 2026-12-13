@@ -18,8 +18,7 @@ namespace Saxon.Om;
 /// <remarks>
 /// <see cref="Subsequence"/> follows <see cref="IGroundedValue.Subsequence"/>: the Java throws
 /// when the length goes past the end (even <see cref="int.MaxValue"/>, for "the rest") or is
-/// negative (SAXON-BUGS.md). Not yet ported: <c>getCardinality()</c>, which needs
-/// <c>expr.StaticProperty</c>.
+/// negative (SAXON-BUGS.md). Not ported yet: <c>getCardinality()</c>.
 /// </remarks>
 /// <typeparam name="T">The type of the items.</typeparam>
 public class ZeroOrMore<T> : IGroundedValue, IEnumerable<T>

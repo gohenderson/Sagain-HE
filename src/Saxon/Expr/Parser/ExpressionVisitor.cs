@@ -13,8 +13,9 @@ namespace Saxon.Expr.Parser;
 /// guarding against too deep a recursion.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the early evaluation context (<c>makeDynamicContext</c>), the
-/// target edition and the schema for type checking.
+/// Not ported yet: <c>makeDynamicContext</c> (the early evaluation context). Not ported: the
+/// target edition (<c>getTargetEdition</c>) and the schema for type checking
+/// (<c>setSchemaForTypeChecking</c>, <c>getSchemaForTypeChecking</c>): Saxon-EE.
 /// </remarks>
 public class ExpressionVisitor
 {

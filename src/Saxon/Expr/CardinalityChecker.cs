@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>Checks at run time that a sequence has the required cardinality (number of items).</summary>
-/// <remarks>Push evaluation and export are not yet ported.</remarks>
+/// <remarks>Not ported yet: push evaluation. Not ported: export (SEF files).</remarks>
 public sealed class CardinalityChecker : UnaryExpression
 {
     private readonly int _requiredCardinality;

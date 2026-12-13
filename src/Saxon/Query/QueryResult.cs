@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/query/QueryResult.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/query/QueryResult.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -13,9 +13,10 @@ namespace Saxon.Query;
 
 /// <summary>Serializes query results.</summary>
 /// <remarks>
-/// Ported so far: serializing a node or a sequence to an <see cref="IUnicodeWriter"/>, which the
-/// json and adaptive methods use for nodes. The Java's destinations are JAXP <c>Result</c>s;
-/// <c>rewriteToDisk</c> and the other destinations aren't ported (the command line has its own).
+/// Ported: serializing a node or a sequence to an <see cref="IUnicodeWriter"/>, which the
+/// json and adaptive methods use for nodes. Not ported: the forms for a JAXP <c>Result</c>
+/// (<c>serialize</c>, <c>serializeSequence</c>) and <c>rewriteToDisk</c> (the command line has
+/// its own).
 /// </remarks>
 public static class QueryResult
 {

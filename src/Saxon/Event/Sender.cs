@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/event/Sender.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/event/Sender.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -21,9 +21,9 @@ namespace Saxon.Event;
 /// nor reader is read from its system ID, as the Java's XML parser does.
 /// <see cref="Send(Source, IReceiver, ParseOptions)"/> applies parse options as the Java does
 /// (filters, space stripping, closing the source); <see cref="Send(Source, IReceiver)"/>, new in
-/// the port, applies none, and the caller puts what it needs in the pipeline. Validation isn't
-/// ported (Java <c>makeValidator</c>): Saxon-HE has no schema validator, and the port's parser
-/// can't validate against a DTD.
+/// the port, applies none, and the caller puts what it needs in the pipeline. Not ported:
+/// <c>makeValidator</c> (Saxon-HE has no schema validator, and the port's parser can't validate
+/// against a DTD).
 /// Parsing is as <see cref="Configuration.BuildDocumentTree(Stream, string)"/> parses
 /// (SECURITY.md).
 /// </remarks>

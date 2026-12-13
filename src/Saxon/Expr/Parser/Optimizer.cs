@@ -18,7 +18,7 @@ namespace Saxon.Expr.Parser;
 /// its methods do nothing in Saxon-HE; Saxon-EE's optimizer overrides them.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the methods only XSLT, XQuery or streaming call
+/// Not ported: the hooks that do nothing in Saxon-HE, which Saxon-EE's optimizer overrides
 /// (<c>optimizeSaxonStreamFunction</c>, <c>optimizeNodeSetPattern</c>,
 /// <c>prepareForStreaming</c>, <c>evaluateStreamingArgument</c>, <c>tryInlineFunctionCall</c>,
 /// <c>promoteExpressionsToGlobal</c>, <c>makeInversion</c>, <c>makeCopyOperationsExplicit</c>,

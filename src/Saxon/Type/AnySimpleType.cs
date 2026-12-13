@@ -13,8 +13,8 @@ namespace Saxon.Type;
 
 /// <summary>The type xs:anySimpleType, the base of all simple types. There's one instance.</summary>
 /// <remarks>
-/// A Java enum with one value; here a sealed class with <see cref="Instance"/>. Not yet
-/// ported: <c>atomize(NodeInfo)</c> and <c>analyzeContentExpression</c>. Its
+/// A Java enum with one value; here a sealed class with <see cref="Instance"/>. Not ported
+/// yet: <c>analyzeContentExpression</c>. Its
 /// <see cref="BaseType"/> is xs:anyType (<see cref="AnyType"/>).
 /// </remarks>
 public sealed class AnySimpleType : ISimpleType

@@ -397,8 +397,8 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
             }
             if (isXPath40 && (val is IntegerRange || IsNumericSequence(val)))
             {
-                // 4.0's $input[2 to 5] and $input[(1, 3)]: subsequence() and MultiSubscriptExpression
-                // aren't ported yet, so the filter is left as it is
+                // 4.0's $input[2 to 5] and $input[(1, 3)]: the rewrite to subsequence() isn't ported
+                // yet, and MultiSubscriptExpression is Saxon-EE's, so the filter is left as it is
                 return null;
             }
             var b = ExpressionTool.EffectiveBooleanValue(val.Iterate()) ? Base : Literal.MakeEmptySequence();

@@ -25,8 +25,9 @@ namespace Saxon.Value;
 /// them, to catch code that compares atomic values without saying how; .NET's design rules
 /// don't allow <see cref="object.Equals(object)"/> to throw, so here the base class keeps
 /// reference equality, and the subclasses override both as the Java's do.</para>
-/// <para>Not yet ported: <c>checkPermittedContents</c>, <c>checkValidInJavascript</c>,
-/// <c>getCardinality</c> and <c>getLabel</c>, which need <c>expr</c> and <c>ma</c>.</para>
+/// <para>Not ported: <c>checkPermittedContents</c> (schema-aware content) and
+/// <c>checkValidInJavascript</c> (Saxon-JS). Not ported yet: <c>getCardinality</c> and
+/// <c>getLabel</c>.</para>
 /// </remarks>
 public abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, IIdentityComparable
 {

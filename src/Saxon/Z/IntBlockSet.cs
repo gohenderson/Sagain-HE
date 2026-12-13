@@ -13,7 +13,7 @@ namespace Saxon.Z;
 /// </summary>
 /// <remarks>
 /// The Java's <c>size()</c> is <c>endPoint - startPoint</c>, one short, so a block of one int
-/// is empty; the port counts both ends (SAXON-BUGS.md). Not yet ported: <c>equals(Object)</c>.
+/// is empty; the port counts both ends (SAXON-BUGS.md).
 /// </remarks>
 public sealed class IntBlockSet(int startPoint, int endPoint) : IntSet
 {

@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>Checks at run time that each item of a sequence is of a required item type.</summary>
-/// <remarks>Push evaluation and export are not yet ported.</remarks>
+/// <remarks>Not ported yet: push evaluation. Not ported: export (SEF files).</remarks>
 public sealed class ItemChecker : UnaryExpression
 {
     private readonly IItemType _requiredItemType;

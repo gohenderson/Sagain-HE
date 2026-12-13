@@ -31,7 +31,7 @@ namespace Saxon.Value;
 /// (<c>toOffsetDateTime</c>, <c>toZonedDateTime</c> and <c>toJavaInstant</c>) and
 /// <see cref="ToSystemDateTime"/> (<c>toLocalDateTime</c>). Left out: <c>fromCalendar</c>,
 /// <c>getCalendar</c>, <c>isSupported</c> and <c>getLong</c>.</para>
-/// <para>Not yet ported: <c>checkValidInJavascript</c>.</para>
+/// <para>Not ported: <c>checkValidInJavascript</c> (Saxon-JS).</para>
 /// </remarks>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
 #pragma warning disable CA1034 // Nested type keeps Java's structure: DateTimeValue.DateTimeComparable.

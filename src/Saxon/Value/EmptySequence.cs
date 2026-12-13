@@ -14,8 +14,8 @@ namespace Saxon.Value;
 /// <summary>The empty sequence. There's one instance.</summary>
 /// <remarks>
 /// A Java enum with one value; here a sealed class with <see cref="Instance"/>. Java
-/// <c>asIterable()</c> is <see cref="SequenceTool.Items(IGroundedValue)"/>. Not yet ported:
-/// <c>containsNode</c>, which needs nodes.
+/// <c>asIterable()</c> is <see cref="SequenceTool.Items(IGroundedValue)"/>. Not ported yet:
+/// <c>containsNode</c>.
 /// </remarks>
 public sealed class EmptySequence : IGroundedValue
 {

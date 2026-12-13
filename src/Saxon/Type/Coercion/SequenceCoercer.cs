@@ -17,8 +17,7 @@ namespace Saxon.Type.Coercion;
 /// Applies the coercion rules to a sequence at run time, converting it to a required type.
 /// </summary>
 /// <remarks>
-/// Export, streaming and function types aren't ported yet, so <c>export</c> and the mandatory
-/// function coercion are left out.
+/// Not ported: <c>export</c> (SEF files) and streaming.
 /// </remarks>
 public class SequenceCoercer : UnaryExpression
 {

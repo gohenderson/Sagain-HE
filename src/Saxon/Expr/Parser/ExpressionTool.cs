@@ -134,7 +134,7 @@ public static class ExpressionTool
         {
             return false;
         }
-        // The Java tests for a NodeInfo; nodes aren't ported yet, and every NodeInfo is an XNode.
+        // The Java tests for a NodeInfo; every NodeInfo is an XNode (JNodes, XPath 4.0, aren't ported).
         if (item.Genre == Genre.XNode)
         {
             return true;
@@ -792,7 +792,6 @@ public static class ExpressionTool
     /// <param name="nextFree">The next free slot number.</param>
     /// <param name="frame">The slot manager to record the variables in, or null.</param>
     /// <returns>The next free slot number after this expression's.</returns>
-    /// <remarks>Local parameters, FLWOR clauses and patterns aren't ported yet.</remarks>
     /// <exception cref="InvalidOperationException">A variable reference's binding has been deleted.</exception>
     public static int AllocateSlots(Expression exp, int nextFree, Instruct.SlotManager? frame)
     {

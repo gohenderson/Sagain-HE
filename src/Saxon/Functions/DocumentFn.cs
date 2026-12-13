@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/functions/DocumentFn.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/functions/DocumentFn.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -28,7 +28,12 @@ namespace Saxon.Functions;
 /// The class is also XSLT's <c>document()</c> function. Not ported: stripping type annotations; and <c>preLoadDoc</c> (for
 /// pre-evaluation, which isn't ported for <c>doc()</c> either) and <c>sendDoc</c> (for
 /// streaming). A stylesheet's whitespace stripping applies to the documents it loads, as in
-/// the Java.
+/// the Java. Not ported: <c>sourceIsTree</c>, which recognizes JAXP sources that are already
+/// trees (the port's are <see cref="NodeSource"/>). The Java's <c>DocumentMappingFunction</c>
+/// class and its <c>mapItem</c> are the private method <c>Map</c> here (Java override not needed:
+/// <c>DocumentMappingFunction</c>, <c>mapItem</c>, the method does their job). The Java's
+/// <c>extractFragment</c> returns an array; <c>ExtractFragment</c> returns a tuple (Java override
+/// not needed: <c>extractFragment</c>, renamed by its return type).
 /// </para>
 /// <para>
 /// Parsing is as <see cref="Configuration.BuildDocumentTree(Stream, string)"/> parses: the

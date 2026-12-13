@@ -12,9 +12,8 @@ namespace Saxon.Type;
 /// <remarks>
 /// .NET Framework has no default interface methods, so the Java's defaults
 /// (<c>getNormalizedDefaultPriority</c>, <c>toExportString</c>, <c>normalizeItemType</c>) are
-/// implemented by each class. Not yet ported: <c>isAtomizable(TypeHierarchy)</c>,
-/// <c>getCoercionPlan</c>, <c>asChoiceItemType</c> and <c>explainMismatch</c>, which need
-/// <c>TypeHierarchy</c>, <c>type.coercion</c> and <c>ChoiceItemType</c>.
+/// implemented by each class. The Java's <c>asChoiceItemType</c> is
+/// <see cref="ChoiceItemType.AsChoice"/>.
 /// </remarks>
 public interface IItemType
 {

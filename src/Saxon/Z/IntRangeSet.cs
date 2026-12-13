@@ -17,7 +17,7 @@ namespace Saxon.Z;
 /// The Java's <c>addRange</c> doesn't count a range it inserts before the first range or
 /// between two others, its copy constructor doesn't copy the count, and its <c>clear()</c>
 /// doesn't reset it, so <c>size()</c> goes wrong; the port keeps the count right
-/// (SAXON-BUGS.md). Not yet ported: <c>equals(Object)</c>.
+/// (SAXON-BUGS.md).
 /// </remarks>
 public sealed class IntRangeSet : IntSet
 {

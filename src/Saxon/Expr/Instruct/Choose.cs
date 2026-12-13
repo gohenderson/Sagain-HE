@@ -22,9 +22,9 @@ namespace Saxon.Expr.Instruct;
 /// condition of <c>true()</c>.
 /// </summary>
 /// <remarks>
-/// Not yet ported: update evaluation (the elaborator has no <c>elaborateForUpdate</c>), XQuery
+/// Not ported: update evaluation (the elaborator has no <c>elaborateForUpdate</c>), XQuery
 /// Update's <c>checkForUpdatingSubexpressions</c>, schema checking of content, export and
-/// streaming. Constant folding is controlled by the
+/// streaming (Saxon-EE). Constant folding is controlled by the
 /// static context's optimizer options. The Java's
 /// <c>XmlProcessingException</c> wrapper for errors isn't needed:
 /// <see cref="ErrorExpression"/> takes the error itself.

@@ -20,8 +20,8 @@ namespace Saxon.Type;
 /// <see cref="MakeException"/> to throw it.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the invalid node, offending nodes and paths (<c>om</c>, <c>tree</c>), and
-/// the <c>Invalidity</c> interface. The failure is its own location, as in the Java, so an
+/// Not ported yet: the invalid node, offending nodes and paths, and the <c>Invalidity</c>
+/// interface (schema validation reports them: Saxon-EE). The failure is its own location, as in the Java, so an
 /// exception made from it has the failure's location.
 /// </remarks>
 public class ValidationFailure : IConversionResult, ILocation

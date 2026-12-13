@@ -15,6 +15,12 @@ namespace Saxon.Expr;
 /// A dynamic context made where only the focus changes; the rest of the state is its major
 /// context's. See <see cref="IXPathContext"/>.
 /// </summary>
+/// <remarks>
+/// Not ported yet: <c>getErrorReporter</c>. Not ported: thread managers
+/// (<c>trackFocusMultithreaded</c>, <c>getThreadManager</c>, <c>waitForChildThreads</c>:
+/// multithreading, Saxon-EE). The Java's cached <c>last()</c>, a <c>LastValue</c>, is an
+/// <c>int?</c> here (Java override not needed: <c>LastValue</c>, a nullable int does it).
+/// </remarks>
 public class XPathContextMinor : IXPathContext
 {
     private Controller? _controller;

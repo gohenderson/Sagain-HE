@@ -14,11 +14,6 @@ using Saxon.Value;
 namespace Saxon.Trans;
 
 /// <summary>Helpers for showing values and names in error messages.</summary>
-/// <remarks>
-/// Not yet ported: depicting nodes and lazily evaluated sequences, <c>wrap(Expression)</c>,
-/// <c>describeVisibility</c> and <c>show(Location)</c>, which need <c>om</c>, <c>expr</c>
-/// and <c>s9api</c>.
-/// </remarks>
 public static class Err
 {
     /// <summary>The value is an element name: shown as <c>&lt;name&gt;</c>.</summary>

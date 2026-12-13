@@ -19,11 +19,9 @@ namespace Saxon.Type;
 /// instance of each.
 /// </summary>
 /// <remarks>
-/// Not yet ported: the cached sequence types (<c>one()</c> and friends), <c>asChoiceItemType</c>,
-/// <c>getCoercionPlan</c>, <c>atomize(NodeInfo)</c>, <c>analyzeContentExpression</c> and
-/// <c>getLabel</c>, which need <c>SequenceType</c>, <c>type.coercion</c>, <c>om</c>,
-/// <c>expr</c> and <c>ma</c>. <see cref="HasSubType"/> uses <see cref="SaxonType.IsSubType"/>
-/// for user-defined types until <c>Subsumption</c> is ported.
+/// The Java's <c>asChoiceItemType</c> is <see cref="ChoiceItemType.AsChoice"/>. Not ported
+/// yet: <c>analyzeContentExpression</c> and <c>getLabel</c>. <see cref="HasSubType"/> uses
+/// <see cref="SaxonType.IsSubType"/> where the Java uses <c>Subsumption.derivesFrom</c>.
 /// </remarks>
 public sealed class BuiltInAtomicType : IAtomicType, IItemTypeWithSequenceTypeCache
 {

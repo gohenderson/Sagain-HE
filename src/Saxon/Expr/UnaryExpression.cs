@@ -11,7 +11,7 @@ using Saxon.Type;
 namespace Saxon.Expr;
 
 /// <summary>An expression with one operand (its base expression).</summary>
-/// <remarks>Export is not yet ported.</remarks>
+/// <remarks>Not ported: export (SEF files).</remarks>
 public abstract class UnaryExpression : Expression
 {
     private readonly Operand _operand;
