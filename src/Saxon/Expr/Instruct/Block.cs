@@ -311,7 +311,12 @@ public class Block : Instruction
             var th = Configuration.TypeHierarchy;
             for (var i = 0; i < Size; i++)
             {
-                var t = Child(i).ItemType;
+                var childExpr = Child(i);
+                if (childExpr is MessageInstr)
+                {
+                    continue;
+                }
+                var t = childExpr.ItemType;
                 t1 = t1 is null ? t : SaxonType.GetCommonSuperType(t1, t, th);
                 if (t1 is AnyItemType)
                 {

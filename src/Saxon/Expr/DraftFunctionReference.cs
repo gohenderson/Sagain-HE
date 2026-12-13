@@ -99,6 +99,11 @@ public class DraftFunctionReference : DraftExpression
             var qp = new QNameParser(RetainedStaticContext).WithAcceptEQName(true, _queryModule.XPathVersion);
             qName = qp.Parse(_lexicalName, NamespaceUri.Null);
         }
+        if (_queryModule.Configuration.IsDisabledFunction(qName))
+        {
+            throw new XPathException("Function " + qName.EQName + " has been disabled in this Saxon Configuration", "XPST0017")
+                .WithLocation(Location);
+        }
         var symName = new SymbolicName.F(qName, _arity);
         var foundFunction = lib.GetFunctionItem(symName, _queryModule) ??
             throw new XPathException("Function " + qName.EQName + "#" + _arity + " not found", "XPST0017")

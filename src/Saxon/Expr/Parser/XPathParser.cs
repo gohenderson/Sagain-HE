@@ -2247,9 +2247,11 @@ public class XPathParser
         }
 
         var functionQName = ResolveFunctionName(name);
+        if (_env.Configuration.IsDisabledFunction(functionQName))
+        {
+            Grumble("Function " + functionQName.EQName + " has been disabled in this Saxon Configuration", "XPST0017", offset);
+        }
 
-        // The Java checks here for a function disabled in the configuration; disabling
-        // functions isn't ported, so none is.
         var reasons = new List<string>();
         var functionName = new SymbolicName.F(functionQName, arguments.Length);
         var exp = _env.FunctionLibrary.Bind(functionName, arguments, null, _env, reasons)
@@ -2483,8 +2485,11 @@ public class XPathParser
             Grumble(e.Message, e.ErrorCodeQName);
         }
 
-        // The Java checks here for a function disabled in the configuration; disabling
-        // functions isn't ported, so none is.
+        if (env.Configuration.IsDisabledFunction(functionName))
+        {
+            Grumble("Function " + functionName.EQName + " has been disabled in this Saxon Configuration", "XPST0017", offset);
+        }
+
         try
         {
             var lib = env.FunctionLibrary;

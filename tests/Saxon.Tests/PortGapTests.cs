@@ -995,6 +995,41 @@ public class PortGapTests
         Assert.Equal(7, e3.Location.LineNumber);
     }
 
+    [Theory]
+    [InlineData("upper-case('a')")]
+    [InlineData("upper-case#1('b')")]
+    public void ADisabledFunctionCantBeCalledOrReferenced(string expression)
+    {
+        // Java XPathParser.parseFunctionCall and parseNamedFunctionReference, and in XQuery
+        // DraftFunctionCall.simplify and DraftFunctionReference.simplify, report a function
+        // disabled in the configuration as XPST0017. The message is the Java reference's.
+        var proc = new Processor();
+        proc.Implementation.DisableFunction(new StructuredQName("", NamespaceUri.Fn, "upper-case"));
+        const string message = "Function Q{http://www.w3.org/2005/xpath-functions}upper-case has been disabled in this Saxon Configuration";
+        var xpath = Assert.ThrowsAny<SaxonApiException>(() => proc.NewXPathCompiler().Evaluate(expression, null));
+        Assert.Equal("XPST0017", xpath.ErrorCode!.LocalName);
+        Assert.Equal(message, xpath.Message);
+        var xquery = Assert.ThrowsAny<SaxonApiException>(() => proc.NewXQueryCompiler().Compile(expression).Load().Evaluate());
+        Assert.Equal("XPST0017", xquery.ErrorCode!.LocalName);
+        Assert.Equal(message, xquery.Message);
+        Assert.Equal("a", proc.NewXPathCompiler().Evaluate("lower-case('A')", null).ToString());
+    }
+
+    [Fact]
+    public void ABlocksItemTypeLeavesOutMessages()
+    {
+        // Java Block.getItemType leaves out xsl:message instructions, whose item type is item().
+        // The types are the Java reference's.
+        var rsc = new IndependentContext(new Configuration()).MakeRetainedStaticContext();
+        var withValue = new Block([new MessageInstr(new StringLiteral("hi"), new StringLiteral("no"), null),
+            Literal.MakeLiteral(Int64Value.MakeIntegerValue(1))]);
+        withValue.SetRetainedStaticContext(rsc);
+        Assert.Equal("xs:integer", withValue.ItemType.ToString());
+        var onlyMessage = new Block([new MessageInstr(new StringLiteral("hi"), new StringLiteral("no"), null)]);
+        onlyMessage.SetRetainedStaticContext(rsc);
+        Assert.Equal("xs:error", onlyMessage.ItemType.ToString());
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
