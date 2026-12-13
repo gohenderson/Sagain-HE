@@ -801,7 +801,7 @@ public class SimpleMode : Mode
             case RecoveryPolicy.DoNotRecover:
                 throw new XPathException(message, errorCode, Location);
             case RecoveryPolicy.RecoverWithWarnings:
-                Expression.LogWarning(context.Configuration, message, errorCode, Location);
+                context.Controller!.Warning(message, errorCode, Location);
                 break;
         }
     }

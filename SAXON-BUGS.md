@@ -149,6 +149,7 @@ a test (CLAUDE.md).
 | 130 | `functions/TransformFn.Deliverer.postProcess` | With no base output URI and no static base URI, a `post-process` function makes `fn:transform` fail with `NullPointerException` | [#203] | No |
 | 131 | `z/IntRangeToIntMap.clear` | Leaves the count as it was, so after a `clear` `size()` reports the old ranges and `isEmpty()` is false | [#204] | No |
 | 132 | `functions/CopyOfFn.call` | `copy-of#0` called with no context item fails with `NullPointerException` instead of XPDY0002 | [#207] | No |
+| 133 | `s9api/QName.fromEQName` | Reads the first two characters before it tests the length, so `fromEQName("Q")` and `fromEQName("")` fail with `StringIndexOutOfBoundsException` | [#208] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -498,6 +499,20 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   fn:snapshot is absent".
 - **Port:** `CopyOfFn.Call` raises XPDY0002 "Context item for fn:copy-of is absent".
 - **Test:** `PortGapTests.ADynamicCallOfCopyOfWithNoContextItemIsXpdy0002`.
+- **Reported to Saxonica:** no.
+
+### 133. `QName.fromEQName` fails for a name shorter than two characters
+
+- **Java:** `s9api/QName.java`, `fromEQName`, line 209.
+- **What goes wrong:** the test for the `Q{` prefix reads `charAt(0)` and `charAt(1)` without
+  testing the length, so `Q`, a valid name in no namespace, and the empty string fail with
+  `StringIndexOutOfBoundsException` where `Qa` gives a name in no namespace.
+- **Confirmed:** on the Java reference build: `fromEQName("Q")` throws "Index 1 out of bounds
+  for length 1", `fromEQName("")` "Index 0 out of bounds for length 0", and `fromEQName("Qa")`
+  gives the local name `Qa`.
+- **Port:** tests the length first, so `Q` is a name in no namespace; the empty string fails
+  with `ArgumentException` "Missing local part in EQName", as `Q{u}` does (bug 86).
+- **Test:** `PortGapTests.AnEQNameOfOneOrNoCharactersIsReadSafely`.
 - **Reported to Saxonica:** no.
 
 ### 11. `SequenceExtent.Of.subsequence` throws for a negative length
@@ -2355,3 +2370,4 @@ owner of this repository.
 [#203]: https://github.com/gohenderson/Sagain-HE/pull/203
 [#204]: https://github.com/gohenderson/Sagain-HE/pull/204
 [#207]: https://github.com/gohenderson/Sagain-HE/pull/207
+[#208]: https://github.com/gohenderson/Sagain-HE/pull/208
