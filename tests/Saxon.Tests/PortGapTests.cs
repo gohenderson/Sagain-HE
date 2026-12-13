@@ -1070,6 +1070,26 @@ public class PortGapTests
         controller.CallTemplate(name, output);
     }
 
+    [Fact]
+    public void SimplifyingTheAtomizationOfAValueOfMakesACast()
+    {
+        // Java Atomizer.simplify replaces data(xsl:value-of) by the value-of's cast to
+        // xs:untypedAtomic (ValueOf.convertToCastAsString), unless output escaping is disabled.
+        var rsc = new IndependentContext(new Configuration()).MakeRetainedStaticContext();
+        var valueOf = new ValueOf(new StringLiteral("hi"), false, false);
+        valueOf.SetRetainedStaticContext(rsc);
+        var atomizer = Atomizer.MakeAtomizer(valueOf, null);
+        atomizer.SetRetainedStaticContext(rsc);
+        var simplified = atomizer.Simplify();
+        Assert.IsType<CastExpression>(simplified);
+        Assert.Equal("xs:untypedAtomic", simplified.ItemType.ToString());
+        var noEscaping = new ValueOf(new StringLiteral("hi"), true, false);
+        noEscaping.SetRetainedStaticContext(rsc);
+        var kept = Atomizer.MakeAtomizer(noEscaping, null);
+        kept.SetRetainedStaticContext(rsc);
+        Assert.IsType<Atomizer>(kept.Simplify());
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
