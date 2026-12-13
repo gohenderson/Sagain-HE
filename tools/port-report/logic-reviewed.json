@@ -55,6 +55,10 @@
       "diff": "019b1b05d9",
       "why": "Same logic: the field's name"
     },
+    "Configuration.getDefaultStaticQueryContext": {
+      "diff": "83dc44844d",
+      "why": "Documented: the static query context factory is a Saxon-PE and Saxon-EE hook, so the Saxon-HE context is made directly (Configuration remarks)"
+    },
     "Configuration.getDefaultXsltCompilerInfo": {
       "diff": "2b2f716b84",
       "why": "Same logic: the Java makes it in the constructor; the C# makes it on first use"
@@ -673,6 +677,10 @@
       "diff": "61f5066be5",
       "why": "Same logic: the field defaults to false"
     },
+    "NamespaceDifferencer.NamespaceDifferencer#2": {
+      "diff": "3b627f6a40",
+      "why": "Same logic: the comparison's operands swapped"
+    },
     "NamespaceDifferencer.getDifferences": {
       "diff": "6fa30e62b7",
       "why": "Same logic: an early return; the conditions merged"
@@ -1085,6 +1093,10 @@
       "diff": "9d6c063534",
       "why": "Same logic: fn:error's exception and xsl:message's termination pass through unchanged (ported in this batch); the role is added by a helper"
     },
+    "Atomizer.makeAtomizer": {
+      "diff": "80a00907a8",
+      "why": "Same logic: a property pattern"
+    },
     "Atomizer.toString": {
       "diff": "9a90bb3ed8",
       "why": "Same logic: string concatenation calls ToString"
@@ -1337,6 +1349,10 @@
       "diff": "3f12e058db",
       "why": "Same logic: the base class's EqualsExpression"
     },
+    "CardinalityChecker.evaluateItem": {
+      "diff": "21e4cbc078",
+      "why": "Same logic: the C# has no UncheckedXPathException (ARCHITECTURE.md)"
+    },
     "CardinalityChecker.getRoleLocator": {
       "diff": "7bf4fe9d9d",
       "why": "Same logic: a delegate for the Supplier"
@@ -1357,12 +1373,20 @@
       "diff": "178eabd6a0",
       "why": "Same logic: one expression"
     },
+    "CastExpression.computeSpecialProperties": {
+      "diff": "a2b7b49e87",
+      "why": "Same logic: reference equality"
+    },
     "CastExpression.copy": {
       "diff": "e220b2ee4d",
       "why": "Same logic: an object initializer"
     }
   },
   "net/sf/saxon/expr/CastableExpression.java": {
+    "CastableExpression.copy": {
+      "diff": "5bcac15a6b",
+      "why": "Same logic: an object initializer"
+    },
     "CastableExpression.evaluateItem": {
       "diff": "dbebe3c5dc",
       "why": "Same logic: BooleanValue.Get"
@@ -1421,6 +1445,10 @@
     }
   },
   "net/sf/saxon/expr/ContextValueExpression.java": {
+    "ContextValueExpression.ContextValueElaborator.elaborateForPull": {
+      "diff": "3f6124bfe0",
+      "why": "Same logic for XPath 3.1: parcels are XPath 4.0, which needs Saxon-PE (ARCHITECTURE.md)"
+    },
     "ContextValueExpression.computeHashCode": {
       "diff": "b60e17dc20",
       "why": "Same logic: the constant is Java's String.hashCode of the class name, so hash codes match the Java's"
@@ -1725,6 +1753,10 @@
       "diff": "02570fddab",
       "why": "Same logic: a null location is stored as Loc.None"
     },
+    "Expression.setRetainedStaticContext": {
+      "diff": "f635d6424a",
+      "why": "Same logic: null-conditional"
+    },
     "Expression.setRetainedStaticContextThoroughly": {
       "diff": "56bfbc14e6",
       "why": "Same logic: null-propagation and continue"
@@ -1800,6 +1832,10 @@
     "FilterIterator.next": {
       "diff": "b264793132",
       "why": "Same logic: the port's XPathException is unchecked, so it needs no wrapping"
+    },
+    "FilterIterator.testPredicateValue": {
+      "diff": "64fda2ab57",
+      "why": "Same logic: a switch on the type"
     }
   },
   "net/sf/saxon/expr/FirstItemExpression.java": {
@@ -1858,6 +1894,10 @@
     "FunctionCall.operands": {
       "diff": "093ce48f1e",
       "why": "Same logic: the C# operands are never null"
+    },
+    "FunctionCall.preEvaluate": {
+      "diff": "a3e24c4380",
+      "why": "Same logic: the C# has no UncheckedXPathException; a filtered catch for the wrapped NoDynamicContextException"
     },
     "FunctionCall.setArg": {
       "diff": "7d00224263",
@@ -1986,6 +2026,10 @@
     "IntegerRangeTest.getItemType": {
       "diff": "3c62fb3eb7",
       "why": "Same logic: the .NET name for xs:boolean"
+    },
+    "IntegerRangeTest.optimize": {
+      "diff": "2c25a7d217",
+      "why": "Same logic: makeDynamicContext is the static context's early evaluation context; MakeLiteral"
     },
     "IntegerRangeTest.typeCheck": {
       "diff": "91fc9e282d",
@@ -2145,6 +2189,10 @@
       "diff": "00695cd39f",
       "why": "Same logic: the value read from the expression"
     },
+    "Literal.equals": {
+      "diff": "58464d1df3",
+      "why": "Same logic: as-casts for the atomic tests; reference equality"
+    },
     "Literal.getItemType": {
       "diff": "011bc0748b",
       "why": "Same logic: SaxonType.GetItemType"
@@ -2290,6 +2338,10 @@
     "NegateExpression.NegateElaborator.elaborateForItem": {
       "diff": "c6a1a7be3a",
       "why": "Same logic: the same negation, with the same empty-sequence handling"
+    },
+    "NegateExpression.typeCheck": {
+      "diff": "2da55dbae2",
+      "why": "Same logic: a property pattern; a local function for the role"
     }
   },
   "net/sf/saxon/expr/NumberSequenceFormatter.java": {
@@ -2422,6 +2474,10 @@
     "QuantifiedExpression.getStaticUType": {
       "diff": "1b8551de20",
       "why": "Same logic: the .NET name for xs:boolean"
+    },
+    "QuantifiedExpression.optimize": {
+      "diff": "24a1dd3e44",
+      "why": "Same logic for Saxon-HE: no streaming (Saxon-EE); MakeLiteral; the null test on ebv"
     }
   },
   "net/sf/saxon/expr/RangeExpression.java": {
@@ -2693,6 +2749,10 @@
       "diff": "4e9ab45bdb",
       "why": "Same logic: one expression"
     },
+    "TailIterator.make": {
+      "diff": "6693e3905d",
+      "why": "Same logic: a property pattern; the C# has no UncheckedXPathException"
+    },
     "TailIterator.supportsHasNext": {
       "diff": "ded85c53eb",
       "why": "Same logic: a property pattern instead of the type test and call"
@@ -2755,6 +2815,10 @@
     }
   },
   "net/sf/saxon/expr/UnionIterator.java": {
+    "UnionIterator.UnionIterator": {
+      "diff": "6d502d37b3",
+      "why": "Same logic: SortedSet for TreeSet"
+    },
     "UnionIterator.next": {
       "diff": "0418cf815c",
       "why": "Same logic: TreeSet.pollFirst written as Min and Remove"
@@ -2953,6 +3017,10 @@
       "diff": "856d6f4cf0",
       "why": "Same logic: CopyXsltState copies the XSLT fields the Java copies one by one"
     },
+    "XPathContextMajor.openStackFrame": {
+      "diff": "eb34adf9cd",
+      "why": "Same logic: the count inline"
+    },
     "XPathContextMajor.resetAllVariableValues": {
       "diff": "6cf1703209",
       "why": "Same logic: the port's names"
@@ -3065,6 +3133,10 @@
       "diff": "59e47aa6a7",
       "why": "Same logic, with a lock: the Java map is a synchronized WeakHashMap"
     },
+    "AccumulatorManager.isApplicable": {
+      "diff": "040f21dd3d",
+      "why": "Same logic: GetApplicableAccumulators reads the map under a lock"
+    },
     "AccumulatorManager.setApplicableAccumulators": {
       "diff": "3202967a93",
       "why": "Same logic: the set replaces any earlier one, under a lock"
@@ -3097,6 +3169,10 @@
     }
   },
   "net/sf/saxon/expr/compat/ArithmeticExpression10.java": {
+    "ArithmeticExpression10.assignCalculator": {
+      "diff": "72df1e9bd6",
+      "why": "Same logic: a throw expression"
+    },
     "ArithmeticExpression10.createConversionCode": {
       "diff": "f2eb154ff6",
       "why": "Same logic: the type names for xs:boolean and xs:string"
@@ -3114,6 +3190,10 @@
     "GeneralComparison10.optimize": {
       "diff": "c6db5f7d7b",
       "why": "Same logic: is patterns; a helper for the rewrite"
+    },
+    "GeneralComparison10.typeCheck": {
+      "diff": "e798f1605b",
+      "why": "Same logic: a throw-free coalesce for the default collation"
     }
   },
   "net/sf/saxon/expr/compat/TypeChecker10.java": {
@@ -3186,6 +3266,10 @@
     "PullElaborator.eagerly": {
       "diff": "d3dd924bf3",
       "why": "Same logic: one expression"
+    },
+    "PullElaborator.elaborateForBoolean": {
+      "diff": "bf96322f64",
+      "why": "Same logic: the C# has no UncheckedXPathException (ARCHITECTURE.md)"
     },
     "PullElaborator.elaborateForItem": {
       "diff": "8a74ce9767",
@@ -3755,6 +3839,10 @@
       "diff": "059d9bf896",
       "why": "Same logic: the Java's switch on the number of actions is unrolled for speed; the C# loops, dispatching tail calls"
     },
+    "Block.flatten": {
+      "diff": "e2943c21ab",
+      "why": "Same logic: type patterns; AddRange for the loop"
+    },
     "Block.hasVariableBinding": {
       "diff": "b140cb9c7d",
       "why": "Same logic: Any with the same predicate"
@@ -3938,6 +4026,10 @@
     "ConditionalBlock.operands": {
       "diff": "3605c378b9",
       "why": "Same logic: the operand array as a list"
+    },
+    "ConditionalBlock.optimize": {
+      "diff": "12fe90268a",
+      "why": "Same logic: switches and type patterns"
     }
   },
   "net/sf/saxon/expr/instruct/Copy.java": {
@@ -4170,6 +4262,10 @@
     "FixedElement.computeFixedElementItemType": {
       "diff": "6b6753f93f",
       "why": "Same logic: the instruction's fields are read directly, as the C# is an instance method"
+    },
+    "FixedElement.copy": {
+      "diff": "d9f3517503",
+      "why": "Same logic for Saxon-HE: no schema (Saxon-EE); the port's names"
     },
     "FixedElement.gatherProperties": {
       "diff": "70f0c77d9b",
@@ -4575,6 +4671,10 @@
     }
   },
   "net/sf/saxon/expr/instruct/ProcessingInstruction.java": {
+    "ProcessingInstruction.ProcessingInstructionElaborator.elaborateForPush": {
+      "diff": "a0e8a6eae8",
+      "why": "Same logic: the calls inline"
+    },
     "ProcessingInstruction.evaluateNodeName": {
       "diff": "e53fa0f5a1",
       "why": "Same logic: inlined"
@@ -4589,6 +4689,10 @@
     }
   },
   "net/sf/saxon/expr/instruct/ResultDocument.java": {
+    "ResultDocument.ResultDocument": {
+      "diff": "94c8429ab5",
+      "why": "Same logic for Saxon-HE: setValidationAction without a schema (Saxon-EE)"
+    },
     "ResultDocument.copy": {
       "diff": "14e2287b11",
       "why": "Same logic for Saxon-HE: no validation options (Saxon-EE); null-conditional copies"
@@ -4932,6 +5036,10 @@
     "Numberer_en.ordinalSuffix": {
       "diff": "0a505624d2",
       "why": "Same logic: the same cases, written as a switch"
+    },
+    "Numberer_en.setLanguage": {
+      "diff": "cfd08a4ac7",
+      "why": "Same logic: a null test first; ordinal comparison"
     }
   },
   "net/sf/saxon/expr/number/RegularGroupFormatter.java": {
@@ -12013,6 +12121,14 @@
       "diff": "8dacbdb118",
       "why": "Same logic for Saxon-HE: no legacy schema, and just-in-time compilation is off"
     },
+    "XsltCompiler.clearParameters": {
+      "diff": "64dd2aabe2",
+      "why": "Same logic: the compiler info under the port's name"
+    },
+    "XsltCompiler.compile": {
+      "diff": "67d968b87d",
+      "why": "Same logic: .NET has no unchecked exception wrapper; the port has no XmlProcessingAbort (a termination is an XPathException)"
+    },
     "XsltCompiler.getDefaultCollation": {
       "diff": "7e42359715",
       "why": "Same logic: the same property under the port's name"
@@ -12105,9 +12221,17 @@
       "diff": "6d864342d3",
       "why": "Same logic: the property's backing field"
     },
+    "XsltCompiler.setResourceResolver": {
+      "diff": "d313aad273",
+      "why": "Same logic: the compiler info under the port's name"
+    },
     "XsltCompiler.setSchemaAware": {
       "diff": "3caadb9d0e",
       "why": "Same logic: the property's backing field"
+    },
+    "XsltCompiler.setUnprefixedElementMatchingPolicy": {
+      "diff": "ed7b56f62b",
+      "why": "Same logic: the compiler info under the port's name"
     },
     "XsltCompiler.setXsltLanguageVersion": {
       "diff": "71c3a42a2d",
@@ -12127,9 +12251,17 @@
       "diff": "22a4a03897",
       "why": "Same logic: the details also carry the location"
     },
+    "XsltExecutable.getWhitespaceStrippingPolicy": {
+      "diff": "e6fc13a93a",
+      "why": "Same logic: the port's names"
+    },
     "XsltExecutable.load": {
       "diff": "99a38bddab",
       "why": "Same logic: the Java's constructor ignores the static parameters; a pattern"
+    },
+    "XsltExecutable.load30": {
+      "diff": "6eff11d8ca",
+      "why": "Same logic: the Java's Xslt30Transformer constructor ignores the static parameters (its use of them is commented out)"
     }
   },
   "net/sf/saxon/s9api/XsltPackage.java": {
@@ -12890,6 +13022,12 @@
       "why": "Same logic: the attributes kept in reverse"
     }
   },
+  "net/sf/saxon/sapling/SaplingNode.java": {
+    "SaplingNode.emptyNodeList": {
+      "diff": "8d4e77b57e",
+      "why": "Same logic: the property"
+    }
+  },
   "net/sf/saxon/sapling/SaplingText.java": {
     "SaplingText.SaplingText": {
       "diff": "bb2f0d10c9",
@@ -12962,6 +13100,12 @@
       "why": "Same logic for XPath 3.1: the C# switch has the same cases without XPath 4.0's JNodes and labels, which aren't ported"
     }
   },
+  "net/sf/saxon/serialize/CDATAFilter.java": {
+    "CDATAFilter.getCdataElements": {
+      "diff": "6fec93a978",
+      "why": "Same logic: Split with RemoveEmptyEntries for the StringTokenizer"
+    }
+  },
   "net/sf/saxon/serialize/CharacterMap.java": {
     "CharacterMap.CharacterMap#2": {
       "diff": "f26b966544",
@@ -13018,6 +13162,12 @@
       "why": "Same logic: defaults for missing output properties; null-coalescing"
     }
   },
+  "net/sf/saxon/serialize/HTML50Emitter.java": {
+    "HTML50Emitter.writeDocType": {
+      "diff": "ae511652b8",
+      "why": "Same logic: a null test first; JavaEqualsIgnoreCase for equalsIgnoreCase; the DOCTYPE and newline written as bytes"
+    }
+  },
   "net/sf/saxon/serialize/HTMLEmitter.java": {
     "HTMLEmitter.HTMLEmitter": {
       "diff": "2405b03a64",
@@ -13026,6 +13176,14 @@
     "HTMLEmitter.openDocument": {
       "diff": "0560325457",
       "why": "Same logic: defaults for missing output properties and character set; a pattern for the spec version"
+    },
+    "HTMLEmitter.startElement": {
+      "diff": "3b2882c3a5",
+      "why": "Same logic: JavaEqualsIgnoreCase for equalsIgnoreCase; the unused local left out"
+    },
+    "HTMLEmitter.writeEscape": {
+      "diff": "d1bc9dee3e",
+      "why": "Documented: setEscapeNonAscii, which nothing calls, isn't ported (HtmlEmitter remarks); a switch for the escapes"
     }
   },
   "net/sf/saxon/serialize/HTMLIndenter.java": {
@@ -13100,6 +13258,10 @@
     "MetaTagAdjuster.comparesEqual": {
       "diff": "1bd8ee4dc6",
       "why": "Same logic: the Java's equalsIgnoreCase"
+    },
+    "MetaTagAdjuster.setOutputProperties": {
+      "diff": "42187dba3c",
+      "why": "Same logic: null-coalescing for the defaults; ordinal comparison"
     }
   },
   "net/sf/saxon/serialize/PrincipalOutputGatekeeper.java": {
@@ -13159,9 +13321,17 @@
       "diff": "1f67050327",
       "why": "Same logic: the buffer is made when first used"
     },
+    "UncommittedSerializer.processingInstruction": {
+      "diff": "22cb37f5b3",
+      "why": "Same logic: Pending makes the event buffer on first use"
+    },
     "UncommittedSerializer.startDocument": {
       "diff": "fa2719729b",
       "why": "Same logic: the pending buffer is made lazily by a property"
+    },
+    "UncommittedSerializer.switchToMethod": {
+      "diff": "19709ab11c",
+      "why": "Same logic for Saxon-HE: no validation factory (Saxon-EE); there's no ExpandedStreamResult to eliminate (SerializerFactory remarks)"
     }
   },
   "net/sf/saxon/serialize/UnicodeNormalizer.java": {
@@ -13184,6 +13354,10 @@
     "XMLEmitter.close": {
       "diff": "0479f8f437",
       "why": "Same logic: WriteFailure makes the same error"
+    },
+    "XMLEmitter.convertToAscii": {
+      "diff": "615fc942f4",
+      "why": "Same logic: foreach over the code points; a relational pattern"
     },
     "XMLEmitter.writeDocType": {
       "diff": "1bb293581f",
@@ -13285,6 +13459,10 @@
       "diff": "4b72da0df8",
       "why": "Same logic: Runs gives the same characters and lengths"
     },
+    "CompressedWhitespace.hashCode": {
+      "diff": "0939aaeb2f",
+      "why": "Same logic: the hash code's property"
+    },
     "CompressedWhitespace.length": {
       "diff": "42d6f4ec39",
       "why": "Same logic: the length helper"
@@ -13296,6 +13474,10 @@
     "CompressedWhitespace.length32": {
       "diff": "42d6f4ec39",
       "why": "Same logic: the length helper"
+    },
+    "CompressedWhitespace.uncompress": {
+      "diff": "1863128c74",
+      "why": "Same logic: the port's names"
     },
     "CompressedWhitespace.uncompress#2": {
       "diff": "1f0050a1b5",
@@ -13408,6 +13590,10 @@
     "Slice8.codePoints": {
       "diff": "fa4df783ee",
       "why": "Same logic: an iterator method; the bytes are unsigned in C#"
+    },
+    "Slice8.hashCode": {
+      "diff": "f247531ca0",
+      "why": "Same logic: a C# byte is unsigned, so no mask"
     },
     "Slice8.toString": {
       "diff": "a50fb885ee",
@@ -13761,6 +13947,10 @@
       "diff": "6a4495fca9",
       "why": "Same logic: the list's last element is removed, as pop"
     },
+    "Compilation.pushModule": {
+      "diff": "c9cc54d821",
+      "why": "Same logic: a tuple for the module info"
+    },
     "Compilation.reportError": {
       "diff": "170b724b03",
       "why": "Same logic: the termination is a reported XPathException (the port has no XmlProcessingAbort)"
@@ -13844,6 +14034,10 @@
     "PackageVersion.parseInteger": {
       "diff": "d529b4755f",
       "why": "Same logic: TryParse instead of catching the format exception, with the same error"
+    },
+    "PackageVersion.toString": {
+      "diff": "c09cd9be42",
+      "why": "Same logic: the invariant culture; Remove for the substring"
     }
   },
   "net/sf/saxon/style/PackageVersionRanges.java": {
@@ -13885,6 +14079,10 @@
       "diff": "b0a1222e62",
       "why": "Same logic: Map.get written as TryGetValue, null when absent"
     },
+    "PrincipalStylesheetModule.getAttributeSets": {
+      "diff": "7248d01f68",
+      "why": "Same logic: a type pattern"
+    },
     "PrincipalStylesheetModule.getComponent": {
       "diff": "2999ef0934",
       "why": "Same logic: the package's lookup"
@@ -13916,6 +14114,10 @@
     "PrincipalStylesheetModule.indexAttributeSet": {
       "diff": "8458defdfa",
       "why": "Same logic: TryGetValue; string equality is null-safe"
+    },
+    "PrincipalStylesheetModule.indexFunction": {
+      "diff": "401f3e8b9b",
+      "why": "Same logic: TryGetValue and indexers; the equal-precedence case breaks first, so a higher precedence replaces; arity for the parameter count"
     },
     "PrincipalStylesheetModule.indexMode": {
       "diff": "2a0cc4cdb7",
@@ -14091,6 +14293,10 @@
       "diff": "cae3aa71e5",
       "why": "Same logic: null-coalescing throws; null-conditionals for the missing component"
     },
+    "StyleElement.interpretVisibilityValue": {
+      "diff": "eb5a96dbf3",
+      "why": "Same logic: Enum.GetValues; ToLowerInvariant"
+    },
     "StyleElement.isExtensionAttributeAllowed": {
       "diff": "269fbc5243",
       "why": "Same logic for Saxon-HE: never licensed for Saxon-PE"
@@ -14102,6 +14308,10 @@
     "StyleElement.isYes": {
       "diff": "a4a00254d0",
       "why": "Same logic: a pattern for the three values"
+    },
+    "StyleElement.makeAttributeValueTemplate": {
+      "diff": "d0e8eb420b",
+      "why": "Same logic: the Java sets the same static context twice"
     },
     "StyleElement.makeQNameTest": {
       "diff": "930e8849d2",
@@ -14309,6 +14519,10 @@
       "diff": "3b523a9c3e",
       "why": "Same logic: the same cases, written as a switch"
     },
+    "UseWhenFilter.processIncludeImport": {
+      "diff": "c855d6b996",
+      "why": "Same logic: TryGetValue; null-conditional for a null base URI; the stream source is closed after loading"
+    },
     "UseWhenFilter.processVersionAttribute": {
       "diff": "9ddd8dd53a",
       "why": "Same logic: the caller tests for null; the low 32 bits of the long, as intValue()"
@@ -14316,6 +14530,10 @@
     "UseWhenFilter.registerModeNames": {
       "diff": "e12ec801dd",
       "why": "Same logic: Regex.Split for String.split"
+    },
+    "UseWhenFilter.typeCheck": {
+      "diff": "d27963ef8f",
+      "why": "Same logic: the item type is AnyItemType; Optional for makeOptional"
     }
   },
   "net/sf/saxon/style/UseWhenStaticContext.java": {
@@ -14328,6 +14546,10 @@
     "XSLAccept.isCompatible": {
       "diff": "d20f226d3b",
       "why": "Same logic: patterns"
+    },
+    "XSLAccept.validate": {
+      "diff": "bfda77d89f",
+      "why": "Same logic: an early return; a type pattern; a component kind of -1 (any) has no specific component"
     }
   },
   "net/sf/saxon/style/XSLAccumulator.java": {
@@ -14454,6 +14676,14 @@
     "XSLForEach.compile": {
       "diff": "7f34dc83e8",
       "why": "Documented: the XSLT 4.0 separator isn't ported, and saxon:threads is ignored (class remarks); the sequence constructor is never null"
+    },
+    "XSLForEach.isPermittedChild": {
+      "diff": "9da023b825",
+      "why": "Same logic: no parentheses"
+    },
+    "XSLForEach.prepareAttributes": {
+      "diff": "c198d13d81",
+      "why": "Same logic for Saxon-HE: saxon:threads is only a warning without Saxon-EE, and the threads expression is never used"
     }
   },
   "net/sf/saxon/style/XSLFork.java": {
@@ -14490,6 +14720,10 @@
     "XSLFunction.setParameterDefinitions": {
       "diff": "df6a73535d",
       "why": "Same logic for Saxon-HE: the array is made here and set on the function (the Java's count of optional parameters is unused, and the streamability is for streaming)"
+    },
+    "XSLFunction.validate": {
+      "diff": "0ab15b586b",
+      "why": "Same logic for Saxon-HE: no imported schemas, so only the built-in types (Saxon-EE); a string for the streamability"
     }
   },
   "net/sf/saxon/style/XSLGlobalContextItem.java": {
@@ -14572,6 +14806,12 @@
       "why": "Same logic for Saxon-HE: strict streamability is Saxon-EE's; an empty sequence for a missing constructor"
     }
   },
+  "net/sf/saxon/style/XSLMatchingSubstring.java": {
+    "XSLMatchingSubstring.prepareAttributes": {
+      "diff": "d67c0e62c9",
+      "why": "Same logic: the attribute's value inline"
+    }
+  },
   "net/sf/saxon/style/XSLMerge.java": {
     "XSLMerge.prepareAttributes": {
       "diff": "b78f90b29b",
@@ -14622,6 +14862,10 @@
     "XSLNextIteration.compile": {
       "diff": "129fbbdd15",
       "why": "Same logic: the declared parameters checked the same way"
+    },
+    "XSLNextIteration.getDeclaredParamType": {
+      "diff": "198ab20c6a",
+      "why": "Same logic: OfType for the instance-of predicate"
     },
     "XSLNextIteration.postValidate": {
       "diff": "6485a0b2b1",
@@ -14729,6 +14973,10 @@
     }
   },
   "net/sf/saxon/style/XSLPerformSort.java": {
+    "XSLPerformSort.isPermittedChild": {
+      "diff": "9da023b825",
+      "why": "Same logic: no parentheses"
+    },
     "XSLPerformSort.prepareAttributes": {
       "diff": "1b05270bf4",
       "why": "Same logic: the select attribute read inline"
@@ -14811,6 +15059,10 @@
       "diff": "bf83c61ca5",
       "why": "Documented: the class remarks (no just-in-time compilation, saxon:explain output or strict streamability); the context posture is for streaming"
     },
+    "XSLTemplate.prepareAttributes": {
+      "diff": "f539767343",
+      "why": "Same logic: a switch; GetDefaultMode is never null (it gives the unnamed mode); TryParse for the priority. Documented: saxon:explain isn't ported (ARCHITECTURE.md)"
+    },
     "XSLTemplate.refineTemplateBody": {
       "diff": "16262369bd",
       "why": "Same logic: the error itself for the wrapped XmlProcessingException; AnySequence is never null"
@@ -14824,6 +15076,12 @@
     "XSLText.getErrorCodeForSelectPlusContent": {
       "diff": "dd893738da",
       "why": "Same logic: the empty string for 'no code', which the caller never uses for xsl:text"
+    }
+  },
+  "net/sf/saxon/style/XSLTry.java": {
+    "XSLTry.prepareAttributes": {
+      "diff": "13ad5323b4",
+      "why": "Same logic: the attribute's value inline"
     }
   },
   "net/sf/saxon/style/XSLUsePackage.java": {
@@ -14892,6 +15150,10 @@
     "AbstractStaticContext.setPackageData": {
       "diff": "840d212248",
       "why": "Same logic: a property's backing field"
+    },
+    "AbstractStaticContext.setSchemaAware": {
+      "diff": "44657ff04c",
+      "why": "Same logic: the property"
     }
   },
   "net/sf/saxon/sxpath/IndependentContext.java": {
@@ -14911,9 +15173,17 @@
       "diff": "7933d4351f",
       "why": "Same logic: TryGetValue instead of a null check"
     },
+    "IndependentContext.getDeclaredVariables": {
+      "diff": "0d34ce6d45",
+      "why": "Same logic: the dictionary's Values"
+    },
     "IndependentContext.getExternalVariable": {
       "diff": "3de8c3d639",
       "why": "Same logic: Map.get written as TryGetValue, null when absent"
+    },
+    "IndependentContext.getExternalVariables": {
+      "diff": "0d34ce6d45",
+      "why": "Same logic: the dictionary's Values"
     },
     "IndependentContext.getNamespaceResolver": {
       "diff": "b8ca6a929d",
@@ -15203,6 +15473,10 @@
       "diff": "01cc7e58ec",
       "why": "Same logic: the C# also sets the fields that need values before copyFrom, for nullable references"
     },
+    "CompilerInfo.clearParameters": {
+      "diff": "75b1154376",
+      "why": "Same logic: the port's names"
+    },
     "CompilerInfo.copyFrom": {
       "diff": "bc7ed58caf",
       "why": "Same logic: the same fields, with .NET names"
@@ -15217,6 +15491,10 @@
     }
   },
   "net/sf/saxon/trans/ComponentTest.java": {
+    "ComponentTest.equals": {
+      "diff": "2cbcfd9a11",
+      "why": "Same logic: the parameter is typed, so the type test is a null test"
+    },
     "ComponentTest.hashCode": {
       "diff": "3eec36501f",
       "why": "Same logic: the same property under the port's name"
@@ -15349,6 +15627,10 @@
       "diff": "3bbab7e3e8",
       "why": "Same logic, under a lock"
     },
+    "KeyManager.getAllKeyDefinitionSets": {
+      "diff": "fb4526ce9b",
+      "why": "Same logic: the dictionary's Values"
+    },
     "KeyManager.getKeyDefinitionSet": {
       "diff": "c11b68e1fe",
       "why": "Same logic: Map.get written as TryGetValue, null when absent"
@@ -15396,6 +15678,10 @@
     "Mode.checkMustBeTyped": {
       "diff": "fc964b05fe",
       "why": "Same logic: a combined test"
+    },
+    "Mode.checkMustByUntyped": {
+      "diff": "31429fd78a",
+      "why": "Same logic: a property pattern"
     },
     "Mode.getAccumulators": {
       "diff": "fc3887ce43",
@@ -15633,6 +15919,10 @@
       "diff": "2cf7410243",
       "why": "Same logic: a pattern"
     },
+    "XmlProcessingException.getLocation": {
+      "diff": "2d471f5bcb",
+      "why": "Same logic: the exception's location"
+    },
     "XmlProcessingException.getMessage": {
       "diff": "67471ee275",
       "why": "Same logic: the same property under the port's name"
@@ -15648,6 +15938,10 @@
     "XmlProcessingException.isTypeError": {
       "diff": "0f635db5e1",
       "why": "Same logic: the same property under the port's name"
+    },
+    "XmlProcessingException.setAlreadyReported": {
+      "diff": "84a954f3c9",
+      "why": "Same logic: the exception's property"
     }
   },
   "net/sf/saxon/trans/XmlProcessingIncident.java": {
@@ -15831,6 +16125,10 @@
       "diff": "22d3693119",
       "why": "Pairing: the Java's delegating constructor is matched to the C# one holding the body"
     },
+    "RuleManager.getAllNamedModes": {
+      "diff": "6f0837bedf",
+      "why": "Same logic: the dictionary's Values"
+    },
     "RuleManager.getStylesheetPackage": {
       "diff": "4cff2394be",
       "why": "Same logic: the property's backing field"
@@ -15949,6 +16247,10 @@
       "diff": "a731036458",
       "why": "Same logic: null-coalescing"
     },
+    "ManualIterator.hasNext": {
+      "diff": "92c041ff94",
+      "why": "Same logic: the property"
+    },
     "ManualIterator.materialize": {
       "diff": "a731036458",
       "why": "Same logic: null-coalescing"
@@ -16019,6 +16321,10 @@
     }
   },
   "net/sf/saxon/tree/linked/DocumentImpl.java": {
+    "DocumentImpl.addNilledElement": {
+      "diff": "fc89c539eb",
+      "why": "Same logic: a collection expression for the new set"
+    },
     "DocumentImpl.compact": {
       "diff": "337c331445",
       "why": "Same logic: a null-conditional call"
@@ -16062,6 +16368,10 @@
     "DocumentImpl.isTyped": {
       "diff": "f2dd03ca2f",
       "why": "Same logic: a reference comparison, as the Java's"
+    },
+    "DocumentImpl.markTopWithinEntity": {
+      "diff": "35da19fafa",
+      "why": "Same logic: a collection expression for the new set"
     },
     "DocumentImpl.registerID": {
       "diff": "e04658c983",
@@ -16181,6 +16491,10 @@
       "diff": "2deb739fbb",
       "why": "Same logic: Where for the mapping iterator"
     },
+    "ParentNodeImpl.compact": {
+      "diff": "d488c5f075",
+      "why": "Same logic: Array.Copy for Arrays.copyOf"
+    },
     "ParentNodeImpl.getFirstChild": {
       "diff": "818e0e545f",
       "why": "Same logic: the same cases, written as a switch"
@@ -16188,6 +16502,10 @@
     "ParentNodeImpl.getNumberOfChildren": {
       "diff": "5c2f73213b",
       "why": "Same logic: the same cases, written as a switch"
+    },
+    "ParentNodeImpl.insertChildrenAt": {
+      "diff": "4bf6e7c48a",
+      "why": "Same logic: a lock for the tree's update; Array.Copy for System.arraycopy"
     },
     "ParentNodeImpl.replaceChildrenAt": {
       "diff": "55e60d593b",
@@ -16217,6 +16535,10 @@
     }
   },
   "net/sf/saxon/tree/tiny/TinyBuilder.java": {
+    "TinyBuilder.characters": {
+      "diff": "b4c68ef6d0",
+      "why": "Same logic: LinkSibling links the node"
+    },
     "TinyBuilder.comment": {
       "diff": "22a8dc0e14",
       "why": "Same logic: a helper links the sibling"
@@ -16387,6 +16709,14 @@
       "diff": "4be2157b07",
       "why": "Same logic, under a lock: a loop instead of Arrays.fill"
     },
+    "TinyTree.markDefaultedAttribute": {
+      "diff": "5a2d62099e",
+      "why": "Same logic: a collection expression for the new set"
+    },
+    "TinyTree.markTopWithinEntity": {
+      "diff": "3c9006a0b6",
+      "why": "Same logic: a collection expression for the new set"
+    },
     "TinyTree.registerID": {
       "diff": "2b28e6c47f",
       "why": "Same logic: ContainsKey for putIfAbsent"
@@ -16402,6 +16732,10 @@
     "TinyTree.setLineNumbering": {
       "diff": "4cd295506a",
       "why": "Same logic: a loop instead of Arrays.fill"
+    },
+    "TinyTree.setNilled": {
+      "diff": "f6e7d9cdb3",
+      "why": "Same logic: a collection expression for the new set"
     },
     "TinyTree.setSystemId": {
       "diff": "df60bff278",
@@ -16437,6 +16771,10 @@
     }
   },
   "net/sf/saxon/tree/util/Navigator.java": {
+    "Navigator.AncestorIterator.next": {
+      "diff": "40108d09d2",
+      "why": "Same logic: null-conditional"
+    },
     "Navigator.FollowingIterator.next": {
       "diff": "bea31d88cc",
       "why": "Same logic: a loop for the tail call"
@@ -16525,6 +16863,10 @@
       "diff": "95487acb6a",
       "why": "Same logic: a pattern"
     },
+    "AbstractNodeWrapper.hashCode": {
+      "diff": "f25b2841c5",
+      "why": "Same logic: the hash code's property"
+    },
     "AbstractNodeWrapper.saveLocation": {
       "diff": "91fc9e282d",
       "why": "Same logic: returns this"
@@ -16562,6 +16904,10 @@
     "RebasedNode.getSystemId": {
       "diff": "8387d985ba",
       "why": "Same logic: the mapping function kept on the document"
+    },
+    "RebasedNode.hashCode": {
+      "diff": "96d15fdccd",
+      "why": "Same logic: the hash code's property"
     },
     "RebasedNode.iterateAncestorAxis": {
       "diff": "e935d2d10c",
@@ -16685,9 +17031,41 @@
       "diff": "6a40001fdb",
       "why": "Same logic: the iterator disposed"
     },
+    "SpaceStrippedNode.hashCode": {
+      "diff": "96d15fdccd",
+      "why": "Same logic: the hash code's property"
+    },
     "SpaceStrippedNode.isPreservedNode": {
       "diff": "9caaa306cb",
       "why": "Same logic for Saxon-HE: assertions are Saxon-EE; a null type is simple"
+    },
+    "SpaceStrippedNode.iterateAncestorAxis": {
+      "diff": "43732d5310",
+      "why": "Same logic: Strip makes the stripping iterator over the document wrapper"
+    },
+    "SpaceStrippedNode.iterateAncestorOrSelfAxis": {
+      "diff": "afeaeed601",
+      "why": "Same logic: Strip makes the stripping iterator over the document wrapper"
+    },
+    "SpaceStrippedNode.iterateChildAxis": {
+      "diff": "ba4f7596a6",
+      "why": "Same logic: Strip makes the stripping iterator over the document wrapper"
+    },
+    "SpaceStrippedNode.iterateDescendantAxis": {
+      "diff": "2e4636253e",
+      "why": "Same logic: Strip makes the stripping iterator over the document wrapper"
+    },
+    "SpaceStrippedNode.iterateDescendantOrSelfAxis": {
+      "diff": "920af79888",
+      "why": "Same logic: Strip makes the stripping iterator over the document wrapper"
+    },
+    "SpaceStrippedNode.iterateFollowingAxis": {
+      "diff": "5f873ce0ef",
+      "why": "Same logic: Strip makes the stripping iterator over the document wrapper"
+    },
+    "SpaceStrippedNode.iterateFollowingOrSelfAxis": {
+      "diff": "138d0e0cb9",
+      "why": "Same logic: Strip makes the stripping iterator over the document wrapper"
     },
     "SpaceStrippedNode.iterateFollowingSiblingAxis": {
       "diff": "ebd64375a9",
@@ -16697,6 +17075,18 @@
       "diff": "58fd04f6b2",
       "why": "Same logic: a space-stripped parent strips the siblings, otherwise the node alone"
     },
+    "SpaceStrippedNode.iterateParentAxis": {
+      "diff": "014e3b9fc9",
+      "why": "Same logic: Strip makes the stripping iterator over the document wrapper"
+    },
+    "SpaceStrippedNode.iteratePrecedingAxis": {
+      "diff": "a5ae6bff32",
+      "why": "Same logic: Strip makes the stripping iterator over the document wrapper"
+    },
+    "SpaceStrippedNode.iteratePrecedingOrSelfAxis": {
+      "diff": "4ff1ac1450",
+      "why": "Same logic: Strip makes the stripping iterator over the document wrapper"
+    },
     "SpaceStrippedNode.iteratePrecedingSiblingAxis": {
       "diff": "f5c348fb0d",
       "why": "Same logic: a type pattern for the cast and null check; the stripping iterator made by a helper"
@@ -16704,6 +17094,10 @@
     "SpaceStrippedNode.iteratePrecedingSiblingOrSelfAxis": {
       "diff": "ef1b04dd4f",
       "why": "Same logic: a space-stripped parent strips the siblings, otherwise the node alone"
+    },
+    "SpaceStrippedNode.iterateSelfAxis": {
+      "diff": "fe553c6974",
+      "why": "Same logic: Strip makes the stripping iterator over the document wrapper"
     },
     "SpaceStrippedNode.makeWrapper": {
       "diff": "ec583c4002",
@@ -16726,6 +17120,10 @@
     "VirtualCopy.getPublicId": {
       "diff": "24fa5b4825",
       "why": "Same logic: the original is never null (the constructor checks it)"
+    },
+    "VirtualCopy.getSystemId": {
+      "diff": "cf3bfbd7a6",
+      "why": "Same logic: a delegate for the Supplier"
     },
     "VirtualCopy.saveLocation": {
       "diff": "91fc9e282d",
@@ -16770,6 +17168,10 @@
     "AnyItemType.explainMismatch": {
       "diff": "25e4f3ad81",
       "why": "Same logic: no explanation, null for the Java's Optional.empty()"
+    },
+    "AnyItemType.getCoercionPlan": {
+      "diff": "adf8f2a793",
+      "why": "Same logic: the coercion plan's qualified name"
     },
     "AnyItemType.getPrimitiveItemType": {
       "diff": "91fc9e282d",
@@ -16848,6 +17250,10 @@
     "BuiltInAtomicType.getValidationStatus": {
       "diff": "bd1eeabf21",
       "why": "Same logic: an enum value"
+    },
+    "BuiltInAtomicType.hasSubType": {
+      "diff": "f585b3aada",
+      "why": "Same logic: reference equality; ordinal comparison; SaxonType.IsSubType for Subsumption.derivesFrom"
     },
     "BuiltInAtomicType.isAbstract": {
       "diff": "70c1577908",
@@ -16950,6 +17356,10 @@
     "ChoiceItemType.explainMismatch": {
       "diff": "25e4f3ad81",
       "why": "Same logic: no explanation, null for the Java's Optional.empty()"
+    },
+    "ChoiceItemType.getCoercionPlan": {
+      "diff": "52a6843d90",
+      "why": "Same logic: the coercion plan's qualified name"
     },
     "ChoiceItemType.getUType": {
       "diff": "fcb48c082c",
@@ -17403,6 +17813,10 @@
       "diff": "f92ccdbad1",
       "why": "Same logic: the same cases, written as a switch"
     },
+    "UType.getUType#2": {
+      "diff": "83ef76dcf3",
+      "why": "Same logic: a for loop"
+    },
     "UType.toItemType#2": {
       "diff": "367fad6fc2",
       "why": "Real port gap fixed: the numeric UType gives xs:numeric (NumericType), as in the Java"
@@ -17435,6 +17849,10 @@
       "diff": "7e5284ef77",
       "why": "Mispaired: the port has no (message, location) constructor; callers set the location afterwards"
     },
+    "ValidationException.ValidationException#4": {
+      "diff": "c371acb336",
+      "why": "Port gap fixed: the exception's location is the failure, as in the Java (PortGapTests.AValidationFailuresExceptionHasTheFailuresLocation)"
+    },
     "ValidationException.getValidationFailure": {
       "diff": "5a312e1cbc",
       "why": "Same logic: an object initializer"
@@ -17449,9 +17867,17 @@
       "diff": "53f1397258",
       "why": "Same logic: XPathException's getLocator() is the Location property"
     },
+    "ValidationFailure.getLocator": {
+      "diff": "91fc9e282d",
+      "why": "Same logic: returns this (port gap fixed with ValidationException#4)"
+    },
     "ValidationFailure.getValidationLocationText": {
       "diff": "c0ea254bbf",
       "why": "Not ported yet: validation paths (the property's remarks); it gives \"\""
+    },
+    "ValidationFailure.makeException": {
+      "diff": "1820d56fb0",
+      "why": "Same logic: the error code property under the port's name (port gap fixed with ValidationException#4: the kept exception gets the failure's location)"
     },
     "ValidationFailure.setErrorCode": {
       "diff": "b5ad0af6c3",
@@ -17530,6 +17956,10 @@
     "SequenceCoercer.getCoercionPlan": {
       "diff": "b2e24b58c3",
       "why": "Same logic: null-coalescing; the identity plan is shared"
+    },
+    "SequenceCoercer.getRoleDiagnostic": {
+      "diff": "7bf4fe9d9d",
+      "why": "Same logic: a delegate for the Supplier"
     },
     "SequenceCoercer.simplify": {
       "diff": "2d4146c719",
@@ -17638,6 +18068,10 @@
     "XNodeType.asXNodeTest": {
       "diff": "91fc9e282d",
       "why": "Same logic: returns this"
+    },
+    "XNodeType.getCoercionPlan": {
+      "diff": "acc5013568",
+      "why": "Same logic: the coercion plan's qualified name"
     }
   },
   "net/sf/saxon/value/AtomicValue.java": {
@@ -17661,6 +18095,10 @@
       "diff": "67f6e6bfc6",
       "why": "Same logic: a reference comparison, as the Java's"
     },
+    "AtomicValue.itemAt": {
+      "diff": "cb9b8751af",
+      "why": "Same logic: an atomic value's head is itself"
+    },
     "AtomicValue.iterator": {
       "diff": "65dd6a451b",
       "why": "Same logic: a MonoIterator over itself is a one-item iterator method"
@@ -17674,6 +18112,10 @@
     "Base64BinaryValue.decodeChar": {
       "diff": "37e9e1ee20",
       "why": "Same logic: a conditional expression"
+    },
+    "Base64BinaryValue.getPrimitiveStringValue": {
+      "diff": "ae5001da40",
+      "why": "Same logic: the port's names"
     }
   },
   "net/sf/saxon/value/BigDecimalValue.java": {
@@ -17684,6 +18126,10 @@
     "BigDecimalValue.BigDecimalValue#4": {
       "diff": "a5d2457536",
       "why": "Same logic: NaN and infinity are tested first instead of catching the exception; the Java's double string"
+    },
+    "BigDecimalValue.asSubscript": {
+      "diff": "084ceda3b9",
+      "why": "Same logic: ToLong doesn't throw for a whole number within the int range"
     },
     "BigDecimalValue.castableAsDecimal": {
       "diff": "e27c26a4ef",
@@ -17709,9 +18155,17 @@
       "diff": "e22be2a321",
       "why": "Same logic: the error code in the constructor"
     },
+    "BigDecimalValue.parse": {
+      "diff": "d4f3112c12",
+      "why": "Same logic: foreach; a range pattern; the loop condition joined; the invariant culture"
+    },
     "BigDecimalValue.round#2": {
       "diff": "70c8dae0ac",
       "why": "Same logic: each rounding rule maps to the same rounding mode"
+    },
+    "BigDecimalValue.signum": {
+      "diff": "9fe85bbff8",
+      "why": "Same logic: the property"
     },
     "BigDecimalValue.transitiveCompareTo": {
       "diff": "d558eccf8f",
@@ -17829,6 +18283,10 @@
     }
   },
   "net/sf/saxon/value/CalendarValue.java": {
+    "CalendarValue.identityHashCode": {
+      "diff": "8a4a560dce",
+      "why": "Same logic: the hash code's property"
+    },
     "CalendarValue.subtract": {
       "diff": "117bbc41ca",
       "why": "Same logic: the caller passes the implicit timezone, MissingTimezone when there is no context"
@@ -17929,6 +18387,10 @@
       "diff": "23779003c2",
       "why": "Same logic: the error code passed to the constructor"
     },
+    "DateValue.compareTo": {
+      "diff": "31044f7270",
+      "why": "Same logic: a filtered catch"
+    },
     "DateValue.getDayWithinYear": {
       "diff": "6517452044",
       "why": "Same logic: one expression"
@@ -17951,6 +18413,10 @@
     }
   },
   "net/sf/saxon/value/DayTimeDurationValue.java": {
+    "DayTimeDurationValue.add": {
+      "diff": "36332eb16f",
+      "why": "Same logic: the port's names"
+    },
     "DayTimeDurationValue.divide": {
       "diff": "bd01ec1804",
       "why": "Same logic: the constructor can't fail (the base doesn't check the seconds), so there's nothing to catch"
@@ -17982,9 +18448,17 @@
     "DayTimeDurationValue.toString": {
       "diff": "a62da44782",
       "why": "Same logic: string concatenation calls ToString"
+    },
+    "DayTimeDurationValue.withMetadata": {
+      "diff": "15ad5ac62d",
+      "why": "Same logic: the port's names"
     }
   },
   "net/sf/saxon/value/DoubleValue.java": {
+    "DoubleValue.ceiling": {
+      "diff": "373c6faf30",
+      "why": "Same logic: JavaNumbers.Ceiling for Math.ceil"
+    },
     "DoubleValue.hashCode": {
       "diff": "c5b116dad0",
       "why": "Same logic: JavaNumbers.DoubleHashCode for Double.hashCode"
@@ -18018,6 +18492,10 @@
     "DurationValue.badDuration#2": {
       "diff": "5ce853fde4",
       "why": "Same logic: the constructor with the code"
+    },
+    "DurationValue.equals": {
+      "diff": "81c37e9c6d",
+      "why": "Same logic: one expression"
     },
     "DurationValue.getDaysHoursMinutesAndSeconds": {
       "diff": "f33b29a3df",
@@ -18059,6 +18537,10 @@
     }
   },
   "net/sf/saxon/value/FloatValue.java": {
+    "FloatValue.ceiling": {
+      "diff": "99a1b2bff6",
+      "why": "Same logic: JavaNumbers.Ceiling for Math.ceil"
+    },
     "FloatValue.compareTo": {
       "diff": "7c8013d511",
       "why": "Same logic: the same cases, written as a switch"
@@ -18075,6 +18557,10 @@
       "diff": "22931ab593",
       "why": "Same logic: a negative bit pattern has the sign bit set"
     },
+    "FloatValue.round": {
+      "diff": "ff53a01c43",
+      "why": "Same logic: JavaNumbers.Round for Math.round; the early returns joined"
+    },
     "FloatValue.round#2": {
       "diff": "ef65ea7d0d",
       "why": "Same logic: one expression"
@@ -18088,6 +18574,10 @@
     "FloatingPointConverter.appendInt": {
       "diff": "09b15ebcc4",
       "why": "Same logic: the unrolled digit appends are int.ToString(InvariantCulture), including int.MinValue"
+    },
+    "FloatingPointConverter.fppfppBig": {
+      "diff": "4bfd99d0dc",
+      "why": "Same logic: BigInteger operators; Remainder for mod, as both are non-negative"
     },
     "FloatingPointConverter.fppfppExponential": {
       "diff": "89e9516636",
@@ -18343,6 +18833,10 @@
       "diff": "8684e54024",
       "why": "Same logic: an empty string for a null ToString"
     },
+    "ObjectValue.hashCode": {
+      "diff": "d0da6157f9",
+      "why": "Same logic: the hash code's property"
+    },
     "ObjectValue.toShortString": {
       "diff": "a077ba5754",
       "why": "Same logic for .NET: the type's full name and name for Java's class names"
@@ -18459,6 +18953,10 @@
       "diff": "b06a98fb9f",
       "why": "Same logic: foreach over the code points"
     },
+    "StringValue.length32": {
+      "diff": "46b522b963",
+      "why": "Same logic: the property"
+    },
     "StringValue.makeStringValue": {
       "diff": "c9e5683db8",
       "why": "Same logic: string.IsNullOrEmpty"
@@ -18503,6 +19001,10 @@
       "diff": "8d4e2f711d",
       "why": "Same logic: IsWhite is the same table test"
     },
+    "Whitespace.isWhite": {
+      "diff": "6f8759146c",
+      "why": "Same logic: a char can't be negative in Java; the C# takes an int"
+    },
     "Whitespace.normalize": {
       "diff": "8c53899775",
       "why": "Same logic: foreach over the tokens"
@@ -18524,6 +19026,10 @@
     "YearMonthDurationValue.getLengthInMonths": {
       "diff": "ea641a134a",
       "why": "Same logic: the property's backing field"
+    },
+    "YearMonthDurationValue.withMetadata": {
+      "diff": "43ac37a25f",
+      "why": "Same logic: the port's names"
     }
   },
   "net/sf/saxon/z/IntArraySet.java": {
@@ -18550,6 +19056,10 @@
     "IntArraySet.make": {
       "diff": "d391c0eb9a",
       "why": "Same logic: Array.Copy"
+    },
+    "IntArraySet.toString": {
+      "diff": "a4358a098f",
+      "why": "Same logic: the invariant culture"
     }
   },
   "net/sf/saxon/z/IntBlockSet.java": {
@@ -18560,6 +19070,10 @@
     "IntBlockSet.equals": {
       "diff": "125b85c348",
       "why": "Documented: Equals(object) is reference equality for int sets, which are mutable; SetEquals compares contents (ARCHITECTURE.md)"
+    },
+    "IntBlockSet.size": {
+      "diff": "19639341e7",
+      "why": "Java bug the port fixes: SAXON-BUGS.md 37"
     },
     "IntBlockSet.toString": {
       "diff": "c673ffd195",
@@ -18576,6 +19090,10 @@
     "IntEmptySet.EmptyIntIterator.next": {
       "diff": "02794ee7af",
       "why": "Same logic: the port shares expr.sort's EmptyIntIterator; Next may only be called after HasNext answers true, so its value is never seen"
+    },
+    "IntEmptySet.containsAll": {
+      "diff": "c837041943",
+      "why": "Same logic: the parameter is typed"
     },
     "IntEmptySet.copy": {
       "diff": "91fc9e282d",
@@ -18620,6 +19138,10 @@
     "IntRangeSet.IntRangeSet": {
       "diff": "7e558fa4ed",
       "why": "Same logic: the counts and hash code are field initializers"
+    },
+    "IntRangeSet.IntRangeSet#2": {
+      "diff": "6f6415d218",
+      "why": "Same logic: Array.Copy; the count is copied too"
     },
     "IntRangeSet.copy": {
       "diff": "01970e43cf",

@@ -7,6 +7,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Saxon.Api;
+using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Value;
@@ -20,10 +21,10 @@ namespace Saxon.Type;
 /// </summary>
 /// <remarks>
 /// Not yet ported: the invalid node, offending nodes and paths (<c>om</c>, <c>tree</c>), and
-/// the <c>Location</c> and <c>Invalidity</c> interfaces; the location is kept as plain
-/// properties.
+/// the <c>Invalidity</c> interface. The failure is its own location, as in the Java, so an
+/// exception made from it has the failure's location.
 /// </remarks>
-public class ValidationFailure : IConversionResult
+public class ValidationFailure : IConversionResult, ILocation
 {
     private ValidationException? _exception;
     private bool _errorHasBeenReported;
@@ -128,6 +129,12 @@ public class ValidationFailure : IConversionResult
     /// <summary>The column of the error, or -1.</summary>
     public int ColumnNumber { get; set; } = -1;
 
+    /// <summary>The failure itself, which is its location.</summary>
+    public ILocation Locator => this;
+
+    /// <summary>A copy of the failure's location.</summary>
+    public ILocation SaveLocation() => new Loc(this);
+
     /// <summary>Copies a location's public and system identifiers, line and column (nothing if it's null).</summary>
     public void SetLocator(ILocation? locator)
     {
@@ -168,6 +175,7 @@ public class ValidationFailure : IConversionResult
     {
         if (_exception is not null)
         {
+            _exception.MaybeSetLocation(this);
             return _exception;
         }
         var ve = new ValidationException(this);
