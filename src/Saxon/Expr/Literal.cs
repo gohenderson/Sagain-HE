@@ -112,6 +112,10 @@ public class Literal : Expression
         {
             return atomic.UType;
         }
+        if (value is IFunctionItem)
+        {
+            return UType.Function;
+        }
         return base.GetStaticUType(contextItemType);
     }
 

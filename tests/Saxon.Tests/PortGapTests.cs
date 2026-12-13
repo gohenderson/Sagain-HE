@@ -761,6 +761,61 @@ public class PortGapTests
             };
     }
 
+    [Fact]
+    public void AFunctionItemLiteralHasTheFunctionUType()
+    {
+        // Java Literal.getStaticUType gives UType.FUNCTION for a function item (a map here),
+        // where Expression.getStaticUType would give UType.ANY.
+        var literal = Literal.MakeLiteral(Saxon.Ma.Map.EmptyMap.GetInstance(31));
+        Assert.Equal(UType.Function, literal.GetStaticUType(UType.Any));
+    }
+
+    [Fact]
+    public void ADisabledFunctionIsNotAvailableToFunctionLookup()
+    {
+        // Java FunctionLookup.lookup gives null for a function disabled in the configuration.
+        // The Java reference gives false for upper-case and true for lower-case.
+        var proc = new Processor();
+        proc.Implementation.DisableFunction(new StructuredQName("", NamespaceUri.Fn, "upper-case"));
+        var xc = proc.NewXPathCompiler();
+        Assert.Equal("false", xc.Evaluate(
+            "exists(function-lookup(QName('http://www.w3.org/2005/xpath-functions', 'upper-case'), 1))", null).ToString());
+        Assert.Equal("true", xc.Evaluate(
+            "exists(function-lookup(QName('http://www.w3.org/2005/xpath-functions', 'lower-case'), 1))", null).ToString());
+    }
+
+    [Fact]
+    public void ADisabledFunctionIsNotAvailableToFunctionAvailable()
+    {
+        // Java FunctionAvailable.makeOptimizedFunctionCall (literal arguments) and
+        // isFunctionAvailable (computed ones) give false for a function disabled in the
+        // configuration. The Java reference gives <r s="false" d="false" d1="false" l="true"/>.
+        var proc = new Processor();
+        proc.Implementation.DisableFunction(new StructuredQName("", NamespaceUri.Fn, "upper-case"));
+        var xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>"
+                  + "<xsl:output omit-xml-declaration='yes'/><xsl:param name='n' select=\"'upper-case'\"/>"
+                  + "<xsl:template name='xsl:initial-template'><r s=\"{function-available('upper-case')}\""
+                  + " d=\"{function-available($n)}\" d1=\"{function-available($n, 1)}\""
+                  + " l=\"{function-available(concat('lower-', 'case'))}\"/></xsl:template></xsl:stylesheet>";
+        var result = proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(xsl), null)).Load30().CallTemplate(null);
+        Assert.Equal("<r s=\"false\" d=\"false\" d1=\"false\" l=\"true\"/>", result.ToString());
+    }
+
+    [Fact]
+    public void AnArrayConstructorAfterASlashGivesAWarning()
+    {
+        // Java SlashExpression.typeCheck warns (SXWN9028) when the step after '/' is a square
+        // array constructor with one member. The Java reference warns for the first expression
+        // only.
+        var ev = new XPathEvaluator(new Configuration());
+        var warnings = new List<string?>();
+        ev.StaticContext.WarningHandler = (message, code, location) => warnings.Add(code);
+        ev.CreateExpression("//x/[@a]");
+        ev.CreateExpression("//x/[@a, @b]");
+        ev.CreateExpression("//x/*[@a]");
+        Assert.Equal(["SXWN9028"], warnings);
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

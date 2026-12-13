@@ -14,7 +14,6 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>XSLT's <c>function-available()</c>.</summary>
-/// <remarks>The port has no configuration-level list of disabled functions, so none is ever reported as disabled.</remarks>
 public class FunctionAvailable : SystemFunction
 {
     /// <summary>
@@ -52,6 +51,10 @@ public class FunctionAvailable : SystemFunction
                 .WithErrorOnBadSyntax("XTDE1400")
                 .WithErrorOnUnresolvedPrefix("XTDE1400");
             var functionName = qp.Parse(lexicalQName, env.DefaultFunctionNamespace);
+            if (env.Configuration.IsDisabledFunction(functionName))
+            {
+                return Literal.MakeLiteral(BooleanValue.False);
+            }
             var minArity = 0;
             var maxArity = 20;
             if (Arity == 2)
@@ -98,6 +101,10 @@ public class FunctionAvailable : SystemFunction
         catch (XPathException e)
         {
             throw e.WithErrorCode("XTDE1400").WithXPathContext(context);
+        }
+        if (context.Configuration.IsDisabledFunction(qName))
+        {
+            return false;
         }
         var lib = context.Controller?.Executable?.FunctionLibrary
                   ?? throw new XPathException("function-available() needs a stylesheet's function library", "XTDE1400", context);
