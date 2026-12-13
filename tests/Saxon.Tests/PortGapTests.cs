@@ -1444,6 +1444,19 @@ public class PortGapTests
         Assert.Equal(["XTSE3020"], errors.Select(e => e.ErrorCode?.LocalName));
     }
 
+    [Fact]
+    public void ADynamicCallOfCopyOfWithNoContextItemIsXpdy0002()
+    {
+        // Java CopyOfFn.call: copy-of#0 called with no context item fails with a
+        // NullPointerException on the Java reference (SAXON-BUGS.md 132), where snapshot#0 and
+        // name#0 give XPDY0002 "Context item for fn:... is absent". The port gave ().
+        var tr = Load("<xsl:sequence select='let $f := copy-of#0 return count($f())'/>");
+        var e = Assert.Throws<SaxonApiException>(() => tr.CallTemplate(null, new XdmDestination()));
+        Assert.Equal("XPDY0002", e.ErrorCode?.LocalName);
+        Assert.Contains("Context item for fn:copy-of is absent", e.Message, StringComparison.Ordinal);
+        Assert.Equal("1", Load("<xsl:variable name='d'><a/></xsl:variable><xsl:sequence select='let $f := copy-of#0 return count($d!$f())'/>").CallTemplate(null).ToString());
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);

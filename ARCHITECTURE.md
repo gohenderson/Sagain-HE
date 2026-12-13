@@ -1016,6 +1016,10 @@ reference build where it can be reached; details in [SAXON-BUGS.md](SAXON-BUGS.m
   absolute, and returns the escaped form, so `resolve-uri('http://x/a b')` gives
   `http://x/a%20b`, where nothing is to be percent-encoded; the port returns the URI as it
   was given.
+- `CopyOfFn.call` takes the context item as its input with no check, and `copy-of#0` isn't
+  registered as a context item accessor, so a dynamic call of `copy-of#0` with no context item
+  fails with a `NullPointerException`; the port raises XPDY0002 (132; the test is in
+  `PortGapTests`).
 
 ### `net.sf.saxon.lib` and `resource`: resources, and the unparsed-text functions
 
