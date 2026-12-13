@@ -2447,6 +2447,9 @@ Java bugs not kept:
 - `UseWhenFilter.processStaticVariable` fails with a `NullPointerException` for a static
   `xsl:variable` or `xsl:param` with no `name`; the port reports it as an invalid variable name
   (SAXON-BUGS.md, 128).
+- `MessageInstr.copy` leaves out `isAssert`, and every template rule's body is copied, so an
+  `xsl:assert` in a template rule acts as an `xsl:message`, even with assertions off at run
+  time; the port copies it (SAXON-BUGS.md, 129).
 
 ### `net.sf.saxon.expr.accum`: accumulators
 
@@ -3048,6 +3051,8 @@ each was checked against the Java reference build; details in [SAXON-BUGS.md](SA
 - A requested `supports-dynamic-evaluation` = false disables `xsl:evaluate` in the caller's
   configuration, for every later compilation (96); the port disables it for the one stylesheet.
 - With none of the stylesheet options, the error has no code (97); the port's is FOXT0002.
+- With no base output URI and no static base URI, a `post-process` function makes the
+  transform fail with a `NullPointerException` (130); the port passes it the empty string.
 
 ### `fn:path`, `stream-available` and Saxon's `doc` and `map-untyped-contains`
 

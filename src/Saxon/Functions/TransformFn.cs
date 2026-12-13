@@ -885,6 +885,7 @@ public class TransformFn : SystemFunction, ICallable
         {
             if (_postProcessor is not null)
             {
+                // With no base output URI, the Java's StringValue of null fails (SAXON-BUGS.md, 130).
                 result = _postProcessor.Call(_context!.NewCleanContext(), [new StringValue(uri ?? ""), result]);
             }
             return result.Materialize();

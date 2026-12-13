@@ -145,6 +145,8 @@ a test (CLAUDE.md).
 | 126 | `value/IntegerValue.stringToInteger` | For a string of 17 or more characters, takes non-ASCII digits (such as Arabic-Indic ones) and a `-` after a `+`, which the short path and the XSD rules reject | [#192] | No |
 | 127 | `lib/SerializerFactory.injectCharacterMapExpander` | When the stylesheet has a character map but `use-character-maps` is empty, fails with `NullPointerException` | [#200] | No |
 | 128 | `style/UseWhenFilter.processStaticVariable` | A static `xsl:variable` or `xsl:param` with no `name` attribute fails with `NullPointerException` instead of a static error | [#201] | No |
+| 129 | `expr/instruct/MessageInstr.copy` | Leaves out `isAssert`, so an `xsl:assert` in a template rule (whose body is always copied) acts as an `xsl:message`: it fails with assertions turned off at run time, and the error names `xsl:message` | [#203] | No |
+| 130 | `functions/TransformFn.Deliverer.postProcess` | With no base output URI and no static base URI, a `post-process` function makes `fn:transform` fail with `NullPointerException` | [#203] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -432,6 +434,38 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   compilation fails with the static error "Invalid variable name:. Invalid QName {}" (FOCA0002),
   as for any other invalid name.
 - **Test:** `PortGapTests.AStaticVariableWithNoNameIsAStaticError`.
+- **Reported to Saxonica:** no.
+
+### 129. `MessageInstr.copy` turns an `xsl:assert` into an `xsl:message`
+
+- **Java:** `expr/instruct/MessageInstr.java`, `copy`, lines 124-128.
+- **What goes wrong:** the copy is made with the constructor, which doesn't take `isAssert`, and
+  `copy` doesn't set it. `XSLTemplate.compileTemplateRule` always copies a template rule's
+  body, so an `xsl:assert` in any template rule becomes an `xsl:message`: it fails even when
+  the transformer's assertions are turned off (`setAssertionsEnabled(false)`), and the error
+  says "Processing terminated by xsl:message".
+- **Confirmed:** on the Java reference build: a stylesheet compiled with assertions enabled,
+  whose template rule for `.` holds `<xsl:assert test=". gt 5">too small</xsl:assert>`, run
+  with `Xslt30Transformer.setAssertionsEnabled(false)` on `apply-templates select="1"`, fails
+  with "XTMM9001 Processing terminated by xsl:message", as it does with assertions on.
+- **Port:** `MessageInstr.Copy` copies `isAssert`, so with assertions off the template rule
+  writes `<a/>`, and with them on the error says "Processing terminated by xsl:assert".
+- **Test:** `PortGapTests.AnAssertInATemplateRuleKeepsBeingAnAssert`.
+- **Reported to Saxonica:** no.
+
+### 130. `TransformFn.Deliverer.postProcess` fails with no base output URI
+
+- **Java:** `functions/TransformFn.java`, `Deliverer.postProcess`, line 1187.
+- **What goes wrong:** the base output URI is passed to the `post-process` function as
+  `new StringValue(uri)`. With no `base-output-uri` option, `fn:transform` falls back to the
+  static base URI, which can be absent (an s9api `XQueryCompiler` with no base URI), and the
+  `StringValue` of null fails with a `NullPointerException`.
+- **Confirmed:** on the Java reference build: a query compiled by an `XQueryCompiler` with no
+  base URI, calling `transform` with `stylesheet-text`, `initial-template` and
+  `'post-process': function($u, $r) {$u}`, fails with "Cannot invoke CharSequence.length()
+  because chars is null" from `TransformFn.java:1187`.
+- **Port:** `Deliverer.PostProcess` passes the empty string for an absent URI.
+- **Test:** `PortGapTests.TransformPostProcessGetsAnEmptyUriWithNoBaseOutputUri`.
 - **Reported to Saxonica:** no.
 
 ### 11. `SequenceExtent.Of.subsequence` throws for a negative length
@@ -2286,3 +2320,4 @@ owner of this repository.
 [#192]: https://github.com/gohenderson/Sagain-HE/pull/192
 [#200]: https://github.com/gohenderson/Sagain-HE/pull/200
 [#201]: https://github.com/gohenderson/Sagain-HE/pull/201
+[#203]: https://github.com/gohenderson/Sagain-HE/pull/203

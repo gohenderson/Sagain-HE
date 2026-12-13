@@ -1361,6 +1361,47 @@ public class PortGapTests
         Assert.StartsWith("Invalid variable name", error.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void AnAssertInATemplateRuleKeepsBeingAnAssert()
+    {
+        // Java MessageInstr.copy (bug 129) leaves out isAssert, and every template rule's body is
+        // copied, so an xsl:assert there becomes an xsl:message: it fails even when the
+        // transformer's assertions are off, and the error names xsl:message. The port copies it.
+        var compiler = _proc.NewXsltCompiler();
+        compiler.AssertionsEnabled = true;
+        var exec = compiler.Compile(new StreamSource(new StringReader(
+            "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
+            "<xsl:output omit-xml-declaration='yes'/>" +
+            "<xsl:template name='xsl:initial-template'><xsl:apply-templates select='1'/></xsl:template>" +
+            "<xsl:template match='.'><xsl:assert test='. gt 5'>too small</xsl:assert><a/></xsl:template>" +
+            "</xsl:stylesheet>"), null));
+        var off = exec.Load30();
+        off.AssertionsEnabled = false;
+        var sw = new StringWriter();
+        off.CallTemplate(null, off.NewSerializer(sw));
+        Assert.Equal("<a/>", sw.ToString());
+
+        var on = exec.Load30();
+        on.MessageListener = _ => { };
+        var ex = Assert.Throws<SaxonApiException>(() => on.CallTemplate(null, on.NewSerializer(new StringWriter())));
+        Assert.Contains("xsl:assert", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TransformPostProcessGetsAnEmptyUriWithNoBaseOutputUri()
+    {
+        // Java TransformFn.Deliverer.postProcess (bug 130) wraps the base output URI in a
+        // StringValue, and with no base output URI and no static base URI it's null, so the Java
+        // fails with a NullPointerException. The port passes the post-process function "".
+        var query = _proc.NewXQueryCompiler().Compile(
+            "string(transform(map{'stylesheet-text':'<xsl:stylesheet version=\"3.0\" " +
+            "xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template name=\"xsl:initial-template\">" +
+            "<a/></xsl:template></xsl:stylesheet>', " +
+            "'initial-template':QName('http://www.w3.org/1999/XSL/Transform','initial-template'), " +
+            "'post-process':function($u, $r){ 'uri=' || $u }})?output)");
+        Assert.Equal("uri=", query.Load().EvaluateSingle()!.ToString());
+    }
+
     private sealed class ListReporter(List<IXmlProcessingError> list) : IErrorReporter
     {
         public void Report(IXmlProcessingError processingError) => list.Add(processingError);
