@@ -3008,26 +3008,33 @@ public class XPathParser
         {
             sb.Append(". ").Append(reason);
         }
-        var existsWithDifferentArity = false;
-        for (var i = 0; i < arguments.Length + 5; i++)
+        if (_env.Configuration.AllowExternalFunctions)
         {
-            if (i != arguments.Length && _env.FunctionLibrary.IsAvailable(new SymbolicName.F(functionName, i), 31))
+            var existsWithDifferentArity = false;
+            for (var i = 0; i < arguments.Length + 5; i++)
             {
-                existsWithDifferentArity = true;
-                break;
+                if (i != arguments.Length && _env.FunctionLibrary.IsAvailable(new SymbolicName.F(functionName, i), 31))
+                {
+                    existsWithDifferentArity = true;
+                    break;
+                }
             }
-        }
-        if (existsWithDifferentArity)
-        {
-            sb.Append(". The namespace URI and local name are recognized, but the number of arguments is wrong");
+            if (existsWithDifferentArity)
+            {
+                sb.Append(". The namespace URI and local name are recognized, but the number of arguments is wrong");
+            }
+            else
+            {
+                var supplementary = GetMissingFunctionExplanation(functionName);
+                if (supplementary is not null)
+                {
+                    sb.Append(". ").Append(supplementary);
+                }
+            }
         }
         else
         {
-            var supplementary = GetMissingFunctionExplanation(functionName);
-            if (supplementary is not null)
-            {
-                sb.Append(". ").Append(supplementary);
-            }
+            sb.Append(". External function calls have been disabled");
         }
         if (_env.IsInBackwardsCompatibleMode)
         {
