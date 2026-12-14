@@ -109,13 +109,24 @@ internal class DocumentNodeType : XNodeType, IEquatable<DocumentNodeType>
     /// A document test with the element test normalized: a document test, a choice of document
     /// tests if the element test becomes a choice, otherwise this test.
     /// </summary>
-    public override IItemType NormalizeItemType() => ElementTest.NormalizeItemType() switch
+    public override IItemType NormalizeItemType()
     {
-        XNodeType x2 => new DocumentNodeType(x2),
-        ChoiceItemType c2 => new ChoiceItemType(
-            c2.MemberTypes.Select(IItemType (it) => new DocumentNodeType((XNodeType)it)).ToList()),
-        _ => this,
-    };
+        var t2 = ElementTest.NormalizeItemType();
+        if (t2 is XNodeType x2)
+        {
+            return new DocumentNodeType(x2);
+        }
+        if (t2 is ChoiceItemType c2)
+        {
+            var members = new List<IItemType>();
+            foreach (var it in c2.MemberTypes)
+            {
+                members.Add(new DocumentNodeType((XNodeType)it));
+            }
+            return new ChoiceItemType(members);
+        }
+        return this;
+    }
 
     /// <summary>
     /// Why the item doesn't match: text node children, more than one element, or an element

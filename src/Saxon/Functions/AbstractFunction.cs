@@ -53,8 +53,22 @@ public abstract class AbstractFunction : IFunctionItem
     public virtual bool IsSequenceVariadic => false;
 
     /// <summary>The required type of each argument.</summary>
-    public virtual SequenceType[] ArgumentTypes =>
-        FunctionItemType.ArgumentTypes ?? Enumerable.Repeat(SequenceType.AnySequence, Arity).ToArray();
+    public virtual SequenceType[] ArgumentTypes
+    {
+        get
+        {
+            if (FunctionItemType.ArgumentTypes is { } argumentTypes)
+            {
+                return argumentTypes;
+            }
+            var argTypes = new SequenceType[Arity];
+            for (var i = 0; i < argTypes.Length; i++)
+            {
+                argTypes[i] = SequenceType.AnySequence;
+            }
+            return argTypes;
+        }
+    }
 
     /// <summary>The declared type of the result.</summary>
     public virtual SequenceType ResultType => FunctionItemType.ResultType;

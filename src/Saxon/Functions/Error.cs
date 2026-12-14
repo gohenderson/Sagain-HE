@@ -67,7 +67,8 @@ internal class Error : SystemFunction
                 if (root is INodeInfo node && node.NodeKind == SaxonType.Document)
                 {
                     var test = NamedXNodeType.Make(SaxonType.Element, NamespaceUri.Null, "error", context.Configuration);
-                    var errorElement = node.Children((INodePredicate)test).FirstOrDefault();
+                    var iter = node.IterateChildAxis(test);
+                    var errorElement = (INodeInfo?)iter.Next();
                     if (errorElement is not null)
                     {
                         var module = errorElement.GetAttributeValue(NamespaceUri.Null, "module");

@@ -52,12 +52,16 @@ internal class CollatingFunctionFree : SystemFunction
                 visitor.StaticContext.IssueWarning(
                     "Cannot resolve relative collation URI " + coll, "SXWN9034", c.Location);
             }
-            return BindCollation(coll).MakeFunctionCall(arguments.Take(arguments.Length - 1).ToArray());
+            var newArgs = new Expression[arguments.Length - 1];
+            Array.Copy(arguments, 0, newArgs, 0, newArgs.Length);
+            return BindCollation(coll).MakeFunctionCall(newArgs);
         }
         else if (Literal.IsEmptySequence(c))
         {
             var coll = visitor.StaticContext.DefaultCollationName;
-            return BindCollation(coll).MakeFunctionCall(arguments.Take(arguments.Length - 1).ToArray());
+            var newArgs = new Expression[arguments.Length - 1];
+            Array.Copy(arguments, 0, newArgs, 0, newArgs.Length);
+            return BindCollation(coll).MakeFunctionCall(newArgs);
         }
         return null;
     }

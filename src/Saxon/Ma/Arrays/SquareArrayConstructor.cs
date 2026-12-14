@@ -39,7 +39,11 @@ internal class SquareArrayConstructor : Expression, IPingable
         {
             AdoptChildExpression(e);
         }
-        _operanda = children.Select(e => new Operand(this, e, OperandRole.Navigate)).ToArray();
+        _operanda = new Operand[children.Count];
+        for (var i = 0; i < _operanda.Length; i++)
+        {
+            _operanda[i] = new Operand(this, children[i], OperandRole.Navigate);
+        }
     }
 
     /// <summary>The number of members.</summary>
@@ -102,9 +106,12 @@ internal class SquareArrayConstructor : Expression, IPingable
 
     private Expression PreEvaluate(ExpressionVisitor visitor)
     {
-        if (_operanda.Any(o => o.ChildExpression is not Literal))
+        foreach (var o in _operanda)
         {
-            return this;
+            if (o.ChildExpression is not Literal)
+            {
+                return this;
+            }
         }
         try
         {
@@ -119,7 +126,11 @@ internal class SquareArrayConstructor : Expression, IPingable
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings)
     {
-        var m2 = _operanda.Select(o => o.ChildExpression.Copy(rebindings)).ToList();
+        var m2 = new List<Expression>(_operanda.Length);
+        foreach (var o in _operanda)
+        {
+            m2.Add(o.ChildExpression.Copy(rebindings));
+        }
         var b2 = new SquareArrayConstructor(m2);
         ExpressionTool.CopyLocationInfo(this, b2);
         return b2;
@@ -204,7 +215,11 @@ internal class SquareArrayConstructor : Expression, IPingable
         public override ItemEvaluator ElaborateForItem()
         {
             var expr = (SquareArrayConstructor)Expression;
-            var eagerEvaluators = expr._operanda.Select(o => o.ChildExpression.MakeElaborator().Eagerly()).ToList();
+            var eagerEvaluators = new List<ISequenceEvaluator>(expr._operanda.Length);
+            foreach (var o in expr._operanda)
+            {
+                eagerEvaluators.Add(o.ChildExpression.MakeElaborator().Eagerly());
+            }
             return context =>
             {
                 var members = new List<IGroundedValue>(eagerEvaluators.Count);

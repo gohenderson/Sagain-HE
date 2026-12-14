@@ -118,13 +118,30 @@ internal class ChoiceItemType : IItemType
 
     /// <summary>Whether some member type satisfies a condition.</summary>
     /// <param name="condition">The condition.</param>
-    public bool SomeMemberTypeSatisfies(Func<IItemType, bool> condition) => MemberTypes.Any(condition);
+    public bool SomeMemberTypeSatisfies(Func<IItemType, bool> condition)
+    {
+        foreach (var member in MemberTypes)
+        {
+            if (condition(member))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <summary>The choice without the members that satisfy a condition (or the one member left).</summary>
     /// <param name="condition">The condition.</param>
     public IItemType Eliminating(Func<IItemType, bool> condition)
     {
-        var newList = MemberTypes.Where(m => !condition(m)).ToList();
+        var newList = new List<IItemType>(MemberTypes.Count);
+        foreach (var member in MemberTypes)
+        {
+            if (!condition(member))
+            {
+                newList.Add(member);
+            }
+        }
         return newList.Count == 1 ? newList[0] : new ChoiceItemType(newList);
     }
 
@@ -153,7 +170,17 @@ internal class ChoiceItemType : IItemType
     public virtual string BasicAlphaCode => "U";
 
     /// <inheritdoc/>
-    public virtual bool Matches(IItem item) => MemberTypes.Any(m => m.Matches(item));
+    public virtual bool Matches(IItem item)
+    {
+        foreach (var member in MemberTypes)
+        {
+            if (member.Matches(item))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <inheritdoc/>
     public virtual IItemType PrimitiveItemType
@@ -222,7 +249,20 @@ internal class ChoiceItemType : IItemType
     public virtual IPlainType AtomizedItemType => BuiltInAtomicType.AnyAtomic;
 
     /// <inheritdoc/>
-    public virtual bool IsAtomizable => MemberTypes.Any(m => m.IsAtomizable);
+    public virtual bool IsAtomizable
+    {
+        get
+        {
+            foreach (var member in MemberTypes)
+            {
+                if (member.IsAtomizable)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     /// <inheritdoc/>
     public virtual double DefaultPriority
@@ -254,7 +294,16 @@ internal class ChoiceItemType : IItemType
         {
             foreach (var member in MemberTypes)
             {
-                if (!other.MemberTypes.Any(member.Equals))
+                var foundMatch = false;
+                foreach (var otherMember in other.MemberTypes)
+                {
+                    if (member.Equals(otherMember))
+                    {
+                        foundMatch = true;
+                        break;
+                    }
+                }
+                if (!foundMatch)
                 {
                     return false;
                 }
@@ -364,12 +413,22 @@ internal class ChoiceItemType : IItemType
 
     /// <summary>A choice of every kind of item: JNodes, each kind of XNode, functions and each primitive atomic type.</summary>
     public static readonly ChoiceItemType ChoiceOfAny =
-        new(new IItemType[] { Ma.JNode.AnyJNodeType.Instance }.Concat(XNodeMembers)
-            .Concat(new IItemType[] { AnyFunctionType.Instance }).Concat(AtomicMembers).ToArray());
+        new(Join([Ma.JNode.AnyJNodeType.Instance], XNodeMembers, [AnyFunctionType.Instance], AtomicMembers));
 
     /// <summary>A choice of every kind of GNode: JNodes and each kind of XNode.</summary>
     public static readonly ChoiceItemType ChoiceOfGNode =
-        new(new IItemType[] { Ma.JNode.AnyJNodeType.Instance }.Concat(XNodeMembers).ToArray());
+        new(Join([Ma.JNode.AnyJNodeType.Instance], XNodeMembers));
+
+    // The members, in order, of several lists of them.
+    private static IItemType[] Join(params IItemType[][] parts)
+    {
+        var members = new List<IItemType>();
+        foreach (var part in parts)
+        {
+            members.AddRange(part);
+        }
+        return members.ToArray();
+    }
 
     /// <summary>A choice of every kind of XNode.</summary>
     public static readonly ChoiceItemType ChoiceOfXNode = new(XNodeMembers);

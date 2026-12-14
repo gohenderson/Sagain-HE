@@ -104,9 +104,15 @@ public abstract class MapItem : MapOrArray
     }
 
     /// <summary>The entries, each as a single-entry map.</summary>
-    public ISequenceIterator Entries() =>
-        new ListIterator<IItem>(KeyValuePairs()
-            .Select(entry => (IItem)new SingleEntryMap(entry.Key, entry.Value, SpecVersion)).ToList());
+    public ISequenceIterator Entries()
+    {
+        var entries = new List<IItem>();
+        foreach (var entry in KeyValuePairs())
+        {
+            entries.Add(new SingleEntryMap(entry.Key, entry.Value, SpecVersion));
+        }
+        return new ListIterator<IItem>(entries);
+    }
 
     /// <summary>A map with an entry added, or replaced if the key is already there.</summary>
     /// <param name="key">The key.</param>

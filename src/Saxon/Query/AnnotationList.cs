@@ -83,8 +83,18 @@ public sealed class AnnotationList : IReadOnlyList<Annotation>
 
     /// <summary>The annotations in one namespace.</summary>
     /// <param name="ns">The namespace.</param>
-    public AnnotationList FilterByNamespace(NamespaceUri ns) =>
-        new AnnotationList(_list.Where(a => a.AnnotationQName.HasUri(ns)).ToList()).WithConfiguration(Configuration);
+    public AnnotationList FilterByNamespace(NamespaceUri ns)
+    {
+        var @out = new List<Annotation>();
+        foreach (var ann in _list)
+        {
+            if (ann.AnnotationQName.HasUri(ns))
+            {
+                @out.Add(ann);
+            }
+        }
+        return new AnnotationList(@out).WithConfiguration(Configuration);
+    }
 
     /// <inheritdoc/>
     public IEnumerator<Annotation> GetEnumerator() => _list.GetEnumerator();
@@ -102,14 +112,51 @@ public sealed class AnnotationList : IReadOnlyList<Annotation>
 
     /// <summary>Whether there is an annotation with a given name.</summary>
     /// <param name="name">The name.</param>
-    public bool Includes(StructuredQName name) => _list.Any(a => a.AnnotationQName.Equals(name));
+    public bool Includes(StructuredQName name)
+    {
+        foreach (var a in _list)
+        {
+            if (a.AnnotationQName.Equals(name))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <summary>Whether there is an annotation with a given local name, in any namespace.</summary>
     /// <param name="localName">The local name.</param>
-    public bool Includes(string localName) => _list.Any(a => a.AnnotationQName.LocalPart == localName);
+    public bool Includes(string localName)
+    {
+        foreach (var a in _list)
+        {
+            if (a.AnnotationQName.LocalPart == localName)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is AnnotationList other && _list.SequenceEqual(other._list);
+    public override bool Equals(object? obj) => obj is AnnotationList other && ListEquals(_list, other._list);
+
+    // The Java's List.equals: treat the annotation list as ordered.
+    private static bool ListEquals(List<Annotation> a, List<Annotation> b)
+    {
+        if (a.Count != b.Count)
+        {
+            return false;
+        }
+        for (var i = 0; i < a.Count; i++)
+        {
+            if (!Equals(a[i], b[i]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /// <inheritdoc/>
     public override int GetHashCode()

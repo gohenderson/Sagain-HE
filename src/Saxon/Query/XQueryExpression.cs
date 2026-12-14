@@ -151,9 +151,25 @@ public class XQueryExpression : ILocation, Trace.ITraceableComponent
     public Configuration Configuration => _mainModule.Configuration;
 
     /// <summary>Whether the query (its body or a global variable) uses the context item.</summary>
-    public bool UsesContextItem =>
-        ExpressionTool.DependsOnFocus(Expression) ||
-        PackageData.GlobalVariableList.Any(v => v.Body is { } select && ExpressionTool.DependsOnFocus(select));
+    public bool UsesContextItem
+    {
+        get
+        {
+            if (ExpressionTool.DependsOnFocus(Expression))
+            {
+                return true;
+            }
+            foreach (var v in PackageData.GlobalVariableList)
+            {
+                var select = v.Body;
+                if (select is not null && ExpressionTool.DependsOnFocus(select))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     /// <summary>Whether this is an updating query (never: XQuery Update needs Saxon-EE).</summary>
     public static bool IsUpdateQuery => false;

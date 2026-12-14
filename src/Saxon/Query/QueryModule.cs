@@ -317,10 +317,19 @@ public class QueryModule : IStaticContext
     public IEnumerable<GlobalVariable> ImportedGlobalVariables => _libraryVariables!.Values;
 
     /// <summary>All the global variables of the query.</summary>
-    public IEnumerable<GlobalVariable> AllGlobalVariables =>
-        IsMainModule
-            ? _libraryVariables!.Values.Concat(_variables.Values).ToList()
-            : _topModule.AllGlobalVariables;
+    public IEnumerable<GlobalVariable> AllGlobalVariables
+    {
+        get
+        {
+            if (IsMainModule)
+            {
+                var allVars = new List<GlobalVariable>(_libraryVariables!.Values);
+                allVars.AddRange(_variables.Values);
+                return allVars;
+            }
+            return _topModule.AllGlobalVariables;
+        }
+    }
 
     /// <summary>
     /// Compiles the global variables of this module and the library modules, giving each a slot.
@@ -335,13 +344,17 @@ public class QueryModule : IStaticContext
             throw new ArgumentNullException(nameof(globalVariableMap));
         }
         var varDefinitions = new List<GlobalVariable>(20);
-        foreach (var variable in _variables.Values.Concat(_libraryVariables!.Values))
+        var iters = new List<IEnumerable<GlobalVariable>> { _variables.Values, _libraryVariables!.Values };
+        foreach (var iter in iters)
         {
-            if (!varDefinitions.Contains(variable))
+            foreach (var variable in iter)
             {
-                var slot = globalVariableMap.AllocateSlotNumber(variable.VariableQName, null);
-                variable.Compile(Executable!, slot);
-                varDefinitions.Add(variable);
+                if (!varDefinitions.Contains(variable))
+                {
+                    var slot = globalVariableMap.AllocateSlotNumber(variable.VariableQName, null);
+                    variable.Compile(Executable!, slot);
+                    varDefinitions.Add(variable);
+                }
             }
         }
         return varDefinitions;
@@ -560,7 +573,12 @@ public class QueryModule : IStaticContext
             {
                 _topModule._libraryVariables!.TryGetValue(qName, out variable);
             }
-            var first = uv.IterateReferences().FirstOrDefault();
+            IBindingReference? first = null;
+            foreach (var reference in uv.IterateReferences())
+            {
+                first = reference;
+                break;
+            }
             var firstLoc = first is null ? Loc.None : ((VariableReference)first).Location;
             if (variable is null)
             {

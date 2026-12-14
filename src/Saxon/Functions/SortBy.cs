@@ -135,7 +135,11 @@ internal class SortBy : SystemFunction
         {
             items.Add(item);
         }
-        var keys = keyFunctions.Select(fn => (Func<IItem, IGroundedValue>)(item => fn.Call(context, [item]).Materialize())).ToList();
+        var keys = new List<Func<IItem, IGroundedValue>>(keyFunctions.Count);
+        foreach (var fn in keyFunctions)
+        {
+            keys.Add(item => fn.Call(context, [item]).Materialize());
+        }
         return new SequenceExtent<IItem>(Sort(items, keys, comparers));
     }
 

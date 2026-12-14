@@ -54,7 +54,21 @@ internal class DynamicPartialApply : Expression
     }
 
     /// <summary>The number of <c>?</c> arguments.</summary>
-    public int NumberOfPlaceHolders => _operanda.Count(o => o.ChildExpression is PlaceHolder);
+    public int NumberOfPlaceHolders
+    {
+        get
+        {
+            var n = 0;
+            foreach (var o in _operanda)
+            {
+                if (o.ChildExpression is PlaceHolder)
+                {
+                    n++;
+                }
+            }
+            return n;
+        }
+    }
 
     /// <inheritdoc/>
     public override Expression TypeCheck(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
@@ -134,7 +148,15 @@ internal class DynamicPartialApply : Expression
     protected override int ComputeSpecialProperties() => StaticProperty.ComputedFunction;
 
     /// <inheritdoc/>
-    public override IEnumerable<Operand> Operands() => new[] { _functionItemOperand }.Concat(_operanda);
+    public override IEnumerable<Operand> Operands()
+    {
+        // The Java's ConcatenatingIterable: the function item, then the arguments.
+        yield return _functionItemOperand;
+        foreach (var o in _operanda)
+        {
+            yield return o;
+        }
+    }
 
     /// <inheritdoc/>
     public override int GetImplementationMethod() => EvaluateMethod;
@@ -197,7 +219,11 @@ internal class DynamicPartialApply : Expression
     public override string ToString()
     {
         var buff = new StringBuilder(64);
-        var par = BaseExpression.Operands().Any();
+        bool par;
+        using (var ops = BaseExpression.Operands().GetEnumerator())
+        {
+            par = ops.MoveNext();
+        }
         if (par)
         {
             buff.Append('(').Append(BaseExpression).Append(')');

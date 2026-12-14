@@ -26,8 +26,18 @@ internal class Concat31 : SystemFunction
     protected override ISequence? ResultIfEmpty(int arg) => null;
 
     /// <inheritdoc/>
-    public override IFunctionItemType FunctionItemType =>
-        new SpecificFunctionType(Enumerable.Repeat(SequenceType.OptionalAtomic, Arity).ToArray(), SequenceType.SingleString);
+    public override IFunctionItemType FunctionItemType
+    {
+        get
+        {
+            var argTypes = new SequenceType[Arity];
+            for (var i = 0; i < argTypes.Length; i++)
+            {
+                argTypes[i] = SequenceType.OptionalAtomic;
+            }
+            return new SpecificFunctionType(argTypes, SequenceType.SingleString);
+        }
+    }
 
     /// <inheritdoc/>
     /// <remarks>Warns about concatenating booleans, which may have been meant as <c>or</c>.</remarks>
@@ -42,8 +52,7 @@ internal class Concat31 : SystemFunction
         {
             throw new ArgumentNullException(nameof(arguments));
         }
-        if (arguments.Length >= 2 && arguments.All(arg =>
-                arg.Cardinality == StaticProperty.ExactlyOne && ReferenceEquals(arg.ItemType, BuiltInAtomicType.Boolean)))
+        if (arguments.Length >= 2 && AllBoolean(arguments))
         {
             visitor.StaticContext.IssueWarning(
                 "Did you intend to apply string concatenation to boolean operands? "
@@ -51,6 +60,19 @@ internal class Concat31 : SystemFunction
                 + "To suppress this warning, use string() on the arguments.", "SXWN9035", arguments[0].Location);
         }
         return null;
+    }
+
+    // Whether every argument is a single boolean (the Java's OperandArray.every).
+    private static bool AllBoolean(Expression[] arguments)
+    {
+        foreach (var arg in arguments)
+        {
+            if (!(arg.Cardinality == StaticProperty.ExactlyOne && ReferenceEquals(arg.ItemType, BuiltInAtomicType.Boolean)))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     /// <inheritdoc/>

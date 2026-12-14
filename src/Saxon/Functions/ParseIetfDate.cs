@@ -50,9 +50,29 @@ internal class ParseIetfDate : SystemFunction
 
     private static bool EqualsIgnoreCase(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-    private static bool IsDayName(string str) => DayNames.Any(s => EqualsIgnoreCase(s, str));
+    private static bool IsDayName(string str)
+    {
+        foreach (var s in DayNames)
+        {
+            if (EqualsIgnoreCase(s, str))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
-    private static bool IsMonthName(string str) => MonthNames.Any(s => EqualsIgnoreCase(s, str));
+    private static bool IsMonthName(string str)
+    {
+        foreach (var s in MonthNames)
+        {
+            if (EqualsIgnoreCase(s, str))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private static int GetMonthNumber(string str)
     {
@@ -60,9 +80,39 @@ internal class ParseIetfDate : SystemFunction
         return i + 1; // 0 when it isn't a month name
     }
 
-    private static bool IsLetters(string s) => s.Length > 0 && s.All(c => c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z'));
+    // The Java's s.matches("[A-Za-z]+").
+    private static bool IsLetters(string s)
+    {
+        if (s.Length == 0)
+        {
+            return false;
+        }
+        foreach (var c in s)
+        {
+            if (c is not ((>= 'A' and <= 'Z') or (>= 'a' and <= 'z')))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
-    private static bool IsDigits(string s) => s.Length > 0 && s.All(c => c is >= '0' and <= '9');
+    // The Java's s.matches("[0-9]+").
+    private static bool IsDigits(string s)
+    {
+        if (s.Length == 0)
+        {
+            return false;
+        }
+        foreach (var c in s)
+        {
+            if (c is not (>= '0' and <= '9'))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     private static int ParseInt(string s) => int.Parse(s, NumberStyles.None, CultureInfo.InvariantCulture);
 
@@ -94,7 +144,17 @@ internal class ParseIetfDate : SystemFunction
     private static void BadDate(string msg, string value) =>
         throw new XPathException("Invalid IETF date value " + value + " (" + msg + ")", "FORG0010");
 
-    private static bool IsTimezoneName(string str) => TimezoneNames.Any(s => EqualsIgnoreCase(s, str));
+    private static bool IsTimezoneName(string str)
+    {
+        foreach (var s in TimezoneNames)
+        {
+            if (EqualsIgnoreCase(s, str))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private static int GetTimezoneOffsetFromName(string str)
     {

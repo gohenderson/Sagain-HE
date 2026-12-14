@@ -370,7 +370,9 @@ public sealed class UType : IEquatable<UType>
         }
         if (p.Count == 1)
         {
-            return ToItemType(p.First());
+            using var iter = p.GetEnumerator();
+            iter.MoveNext();
+            return ToItemType(iter.Current);
         }
         if (Equals(XNode))
         {

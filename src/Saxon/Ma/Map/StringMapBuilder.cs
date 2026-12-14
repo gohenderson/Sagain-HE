@@ -70,7 +70,7 @@ internal class StringMapBuilder
         {
             return new SingleEntryMap(new StringValue(_keys[0]), _values[0], _specVersion);
         }
-        if (!GeneralMapBuilder.HasPossibleDuplicates(_keys.Select(k => k.LongHashCode()), _keys.Count))
+        if (!GeneralMapBuilder.HasPossibleDuplicates(KeyHashes(_keys), _keys.Count))
         {
             return new FixedMapWithStringKeys(_keys.ToArray(), _values.ToArray(), _specVersion, null);
         }
@@ -125,5 +125,14 @@ internal class StringMapBuilder
             return new SingleEntryMap(new StringValue(_keys[0]), _values[0], _specVersion);
         }
         return new FixedMapWithStringKeys(_keys.ToArray(), _values.ToArray(), _specVersion, null);
+    }
+
+    // The keys' 64-bit hash codes, computed as the filter reaches them.
+    private static IEnumerable<long> KeyHashes(List<UnicodeString> keys)
+    {
+        foreach (var k in keys)
+        {
+            yield return k.LongHashCode();
+        }
     }
 }

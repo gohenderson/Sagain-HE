@@ -106,9 +106,22 @@ internal class RecordType : IFunctionItemType
     /// <param name="fields">The fields.</param>
     public static RecordType NonExtensible(params Field[] fields) => MakeRecordTest(false, fields);
 
-    private static RecordType MakeRecordTest(bool extensible, Field[] fields) =>
-        new(fields.Select(f => f.Name).ToList(), fields.Select(f => f.Type).ToList(),
-            fields.Where(f => f.Optional).Select(f => f.Name).ToList(), extensible);
+    private static RecordType MakeRecordTest(bool extensible, Field[] fields)
+    {
+        var fieldNames = new List<string>(fields.Length);
+        var optionalFieldNames = new List<string>(fields.Length);
+        var fieldTypes = new List<SequenceType>(fields.Length);
+        foreach (var field in fields)
+        {
+            fieldNames.Add(field.Name);
+            fieldTypes.Add(field.Type);
+            if (field.Optional)
+            {
+                optionalFieldNames.Add(field.Name);
+            }
+        }
+        return new RecordType(fieldNames, fieldTypes, optionalFieldNames, extensible);
+    }
 
     /// <summary>Adds fields, and says whether the record is extensible (for a recursive record type).</summary>
     /// <param name="extensible">Whether other keys are allowed.</param>
@@ -199,16 +212,34 @@ internal class RecordType : IFunctionItemType
 
     private static string[] JavaHashOrder(List<string> names)
     {
-        var distinct = names.Distinct(StringComparer.Ordinal).ToList();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var distinct = new List<string>(names.Count);
+        foreach (var name in names)
+        {
+            if (seen.Add(name))
+            {
+                distinct.Add(name);
+            }
+        }
         var capacity = 16;
         while (distinct.Count > capacity * 3 / 4)
         {
             capacity *= 2;
         }
-        return distinct
-            .Select((name, index) => (name, index, bucket: JavaSpreadHash(name) & (capacity - 1)))
-            .OrderBy(x => x.bucket).ThenBy(x => x.index)
-            .Select(x => x.name).ToArray();
+        var table = new List<string>?[capacity];
+        foreach (var name in distinct)
+        {
+            (table[JavaSpreadHash(name) & (capacity - 1)] ??= []).Add(name);
+        }
+        var ordered = new List<string>(distinct.Count);
+        foreach (var bucket in table)
+        {
+            if (bucket is not null)
+            {
+                ordered.AddRange(bucket);
+            }
+        }
+        return ordered.ToArray();
     }
 
     private static int JavaSpreadHash(string s)
@@ -354,9 +385,25 @@ internal class RecordType : IFunctionItemType
     public override bool Equals(object? obj) =>
         ReferenceEquals(this, obj) ||
         (obj is RecordType other && IsExtensible == other.IsExtensible &&
-         _fieldTypes.Count == other._fieldTypes.Count &&
-         _fieldTypes.All(e => other._fieldTypes.TryGetValue(e.Key, out var t) && e.Value.Equals(t)) &&
+         FieldTypesEqual(_fieldTypes, other._fieldTypes) &&
          _optionalFields.SetEquals(other._optionalFields));
+
+    // The Java's Map.equals: the same keys, with equal types.
+    private static bool FieldTypesEqual(Dictionary<string, SequenceType> a, Dictionary<string, SequenceType> b)
+    {
+        if (a.Count != b.Count)
+        {
+            return false;
+        }
+        foreach (var e in a)
+        {
+            if (!b.TryGetValue(e.Key, out var t) || !e.Value.Equals(t))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /// <inheritdoc/>
     public override int GetHashCode()

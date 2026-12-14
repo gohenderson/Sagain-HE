@@ -176,7 +176,16 @@ internal class GeneralMapBuilder
         {
             throw new ArgumentNullException(nameof(keys));
         }
-        return HasPossibleDuplicates(keys.Select(key => AtomicMatchKeys.LongHashCode(key.AsMapKey(specVersion)!)), keys.Count);
+        return HasPossibleDuplicates(KeyHashes(keys, specVersion), keys.Count);
+    }
+
+    // The keys' 64-bit hash codes, computed as the filter reaches them.
+    private static IEnumerable<long> KeyHashes(List<AtomicValue> keys, int specVersion)
+    {
+        foreach (var key in keys)
+        {
+            yield return AtomicMatchKeys.LongHashCode(key.AsMapKey(specVersion)!);
+        }
     }
 
     /// <summary>The Bloom filter of <see cref="HasPossibleDuplicates(List{AtomicValue}, int)"/>, on 64-bit hash codes.</summary>

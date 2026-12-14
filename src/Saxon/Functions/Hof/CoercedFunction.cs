@@ -112,7 +112,15 @@ internal class CoercedFunction : AbstractFunction
         }
         var target = Target;
         var req = _requiredType;
-        var argTypes = target.FunctionItemType.ArgumentTypes ?? Enumerable.Repeat(SequenceType.AnySequence, target.Arity).ToArray();
+        var argTypes = target.FunctionItemType.ArgumentTypes;
+        if (argTypes is null)
+        {
+            argTypes = new SequenceType[target.Arity];
+            for (var i = 0; i < argTypes.Length; i++)
+            {
+                argTypes[i] = SequenceType.AnySequence;
+            }
+        }
         var suppliedArity = Math.Min(arguments.Length, argTypes.Length);
         var config = context.Configuration;
         var coercionRules = CoercionRules.ForVersion(config, _allow40 ? 40 : 31);

@@ -36,8 +36,15 @@ internal sealed class EnumerationUnionType : IItemType
 
     /// <summary>The type whose values are the given strings.</summary>
     /// <param name="values">The strings.</param>
-    public static EnumerationUnionType Of(params string[] values) =>
-        new((values ?? throw new ArgumentNullException(nameof(values))).Select(s => (UnicodeString)StringView.Of(s).Tidy()).ToList());
+    public static EnumerationUnionType Of(params string[] values)
+    {
+        var types = new List<UnicodeString>((values ?? throw new ArgumentNullException(nameof(values))).Length);
+        foreach (var s in values)
+        {
+            types.Add(StringView.Of(s).Tidy());
+        }
+        return new EnumerationUnionType(types);
+    }
 
     /// <inheritdoc/>
     public Genre Genre => Genre.Atomic;
@@ -93,7 +100,22 @@ internal sealed class EnumerationUnionType : IItemType
     internal IReadOnlyList<UnicodeString> Values => _values;
 
     /// <summary>The description: <c>enum("a","b")</c>.</summary>
-    public string Description => "enum(" + string.Join(",", _values.Select(v => "\"" + v + "\"")) + ")";
+    public string Description
+    {
+        get
+        {
+            var sb = new System.Text.StringBuilder("enum(");
+            for (var i = 0; i < _values.Count; i++)
+            {
+                if (i > 0)
+                {
+                    sb.Append(',');
+                }
+                sb.Append('"').Append(_values[i]).Append('"');
+            }
+            return sb.Append(')').ToString();
+        }
+    }
 
     /// <inheritdoc/>
     public override string ToString() => Description;

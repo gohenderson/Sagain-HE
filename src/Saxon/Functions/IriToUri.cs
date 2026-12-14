@@ -68,6 +68,15 @@ internal class IriToUri : ScalarSystemFunction
         return tb.ToUnicodeString();
     }
 
-    private static bool AllAllowedAscii(IEnumerable<int> codePoints) =>
-        codePoints.All(c => c < 0x7f && AllowedAscii[c]);
+    private static bool AllAllowedAscii(IEnumerable<int> codePoints)
+    {
+        foreach (var c in codePoints)
+        {
+            if (!(c < 0x7f && AllowedAscii[c]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 }

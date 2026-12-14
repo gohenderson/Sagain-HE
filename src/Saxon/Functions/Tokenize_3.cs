@@ -39,7 +39,7 @@ internal class Tokenize_3 : RegexFunction
         {
             // Java: new Whitespace.Tokenizer(input), as tokenize#1 does
             return SequenceTool.ToLazySequence(
-                new IteratorWrapper(Whitespace.Tokens(input).Cast<IItem>().GetEnumerator()));
+                new IteratorWrapper(Whitespace.Tokens(input).GetEnumerator()));
         }
         return SequenceTool.ToLazySequence(re.Tokenize(input));
     }
