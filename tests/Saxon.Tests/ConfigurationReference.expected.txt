@@ -33,3 +33,117 @@ setParameterizedURIResolver: true
 moduleURIResolver.default: null
 moduleURIResolver.set: true
 reportFatalError: 1 true
+allowedProtocols.default: all
+allowedProtocols.set.file,http: [file,http] [file,http]
+allowedProtocols.set.#none: [] []
+allowedProtocols.set.: [] []
+protocolRestrictor[all].test(file:/a/b.xml): true
+protocolRestrictor[all].test(http://example.com/x): true
+protocolRestrictor[all].test(https://example.com/x): true
+protocolRestrictor[all].test(HTTP://example.com/x): true
+protocolRestrictor[all].test(jar:file:/a.zip!/b.xml): true
+protocolRestrictor[all].test(jar:http://example.com/a.zip!/b): true
+protocolRestrictor[all].test(urn:x): true
+protocolRestrictor[all].test(rel/b.xml): true
+protocolRestrictor[all].test(): true
+protocolRestrictor[ all ].test(file:/a/b.xml): true
+protocolRestrictor[ all ].test(http://example.com/x): true
+protocolRestrictor[ all ].test(https://example.com/x): true
+protocolRestrictor[ all ].test(HTTP://example.com/x): true
+protocolRestrictor[ all ].test(jar:file:/a.zip!/b.xml): true
+protocolRestrictor[ all ].test(jar:http://example.com/a.zip!/b): true
+protocolRestrictor[ all ].test(urn:x): true
+protocolRestrictor[ all ].test(rel/b.xml): true
+protocolRestrictor[ all ].test(): true
+protocolRestrictor[].test(file:/a/b.xml): false
+protocolRestrictor[].test(http://example.com/x): false
+protocolRestrictor[].test(https://example.com/x): false
+protocolRestrictor[].test(HTTP://example.com/x): false
+protocolRestrictor[].test(jar:file:/a.zip!/b.xml): false
+protocolRestrictor[].test(jar:http://example.com/a.zip!/b): false
+protocolRestrictor[].test(urn:x): false
+protocolRestrictor[].test(rel/b.xml): false
+protocolRestrictor[].test(): false
+protocolRestrictor[file].test(file:/a/b.xml): true
+protocolRestrictor[file].test(http://example.com/x): false
+protocolRestrictor[file].test(https://example.com/x): false
+protocolRestrictor[file].test(HTTP://example.com/x): false
+protocolRestrictor[file].test(jar:file:/a.zip!/b.xml): false
+protocolRestrictor[file].test(jar:http://example.com/a.zip!/b): false
+protocolRestrictor[file].test(urn:x): false
+protocolRestrictor[file].test(rel/b.xml): false
+protocolRestrictor[file].test(): false
+protocolRestrictor[file, http].test(file:/a/b.xml): true
+protocolRestrictor[file, http].test(http://example.com/x): true
+protocolRestrictor[file, http].test(https://example.com/x): false
+protocolRestrictor[file, http].test(HTTP://example.com/x): false
+protocolRestrictor[file, http].test(jar:file:/a.zip!/b.xml): false
+protocolRestrictor[file, http].test(jar:http://example.com/a.zip!/b): false
+protocolRestrictor[file, http].test(urn:x): false
+protocolRestrictor[file, http].test(rel/b.xml): false
+protocolRestrictor[file, http].test(): false
+protocolRestrictor[http,  https,].test(file:/a/b.xml): false
+protocolRestrictor[http,  https,].test(http://example.com/x): true
+protocolRestrictor[http,  https,].test(https://example.com/x): true
+protocolRestrictor[http,  https,].test(HTTP://example.com/x): false
+protocolRestrictor[http,  https,].test(jar:file:/a.zip!/b.xml): false
+protocolRestrictor[http,  https,].test(jar:http://example.com/a.zip!/b): false
+protocolRestrictor[http,  https,].test(urn:x): false
+protocolRestrictor[http,  https,].test(rel/b.xml): false
+protocolRestrictor[http,  https,].test(): false
+protocolRestrictor[HTTP].test(file:/a/b.xml): false
+protocolRestrictor[HTTP].test(http://example.com/x): false
+protocolRestrictor[HTTP].test(https://example.com/x): false
+protocolRestrictor[HTTP].test(HTTP://example.com/x): true
+protocolRestrictor[HTTP].test(jar:file:/a.zip!/b.xml): false
+protocolRestrictor[HTTP].test(jar:http://example.com/a.zip!/b): false
+protocolRestrictor[HTTP].test(urn:x): false
+protocolRestrictor[HTTP].test(rel/b.xml): false
+protocolRestrictor[HTTP].test(): false
+protocolRestrictor[jar:file].test(file:/a/b.xml): false
+protocolRestrictor[jar:file].test(http://example.com/x): false
+protocolRestrictor[jar:file].test(https://example.com/x): false
+protocolRestrictor[jar:file].test(HTTP://example.com/x): false
+protocolRestrictor[jar:file].test(jar:file:/a.zip!/b.xml): true
+protocolRestrictor[jar:file].test(jar:http://example.com/a.zip!/b): false
+protocolRestrictor[jar:file].test(urn:x): false
+protocolRestrictor[jar:file].test(rel/b.xml): !NullPointerException Cannot invoke "String.equals(Object)" because the return value of "net.sf.saxon.lib.ProtocolRestrictor.scheme(java.net.URI)" is null
+protocolRestrictor[jar:file].test(): !NullPointerException Cannot invoke "String.equals(Object)" because the return value of "net.sf.saxon.lib.ProtocolRestrictor.scheme(java.net.URI)" is null
+protocolRestrictor[jar:FILE].test(file:/a/b.xml): false
+protocolRestrictor[jar:FILE].test(http://example.com/x): false
+protocolRestrictor[jar:FILE].test(https://example.com/x): false
+protocolRestrictor[jar:FILE].test(HTTP://example.com/x): false
+protocolRestrictor[jar:FILE].test(jar:file:/a.zip!/b.xml): true
+protocolRestrictor[jar:FILE].test(jar:http://example.com/a.zip!/b): false
+protocolRestrictor[jar:FILE].test(urn:x): false
+protocolRestrictor[jar:FILE].test(rel/b.xml): !NullPointerException Cannot invoke "String.equals(Object)" because the return value of "net.sf.saxon.lib.ProtocolRestrictor.scheme(java.net.URI)" is null
+protocolRestrictor[jar:FILE].test(): !NullPointerException Cannot invoke "String.equals(Object)" because the return value of "net.sf.saxon.lib.ProtocolRestrictor.scheme(java.net.URI)" is null
+protocolRestrictor[jar:].test(file:/a/b.xml): false
+protocolRestrictor[jar:].test(http://example.com/x): false
+protocolRestrictor[jar:].test(https://example.com/x): false
+protocolRestrictor[jar:].test(HTTP://example.com/x): false
+protocolRestrictor[jar:].test(jar:file:/a.zip!/b.xml): false
+protocolRestrictor[jar:].test(jar:http://example.com/a.zip!/b): false
+protocolRestrictor[jar:].test(urn:x): false
+protocolRestrictor[jar:].test(rel/b.xml): false
+protocolRestrictor[jar:].test(): false
+protocolRestrictor[file,,http].test(file:/a/b.xml): true
+protocolRestrictor[file,,http].test(http://example.com/x): true
+protocolRestrictor[file,,http].test(https://example.com/x): false
+protocolRestrictor[file,,http].test(HTTP://example.com/x): false
+protocolRestrictor[file,,http].test(jar:file:/a.zip!/b.xml): false
+protocolRestrictor[file,,http].test(jar:http://example.com/a.zip!/b): false
+protocolRestrictor[file,,http].test(urn:x): false
+protocolRestrictor[file,,http].test(rel/b.xml): false
+protocolRestrictor[file,,http].test(): false
+protocolRestrictor.badUri: !IllegalArgumentException Illegal character in path at index 1: a b
+resourceResolver.file(http://example.com/x.xml): !XPathException Access to URI http://example.com/x.xml has been prohibited
+directResourceResolver.file(http://example.com/x.xml): !XPathException URIs using protocol http are not permitted
+resourceResolver.file(jar:file:/no/such.zip!/b.xml): !XPathException Access to URI jar:file:/no/such.zip!/b.xml has been prohibited
+directResourceResolver.file(jar:file:/no/such.zip!/b.xml): !XPathException URIs using protocol jar are not permitted
+resourceResolver.file(a b): !IllegalArgumentException Illegal character in path at index 1: a b
+directResourceResolver.file(a b): !XPathException Unknown URI scheme requested a b
+xpath.allowedProtocols.file(doc('http://example.com/x.xml')): error: Access to URI http://example.com/x.xml has been prohibited
+xpath.allowedProtocols.file(unparsed-text('http://example.com/x.txt')): error: Access to URI http://example.com/x.txt has been prohibited
+xpath.allowedProtocols.file(collection('http://example.com/c')): error: URI scheme 'http' has been disallowed
+xpath.allowedProtocols.file(doc-available('http://example.com/x.xml')): false

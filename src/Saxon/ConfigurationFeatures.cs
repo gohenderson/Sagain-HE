@@ -336,6 +336,14 @@ public partial class Configuration
         switch (code)
         {
             case FeatureCode.AllowedProtocols:
+                {
+                    // "#none" and the empty string allow nothing; so does null.
+                    var supplied = value is null ? null : RequireString(name, value);
+                    var protocols = supplied is null or "#none" ? "" : supplied;
+                    ProtocolRestrictor = new ProtocolRestrictor(protocols);
+                    ResourceResolver = ProtocolRestrictor.AsResourceResolver(ResourceResolver);
+                    break;
+                }
             case FeatureCode.EntityResolverClass:
             case FeatureCode.SchemaUriResolver:
             case FeatureCode.SchemaUriResolverClass:
@@ -794,7 +802,7 @@ public partial class Configuration
         var info = DefaultXsltCompilerInfo;
         return code switch
         {
-            FeatureCode.AllowedProtocols => "all",
+            FeatureCode.AllowedProtocols => ProtocolRestrictor.ToString(),
             FeatureCode.CollationUriResolver => CollationUriResolver,
             FeatureCode.CollationUriResolverClass => CollationUriResolver.GetType().FullName,
             FeatureCode.Configuration => this,

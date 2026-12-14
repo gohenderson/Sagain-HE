@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Functions;
 using Saxon.Resource;
 using Saxon.Trans;
 
@@ -15,9 +16,8 @@ namespace Saxon.Lib;
 /// </summary>
 /// <remarks>
 /// An XML resource is a <see cref="StreamSource"/>, which <c>doc()</c> parses, where the
-/// Java gives a <c>SAXSource</c> with the configuration's parser. Java's protocol restrictor
-/// (<c>Feature.ALLOWED_PROTOCOLS</c>, "all" by default) isn't ported: <see cref="ResourceLoader"/>
-/// reads <c>file:</c> URIs only.
+/// Java gives a <c>SAXSource</c> with the configuration's parser. A URI whose protocol
+/// <see cref="Configuration.ProtocolRestrictor"/> doesn't allow is refused.
 /// </remarks>
 public class DirectResourceResolver(Configuration config) : IResourceResolver
 {
@@ -35,6 +35,23 @@ public class DirectResourceResolver(Configuration config) : IResourceResolver
             return null; // Saxon bug 5266
         }
         var uri = request.Uri!;
+        var restrictor = _config.ProtocolRestrictor;
+        if (!restrictor.AllowsAll)
+        {
+            JavaUri u;
+            try
+            {
+                u = new JavaUri(uri);
+            }
+            catch (FormatException)
+            {
+                throw new XPathException("Unknown URI scheme requested " + uri);
+            }
+            if (!restrictor.Test(u))
+            {
+                throw new XPathException("URIs using protocol " + u.Scheme + " are not permitted");
+            }
+        }
         if (request.Nature == ResourceRequest.BinaryNature)
         {
             // Java: ResourceLoader.typedStreamSource, which gives a content type for network

@@ -8,7 +8,12 @@
 import net.sf.saxon.Configuration;
 import net.sf.saxon.lib.Feature;
 import net.sf.saxon.lib.FeatureKeys;
+import net.sf.saxon.lib.DirectResourceResolver;
 import net.sf.saxon.lib.ErrorReporter;
+import net.sf.saxon.lib.ProtocolRestrictor;
+import net.sf.saxon.lib.ResourceRequest;
+import net.sf.saxon.s9api.Processor;
+import java.net.URI;
 import net.sf.saxon.lib.ModuleURIResolver;
 import net.sf.saxon.lib.StandardModuleURIResolver;
 import net.sf.saxon.om.NamespaceUri;
@@ -73,5 +78,49 @@ public class ConfigurationReference {
             c.reportFatalError(e);
             return count[0] + " " + e.hasBeenReported();
         });
+        show("allowedProtocols.default", () -> new Configuration().getConfigurationProperty(Feature.ALLOWED_PROTOCOLS));
+        for (String rule : new String[]{"file,http", "#none", ""}) {
+            show("allowedProtocols.set." + rule, () -> { Configuration c = new Configuration(); c.setConfigurationProperty(Feature.ALLOWED_PROTOCOLS, rule);
+                return "[" + c.getConfigurationProperty(Feature.ALLOWED_PROTOCOLS) + "] [" + c.getProtocolRestrictor() + "]"; });
+        }
+        String[] rules = {"all", " all ", "", "file", "file, http", "http,  https,", "HTTP", "jar:file", "jar:FILE", "jar:", "file,,http"};
+        String[] uris = {"file:/a/b.xml", "http://example.com/x", "https://example.com/x", "HTTP://example.com/x",
+                "jar:file:/a.zip!/b.xml", "jar:http://example.com/a.zip!/b", "urn:x", "rel/b.xml", ""};
+        for (String rule : rules) {
+            for (String uri : uris) {
+                show("protocolRestrictor[" + rule + "].test(" + uri + ")", () -> new ProtocolRestrictor(rule).test(URI.create(uri)));
+            }
+        }
+        show("protocolRestrictor.badUri", () -> new ProtocolRestrictor("file").test(URI.create("a b")));
+        for (String uri : new String[]{"http://example.com/x.xml", "jar:file:/no/such.zip!/b.xml", "a b"}) {
+            show("resourceResolver.file(" + uri + ")", () -> {
+                Configuration c = new Configuration();
+                c.setConfigurationProperty(Feature.ALLOWED_PROTOCOLS, "file");
+                ResourceRequest r = new ResourceRequest();
+                r.uri = uri;
+                r.nature = ResourceRequest.XML_NATURE;
+                return c.getResourceResolver().resolve(r);
+            });
+            show("directResourceResolver.file(" + uri + ")", () -> {
+                Configuration c = new Configuration();
+                c.setConfigurationProperty(Feature.ALLOWED_PROTOCOLS, "file");
+                ResourceRequest r = new ResourceRequest();
+                r.uri = uri;
+                r.nature = ResourceRequest.XML_NATURE;
+                return new DirectResourceResolver(c).resolve(r);
+            });
+        }
+        for (String expr : new String[]{"doc('http://example.com/x.xml')", "unparsed-text('http://example.com/x.txt')",
+                "collection('http://example.com/c')", "doc-available('http://example.com/x.xml')"}) {
+            show("xpath.allowedProtocols.file(" + expr + ")", () -> {
+                Configuration c = new Configuration();
+                c.setConfigurationProperty(Feature.ALLOWED_PROTOCOLS, "file");
+                try {
+                    return new Processor(c).newXPathCompiler().evaluate(expr, null).toString();
+                } catch (Exception e) {
+                    return "error: " + e.getMessage();
+                }
+            });
+        }
     }
 }
