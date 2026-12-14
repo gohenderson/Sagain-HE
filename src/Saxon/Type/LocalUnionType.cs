@@ -33,8 +33,12 @@ internal class LocalUnionType : ChoiceItemType, IPlainType, IUnionType
 
     /// <summary>The union of some atomic types.</summary>
     /// <param name="memberTypes">The member types.</param>
-    public static LocalUnionType Of(params IAtomicType[] memberTypes) =>
-        new((memberTypes ?? throw new ArgumentNullException(nameof(memberTypes))).Cast<IItemType>().ToList());
+    public static LocalUnionType Of(params IAtomicType[] memberTypes)
+    {
+        var members = new List<IItemType>((memberTypes ?? throw new ArgumentNullException(nameof(memberTypes))).Length);
+        members.AddRange(memberTypes);
+        return new LocalUnionType(members);
+    }
 
     /// <summary>Atomic.</summary>
     public override Genre Genre => Genre.Atomic;
@@ -144,7 +148,18 @@ internal class LocalUnionType : ChoiceItemType, IPlainType, IUnionType
     public override bool IsAtomizable => true;
 
     /// <summary>The member types, in order.</summary>
-    public virtual IReadOnlyList<IPlainType> PlainMemberTypes => MemberTypes.Cast<IPlainType>().ToList();
+    public virtual IReadOnlyList<IPlainType> PlainMemberTypes
+    {
+        get
+        {
+            var members = new List<IPlainType>(MemberTypes.Count);
+            foreach (var it in MemberTypes)
+            {
+                members.Add((IPlainType)it);
+            }
+            return members;
+        }
+    }
 
     /// <summary>The plan for a union type.</summary>
     /// <param name="version">The XPath version, such as 31.</param>

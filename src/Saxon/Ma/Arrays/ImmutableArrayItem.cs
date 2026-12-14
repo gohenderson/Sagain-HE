@@ -105,7 +105,8 @@ internal class ImmutableArrayItem : AbstractArrayItem
         {
             throw new ArgumentNullException(nameof(positions));
         }
-        var p = positions.ToArray();
+        var p = new int[positions.Count];
+        positions.CopyTo(p, 0);
         Array.Sort(p);
         var v2 = _vector;
         for (var j = p.Length - 1; j >= 0; j--)

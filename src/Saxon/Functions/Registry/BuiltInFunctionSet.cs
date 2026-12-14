@@ -211,10 +211,17 @@ public abstract class BuiltInFunctionSet : IFunctionLibrary
                 var fn = MakeFunction(localName, staticArgs.Length);
                 fn.RetainedStaticContext = rsc;
                 var f = fn.MakeFunctionCall(staticArgs);
-                if (f is not SystemFunctionCall && staticArgs.Any(arg => arg is PlaceHolder))
+                if (f is not SystemFunctionCall)
                 {
-                    // a partial application needs a function call
-                    f = fn.MakeTrueFunctionCall(staticArgs);
+                    foreach (var arg in staticArgs)
+                    {
+                        if (arg is PlaceHolder)
+                        {
+                            // a partial application needs a function call
+                            f = fn.MakeTrueFunctionCall(staticArgs);
+                            break;
+                        }
+                    }
                 }
                 f.SetRetainedStaticContext(rsc);
                 return f;

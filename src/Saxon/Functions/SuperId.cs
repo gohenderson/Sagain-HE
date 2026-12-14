@@ -87,7 +87,7 @@ internal abstract class SuperId : SystemFunction, IContextAccessorFunction
         }
         if (Whitespace.ContainsWhitespace(idrefs.CodePoints()))
         {
-            var tokens = new IteratorWrapper(Whitespace.Tokens(idrefs).Cast<IItem>().GetEnumerator());
+            var tokens = new IteratorWrapper(Whitespace.Tokens(idrefs).GetEnumerator());
             var result = new MappingIterator(tokens, IdMappingFunction(doc, operation));
             return new DocumentOrderIterator(result, LocalOrderComparer.Instance);
         }
@@ -137,7 +137,7 @@ internal abstract class SuperId : SystemFunction, IContextAccessorFunction
         var idrefs = Whitespace.Trim(item.UnicodeStringValue);
         if (Whitespace.ContainsWhitespace(idrefs.CodePoints()))
         {
-            var tokens = new IteratorWrapper(Whitespace.Tokens(idrefs).Cast<IItem>().GetEnumerator());
+            var tokens = new IteratorWrapper(Whitespace.Tokens(idrefs).GetEnumerator());
             return new MappingIterator(tokens, IdMappingFunction(document, operation));
         }
         return SingletonIterator.MakeIterator(document.SelectId(idrefs.ToString(), operation == ElementWithIdOp));

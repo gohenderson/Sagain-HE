@@ -178,17 +178,27 @@ public class OptionsParameter
     // The order in which the Java's HashSet of the permitted values lists them (its message
     // lists them so): by bucket, the hash code's high half folded into its low half, in a table
     // of 16 buckets or more; within a bucket, in the order they were added.
-    private static IEnumerable<string> JavaHashSetOrder(HashSet<string> values)
+    private static List<string> JavaHashSetOrder(HashSet<string> values)
     {
         var capacity = 16;
         while (capacity < (int)(values.Count / .75f) + 1)
         {
             capacity <<= 1;
         }
-        return values
-            .Select((v, i) => (Value: v, Index: i, Hash: Str.StringTool.JavaHashCode(v)))
-            .OrderBy(e => (e.Hash ^ (int)((uint)e.Hash >> 16)) & (capacity - 1))
-            .ThenBy(e => e.Index)
-            .Select(e => e.Value);
+        var table = new List<string>?[capacity];
+        foreach (var v in values)
+        {
+            var hash = Str.StringTool.JavaHashCode(v);
+            (table[(hash ^ (int)((uint)hash >> 16)) & (capacity - 1)] ??= []).Add(v);
+        }
+        var ordered = new List<string>(values.Count);
+        foreach (var bucket in table)
+        {
+            if (bucket is not null)
+            {
+                ordered.AddRange(bucket);
+            }
+        }
+        return ordered;
     }
 }

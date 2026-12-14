@@ -241,13 +241,21 @@ internal class FormatInteger : SystemFunction, IStatefulSystemFunction
             var radix = int.Parse(letterValue.Substring(1), CultureInfo.InvariantCulture);
             const string alphabet = "0123456789abcdefghijklmnopqrstuvwxyz";
             var chars = letterValue[0] == 'X' ? alphabet.ToUpperInvariant() : alphabet;
-            digits = chars.Take(radix).Select(c => (int)c).ToArray();
+            digits = new int[Math.Min(Math.Max(radix, 0), chars.Length)];
+            for (var i = 0; i < digits.Length; i++)
+            {
+                digits[i] = chars[i];
+            }
         }
         else
         {
             var digitValue = Alphanumeric.GetDigitValue(formchar);
             var zero = digitValue >= 0 ? formchar - digitValue : '0';
-            digits = Enumerable.Range(zero, 10).ToArray();
+            digits = new int[10];
+            for (var i = 0; i < 10; i++)
+            {
+                digits[i] = zero + i;
+            }
         }
         var sb = new StringBuilder();
         var n = abs;

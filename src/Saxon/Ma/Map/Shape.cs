@@ -44,9 +44,19 @@ internal class Shape
     /// <summary>A shape with the fields of a record type, in order.</summary>
     /// <param name="recordTypeDefinition">The record type.</param>
     public Shape(RecordType recordTypeDefinition)
-        : this((recordTypeDefinition ?? throw new ArgumentNullException(nameof(recordTypeDefinition)))
-            .FieldNames.Select(UnicodeString (n) => new Twine8(n)).ToArray())
+        : this(UnicodeStringArrayFromStringList((recordTypeDefinition ?? throw new ArgumentNullException(nameof(recordTypeDefinition))).FieldNames))
     {
+    }
+
+    // Converts a list of .NET strings to an array of Saxon Unicode strings, order preserved.
+    private static UnicodeString[] UnicodeStringArrayFromStringList(IReadOnlyList<string> stringList)
+    {
+        var unicodeStringArray = new UnicodeString[stringList.Count];
+        for (var i = 0; i < unicodeStringArray.Length; i++)
+        {
+            unicodeStringArray[i] = new Twine8(stringList[i]);
+        }
+        return unicodeStringArray;
     }
 
     /// <summary>The number of keys.</summary>

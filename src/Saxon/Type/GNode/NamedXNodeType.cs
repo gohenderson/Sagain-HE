@@ -382,9 +382,12 @@ internal class NamedXNodeType : XNodeType, INamedXNodePredicate, INodeVectorMatc
         if (_nameTest is UnionQNameTest union)
         {
             // element(a|b, T) is element(a, T) | element(b, T)
-            return new ChoiceItemType(union.Tests
-                .Select(IItemType (test) => new NamedXNodeType(_kind, test, _schemaType, _nillable, Configuration))
-                .ToList());
+            var members = new List<IItemType>();
+            foreach (var test in union.Tests)
+            {
+                members.Add(new NamedXNodeType(_kind, test, _schemaType, _nillable, Configuration));
+            }
+            return new ChoiceItemType(members);
         }
         if (_nameTest is AnyQNameTest && _nillable && ReferenceEquals(_schemaType, AnyType.Instance))
         {

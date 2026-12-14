@@ -26,6 +26,6 @@ internal class Tokenize_1 : SystemFunction
             return EmptySequence.Instance;
         }
         return SequenceTool.ToLazySequence(
-            new IteratorWrapper(Whitespace.Tokens(item.UnicodeStringValue).Cast<IItem>().GetEnumerator()));
+            new IteratorWrapper(Whitespace.Tokens(item.UnicodeStringValue).GetEnumerator()));
     }
 }

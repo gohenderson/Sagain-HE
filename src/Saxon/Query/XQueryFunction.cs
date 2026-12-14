@@ -87,7 +87,18 @@ public class XQueryFunction : IDeclaration
     public static SymbolicName.F GetIdentificationKey(StructuredQName qName, int arity) => new(qName, arity);
 
     /// <summary>The declared types of the parameters.</summary>
-    public SequenceType[] ArgumentTypes => _parameters.Select(p => p.RequiredType).ToArray();
+    public SequenceType[] ArgumentTypes
+    {
+        get
+        {
+            var types = new SequenceType[_parameters.Count];
+            for (var i = 0; i < _parameters.Count; i++)
+            {
+                types[i] = _parameters[i].RequiredType;
+            }
+            return types;
+        }
+    }
 
     /// <summary>The parameters.</summary>
     public UserFunctionParameter[] ParameterDefinitions => _parameters.ToArray();

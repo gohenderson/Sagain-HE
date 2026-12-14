@@ -113,7 +113,11 @@ internal static class AlphaCode
         {
             case EnumerationUnionType enumType:
                 result.Principal = "ASE";
-                result.EnumValues = enumType.Values.Select(v => v.ToString()).ToList();
+                result.EnumValues = [];
+                foreach (var v in enumType.Values)
+                {
+                    result.EnumValues.Add(v.ToString());
+                }
                 break;
             case IAtomicType at when !at.IsBuiltInType:
                 result.Name = at.EQName;
@@ -131,7 +135,12 @@ internal static class AlphaCode
                         // Saxon's anonymous union types, union(A, B, C)
                         try
                         {
-                            result.Members = union.PlainMemberTypes.Select(MakeTree).ToList();
+                            var members = new List<AlphaCodeTree>();
+                            foreach (var member in union.PlainMemberTypes)
+                            {
+                                members.Add(MakeTree(member));
+                            }
+                            result.Members = members;
                         }
                         catch (MissingComponentException)
                         {
@@ -145,7 +154,11 @@ internal static class AlphaCode
                     break;
                 }
             case ChoiceItemType choice:
-                result.Members = choice.Alternatives.Select(MakeTree).ToList();
+                result.Members = [];
+                foreach (var alternative in choice.Alternatives)
+                {
+                    result.Members.Add(MakeTree(alternative));
+                }
                 break;
             case NamedXNodeType named:
                 if (!ReferenceEquals(named.AllowedNodeNames, AnyQNameTest.Instance))
@@ -203,7 +216,11 @@ internal static class AlphaCode
                     }
                     if (fn.ArgumentTypes is { } argTypes)
                     {
-                        result.ArgTypes = argTypes.Select(MakeTree).ToList();
+                        result.ArgTypes = [];
+                        foreach (var argType in argTypes)
+                        {
+                            result.ArgTypes.Add(MakeTree(argType));
+                        }
                     }
                     break;
                 }
@@ -226,7 +243,16 @@ internal static class AlphaCode
         sb.Append(tree.Principal);
         if (tree.Principal == "ASE")
         {
-            sb.Append(" s{").Append(string.Join("|", tree.EnumValues!.Select(EscapeEnumValue))).Append('}');
+            sb.Append(" s{");
+            for (var i = 0; i < tree.EnumValues!.Count; i++)
+            {
+                if (i > 0)
+                {
+                    sb.Append('|');
+                }
+                sb.Append(EscapeEnumValue(tree.EnumValues[i]));
+            }
+            sb.Append('}');
         }
         if (tree.Name is not null)
         {
@@ -782,7 +808,11 @@ internal static class AlphaCode
                 else
                 {
                     var argTypes = tree.ArgTypes ?? throw new ArgumentException("Record type without field types");
-                    var fieldTypes = argTypes.Select(t => SequenceTypeFromTree(t, config)).ToList();
+                    var fieldTypes = new List<SequenceType>(argTypes.Count);
+                    foreach (var t in argTypes)
+                    {
+                        fieldTypes.Add(SequenceTypeFromTree(t, config));
+                    }
                     var record = new RecordType();
                     record.SetDetails(tree.FieldNames, fieldTypes, tree.OptionalFieldNames ?? [], false);
                     itemType = record;
@@ -795,7 +825,11 @@ internal static class AlphaCode
             else
             {
                 var r = tree.ResultType is null ? SequenceType.AnySequence : SequenceTypeFromTree(tree.ResultType, config);
-                var a = tree.ArgTypes.Select(t => SequenceTypeFromTree(t, config)).ToArray();
+                var a = new SequenceType[tree.ArgTypes.Count];
+                for (var i = 0; i < a.Length; i++)
+                {
+                    a[i] = SequenceTypeFromTree(tree.ArgTypes[i], config);
+                }
                 itemType = new SpecificFunctionType(a, r);
             }
         }
@@ -837,8 +871,12 @@ internal static class AlphaCode
     {
         if (test.IndexOf('|') >= 0)
         {
-            return new UnionQNameTest(test.Split(['|'], StringSplitOptions.RemoveEmptyEntries)
-                .Select(t => ParseNameTest(t, config)));
+            var tests = new List<IQNameTest>();
+            foreach (var t in test.Split(['|'], StringSplitOptions.RemoveEmptyEntries))
+            {
+                tests.Add(ParseNameTest(t, config));
+            }
+            return new UnionQNameTest(tests);
         }
         if (test.IndexOf('*') >= 0)
         {
