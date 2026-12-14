@@ -24,7 +24,7 @@ public sealed class GizmoTests : IDisposable
     private static string Reference(string name) =>
         File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Cmd", "GizmoReference", name));
 
-    private static string Lines(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);
+    private static string Lines(string text) => text.Replace("\r\n", "\n");
 
     // Writes a file in the test's directory and returns its path.
     private string Write(string name, string content)
@@ -65,8 +65,8 @@ public sealed class GizmoTests : IDisposable
         var dir = _dir.Replace('\\', '/');
         var doc = Write("doc.xml", Reference("doc.xml"));
         Write("style.xsl", Reference("style.xsl"));
-        var script = Reference("script.txt").Replace("/tmp/gz", dir, StringComparison.Ordinal);
-        var expected = Lines(Reference("expected.txt")).Replace("/tmp/gz/out.xml", Path.Combine(_dir, "out.xml"), StringComparison.Ordinal);
+        var script = Reference("script.txt").Replace("/tmp/gz", dir);
+        var expected = Lines(Reference("expected.txt")).Replace("/tmp/gz/out.xml", Path.Combine(_dir, "out.xml"));
         var (code, output) = Run(doc, script);
         Assert.Equal(0, code);
         Assert.Equal(expected, output);
