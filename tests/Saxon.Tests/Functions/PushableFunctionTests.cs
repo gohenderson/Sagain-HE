@@ -86,7 +86,7 @@ public sealed class PushableFunctionTests : IDisposable
     public void APushedUnparsedTextThatCantBeReadFails()
     {
         // As on the Java: FOUT1170 for a resource that doesn't exist, with the encoding given.
-        var xsl = Stylesheet.Replace("unparsed-text($file)", "unparsed-text('missing.txt', 'utf-8')", StringComparison.Ordinal);
+        var xsl = Stylesheet.Replace("unparsed-text($file)", "unparsed-text('missing.txt', 'utf-8')");
         var e = Assert.ThrowsAny<SaxonApiException>(() => Transform(xsl, false));
         Assert.Equal("FOUT1170", e.ErrorCode?.LocalName);
     }
