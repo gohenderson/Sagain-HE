@@ -14,9 +14,8 @@ namespace Saxon.Om;
 /// copied. (Java <c>NameOfNode</c>.)
 /// </summary>
 /// <remarks>
-/// Not ported yet: <see cref="MakeName"/>'s special cases for mutable nodes (it copies their
-/// name, which may change) and virtual nodes (it reads the underlying node); they come with
-/// those tree models.
+/// <see cref="MakeName"/> copies the name of a mutable node, which may change, and takes a
+/// virtual node's name from its underlying node, as the Java does.
 /// </remarks>
 internal sealed class NameOfNode : INodeName, IEquatable<INodeName>
 {

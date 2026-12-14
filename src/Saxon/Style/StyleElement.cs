@@ -35,8 +35,7 @@ namespace Saxon.Style;
 /// standard attributes say, checks the element, and compiles it. (Java <c>StyleElement</c>.)
 /// </summary>
 /// <remarks>
-/// Not ported yet: <c>xsl:on-empty</c> and <c>xsl:on-non-empty</c>,
-/// packages (<c>xsl:original</c>, <c>xsl:override</c>), streaming, and schema-aware
+/// Not ported yet: packages (<c>xsl:original</c>, <c>xsl:override</c>), streaming, and schema-aware
 /// processing (no schema can be imported, so a type name outside the XML Schema namespace is an
 /// error).
 /// </remarks>

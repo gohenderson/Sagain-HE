@@ -17,8 +17,8 @@ namespace Saxon.Value;
 /// <remarks>
 /// Not ported yet: the constants <c>NUMERIC_SEQUENCE</c>, <c>SINGLE_MAP</c>,
 /// <c>OPTIONAL_MAP</c> and <c>MAP_SEQUENCE</c> (code here writes <c>MapType.AnyMapType.One()</c>
-/// and the like), the <c>OccurrenceIndicator</c> conversions, and <c>toAlphaCode</c> (SEF
-/// type codes). The Java's many static
+/// and the like). The Java's <c>OccurrenceIndicator</c> conversions are commented out there.
+/// The Java's many static
 /// constants for single atomic types (most of them commented out there) are left to
 /// <c>BuiltInAtomicType.X.One()</c> and friends, as Saxon's own code does.
 /// </remarks>

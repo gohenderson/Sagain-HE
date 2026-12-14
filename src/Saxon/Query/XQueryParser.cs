@@ -40,7 +40,7 @@ namespace Saxon.Query;
 /// throws it.
 /// </para>
 /// <para>
-/// Not ported yet: XQuery 4.0's FLWOR clauses and Saxon's <c>trace</c> clause. Not ported:
+/// Not ported yet: XQuery 4.0's FLWOR clauses. Not ported:
 /// schema imports and validation (Saxon-EE, so XQST0009), separately compiled libraries,
 /// XQuery Update, memo functions, tracing, external functions, item type declarations (XQuery
 /// 4.0), and the <c>saxon:output</c> option's parameter documents' character maps.

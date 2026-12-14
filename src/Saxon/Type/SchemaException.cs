@@ -4,17 +4,25 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Api;
 using Saxon.Trans;
 
 namespace Saxon.Type;
 
 /// <summary>An error in a schema.</summary>
-/// <remarks>Not ported yet: the constructor with a location.</remarks>
 internal class SchemaException : XPathException
 {
     /// <summary>An error with a message.</summary>
     public SchemaException(string message)
         : base(message)
+    {
+    }
+
+    /// <summary>An error with a message, at a location in the schema.</summary>
+    /// <param name="message">The message.</param>
+    /// <param name="locator">Where the error is, or null.</param>
+    public SchemaException(string message, ILocation? locator)
+        : base(message, null, locator)
     {
     }
 

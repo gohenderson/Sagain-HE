@@ -361,4 +361,15 @@ public class NotPortedYetMembersTests
         var copy = _config.BuildDocumentTree(source, new ParseOptions()).RootNode;
         Assert.Equal("a", copy.Children().First().LocalPart);
     }
+
+    [Fact]
+    public void ASchemaExceptionCanHaveALocation()
+    {
+        // Java SchemaException(String, Location): super(message, null, locator).
+        var loc = new Expr.Parser.Loc("urn:schema", 3, 7);
+        var e = new SchemaException("bad facet", loc);
+        Assert.Equal("bad facet", e.Message);
+        Assert.Same(loc, e.Location);
+        Assert.Null(e.ErrorCodeQName);
+    }
 }

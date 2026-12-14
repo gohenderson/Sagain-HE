@@ -16,9 +16,8 @@ namespace Saxon.Pattern.NodeTest;
 /// methods can filter with. (Java <c>NodeTest</c>.)
 /// </summary>
 /// <remarks>
-/// Not ported yet: <c>explainMismatch</c> takes no <c>TypeHierarchy</c> (it isn't ported, and
-/// none of the node tests here use it) and returns null where the Java returns an empty
-/// <c>Optional</c>; <c>export()</c> comes with <c>AlphaCode</c>.
+/// <see cref="ExplainMismatch"/> takes no <c>TypeHierarchy</c> (none of the node tests here use
+/// it) and returns null where the Java returns an empty <c>Optional</c>.
 /// </remarks>
 public interface INodeTest : INodePredicate
 {
