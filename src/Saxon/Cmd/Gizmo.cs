@@ -322,7 +322,9 @@ internal class Gizmo
         }
         try
         {
-            return new DefaultTalker(new StreamReader(script), _sysOut);
+            // The Java reads the script through a FileInputStream it never closes; the port
+            // reads it whole, so Gizmo holds no open file (on Windows one can't be deleted).
+            return new DefaultTalker(new StringReader(File.ReadAllText(script)), _sysOut);
         }
         catch (IOException e)
         {

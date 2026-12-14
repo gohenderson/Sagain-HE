@@ -65,11 +65,14 @@ public sealed class GizmoTests : IDisposable
         var dir = _dir.Replace('\\', '/');
         var doc = Write("doc.xml", Reference("doc.xml"));
         Write("style.xsl", Reference("style.xsl"));
-        var script = Reference("script.txt").Replace("/tmp/gz", dir);
+        // doc() takes a URI, which a Windows path with a drive letter isn't.
+        var script = Reference("script.txt")
+            .Replace("doc(\"/tmp/gz/out.xml\")", "doc(\"" + new Uri(Path.Combine(_dir, "out.xml")).AbsoluteUri + "\")")
+            .Replace("/tmp/gz", dir);
         var expected = Lines(Reference("expected.txt")).Replace("/tmp/gz/out.xml", Path.Combine(_dir, "out.xml"));
         var (code, output) = Run(doc, script);
-        Assert.Equal(0, code);
         Assert.Equal(expected, output);
+        Assert.Equal(0, code);
     }
 
     // Saxon bug (SAXON-BUGS.md, 153): the Java's message is the text of its own code,

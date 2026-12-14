@@ -3554,6 +3554,8 @@ Differences:
 - A file name starting `~` starts in the user's home directory, which goes in as it is: the
   Java's `replaceFirst("^~", home)` reads a backslash or `$` in the home directory as an escape,
   so a Windows path such as `C:\Users\me` would lose its backslashes.
+- A `-q` script is read whole before it runs; the Java reads it through a stream it never
+  closes, which on Windows would keep the file from being deleted or changed.
 - `QueryResult.Serialize(INodeInfo)`, which Gizmo uses for `show`, is ported with it.
 
 Checked against the Java: `GizmoTests.AScriptGivesWhatTheJavaGives` runs the script in
