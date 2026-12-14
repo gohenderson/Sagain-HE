@@ -164,14 +164,74 @@ public class ConfigurationTests
             c.ReportFatalError(e);
             return reporter.Count + " " + JavaString(e.HasBeenReported);
         });
+        Show(output, "allowedProtocols.default", () => new Configuration().GetConfigurationProperty(Feature.AllowedProtocols));
+        foreach (var rule in new[] { "file,http", "#none", "" })
+        {
+            Show(output, "allowedProtocols.set." + rule, () =>
+            {
+                var c = new Configuration();
+                c.SetConfigurationProperty(Feature.AllowedProtocols, rule);
+                return "[" + c.GetConfigurationProperty(Feature.AllowedProtocols) + "] [" + c.ProtocolRestrictor + "]";
+            });
+        }
+        string[] rules = ["all", " all ", "", "file", "file, http", "http,  https,", "HTTP", "jar:file", "jar:FILE", "jar:", "file,,http"];
+        string[] uris = ["file:/a/b.xml", "http://example.com/x", "https://example.com/x", "HTTP://example.com/x",
+            "jar:file:/a.zip!/b.xml", "jar:http://example.com/a.zip!/b", "urn:x", "rel/b.xml", ""];
+        foreach (var rule in rules)
+        {
+            foreach (var uri in uris)
+            {
+                Show(output, "protocolRestrictor[" + rule + "].test(" + uri + ")", () => new ProtocolRestrictor(rule).Test(uri));
+            }
+        }
+        Show(output, "protocolRestrictor.badUri", () => new ProtocolRestrictor("file").Test("a b"));
+        foreach (var uri in new[] { "http://example.com/x.xml", "jar:file:/no/such.zip!/b.xml", "a b" })
+        {
+            Show(output, "resourceResolver.file(" + uri + ")", () =>
+            {
+                var c = new Configuration();
+                c.SetConfigurationProperty(Feature.AllowedProtocols, "file");
+                return c.ResourceResolver!.Resolve(new ResourceRequest { Uri = uri, Nature = ResourceRequest.XmlNature });
+            });
+            Show(output, "directResourceResolver.file(" + uri + ")", () =>
+            {
+                var c = new Configuration();
+                c.SetConfigurationProperty(Feature.AllowedProtocols, "file");
+                return new DirectResourceResolver(c).Resolve(new ResourceRequest { Uri = uri, Nature = ResourceRequest.XmlNature });
+            });
+        }
+        foreach (var expr in new[] { "doc('http://example.com/x.xml')", "unparsed-text('http://example.com/x.txt')",
+                     "collection('http://example.com/c')", "doc-available('http://example.com/x.xml')" })
+        {
+            Show(output, "xpath.allowedProtocols.file(" + expr + ")", () =>
+            {
+                var c = new Configuration();
+                c.SetConfigurationProperty(Feature.AllowedProtocols, "file");
+                try
+                {
+                    return new Saxon.Api.Processor(c).NewXPathCompiler().Evaluate(expr, null).ToString();
+                }
+                catch (Exception e)
+                {
+                    return "error: " + e.Message;
+                }
+            });
+        }
         return output;
     }
+
+    // Java bug 137 (SAXON-BUGS.md): a "jar:<scheme>" rule throws NullPointerException for a URI
+    // with no scheme; the port refuses it.
+    private static string WithoutJavaBugs(string line) =>
+        line.StartsWith("protocolRestrictor[jar:", StringComparison.Ordinal) && line.Contains("!NullPointerException")
+            ? line.Substring(0, line.IndexOf(": !NullPointerException", StringComparison.Ordinal)) + ": false"
+            : line;
 
     [Fact]
     public void ItAnswersAsTheJavaDoes()
     {
         var expected = File.ReadAllLines(Path.Combine(TestFiles.RepoRoot(), "tests/Saxon.Tests/ConfigurationReference.expected.txt"))
-            .Where(l => l.Length > 0).ToList();
+            .Where(l => l.Length > 0).Select(WithoutJavaBugs).ToList();
         Assert.Equal(expected, RunAll());
     }
 

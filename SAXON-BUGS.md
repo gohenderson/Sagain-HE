@@ -153,6 +153,7 @@ a test (CLAUDE.md).
 | 134 | `functions/StaticBaseUri.makeFunctionCall` | `static-base-uri()` with no static base URI fails to compile with `NullPointerException` instead of giving the empty sequence | [#218] | No |
 | 135 | `expr/flwor/DiagnosticClausePull.nextTuple` | Saxon's FLWOR `trace` clause fails with `NullPointerException` when the trace function's destination is set to null, where `fn:trace` writes nothing | [#221] | No |
 | 136 | `expr/ItemChecker` and `expr/CardinalityChecker`, `elaborateForPush` | A pushed type check whose expression can't be pushed skips the check nested inside it, so a function `as element()` can return two elements | [#235] | No |
+| 137 | `lib/ProtocolRestrictor(String)` | A `jar:<scheme>` rule fails with `NullPointerException` for a URI with no scheme instead of refusing it | [#238] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1356,6 +1357,20 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `ParseOptionsTests.MergeAddsCommentsAfterValidationErrorsIfEitherAsks`.
 - **Reported to Saxonica:** no.
 
+### 137. `ProtocolRestrictor` fails for a URI with no scheme under a `jar:` rule
+
+- **Java:** `lib/ProtocolRestrictor.java`, the constructor, lines 52-55.
+- **What goes wrong:** the predicate made for a token such as `jar:file` calls
+  `scheme(uri).equals("jar")`, and `scheme` is null for a relative URI, so
+  `new ProtocolRestrictor("jar:file").test(URI.create("a.xml"))` throws
+  `NullPointerException` where it should give false (the predicate for a plain token is
+  written `token.equals(scheme(uri))`, which gives false).
+- **Confirmed:** on the Java reference build, by `tools/reference/ConfigurationReference.java`
+  (`protocolRestrictor[jar:file].test(rel/b.xml)`).
+- **Port:** gives false: the URI is refused.
+- **Test:** `ConfigurationTests.ItAnswersAsTheJavaDoes`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.serialize`
 
 ### 60. `TEXTEmitter.characters` treats `saxon:newline` as a regular expression replacement
@@ -2436,3 +2451,4 @@ owner of this repository.
 [#218]: https://github.com/gohenderson/Sagain-HE/pull/218
 [#221]: https://github.com/gohenderson/Sagain-HE/pull/221
 [#235]: https://github.com/gohenderson/Sagain-HE/pull/235
+[#238]: https://github.com/gohenderson/Sagain-HE/pull/238

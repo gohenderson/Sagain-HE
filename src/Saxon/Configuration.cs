@@ -27,9 +27,8 @@ namespace Saxon;
 /// (<see cref="BuildDocumentTree(XmlReader, string, TreeModel)"/>), where the Java takes a JAXP
 /// <c>Source</c>.</para>
 /// <para>Not ported yet: <c>readConfiguration</c>, <c>readConfigurationFile</c>,
-/// <c>makeConfigurationReader</c> (configuration files); <c>getProtocolRestrictor</c>
-/// (<c>allowedProtocols</c>); <c>makePackageLoader</c> (loading SEF packages). All three are
-/// missing features in ARCHITECTURE.md.</para>
+/// <c>makeConfigurationReader</c> (configuration files); <c>makePackageLoader</c> (loading SEF
+/// packages). Both are missing features in ARCHITECTURE.md.</para>
 /// <para>Not ported: <c>instantiateConfiguration</c>, <c>makeLicensedConfiguration</c>,
 /// <c>setDynamicLoader</c>, <c>getDynamicLoader</c>, <c>getClass</c>, <c>makeParser</c>,
 /// <c>makeEmitter</c>, <c>isAssertionsEnabled</c>, <c>registerCleanupAction</c>,
@@ -960,6 +959,14 @@ public partial class Configuration
     /// <c>CatalogResourceResolver</c> with no catalogs; here it's null.
     /// </summary>
     public IResourceResolver? ResourceResolver { get; set; }
+
+    /// <summary>
+    /// The URI schemes from which resources may be read (Java <c>getProtocolRestrictor</c>):
+    /// <c>all</c> unless <see cref="Feature.AllowedProtocols"/> is set. Setting that feature also
+    /// wraps <see cref="ResourceResolver"/> in the rule; the <see cref="DirectResourceResolver"/>
+    /// and the <see cref="Resource.StandardCollectionFinder"/> check it too.
+    /// </summary>
+    public ProtocolRestrictor ProtocolRestrictor { get; private set; } = new("all");
 
     /// <summary>
     /// Decides whether the <c>media</c> pseudo-attribute of an <c>xml-stylesheet</c> processing

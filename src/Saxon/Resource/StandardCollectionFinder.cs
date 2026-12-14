@@ -20,9 +20,8 @@ namespace Saxon.Resource;
 /// <c>StandardCollectionFinder</c>.)
 /// </summary>
 /// <remarks>
-/// The Java checks the URI's scheme against the configuration's allowed protocols
-/// (<c>Feature.ALLOWED_PROTOCOLS</c>, all of them by default), which aren't ported; and takes the
-/// pattern for ZIP URIs from <c>Feature.ZIP_URI_PATTERN</c>, which isn't ported either, so the
+/// A URI whose scheme <see cref="Configuration.ProtocolRestrictor"/> doesn't allow is refused.
+/// The Java takes the pattern for ZIP URIs from <c>Feature.ZIP_URI_PATTERN</c>, which isn't ported either, so the
 /// default pattern is used.
 /// </remarks>
 public class StandardCollectionFinder
@@ -67,6 +66,10 @@ public class StandardCollectionFinder
         catch (FormatException e)
         {
             throw new XPathException(e.Message, e);
+        }
+        if (!context.Configuration.ProtocolRestrictor.Test(resolvedUri))
+        {
+            throw new XPathException("URI scheme '" + resolvedUri.Scheme + "' has been disallowed");
         }
         if (resolvedUri.Scheme == "file")
         {

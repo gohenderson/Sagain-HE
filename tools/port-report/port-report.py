@@ -215,7 +215,6 @@ MISSING = {
     "net/sf/saxon/type/AlphaCode.java": _EXPLAIN + " and SEF type codes",
     "net/sf/saxon/type/gnode/SchemaNodeTest.java": _EXPLAIN + " and SEF type codes",
     "net/sf/saxon/event/IgnorableWhitespaceStripper.java": "saxon:strip-space=\"#ignorable\" (reported with SXNP0001)",
-    "net/sf/saxon/lib/ProtocolRestrictor.java": "The allowedProtocols feature (throws NotSupportedException)",
     "net/sf/saxon/trans/ConfigurationReader.java": "Configuration files",
     "net/sf/saxon/Gizmo.java": "Gizmo, Saxon's interactive command-line tool",
     "net/sf/saxon/gizmo/": "Gizmo, Saxon's interactive command-line tool",

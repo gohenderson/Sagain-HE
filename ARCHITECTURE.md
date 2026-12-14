@@ -1069,6 +1069,12 @@ Shape (idiomatic .NET, same behaviour):
   port fails (SXXP0003), so an XHTML document whose DOCTYPE names the W3C's DTD needs an
   application resolver to parse. It resolves relative system identifiers as the Java does
   (`ResolveURI.makeAbsolute`), so a Java-style base such as `file:/a/b.xml` works.
+- `ProtocolRestrictor` (`Feature.AllowedProtocols`, `Configuration.ProtocolRestrictor`) is
+  ported as in the Java: setting the feature wraps `Configuration.ResourceResolver` in its
+  `RestrictedResourceResolver`, and `DirectResourceResolver` and `StandardCollectionFinder`
+  check it too. `ProtocolRestrictor.Test` takes the URI as a string (Java's `java.net.URI`).
+  The default, `all`, allows every scheme, but `ResourceLoader` still reads only `file:`
+  (below), so the feature only narrows what an application's resolver may read.
 - `ResourceLoader` reads only `file:` URIs: a URI in another scheme fails as an unreadable
   resource does ([SECURITY.md](SECURITY.md): no network access by default). The Java reads any
   URL Java can open, following HTTP redirects, and supports the `classpath:` scheme. An
@@ -1102,6 +1108,8 @@ Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   FOUT1170; the port gives FOUT1190.
 - `TextLinesIterator` (under `net.sf.saxon.tree.iter`) gives FOUT1200 for bytes that the given
   encoding can't decode, which `unparsed-text()` gives as FOUT1190; the port gives FOUT1190.
+- `ProtocolRestrictor`'s rule for a `jar:<scheme>` token fails with `NullPointerException` for a
+  URI with no scheme; the port refuses the URI (bug 137, test in `ConfigurationTests`).
 
 ### `net.sf.saxon.lib.ParseOptions` and `event.Sender`: parse options
 
@@ -3188,7 +3196,7 @@ Differences:
 - With `metadata=yes`, a file's `canonical-path` is its full path (symbolic links aren't
   resolved), and `can-execute` is true on Windows and before .NET 7 (where the execute bits
   can't be read).
-- The Java's protocol restrictor (`Feature.ALLOWED_PROTOCOLS`) isn't ported, as for `doc()`.
+- `Feature.AllowedProtocols` is checked as in the Java ("URI scheme 'http' has been disallowed").
 - Resources are made as they are read: the Java makes the first when `collection()` is called
   (`MappingJavaIterator` looks one ahead), so an error in it comes a step later in the port.
 
@@ -3225,8 +3233,8 @@ in the Java), and the Saxon-HE answers `IsStreamabilityEnabled` and
 
 What isn't ported is listed on the type, as `Not ported:` and `Not ported yet:` notes. In short:
 
-- Not ported yet: configuration files (`readConfiguration`), `allowedProtocols`
-  (`getProtocolRestrictor`) and loading SEF packages (`makePackageLoader`).
+- Not ported yet: configuration files (`readConfiguration`) and loading SEF packages
+  (`makePackageLoader`).
 - Saxon-PE and Saxon-EE: license files, schemas and validation, XQuery Update, streaming,
   multithreading, bytecode, SEF export, Saxon-PE's extension functions, and XPath 4.0's record
   and union types.
