@@ -20,7 +20,7 @@ namespace Saxon.Type;
 /// </summary>
 /// <remarks>
 /// The Java's <c>asChoiceItemType</c> is <see cref="ChoiceItemType.AsChoice"/>. Not ported:
-/// <c>analyzeContentExpression</c> (schema-aware, see <see cref="ISchemaType"/>). <see cref="HasSubType"/> uses
+/// <c>analyzeContentExpression</c> (schema validation: Saxon-EE). <see cref="HasSubType"/> uses
 /// <see cref="SaxonType.IsSubType"/> where the Java uses <c>Subsumption.derivesFrom</c>.
 /// </remarks>
 public sealed class BuiltInAtomicType : IAtomicType, IItemTypeWithSequenceTypeCache

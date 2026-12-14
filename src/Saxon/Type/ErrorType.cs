@@ -21,7 +21,7 @@ namespace Saxon.Type;
 /// As in the Java, it is also an atomic, union and plain type with no members (so
 /// <see cref="GNodeType.IsAtomicType"/> and <see cref="GNodeType.IsPlainType"/> are false, from
 /// <see cref="GNodeType"/>, though it implements those interfaces). Not ported:
-/// <c>analyzeContentExpression</c> (schema-aware content checks).
+/// <c>analyzeContentExpression</c> (schema validation: Saxon-EE).
 /// </remarks>
 internal sealed class ErrorType : GNodeType, IAtomicType, IUnionType
 {

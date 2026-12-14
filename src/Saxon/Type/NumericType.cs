@@ -16,7 +16,7 @@ namespace Saxon.Type;
 /// <c>xs:decimal</c>. There's one instance.
 /// </summary>
 /// <remarks>
-/// Not ported: <c>analyzeContentExpression</c> (schema-aware content checks). The Java's
+/// Not ported: <c>analyzeContentExpression</c> (schema validation: Saxon-EE). The Java's
 /// <c>getEQName</c> writes <c>Q(</c> for <c>Q{</c>; here it's <c>Q{…}numeric</c>
 /// (SAXON-BUGS.md).
 /// </remarks>
