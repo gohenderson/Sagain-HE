@@ -15,10 +15,9 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:string-join()</c>, and Saxon's internal variant that gives () for ().</summary>
 /// <remarks>
-/// Pushing the result to an outputter (Java <c>PushableFunction.process</c>) isn't ported, nor
-/// is <c>equals()</c>/<c>hashCode()</c>, which only function items use.
+/// Not ported: <c>equals()</c>/<c>hashCode()</c>, which only function items use.
 /// </remarks>
-internal class StringJoin : FoldingFunction
+internal class StringJoin : FoldingFunction, IPushableFunction
 {
     /// <summary>Whether an empty sequence gives an empty sequence (rather than a zero-length string).</summary>
     public bool ReturnEmptyIfEmpty { get; set; }
@@ -70,6 +69,37 @@ internal class StringJoin : FoldingFunction
             separator = sep is null ? EmptyUnicodeString.Instance : sep.UnicodeStringValue;
         }
         return new StringJoinFold(separator, ReturnEmptyIfEmpty);
+    }
+
+    /// <inheritdoc/>
+    public void Process(Event.IOutputter destination, IXPathContext context, ISequence[] arguments)
+    {
+        if (destination is null)
+        {
+            throw new ArgumentNullException(nameof(destination));
+        }
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        var separator = arguments.Length > 1 ? arguments[1].Head()!.UnicodeStringValue : EmptyUnicodeString.Instance;
+        var output = destination.GetStringReceiver(false, Loc.None);
+        output.Open();
+        var first = true;
+        var iter = arguments[0].Iterate();
+        for (IItem? it; (it = iter.Next()) is not null;)
+        {
+            if (first)
+            {
+                first = false;
+            }
+            else
+            {
+                output.Accept(separator);
+            }
+            output.Accept(it.UnicodeStringValue);
+        }
+        output.Close();
     }
 
     private sealed class StringJoinFold : IFold

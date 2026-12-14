@@ -23,8 +23,7 @@ namespace Saxon.Ma.Json;
 /// on) into JSON, for <c>fn:xml-to-json</c>.
 /// </summary>
 /// <remarks>
-/// The output goes to a <see cref="UnicodeBuilder"/> for the Java's <c>UniStringConsumer</c>
-/// (the only kind of consumer the port's xml-to-json uses). Not ported: the private
+/// Not ported: the private
 /// <c>stripLeadingZeros</c> and its regular expression, which nothing calls.
 /// </remarks>
 internal class JsonReceiver : IReceiver
@@ -47,7 +46,7 @@ internal class JsonReceiver : IReceiver
     private readonly UnicodeBuilder _textBuffer = new(128);
     private readonly Stack<INodeName> _stack = new();
     private readonly Stack<HashSet<UnicodeString>> _keyChecker = new();
-    private UnicodeBuilder? _output;
+    private IUniStringConsumer? _output;
     private bool _atStart = true;
     private bool _escaped;
     private bool _retainNumberFormat;
@@ -56,7 +55,7 @@ internal class JsonReceiver : IReceiver
     /// <param name="pipe">The pipeline configuration.</param>
     /// <param name="context">The dynamic context.</param>
     /// <param name="output">Where the JSON goes.</param>
-    public JsonReceiver(PipelineConfiguration pipe, IXPathContext? context, UnicodeBuilder output)
+    public JsonReceiver(PipelineConfiguration pipe, IXPathContext? context, IUniStringConsumer output)
     {
         PipelineConfiguration = pipe ?? throw new ArgumentNullException(nameof(pipe));
         _output = output ?? throw new ArgumentNullException(nameof(output));
@@ -89,13 +88,10 @@ internal class JsonReceiver : IReceiver
     /// <param name="flag">Whether they do.</param>
     public void SetRetainNumberFormat(bool flag) => _retainNumberFormat = flag;
 
-    private UnicodeBuilder Output => _output ?? throw new InvalidOperationException("The receiver is closed");
+    private IUniStringConsumer Output => _output ?? throw new InvalidOperationException("The receiver is closed");
 
     /// <inheritdoc/>
-    public void Open()
-    {
-        // the Java opens its UniStringConsumer, which for a UnicodeBuilder does nothing
-    }
+    public void Open() => Output.Open();
 
     /// <inheritdoc/>
     public void StartDocument(int properties)
@@ -181,7 +177,7 @@ internal class JsonReceiver : IReceiver
         }
         if (!_atStart)
         {
-            Output.Append(StringConstants.Comma);
+            Output.Accept(StringConstants.Comma);
             if (Indenting)
             {
                 Indent(_stack.Count);
@@ -215,7 +211,10 @@ internal class JsonReceiver : IReceiver
                 throw new XPathException("xml-to-json: duplicate key value " + Err.Wrap(key), ErrInput);
             }
             var separator = Indenting ? " : " : ":";
-            Output.Append('"').Append(key).Append('"').Append(separator);
+            Output.Accept(new UnicodeChar('"'))
+                .Accept(key)
+                .Accept(new UnicodeChar('"'))
+                .Accept(BmpString.Of(separator));
         }
         var local = elemName.LocalPart;
         CheckParent(local, parent);
@@ -225,11 +224,11 @@ internal class JsonReceiver : IReceiver
                 if (Indenting)
                 {
                     Indent(_stack.Count);
-                    Output.Append(ULsqbSpace);
+                    Output.Accept(ULsqbSpace);
                 }
                 else
                 {
-                    Output.Append(ULsqb);
+                    Output.Accept(ULsqb);
                 }
                 _atStart = true;
                 break;
@@ -237,17 +236,17 @@ internal class JsonReceiver : IReceiver
                 if (Indenting)
                 {
                     Indent(_stack.Count);
-                    Output.Append(ULcurlySpace);
+                    Output.Accept(ULcurlySpace);
                 }
                 else
                 {
-                    Output.Append(ULcurly);
+                    Output.Accept(ULcurly);
                 }
                 _atStart = true;
                 _keyChecker.Push([]);
                 break;
             case "null":
-                Output.Append(UNull);
+                Output.Accept(UNull);
                 _atStart = false;
                 break;
             case "string":
@@ -304,7 +303,7 @@ internal class JsonReceiver : IReceiver
             {
                 throw new XPathException("xml-to-json: Value of <boolean> element is not a valid xs:boolean", ErrInput);
             }
-            Output.Append(b ? StringConstants.True : StringConstants.False);
+            Output.Accept(b ? StringConstants.True : StringConstants.False);
         }
         else if (local == "number")
         {
@@ -350,22 +349,22 @@ internal class JsonReceiver : IReceiver
                         uContent = uContent.Substring(0, point + 1).Concat(new UnicodeChar('0').Concat(uContent.Substring(point + 1)));
                     }
                 }
-                Output.Append(uContent);
+                Output.Accept(uContent);
             }
             else
             {
                 // XPath 3.1
                 var d = CheckNumber(uContent);
-                Output.Append(new DoubleValue(d).UnicodeStringValue);
+                Output.Accept(new DoubleValue(d).UnicodeStringValue);
             }
         }
         else if (local == "string")
         {
-            Output.Append(UQuot);
-            Output.Append(_escaped
+            Output.Accept(UQuot);
+            Output.Accept(_escaped
                 ? HandleEscapedString(content)
                 : Escape(content, new EscapeOptions(false, !EscapeSolidus, true, IsControlChar)));
-            Output.Append(UQuot);
+            Output.Accept(UQuot);
         }
         else if (!Whitespace.IsAllWhite(uContent))
         {
@@ -375,12 +374,12 @@ internal class JsonReceiver : IReceiver
         _escaped = false;
         if (local == "array")
         {
-            Output.Append(Indenting ? USpaceRsqb : URsqb);
+            Output.Accept(Indenting ? USpaceRsqb : URsqb);
         }
         else if (local == "map")
         {
             _keyChecker.Pop();
-            Output.Append(Indenting ? USpaceRcurly : URcurly);
+            Output.Accept(Indenting ? USpaceRcurly : URcurly);
         }
         _atStart = false;
     }
@@ -576,7 +575,14 @@ internal class JsonReceiver : IReceiver
     public void Append(IItem item) => ReceiverDefaults.Append(this, item);
 
     /// <inheritdoc/>
-    public void Close() => _output = null;
+    public void Close()
+    {
+        if (_output is not null)
+        {
+            _output.Close();
+            _output = null;
+        }
+    }
 
     /// <inheritdoc/>
     public bool UsesTypeAnnotations => false;
@@ -586,10 +592,10 @@ internal class JsonReceiver : IReceiver
 
     private void Indent(int depth)
     {
-        Output.Append(StringConstants.Newline);
+        Output.Accept(StringConstants.Newline);
         for (var i = 0; i < depth; i++)
         {
-            Output.Append(StringConstants.SingleSpace);
+            Output.Accept(StringConstants.SingleSpace);
         }
     }
 

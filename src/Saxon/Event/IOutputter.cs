@@ -14,10 +14,6 @@ namespace Saxon.Event;
 /// A receiver that also takes an element's start tag, namespaces and attributes as separate
 /// events, as instructions that construct nodes write them.
 /// </summary>
-/// <remarks>
-/// The Java's <c>getStringReceiver</c> isn't ported: the instructions that use it write their
-/// strings with <see cref="IReceiver.Characters"/> or <see cref="IReceiver.Append(Om.IItem)"/>.
-/// </remarks>
 public interface IOutputter : IReceiver
 {
     /// <summary>Notifies the start of an element; its namespaces and attributes follow, then <see cref="StartContent"/>.</summary>
@@ -48,4 +44,14 @@ public interface IOutputter : IReceiver
 
     /// <summary>Notifies the end of the start tag: the element's content follows.</summary>
     void StartContent();
+
+    /// <summary>
+    /// Gets a consumer that takes an xs:string value one fragment at a time, so that a function
+    /// writing a long string needn't build it in memory first. The basic outputter collects the
+    /// fragments and writes the whole string when the consumer is closed.
+    /// </summary>
+    /// <param name="asTextNode">True if the fragments make a text node rather than a string.</param>
+    /// <param name="loc">Where the string is made.</param>
+    /// <returns>The consumer, to be opened, given the fragments and closed.</returns>
+    Str.IUniStringConsumer GetStringReceiver(bool asTextNode, ILocation loc);
 }

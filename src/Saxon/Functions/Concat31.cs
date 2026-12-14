@@ -19,10 +19,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:concat()</c> of XPath 3.1, which takes two or more single values.</summary>
-/// <remarks>
-/// Pushing the result to an outputter (Java <c>PushableFunction.process</c>) isn't ported.
-/// </remarks>
-internal class Concat31 : SystemFunction
+internal class Concat31 : SystemFunction, IPushableFunction
 {
     /// <inheritdoc/>
     protected override ISequence? ResultIfEmpty(int arg) => null;
@@ -77,6 +74,30 @@ internal class Concat31 : SystemFunction
             }
         }
         return new StringValue(builder.ToUnicodeString());
+    }
+
+    /// <inheritdoc/>
+    public void Process(Event.IOutputter destination, IXPathContext context, ISequence[] arguments)
+    {
+        if (destination is null)
+        {
+            throw new ArgumentNullException(nameof(destination));
+        }
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        var output = destination.GetStringReceiver(false, Loc.None);
+        output.Open();
+        foreach (var arg in arguments)
+        {
+            var head = arg.Head();
+            if (head is not null)
+            {
+                output.Accept(head.UnicodeStringValue);
+            }
+        }
+        output.Close();
     }
 
     /// <inheritdoc/>

@@ -208,10 +208,8 @@ MISSING = {
     "net/sf/saxon/Gizmo.java": "Gizmo, Saxon's interactive command-line tool",
     "net/sf/saxon/gizmo/": "Gizmo, Saxon's interactive command-line tool",
 }
-_PUSH = "Push evaluation of string functions (Concat, string-join, unparsed-text, xml-to-json)"
-OPTIMIZATIONS = {
-    "net/sf/saxon/functions/PushableFunction.java": _PUSH,
-}
+# None left: every optimization Saxon-HE has is ported.
+OPTIMIZATIONS: dict[str, str] = {}
 
 
 # ---------------------------------------------------------------------------------------------

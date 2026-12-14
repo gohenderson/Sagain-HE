@@ -4,7 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Event;
 using Saxon.Expr;
+using Saxon.Expr.Parser;
+using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
 using Saxon.Trans;
@@ -15,10 +18,10 @@ namespace Saxon.Functions;
 /// <summary>The function <c>fn:unparsed-text()</c>.</summary>
 /// <remarks>
 /// The second argument is a string (the encoding) in XPath 3.1; XPath 4.0's options map,
-/// which Saxon-HE 13.1 handles here too, can't be passed, so it isn't ported. Nor is
-/// <c>PushableFunction.process</c>, for XSLT's push mode.
+/// which Saxon-HE 13.1 handles here too, can't be passed, so it isn't ported, in
+/// <see cref="Call"/> or in <see cref="Process"/>.
 /// </remarks>
-internal class UnparsedText : UnparsedTextFunction
+internal class UnparsedText : UnparsedTextFunction, IPushableFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)
@@ -45,6 +48,62 @@ internal class UnparsedText : UnparsedTextFunction
                 throw e.ReplacingErrorCode("FOUT1200", "FOUT1190");
             }
             throw;
+        }
+    }
+
+    /// <inheritdoc/>
+    public void Process(IOutputter destination, IXPathContext context, ISequence[] arguments)
+    {
+        if (destination is null)
+        {
+            throw new ArgumentNullException(nameof(destination));
+        }
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        var stable = context.Configuration.GetBooleanProperty(Feature.StableUnparsedText);
+        if (stable)
+        {
+            var result = Call(context, arguments);
+            var value = (StringValue?)result.Head();
+            if (value is not null)
+            {
+                destination.Append(value, Loc.None, ReceiverOption.None);
+            }
+        }
+        else
+        {
+            var href = (StringValue?)arguments[0].Head();
+            if (href is not null)
+            {
+                var absoluteUri = GetAbsoluteUri(href.StringValue, StaticBaseUriString, context);
+                string? encoding = null;
+                var fallback = false;
+                if (Arity == 2 && arguments[1].Head() is StringValue arg1)
+                {
+                    encoding = arg1.StringValue;
+                }
+                var consumer = destination.GetStringReceiver(false, Loc.None);
+                consumer.Open();
+                try
+                {
+                    ReadFile(absoluteUri, encoding, consumer, fallback, context);
+                    consumer.Close();
+                }
+                catch (XPathException e)
+                {
+                    if (Arity == 2 && e.HasErrorCode("FOUT1200"))
+                    {
+                        e.SetErrorCode("FOUT1190");
+                    }
+                    throw;
+                }
+            }
         }
     }
 

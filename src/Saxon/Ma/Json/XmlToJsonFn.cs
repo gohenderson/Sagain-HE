@@ -19,11 +19,10 @@ namespace Saxon.Ma.Json;
 
 /// <summary>The function <c>fn:xml-to-json()</c>.</summary>
 /// <remarks>
-/// Not ported: pushing the result to an outputter (the Java's <c>PushableFunction.process</c>)
-/// and the streamer name, which XSLT and streaming need. An input that is not a document or
+/// Not ported: the streamer name, which only streaming (Saxon-EE) needs. An input that is not a document or
 /// element node is the error FOJS0006 (SAXON-BUGS.md 55).
 /// </remarks>
-internal class XmlToJsonFn : SystemFunction
+internal class XmlToJsonFn : SystemFunction, IPushableFunction
 {
     /// <summary>The options of xml-to-json.</summary>
     /// <param name="version">The XPath version, such as 31.</param>
@@ -66,6 +65,28 @@ internal class XmlToJsonFn : SystemFunction
         return new StringValue(uniBuffer.ToUnicodeString());
     }
 
+    /// <inheritdoc/>
+    public void Process(IOutputter destination, IXPathContext context, ISequence[] arguments)
+    {
+        if (destination is null)
+        {
+            throw new ArgumentNullException(nameof(destination));
+        }
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        if (arguments is null)
+        {
+            throw new ArgumentNullException(nameof(arguments));
+        }
+        if (arguments[0].Head() is INodeInfo xml)
+        {
+            var options = GetOptions(context, arguments);
+            ConvertToJson(xml, destination.GetStringReceiver(false, Loc.None), options, context);
+        }
+    }
+
     private Options GetOptions(IXPathContext context, ISequence[] arguments)
     {
         var version = RetainedStaticContext.PackageData.HostLanguageVersion;
@@ -80,7 +101,7 @@ internal class XmlToJsonFn : SystemFunction
         return o;
     }
 
-    private static void ConvertToJson(INodeInfo xml, UnicodeBuilder output, Options options, IXPathContext context)
+    private static void ConvertToJson(INodeInfo xml, IUniStringConsumer output, Options options, IXPathContext context)
     {
         var pipe = context.Configuration.MakePipelineConfiguration();
         var receiver = new JsonReceiver(pipe, context, output)

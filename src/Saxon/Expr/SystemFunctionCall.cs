@@ -17,9 +17,7 @@ namespace Saxon.Expr;
 
 /// <summary>A call on a built-in function (a <see cref="SystemFunction"/>).</summary>
 /// <remarks>
-/// Not ported: update evaluation, push evaluation of a <c>PushableFunction</c> (no
-/// function implements it in the port, so a call is pushed by appending what it returns, as
-/// the Java does for every other function), and the Java's special
+/// Not ported: update evaluation, and the Java's special
 /// cases for XSLT's <c>regex-group</c> and <c>current-merge-*</c> functions, XQuery Update's
 /// <c>put</c> and <c>map:entry</c> in streaming, none of which are ported.
 /// </remarks>
@@ -406,6 +404,32 @@ public class SystemFunctionCall : StaticFunctionCall, INegatable
                     throw err.MaybeWithLocation(expr.Location).MaybeWithContext(context);
                 }
             };
+        }
+
+        /// <inheritdoc/>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (SystemFunctionCall)Expression;
+            var fn = expr.TargetFunction;
+            if (fn is IPushableFunction pushable)
+            {
+                return (output, context) =>
+                {
+                    var actualArgs = EvaluateArguments(context);
+                    try
+                    {
+                        pushable.Process(output, context, actualArgs);
+                    }
+                    catch (XPathException e)
+                    {
+                        throw e.MaybeWithLocation(expr.Location)
+                            .MaybeWithFailingExpression(expr)
+                            .MaybeWithContext(context);
+                    }
+                    return null;
+                };
+            }
+            return base.ElaborateForPush();
         }
     }
 

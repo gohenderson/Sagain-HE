@@ -36,7 +36,7 @@ internal abstract class UnparsedTextFunction : SystemFunction
     /// <param name="context">The dynamic context.</param>
     /// <exception cref="XPathException">It can't be read (FOUT1170), decoded (FOUT1200), or has a
     /// character that isn't allowed, or the encoding isn't known (FOUT1190).</exception>
-    public static void ReadFile(string absoluteUri, string? encoding, UnicodeBuilder output, bool fallback,
+    public static void ReadFile(string absoluteUri, string? encoding, IUniStringConsumer output, bool fallback,
         IXPathContext context)
     {
         if (context is null)
@@ -154,7 +154,7 @@ internal abstract class UnparsedTextFunction : SystemFunction
     /// <exception cref="XPathException">A character isn't allowed (FOUT1190).</exception>
     /// <exception cref="IOException">The text can't be read.</exception>
     /// <exception cref="DecoderFallbackException">The bytes can't be decoded.</exception>
-    public static void ReadFile(Func<int, bool> checker, TextReader reader, bool fallback, UnicodeBuilder output)
+    public static void ReadFile(Func<int, bool> checker, TextReader reader, bool fallback, IUniStringConsumer output)
     {
         if (checker is null)
         {
@@ -235,7 +235,7 @@ internal abstract class UnparsedTextFunction : SystemFunction
                     }
                     first = false;
                 }
-                output.Append(new string(buffer, start, actual));
+                output.Accept(StringTool.FromCharSequence(new string(buffer, start, actual)));
                 if (buffer.Length != 2048)
                 {
                     buffer = new char[2048];
