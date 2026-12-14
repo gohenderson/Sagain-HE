@@ -20,7 +20,7 @@ namespace Saxon.Style;
 /// <summary>An <c>xsl:source-document</c> instruction.</summary>
 /// <remarks>
 /// Streaming isn't ported: <c>streamable="yes"</c> reads the whole document, as Saxon-HE does.
-/// Of the Saxon parsing attributes, <c>saxon:strip-space</c> (except <c>#ignorable</c>) and
+/// Of the Saxon parsing attributes, <c>saxon:strip-space</c> and
 /// <c>saxon:line-numbering</c> are kept; the others, when they ask for something other than
 /// the default, are reported as not ported (SXNP0001).
 /// </remarks>
@@ -138,7 +138,7 @@ internal sealed class XSLSourceDocument : StyleElement
                         _spaceStrippingRule = NoElementsSpaceStrippingRule.Instance;
                         break;
                     case "#ignorable":
-                        NotPorted(attName);
+                        _spaceStrippingRule = IgnorableSpaceStrippingRule.Instance;
                         break;
                     case "#default":
                         _spaceStrippingRule = null;

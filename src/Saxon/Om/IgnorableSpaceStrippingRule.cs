@@ -11,10 +11,9 @@ namespace Saxon.Om;
 
 /// <summary>Strips whitespace that a DTD or schema says is ignorable: in element-only content.</summary>
 /// <remarks>
-/// The Java's stripper (<c>IgnorableWhitespaceStripper</c>) removes whitespace text in elements
-/// whose type annotation is a complex type with element-only content. Only schema validation
-/// gives such annotations, and Saxon-HE has no schemas (its built-in complex types allow mixed
-/// content), so the stripper would never remove anything and there is none.
+/// Only schema validation gives elements the complex types with element-only content that this
+/// strips; Saxon-HE has no schema processor, so on the port's own trees (annotated
+/// <c>xs:untyped</c>) nothing is stripped, as in the Java.
 /// </remarks>
 internal sealed class IgnorableSpaceStrippingRule : ISpaceStrippingRule
 {
@@ -32,6 +31,6 @@ internal sealed class IgnorableSpaceStrippingRule : ISpaceStrippingRule
             ? Stripper.AlwaysStrip
             : Stripper.AlwaysPreserve;
 
-    /// <summary>Null: no whitespace is reported as ignorable.</summary>
-    public ProxyReceiver? MakeStripper(IReceiver nextReceiver) => null;
+    /// <inheritdoc/>
+    public ProxyReceiver? MakeStripper(IReceiver nextReceiver) => new IgnorableWhitespaceStripper(nextReceiver);
 }

@@ -451,9 +451,7 @@ internal partial class PackageLoaderHE
 
         EMap["condSeq"] = (loader, element) => new ConditionalBlock(GetChildExpressionArray(loader, element));
 
-        EMap["consume"] = (loader, element) =>
-            // streaming is Saxon-EE's
-            throw new LicenseException("Requested feature (streaming) requires Saxon-EE", LicenseException.WrongConfiguration);
+        EMap["consume"] = (loader, element) => new ConsumingOperand(loader.GetFirstChildExpression(element)!);
 
         EMap["convert"] = (loader, element) =>
         {

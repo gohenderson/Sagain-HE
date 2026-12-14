@@ -204,13 +204,7 @@ JAXP_REASONS = ("JAXP", "SAX", "StAX", "Java DOM")
 # shown. Any other file that ported code refers to has had its job done another way: Java idioms
 # (functional interfaces, int collections, writers) that .NET has its own of, or interfaces
 # folded into the classes that use them. A key ending "/" is a package.
-_SEF = "Loading compiled (SEF) packages"
 MISSING = {
-    "net/sf/saxon/trans/PackageLoaderHE.java": _SEF,
-    "net/sf/saxon/trans/packages/IPackageLoader.java": _SEF,
-    "net/sf/saxon/expr/ConsumingOperand.java": _SEF,
-    "net/sf/saxon/event/CheckSumFilter.java": _SEF + " and their checksums",
-    "net/sf/saxon/event/IgnorableWhitespaceStripper.java": "saxon:strip-space=\"#ignorable\" (reported with SXNP0001)",
     "net/sf/saxon/Gizmo.java": "Gizmo, Saxon's interactive command-line tool",
     "net/sf/saxon/gizmo/": "Gizmo, Saxon's interactive command-line tool",
 }
@@ -222,19 +216,6 @@ OPTIMIZATIONS = {
     "net/sf/saxon/expr/elab/SharedAppendEvaluator.java": "Evaluating sequences into a shared buffer",
     "net/sf/saxon/expr/elab/EagerPushEvaluator.java": _PUSH,
     "net/sf/saxon/functions/PushableFunction.java": _PUSH,
-    "net/sf/saxon/event/TypeCheckingFilter.java": _PUSH + ": type checks on the push pipeline",
-    "net/sf/saxon/expr/flwor/TuplePush.java": _PUSH,
-    "net/sf/saxon/expr/flwor/CountClausePush.java": _PUSH,
-    "net/sf/saxon/expr/flwor/DiagnosticClausePush.java": _PUSH,
-    "net/sf/saxon/expr/flwor/ForClausePush.java": _PUSH,
-    "net/sf/saxon/expr/flwor/ForClauseOuterPush.java": _PUSH,
-    "net/sf/saxon/expr/flwor/GroupByClausePush.java": _PUSH,
-    "net/sf/saxon/expr/flwor/LetClausePush.java": _PUSH,
-    "net/sf/saxon/expr/flwor/OrderByClausePush.java": _PUSH,
-    "net/sf/saxon/expr/flwor/ReturnClausePush.java": _PUSH,
-    "net/sf/saxon/expr/flwor/TraceClausePush.java": _PUSH,
-    "net/sf/saxon/expr/flwor/WhereClausePush.java": _PUSH,
-    "net/sf/saxon/expr/flwor/WindowClausePush.java": _PUSH,
 }
 
 
