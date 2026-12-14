@@ -52,7 +52,7 @@ public class ConfigurationReaderReferenceTests
         var output = new List<string>();
         foreach (var line in File.ReadAllLines(Path.Combine(Dir, "ConfigurationReaderReference.inputs.txt")))
         {
-            if (line.Length == 0 || line.StartsWith('#'))
+            if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal))
             {
                 continue;
             }
@@ -211,7 +211,7 @@ public class ConfigurationReaderReferenceTests
             if (!expected[i].StartsWith("  ", StringComparison.Ordinal) &&
                 PortAnswers.TryGetValue(expected[i].Substring(0, expected[i].IndexOf(':')), out var answer))
             {
-                adjusted.AddRange(answer[0].StartsWith('=') ? Block(expected, answer[0].Substring(1), expected[i].Substring(0, expected[i].IndexOf(':'))) : answer);
+                adjusted.AddRange(answer[0].StartsWith("=", StringComparison.Ordinal) ? Block(expected, answer[0].Substring(1), expected[i].Substring(0, expected[i].IndexOf(':'))) : answer);
                 while (i + 1 < expected.Count && expected[i + 1].StartsWith("  ", StringComparison.Ordinal))
                 {
                     i++;

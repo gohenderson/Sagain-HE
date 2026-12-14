@@ -31,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -47,6 +48,9 @@ public class ConfigurationReaderReference {
     };
 
     public static void main(String[] args) throws Exception {
+        // defaultCountry comes from the JVM locale; pin it so the answers don't depend on the
+        // machine (a C locale gives "", where the port's invariant culture gives "US").
+        Locale.setDefault(Locale.US);
         PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
         PrintStream realErr = System.err;
         for (String line : Files.readAllLines(Paths.get(args[0]), StandardCharsets.UTF_8)) {
