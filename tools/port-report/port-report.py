@@ -208,13 +208,8 @@ MISSING = {
     "net/sf/saxon/Gizmo.java": "Gizmo, Saxon's interactive command-line tool",
     "net/sf/saxon/gizmo/": "Gizmo, Saxon's interactive command-line tool",
 }
-_PUSH = "Push-mode evaluation (only pull is ported)"
+_PUSH = "Push evaluation of string functions (Concat, string-join, unparsed-text, xml-to-json)"
 OPTIMIZATIONS = {
-    "net/sf/saxon/expr/CompareToIntegerConstant.java": "Optimizer rewrite of a comparison with an integer",
-    "net/sf/saxon/expr/CompareToStringConstant.java": "Optimizer rewrite of a comparison with a string",
-    "net/sf/saxon/expr/sort/ConditionalSorter.java": "Optimizer: sorting into document order only when needed",
-    "net/sf/saxon/expr/elab/SharedAppendEvaluator.java": "Evaluating sequences into a shared buffer",
-    "net/sf/saxon/expr/elab/EagerPushEvaluator.java": _PUSH,
     "net/sf/saxon/functions/PushableFunction.java": _PUSH,
 }
 

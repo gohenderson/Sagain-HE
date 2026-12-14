@@ -46,7 +46,7 @@ internal abstract class PushElaborator : Elaborator
     /// <inheritdoc/>
     public override ISequenceEvaluator Eagerly() =>
         Cardinality.AllowsMany(Expression.Cardinality)
-            ? new EagerPullEvaluator(ElaborateForPull())
+            ? new EagerPushEvaluator(ElaborateForPush())
             : new OptionalItemEvaluator(ElaborateForItem());
 
     /// <inheritdoc/>

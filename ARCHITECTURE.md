@@ -821,7 +821,14 @@ hooks do nothing), `LoopLifter`, and the rewrites of `let` (inlining and removin
 filters in `|`, `intersect` and `except`), `X = (M to N)` (`IntegerRangeTest`), `X < Y` as
 `min(X) lt max(Y)`, `position() = last()` (`IsLastExpression`), quantifiers as `exists()` or
 `empty()`, effective boolean values (`BooleanFn.rewriteEffectiveBooleanValue`), negation with
-`fn:not` (de Morgan), and casts of `string()`.
+`fn:not` (de Morgan), casts of `string()`, document sorting (`DocumentSorter.optimize`: a sort
+made only when a condition holds, `ConditionalSorter`, and `head(A)!docOrder(B)`), and
+`axis::*[local-name() = 'x']` as `axis::*:x`. `CompareToIntegerConstant` and
+`CompareToStringConstant` (comparisons with a constant, which only Saxon-EE's optimizer makes
+from source; Saxon-HE meets them in exported packages) are ported with their elaborators, as
+are the elaborators' `EagerPushEvaluator` (an expression that can only be pushed, evaluated
+eagerly) and `SharedAppendEvaluator` (a recursive function's `($a, $b)` argument appended to
+one shared `ZenoSequence`).
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -902,6 +909,9 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `ListCastableFunction.call` takes the first item of its argument as an atomic value, so
   `$node castable as xs:NMTOKENS` fails with a `ClassCastException`; the port atomizes the
   argument, as `UnionCastableFunction` does.
+- `CompareToIntegerConstant`'s elaborator compares a double or float with `Double.compare`,
+  so `-0.0 eq 0` is false (its `effectiveBooleanValue` says true); the port compares as
+  `DoubleValue.compareTo(long)` does, so -0.0 equals 0 (test in `OptimizationTests`).
 
 ### `net.sf.saxon.functions`: function calls and the built-in functions
 
@@ -2726,9 +2736,6 @@ Differences:
   attribute of `xsl:for-each` and the streamability flags of functions, modes and templates are
   ignored, as Saxon-HE ignores them (`prepareForStreaming` does nothing in Saxon-HE). The type
   alphacodes for Saxon-EE's record and union types aren't read.
-- `compareToInt` and `compareToString` (Saxon's `CompareToIntegerConstant` and
-  `CompareToStringConstant`, which the port's optimizer doesn't make) load as the value
-  comparisons they stand for, which give the same results.
 - `xsl:source-document` with `validation` or a `type` asks for a Saxon-EE license; otherwise it
   keeps only the space stripping, as in the Java.
 - A `DocumentInstr` (a temporary tree) is run with validation `skip` or `strip`; only other

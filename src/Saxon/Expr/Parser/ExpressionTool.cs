@@ -544,8 +544,7 @@ internal static class ExpressionTool
     /// </summary>
     /// <remarks>
     /// The Java can also promote subexpressions to global variables (<c>extractGlobals</c>), which
-    /// only Saxon-EE's optimizer does, and its <c>ConditionalSorter</c> isn't ported, so the
-    /// document-sort avoidance looks only at a <see cref="Sort.DocumentSorter"/>.
+    /// only Saxon-EE's optimizer does.
     /// </remarks>
     /// <param name="body">The body.</param>
     /// <param name="compilation">The compilation (not used: it is for extracting globals).</param>
@@ -596,6 +595,15 @@ internal static class ExpressionTool
         {
             var @base = sorter.BaseExpression;
             return @base.HasSpecialProperty(StaticProperty.OrderedNodeset) ? @base : exp;
+        }
+        else if (exp is Sort.ConditionalSorter conditional)
+        {
+            var docSorter = conditional.DocumentSorter;
+            var eliminatedSorter = AvoidDocumentSort(docSorter);
+            if (!ReferenceEquals(eliminatedSorter, docSorter))
+            {
+                return eliminatedSorter;
+            }
         }
         foreach (var o in exp.Operands())
         {

@@ -167,6 +167,7 @@ a test (CLAUDE.md).
 | 148 | `trans/PackageLoaderHE` (`fnRef`) | Asks for a Saxon-PE license ("higher order functions") for every function reference, which Saxon-HE supports, so a package using `name#1` or a partial application can't be loaded | [#242] | No |
 | 149 | `trans/PackageLoaderHE` (`ufCall`) | Ignores the `tailCall` attribute, so a loaded function's tail calls aren't tail calls and deep tail recursion fails with SXLM0001 | [#242] | No |
 | 150 | `trans/PackageLoaderHE` (`curriedFunc`) | Makes the curried function with no map of its placeholders (`null`, marked "TODO: FIXME"), so using it fails with a `NullPointerException` | [#242] | No |
+| 151 | `expr/CompareToIntegerConstant` (elaborator) | Compares a double or float with `Double.compare`, so `-0.0 eq 0` is false (`effectiveBooleanValue` says true) | [#253] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -694,6 +695,24 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Port:** the pull branch pulls the checker's whole base expression, inner check included, so
   the pushed query fails with XPTY0004 as the pulled one does.
 - **Test:** `PushEvaluationTests.APushedResultIsCheckedWhenItsExpressionCantBePushed`.
+- **Reported to Saxonica:** no.
+
+### 151. `CompareToIntegerConstant`'s elaborator puts -0.0 below 0
+
+- **Java:** `expr/CompareToIntegerConstant.java`, `CompareToIntegerConstantElaborator.elaborateForBoolean()`,
+  lines 255-266.
+- **What goes wrong:** for a double or float operand the elaborator compares with
+  `Double.compare(val, constant)`, which orders -0.0 below 0.0. So `-0.0 eq 0` is false and
+  `-0.0 lt 0` true, where XPath (and the class's own `effectiveBooleanValue`, which uses
+  `DoubleValue.compareTo(long)`) says -0.0 equals 0. Only an exported package makes this
+  expression in Saxon-HE (`compareToInt`); Saxon-EE's optimizer makes it from `$x eq 0`.
+- **Confirmed:** on the Java reference build, by a throwaway program that made
+  `new CompareToIntegerConstant(Literal.makeLiteral(new DoubleValue(-0.0)), OperatorSymbol.FEQ, 0)`
+  and evaluated it both ways: `effectiveBooleanValue` gives true, the elaborator false (for 0.0
+  both give true).
+- **Port:** the elaborator compares as `DoubleValue.compareTo(long)` does (`==`, then `<`), so
+  -0.0 equals 0 both ways.
+- **Test:** `OptimizationTests.NegativeZeroEqualsAnIntegerConstantZero`.
 - **Reported to Saxonica:** no.
 
 ## `net.sf.saxon.expr.parser`
@@ -2661,3 +2680,4 @@ owner of this repository.
 [#239]: https://github.com/gohenderson/Sagain-HE/pull/239
 [#240]: https://github.com/gohenderson/Sagain-HE/pull/240
 [#242]: https://github.com/gohenderson/Sagain-HE/pull/242
+[#253]: https://github.com/gohenderson/Sagain-HE/pull/253

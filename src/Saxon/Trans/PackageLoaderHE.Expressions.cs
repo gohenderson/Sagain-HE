@@ -397,20 +397,21 @@ internal partial class PackageLoaderHE
 
         EMap["comment"] = (loader, element) => new Comment { Select = loader.GetFirstChildExpression(element)! };
 
-        // The port's optimizer doesn't make CompareToIntegerConstant: the value comparison it
-        // stands for does the same.
         EMap["compareToInt"] = (loader, element) =>
         {
             var i = BigInteger.Parse(Att(element, "val")!, CultureInfo.InvariantCulture);
-            return new ValueComparison(loader.GetFirstChildExpression(element)!,
-                ParseValueComparisonOperator(Att(element, "op")), Literal.MakeLiteral(IntegerValue.MakeIntegerValue((long)i)));
+            var opAtt = Att(element, "op");
+            var lhs = loader.GetFirstChildExpression(element)!;
+            return new CompareToIntegerConstant(lhs, ParseValueComparisonOperator(opAtt), unchecked((long)(ulong)(i & ulong.MaxValue))); // Java longValue()
         };
 
-        // The port's optimizer doesn't make CompareToStringConstant: the value comparison it
-        // stands for (with the codepoint collation) does the same.
         EMap["compareToString"] = (loader, element) =>
-            new ValueComparison(loader.GetFirstChildExpression(element)!,
-                ParseValueComparisonOperator(Att(element, "op")), Literal.MakeLiteral(new StringValue(Att(element, "val")!)));
+        {
+            var s = Att(element, "val")!;
+            var opAtt = Att(element, "op");
+            var lhs = loader.GetFirstChildExpression(element)!;
+            return new CompareToStringConstant(lhs, ParseValueComparisonOperator(opAtt), StringView.Tidy(s));
+        };
 
         EMap["compAtt"] = (loader, element) =>
         {
@@ -439,12 +440,11 @@ internal partial class PackageLoaderHE
             return inst.Simplify();
         };
 
-        // The port's optimizer doesn't make ConditionalSorter, which sorts into document order only
-        // when its condition is true: sorting every time gives the same result.
         EMap["conditionalSort"] = (loader, element) =>
         {
-            loader.GetFirstChildExpression(element);
-            return loader.GetSecondChildExpression(element)!;
+            var lhs = loader.GetFirstChildExpression(element)!;
+            var rhs = loader.GetSecondChildExpression(element)!;
+            return new ConditionalSorter(lhs, (DocumentSorter)rhs);
         };
 
         EMap["condCont"] = (loader, element) => new WherePopulated(loader.GetFirstChildExpression(element)!);

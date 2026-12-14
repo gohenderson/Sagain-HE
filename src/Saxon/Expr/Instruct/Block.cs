@@ -23,8 +23,8 @@ namespace Saxon.Expr.Instruct;
 /// sequence constructor).
 /// </summary>
 /// <remarks>
-/// Not ported yet: push evaluation, the shared-append lazy evaluator
-/// (<c>SharedAppendEvaluator</c>) and XPath 1.0 compatibility in <see cref="StaticTypeCheck"/>.
+/// Not ported yet: push evaluation (<c>process</c>) and XPath 1.0 compatibility in
+/// <see cref="StaticTypeCheck"/>.
 /// Not ported: update evaluation and XQuery Update checks, and <c>checkPermittedContents</c>
 /// (schema-aware).
 /// </remarks>
@@ -648,9 +648,30 @@ internal class Block : Instruction
     /// <inheritdoc/>
     public override Elaborator GetElaborator() => new BlockElaborator();
 
+    /// <summary>
+    /// Adds a part of a block's value to a <see cref="Ma.Zeno.ZenoSequence"/>, returning the new
+    /// sequence (for <see cref="SharedAppendEvaluator"/>).
+    /// </summary>
+    /// <param name="input">The sequence so far.</param>
+    /// <param name="context">The dynamic context.</param>
+    internal delegate Ma.Zeno.ZenoSequence ChainAction(Ma.Zeno.ZenoSequence input, IXPathContext context);
+
     /// <summary>Evaluates a block: its operands' results, one after another.</summary>
     public class BlockElaborator : PullElaborator
     {
+        /// <inheritdoc/>
+        /// <remarks>A block that appends to a variable's value (or a literal) is evaluated into a
+        /// shared sequence (<see cref="SharedAppendEvaluator"/>).</remarks>
+        public override ISequenceEvaluator Lazily(bool repeatable, bool lazyEvaluationRequired)
+        {
+            var expr = (Block)Expression;
+            if (expr.IsCandidateForSharedAppend())
+            {
+                return new SharedAppendEvaluator(expr);
+            }
+            return base.Lazily(repeatable, lazyEvaluationRequired);
+        }
+
         /// <inheritdoc/>
         public override PullEvaluator ElaborateForPull()
         {

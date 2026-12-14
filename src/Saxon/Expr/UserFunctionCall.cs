@@ -229,11 +229,18 @@ internal class UserFunctionCall : FunctionCall, IUserFunctionResolvable, ICompon
         foreach (var o in Operands())
         {
             var arg = o.ChildExpression;
-            // The Java substitutes a parameter's default value (XQuery 4.0) and uses streamed,
-            // indexed and shared-append evaluators here.
+            // The Java substitutes a parameter's default value (XQuery 4.0) and uses streamed and
+            // indexed evaluators here.
             if ((arg.Dependencies & UnhandledDependencies) != 0)
             {
                 evaluators[i] = arg.MakeElaborator().Eagerly();
+            }
+            else if (arg is Instruct.Block block && block.IsCandidateForSharedAppend())
+            {
+                // If the expression is a Block, that is, it is appending a value to a sequence,
+                // then we have the opportunity to use a shared list underpinning the old value and
+                // the new. This takes precedence over lazy evaluation.
+                evaluators[i] = new SharedAppendEvaluator(block);
             }
             else
             {

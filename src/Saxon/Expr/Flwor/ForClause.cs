@@ -164,8 +164,7 @@ internal class ForClause : Clause
         {
             PositionVariable = null;
         }
-        // (The Java also takes a CompareToIntegerConstant, which the port doesn't make.)
-        if (PositionVariable is not null && condition is ValueComparison or GeneralComparison &&
+        if (PositionVariable is not null && condition is ValueComparison or GeneralComparison or CompareToIntegerConstant &&
             ExpressionTool.DependsOnVariable(condition, [PositionVariable]))
         {
             var comp = (IComparisonExpression)condition;

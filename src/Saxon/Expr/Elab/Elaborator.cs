@@ -45,7 +45,8 @@ public abstract class Elaborator
 
     /// <summary>
     /// A function that evaluates the expression eagerly, to a grounded value: as an item if it
-    /// has at most one, otherwise by reading an iterator.
+    /// has at most one, otherwise by reading an iterator, or by pushing it if it has no
+    /// iterate method.
     /// </summary>
     public virtual ISequenceEvaluator Eagerly()
     {
@@ -55,7 +56,11 @@ public abstract class Elaborator
         {
             return new SingleItemEvaluator(ElaborateForItem());
         }
-        return new EagerPullEvaluator(ElaborateForPull());
+        if ((m & Expression.IterateMethod) != 0)
+        {
+            return new EagerPullEvaluator(ElaborateForPull());
+        }
+        return new EagerPushEvaluator(ElaborateForPush());
     }
 
     /// <summary>A function that evaluates the expression lazily, where that's allowed.</summary>
