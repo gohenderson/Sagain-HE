@@ -107,6 +107,10 @@ public class GroupByClause(Configuration config) : Clause
     public override TuplePull GetPullStream(TuplePull source, IXPathContext context) => new GroupByClausePull(source, this);
 
     /// <inheritdoc/>
+    public override TuplePush GetPushStream(TuplePush destination, Event.IOutputter output, IXPathContext context) =>
+        new GroupByClausePush(output, destination, this, context);
+
+    /// <inheritdoc/>
     public override void ProcessOperands(OperandProcessor processor)
     {
         if (processor is null)

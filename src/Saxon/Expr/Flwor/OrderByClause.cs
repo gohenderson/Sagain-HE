@@ -68,6 +68,10 @@ public class OrderByClause : Clause
         new OrderByClausePull(source, TupleExpression, this, context);
 
     /// <inheritdoc/>
+    public override TuplePush GetPushStream(TuplePush destination, Event.IOutputter output, IXPathContext context) =>
+        new OrderByClausePush(output, destination, TupleExpression, this, context);
+
+    /// <inheritdoc/>
     public override void ProcessOperands(OperandProcessor processor)
     {
         if (processor is null)

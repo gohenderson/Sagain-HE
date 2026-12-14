@@ -1858,7 +1858,8 @@ Ported: `FLWORExpression` (`FlworExpression`) and its clauses: `for` (with `at`,
 `allowing empty`), `let`, `where`, `count`, `order by`, `group by`, and sliding and tumbling
 windows (`ForClause`, `LetClause`, `WhereClause`, `CountClause`, `OrderByClause`,
 `GroupByClause`, `WindowClause`), each with its tuple stream (`TuplePull` and the
-`…ClausePull` classes), `TupleExpression`, `Tuple` (`FlworTuple`), `LocalVariableBinding`,
+`…ClausePull` classes) in pull mode and its push stream (`TuplePush`, `ReturnClausePush` and the
+`…ClausePush` classes) in push mode, `TupleExpression`, `Tuple` (`FlworTuple`), `LocalVariableBinding`,
 `OuterForExpression`, and the optimizer's rewrites (inlining `let`, moving `where` conditions
 into `for` clauses as predicates, and turning a FLWOR of plain `for` and `let` clauses into
 nested `for` and `let` expressions). From `expr.sort`: `SortKeyDefinition`,
@@ -1868,8 +1869,11 @@ the Java's checks and messages (XQST0089, XQST0094, XQST0103, XQST0076, SXWN9039
 
 Shape (idiomatic .NET, same behaviour):
 
-- Only pull evaluation is ported: the `TuplePush` classes and `getPushStream` aren't, as
-  elsewhere in the port.
+- Both evaluation modes are ported: a FLWOR expression is pulled where its items are wanted
+  one at a time and pushed where its result goes to an outputter (an element's content, a
+  query's result), as in the Java. `FLWORExpression.returnPushEvaluator` (kept for Saxon-EE's
+  bytecode) isn't: the push elaborator holds the return clause's evaluator.
+- `GroupByClausePush` gives its groups in the same order as `GroupByClausePull` (below).
 - `TupleExpression.evaluateItem` is `EvaluateTuple`, as a tuple isn't an item here
   (`FlworTuple<T>` holds the values); `EvaluateItem` throws `NotSupportedException`.
 - `OrderByClausePull` sorts with the stable sort `fn:sort-by` uses (`SortBy.StableSort`),
@@ -1888,15 +1892,14 @@ Differences:
   (`NumericComparer11` for XSD 1.1), ported with XSLT.
 
 Saxon's `trace` clause (`for $x in 1 to 3 trace $x return $x`) is ported as
-`DiagnosticClause` and `DiagnosticClausePull`, without `DiagnosticClausePush`: it writes each
-tuple's items to the trace function's destination. As FLWOR expressions are always pulled, its
-lines are labelled `FLWOR<-` where the Java's push mode (the `Query` command's top-level
-expression, for one) writes `FLWOR->`; the tuple and item numbers and the items are the same.
+`DiagnosticClause`, `DiagnosticClausePull` and `DiagnosticClausePush`: it writes each tuple's
+items to the trace function's destination, labelled `FLWOR<-` when pulled and `FLWOR->` when
+pushed (the `Query` command's top-level expression, for one), as in the Java.
 
 Not ported yet: XQuery 4.0's clauses (`for member`, `for key`/`value`, `while`, and
 destructuring `let`), which throw `NotSupportedException`; and `FLWORExpression`'s streaming
 and export (`explain`) methods. The tracing code injector is ported (`TraceClause`,
-`TraceClausePull` and `ClauseInfo`; see `trace`), without `TraceClausePush`.
+`TraceClausePull`, `TraceClausePush` and `ClauseInfo`; see `trace`).
 
 Checked against the Java: the FLWOR, `order by`, `group by` and window sections of
 `QueryReference.inputs.txt`; QT3's `prod-ForClause`, `prod-LetClause`, `prod-WhereClause`,
@@ -1948,9 +1951,10 @@ Shape (idiomatic .NET, same behaviour):
 
 Differences:
 
-- Push evaluation is ported only where nodes are made. In the Java every elaborator can push;
-  here `Elaborator.ElaborateForPush` defaults to reading the pull function and appending each
-  item, and the constructors, `Block` and `CopyOf` push for real. A constructed child is
+- Push evaluation is ported only where nodes are made, and for `for` and FLWOR expressions
+  (`ForExpression`, `OuterForExpression`, `FLWORExpression`). In the Java every elaborator can
+  push; here `Elaborator.ElaborateForPush` defaults to reading the pull function and appending
+  each item, and the constructors, `Block`, `CopyOf` and those expressions push for real. A constructed child is
   therefore sometimes built as a tree of its own and then copied into its parent, where the
   Java writes it to the parent's tree directly; the result is the same, as the copy inherits
   the parent's namespaces as the Java's tree does. As in the Java, a push function returns
@@ -3341,7 +3345,7 @@ Differences:
 - The traces follow the port's evaluation: a user function called where its result is pushed
   (by `xsl:sequence`, or in an enclosed expression) runs its body in a closure, so the trace has
   a "During lazy evaluation of ..." line the Java's doesn't (push evaluation is ported only
-  for constructors: `expr.instruct`).
+  for constructors and `for` and FLWOR expressions: `expr.instruct`).
 
 Not ported: `formatListOfOffendingNodes` (schema assertions, Saxon-EE), locations that are a
 DOM node (`DOMLocator`) or a `ValidationException` (not a location in the port),
@@ -3381,10 +3385,6 @@ Differences:
   as the Java's `DynamicLoader` says.
 - The listeners don't extend `StandardDiagnostics`; their locations use its
   `AbbreviateLocationUriDefault`, the one part they need.
-- FLWOR expressions are pulled, as the port has no push tuple streams (`expr.flwor`), so there
-  is no `TraceClausePush`: in push mode, the Java traces each clause inside the one before it
-  and the return clause innermost, where the port traces a clause around the clauses it pulls
-  from.
 - `xsl:try` tells the listener of a checkpoint and recovery in pull mode too (the Java does it
   only in push mode), so a caught error is traced however the instruction is evaluated.
 - The commands close the files they open for listeners (`-Tout`, `-TC`, `-TP`) when the run

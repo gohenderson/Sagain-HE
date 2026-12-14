@@ -89,6 +89,15 @@ public abstract class Clause
     /// <param name="context">The dynamic context.</param>
     public abstract TuplePull GetPullStream(TuplePull source, IXPathContext context);
 
+    /// <summary>
+    /// The push-mode tuple stream for this clause, which passes the tuples it makes to the stream
+    /// of the clause after it.
+    /// </summary>
+    /// <param name="destination">The stream of the clause after it.</param>
+    /// <param name="output">The destination of the FLWOR expression's result.</param>
+    /// <param name="context">The dynamic context.</param>
+    public abstract TuplePush GetPushStream(TuplePush destination, Event.IOutputter output, IXPathContext context);
+
     /// <summary>Applies a processor to each of the clause's operands.</summary>
     /// <param name="processor">The processor.</param>
     public abstract void ProcessOperands(OperandProcessor processor);

@@ -108,6 +108,10 @@ public class ForClause : Clause
     public override TuplePull GetPullStream(TuplePull source, IXPathContext context) =>
         IsAllowingEmpty ? new ForClauseOuterPull(source, this) : new ForClausePull(source, this);
 
+    /// <inheritdoc/>
+    public override TuplePush GetPushStream(TuplePush destination, Event.IOutputter output, IXPathContext context) =>
+        IsAllowingEmpty ? new ForClauseOuterPush(output, destination, this) : new ForClausePush(output, destination, this);
+
     /// <summary>
     /// Tries to move a condition of a <c>where</c> clause into this clause's sequence as a
     /// predicate (<c>for $x in S where C</c> becomes <c>for $x in S[C']</c>).

@@ -43,6 +43,10 @@ public class TraceClause : Clause
         new TraceClausePull(source, this, _target);
 
     /// <inheritdoc/>
+    public override TuplePush GetPushStream(TuplePush destination, Event.IOutputter output, IXPathContext context) =>
+        new TraceClausePush(output, destination, this, _target);
+
+    /// <inheritdoc/>
     public override void ProcessOperands(OperandProcessor processor)
     {
     }

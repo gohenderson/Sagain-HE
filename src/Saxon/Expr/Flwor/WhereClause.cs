@@ -57,6 +57,13 @@ public class WhereClause : Clause
     }
 
     /// <inheritdoc/>
+    public override TuplePush GetPushStream(TuplePush destination, Event.IOutputter output, IXPathContext context)
+    {
+        _predicateEvaluator ??= Predicate.MakeElaborator().ElaborateForBoolean();
+        return new WhereClausePush(output, destination, _predicateEvaluator);
+    }
+
+    /// <inheritdoc/>
     public override void GatherVariableReferences(ExpressionVisitor visitor, IBinding binding, IList<VariableReference> refs) =>
         ExpressionTool.GatherVariableReferences(Predicate, binding, refs);
 

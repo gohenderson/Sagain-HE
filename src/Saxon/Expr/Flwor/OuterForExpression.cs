@@ -15,6 +15,10 @@ namespace Saxon.Expr.Flwor;
 /// A <c>for ... allowing empty</c> clause as an expression: as a for expression, except that
 /// an empty sequence runs the action once with the variable empty.
 /// </summary>
+/// <remarks>
+/// Not ported: <c>process</c> (push evaluation goes through the elaborator, as for every
+/// expression in the port).
+/// </remarks>
 public class OuterForExpression : ForExpression
 {
     /// <inheritdoc/>
@@ -86,6 +90,33 @@ public class OuterForExpression : ForExpression
                 }
                 context.SetLocalVariable(slot, EmptySequence.Instance);
                 return actionEval(context);
+            };
+        }
+
+        /// <inheritdoc/>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (ForExpression)Expression;
+            var selectEval = expr.Sequence.MakeElaborator().ElaborateForPull();
+            var actionEval = expr.Action.MakeElaborator().ElaborateForPush();
+            var slot = expr.LocalSlotNumber;
+            return (output, context) =>
+            {
+                var ahead = LookaheadIteratorImpl.MakeLookaheadIterator(selectEval(context));
+                if (ahead.HasNext)
+                {
+                    for (var item = ahead.Next(); item is not null; item = ahead.Next())
+                    {
+                        context.SetLocalVariable(slot, item);
+                        DispatchTailCall(actionEval(output, context));
+                    }
+                }
+                else
+                {
+                    context.SetLocalVariable(slot, EmptySequence.Instance);
+                    DispatchTailCall(actionEval(output, context));
+                }
+                return null;
             };
         }
     }
