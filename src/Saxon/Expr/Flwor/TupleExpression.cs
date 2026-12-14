@@ -18,7 +18,7 @@ namespace Saxon.Expr.Flwor;
 /// saves their values with <see cref="EvaluateTuple"/> and sets them again with
 /// <see cref="SetCurrentTuple"/>.
 /// </summary>
-public class TupleExpression : Expression
+internal class TupleExpression : Expression
 {
     private List<Operand> _operanda = [];
 

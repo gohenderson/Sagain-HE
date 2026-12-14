@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:subsequence()</c> with two arguments.</summary>
-public class Subsequence_2 : SystemFunction
+internal class Subsequence_2 : SystemFunction
 {
     /// <inheritdoc/>
     public override int GetSpecialProperties(Expression[] arguments)

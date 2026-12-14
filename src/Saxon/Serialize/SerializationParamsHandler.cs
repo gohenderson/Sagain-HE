@@ -21,7 +21,7 @@ namespace Saxon.Serialize;
 /// Reads serialization parameters from an <c>output:serialization-parameters</c> element (the
 /// second argument of <c>fn:serialize</c>, or a parameter document).
 /// </summary>
-public class SerializationParamsHandler
+internal class SerializationParamsHandler
 {
     /// <summary>The namespace of the elements.</summary>
     public static readonly NamespaceUri Namespace = NamespaceUri.Output;

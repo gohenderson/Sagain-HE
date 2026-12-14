@@ -17,7 +17,7 @@ namespace Saxon.Functions;
 /// The escaping is Java's <c>serialize.HTMLURIEscaper.escapeURL</c> (without normalization),
 /// which comes here as a private method until the serializer is ported.
 /// </remarks>
-public class EscapeHtmlUri : ScalarSystemFunction
+internal class EscapeHtmlUri : ScalarSystemFunction
 {
     /// <inheritdoc/>
     public override AtomicValue? Evaluate(IItem arg, IXPathContext context) =>

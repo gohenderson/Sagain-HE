@@ -21,7 +21,7 @@ namespace Saxon.Expr.Instruct;
 /// An instruction that constructs a processing instruction (XQuery's
 /// <c>processing-instruction name {...}</c>, XSLT's <c>xsl:processing-instruction</c>).
 /// </summary>
-public class ProcessingInstruction : SimpleNodeConstructor
+internal class ProcessingInstruction : SimpleNodeConstructor
 {
     private static readonly UnicodeString PiTerminator = new Twine8(StringConstants.PiEnd.ToArray());
     private readonly Operand _nameOp;

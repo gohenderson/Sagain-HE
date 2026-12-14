@@ -7,7 +7,7 @@
 namespace Saxon.Type;
 
 /// <summary>The variety of a complex type's content.</summary>
-public enum ComplexVariety
+internal enum ComplexVariety
 {
     /// <summary>No content.</summary>
     Empty,

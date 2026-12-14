@@ -19,7 +19,7 @@ namespace Saxon.Om;
 /// for a start past the end, a negative length, or a length that overflows when added to the
 /// start, such as <see cref="int.MaxValue"/> for "the rest" (SAXON-BUGS.md).
 /// </remarks>
-public class AtomicArray : IAtomicSequence
+internal class AtomicArray : IAtomicSequence
 {
     private readonly IReadOnlyList<AtomicValue> _content;
 

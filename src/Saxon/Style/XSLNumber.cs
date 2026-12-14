@@ -17,7 +17,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:number</c> element in the stylesheet.</summary>
-public sealed class XSLNumber : StyleElement
+internal sealed class XSLNumber : StyleElement
 {
     // Java's String.matches("-?[0-9]+(\\s+-?[0-9]+)*"): the whole string, with Java's ASCII \s.
     private static readonly System.Text.RegularExpressions.Regex StartAtFormat =

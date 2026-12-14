@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>XSLT's <c>unparsed-entity-uri()</c> and <c>unparsed-entity-public-id()</c>.</summary>
-public abstract class UnparsedEntity : SystemFunction, IContextAccessorFunction
+internal abstract class UnparsedEntity : SystemFunction, IContextAccessorFunction
 {
     /// <summary>The operation that gives the entity's system identifier (URI).</summary>
     public const int Uri = 0;

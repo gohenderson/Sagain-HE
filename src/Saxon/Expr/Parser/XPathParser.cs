@@ -50,7 +50,7 @@ namespace Saxon.Expr.Parser;
 /// <c>isNamespaceTestAllowed</c> isn't needed, as XPath 2.0 isn't supported.
 /// <c>parseConstant</c> is in <see cref="Query.XQueryParser"/>, its only user.</para>
 /// </remarks>
-public class XPathParser
+internal class XPathParser
 {
     /// <summary>The language being parsed, for diagnostics.</summary>
     public enum ParsedLanguage

@@ -10,7 +10,7 @@ namespace Saxon.Om;
 /// A sequence iterator over a .NET enumerator of items. (Java <c>IteratorWrapper</c>, over a
 /// Java <c>Iterator</c>.)
 /// </summary>
-public class IteratorWrapper : ISequenceIterator
+internal class IteratorWrapper : ISequenceIterator
 {
     private readonly IEnumerator<IItem> _iterator;
 

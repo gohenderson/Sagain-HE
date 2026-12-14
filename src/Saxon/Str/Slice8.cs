@@ -15,7 +15,7 @@ namespace Saxon.Str;
 /// <param name="bytes">The array (shared, not copied).</param>
 /// <param name="start">The first position of the slice.</param>
 /// <param name="end">The position after the slice.</param>
-public sealed class Slice8(byte[] bytes, int start, int end) : UnicodeString
+internal sealed class Slice8(byte[] bytes, int start, int end) : UnicodeString
 {
     private readonly byte[] _bytes = bytes;
     private int _cachedHash;

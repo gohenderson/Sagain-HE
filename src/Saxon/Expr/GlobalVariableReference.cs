@@ -19,7 +19,7 @@ namespace Saxon.Expr;
 /// variable's component at run time (which may be an overriding variable in a package that
 /// uses this one).
 /// </remarks>
-public class GlobalVariableReference : VariableReference, IComponentInvocation
+internal class GlobalVariableReference : VariableReference, IComponentInvocation
 {
     private int _bindingSlot = -1;
 

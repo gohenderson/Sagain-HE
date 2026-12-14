@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Json;
 
 /// <summary>Receives what the JSON parser finds; this class ignores it all.</summary>
-public class JsonHandler
+internal class JsonHandler
 {
     /// <summary>Whether the <c>escape</c> option is on.</summary>
     public bool Escape { get; set; }

@@ -20,7 +20,7 @@ namespace Saxon.Expr.Flwor;
 /// Not ported: <c>process</c> (push evaluation goes through the elaborator, as for every
 /// expression in the port).
 /// </remarks>
-public class OuterForExpression : ForExpression
+internal class OuterForExpression : ForExpression
 {
     /// <inheritdoc/>
     protected override int RangeVariableCardinality => StaticProperty.AllowsZeroOrOne;

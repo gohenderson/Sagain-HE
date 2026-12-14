@@ -17,7 +17,7 @@ namespace Saxon.Expr;
 /// Casting to a list type, such as <c>xs:NMTOKENS</c>: the function behind <c>cast as</c> and
 /// the constructor function for a list type.
 /// </summary>
-public class ListConstructorFunction : AbstractFunction
+internal class ListConstructorFunction : AbstractFunction
 {
     /// <summary>Creates the function.</summary>
     /// <param name="targetType">The list type.</param>

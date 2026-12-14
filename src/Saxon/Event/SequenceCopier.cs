@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Event;
 
 /// <summary>Copies a sequence, supplied as an iterator, to a receiver.</summary>
-public static class SequenceCopier
+internal static class SequenceCopier
 {
     /// <summary>Opens the receiver, appends each item of the sequence to it, and closes it.</summary>
     /// <param name="input">The sequence.</param>

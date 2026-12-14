@@ -15,7 +15,7 @@ namespace Saxon.Expr.Sort;
 /// by the base comparer.
 /// </summary>
 /// <param name="baseComparer">The comparer for the string values.</param>
-public sealed class TextComparer(IAtomicComparer baseComparer) : IAtomicComparer
+internal sealed class TextComparer(IAtomicComparer baseComparer) : IAtomicComparer
 {
     /// <summary>The comparer for the string values.</summary>
     public IAtomicComparer BaseComparer { get; } = baseComparer ?? throw new ArgumentNullException(nameof(baseComparer));

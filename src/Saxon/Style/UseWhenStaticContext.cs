@@ -19,7 +19,7 @@ namespace Saxon.Style;
 /// The static context for an XPath expression evaluated while a stylesheet is read: a
 /// <c>use-when</c> attribute, a shadow attribute, or a static variable or parameter.
 /// </summary>
-public class UseWhenStaticContext : AbstractStaticContext
+internal class UseWhenStaticContext : AbstractStaticContext
 {
     private readonly INamespaceResolver _namespaceContext;
     private readonly FunctionLibraryList _functionLibrary;

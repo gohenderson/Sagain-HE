@@ -21,7 +21,7 @@ namespace Saxon.Functions;
 /// <c>bindContext</c>, which binds the function to a context as a function item, and XPath
 /// 4.0's parcels aren't ported.
 /// </remarks>
-public class ContextItemAccessorFunction : ContextAccessorFunction
+internal class ContextItemAccessorFunction : ContextAccessorFunction
 {
     /// <summary>The function's result for a context item.</summary>
     /// <param name="item">The context item.</param>

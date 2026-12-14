@@ -14,7 +14,7 @@ namespace Saxon.Value;
 /// A string whose value is computed only when it's first needed, such as the stack trace in
 /// <c>$err:stack-trace</c>. The value is computed at most once.
 /// </summary>
-public class LazyString : IGroundedValue
+internal class LazyString : IGroundedValue
 {
     private readonly Func<string> _supplier;
     private readonly object _sync = new();

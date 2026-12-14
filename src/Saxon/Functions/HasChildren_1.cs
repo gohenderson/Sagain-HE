@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:has-children()</c> with one argument.</summary>
-public class HasChildren_1 : SystemFunction
+internal class HasChildren_1 : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

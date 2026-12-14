@@ -15,7 +15,7 @@ using Saxon.Type;
 namespace Saxon.Pattern;
 
 /// <summary>A pattern <c>T[N]</c>, a node test on the child axis with a constant integer position, such as <c>para[1]</c>.</summary>
-public sealed class SimplePositionalPattern : MatchPattern
+internal sealed class SimplePositionalPattern : MatchPattern
 {
     /// <summary>Creates the pattern.</summary>
     /// <param name="nodeTest">The node test.</param>

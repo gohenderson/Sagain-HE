@@ -20,7 +20,7 @@ namespace Saxon.Event;
 /// <remarks>XSD 1.1 assertions, which keep whitespace, aren't ported (there is no schema).
 /// The Java's <c>StripRuleTarget</c>, for <c>xsl:strip-space</c>'s rules, is in
 /// <see cref="SelectedElementsSpaceStrippingRule"/>.</remarks>
-public class Stripper : ProxyReceiver
+internal class Stripper : ProxyReceiver
 {
     /// <summary>Whitespace is always preserved (as in <c>xsl:text</c>).</summary>
     public const int AlwaysPreserve = 0x01;

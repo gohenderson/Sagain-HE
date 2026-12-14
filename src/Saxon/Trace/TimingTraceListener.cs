@@ -29,7 +29,7 @@ namespace Saxon.Trace;
 /// <remarks>
 /// Times are read from <see cref="Stopwatch"/> where the Java uses <c>System.nanoTime</c>.
 /// </remarks>
-public class TimingTraceListener : ITraceListener
+internal class TimingTraceListener : ITraceListener
 {
     private Uri? _stylesheet;
     private PreparedStylesheet? _reportingStylesheet;

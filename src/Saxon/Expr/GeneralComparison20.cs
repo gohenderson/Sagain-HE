@@ -9,7 +9,7 @@ using Saxon.Expr.Parser;
 namespace Saxon.Expr;
 
 /// <summary>A general comparison with the XPath 2.0 (and later) rules, rather than XPath 1.0 compatibility.</summary>
-public class GeneralComparison20 : GeneralComparison
+internal class GeneralComparison20 : GeneralComparison
 {
     /// <summary>Creates the comparison.</summary>
     /// <param name="p0">The first operand.</param>

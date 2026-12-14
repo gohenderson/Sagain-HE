@@ -16,7 +16,7 @@ namespace Saxon.Tree.Linked;
 /// Sits in front of a <see cref="LinkedTreeBuilder"/> to find the node made by the next event
 /// of a kind. (Java <c>LinkedBuilderMonitor</c>.)
 /// </summary>
-public class LinkedBuilderMonitor : BuilderMonitor
+internal class LinkedBuilderMonitor : BuilderMonitor
 {
     private readonly LinkedTreeBuilder _builder;
     private int _mark = -1;

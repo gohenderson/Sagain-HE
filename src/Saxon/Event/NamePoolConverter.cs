@@ -20,7 +20,7 @@ namespace Saxon.Event;
 /// types belong to a configuration and can't be carried over. (In Saxon-HE every node is
 /// untyped.)
 /// </remarks>
-public class NamePoolConverter : ProxyReceiver
+internal class NamePoolConverter : ProxyReceiver
 {
     private readonly NamePool _oldPool;
     private readonly NamePool _newPool;

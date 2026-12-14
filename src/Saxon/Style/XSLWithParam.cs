@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:with-param</c> element.</summary>
-public class XSLWithParam : XSLGeneralVariable
+internal class XSLWithParam : XSLGeneralVariable
 {
     private const SourceBinding.BindingProperty AllowedAttributes =
         SourceBinding.BindingProperty.Select | SourceBinding.BindingProperty.As | SourceBinding.BindingProperty.Tunnel;

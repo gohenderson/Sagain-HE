@@ -14,7 +14,20 @@
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <!-- Only Saxon.Api and the types its signatures use are public (ARCHITECTURE.md, "Public
+         API"). The tests, the conformance drivers (which run the suites through the engine, as
+         Saxonica's Java drivers do) and the command line tool see the rest. -->
     <InternalsVisibleTo Include="Saxon.Tests" />
+    <InternalsVisibleTo Include="Saxon.Qt3" />
+    <InternalsVisibleTo Include="Saxon.Xslt30" />
+    <InternalsVisibleTo Include="sagain" />
+  </ItemGroup>
+  <!-- The public API, checked at build time: a change to it fails the build (RS0016, RS0017)
+       until PublicAPI.Unshipped.txt says so (ARCHITECTURE.md, "Public API"). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
   <!-- Saxon's Unicode data for regular expressions (categories, case variants, blocks), from the
        Java source's resources: embedded as they are. -->

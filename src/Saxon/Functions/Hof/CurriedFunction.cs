@@ -16,7 +16,7 @@ namespace Saxon.Functions.Hof;
 /// A function made by partial application: a function item with some of its arguments bound to
 /// values.
 /// </summary>
-public class CurriedFunction : AbstractFunction
+internal class CurriedFunction : AbstractFunction
 {
     private readonly IFunctionItem _targetFunction;
     private readonly ISequence?[] _boundValues;

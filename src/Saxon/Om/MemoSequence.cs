@@ -17,7 +17,7 @@ namespace Saxon.Om;
 /// and by more than one reader at a time, without evaluating anything twice. (Java
 /// <c>MemoSequence</c>.)
 /// </summary>
-public class MemoSequence : ISequence
+internal class MemoSequence : ISequence
 {
     private const string AlreadyFailed = "Attempting to read a local variable when an error in that variable has already been reported";
 
@@ -215,7 +215,7 @@ public class MemoSequence : ISequence
 /// then reads more from the sequence's iterator, keeping them, as it needs them. (Java
 /// <c>MemoSequence.ProgressiveIterator</c>.)
 /// </summary>
-public sealed class ProgressiveIterator : ILastPositionFinder, IGroundedIterator
+internal sealed class ProgressiveIterator : ILastPositionFinder, IGroundedIterator
 {
     // The position in the reservoir of the item last read, from 0; -1 before the first and -2
     // after the end.

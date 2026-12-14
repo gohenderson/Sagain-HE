@@ -13,7 +13,7 @@ namespace Saxon.Om;
 /// <summary>
 /// The attributes of an element that has exactly one: the attribute is its own map.
 /// </summary>
-public class SingletonAttributeMap : AttributeInfo, IAttributeMap
+internal class SingletonAttributeMap : AttributeInfo, IAttributeMap
 {
     private SingletonAttributeMap(INodeName nodeName, ISimpleType type, string value, ILocation location, int properties)
         : base(nodeName, type, value, location, properties)

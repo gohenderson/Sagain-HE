@@ -15,7 +15,7 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:empty()</c>: whether its argument is the empty sequence.</summary>
 /// <remarks>Streaming (<c>getStreamerName</c>) isn't ported.</remarks>
-public class Empty : Aggregate, IArityOneFunction
+internal class Empty : Aggregate, IArityOneFunction
 {
     /// <inheritdoc/>
     public override Expression? MakeOptimizedFunctionCall(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo, params Expression[] arguments)

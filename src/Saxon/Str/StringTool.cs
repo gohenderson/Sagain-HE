@@ -10,7 +10,7 @@ using Saxon.Serialize.CharCode;
 namespace Saxon.Str;
 
 /// <summary>Helpers for .NET strings and <see cref="UnicodeString"/>s.</summary>
-public static class StringTool
+internal static class StringTool
 {
     /// <summary>
     /// ISO-8859-1 (code page 28591), for <see cref="Twine8"/>'s one byte per code point. New in

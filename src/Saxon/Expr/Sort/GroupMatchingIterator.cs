@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>The groups of <c>group-starting-with</c> or <c>group-ending-with</c>: groups delimited by items matching a pattern.</summary>
-public abstract class GroupMatchingIterator : ILookaheadIterator, ILastPositionFinder, IGroupIterator
+internal abstract class GroupMatchingIterator : ILookaheadIterator, ILastPositionFinder, IGroupIterator
 {
     /// <summary>Creates the iterator, reading the first item.</summary>
     /// <param name="select">The evaluator of the population.</param>

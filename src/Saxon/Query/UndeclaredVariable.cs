@@ -13,7 +13,7 @@ namespace Saxon.Query;
 /// imports the one that declares it): the references move to the real variable once it's
 /// found.
 /// </summary>
-public class UndeclaredVariable : GlobalVariable
+internal class UndeclaredVariable : GlobalVariable
 {
     /// <summary>Moves the references to the variable now declared.</summary>
     /// <param name="variable">The declared variable.</param>

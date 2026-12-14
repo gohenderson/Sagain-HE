@@ -725,7 +725,7 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
     public override Elaborator GetElaborator() => new SlashExprElaborator();
 
     /// <summary>Evaluates a path: a mapping over the left operand's nodes.</summary>
-    public class SlashExprElaborator : PullElaborator
+    internal class SlashExprElaborator : PullElaborator
     {
         /// <inheritdoc/>
         public override PullEvaluator ElaborateForPull()

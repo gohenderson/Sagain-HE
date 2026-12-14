@@ -13,7 +13,7 @@ namespace Saxon.Sapling.Dsl;
 /// and children to a sapling element.
 /// </summary>
 /// <remarks>The Java's unused <c>name</c> and <c>qName</c> fields aren't ported.</remarks>
-public class ElementBuilder : CommonBuilder<ElementBuilder>
+internal class ElementBuilder : CommonBuilder<ElementBuilder>
 {
     private string? _defaultNamespace;
 

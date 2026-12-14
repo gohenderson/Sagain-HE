@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:iri-to-uri()</c>.</summary>
-public class IriToUri : ScalarSystemFunction
+internal class IriToUri : ScalarSystemFunction
 {
     private static readonly bool[] AllowedAscii = MakeAllowedAscii();
 

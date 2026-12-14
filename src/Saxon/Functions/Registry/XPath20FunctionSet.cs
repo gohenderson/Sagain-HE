@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions of XPath 2.0.</summary>
-public sealed class XPath20FunctionSet : BuiltInFunctionSet
+internal sealed class XPath20FunctionSet : BuiltInFunctionSet
 {
     /// <summary>The function set.</summary>
     public static XPath20FunctionSet Instance { get; } = new();

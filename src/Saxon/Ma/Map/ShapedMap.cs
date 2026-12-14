@@ -17,7 +17,7 @@ namespace Saxon.Ma.Map;
 /// economical form for records, such as the maps of <c>fn:random-number-generator</c>.
 /// </summary>
 /// <remarks>Not ported: <c>getWithPlan</c> and its lookup plans (as for <see cref="MapItem"/>).</remarks>
-public class ShapedMap : MapItem
+internal class ShapedMap : MapItem
 {
     /// <summary>A map of a shape.</summary>
     /// <param name="shape">The shape.</param>

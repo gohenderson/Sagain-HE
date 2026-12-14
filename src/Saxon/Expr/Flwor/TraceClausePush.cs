@@ -16,7 +16,7 @@ namespace Saxon.Expr.Flwor;
 /// <param name="destination">The next clause's stream.</param>
 /// <param name="traceClause">The tracing clause.</param>
 /// <param name="baseClause">The clause being traced.</param>
-public sealed class TraceClausePush(IOutputter outputter, TuplePush destination, TraceClause traceClause, Clause baseClause)
+internal sealed class TraceClausePush(IOutputter outputter, TuplePush destination, TraceClause traceClause, Clause baseClause)
     : TuplePush(outputter)
 {
     /// <inheritdoc/>

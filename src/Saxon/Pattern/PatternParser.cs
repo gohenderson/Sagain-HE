@@ -23,7 +23,7 @@ namespace Saxon.Pattern;
 /// parts of the XPath parser where pattern syntax is narrower.
 /// </summary>
 /// <remarks>XPath 4.0's keyword arguments aren't ported in the XPath parser either.</remarks>
-public class PatternParser : XPathParser
+internal class PatternParser : XPathParser
 {
     private int _inPredicate;
     private int _argumentsParsed;

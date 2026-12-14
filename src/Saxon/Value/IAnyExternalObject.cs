@@ -10,7 +10,7 @@ using Saxon.Type;
 namespace Saxon.Value;
 
 /// <summary>An external object: an item that wraps an object of the host language (here, any .NET object).</summary>
-public interface IAnyExternalObject : IItem
+internal interface IAnyExternalObject : IItem
 {
     /// <summary>The wrapped object.</summary>
     object WrappedObject { get; }

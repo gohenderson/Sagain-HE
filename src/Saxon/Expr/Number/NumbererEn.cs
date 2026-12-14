@@ -10,7 +10,7 @@ using System.Text;
 namespace Saxon.Expr.Number;
 
 /// <summary>The English numberer (Java <c>Numberer_en</c>), Saxon-HE's only one.</summary>
-public class NumbererEn : AbstractNumberer
+internal class NumbererEn : AbstractNumberer
 {
     // Separator between tens and units. Allows customisation: "twenty five", "twenty-five", "twentyfive",
     // or "thirty second", "thirty-second", "thirtysecond".

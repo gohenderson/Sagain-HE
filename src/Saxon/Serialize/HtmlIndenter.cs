@@ -16,7 +16,7 @@ namespace Saxon.Serialize;
 
 /// <summary>Indents HTML and XHTML output, leaving inline and preformatted elements alone.</summary>
 /// <remarks>The Java's unused fields (<c>indentChars</c> and the method name) aren't ported.</remarks>
-public class HtmlIndenter : ProxyReceiver
+internal class HtmlIndenter : ProxyReceiver
 {
     private static readonly HashSet<string> InlineTable =
     [

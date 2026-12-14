@@ -14,7 +14,7 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:reverse()</c>.</summary>
 /// <remarks>Streaming (<c>getStreamerName</c>) isn't ported.</remarks>
-public class Reverse : SystemFunction
+internal class Reverse : SystemFunction
 {
     /// <inheritdoc/>
     public override int GetSpecialProperties(Expression[] arguments)
@@ -80,7 +80,7 @@ public class Reverse : SystemFunction
 
 /// <summary>An iterator over the items of a list, last first. (Java <c>Reverse.ReverseListIterator</c>.)</summary>
 /// <typeparam name="T">The type of the items.</typeparam>
-public sealed class ReverseListIterator<T> : ILastPositionFinder, IReversibleIterator
+internal sealed class ReverseListIterator<T> : ILastPositionFinder, IReversibleIterator
     where T : class, IItem
 {
     private readonly IReadOnlyList<T> _list;

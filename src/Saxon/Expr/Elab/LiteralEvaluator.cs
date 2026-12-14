@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Elab;
 
 /// <summary>Evaluates a literal: its value.</summary>
-public sealed class LiteralEvaluator(IGroundedValue value) : ISequenceEvaluator
+internal sealed class LiteralEvaluator(IGroundedValue value) : ISequenceEvaluator
 {
     /// <inheritdoc/>
     public ISequence Evaluate(IXPathContext context) => value;

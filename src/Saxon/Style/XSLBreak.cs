@@ -12,7 +12,7 @@ using Saxon.Expr.Instruct;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:break</c> instruction.</summary>
-public sealed class XSLBreak : XSLBreakOrContinue
+internal sealed class XSLBreak : XSLBreakOrContinue
 {
     private Expression? _select;
 

@@ -9,7 +9,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>A match key for a binary value under XPath 3.1's rules.</summary>
-public sealed class BinaryMatchKey31 : IAtomicMatchKey
+internal sealed class BinaryMatchKey31 : IAtomicMatchKey
 {
     private readonly BinaryValue _value;
 

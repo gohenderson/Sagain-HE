@@ -22,7 +22,7 @@ namespace Saxon.Serialize;
 /// XHTML-namespace elements, case-sensitively. The Java has that test but calls the html
 /// method's instead (SAXON-BUGS #63).
 /// </remarks>
-public class XhtmlUriEscaper(IReceiver next) : HtmlUriEscaper(next)
+internal class XhtmlUriEscaper(IReceiver next) : HtmlUriEscaper(next)
 {
     private static readonly HashSet<string> UrlTable = new(StringComparer.Ordinal);
     private static readonly HashSet<string> AttTable = new(StringComparer.Ordinal);

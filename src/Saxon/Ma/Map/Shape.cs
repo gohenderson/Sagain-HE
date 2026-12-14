@@ -15,7 +15,7 @@ namespace Saxon.Ma.Map;
 /// The keys of a <see cref="ShapedMap"/>: a fixed list of strings, each with its slot, shared by
 /// every map of the same shape.
 /// </summary>
-public class Shape
+internal class Shape
 {
     private readonly UnicodeString[] _keys;
     private readonly Dictionary<UnicodeString, int> _slotMap;

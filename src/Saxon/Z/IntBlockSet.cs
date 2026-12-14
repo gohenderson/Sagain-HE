@@ -15,7 +15,7 @@ namespace Saxon.Z;
 /// The Java's <c>size()</c> is <c>endPoint - startPoint</c>, one short, so a block of one int
 /// is empty; the port counts both ends (SAXON-BUGS.md).
 /// </remarks>
-public sealed class IntBlockSet(int startPoint, int endPoint) : IntSet
+internal sealed class IntBlockSet(int startPoint, int endPoint) : IntSet
 {
     private int _cachedHashCode = -1;
 

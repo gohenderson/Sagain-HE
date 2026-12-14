@@ -12,7 +12,7 @@ namespace Saxon.Tree.Wrapper;
 /// <summary>
 /// Wraps each node an iterator gives with a wrapping function. (Java <c>WrappingIterator</c>.)
 /// </summary>
-public class WrappingIterator : ISequenceIterator
+internal class WrappingIterator : ISequenceIterator
 {
     private readonly ISequenceIterator _base;
     private readonly IVirtualNode? _parent;

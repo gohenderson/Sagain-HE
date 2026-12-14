@@ -26,7 +26,7 @@ namespace Saxon.Value;
 /// <see cref="Subsequence"/> ignores the step and fails for a descending range. The port does
 /// what the documentation says in each case (SAXON-BUGS.md).
 /// </remarks>
-public class IntegerRange : IAtomicSequence
+internal class IntegerRange : IAtomicSequence
 {
     /// <summary>
     /// A range from <paramref name="start"/> to <paramref name="end"/> by

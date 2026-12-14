@@ -21,7 +21,7 @@ namespace Saxon.Tree.Tiny;
 /// made when the node is asked for. Two objects for the same node are equal, so compare
 /// nodes with <see cref="Equals(object)"/>, not <c>==</c>. (Java <c>TinyNodeImpl</c>.)
 /// </summary>
-public abstract class TinyNodeImpl : INodeInfo
+internal abstract class TinyNodeImpl : INodeInfo
 {
     /// <summary>
     /// The letter for each node kind that starts the node's part of a generated ID

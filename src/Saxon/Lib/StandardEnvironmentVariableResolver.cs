@@ -7,7 +7,7 @@
 namespace Saxon.Lib;
 
 /// <summary>The process's environment variables (the Java's <c>System.getenv</c>).</summary>
-public class StandardEnvironmentVariableResolver : IEnvironmentVariableResolver
+internal class StandardEnvironmentVariableResolver : IEnvironmentVariableResolver
 {
     /// <inheritdoc/>
     public ISet<string> GetAvailableEnvironmentVariables() =>

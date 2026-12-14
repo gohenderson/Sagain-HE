@@ -26,7 +26,7 @@ namespace Saxon.Query;
 /// </summary>
 /// <remarks>An external object's <c>class</c> attribute is its .NET type's full name, where the
 /// Java gives its Java class name.</remarks>
-public class SequenceWrapper : SequenceReceiver
+internal class SequenceWrapper : SequenceReceiver
 {
     /// <summary>The namespace of the wrapper elements.</summary>
     public static readonly NamespaceUri ResultNamespace = NamespaceUri.Of(QueryResult.ResultNs);

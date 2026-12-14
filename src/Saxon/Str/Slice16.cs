@@ -13,7 +13,7 @@ namespace Saxon.Str;
 /// <param name="chars">The array (shared, not copied; no surrogates).</param>
 /// <param name="start">The first position of the slice.</param>
 /// <param name="end">The position after the slice.</param>
-public sealed class Slice16(char[] chars, int start, int end) : UnicodeString
+internal sealed class Slice16(char[] chars, int start, int end) : UnicodeString
 {
     private readonly char[] _chars = chars;
     private int _cachedHash;

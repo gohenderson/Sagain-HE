@@ -11,7 +11,7 @@ using Saxon.Z;
 namespace Saxon.Expr.Number;
 
 /// <summary>Grouping with separators at given positions, counted from the right.</summary>
-public class IrregularGroupFormatter : NumericGroupFormatter
+internal class IrregularGroupFormatter : NumericGroupFormatter
 {
     private readonly IntSet _groupingPositions;
     private readonly IList<int> _separators;

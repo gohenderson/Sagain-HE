@@ -21,7 +21,7 @@ namespace Saxon.Trans.Rules;
 /// templates to the children of a document or element node, copy text nodes, attributes and
 /// atomic values as text, and do nothing with anything else.
 /// </summary>
-public sealed class TextOnlyCopyRuleSet : IBuiltInRuleSet
+internal sealed class TextOnlyCopyRuleSet : IBuiltInRuleSet
 {
     private TextOnlyCopyRuleSet()
     {

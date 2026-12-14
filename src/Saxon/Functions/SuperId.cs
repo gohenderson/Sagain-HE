@@ -17,7 +17,7 @@ namespace Saxon.Functions;
 
 /// <summary>The functions <c>fn:id()</c> and <c>fn:element-with-id()</c>.</summary>
 /// <remarks>Binding the context for a function item (Java <c>bindContext</c>) isn't ported.</remarks>
-public abstract class SuperId : SystemFunction, IContextAccessorFunction
+internal abstract class SuperId : SystemFunction, IContextAccessorFunction
 {
     /// <summary>Whether the function reads the context node (the one-argument form).</summary>
     public bool DependsOnContext => Arity == 1;

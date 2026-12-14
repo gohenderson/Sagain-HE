@@ -17,7 +17,7 @@ namespace Saxon.Pattern.QName;
 /// As in the Java, it equals a <see cref="PortableQNameTest"/> for the same name, but the two
 /// have different hash codes.
 /// </remarks>
-public sealed class SpecificQNameTest : IQNameTest
+internal sealed class SpecificQNameTest : IQNameTest
 {
     /// <summary>A test for <paramref name="qName"/>, allocating its fingerprint in <paramref name="pool"/>.</summary>
     /// <param name="qName">The name.</param>

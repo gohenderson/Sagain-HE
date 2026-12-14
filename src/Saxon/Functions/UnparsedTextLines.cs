@@ -14,7 +14,7 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:unparsed-text-lines()</c>: the lines of a text resource, read as they're wanted.</summary>
 /// <remarks>As for <see cref="UnparsedText"/>, XPath 4.0's options map isn't ported.</remarks>
-public class UnparsedTextLines : UnparsedTextFunction
+internal class UnparsedTextLines : UnparsedTextFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

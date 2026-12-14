@@ -12,7 +12,7 @@ namespace Saxon.Serialize.CharCode;
 /// The character set of a .NET <see cref="Encoding"/> (Java: of a <c>Charset</c>): whether a
 /// character can be encoded is asked of the encoder, and remembered for the BMP.
 /// </summary>
-public sealed class EncodingCharacterSet : ICharacterSet
+internal sealed class EncodingCharacterSet : ICharacterSet
 {
     private const byte Good = 1;
     private const byte Bad = 2;

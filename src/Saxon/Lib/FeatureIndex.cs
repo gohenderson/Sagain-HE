@@ -8,7 +8,7 @@
 namespace Saxon.Lib;
 
 /// <summary>Finds a feature's data by its name or code. (Java <c>FeatureIndex</c>.)</summary>
-public static class FeatureIndex
+internal static class FeatureIndex
 {
     private static readonly Dictionary<string, FeatureData> ByName =
         FeatureData.FeatureList.ToDictionary(d => d.Uri, StringComparer.Ordinal);

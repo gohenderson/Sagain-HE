@@ -18,7 +18,7 @@ namespace Saxon.Ma.Arrays;
 /// make immutable arrays to begin with.
 /// </summary>
 /// <remarks>Not ported: <c>parcels</c> (XPath 4.0), <c>getAnnotations</c> (XQuery).</remarks>
-public class SimpleArrayItem : AbstractArrayItem
+internal class SimpleArrayItem : AbstractArrayItem
 {
     /// <summary>The array with no members.</summary>
     public static readonly SimpleArrayItem EmptyArray = new(new List<IGroundedValue>());

@@ -23,7 +23,7 @@ namespace Saxon.Query;
 /// whole stream into memory first. As in the Java (whose <c>InputStreamReader</c> replaces
 /// bytes it can't decode), bytes that can't be decoded become U+FFFD.
 /// </remarks>
-public static class QueryReader
+internal static class QueryReader
 {
     /// <summary>Reads the text of a query from a stream source.</summary>
     /// <param name="config">The configuration.</param>

@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:if</c> instruction.</summary>
-public class XSLIf : StyleElement
+internal class XSLIf : StyleElement
 {
     private Expression? _test;
     private Expression? _thenExp;

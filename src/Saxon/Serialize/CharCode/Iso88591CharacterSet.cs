@@ -7,7 +7,7 @@
 namespace Saxon.Serialize.CharCode;
 
 /// <summary>The character set of ISO-8859-1 (Latin-1).</summary>
-public sealed class Iso88591CharacterSet : ICharacterSet
+internal sealed class Iso88591CharacterSet : ICharacterSet
 {
     private Iso88591CharacterSet()
     {

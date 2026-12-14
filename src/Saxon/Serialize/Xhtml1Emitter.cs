@@ -10,7 +10,7 @@ using Saxon.Str;
 namespace Saxon.Serialize;
 
 /// <summary>The emitter of the xhtml output method for XHTML 1: XML, with HTML's empty elements written as <c>&lt;br /&gt;</c>.</summary>
-public class Xhtml1Emitter : XmlEmitter
+internal class Xhtml1Emitter : XmlEmitter
 {
     private static readonly HashSet<string> EmptyTags1 =
     [

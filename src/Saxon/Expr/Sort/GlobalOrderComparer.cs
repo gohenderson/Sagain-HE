@@ -13,7 +13,7 @@ namespace Saxon.Expr.Sort;
 /// the trees' document numbers.
 /// </summary>
 /// <remarks>JNodes aren't ported, so the JNode branch is left out; XML nodes still sort before any other node.</remarks>
-public sealed class GlobalOrderComparer : IComparer<IGNode>
+internal sealed class GlobalOrderComparer : IComparer<IGNode>
 {
     private GlobalOrderComparer()
     {

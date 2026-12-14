@@ -27,7 +27,7 @@ namespace Saxon.Lib;
 /// references for characters the encoding can't represent come with the byte-level
 /// serializer.
 /// </remarks>
-public class StandardResultDocumentResolver : IResultDocumentResolver
+internal class StandardResultDocumentResolver : IResultDocumentResolver
 {
     /// <summary>The shared instance.</summary>
     public static StandardResultDocumentResolver Instance { get; } = new();

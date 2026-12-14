@@ -31,7 +31,7 @@ namespace Saxon.Dom;
 /// node, and their order comes from their positions among their siblings (the Java's DOM level 2
 /// order: .NET's DOM has no <c>compareDocumentPosition</c>).
 /// </remarks>
-public class DomNodeWrapper : AbstractNodeWrapper, ISiblingCountingNode, ISteppingNode
+internal class DomNodeWrapper : AbstractNodeWrapper, ISiblingCountingNode, ISteppingNode
 {
     private readonly XmlNode _node;
     private int _nodeKind;

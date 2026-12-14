@@ -10,7 +10,7 @@ using Saxon.Z;
 namespace Saxon.Expr.Sort;
 
 /// <summary>An iterator over no ints.</summary>
-public sealed class EmptyIntIterator : IIntIterator
+internal sealed class EmptyIntIterator : IIntIterator
 {
     private EmptyIntIterator()
     {

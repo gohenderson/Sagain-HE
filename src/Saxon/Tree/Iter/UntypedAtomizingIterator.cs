@@ -14,7 +14,7 @@ namespace Saxon.Tree.Iter;
 /// An iterator over the atomized values of items that each atomize to exactly one atomic
 /// value, such as untyped nodes. (Java <c>UntypedAtomizingIterator</c>.)
 /// </summary>
-public class UntypedAtomizingIterator : IAtomicIterator, ILastPositionFinder, ILookaheadIterator
+internal class UntypedAtomizingIterator : IAtomicIterator, ILastPositionFinder, ILookaheadIterator
 {
     private readonly ISequenceIterator _base;
 

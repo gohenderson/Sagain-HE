@@ -13,4 +13,4 @@ namespace Saxon.Expr;
 /// <see cref="ContextMappingIterator"/>. (A Java functional interface; a delegate here.)
 /// </summary>
 /// <param name="context">The dynamic context, whose context item is the item to map.</param>
-public delegate ISequenceIterator ContextMappingFunction(IXPathContext context);
+internal delegate ISequenceIterator ContextMappingFunction(IXPathContext context);

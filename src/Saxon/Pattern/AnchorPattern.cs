@@ -17,7 +17,7 @@ namespace Saxon.Pattern;
 /// The pattern <c>.</c> at the start of a relative path in a pattern, which matches only the
 /// anchor node: used in <c>xsl:number</c> and streaming, never on its own.
 /// </summary>
-public class AnchorPattern : MatchPattern
+internal class AnchorPattern : MatchPattern
 {
     /// <summary>The only instance. (Java <c>getInstance()</c>.)</summary>
     public static AnchorPattern Instance { get; } = new();

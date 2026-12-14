@@ -21,7 +21,7 @@ namespace Saxon.Trace;
 /// (<see cref="Lib.StandardDiagnostics.LogStackTrace"/> walks the stack itself); it's a way for an
 /// application to read the stack. A Java <c>Iterator</c>; here an <see cref="IEnumerator{T}"/>.
 /// </remarks>
-public sealed class ContextStackIterator : IEnumerator<ContextStackFrame>
+internal sealed class ContextStackIterator : IEnumerator<ContextStackFrame>
 {
     private XPathContextMajor? _nextFrame;
     private ContextStackFrame? _current;

@@ -16,7 +16,7 @@ namespace Saxon.Style;
 /// The Java wraps the result in a <c>SequenceInstr</c> when strict streamability is asked for;
 /// streaming isn't available in HE, so the port never does.
 /// </remarks>
-public class XSLSequence : StyleElement
+internal class XSLSequence : StyleElement
 {
     private SequenceType? _requiredType;
 

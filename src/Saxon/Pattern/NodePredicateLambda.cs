@@ -10,7 +10,7 @@ using Saxon.Pattern.NodeTest;
 namespace Saxon.Pattern;
 
 /// <summary>A node predicate made from a function. (Java <c>NodePredicateLambda</c>.)</summary>
-public sealed class NodePredicateLambda : INodePredicate
+internal sealed class NodePredicateLambda : INodePredicate
 {
     private readonly Predicate<IGNode> _predicate;
 

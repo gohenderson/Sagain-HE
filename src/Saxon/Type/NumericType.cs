@@ -20,7 +20,7 @@ namespace Saxon.Type;
 /// <c>getEQName</c> writes <c>Q(</c> for <c>Q{</c>; here it's <c>Q{…}numeric</c>
 /// (SAXON-BUGS.md).
 /// </remarks>
-public sealed class NumericType : LocalUnionType, ISimpleType
+internal sealed class NumericType : LocalUnionType, ISimpleType
 {
     private NumericType()
         : base([BuiltInAtomicType.Double, BuiltInAtomicType.Float, BuiltInAtomicType.Decimal])

@@ -10,4 +10,4 @@ namespace Saxon.Sapling.Dsl;
 /// to the builder it is given. (Java functional interface <c>ElementDsl</c>, whose <c>buildWith</c> is the delegate's
 /// invocation.)</summary>
 /// <param name="builder">The builder for the element.</param>
-public delegate void ElementDsl(ElementBuilder builder);
+internal delegate void ElementDsl(ElementBuilder builder);

@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:substring-after()</c>, with the collation bound.</summary>
-public class SubstringAfter : CollatingFunctionFixed
+internal class SubstringAfter : CollatingFunctionFixed
 {
     /// <inheritdoc/>
     public override bool IsSubstringMatchingFunction => true;

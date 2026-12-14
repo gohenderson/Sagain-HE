@@ -10,7 +10,7 @@ namespace Saxon.Str;
 
 /// <summary>A string of one code point.</summary>
 /// <param name="codePoint">The code point (Java: <c>codepoint</c>).</param>
-public sealed class UnicodeChar(int codePoint) : UnicodeString
+internal sealed class UnicodeChar(int codePoint) : UnicodeString
 {
     /// <summary>The code point (Java: <c>getCodepoint()</c>).</summary>
     public int CodePoint { get; } = codePoint;

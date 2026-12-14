@@ -14,7 +14,7 @@ namespace Saxon.Style;
 /// An <c>xsl:matching-substring</c> or <c>xsl:non-matching-substring</c> element; the parent
 /// <see cref="XSLAnalyzeString"/> compiles it.
 /// </summary>
-public sealed class XSLMatchingSubstring : StyleElement
+internal sealed class XSLMatchingSubstring : StyleElement
 {
     /// <summary>The XSLT 4.0 <c>select</c> attribute, or null.</summary>
     public Expression? SelectExpression { get; private set; }

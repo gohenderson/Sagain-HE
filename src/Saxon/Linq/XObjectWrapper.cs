@@ -30,7 +30,7 @@ namespace Saxon.Linq;
 /// or isn't declared; an attribute in a namespace that isn't declared has the prefix
 /// <c>ns0</c>. There is no DTD, so no attribute is an ID except <c>xml:id</c>.
 /// </remarks>
-public class XObjectWrapper : AbstractNodeWrapper, ISiblingCountingNode, ISteppingNode
+internal class XObjectWrapper : AbstractNodeWrapper, ISiblingCountingNode, ISteppingNode
 {
     private readonly XObject _node;
     private int _nodeKind;

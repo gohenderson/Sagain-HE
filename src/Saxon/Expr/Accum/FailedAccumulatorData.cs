@@ -15,7 +15,7 @@ namespace Saxon.Expr.Accum;
 /// </summary>
 /// <param name="acc">The accumulator.</param>
 /// <param name="error">The error.</param>
-public class FailedAccumulatorData(Accumulator acc, XPathException error) : IAccumulatorData
+internal class FailedAccumulatorData(Accumulator acc, XPathException error) : IAccumulatorData
 {
     /// <inheritdoc/>
     public Accumulator? Accumulator { get; } = acc;

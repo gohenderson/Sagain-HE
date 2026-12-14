@@ -20,7 +20,7 @@ namespace Saxon.Trans;
 /// exception. (Java <c>XmlProcessingIncident</c>.)
 /// </summary>
 /// <remarks>The Java's constructor from a JAXP <c>TransformerException</c> isn't ported.</remarks>
-public class XmlProcessingIncident : IXmlProcessingError
+internal class XmlProcessingIncident : IXmlProcessingError
 {
     private string? _errorCode;
     private ILocation? _locator;

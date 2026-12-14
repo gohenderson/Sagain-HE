@@ -19,7 +19,7 @@ namespace Saxon.Type;
 /// does nothing for this type, and takes a schema), and the content-model questions that take a
 /// schema (<c>getElementParticleType</c> and the rest: see <see cref="IComplexType"/>).
 /// </remarks>
-public sealed class Untyped : IComplexType
+internal sealed class Untyped : IComplexType
 {
     private Untyped()
     {

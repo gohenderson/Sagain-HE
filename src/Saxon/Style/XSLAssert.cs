@@ -12,7 +12,7 @@ using Saxon.Functions;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:assert</c> instruction.</summary>
-public sealed class XSLAssert : StyleElement
+internal sealed class XSLAssert : StyleElement
 {
     private Expression? _test;
     private Expression? _select;

@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:in-scope-prefixes()</c>.</summary>
-public class InScopePrefixes : SystemFunction
+internal class InScopePrefixes : SystemFunction
 {
     private static readonly StringValue SvXml = new("xml");
 

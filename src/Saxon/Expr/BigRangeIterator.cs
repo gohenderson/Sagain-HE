@@ -20,7 +20,7 @@ namespace Saxon.Expr;
 /// <see cref="GetResidue"/> reads the rest from a copy of the iterator; the Java's calls
 /// itself until the stack overflows (SAXON-BUGS.md).
 /// </remarks>
-public class BigRangeIterator : RangeIterator, IAtomicIterator, ILastPositionFinder, ILookaheadIterator
+internal class BigRangeIterator : RangeIterator, IAtomicIterator, ILastPositionFinder, ILookaheadIterator
 {
     private readonly BigInteger _start;
     private readonly BigInteger _step;

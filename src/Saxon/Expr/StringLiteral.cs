@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>A literal whose value is a single string.</summary>
-public class StringLiteral : Literal
+internal class StringLiteral : Literal
 {
     private readonly string _valueAsString;
 

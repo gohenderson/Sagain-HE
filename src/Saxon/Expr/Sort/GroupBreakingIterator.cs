@@ -17,7 +17,7 @@ namespace Saxon.Expr.Sort;
 /// The groups of XSLT 4.0's <c>split-when</c>: a new group starts where a function, given the
 /// current group and the next item, returns true.
 /// </summary>
-public class GroupBreakingIterator : ILookaheadIterator, IGroupIterator
+internal class GroupBreakingIterator : ILookaheadIterator, IGroupIterator
 {
     private readonly IFocusIterator _population;
     private readonly IFunctionItem _breakWhen;

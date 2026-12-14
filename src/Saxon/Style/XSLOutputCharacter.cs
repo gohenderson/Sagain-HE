@@ -11,7 +11,7 @@ using Saxon.Serialize.CharCode;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:output-character</c> element in the stylesheet, within an <c>xsl:character-map</c>.</summary>
-public sealed class XSLOutputCharacter : StyleElement
+internal sealed class XSLOutputCharacter : StyleElement
 {
     /// <summary>The character to be replaced, as a code point.</summary>
     public int CodePoint { get; private set; } = -1;

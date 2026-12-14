@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:next-match</c> instruction.</summary>
-public class XSLNextMatch : StyleElement
+internal class XSLNextMatch : StyleElement
 {
     private bool _useTailRecursion;
 

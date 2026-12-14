@@ -19,7 +19,7 @@ namespace Saxon.Expr.Sort;
 /// A collation that compares runs of digits as numbers and the rest of each string with a base
 /// collation, so that "a9" comes before "a10".
 /// </summary>
-public sealed class AlphanumericCollator : IStringCollator
+internal sealed class AlphanumericCollator : IStringCollator
 {
     private readonly IStringCollator _baseCollator;
     private static readonly ARegularExpression Pattern = ARegularExpression.Compile("\\d+", "");

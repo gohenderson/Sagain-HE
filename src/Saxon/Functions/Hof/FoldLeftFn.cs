@@ -11,7 +11,7 @@ using Saxon.Type;
 namespace Saxon.Functions.Hof;
 
 /// <summary>The function <c>fn:fold-left()</c>, a standard function in XPath 3.0.</summary>
-public class FoldLeftFn : FoldingFunction
+internal class FoldLeftFn : FoldingFunction
 {
     /// <inheritdoc/>
     public override IFold GetFold(IXPathContext context, params ISequence[] additionalArguments)

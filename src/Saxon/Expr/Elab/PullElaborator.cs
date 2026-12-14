@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Elab;
 
 /// <summary>An elaborator for expressions evaluated naturally as iterators: the other ways are derived from pull.</summary>
-public abstract class PullElaborator : Elaborator
+internal abstract class PullElaborator : Elaborator
 {
     /// <inheritdoc/>
     public abstract override PullEvaluator ElaborateForPull();

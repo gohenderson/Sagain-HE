@@ -12,7 +12,7 @@ namespace Saxon.Lib;
 /// accessible: <c>doc()</c> or <c>document()</c> then returns an empty sequence, and an
 /// <c>xsl:include</c> or <c>xsl:import</c> includes an empty stylesheet module.
 /// </summary>
-public sealed class EmptySource : Source
+internal sealed class EmptySource : Source
 {
     private EmptySource()
     {

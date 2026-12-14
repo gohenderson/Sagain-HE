@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:namespace-alias</c> declaration.</summary>
-public class XSLNamespaceAlias : StyleElement
+internal class XSLNamespaceAlias : StyleElement
 {
     /// <inheritdoc/>
     public override bool IsDeclaration => true;

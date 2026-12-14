@@ -24,7 +24,7 @@ namespace Saxon.Expr.Instruct;
 /// evaluates its action once for each group, with the group's first item as the context item.
 /// </summary>
 /// <remarks>Tracing, streaming and <c>xsl:fork</c> aren't ported.</remarks>
-public class ForEachGroup : Instruction, ISortKeyEvaluator, IContextSwitchingExpression
+internal class ForEachGroup : Instruction, ISortKeyEvaluator, IContextSwitchingExpression
 {
     /// <summary>The <c>group-by</c> algorithm.</summary>
     public const int GroupBy = 0;

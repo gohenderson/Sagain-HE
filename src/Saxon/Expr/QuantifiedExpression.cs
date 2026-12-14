@@ -19,7 +19,7 @@ namespace Saxon.Expr;
 /// <remarks>
 /// Not ported: XQuery Update checks and streaming (Saxon-EE).
 /// </remarks>
-public class QuantifiedExpression : Assignation
+internal class QuantifiedExpression : Assignation
 {
     /// <summary>The quantifier.</summary>
     public enum Qualifier

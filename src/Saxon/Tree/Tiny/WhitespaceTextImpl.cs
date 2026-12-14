@@ -18,7 +18,7 @@ namespace Saxon.Tree.Tiny;
 /// "alpha" and "beta" (a <see cref="CompressedWhitespace"/> value) rather than in the text
 /// buffer. (Java <c>WhitespaceTextImpl</c>.)
 /// </summary>
-public sealed class WhitespaceTextImpl : TinyNodeImpl
+internal sealed class WhitespaceTextImpl : TinyNodeImpl
 {
     /// <summary>A compressed whitespace text node of a tree.</summary>
     /// <param name="tree">The tree.</param>

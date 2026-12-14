@@ -19,7 +19,7 @@ namespace Saxon.Expr.Parser;
 /// <see cref="StringLiteralToken"/>, and so on), so they don't clash with the expressions of the
 /// same names.
 /// </remarks>
-public class Token
+internal class Token
 {
     private readonly string _display;
 
@@ -97,7 +97,7 @@ public class Token
 }
 
 /// <summary>A name: a QName, an EQName, a keyword or an operator name such as <c>div</c>. (Java <c>Token.NameToken</c>.)</summary>
-public class NameToken : Token
+internal class NameToken : Token
 {
     /// <summary>A name token; names of operators get their operator.</summary>
     /// <param name="name">The name.</param>
@@ -144,7 +144,7 @@ public class NameToken : Token
 /// A string literal, with doubled quotes already undoubled; expanding entities such as
 /// <c>&amp;lt;</c> is left to the parser. (Java <c>Token.StringLiteral</c>.)
 /// </summary>
-public class StringLiteralToken : Token
+internal class StringLiteralToken : Token
 {
     /// <summary>A string literal token.</summary>
     /// <param name="value">The content of the literal.</param>
@@ -161,7 +161,7 @@ public class StringLiteralToken : Token
 }
 
 /// <summary>A numeric literal. (Java <c>Token.NumericLiteral</c>.)</summary>
-public class NumericLiteralToken : Token
+internal class NumericLiteralToken : Token
 {
     /// <summary>A numeric literal token.</summary>
     /// <param name="lexicalForm">The literal as written (without underscores or a radix prefix).</param>
@@ -182,7 +182,7 @@ public class NumericLiteralToken : Token
 }
 
 /// <summary>A pragma, <c>(# ... #)</c>, with its delimiters. (Java <c>Token.Pragma</c>.)</summary>
-public class PragmaToken : Token
+internal class PragmaToken : Token
 {
     /// <summary>A pragma token.</summary>
     /// <param name="value">The whole pragma, with its delimiters.</param>
@@ -193,7 +193,7 @@ public class PragmaToken : Token
 }
 
 /// <summary>A partial wildcard: <c>prefix:*</c>, <c>Q{uri}*</c> or <c>*:local</c>. (Java <c>Token.Wildcard</c>.)</summary>
-public class WildcardToken : Token
+internal class WildcardToken : Token
 {
     /// <summary>A wildcard token.</summary>
     /// <param name="prefix">The prefix (or <c>Q{uri}</c>), or <c>*</c>.</param>
@@ -213,7 +213,7 @@ public class WildcardToken : Token
 }
 
 /// <summary>An XQuery direct comment constructor, <c>&lt;!-- ... --&gt;</c>. (Java <c>Token.DirectCommentConstructor</c>.)</summary>
-public class DirectCommentConstructorToken : Token
+internal class DirectCommentConstructorToken : Token
 {
     /// <summary>A direct comment constructor token.</summary>
     /// <param name="content">The text of the comment.</param>
@@ -233,7 +233,7 @@ public class DirectCommentConstructorToken : Token
 /// An XQuery direct processing instruction constructor, <c>&lt;? ... ?&gt;</c>.
 /// (Java <c>Token.DirectProcessingInstructionConstructor</c>.)
 /// </summary>
-public class DirectProcessingInstructionConstructorToken : Token
+internal class DirectProcessingInstructionConstructorToken : Token
 {
     /// <summary>A direct processing instruction constructor token.</summary>
     /// <param name="content">The target and data of the processing instruction.</param>
@@ -256,7 +256,7 @@ public class DirectProcessingInstructionConstructorToken : Token
 /// (<see cref="Tokenizer.StartEmbeddedExpression"/>), and calls <see cref="Close"/> when it's done
 /// so that tokenizing carries on. (Java <c>Token.ComplexToken</c>.)
 /// </summary>
-public abstract class ComplexToken : Token
+internal abstract class ComplexToken : Token
 {
     /// <summary>A complex token starting at an offset in the input.</summary>
     /// <param name="tokenizer">The tokenizer that found it.</param>
@@ -299,7 +299,7 @@ public abstract class ComplexToken : Token
 }
 
 /// <summary>An XQuery direct element constructor. (Java <c>Token.DirectElementConstructor</c>.)</summary>
-public class DirectElementConstructorToken : ComplexToken
+internal class DirectElementConstructorToken : ComplexToken
 {
     /// <summary>A direct element constructor token.</summary>
     /// <param name="tokenizer">The tokenizer that found it.</param>
@@ -313,7 +313,7 @@ public class DirectElementConstructorToken : ComplexToken
 }
 
 /// <summary>An XPath 4.0 string template, <c>`...{expr}...`</c>. (Java <c>Token.StringTemplate</c>.)</summary>
-public class StringTemplateToken : ComplexToken
+internal class StringTemplateToken : ComplexToken
 {
     /// <summary>A string template token.</summary>
     /// <param name="tokenizer">The tokenizer that found it.</param>
@@ -328,7 +328,7 @@ public class StringTemplateToken : ComplexToken
 }
 
 /// <summary>An XQuery string constructor, <c>``[...`{expr}`...]``</c>. (Java <c>Token.StringConstructor</c>.)</summary>
-public class StringConstructorToken : ComplexToken
+internal class StringConstructorToken : ComplexToken
 {
     /// <summary>A string constructor token.</summary>
     /// <param name="tokenizer">The tokenizer that found it.</param>

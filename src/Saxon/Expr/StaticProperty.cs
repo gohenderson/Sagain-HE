@@ -13,7 +13,7 @@ namespace Saxon.Expr;
 /// The bits of an expression's static properties: its dependencies on the context, its
 /// cardinality, and special properties such as whether its nodes are in document order.
 /// </summary>
-public static class StaticProperty
+internal static class StaticProperty
 {
     /// <summary>Bit setting: Expression depends on current() item</summary>
     public const int DependsOnCurrentItem = 1;

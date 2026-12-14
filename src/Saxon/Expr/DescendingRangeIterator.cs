@@ -20,7 +20,7 @@ namespace Saxon.Expr;
 /// start), and its length ignores the step. <see cref="GetReverseIterator"/> runs from the
 /// smallest integer up; the Java's starts at the largest and so is empty (SAXON-BUGS.md).
 /// </remarks>
-public class DescendingRangeIterator : RangeIterator, IAtomicIterator, IReversibleIterator,
+internal class DescendingRangeIterator : RangeIterator, IAtomicIterator, IReversibleIterator,
     ILastPositionFinder, ILookaheadIterator
 {
     private readonly long _start;

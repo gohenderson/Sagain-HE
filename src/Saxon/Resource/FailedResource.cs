@@ -15,7 +15,7 @@ namespace Saxon.Resource;
 /// </summary>
 /// <param name="uri">The resource's URI.</param>
 /// <param name="error">The error.</param>
-public class FailedResource(string? uri, XPathException error) : IResource
+internal class FailedResource(string? uri, XPathException error) : IResource
 {
     /// <inheritdoc/>
     public string? ContentType => null;

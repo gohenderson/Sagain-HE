@@ -11,7 +11,7 @@ namespace Saxon.Event;
 /// The Java's actions are s9api <c>Action</c>s, which may throw a <c>SaxonApiException</c>; here
 /// they're <see cref="Action"/>s, and an exception they throw is passed on as it is.
 /// </remarks>
-public class CloseNotifier : ProxyReceiver
+internal class CloseNotifier : ProxyReceiver
 {
     private readonly List<Action>? _actionList;
 

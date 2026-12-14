@@ -15,7 +15,7 @@ namespace Saxon.Resource;
 /// </summary>
 /// <param name="itemSupplier">What gives the item, each time it is asked.</param>
 /// <param name="resourceUri">The resource's URI.</param>
-public class SuppliedItemResource(Func<IItem?> itemSupplier, string? resourceUri) : IResource
+internal class SuppliedItemResource(Func<IItem?> itemSupplier, string? resourceUri) : IResource
 {
     /// <inheritdoc/>
     public string? ResourceUri => resourceUri;

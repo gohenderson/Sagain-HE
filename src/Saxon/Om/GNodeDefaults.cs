@@ -18,7 +18,7 @@ namespace Saxon.Om;
 /// Framework has no default interface methods). They build every axis from the parent,
 /// child and sibling axes.
 /// </summary>
-public static class GNodeDefaults
+internal static class GNodeDefaults
 {
     /// <summary>The ancestors, by following <see cref="IGNode.Parent"/>.</summary>
     /// <param name="node">The node.</param>

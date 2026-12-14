@@ -15,7 +15,7 @@ namespace Saxon.Lib;
 /// The names of serialization parameters beyond JAXP's <see cref="OutputKeys"/>: the newer
 /// standard ones, and Saxon's own (in Clark notation, in Saxon's namespace).
 /// </summary>
-public static class SaxonOutputKeys
+internal static class SaxonOutputKeys
 {
 #pragma warning disable CS1591 // each constant is the parameter it names
     public const string SaxonXQueryMethod = "Q{http://saxon.sf.net/}xquery";

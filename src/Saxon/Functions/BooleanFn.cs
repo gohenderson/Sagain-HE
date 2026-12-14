@@ -17,7 +17,7 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:boolean()</c>: the effective boolean value of its argument.</summary>
 /// <remarks>Streaming (<c>getStreamerName</c>) isn't ported.</remarks>
-public class BooleanFn : SystemFunction, IArityOneFunction
+internal class BooleanFn : SystemFunction, IArityOneFunction
 {
     /// <inheritdoc/>
     public override void SupplyTypeInformation(ExpressionVisitor visitor, ContextItemStaticInfo contextItemType, Expression[] arguments)

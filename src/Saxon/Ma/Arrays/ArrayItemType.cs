@@ -19,7 +19,7 @@ namespace Saxon.Ma.Arrays;
 /// 3.1 never asks for, and <c>makeFunctionSequenceCoercer</c> (not used by XPath, as for
 /// <c>MapType</c>).
 /// </remarks>
-public class ArrayItemType : AnyFunctionType
+internal class ArrayItemType : AnyFunctionType
 {
     /// <summary>The type <c>array(*)</c>.</summary>
     public static readonly ArrayItemType AnyArrayType = new(SequenceType.AnySequence);

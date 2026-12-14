@@ -28,7 +28,7 @@ namespace Saxon.Expr.Instruct;
 /// to standard error, as in the Java. The message document is built as a tiny tree (the Java
 /// asks the controller for a builder of its tree model).
 /// </remarks>
-public class MessageInstr : Instruction
+internal class MessageInstr : Instruction
 {
     private readonly Operand _selectOp;
     private readonly Operand _terminateOp;

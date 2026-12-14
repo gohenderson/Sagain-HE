@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// A named function reference in XQuery (<c>local:f#1</c>), before it's bound: it may come
 /// before the function is declared, so it's bound when the expression is simplified.
 /// </summary>
-public class DraftFunctionReference : DraftExpression
+internal class DraftFunctionReference : DraftExpression
 {
     private readonly string _lexicalName;
     private readonly QueryModule _queryModule;

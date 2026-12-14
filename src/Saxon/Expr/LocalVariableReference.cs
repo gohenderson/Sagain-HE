@@ -12,7 +12,7 @@ using Saxon.Trans;
 namespace Saxon.Expr;
 
 /// <summary>A reference to a local variable, which has a slot in the stack frame.</summary>
-public class LocalVariableReference : VariableReference
+internal class LocalVariableReference : VariableReference
 {
     /// <summary>A reference to a local variable not bound yet.</summary>
     /// <param name="name">The variable's name.</param>

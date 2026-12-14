@@ -16,7 +16,7 @@ namespace Saxon.Tree.Linked;
 /// <summary>
 /// A processing instruction of the linked tree, with its own location. (Java <c>ProcInstImpl</c>.)
 /// </summary>
-public class ProcInstImpl : NodeImpl
+internal class ProcInstImpl : NodeImpl
 {
     private UnicodeString _content;
     private string _name;

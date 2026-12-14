@@ -21,7 +21,7 @@ namespace Saxon.Serialize.Jcs;
 /// Framework's <c>double.Parse</c> isn't always correctly rounded, and throws for a
 /// value that rounds past the largest double); the result is the same.
 /// </remarks>
-public static class NumberToJson
+internal static class NumberToJson
 {
     /// <summary>The number as ECMAScript writes it.</summary>
     /// <param name="value">The number, which mustn't be NaN or infinite.</param>

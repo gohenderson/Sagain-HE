@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Elab;
 
 /// <summary>An elaborator for expressions that return a boolean: the other ways are derived from boolean evaluation.</summary>
-public abstract class BooleanElaborator : Elaborator
+internal abstract class BooleanElaborator : Elaborator
 {
     /// <inheritdoc/>
     public override PullEvaluator ElaborateForPull()

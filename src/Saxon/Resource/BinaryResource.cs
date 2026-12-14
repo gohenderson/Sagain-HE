@@ -20,7 +20,7 @@ namespace Saxon.Resource;
 /// The Java reads a resource it doesn't yet hold through a <c>URLConnection</c>; the port reads
 /// <c>file:</c> URIs only (<see cref="ResourceLoader"/>).
 /// </remarks>
-public class BinaryResource : IResource
+internal class BinaryResource : IResource
 {
     private readonly string? _href;
     private readonly string? _contentType;

@@ -33,7 +33,7 @@ namespace Saxon.Functions;
 /// source (Saxon-HE has no schemas), streaming and tracing. As in the Java, the compiler and
 /// the transformation get the caller's resource resolver.
 /// </remarks>
-public class TransformFn : SystemFunction, ICallable
+internal class TransformFn : SystemFunction, ICallable
 {
     private static readonly string[] TransformOptionNames30 =
     [

@@ -13,7 +13,7 @@ namespace Saxon.Str;
 /// The byte sequences are <see cref="ReadOnlySpan{T}"/> properties over constant data, where
 /// the Java has <c>byte[]</c> fields, so callers can't change them.
 /// </remarks>
-public static class StringConstants
+internal static class StringConstants
 {
     /// <summary>The ASCII bytes of a string (Java: <c>bytes</c>).</summary>
     public static byte[] Bytes(string s) => Encoding.ASCII.GetBytes(s);

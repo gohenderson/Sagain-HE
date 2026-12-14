@@ -7,7 +7,7 @@
 namespace Saxon.Regex;
 
 /// <summary>A syntax error in a regular expression (or in a replacement string).</summary>
-public class RESyntaxException : Exception
+internal class RESyntaxException : Exception
 {
     /// <summary>An error with a message.</summary>
     public RESyntaxException(string message)

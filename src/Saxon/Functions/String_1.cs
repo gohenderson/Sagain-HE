@@ -19,7 +19,7 @@ namespace Saxon.Functions;
 /// Streaming isn't ported, nor is the Java's shortcut for XSLT and XQuery's node
 /// constructors (<c>SimpleNodeConstructor</c>).
 /// </remarks>
-public class String_1 : ScalarSystemFunction
+internal class String_1 : ScalarSystemFunction
 {
     /// <inheritdoc/>
     public override AtomicValue? Evaluate(IItem arg, IXPathContext context)

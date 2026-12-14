@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:attribute-set</c> declaration in the stylesheet.</summary>
-public sealed class XSLAttributeSet : StyleElement, IStylesheetComponent
+internal sealed class XSLAttributeSet : StyleElement, IStylesheetComponent
 {
     private string? _nameAtt;
     private string? _useAtt;

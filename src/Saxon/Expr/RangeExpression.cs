@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>A range expression: <c>a to b</c>.</summary>
-public class RangeExpression : Expression
+internal class RangeExpression : Expression
 {
     private readonly Operand _start;
     private readonly Operand _end;

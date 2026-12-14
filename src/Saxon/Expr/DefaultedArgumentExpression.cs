@@ -14,7 +14,7 @@ namespace Saxon.Expr;
 /// An argument of a function call that wasn't supplied, to be replaced by the parameter's
 /// default value.
 /// </summary>
-public class DefaultedArgumentExpression : PseudoExpression
+internal class DefaultedArgumentExpression : PseudoExpression
 {
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings) => this;

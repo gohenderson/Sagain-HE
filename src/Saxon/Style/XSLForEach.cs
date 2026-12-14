@@ -18,7 +18,7 @@ namespace Saxon.Style;
 /// separator), so it is a static error (<c>SXNP0001</c>). <c>saxon:threads</c> is ignored with a
 /// warning, as in Saxon-HE.
 /// </remarks>
-public class XSLForEach : StyleElement
+internal class XSLForEach : StyleElement
 {
     private Expression? _select;
     private Expression? _separator;

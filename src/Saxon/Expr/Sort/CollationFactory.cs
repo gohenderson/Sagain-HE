@@ -19,7 +19,7 @@ namespace Saxon.Expr.Sort;
 /// <c>java.text.RuleBasedCollator</c> rules; .NET has neither, so both are errors.
 /// <c>decomposition</c> is checked but has no effect: .NET's orderings always normalize.
 /// </remarks>
-public static class CollationFactory
+internal static class CollationFactory
 {
     /// <summary>A collation with the given properties.</summary>
     /// <param name="config">The configuration.</param>

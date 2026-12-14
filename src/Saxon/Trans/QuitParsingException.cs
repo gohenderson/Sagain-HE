@@ -10,7 +10,7 @@ namespace Saxon.Trans;
 /// Thrown by a receiver to stop parsing early, when it has seen all of the document it needs.
 /// </summary>
 /// <param name="notifiedByConsumer">True if the consumer of the events stopped the parse.</param>
-public class QuitParsingException(bool notifiedByConsumer)
+internal class QuitParsingException(bool notifiedByConsumer)
     : XPathException("The input file has not been read to completion", "SXQP0001")
 {
     /// <summary>True if the consumer of the events stopped the parse.</summary>

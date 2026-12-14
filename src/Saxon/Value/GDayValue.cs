@@ -15,7 +15,7 @@ using Saxon.Type;
 namespace Saxon.Value;
 
 /// <summary>An xs:gDay value: a day of the month, such as <c>---25</c>, and an optional timezone.</summary>
-public sealed class GDayValue : GDateValue
+internal sealed class GDayValue : GDateValue
 {
     private static readonly System.Text.RegularExpressions.Regex Pattern = new(@"\A(?:---([0-9][0-9])(Z|[+-][0-9][0-9]:[0-9][0-9])?)\z", RegexOptions.CultureInvariant);
 

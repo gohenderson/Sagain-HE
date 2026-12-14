@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Type.Coercion;
 
 /// <summary>The coercion plan for a union type: try each alternative (in 3.1, only for an untyped atomic value).</summary>
-public class UnionCoercionPlan : AtomicCoercionPlan
+internal class UnionCoercionPlan : AtomicCoercionPlan
 {
     private readonly int _version;
 

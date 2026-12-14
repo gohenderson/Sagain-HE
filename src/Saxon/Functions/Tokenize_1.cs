@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:tokenize()</c> with one argument, which splits at whitespace.</summary>
-public class Tokenize_1 : SystemFunction
+internal class Tokenize_1 : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

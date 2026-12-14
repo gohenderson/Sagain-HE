@@ -12,7 +12,7 @@ namespace Saxon.Pattern.QName;
 /// <summary>
 /// The name test no name passes, as for nodes that have no name. (Java <c>NoQNameTest</c>.)
 /// </summary>
-public sealed class NoQNameTest : IQNameTest
+internal sealed class NoQNameTest : IQNameTest
 {
     private NoQNameTest()
     {

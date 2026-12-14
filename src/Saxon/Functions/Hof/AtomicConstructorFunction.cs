@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Functions.Hof;
 
 /// <summary>A constructor function for an atomic type, such as <c>xs:date#1</c>, as a function item.</summary>
-public class AtomicConstructorFunction : AbstractFunction
+internal class AtomicConstructorFunction : AbstractFunction
 {
     private readonly IAtomicType _targetType;
     private readonly INamespaceResolver? _nsResolver;

@@ -14,7 +14,7 @@ namespace Saxon.Expr;
 /// The comparer for the cases of an XQuery <c>switch</c> expression: like
 /// <see cref="GenericAtomicComparer"/>, except that two NaN values are equal.
 /// </summary>
-public class SwitchCaseComparer : GenericAtomicComparer
+internal class SwitchCaseComparer : GenericAtomicComparer
 {
     /// <summary>Creates the comparer.</summary>
     /// <param name="collator">The collation for strings.</param>

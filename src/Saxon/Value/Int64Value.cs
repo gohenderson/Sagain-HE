@@ -20,7 +20,7 @@ namespace Saxon.Value;
 /// <summary>
 /// An xs:integer (or built-in subtype) in the range of a long.
 /// </summary>
-public sealed class Int64Value : IntegerValue
+internal sealed class Int64Value : IntegerValue
 {
     private static readonly Int64Value[] SmallIntegers = MakeSmallIntegers();
 

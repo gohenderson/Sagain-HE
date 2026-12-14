@@ -14,7 +14,7 @@ namespace Saxon.Regex;
 /// A regular expression compiled by Saxon's own engine, which implements the XSD and XPath
 /// rules exactly (Java: <c>ARegularExpression</c>).
 /// </summary>
-public sealed class ARegularExpression : IRegularExpression
+internal sealed class ARegularExpression : IRegularExpression
 {
     private readonly UnicodeString _rawPattern;
     private readonly REProgram _regex;

@@ -15,7 +15,7 @@ namespace Saxon.Style;
 /// The XSLT 4.0 <c>cdata</c> attribute isn't ported: the port's <see cref="ValueOf"/> has no
 /// CDATA expression, so a stylesheet using it gets a static error.
 /// </remarks>
-public sealed class XSLValueOf : XSLLeafNodeConstructor
+internal sealed class XSLValueOf : XSLLeafNodeConstructor
 {
     private bool _disable;
     private Expression? _separator;

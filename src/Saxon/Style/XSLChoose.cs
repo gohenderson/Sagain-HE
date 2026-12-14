@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:choose</c> instruction.</summary>
-public class XSLChoose : XSLChooseOrSwitch
+internal class XSLChoose : XSLChooseOrSwitch
 {
     /// <inheritdoc/>
     protected override void CompileConditions(Compilation exec, ComponentDeclaration decl, Expression[] conditions)

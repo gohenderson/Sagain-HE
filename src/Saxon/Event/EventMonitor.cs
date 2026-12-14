@@ -16,7 +16,7 @@ namespace Saxon.Event;
 /// with <c>rollback-output="no"</c> writes through one, as an error after some output can't be caught.
 /// </summary>
 /// <param name="next">The outputter the events go to.</param>
-public class EventMonitor(IOutputter next) : AbstractOutputter
+internal class EventMonitor(IOutputter next) : AbstractOutputter
 {
     private readonly IOutputter _next = next ?? throw new ArgumentNullException(nameof(next));
 

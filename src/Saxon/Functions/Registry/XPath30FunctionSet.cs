@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions XPath 3.0 adds to XPath 2.0's.</summary>
-public sealed class XPath30FunctionSet : BuiltInFunctionSet
+internal sealed class XPath30FunctionSet : BuiltInFunctionSet
 {
     /// <summary>The function set.</summary>
     public static XPath30FunctionSet Instance { get; } = new();

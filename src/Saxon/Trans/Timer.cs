@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Trans;
 
 /// <summary>Shows how long something took, and how much memory is in use (for <c>-t</c>).</summary>
-public sealed class Timer
+internal sealed class Timer
 {
     private static readonly DayTimeDurationValue MilliSecond = new(BigDecimal.Parse("0.001"));
     private readonly long _start;

@@ -24,7 +24,7 @@ namespace Saxon.Expr.Parser;
 /// <c>hasTwoOrMoreOperands</c> or <c>indent</c>, and
 /// <c>validateTree</c> is a debugging aid, so they aren't ported either.
 /// </remarks>
-public static class ExpressionTool
+internal static class ExpressionTool
 {
     /// <summary>Evaluates an instruction in push mode, collecting its result as a sequence.</summary>
     /// <param name="exp">The instruction. (The Java takes any expression; only instructions push here.)</param>

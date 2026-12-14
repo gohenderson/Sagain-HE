@@ -18,7 +18,7 @@ namespace Saxon.Event;
 /// Sequence normalization with an item-separator, which is written between top-level items
 /// (and an atomic value is written as it is, with no space).
 /// </summary>
-public class SequenceNormalizerWithItemSeparator : SequenceNormalizer
+internal class SequenceNormalizerWithItemSeparator : SequenceNormalizer
 {
     private readonly UnicodeString _separator;
     private bool _first = true;

@@ -19,7 +19,7 @@ using Saxon.Value;
 namespace Saxon.Functions.Registry;
 
 /// <summary>Saxon's own functions in the <c>saxon:</c> namespace that Saxon-HE has.</summary>
-public sealed class VendorFunctionSetHE : BuiltInFunctionSet
+internal sealed class VendorFunctionSetHE : BuiltInFunctionSet
 {
     /// <summary>The function set.</summary>
     public static VendorFunctionSetHE Instance { get; } = new();

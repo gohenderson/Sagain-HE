@@ -315,7 +315,7 @@ public class SystemFunctionCall : StaticFunctionCall, INegatable
     /// Evaluates a call by calling the function, through its one-, two- or three-argument
     /// entry point where it has one.
     /// </summary>
-    public class SystemFunctionCallElaborator : FunctionCallElaborator
+    internal class SystemFunctionCallElaborator : FunctionCallElaborator
     {
         /// <inheritdoc/>
         public override Expression Expression

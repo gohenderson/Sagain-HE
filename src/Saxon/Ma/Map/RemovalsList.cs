@@ -14,7 +14,7 @@ namespace Saxon.Ma.Map;
 /// <see cref="Size"/> is the number of positions in it. The Java counts such a position again,
 /// so removing a key twice from a map shrinks it twice (SAXON-BUGS.md, bug 30).
 /// </remarks>
-public sealed class RemovalsList
+internal sealed class RemovalsList
 {
     private readonly ImmutableHashTrieMap<int, int> _removals;
 

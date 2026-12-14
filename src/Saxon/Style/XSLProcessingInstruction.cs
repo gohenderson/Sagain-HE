@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:processing-instruction</c> instruction.</summary>
-public class XSLProcessingInstruction : XSLLeafNodeConstructor
+internal class XSLProcessingInstruction : XSLLeafNodeConstructor
 {
     private Expression? _name;
 

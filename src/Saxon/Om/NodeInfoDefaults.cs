@@ -20,7 +20,7 @@ namespace Saxon.Om;
 /// <see cref="ItemDefaults"/>; the location's defaults are a public id of null and line and
 /// column numbers of -1.
 /// </summary>
-public static class NodeInfoDefaults
+internal static class NodeInfoDefaults
 {
     /// <summary>The tree's configuration.</summary>
     /// <param name="node">The node.</param>

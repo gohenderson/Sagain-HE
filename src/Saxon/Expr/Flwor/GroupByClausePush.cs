@@ -20,7 +20,7 @@ namespace Saxon.Expr.Flwor;
 /// <param name="destination">The next clause's stream.</param>
 /// <param name="groupBy">The clause.</param>
 /// <param name="context">The dynamic context.</param>
-public sealed class GroupByClausePush(IOutputter outputter, TuplePush destination, GroupByClause groupBy, IXPathContext context)
+internal sealed class GroupByClausePush(IOutputter outputter, TuplePush destination, GroupByClause groupBy, IXPathContext context)
     : TuplePush(outputter)
 {
     private readonly Dictionary<GroupByClause.TupleComparisonKey, List<GroupByClause.ObjectToBeGrouped>> _map = [];

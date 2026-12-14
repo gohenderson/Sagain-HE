@@ -11,7 +11,7 @@ using Saxon.Trace;
 namespace Saxon.Expr.Flwor;
 
 /// <summary>A <c>let</c> clause of a FLWOR expression.</summary>
-public class LetClause : Clause
+internal class LetClause : Clause
 {
     private LocalVariableBinding? _rangeVariable;
     private Operand? _sequenceOp;

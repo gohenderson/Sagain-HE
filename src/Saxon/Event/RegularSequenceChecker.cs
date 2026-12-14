@@ -17,7 +17,7 @@ namespace Saxon.Event;
 /// then items, documents and elements, properly nested, then <c>Close</c>. A wrong event throws
 /// <see cref="InvalidOperationException"/>.
 /// </summary>
-public class RegularSequenceChecker : ProxyReceiver
+internal class RegularSequenceChecker : ProxyReceiver
 {
     /// <summary>The states of the checker.</summary>
     public enum State

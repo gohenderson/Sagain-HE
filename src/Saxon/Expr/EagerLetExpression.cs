@@ -13,7 +13,7 @@ namespace Saxon.Expr;
 /// A let expression whose variable is always evaluated eagerly, used in queries compiled for
 /// tracing so that the variable's evaluation shows where it's declared.
 /// </summary>
-public class EagerLetExpression : LetExpression
+internal class EagerLetExpression : LetExpression
 {
     /// <inheritdoc/>
     public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)

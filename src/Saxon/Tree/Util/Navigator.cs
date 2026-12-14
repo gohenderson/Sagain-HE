@@ -39,7 +39,7 @@ namespace Saxon.Tree.Util;
 /// <see cref="JavaUri"/>, which follows <c>java.net.URI</c>.
 /// </para>
 /// </remarks>
-public static class Navigator
+internal static class Navigator
 {
     /// <summary>
     /// The base URI of a node (an element or processing instruction): from its

@@ -17,7 +17,7 @@ namespace Saxon.Expr.Accum;
 /// <param name="newValueExpression">The expression, with <c>$value</c> in slot 0.</param>
 /// <param name="stackFrameMap">The slots of its local variables.</param>
 /// <param name="postDescent">Whether the rule applies at the end of a node (<c>phase="end"</c>).</param>
-public class AccumulatorRule(Expression newValueExpression, SlotManager stackFrameMap, bool postDescent) : IRuleTarget, Trace.ITraceableComponent
+internal class AccumulatorRule(Expression newValueExpression, SlotManager stackFrameMap, bool postDescent) : IRuleTarget, Trace.ITraceableComponent
 {
     /// <summary>The expression that computes the new value.</summary>
     public Expression NewValueExpression { get; set; } = newValueExpression;

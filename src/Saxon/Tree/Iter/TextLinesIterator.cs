@@ -22,7 +22,7 @@ namespace Saxon.Tree.Iter;
 /// The Java registers a cleanup action with the configuration to close the reader; here the
 /// reader is closed at the end, on an error, or when the iterator is disposed.
 /// </remarks>
-public abstract class TextLinesIterator : ISequenceIterator
+internal abstract class TextLinesIterator : ISequenceIterator
 {
     private StringValue? _current;
     private int _position;

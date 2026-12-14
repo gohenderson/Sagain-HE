@@ -11,7 +11,7 @@ namespace Saxon.Lib;
 /// The Java's constructors for a <c>PrintStream</c>, <c>Writer</c> or <c>File</c> are one
 /// <see cref="StandardLogger(TextWriter, bool)"/> here; <c>asStreamResult</c> isn't ported.
 /// </remarks>
-public class StandardLogger : Logger
+internal class StandardLogger : Logger
 {
     private readonly bool _mustClose;
 

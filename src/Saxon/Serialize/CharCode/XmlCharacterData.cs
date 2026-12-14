@@ -10,7 +10,7 @@ namespace Saxon.Serialize.CharCode;
 /// Which characters are allowed in XML 1.0 and 1.1 documents and names, from a table of the BMP.
 /// (Java <c>XMLCharacterData</c>.)
 /// </summary>
-public static class XmlCharacterData
+internal static class XmlCharacterData
 {
     private static readonly byte[] Data = BuildData();
 

@@ -32,7 +32,7 @@ namespace Saxon.Type.GNode;
 /// a <c>ClassCastException</c> (SAXON-BUGS.md).
 /// </para>
 /// </remarks>
-public class NamedXNodeType : XNodeType, INamedXNodePredicate, INodeVectorMatchMaker
+internal class NamedXNodeType : XNodeType, INamedXNodePredicate, INodeVectorMatchMaker
 {
     private readonly int _kind;
     private readonly IQNameTest _nameTest;

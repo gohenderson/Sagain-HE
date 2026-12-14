@@ -10,7 +10,7 @@ using Saxon.Type;
 namespace Saxon.Om;
 
 /// <summary>A rule that strips whitespace from all elements (<c>xsl:strip-space elements="*"</c>). (Java <c>AllElementsSpaceStrippingRule</c>.)</summary>
-public sealed class AllElementsSpaceStrippingRule : ISpaceStrippingRule
+internal sealed class AllElementsSpaceStrippingRule : ISpaceStrippingRule
 {
     private AllElementsSpaceStrippingRule()
     {

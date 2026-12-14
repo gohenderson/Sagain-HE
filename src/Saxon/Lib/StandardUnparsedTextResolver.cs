@@ -16,7 +16,7 @@ namespace Saxon.Lib;
 /// the requested encoding, or one inferred from its start.
 /// </summary>
 /// <remarks>Java's <c>SAXSource</c> results aren't supported, as in SaxonCS.</remarks>
-public class StandardUnparsedTextResolver : IUnparsedTextUriResolver
+internal class StandardUnparsedTextResolver : IUnparsedTextUriResolver
 {
     /// <summary>Whether to log each step (to the configuration's logger).</summary>
     public bool Debugging { get; set; }

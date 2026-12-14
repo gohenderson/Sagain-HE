@@ -13,7 +13,7 @@ using Saxon.Type;
 namespace Saxon.Pattern;
 
 /// <summary>A pattern that matches the items of an item type (XSLT 3.0's <c>~type</c>, and patterns that can match nothing).</summary>
-public class ItemTypePattern : MatchPattern
+internal class ItemTypePattern : MatchPattern
 {
     /// <summary>Creates the pattern.</summary>
     /// <param name="test">The item type.</param>

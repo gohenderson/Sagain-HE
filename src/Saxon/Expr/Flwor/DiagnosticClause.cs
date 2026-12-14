@@ -19,7 +19,7 @@ namespace Saxon.Expr.Flwor;
 /// the trace lines always have the pull stream's label, <c>FLWOR&lt;-</c> (ARCHITECTURE.md,
 /// <c>expr.flwor</c>).
 /// </remarks>
-public class DiagnosticClause : Clause
+internal class DiagnosticClause : Clause
 {
     private Operand? _sequenceOp;
     private PullEvaluator? _evaluator;

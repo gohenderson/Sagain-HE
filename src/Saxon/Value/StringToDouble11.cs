@@ -9,7 +9,7 @@ using Saxon.Type;
 namespace Saxon.Value;
 
 /// <summary>Converts a string to an xs:double by the rules of XML Schema 1.1, where "+INF" is allowed.</summary>
-public sealed class StringToDouble11 : StringToDouble
+internal sealed class StringToDouble11 : StringToDouble
 {
     /// <summary>The instance.</summary>
     public static new StringToDouble11 Instance { get; } = new();

@@ -8,7 +8,7 @@ namespace Saxon.Om;
 
 /// <summary>A sequence of one or more items of a type. (Java <c>OneOrMore</c>.)</summary>
 /// <typeparam name="T">The type of the items.</typeparam>
-public class OneOrMore<T> : ZeroOrMore<T>
+internal class OneOrMore<T> : ZeroOrMore<T>
     where T : class, IItem
 {
     /// <summary>A sequence of a list's items; the list is held, not copied, so don't change it.</summary>
@@ -24,7 +24,7 @@ public class OneOrMore<T> : ZeroOrMore<T>
 }
 
 /// <summary>Helpers for <see cref="OneOrMore{T}"/>.</summary>
-public static class OneOrMore
+internal static class OneOrMore
 {
     /// <summary>A sequence of a sequence's items, read now.</summary>
     /// <exception cref="Trans.XPathException">Reading the sequence failed.</exception>

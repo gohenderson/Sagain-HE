@@ -17,7 +17,7 @@ namespace Saxon.Style;
 /// <remarks>
 /// Not ported: calls to <c>xsl:original</c> (packages aren't ported).
 /// </remarks>
-public class XSLCallTemplate : StyleElement
+internal class XSLCallTemplate : StyleElement
 {
     private static readonly StructuredQName ErrorTemplateName = new("saxon", NamespaceUri.Saxon, "error-template");
 

@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Tree.Linked;
 
 /// <summary>A comment of the linked tree, with its own location. (Java <c>CommentImpl</c>.)</summary>
-public class CommentImpl : NodeImpl
+internal class CommentImpl : NodeImpl
 {
     private UnicodeString _comment;
     private string? _systemId;

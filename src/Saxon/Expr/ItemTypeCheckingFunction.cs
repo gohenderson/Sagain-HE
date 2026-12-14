@@ -20,7 +20,7 @@ namespace Saxon.Expr;
 /// <param name="roleSupplier">Gives the role, for the error message and code.</param>
 /// <param name="location">Where the check is in the query.</param>
 /// <param name="config">The configuration.</param>
-public sealed class ItemTypeCheckingFunction(IItemType requiredItemType, Func<RoleDiagnostic> roleSupplier, ILocation? location, Configuration config)
+internal sealed class ItemTypeCheckingFunction(IItemType requiredItemType, Func<RoleDiagnostic> roleSupplier, ILocation? location, Configuration config)
 {
     /// <summary>Checks one item, giving it back unchanged.</summary>
     /// <param name="item">The item.</param>

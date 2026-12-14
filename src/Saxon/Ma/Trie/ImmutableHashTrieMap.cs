@@ -16,7 +16,7 @@ namespace Saxon.Ma.Trie;
 /// <typeparam name="TKey">The key type (its <c>Equals</c> and <c>GetHashCode</c> decide which keys are the same).</typeparam>
 /// <typeparam name="TValue">The value type.</typeparam>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1710:Identifiers should have correct suffix", Justification = "Keeps the Java's name.")]
-public abstract class ImmutableHashTrieMap<TKey, TValue> : IImmutableMap<TKey, TValue>
+internal abstract class ImmutableHashTrieMap<TKey, TValue> : IImmutableMap<TKey, TValue>
     where TKey : notnull
 {
     // In the methods below, "shift" denotes how far (in bits) through the hash code we are

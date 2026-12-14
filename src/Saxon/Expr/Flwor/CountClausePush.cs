@@ -13,7 +13,7 @@ namespace Saxon.Expr.Flwor;
 /// <param name="outputter">The outputter.</param>
 /// <param name="destination">The next clause's stream.</param>
 /// <param name="countClause">The clause.</param>
-public sealed class CountClausePush(IOutputter outputter, TuplePush destination, CountClause countClause) : TuplePush(outputter)
+internal sealed class CountClausePush(IOutputter outputter, TuplePush destination, CountClause countClause) : TuplePush(outputter)
 {
     private readonly int _slot = (countClause ?? throw new ArgumentNullException(nameof(countClause))).RangeVariable.LocalSlotNumber;
     private int _count;

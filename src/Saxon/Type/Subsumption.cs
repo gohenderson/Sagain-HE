@@ -17,7 +17,7 @@ namespace Saxon.Type;
 /// <c>makeAffinityTable</c> and <c>toSet</c> are done inline (Java override not needed:
 /// <c>makeAffinityTable</c>, <c>toSet</c>, inline).
 /// </remarks>
-public static class Subsumption
+internal static class Subsumption
 {
     /// <summary>
     /// How schema type <paramref name="s1"/> relates to <paramref name="s2"/> by derivation:

@@ -33,7 +33,7 @@ namespace Saxon.Sapling;
 /// Java's <c>setSystemId</c>, which always throws, isn't ported: <see cref="SystemId"/> has no
 /// setter.</para>
 /// </remarks>
-public class SaplingDocument : SaplingNode, IActiveSource
+internal class SaplingDocument : SaplingNode, IActiveSource
 {
     private ImmutableList<SaplingNode> _reversedChildren;
 

@@ -14,7 +14,7 @@ namespace Saxon.Sapling;
 
 /// <summary>A processing instruction node in a sapling tree. Like all sapling nodes, it is
 /// immutable.</summary>
-public class SaplingProcessingInstruction : SaplingNode
+internal class SaplingProcessingInstruction : SaplingNode
 {
     /// <summary>Creates a processing instruction node (usually done with
     /// <see cref="Saplings.Pi"/>).</summary>

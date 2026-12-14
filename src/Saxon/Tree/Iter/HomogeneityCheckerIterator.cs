@@ -15,7 +15,7 @@ namespace Saxon.Tree.Iter;
 /// Checks that the result of a path expression is all nodes or all non-nodes (error
 /// <c>XPTY0018</c> otherwise), and puts an all-node result into document order.
 /// </summary>
-public sealed class HomogeneityCheckerIterator : ISequenceIterator
+internal sealed class HomogeneityCheckerIterator : ISequenceIterator
 {
     private ISequenceIterator _base;
     private readonly ILocation? _loc;

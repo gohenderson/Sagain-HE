@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>XSLT's <c>element-available()</c>.</summary>
-public class ElementAvailable : SystemFunction
+internal class ElementAvailable : SystemFunction
 {
     /// <summary>Whether a name (as a fingerprint) is the name of an XSLT 3.0 element.</summary>
     /// <param name="fp">The fingerprint.</param>

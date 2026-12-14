@@ -24,7 +24,7 @@ namespace Saxon.Style;
 /// In XSLT 4.0, an element outside the XSLT namespace that has the name of a named template is a
 /// call of that template, with its attributes as the parameters.
 /// </remarks>
-public class AbsentExtensionElement : StyleElement
+internal class AbsentExtensionElement : StyleElement
 {
     private CallTemplate? _instruction;
 

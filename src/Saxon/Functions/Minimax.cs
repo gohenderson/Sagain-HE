@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The functions <c>fn:min()</c> and <c>fn:max()</c>, with the collation bound.</summary>
-public abstract class Minimax : CollatingFunctionFixed
+internal abstract class Minimax : CollatingFunctionFixed
 {
     private IPlainType _argumentType = BuiltInAtomicType.AnyAtomic;
 

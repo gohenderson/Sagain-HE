@@ -36,7 +36,7 @@ namespace Saxon.Expr.Sort;
 /// read through <see cref="IMergeInputIterator"/>s, where the Java wraps each item and its keys
 /// in an item (<c>ObjectValue</c>) to use sequence iterators.
 /// </remarks>
-public class MergeInstr : Instruction
+internal class MergeInstr : Instruction
 {
     private MergeSource[] _mergeSources = [];
     private Operand? _actionOp;

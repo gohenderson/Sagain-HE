@@ -7,7 +7,7 @@
 namespace Saxon.Om;
 
 /// <summary>A lexical QName that isn't valid.</summary>
-public class QNameException : Exception
+internal class QNameException : Exception
 {
     /// <summary>An exception with a message.</summary>
     public QNameException(string message)

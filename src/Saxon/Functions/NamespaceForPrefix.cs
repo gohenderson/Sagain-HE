@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:namespace-uri-for-prefix()</c>.</summary>
-public class NamespaceForPrefix : SystemFunction
+internal class NamespaceForPrefix : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:replace()</c>.</summary>
-public class Replace : RegexFunction
+internal class Replace : RegexFunction
 {
     private bool _replacementChecked;
     private int _version = 20;

@@ -12,7 +12,7 @@ namespace Saxon.Om;
 /// Flags that say what to keep when a node is copied, combined with <c>|</c>. (Java
 /// <c>CopyOptions</c>, a class of constants.)
 /// </summary>
-public static class CopyOptions
+internal static class CopyOptions
 {
     /// <summary>Copy every namespace in scope, not only those the names use.</summary>
     public const int AllNamespaces = 2;

@@ -18,7 +18,7 @@ namespace Saxon.Om;
 /// name, which may change) and virtual nodes (it reads the underlying node); they come with
 /// those tree models.
 /// </remarks>
-public sealed class NameOfNode : INodeName, IEquatable<INodeName>
+internal sealed class NameOfNode : INodeName, IEquatable<INodeName>
 {
     private readonly INodeInfo _node;
 

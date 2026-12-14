@@ -10,7 +10,7 @@ using Saxon.Tree.Iter;
 namespace Saxon.Expr;
 
 /// <summary>Iterates over a sequence from a given position to the end.</summary>
-public class TailIterator : ILastPositionFinder, ILookaheadIterator
+internal class TailIterator : ILastPositionFinder, ILookaheadIterator
 {
     private readonly ISequenceIterator _base;
     private readonly int _start;

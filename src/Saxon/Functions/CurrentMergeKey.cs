@@ -14,7 +14,7 @@ using Saxon.Tree.Iter;
 namespace Saxon.Functions;
 
 /// <summary>The XSLT function <c>current-merge-key()</c>.</summary>
-public class CurrentMergeKey : SystemFunction
+internal class CurrentMergeKey : SystemFunction
 {
     /// <summary>Ties the function to the <c>xsl:merge</c> it is in.</summary>
     /// <param name="instruction">The instruction.</param>

@@ -24,7 +24,7 @@ namespace Saxon.Ma.Arrays;
 /// the Java defines but doesn't register; and <c>arrayMembers</c> (XPath 4.0's
 /// <c>array:members</c>, through shaped maps).
 /// </remarks>
-public sealed class ArrayFunctionSet : BuiltInFunctionSet
+internal sealed class ArrayFunctionSet : BuiltInFunctionSet
 {
     private static readonly ArrayFunctionSet TheInstance31 = new(31);
     private static readonly ArrayFunctionSet TheInstance40 = new(40);

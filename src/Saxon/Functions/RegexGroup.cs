@@ -19,7 +19,7 @@ namespace Saxon.Functions;
 /// The XSLT function <c>regex-group()</c>: a captured group of the current match of the
 /// innermost <c>xsl:analyze-string</c>, or a zero-length string where there is none.
 /// </summary>
-public class RegexGroup : ContextAccessorFunction
+internal class RegexGroup : ContextAccessorFunction
 {
     /// <inheritdoc/>
     /// <remarks>

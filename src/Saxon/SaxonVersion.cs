@@ -10,7 +10,7 @@ namespace Saxon;
 /// The version of Saxon this library is, and how it names itself (Java: <c>Version</c>; renamed so
 /// it doesn't clash with <see cref="System.Version"/>).
 /// </summary>
-public static class SaxonVersion
+internal static class SaxonVersion
 {
     // The Java original's values for 13.1.
     private const int MajorVersion = 13;

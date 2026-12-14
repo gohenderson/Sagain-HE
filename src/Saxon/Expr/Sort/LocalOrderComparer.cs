@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Sort;
 
 /// <summary>Compares nodes in the same tree by document order.</summary>
-public sealed class LocalOrderComparer : IComparer<IGNode>
+internal sealed class LocalOrderComparer : IComparer<IGNode>
 {
     private LocalOrderComparer()
     {

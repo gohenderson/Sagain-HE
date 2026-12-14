@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Serialize;
 
 /// <summary>The emitter of the xhtml output method for HTML 5.</summary>
-public class Xhtml5Emitter : XmlEmitter
+internal class Xhtml5Emitter : XmlEmitter
 {
     private static readonly HashSet<string> Html5Elements =
     [

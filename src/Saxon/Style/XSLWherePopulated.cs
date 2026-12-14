@@ -12,7 +12,7 @@ using Saxon.Expr.Instruct;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:where-populated</c> instruction.</summary>
-public sealed class XSLWherePopulated : StyleElement
+internal sealed class XSLWherePopulated : StyleElement
 {
     /// <inheritdoc/>
     public override bool IsInstruction => true;

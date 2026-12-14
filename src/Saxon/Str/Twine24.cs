@@ -13,7 +13,7 @@ namespace Saxon.Str;
 /// A string that can hold any code point up to 24 bits, three bytes per code point (most
 /// significant first). It never holds surrogates. At most 2^31 - 1 bytes.
 /// </summary>
-public class Twine24 : UnicodeString
+internal class Twine24 : UnicodeString
 {
     private readonly byte[] _bytes;
     private int _cachedHash;

@@ -20,7 +20,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Instruct;
 
 /// <summary>An instruction that constructs a namespace node (XQuery's <c>namespace prefix {...}</c>, XSLT's <c>xsl:namespace</c>).</summary>
-public class NamespaceConstructor : SimpleNodeConstructor
+internal class NamespaceConstructor : SimpleNodeConstructor
 {
     private readonly Operand _nameOp;
 

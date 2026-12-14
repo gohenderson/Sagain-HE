@@ -9,7 +9,7 @@ using Saxon.Value;
 namespace Saxon.Type.Coercion;
 
 /// <summary>The coercion plan for <c>xs:double</c>: decimals and floats are promoted.</summary>
-public sealed class DoubleCoercionPlan : AtomicCoercionPlan
+internal sealed class DoubleCoercionPlan : AtomicCoercionPlan
 {
     /// <summary>The shared instance.</summary>
     public static new DoubleCoercionPlan Instance { get; } = new();

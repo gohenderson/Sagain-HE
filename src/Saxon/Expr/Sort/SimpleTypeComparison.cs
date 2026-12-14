@@ -20,7 +20,7 @@ namespace Saxon.Expr.Sort;
 /// needs.
 /// </remarks>
 [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Instance methods, as in the Java, for the EqualityMatcher interface it will implement.")]
-public sealed class SimpleTypeComparison
+internal sealed class SimpleTypeComparison
 {
     private SimpleTypeComparison()
     {

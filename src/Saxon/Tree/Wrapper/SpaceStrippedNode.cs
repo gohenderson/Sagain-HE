@@ -23,7 +23,7 @@ namespace Saxon.Tree.Wrapper;
 /// stripping, as if the whitespace text nodes the stripping rule names were not there.
 /// (Java <c>SpaceStrippedNode</c>.)
 /// </summary>
-public class SpaceStrippedNode : AbstractVirtualNode, IWrappingFunction
+internal class SpaceStrippedNode : AbstractVirtualNode, IWrappingFunction
 {
     /// <summary>A wrapper for a node.</summary>
     /// <param name="node">The node.</param>

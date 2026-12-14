@@ -20,7 +20,7 @@ namespace Saxon.Style;
 /// <c>xsl:comment</c>, <c>xsl:processing-instruction</c>, <c>xsl:namespace</c>, <c>xsl:text</c>,
 /// <c>xsl:value-of</c> and <c>xsl:attribute</c>.
 /// </summary>
-public abstract class XSLLeafNodeConstructor : StyleElement
+internal abstract class XSLLeafNodeConstructor : StyleElement
 {
     /// <summary>The <c>select</c> attribute, or the content once compiled.</summary>
     protected Expression? SelectExpression { get; set; }

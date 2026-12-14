@@ -17,7 +17,7 @@ namespace Saxon.Type;
 /// type of <c>xsi:schemaLocation</c> (a list of <c>xs:anyURI</c>).
 /// </summary>
 /// <remarks>Not ported: <c>analyzeContentExpression</c> (schema-aware content checks).</remarks>
-public sealed class BuiltInListType : IListType
+internal sealed class BuiltInListType : IListType
 {
     private readonly BuiltInAtomicType _itemType;
 

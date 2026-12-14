@@ -14,7 +14,7 @@ namespace Saxon.Expr;
 /// <c>simplify</c> replaces: in XQuery, a function call or reference, which may come before
 /// the function is declared.
 /// </summary>
-public abstract class DraftExpression : Expression
+internal abstract class DraftExpression : Expression
 {
     /// <inheritdoc/>
     public override IItemType ItemType => AnyItemType.Instance;

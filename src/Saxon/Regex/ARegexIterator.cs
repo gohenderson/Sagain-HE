@@ -19,7 +19,7 @@ namespace Saxon.Regex;
 /// The Java turns a <c>StackOverflowError</c> during matching into error SXRE0001; .NET can't
 /// catch a stack overflow, so the port doesn't try.
 /// </remarks>
-public sealed class ARegexIterator : IRegexIterator, ILastPositionFinder
+internal sealed class ARegexIterator : IRegexIterator, ILastPositionFinder
 {
     private readonly UnicodeString _theString;
     private readonly UnicodeString _regex;

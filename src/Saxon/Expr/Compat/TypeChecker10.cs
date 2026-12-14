@@ -18,7 +18,7 @@ namespace Saxon.Expr.Compat;
 /// string or number wanted is made with <c>string()</c> or <c>number()</c>; general
 /// comparisons and arithmetic follow XPath 1.0's rules.
 /// </summary>
-public class TypeChecker10 : TypeChecker
+internal class TypeChecker10 : TypeChecker
 {
     /// <inheritdoc/>
     public override Expression StaticTypeCheck(Expression supplied, SequenceType req, Func<RoleDiagnostic> roleSupplier,

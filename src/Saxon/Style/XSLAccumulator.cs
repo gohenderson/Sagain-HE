@@ -25,7 +25,7 @@ namespace Saxon.Style;
 /// can't refer to an accumulator); the port gives the accumulator's name, as
 /// <see cref="Trans.SymbolicName"/> needs one.
 /// </remarks>
-public class XSLAccumulator : StyleElement, IStylesheetComponent
+internal class XSLAccumulator : StyleElement, IStylesheetComponent
 {
     private readonly Accumulator _accumulator = new();
     private SlotManager? _slotManager;

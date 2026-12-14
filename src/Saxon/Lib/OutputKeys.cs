@@ -7,7 +7,7 @@
 namespace Saxon.Lib;
 
 /// <summary>The names of the standard serialization parameters, as JAXP's <c>OutputKeys</c> has them.</summary>
-public static class OutputKeys
+internal static class OutputKeys
 {
     /// <summary>The output method: xml, html, xhtml, text, json, adaptive, or a QName.</summary>
     public const string Method = "method";

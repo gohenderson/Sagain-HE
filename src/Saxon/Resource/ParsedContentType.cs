@@ -10,7 +10,7 @@ namespace Saxon.Resource;
 /// A content type (such as <c>text/xml; charset=utf-8</c>) taken apart: whether it is an XML
 /// media type, and its character set. (Java <c>ParsedContentType</c>.)
 /// </summary>
-public class ParsedContentType
+internal class ParsedContentType
 {
     /// <summary>Parses a content type.</summary>
     /// <param name="contentType">The content type.</param>

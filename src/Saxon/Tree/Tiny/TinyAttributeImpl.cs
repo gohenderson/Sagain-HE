@@ -17,7 +17,7 @@ namespace Saxon.Tree.Tiny;
 /// An attribute node of a tiny tree; its number is its position in the tree's attribute
 /// arrays. (Java <c>TinyAttributeImpl</c>.)
 /// </summary>
-public sealed class TinyAttributeImpl : TinyNodeImpl
+internal sealed class TinyAttributeImpl : TinyNodeImpl
 {
     /// <summary>An attribute of a tree.</summary>
     /// <param name="tree">The tree.</param>

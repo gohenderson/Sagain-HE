@@ -14,7 +14,7 @@ namespace Saxon.Expr.Sort;
 /// by converting to double.
 /// </summary>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java; operators would suggest an ordering that NaN and mixed types don't have.")]
-public class TransitiveNumericComparable : IXPathComparable
+internal class TransitiveNumericComparable : IXPathComparable
 {
     private readonly NumericValue _value;
 

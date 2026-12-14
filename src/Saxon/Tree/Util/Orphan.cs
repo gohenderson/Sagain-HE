@@ -28,7 +28,7 @@ namespace Saxon.Tree.Util;
 /// <see cref="RemoveTypeAnnotation"/>, <see cref="SetTypeAnnotation"/>); the rest do nothing
 /// or throw, as an orphan has no parent, children or attributes.
 /// </remarks>
-public sealed class Orphan : IMutableNodeInfo
+internal sealed class Orphan : IMutableNodeInfo
 {
     private short _kind;
     private INodeName? _nodeName;

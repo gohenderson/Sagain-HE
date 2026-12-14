@@ -12,7 +12,7 @@ namespace Saxon.Tree.Iter;
 /// An iterator that adds look-ahead to another by reading one item ahead. (Java
 /// <c>LookaheadIteratorImpl</c>.)
 /// </summary>
-public sealed class LookaheadIteratorImpl : ILookaheadIterator
+internal sealed class LookaheadIteratorImpl : ILookaheadIterator
 {
     private readonly ISequenceIterator _base;
     private IItem? _next;

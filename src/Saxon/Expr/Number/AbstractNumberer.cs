@@ -20,7 +20,7 @@ namespace Saxon.Expr.Number;
 /// Java's <c>String.toUpperCase()</c> and <c>toLowerCase()</c> use the JVM's default locale;
 /// the port uses the invariant culture, so the result doesn't depend on the machine.
 /// </remarks>
-public abstract class AbstractNumberer : INumberer
+internal abstract class AbstractNumberer : INumberer
 {
     private static readonly Categories.Category Letters = Categories.GetCategory("L")!;
     private static readonly Categories.Category DecimalDigits = Categories.GetCategory("Nd")!;

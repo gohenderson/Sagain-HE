@@ -14,7 +14,7 @@ namespace Saxon.Tree;
 /// The location of an attribute of an element, such as an attribute of a stylesheet element
 /// that holds an XPath expression. (Java <c>AttributeLocation</c>.)
 /// </summary>
-public class AttributeLocation : ILocation
+internal class AttributeLocation : ILocation
 {
     /// <summary>The location of an attribute of an element node.</summary>
     public AttributeLocation(INodeInfo element, StructuredQName attributeName)

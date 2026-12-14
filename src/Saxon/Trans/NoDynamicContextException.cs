@@ -10,7 +10,7 @@ namespace Saxon.Trans;
 /// Evaluating something needed the dynamic context (the implicit timezone, say) while there
 /// was none, as when an expression is evaluated at compile time.
 /// </summary>
-public class NoDynamicContextException : Exception
+internal class NoDynamicContextException : Exception
 {
     /// <summary>An exception saying what was missing; the message starts "Dynamic context missing: ".</summary>
     public NoDynamicContextException(string message)

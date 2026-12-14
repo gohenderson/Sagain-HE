@@ -27,7 +27,7 @@ namespace Saxon.Expr.Instruct;
 /// tree with one text node, where the Java uses its lighter <c>TextFragmentValue</c>; the
 /// result is the same (see ARCHITECTURE.md, "Differences"). Not ported: validation, which
 /// needs a schema; export.</remarks>
-public class DocumentInstr : ParentNodeConstructor
+internal class DocumentInstr : ParentNodeConstructor
 {
     private readonly Statistics _treeStatistics = new();
 

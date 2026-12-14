@@ -35,7 +35,7 @@ namespace Saxon.Sapling;
 /// can be added with <see cref="SaplingElement.WithNamespace"/>.</para>
 /// <para>The Java's <c>getNodeKind()</c> is the property <see cref="NodeKind"/>.</para>
 /// </remarks>
-public abstract class SaplingNode
+internal abstract class SaplingNode
 {
     private protected static ImmutableList<SaplingNode> EmptyNodeList() => ImmutableList<SaplingNode>.Empty;
 

@@ -546,7 +546,7 @@ public abstract class GeneralComparison : BinaryExpression, IComparisonExpressio
     public override Elaborator GetElaborator() => new GeneralComparisonElaborator();
 
     /// <summary>The elaborator for a <see cref="GeneralComparison"/>.</summary>
-    public class GeneralComparisonElaborator : BooleanElaborator
+    internal class GeneralComparisonElaborator : BooleanElaborator
     {
         /// <inheritdoc/>
         public override BooleanEvaluator ElaborateForBoolean()

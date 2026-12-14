@@ -14,7 +14,7 @@ namespace Saxon.Functions;
 /// The function <c>fn:document-uri()</c> with one argument: the URI a document node was
 /// loaded from, as the document pool knows it.
 /// </summary>
-public class DocumentUri_1 : ScalarSystemFunction
+internal class DocumentUri_1 : ScalarSystemFunction
 {
     /// <inheritdoc/>
     public override AtomicValue? Evaluate(IItem arg, IXPathContext context) =>

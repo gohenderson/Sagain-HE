@@ -24,7 +24,7 @@ namespace Saxon.Tree.Tiny;
 /// It keeps, for each element name asked for on the descendant axis, the list of elements
 /// with that name. The Java's <c>showSize</c>, which writes to Saxon's logger, isn't ported.
 /// </remarks>
-public sealed class TinyDocumentImpl : TinyParentNodeImpl
+internal sealed class TinyDocumentImpl : TinyParentNodeImpl
 {
     private readonly object _lock = new();
     private Dictionary<int, List<INodeInfo>>? _elementList;

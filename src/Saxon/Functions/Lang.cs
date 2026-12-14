@@ -17,7 +17,7 @@ namespace Saxon.Functions;
 /// Binding the context for a function item (Java <c>bindContext</c>) isn't ported, nor is
 /// XPath 4.0's <c>Parcel</c> as a context item.
 /// </remarks>
-public class Lang : SystemFunction, IContextAccessorFunction
+internal class Lang : SystemFunction, IContextAccessorFunction
 {
     /// <summary>Whether the function reads the context node (the one-argument form).</summary>
     public bool DependsOnContext => Arity == 1;

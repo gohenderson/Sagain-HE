@@ -7,7 +7,7 @@
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:import</c> declaration.</summary>
-public class XSLImport : XSLGeneralIncorporate
+internal class XSLImport : XSLGeneralIncorporate
 {
     /// <inheritdoc/>
     public override bool IsImport => true;

@@ -21,7 +21,7 @@ namespace Saxon.Style;
 /// streamability rules never apply, so the result is never wrapped in a
 /// <see cref="SequenceInstr"/>.
 /// </remarks>
-public class XSLMap : StyleElement
+internal class XSLMap : StyleElement
 {
     private Expression? _select;
     private Expression? _onDuplicates;

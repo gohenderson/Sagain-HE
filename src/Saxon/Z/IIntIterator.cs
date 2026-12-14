@@ -13,7 +13,7 @@ namespace Saxon.Z;
 /// calls is part of how Saxon matches. Elsewhere the port uses <see cref="IEnumerable{T}"/> of
 /// <see cref="int"/> (for example <see cref="Saxon.Str.UnicodeString.CodePoints"/>).
 /// </summary>
-public interface IIntIterator
+internal interface IIntIterator
 {
     /// <summary>Whether there's another int; may advance the iterator.</summary>
     bool HasNext();

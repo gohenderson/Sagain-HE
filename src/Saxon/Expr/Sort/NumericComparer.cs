@@ -15,7 +15,7 @@ namespace Saxon.Expr.Sort;
 /// string that isn't a number becomes NaN), and NaN sorts first. <see cref="NumericComparer11"/>
 /// converts strings by the rules of XSD 1.1.
 /// </summary>
-public class NumericComparer : IAtomicComparer
+internal class NumericComparer : IAtomicComparer
 {
     /// <summary>Creates the comparer, converting strings with the given converter.</summary>
     protected NumericComparer(StringToDouble converter)

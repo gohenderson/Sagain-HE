@@ -13,7 +13,7 @@ namespace Saxon.Pattern.QName;
 /// The name test <c>*:local</c>: any name with a given local part, in any namespace or none.
 /// (Java <c>LocalQNameTest</c>.)
 /// </summary>
-public sealed class LocalQNameTest : IQNameTest, IEquatable<LocalQNameTest>
+internal sealed class LocalQNameTest : IQNameTest, IEquatable<LocalQNameTest>
 {
     /// <summary>A test for names with the local part <paramref name="local"/>.</summary>
     /// <param name="local">The local part.</param>

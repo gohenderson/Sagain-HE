@@ -17,7 +17,7 @@ namespace Saxon.Expr.Sort;
 /// as the Java's <c>Arrays.sort</c>. Sort keys are evaluated in temporary output state, as in
 /// the Java.
 /// </remarks>
-public class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookaheadIterator
+internal class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookaheadIterator
 {
     private readonly ISequenceIterator _base;
     private readonly ISortKeyEvaluator _sortKeyEvaluator;

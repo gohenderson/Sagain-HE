@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// The function <c>fn:idref()</c>: the elements and attributes of type IDREF or IDREFS that refer
 /// to any of a sequence of IDs. It uses a built-in key over each document.
 /// </summary>
-public class Idref : SystemFunction, IContextAccessorFunction
+internal class Idref : SystemFunction, IContextAccessorFunction
 {
     /// <inheritdoc/>
     public bool DependsOnContext => Arity == 1;

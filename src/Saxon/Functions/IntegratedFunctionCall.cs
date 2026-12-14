@@ -17,7 +17,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>A call to an integrated extension function (an <see cref="ExtensionFunctionDefinition"/>).</summary>
-public class IntegratedFunctionCall : FunctionCall, ICallable
+internal class IntegratedFunctionCall : FunctionCall, ICallable
 {
     private readonly StructuredQName _name;
     private SequenceType _resultType = SequenceType.AnySequence;

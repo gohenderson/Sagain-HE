@@ -24,7 +24,7 @@ namespace Saxon.Ma.Map;
 /// ported: 4.0 needs Saxon-PE. Streaming
 /// (<c>getStreamerName</c>) isn't ported.
 /// </remarks>
-public sealed class MapFunctionSet : BuiltInFunctionSet
+internal sealed class MapFunctionSet : BuiltInFunctionSet
 {
     private static readonly MapFunctionSet TheInstance31 = new(31);
     private static readonly MapFunctionSet TheInstance40 = new(40);

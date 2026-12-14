@@ -13,7 +13,7 @@ namespace Saxon.Ma.JNode;
 /// JNodes aren't ported, so the Java's <c>item instanceof JNode</c> is a node that isn't an
 /// XML node (<see cref="INodeInfo"/>).
 /// </remarks>
-public sealed class AnyJNodeType : JNodeType
+internal sealed class AnyJNodeType : JNodeType
 {
     private AnyJNodeType()
     {

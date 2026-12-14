@@ -21,7 +21,7 @@ namespace Saxon.Type.Coercion;
 /// other entries are left out), and its builder is given the supplied map's size where it takes
 /// an XPath version (which only matters for keys that aren't strings, and there are none).
 /// </remarks>
-public sealed class RecordCoercionPlan : CoercionPlan
+internal sealed class RecordCoercionPlan : CoercionPlan
 {
     /// <summary>The shared instance.</summary>
     public static RecordCoercionPlan Instance { get; } = new();

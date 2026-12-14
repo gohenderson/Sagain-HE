@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>A global <c>xsl:param</c> declaration: a stylesheet parameter.</summary>
-public class XSLGlobalParam : XSLGlobalVariable
+internal class XSLGlobalParam : XSLGlobalVariable
 {
     /// <summary>Makes the element.</summary>
     public XSLGlobalParam()

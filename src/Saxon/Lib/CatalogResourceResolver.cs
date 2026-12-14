@@ -28,7 +28,7 @@ namespace Saxon.Lib;
 /// which belong to SAX's <c>EntityResolver2</c>, and <c>resolveNamespace</c>, which nothing in
 /// Saxon calls.</para>
 /// </remarks>
-public class CatalogResourceResolver : IResourceResolver, IConfigurableResourceResolver
+internal class CatalogResourceResolver : IResourceResolver, IConfigurableResourceResolver
 {
     private readonly CatalogManager? _manager;
 

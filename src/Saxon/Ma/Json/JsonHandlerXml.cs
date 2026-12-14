@@ -25,7 +25,7 @@ namespace Saxon.Ma.Json;
 /// <c>validate: true</c> is an error (FOJS0004) before a handler is made, so this handler leaves
 /// out the Java's schema types.
 /// </remarks>
-public class JsonHandlerXml : JsonHandler
+internal class JsonHandlerXml : JsonHandler
 {
     private const string Prefix = "";
     private static readonly NamespaceMap Namespaces = NamespaceMap.Of(Prefix, NamespaceUri.Fn);

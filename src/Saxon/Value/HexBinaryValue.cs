@@ -11,7 +11,7 @@ using Saxon.Type;
 namespace Saxon.Value;
 
 /// <summary>An xs:hexBinary value.</summary>
-public class HexBinaryValue : BinaryValue
+internal class HexBinaryValue : BinaryValue
 {
     /// <summary>A value from its lexical form: pairs of hex digits, with leading and trailing whitespace.</summary>
     /// <exception cref="XPathException">The string isn't valid hexBinary (FORG0001).</exception>

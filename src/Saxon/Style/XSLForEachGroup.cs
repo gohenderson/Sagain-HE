@@ -20,7 +20,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:for-each-group</c> instruction.</summary>
-public sealed class XSLForEachGroup : StyleElement
+internal sealed class XSLForEachGroup : StyleElement
 {
     private Expression? _select;
     private Expression? _groupBy;

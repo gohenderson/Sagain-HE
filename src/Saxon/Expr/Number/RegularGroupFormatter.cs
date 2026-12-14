@@ -10,7 +10,7 @@ using Saxon.Str;
 namespace Saxon.Expr.Number;
 
 /// <summary>Grouping with the same separator every so many digits.</summary>
-public class RegularGroupFormatter : NumericGroupFormatter
+internal class RegularGroupFormatter : NumericGroupFormatter
 {
     private readonly int _groupSize;
     private readonly string _groupSeparator;

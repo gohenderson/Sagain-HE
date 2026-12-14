@@ -22,7 +22,7 @@ namespace Saxon.Expr.Instruct;
 /// or not depending on whether the other instructions produce anything significant.
 /// </summary>
 /// <remarks>Streaming and checking permitted contents against a schema type aren't ported.</remarks>
-public class ConditionalBlock : Instruction
+internal class ConditionalBlock : Instruction
 {
     private const int OnEmpty = 0;
     private const int OnNonEmpty = 1;

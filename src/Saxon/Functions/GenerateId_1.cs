@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:generate-id()</c> with one argument.</summary>
-public class GenerateId_1 : ScalarSystemFunction
+internal class GenerateId_1 : ScalarSystemFunction
 {
     /// <inheritdoc/>
     public override int GetSpecialProperties(Expression[] arguments) =>

@@ -10,7 +10,7 @@ using Saxon.Expr.Instruct;
 namespace Saxon.Trace;
 
 /// <summary>The code injector for profiling: wraps only component bodies, so that their times are measured.</summary>
-public class TimingCodeInjector : TraceCodeInjector
+internal class TimingCodeInjector : TraceCodeInjector
 {
     /// <inheritdoc/>
     public override void Process(ITraceableComponent component)

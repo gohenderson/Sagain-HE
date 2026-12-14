@@ -15,7 +15,7 @@ namespace Saxon.Expr.Accum;
 /// <c>snapshot()</c>): those of the original nodes.
 /// </summary>
 /// <param name="realData">The values for the original document.</param>
-public class VirtualAccumulatorData(IAccumulatorData realData) : IAccumulatorData
+internal class VirtualAccumulatorData(IAccumulatorData realData) : IAccumulatorData
 {
     /// <inheritdoc/>
     public Accumulator? Accumulator => realData.Accumulator;

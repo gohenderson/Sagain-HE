@@ -23,7 +23,7 @@ namespace Saxon.Functions;
 /// The functions <c>fn:format-date()</c>, <c>fn:format-time()</c> and
 /// <c>fn:format-dateTime()</c>, with two or five arguments.
 /// </summary>
-public class FormatDate : SystemFunction
+internal class FormatDate : SystemFunction
 {
     private static readonly string[] KnownCalendars =
     [

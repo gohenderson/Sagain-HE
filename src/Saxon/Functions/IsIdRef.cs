@@ -23,7 +23,7 @@ namespace Saxon.Functions;
 /// <c>IntegratedFunctionLibrary</c>; extension functions aren't ported, so here it is a plain
 /// expression with the same behaviour. It's never visible to users.
 /// </remarks>
-public sealed class IsIdRef : Expression
+internal sealed class IsIdRef : Expression
 {
     /// <summary>The function's name.</summary>
     public static StructuredQName FunctionQName { get; } = new("", NamespaceUri.Saxon, "is-idref");

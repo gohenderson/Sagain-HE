@@ -18,7 +18,7 @@ namespace Saxon.Tree.Wrapper;
 /// </summary>
 /// <remarks>Saxon-HE has no schema-typed trees, so the Java's test for complex types with
 /// assertions always finds none.</remarks>
-public class SpaceStrippedDocument : GenericTreeInfo
+internal class SpaceStrippedDocument : GenericTreeInfo
 {
     private readonly ITreeInfo _underlyingTree;
 

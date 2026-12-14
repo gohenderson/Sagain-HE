@@ -17,7 +17,7 @@ namespace Saxon.Expr.Instruct;
 /// The instruction <c>xsl:on-empty</c>: its content is evaluated only if the rest of the sequence constructor it is in produces nothing significant (see <see cref="ConditionalBlock"/>).
 /// </summary>
 /// <remarks>Streaming isn't ported.</remarks>
-public class OnEmptyExpr : UnaryExpression
+internal class OnEmptyExpr : UnaryExpression
 {
     /// <summary>Makes the instruction.</summary>
     /// <param name="base">Its content.</param>

@@ -11,7 +11,7 @@ namespace Saxon.Sapling.Dsl;
 /// document. Not to be confused with <see cref="Api.DocumentBuilder"/>, which keeps its Java name
 /// too.
 /// </summary>
-public class DocumentBuilder : CommonBuilder<DocumentBuilder>
+internal class DocumentBuilder : CommonBuilder<DocumentBuilder>
 {
     private string? _defaultNamespace;
 

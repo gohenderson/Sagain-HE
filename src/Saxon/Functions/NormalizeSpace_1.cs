@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:normalize-space()</c> with one argument.</summary>
-public class NormalizeSpace_1 : ScalarSystemFunction
+internal class NormalizeSpace_1 : ScalarSystemFunction
 {
     /// <inheritdoc/>
     public override ISequence ResultWhenEmpty() => StringValue.EmptyString;

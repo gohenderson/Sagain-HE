@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:ends-with()</c>, with the collation bound.</summary>
-public class EndsWith : CollatingFunctionFixed
+internal class EndsWith : CollatingFunctionFixed
 {
     /// <inheritdoc/>
     public override bool IsSubstringMatchingFunction => true;

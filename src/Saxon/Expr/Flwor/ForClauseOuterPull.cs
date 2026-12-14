@@ -16,7 +16,7 @@ namespace Saxon.Expr.Flwor;
 /// </summary>
 /// <param name="base">The stream of the clauses before it.</param>
 /// <param name="forClause">The clause.</param>
-public class ForClauseOuterPull(TuplePull @base, ForClause forClause) : ForClausePull(@base, forClause)
+internal class ForClauseOuterPull(TuplePull @base, ForClause forClause) : ForClausePull(@base, forClause)
 {
     /// <inheritdoc/>
     public override bool NextTuple(IXPathContext context)

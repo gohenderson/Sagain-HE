@@ -10,7 +10,7 @@ using Saxon.Str;
 namespace Saxon.Expr.Sort;
 
 /// <summary>The Unicode codepoint collation: strings compare by their code points.</summary>
-public sealed class CodepointCollator : ISubstringMatcher
+internal sealed class CodepointCollator : ISubstringMatcher
 {
     private CodepointCollator()
     {

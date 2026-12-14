@@ -14,7 +14,7 @@ namespace Saxon.Expr;
 /// duplicates (the <c>union</c> operator).
 /// </summary>
 /// <remarks>The Java keeps the inputs in a <c>TreeSet</c>; the port uses a <see cref="SortedSet{T}"/>.</remarks>
-public class UnionIterator : ILookaheadIterator
+internal class UnionIterator : ILookaheadIterator
 {
     private sealed class Intake
     {

@@ -17,7 +17,7 @@ namespace Saxon.Expr.Number;
 /// The formatter of <c>xsl:number</c>: it splits a format string into format tokens and
 /// punctuation, and formats a list of numbers with them.
 /// </summary>
-public class NumberFormatter
+internal class NumberFormatter
 {
     private static readonly Categories.Category Numbers = Categories.GetCategory("N")!;
     private static readonly Categories.Category Letters = Categories.GetCategory("L")!;

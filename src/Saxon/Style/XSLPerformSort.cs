@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:perform-sort</c> instruction.</summary>
-public sealed class XSLPerformSort : StyleElement
+internal sealed class XSLPerformSort : StyleElement
 {
     private Expression? _select;
 

@@ -14,7 +14,7 @@ using Saxon.Type;
 namespace Saxon.Functions;
 
 /// <summary>The XSLT function <c>current-merge-group()</c>, with or without a source name.</summary>
-public class CurrentMergeGroup : SystemFunction
+internal class CurrentMergeGroup : SystemFunction
 {
     private readonly HashSet<string> _allowedNames = new(StringComparer.Ordinal);
 

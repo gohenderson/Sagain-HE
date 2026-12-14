@@ -17,7 +17,7 @@ namespace Saxon.Resource;
 /// A resource read as JSON: its item is what <c>parse-json</c> gives (a map, an array, or an
 /// atomic value). (Java <c>JSONResource</c>.)
 /// </summary>
-public class JSONResource : IResource
+internal class JSONResource : IResource
 {
     private readonly Configuration _config;
     private readonly string? _href;

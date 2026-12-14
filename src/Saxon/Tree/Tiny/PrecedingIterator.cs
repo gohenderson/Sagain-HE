@@ -16,7 +16,7 @@ namespace Saxon.Tree.Tiny;
 /// with the ancestors included, Saxon's internal preceding-or-ancestor axis.
 /// (Java <c>tree.tiny.PrecedingIterator</c>.)
 /// </summary>
-public sealed class PrecedingIterator : ISequenceIterator
+internal sealed class PrecedingIterator : ISequenceIterator
 {
     private readonly TinyTree _tree;
     private INodeInfo? _current;

@@ -19,7 +19,7 @@ namespace Saxon.Type.GNode;
 /// <remarks>
 /// Instances made by <see cref="Of"/> equal the shared ones of the same kind.
 /// </remarks>
-public class NodeKindType : XNodeType, IEquatable<NodeKindType>, INodeVectorMatchMaker
+internal class NodeKindType : XNodeType, IEquatable<NodeKindType>, INodeVectorMatchMaker
 {
     /// <summary><c>document-node()</c>.</summary>
     public static readonly NodeKindType Document = new(SaxonType.Document);

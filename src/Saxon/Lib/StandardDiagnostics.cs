@@ -30,7 +30,7 @@ namespace Saxon.Lib;
 /// isn't a location in the port. The values of local variables in a stack trace come from
 /// <c>SlotManager.showStackFrame</c>, which does nothing in Saxon-HE, so it isn't called.
 /// </remarks>
-public class StandardDiagnostics
+internal class StandardDiagnostics
 {
     /// <summary>
     /// A stack trace showing the call path to a dynamic context. The format isn't defined, and

@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Functions.Hof;
 
 /// <summary>The function <c>fn:for-each()</c>, a standard function from XQuery 3.0.</summary>
-public class ForEachFn : SystemFunction
+internal class ForEachFn : SystemFunction
 {
     /// <summary>The result item type: the result item type of the function argument, where known.</summary>
     /// <param name="args">The actual arguments.</param>

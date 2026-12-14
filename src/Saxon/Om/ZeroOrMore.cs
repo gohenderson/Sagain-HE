@@ -21,7 +21,7 @@ namespace Saxon.Om;
 /// negative (SAXON-BUGS.md). Not ported yet: <c>getCardinality()</c>.
 /// </remarks>
 /// <typeparam name="T">The type of the items.</typeparam>
-public class ZeroOrMore<T> : IGroundedValue, IEnumerable<T>
+internal class ZeroOrMore<T> : IGroundedValue, IEnumerable<T>
     where T : class, IItem
 {
     /// <summary>A sequence of a list's items; the list is held, not copied, so don't change it.</summary>
@@ -150,7 +150,7 @@ public class ZeroOrMore<T> : IGroundedValue, IEnumerable<T>
 }
 
 /// <summary>Helpers for <see cref="ZeroOrMore{T}"/>.</summary>
-public static class ZeroOrMore
+internal static class ZeroOrMore
 {
     /// <summary>A sequence of the items an iterator delivers, which it reads to the end.</summary>
     /// <exception cref="Trans.XPathException">Reading the iterator failed.</exception>

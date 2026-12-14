@@ -14,7 +14,7 @@ using Saxon.Trans;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:expose</c> declaration, in an <c>xsl:package</c>.</summary>
-public class XSLExpose : XSLAcceptExpose
+internal class XSLExpose : XSLAcceptExpose
 {
     /// <summary>Reports XTSE3025 or XTSE3010 if a component can't be exposed with a visibility.</summary>
     /// <param name="name">The component's name.</param>

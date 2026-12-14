@@ -55,7 +55,7 @@ namespace Saxon.Trans;
 /// call (<c>ufCall tailCall="self"</c>) stays one, so deep tail recursion doesn't fail.</para>
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Instance methods, as in the Java: the expression loaders call them on the loader, and Saxon-PE and EE subclass it.")]
-public partial class PackageLoaderHE : IPackageLoader
+internal partial class PackageLoaderHE : IPackageLoader
 {
     private static readonly NestedIntegerValue Saxon9911 = new([9, 9, 1, 1]);
 

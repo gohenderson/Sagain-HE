@@ -20,7 +20,7 @@ namespace Saxon.Query;
 
 // The XQuery-only expressions: typeswitch, switch, validate, extension expressions, try/catch
 // and string constructors.
-public partial class XQueryParser
+internal partial class XQueryParser
 {
     /// <summary>Parses a <c>typeswitch</c> expression.</summary>
     /// <returns>The expression.</returns>

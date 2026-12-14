@@ -24,7 +24,7 @@ namespace Saxon.Style;
 /// <c>saxon:range-key</c> is an error, as in SaxonCS. On .NET every collation can give collation
 /// keys, so the Java's check that the collation can doesn't arise.
 /// </remarks>
-public class XSLKey : StyleElement, IStylesheetComponent
+internal class XSLKey : StyleElement, IStylesheetComponent
 {
     private MatchPattern? _match;
     private Expression? _use;

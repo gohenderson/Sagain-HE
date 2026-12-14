@@ -19,7 +19,7 @@ namespace Saxon.Type.Coercion;
 /// <remarks>
 /// Not ported: streaming.
 /// </remarks>
-public class SequenceCoercer : UnaryExpression
+internal class SequenceCoercer : UnaryExpression
 {
     private readonly SequenceType _requiredType;
     private readonly Func<RoleDiagnostic> _roleSupplier;

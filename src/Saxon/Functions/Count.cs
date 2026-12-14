@@ -13,7 +13,7 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:count()</c>.</summary>
 /// <remarks>Streaming (<c>getStreamerName</c>) isn't ported.</remarks>
-public class Count : SystemFunction, IArityOneFunction
+internal class Count : SystemFunction, IArityOneFunction
 {
     /// <summary>The number of items an iterator gives, reading them all unless it knows its length (Java <c>count</c>, the name of the class here).</summary>
     /// <param name="iter">The iterator.</param>

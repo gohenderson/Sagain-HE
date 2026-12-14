@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>A unary minus: <c>-x</c>.</summary>
-public class NegateExpression : UnaryExpression
+internal class NegateExpression : UnaryExpression
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="base">The operand.</param>

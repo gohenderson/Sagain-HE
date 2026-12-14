@@ -18,7 +18,7 @@ namespace Saxon.Query;
 /// (<c>serialize</c>, <c>serializeSequence</c>) and <c>rewriteToDisk</c> (the command line has
 /// its own).
 /// </remarks>
-public static class QueryResult
+internal static class QueryResult
 {
     /// <summary>The namespace of the elements that wrap a sequence (<see cref="Wrap"/>).</summary>
     public const string ResultNs = "http://saxon.sf.net/xquery-results";

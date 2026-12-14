@@ -15,7 +15,7 @@ namespace Saxon.Serialize;
 /// A filter for HTML5 output that takes the prefixes off elements in the XHTML, SVG and
 /// MathML namespaces, making the namespace the default instead.
 /// </summary>
-public class XhtmlPrefixRemover(IReceiver next) : ProxyReceiver(next)
+internal class XhtmlPrefixRemover(IReceiver next) : ProxyReceiver(next)
 {
     private static bool IsSpecial(NamespaceUri uri) =>
         uri.Equals(NamespaceUri.Xhtml) || uri.Equals(NamespaceUri.Svg) || uri.Equals(NamespaceUri.Mathml);

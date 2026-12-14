@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Map;
 
 /// <summary>Builds a map whose keys are all strings.</summary>
-public class StringMapBuilder
+internal class StringMapBuilder
 {
     private readonly List<UnicodeString> _keys;
     private readonly List<IGroundedValue> _values;

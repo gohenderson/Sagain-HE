@@ -12,7 +12,7 @@ namespace Saxon.Expr.Sort;
 /// A collation key: the bytes of a .NET sort key (Java wraps a <c>java.text.CollationKey</c>).
 /// Keys compare byte by byte, unsigned, as sort keys do.
 /// </summary>
-public sealed class CollationMatchKey : IAtomicMatchKey, IComparable<CollationMatchKey>, IEquatable<CollationMatchKey>
+internal sealed class CollationMatchKey : IAtomicMatchKey, IComparable<CollationMatchKey>, IEquatable<CollationMatchKey>
 {
     private readonly byte[] _key;
 

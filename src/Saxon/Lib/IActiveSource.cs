@@ -17,7 +17,7 @@ namespace Saxon.Lib;
 /// <see cref="Source"/> is a class, so this is an interface, and <see cref="Event.Sender"/>
 /// delivers any <see cref="Source"/> that also implements it.
 /// </remarks>
-public interface IActiveSource
+internal interface IActiveSource
 {
     /// <summary>The source's system identifier, or null.</summary>
     string? SystemId { get; }

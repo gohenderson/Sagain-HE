@@ -8,4 +8,4 @@ namespace Saxon.Expr.Sort;
 
 /// <summary>An item to be sorted, with its sort key values and original position.</summary>
 /// <param name="numberOfSortKeys">How many sort keys there are.</param>
-public class ItemToBeSorted(int numberOfSortKeys) : ObjectToBeSorted(numberOfSortKeys);
+internal class ItemToBeSorted(int numberOfSortKeys) : ObjectToBeSorted(numberOfSortKeys);

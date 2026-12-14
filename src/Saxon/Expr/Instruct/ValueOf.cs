@@ -28,7 +28,7 @@ namespace Saxon.Expr.Instruct;
 /// (schema-aware), and the push function's streaming of string content
 /// (<c>TextNodeOutputStreamer</c>), which gives the same result as the general case.
 /// </remarks>
-public sealed class ValueOf : SimpleNodeConstructor
+internal sealed class ValueOf : SimpleNodeConstructor
 {
     private readonly int _options;
 

@@ -12,7 +12,7 @@ using Saxon.Type;
 namespace Saxon.Pattern;
 
 /// <summary>The pattern <c>P1 intersect P2</c>, which matches what both operands match.</summary>
-public class IntersectPattern : VennPattern
+internal class IntersectPattern : VennPattern
 {
     /// <summary>Creates the pattern.</summary>
     /// <param name="p1">The first operand.</param>

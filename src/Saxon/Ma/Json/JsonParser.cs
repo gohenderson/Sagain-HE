@@ -21,7 +21,7 @@ namespace Saxon.Ma.Json;
 /// The input is a sequence of code points (the Java's <c>IntIterator</c>). Not ported:
 /// <c>obtainShape</c> and its pool of map shapes, which nothing in Saxon-HE calls.
 /// </remarks>
-public class JsonParser
+internal class JsonParser
 {
     /// <summary>The <c>escape</c> option.</summary>
     public const int Escape = 1;

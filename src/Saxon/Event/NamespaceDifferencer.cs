@@ -16,7 +16,7 @@ namespace Saxon.Event;
 /// those that differ from its parent's (and an undeclaration of the default namespace, or of
 /// any prefix if undeclare-prefixes is set).
 /// </summary>
-public class NamespaceDifferencer : ProxyReceiver
+internal class NamespaceDifferencer : ProxyReceiver
 {
     private readonly bool _undeclareNamespaces;
     private readonly Stack<NamespaceMap> _namespaceStack = new();

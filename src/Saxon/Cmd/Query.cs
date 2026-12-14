@@ -29,7 +29,7 @@ namespace Saxon.Cmd;
 /// <see cref="Transform"/>; and every exit (a usage message and a static error included) throws
 /// <see cref="CommandExitException"/>, where the Java sometimes calls <c>System.exit</c>.</para>
 /// </remarks>
-public class Query
+internal class Query
 {
     private Processor? _processor;
     private Logger? _traceDestination;

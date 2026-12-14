@@ -9,7 +9,7 @@ using Saxon.Expr;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:fallback</c> element: its content is used only if its parent isn't available.</summary>
-public class XSLFallback : StyleElement
+internal class XSLFallback : StyleElement
 {
     /// <inheritdoc/>
     public override bool IsInstruction => true;

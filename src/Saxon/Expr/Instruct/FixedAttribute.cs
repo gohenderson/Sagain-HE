@@ -19,7 +19,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Instruct;
 
 /// <summary>An instruction that constructs an attribute whose name is known statically.</summary>
-public sealed class FixedAttribute : AttributeCreator
+internal sealed class FixedAttribute : AttributeCreator
 {
     private readonly INodeName _nodeName;
 

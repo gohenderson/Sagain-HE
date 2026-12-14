@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// A name in no namespace gives the value of a Java system property in the Java (when
 /// external functions are allowed); .NET has no system properties, so here it gives "".
 /// </remarks>
-public class SystemProperty : SystemFunction
+internal class SystemProperty : SystemFunction
 {
     /// <summary>
     /// A literal for the value of a property that can't change between compile time and run

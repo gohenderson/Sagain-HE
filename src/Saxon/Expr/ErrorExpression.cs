@@ -22,7 +22,7 @@ namespace Saxon.Expr;
 /// The Java keeps an <c>XmlProcessingError</c>; this keeps the <see cref="XPathException"/>
 /// itself.
 /// </remarks>
-public class ErrorExpression : Expression
+internal class ErrorExpression : Expression
 {
     private Expression? _original;
 

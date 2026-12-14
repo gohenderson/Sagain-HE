@@ -13,7 +13,7 @@ using Saxon.Type;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:override</c> element, in an <c>xsl:use-package</c>.</summary>
-public class XSLOverride : StyleElement
+internal class XSLOverride : StyleElement
 {
     /// <inheritdoc/>
     protected internal override void PrepareAttributes()

@@ -18,7 +18,7 @@ namespace Saxon.Sapling.Dsl;
 /// this is an abstract class. The Java's <c>getDefaultNs()</c> is the property
 /// <see cref="DefaultNamespace"/>; its setter stays the fluent method <see cref="DefaultNs"/>.
 /// </remarks>
-public abstract class CommonBuilder<T>
+internal abstract class CommonBuilder<T>
     where T : CommonBuilder<T>
 {
     private protected CommonBuilder()

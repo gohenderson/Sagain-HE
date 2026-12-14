@@ -9,7 +9,7 @@ using Saxon.Z;
 namespace Saxon.Regex.CharClass;
 
 /// <summary>A character class given by a set of code points.</summary>
-public sealed class IntSetCharacterClass(IntSet intSet) : ICharacterClass
+internal sealed class IntSetCharacterClass(IntSet intSet) : ICharacterClass
 {
     private readonly IntSet _intSet = intSet ?? throw new ArgumentNullException(nameof(intSet));
 

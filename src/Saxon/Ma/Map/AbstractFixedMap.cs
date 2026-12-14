@@ -17,7 +17,7 @@ namespace Saxon.Ma.Map;
 /// A map whose entries are held in arrays, in order, with an index from keys to positions
 /// (built when first needed). Changing one gives a <see cref="DeltaMap"/>.
 /// </summary>
-public abstract class AbstractFixedMap : MapWithTypeCache
+internal abstract class AbstractFixedMap : MapWithTypeCache
 {
     private readonly object _lock = new();
 

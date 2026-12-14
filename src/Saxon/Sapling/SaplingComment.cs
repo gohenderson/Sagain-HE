@@ -13,7 +13,7 @@ using Saxon.Type;
 namespace Saxon.Sapling;
 
 /// <summary>A comment node in a sapling tree. Like all sapling nodes, it is immutable.</summary>
-public class SaplingComment : SaplingNode
+internal class SaplingComment : SaplingNode
 {
     /// <summary>Creates a comment node (usually done with <see cref="Saplings.Comment"/>).</summary>
     /// <param name="value">The string value. It must not contain "--", but this isn't checked.</param>

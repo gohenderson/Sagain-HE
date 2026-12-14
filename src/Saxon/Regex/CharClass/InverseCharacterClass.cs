@@ -9,7 +9,7 @@ using Saxon.Z;
 namespace Saxon.Regex.CharClass;
 
 /// <summary>The characters not in another class.</summary>
-public sealed class InverseCharacterClass(ICharacterClass complement) : ICharacterClass
+internal sealed class InverseCharacterClass(ICharacterClass complement) : ICharacterClass
 {
     /// <summary>The class this is the inverse of.</summary>
     public ICharacterClass Complement { get; } = complement ?? throw new ArgumentNullException(nameof(complement));

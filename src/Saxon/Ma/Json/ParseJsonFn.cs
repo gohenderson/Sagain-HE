@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Json;
 
 /// <summary>The function <c>fn:parse-json()</c>, which shares json-to-xml's parsing and options.</summary>
-public class ParseJsonFn : JsonToXmlFn
+internal class ParseJsonFn : JsonToXmlFn
 {
     /// <summary>The options of parse-json.</summary>
     /// <param name="version">The XPath version, such as 31.</param>

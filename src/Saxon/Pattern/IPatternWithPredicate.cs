@@ -9,7 +9,7 @@ using Saxon.Expr;
 namespace Saxon.Pattern;
 
 /// <summary>A pattern with a predicate. (Java <c>PatternWithPredicate</c>.)</summary>
-public interface IPatternWithPredicate
+internal interface IPatternWithPredicate
 {
     /// <summary>The predicate.</summary>
     Expression Predicate { get; }

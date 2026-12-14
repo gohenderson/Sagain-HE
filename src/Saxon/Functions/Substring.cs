@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:substring()</c>, with two or three arguments.</summary>
-public class Substring : SystemFunction
+internal class Substring : SystemFunction
 {
     /// <inheritdoc/>
     /// <remarks>Drops a call on <c>number()</c> around an integer start or length.</remarks>

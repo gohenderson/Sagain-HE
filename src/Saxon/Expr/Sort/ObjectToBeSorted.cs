@@ -10,7 +10,7 @@ namespace Saxon.Expr.Sort;
 
 /// <summary>Something to be sorted, with its sort key values and original position.</summary>
 /// <param name="numberOfSortKeys">How many sort keys there are.</param>
-public class ObjectToBeSorted(int numberOfSortKeys)
+internal class ObjectToBeSorted(int numberOfSortKeys)
 {
     /// <summary>What is sorted (in the Java an item; here also a FLWOR tuple, which isn't an item in the port).</summary>
     public object? Value { get; set; }

@@ -24,7 +24,7 @@ namespace Saxon.Tree;
 /// As in the Java, a namespace node for the default namespace says it has a fingerprint but
 /// gives -1 for it (it has no name). <see cref="Copy"/> always throws, as the Java's does.
 /// </remarks>
-public class NamespaceNode : INodeInfo
+internal class NamespaceNode : INodeInfo
 {
     private readonly INodeInfo _element;
     private readonly NamespaceBinding _nsBinding;

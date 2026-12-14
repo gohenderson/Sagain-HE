@@ -11,7 +11,7 @@ namespace Saxon.Expr.Flwor;
 /// <summary>The tuple stream of a <c>where</c> clause: the tuples of the base stream for which the condition is true.</summary>
 /// <param name="base">The stream of the clauses before it.</param>
 /// <param name="predicate">The condition.</param>
-public sealed class WhereClausePull(TuplePull @base, BooleanEvaluator predicate) : TuplePull
+internal sealed class WhereClausePull(TuplePull @base, BooleanEvaluator predicate) : TuplePull
 {
     /// <inheritdoc/>
     public override bool NextTuple(IXPathContext context)

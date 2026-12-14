@@ -10,7 +10,7 @@ using Saxon.Type;
 namespace Saxon.Pattern.QName;
 
 /// <summary>The name test <c>*</c>, which every name passes. (Java <c>AnyQNameTest</c>.)</summary>
-public sealed class AnyQNameTest : IQNameTest
+internal sealed class AnyQNameTest : IQNameTest
 {
     private AnyQNameTest()
     {

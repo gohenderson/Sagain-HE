@@ -11,7 +11,7 @@ namespace Saxon.Expr;
 /// <summary>
 /// The nodes in both of two sequences, each in document order (the <c>intersect</c> operator).
 /// </summary>
-public class IntersectionIterator : ISequenceIterator
+internal class IntersectionIterator : ISequenceIterator
 {
     private readonly ISequenceIterator _e1;
     private readonly ISequenceIterator _e2;

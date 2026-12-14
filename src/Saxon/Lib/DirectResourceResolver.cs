@@ -19,7 +19,7 @@ namespace Saxon.Lib;
 /// Java gives a <c>SAXSource</c> with the configuration's parser. A URI whose protocol
 /// <see cref="Configuration.ProtocolRestrictor"/> doesn't allow is refused.
 /// </remarks>
-public class DirectResourceResolver(Configuration config) : IResourceResolver
+internal class DirectResourceResolver(Configuration config) : IResourceResolver
 {
     private readonly Configuration _config = config ?? throw new ArgumentNullException(nameof(config));
 

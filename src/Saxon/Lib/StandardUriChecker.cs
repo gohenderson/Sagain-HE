@@ -15,7 +15,7 @@ namespace Saxon.Lib;
 /// <remarks>The Java keeps a per-thread cache of the last 50 valid values; the port keeps a
 /// per-thread set of up to 50, cleared when it fills. Only valid values are cached, so the
 /// answers are the same.</remarks>
-public class StandardUriChecker : IUriChecker
+internal class StandardUriChecker : IUriChecker
 {
     private const int CacheSize = 50;
 

@@ -28,7 +28,7 @@ namespace Saxon.Expr;
 /// <c>CSharpReplaceBody</c> hint), the left operand must be maps or arrays, without the Java's
 /// external objects.
 /// </remarks>
-public class LookupExpression : BinaryExpression
+internal class LookupExpression : BinaryExpression
 {
     private bool _isClassified;
 

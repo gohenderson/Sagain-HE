@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Flwor;
 
 /// <summary>A <c>window</c> clause of a FLWOR expression (sliding or tumbling).</summary>
-public class WindowClause : Clause
+internal class WindowClause : Clause
 {
     /// <summary>The role of the window variable.</summary>
     public const int WindowVar = 0;

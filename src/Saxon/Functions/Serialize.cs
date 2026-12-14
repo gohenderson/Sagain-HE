@@ -24,7 +24,7 @@ namespace Saxon.Functions;
 /// The Java's <c>requiredTypes</c> tables and its commented-out <c>checkOptions</c> are unused
 /// there and aren't ported: the options are checked by <see cref="MakeOptionsParameter"/>.
 /// </remarks>
-public class Serialize : SystemFunction
+internal class Serialize : SystemFunction
 {
     /// <summary>The options of serialize#2 when the parameters are a map.</summary>
     /// <param name="version">The XPath version, such as 31.</param>

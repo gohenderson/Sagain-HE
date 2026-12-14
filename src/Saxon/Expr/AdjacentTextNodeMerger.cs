@@ -19,7 +19,7 @@ namespace Saxon.Expr;
 /// Merges adjacent text nodes in the result of an expression, and drops empty ones: as XSLT
 /// requires before the content of an attribute, comment or other leaf node is atomized.
 /// </summary>
-public sealed class AdjacentTextNodeMerger : UnaryExpression
+internal sealed class AdjacentTextNodeMerger : UnaryExpression
 {
     /// <summary>Makes the merger.</summary>
     /// <param name="p0">The expression.</param>

@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// The Java's elaborator writes out a separate lambda for each operator; the port shares one
 /// test per operator, which behaves the same.
 /// </remarks>
-public sealed class IdentityComparison : BinaryExpression
+internal sealed class IdentityComparison : BinaryExpression
 {
     /// <summary>Creates the comparison.</summary>
     /// <param name="p1">The first operand.</param>

@@ -13,7 +13,7 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:round()</c>, with one, two or (XPath 4.0) three arguments.</summary>
 /// <remarks>Java's nested enum <c>Round.RoundingRule</c> is <see cref="Functions.RoundingRule"/>.</remarks>
-public sealed class Round : SystemFunction
+internal sealed class Round : SystemFunction
 {
     /// <inheritdoc/>
     public override int GetCardinality(Expression[] args)

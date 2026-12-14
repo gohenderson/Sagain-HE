@@ -7,7 +7,7 @@
 namespace Saxon.Z;
 
 /// <summary>An iterator over a single int.</summary>
-public sealed class IntSingletonIterator(int value) : IIntIterator
+internal sealed class IntSingletonIterator(int value) : IIntIterator
 {
     private bool _gone;
 

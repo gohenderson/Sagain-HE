@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Type.Coercion;
 
 /// <summary>A coercion plan that leaves each item as it is.</summary>
-public sealed class IdentityCoercionPlan : CoercionPlan
+internal sealed class IdentityCoercionPlan : CoercionPlan
 {
     /// <summary>The shared instance.</summary>
     public static IdentityCoercionPlan Instance { get; } = new();

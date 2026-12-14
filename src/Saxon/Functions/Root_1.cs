@@ -13,7 +13,7 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:root()</c> with one argument.</summary>
 /// <remarks>XPath 4.0's JNodes aren't ported, so the argument is always an XML node.</remarks>
-public class Root_1 : SystemFunction
+internal class Root_1 : SystemFunction
 {
     /// <inheritdoc/>
     public override int GetSpecialProperties(Expression[] arguments)

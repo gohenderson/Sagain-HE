@@ -16,7 +16,7 @@ namespace Saxon.Tree.Tiny;
 /// <summary>
 /// Builds a tiny tree (<see cref="TinyTree"/>) from a stream of receiver events.
 /// </summary>
-public class TinyBuilder : Builder
+internal class TinyBuilder : Builder
 {
     private enum Eligibility
     {

@@ -14,7 +14,7 @@ namespace Saxon.Om;
 /// Validates and analyses XML names. XML 1.0 fifth edition and XML 1.1 have the same rules
 /// for names, so there is one set of checks, and they don't check for valid XML characters.
 /// </summary>
-public static class NameChecker
+internal static class NameChecker
 {
     /// <summary>Whether a sequence of code points is a valid lexical QName.</summary>
     public static bool IsQName(IEnumerable<int> codePoints)

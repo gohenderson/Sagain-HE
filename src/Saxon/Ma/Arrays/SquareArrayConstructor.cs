@@ -21,7 +21,7 @@ namespace Saxon.Ma.Arrays;
 /// <c>evaluateItem</c> evaluates each operand with <c>ExpressionTool.eagerEvaluate</c>; here it
 /// goes through the elaborator, which evaluates them eagerly too.
 /// </remarks>
-public class SquareArrayConstructor : Expression, IPingable
+internal class SquareArrayConstructor : Expression, IPingable
 {
     private readonly Operand[] _operanda;
     private double _numberOfCalls;

@@ -12,7 +12,7 @@ namespace Saxon.Type.Coercion;
 
 /// <summary>The coercion of a value to an enumeration type: a string (or untyped atomic value or URI) that is one of its values.</summary>
 /// <remarks>The Java's base class, <c>UnionCoercionPlan</c>, comes with union types; only <c>coerceItem</c> is overridden here.</remarks>
-public sealed class EnumUnionCoercionPlan : AtomicCoercionPlan
+internal sealed class EnumUnionCoercionPlan : AtomicCoercionPlan
 {
     private EnumUnionCoercionPlan()
     {
