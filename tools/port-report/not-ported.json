@@ -22,7 +22,6 @@
   "net/sf/saxon/expr/instruct/DummyNamespaceResolver.java": "Defers QName checks during schema validation of constructed attributes: schema validation is Saxon-EE",
   "net/sf/saxon/expr/instruct/InstructionWithComplexContent.java": "An interface folded into its implementations (ParentNodeConstructor, ResultDocument)",
   "net/sf/saxon/expr/instruct/ValidatingInstruction.java": "An interface for instructions with validation and type attributes, only read by Saxon-EE's validation: folded into its implementations",
-  "net/sf/saxon/expr/oper/OperandArray.java": "The port keeps a call's operands in an Operand[] (FunctionCall.Operanda, TupleExpression), as ARCHITECTURE.md's collections rule has it",
   "net/sf/saxon/expr/parser/Evaluators.java": "Nothing in Saxon-HE uses it (evaluation mechanisms are the Expr.Elab evaluators)",
   "net/sf/saxon/expr/parser/ExpressionAction.java": "A Java functional interface: the port uses a .NET delegate",
   "net/sf/saxon/expr/parser/ForQualifier.java": "XPath 4.0's for member, for key and for value (Saxon-PE): the parser rejects them in 3.1 (XPathParser)",

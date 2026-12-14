@@ -10,6 +10,12 @@ namespace Saxon.Expr.Oper;
 /// The Java's utility method on an operand array. The operand array itself isn't ported: an
 /// expression keeps its operands in an <see cref="Operand"/> array.
 /// </summary>
+/// <remarks>
+/// Not ported: <c>OperandArray</c>, <c>iterator</c>, <c>copy</c>, <c>getRoles</c>,
+/// <c>getOperand</c>, <c>getOperandExpression</c>, <c>operands</c>, <c>operandExpressions</c>,
+/// <c>setOperand</c>, <c>getNumberOfOperands</c> and <c>some</c> (a call keeps its operands in an
+/// <c>Operand[]</c>, as ARCHITECTURE.md's collections rule has it, and nothing calls <c>some</c>).
+/// </remarks>
 internal static class OperandArray
 {
     /// <summary>Whether every element of an array satisfies a condition.</summary>
