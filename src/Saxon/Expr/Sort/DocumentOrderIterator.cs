@@ -41,9 +41,9 @@ public sealed class DocumentOrderIterator : ISequenceIterator
         });
         if (sequence.Count > 1)
         {
-            // Nodes that compare equal are the same node, so it doesn't matter that List.Sort
-            // isn't stable (the Java's is).
-            sequence.Sort(comparer);
+            // The Java's List.sort takes advantage of runs already in order, as NodeRunSort
+            // does (List.Sort doesn't); NodeRunSort also drops duplicates, which Next would.
+            sequence = NodeRunSort.SortDistinct(sequence, comparer);
         }
         _iterator = new ListIterator<IGNode>(sequence);
     }

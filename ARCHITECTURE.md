@@ -784,6 +784,13 @@ Shape (idiomatic .NET, same behaviour):
 - Map and array item types throw `NotSupportedException` until those are ported.
 - Without an error reporter yet, `AbstractStaticContext`'s warnings go to a `WarningHandler`
   delegate, which writes to `Console.Error` by default.
+- `DocumentOrderIterator` sorts with `NodeRunSort` (new in the port), not `List.Sort`: the
+  Java's `List.sort` merges the runs already in order in its input, which is what a path
+  gives before it is sorted (one run for each context node, often overlapping), and .NET's
+  introsort doesn't. `NodeRunSort` finds the runs, merges them in pairs and drops a node it
+  meets twice as it goes, searching ahead when one run keeps winning. The result is the
+  same: the distinct nodes in document order. (`xpath-axes`, whose sorts take about six
+  million nodes, went from 2.6 to 1.7 times the Java's time: bench/results/2026-12-14-sort.md.)
 
 - Function items: `IFunctionItem` is Java's `FunctionItem` interface; `AbstractFunction`
   implements it. XSLT's parts of user functions (components, visibility, streamability,
