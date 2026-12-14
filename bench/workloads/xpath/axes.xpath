@@ -1,0 +1,1 @@
+count(//keyword/ancestor::item/following-sibling::item[1]/preceding::incategory)

@@ -131,6 +131,12 @@ dotnet src/Saxon.Cmd/bin/Debug/net10.0/sagain.dll query -q:query.xq
 The options are Saxon's (`-?` lists them); ARCHITECTURE.md ("The command line") lists the
 few that aren't available.
 
+## Benchmarks
+
+`bench/` times the port against the Java on the same XPath, XQuery and XSLT workloads, with
+BenchmarkDotNet and a matching Java harness: bench/README.md says how to run them, and
+`bench/results/` has the results.
+
 ## The port report
 
 `python3 tools/port-report/port-report.py` writes `artifacts/port-report.html`: every Java file
