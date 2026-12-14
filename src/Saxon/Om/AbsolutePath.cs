@@ -14,7 +14,7 @@ namespace Saxon.Om;
 /// The path from the root of a tree to a node, kept as a list of steps, for messages (such as
 /// where a validation error happened). (Java <c>AbsolutePath</c>.)
 /// </summary>
-public class AbsolutePath : IEquatable<AbsolutePath>
+internal class AbsolutePath : IEquatable<AbsolutePath>
 {
     private readonly List<PathElement> _path;
 

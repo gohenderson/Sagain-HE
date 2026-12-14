@@ -22,7 +22,7 @@ namespace Saxon.Style;
 /// <c>saxon:explain</c> and no <c>ixsl:updating</c> (which needs Saxon-EE). Streamability
 /// values are checked but become unclassified, as in the Java without streaming.
 /// </remarks>
-public sealed class XSLFunction : StyleElement, IStylesheetComponent
+internal sealed class XSLFunction : StyleElement, IStylesheetComponent
 {
     private static readonly HashSet<string> StreamabilityValues = new(StringComparer.Ordinal)
     {

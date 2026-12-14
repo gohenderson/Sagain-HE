@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// The Java's <c>Callable.call</c> (for calling a constructor function as a function item)
 /// comes with function items.
 /// </remarks>
-public class CastExpression : CastingExpression
+internal class CastExpression : CastingExpression
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="source">The operand.</param>

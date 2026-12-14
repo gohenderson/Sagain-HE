@@ -21,7 +21,7 @@ namespace Saxon.Tree.Wrapper;
 /// ancestors (with their attributes and namespaces) and its own subtree, but not its
 /// ancestors' other descendants. The node that was copied is the pivot.
 /// </summary>
-public class SnapshotNode : VirtualCopy
+internal class SnapshotNode : VirtualCopy
 {
     /// <summary>The node in the source tree that was snapshotted.</summary>
     private protected readonly INodeInfo _pivot;

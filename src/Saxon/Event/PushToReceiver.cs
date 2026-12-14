@@ -19,7 +19,7 @@ namespace Saxon.Event;
 /// builds are sent to the receiver, through a <see cref="ComplexContentOutputter"/> and a
 /// <see cref="RegularSequenceChecker"/>.
 /// </summary>
-public class PushToReceiver : IPush
+internal class PushToReceiver : IPush
 {
     private readonly ComplexContentOutputter _cco;
 

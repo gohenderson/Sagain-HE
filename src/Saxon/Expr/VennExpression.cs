@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// A node sequence that is the union, intersection or difference of two others: <c>A | B</c>,
 /// <c>A intersect B</c> or <c>A except B</c>.
 /// </summary>
-public class VennExpression : BinaryExpression
+internal class VennExpression : BinaryExpression
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="p1">The left-hand operand.</param>

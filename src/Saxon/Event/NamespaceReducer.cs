@@ -21,7 +21,7 @@ namespace Saxon.Event;
 /// what can be seen from outside: the pass-through, the lookups, and the exception on an end
 /// tag with no start tag.
 /// </remarks>
-public class NamespaceReducer(IReceiver next) : ProxyReceiver(next), INamespaceResolver
+internal class NamespaceReducer(IReceiver next) : ProxyReceiver(next), INamespaceResolver
 {
     private readonly List<NamespaceBinding> _namespaces = []; // all namespaces declared, which stays empty
     private readonly Stack<int> _countStack = new();

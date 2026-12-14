@@ -15,7 +15,7 @@ using Saxon.Type;
 namespace Saxon.Value;
 
 /// <summary>An xs:float.</summary>
-public sealed class FloatValue : NumericValue
+internal sealed class FloatValue : NumericValue
 {
     /// <summary>0.0.</summary>
     public static readonly FloatValue Zero = new(0.0f);

@@ -18,7 +18,7 @@ namespace Saxon.Om;
 /// dictionary from each name to its position. The behaviour is the same: lookups by name are
 /// hashed, enumeration is in order, and replacing an attribute keeps its position.
 /// </remarks>
-public class LargeAttributeMap : IAttributeMap
+internal class LargeAttributeMap : IAttributeMap
 {
     private readonly List<AttributeInfo> _attributes;
     private readonly Dictionary<INodeName, int> _index;

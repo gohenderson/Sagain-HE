@@ -10,4 +10,4 @@ namespace Saxon.Sapling.Dsl;
 /// (Java functional interface <c>DocumentDsl</c>, whose <c>buildWith</c> is the delegate's
 /// invocation.)</summary>
 /// <param name="builder">The builder for the document.</param>
-public delegate void DocumentDsl(DocumentBuilder builder);
+internal delegate void DocumentDsl(DocumentBuilder builder);

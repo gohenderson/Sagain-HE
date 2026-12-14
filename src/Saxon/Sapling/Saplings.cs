@@ -22,7 +22,7 @@ namespace Saxon.Sapling;
 /// capitals. Its DSL interfaces are the delegates <see cref="DocumentDsl"/> and
 /// <see cref="ElementDsl"/>.
 /// </remarks>
-public static class Saplings
+internal static class Saplings
 {
     /// <summary>Makes a document node with no children.</summary>
     /// <returns>The new node.</returns>

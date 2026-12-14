@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:contains()</c>, with the collation bound.</summary>
-public class Contains : CollatingFunctionFixed, IArityTwoFunction
+internal class Contains : CollatingFunctionFixed, IArityTwoFunction
 {
     /// <inheritdoc/>
     public override bool IsSubstringMatchingFunction => true;

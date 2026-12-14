@@ -21,7 +21,7 @@ namespace Saxon.Functions.Hof;
 /// A partial function application, such as <c>substring(?, 2)</c> or <c>$f(1, ?)</c>: it
 /// delivers a new function with some of the arguments of a function item bound.
 /// </summary>
-public class DynamicPartialApply : Expression
+internal class DynamicPartialApply : Expression
 {
     private readonly Operand _functionItemOperand;
     private readonly Operand[] _operanda;

@@ -7,7 +7,7 @@
 namespace Saxon.Om;
 
 /// <summary>A node name in no namespace: the common case.</summary>
-public sealed class NoNamespaceName : INodeName, IEquatable<INodeName>
+internal sealed class NoNamespaceName : INodeName, IEquatable<INodeName>
 {
     private readonly string _localName;
     private int _nameCode = -1;

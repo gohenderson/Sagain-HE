@@ -18,7 +18,7 @@ namespace Saxon.Expr.Flwor;
 /// <param name="outputter">The outputter.</param>
 /// <param name="destination">The next clause's stream.</param>
 /// <param name="forClause">The clause.</param>
-public class ForClauseOuterPush(IOutputter outputter, TuplePush destination, ForClause forClause) : TuplePush(outputter)
+internal class ForClauseOuterPush(IOutputter outputter, TuplePush destination, ForClause forClause) : TuplePush(outputter)
 {
     /// <summary>The next clause's stream.</summary>
     protected TuplePush Destination { get; } = destination;

@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>XSLT's <c>function-available()</c>.</summary>
-public class FunctionAvailable : SystemFunction
+internal class FunctionAvailable : SystemFunction
 {
     /// <summary>
     /// Makes the call. A stylesheet that asks whether functions are available keeps its unused

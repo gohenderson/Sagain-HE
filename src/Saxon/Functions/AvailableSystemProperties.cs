@@ -13,7 +13,7 @@ namespace Saxon.Functions;
 
 /// <summary>XSLT's <c>available-system-properties()</c>.</summary>
 /// <remarks>The Java adds the Java system properties when external functions are allowed; .NET has none.</remarks>
-public class AvailableSystemProperties : SystemFunction
+internal class AvailableSystemProperties : SystemFunction
 {
     private static readonly string[] Names =
     [

@@ -16,7 +16,7 @@ namespace Saxon.Functions;
 /// XSLT's <c>current-output-uri()</c>: the URI of the result document being written, or the
 /// empty sequence in a temporary output state.
 /// </summary>
-public class CurrentOutputUri : ContextAccessorFunction
+internal class CurrentOutputUri : ContextAccessorFunction
 {
     /// <inheritdoc/>
     public override int GetSpecialProperties(Expression[] arguments) =>

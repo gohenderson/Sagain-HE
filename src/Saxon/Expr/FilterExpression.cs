@@ -951,7 +951,7 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
     public override Elaborator GetElaborator() => new FilterExprElaborator();
 
     /// <summary>Evaluates a filter, with a faster path for a predicate that is a single boolean.</summary>
-    public class FilterExprElaborator : PullElaborator
+    internal class FilterExprElaborator : PullElaborator
     {
         /// <inheritdoc/>
         public override PullEvaluator ElaborateForPull()

@@ -16,7 +16,7 @@ namespace Saxon.Functions.Hof;
 /// A named function reference (<c>local:f#1</c>) to an XQuery function not compiled yet: the
 /// reference it holds is bound to the function once it's compiled.
 /// </summary>
-public class UnresolvedXQueryFunctionItem : AbstractFunction
+internal class UnresolvedXQueryFunctionItem : AbstractFunction
 {
     private readonly XQueryFunction _fd;
     private readonly SymbolicName.F _functionName;

@@ -21,7 +21,7 @@ namespace Saxon.Functions;
 /// <c>Character.isLetter</c> and <c>isDigit</c>, for which .NET's <see cref="char.IsLetter(char)"/>
 /// and <see cref="char.IsDigit(char)"/> are the same tests.
 /// </remarks>
-public class ParseIetfDate : SystemFunction
+internal class ParseIetfDate : SystemFunction
 {
     private const string Eof = "";
 

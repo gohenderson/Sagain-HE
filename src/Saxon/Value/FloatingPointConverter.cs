@@ -26,7 +26,7 @@ namespace Saxon.Value;
 /// <see cref="JavaNumbers.FloatToString"/>, which give the same strings. Java's unused singleton
 /// <c>THE_INSTANCE</c> isn't ported, so this is a static class.</para>
 /// </remarks>
-public static class FloatingPointConverter
+internal static class FloatingPointConverter
 {
     private const string NegativeInfinity = "-INF";
     private const string PositiveInfinity = "INF";

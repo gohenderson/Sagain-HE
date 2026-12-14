@@ -13,7 +13,7 @@ namespace Saxon.Event;
 /// Sequence normalization with no item-separator: adjacent atomic values are separated by a
 /// space, and nodes are copied.
 /// </summary>
-public class SequenceNormalizerWithSpaceSeparator(IReceiver next) : SequenceNormalizer(next)
+internal class SequenceNormalizerWithSpaceSeparator(IReceiver next) : SequenceNormalizer(next)
 {
     /// <inheritdoc/>
     public override void Append(IItem item, ILocation location, int properties) => Decompose(item, location, properties);

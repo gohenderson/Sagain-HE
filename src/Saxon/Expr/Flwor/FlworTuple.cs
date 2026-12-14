@@ -12,7 +12,7 @@ namespace Saxon.Expr.Flwor;
 /// </summary>
 /// <typeparam name="T">The kind of value.</typeparam>
 /// <param name="values">The values, in the order of the tuple expression's variables.</param>
-public sealed class FlworTuple<T>(T?[] values)
+internal sealed class FlworTuple<T>(T?[] values)
     where T : class
 {
     /// <summary>The values.</summary>

@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Functions.Hof;
 
 /// <summary>The function <c>function-arity()</c>, a standard function in XPath 3.0.</summary>
-public class FunctionArity : SystemFunction
+internal class FunctionArity : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

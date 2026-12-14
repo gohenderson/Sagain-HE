@@ -28,7 +28,7 @@ namespace Saxon.Expr.Compat;
 /// Where neither side can be a boolean and the types make the 1.0 and 2.0 rules agree,
 /// <see cref="Optimize"/> rewrites it as a <see cref="GeneralComparison20"/>.
 /// </remarks>
-public class GeneralComparison10 : BinaryExpression, ICallable
+internal class GeneralComparison10 : BinaryExpression, ICallable
 {
     private bool _atomize0 = true;
     private bool _atomize1 = true;

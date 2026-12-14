@@ -16,7 +16,7 @@ namespace Saxon.Style;
 
 /// <summary>A global <c>xsl:variable</c> declaration (and the base of global <c>xsl:param</c>).</summary>
 /// <remarks>Not ported: the code injector used for tracing.</remarks>
-public class XSLGlobalVariable : StyleElement, IStylesheetComponent
+internal class XSLGlobalVariable : StyleElement, IStylesheetComponent
 {
     private SlotManager? _slotManager;
     private int _state;

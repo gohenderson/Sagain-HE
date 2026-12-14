@@ -12,7 +12,7 @@ namespace Saxon.Expr.Sort;
 /// Thrown when two values can't be compared, carrying the XPath error (in the Java, a
 /// <c>ClassCastException</c>; here an <see cref="InvalidCastException"/>).
 /// </summary>
-public class ComparisonException : InvalidCastException
+internal class ComparisonException : InvalidCastException
 {
     /// <summary>Creates the exception.</summary>
     /// <param name="reason">The XPath error.</param>

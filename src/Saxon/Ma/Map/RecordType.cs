@@ -42,7 +42,7 @@ namespace Saxon.Ma.Map;
 /// <c>f</c>, the constructor is called directly).
 /// </para>
 /// </remarks>
-public class RecordType : IFunctionItemType
+internal class RecordType : IFunctionItemType
 {
     private readonly Dictionary<string, SequenceType> _fieldTypes = new(StringComparer.Ordinal);
     private readonly List<string> _fieldNamesInOrder = [];

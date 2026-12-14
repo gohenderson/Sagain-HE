@@ -16,7 +16,7 @@ namespace Saxon.Expr.Flwor;
 /// listener as each tuple goes through the clause before it.
 /// </summary>
 /// <remarks>The port's FLWOR expressions have no push streams, so there is no <c>TraceClausePush</c>.</remarks>
-public class TraceClause : Clause
+internal class TraceClause : Clause
 {
     private readonly Clause _target;
     private readonly FlworExpression _flworExpression;

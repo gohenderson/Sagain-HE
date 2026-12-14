@@ -194,7 +194,7 @@ public class DocumentSorter : UnaryExpression
     public override Elaborator GetElaborator() => new DocumentSorterElaborator();
 
     /// <summary>Evaluates a document-order sort.</summary>
-    public class DocumentSorterElaborator : PullElaborator
+    internal class DocumentSorterElaborator : PullElaborator
     {
         /// <inheritdoc/>
         public override PullEvaluator ElaborateForPull()

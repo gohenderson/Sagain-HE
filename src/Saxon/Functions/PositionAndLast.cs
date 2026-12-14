@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// <remarks>
 /// <c>bindContext</c> (function items) and streaming (<c>getStreamerName</c>) aren't ported.
 /// </remarks>
-public abstract class PositionAndLast : ContextAccessorFunction
+internal abstract class PositionAndLast : ContextAccessorFunction
 {
     /// <inheritdoc/>
     public override int NetCost => 0;

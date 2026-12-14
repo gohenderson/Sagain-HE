@@ -11,7 +11,7 @@ namespace Saxon.Om;
 /// implementations of <see cref="IAttributeMap"/> to call (.NET Framework has no default
 /// interface methods).
 /// </summary>
-public static class AttributeMapDefaults
+internal static class AttributeMapDefaults
 {
     /// <summary>The attribute with a name, by searching in order.</summary>
     public static AttributeInfo? Get(IAttributeMap map, INodeName name)

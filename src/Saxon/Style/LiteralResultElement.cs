@@ -24,7 +24,7 @@ namespace Saxon.Style;
 /// A literal result element in a stylesheet: an element that isn't an XSLT instruction or an
 /// extension instruction, and is copied to the result.
 /// </summary>
-public class LiteralResultElement : StyleElement
+internal class LiteralResultElement : StyleElement
 {
     private StructuredQName[]? _attributeSets;
     private static readonly HashSet<int> StandardAttributes =

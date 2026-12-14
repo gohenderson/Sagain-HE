@@ -25,7 +25,7 @@ namespace Saxon.Pattern;
 /// <remarks>The Java asks a <c>FocusTrackingIterator</c> for the sibling position, which it
 /// caches; the port always counts the siblings (<see cref="Navigator.GetSiblingPosition"/>),
 /// which gives the same position.</remarks>
-public class GeneralPositionalPattern : MatchPattern
+internal class GeneralPositionalPattern : MatchPattern
 {
     private Expression _positionExpr;
     private bool _usesPosition = true;

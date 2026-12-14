@@ -11,7 +11,7 @@ using Saxon.Expr.Instruct;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:fork</c> instruction: a sequence of <c>xsl:sequence</c> instructions, or one <c>xsl:for-each-group</c>.</summary>
-public sealed class XSLFork : StyleElement
+internal sealed class XSLFork : StyleElement
 {
     /// <inheritdoc/>
     public override bool IsInstruction => true;

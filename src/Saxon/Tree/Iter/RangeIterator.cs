@@ -14,7 +14,7 @@ namespace Saxon.Tree.Iter;
 /// An iterator over a range of integers with a step, such as <c>1 to 10</c>. (Java
 /// <c>RangeIterator</c>.)
 /// </summary>
-public abstract class RangeIterator : IGroundedIterator
+internal abstract class RangeIterator : IGroundedIterator
 {
     /// <inheritdoc/>
     public abstract IGroundedValue GetResidue();

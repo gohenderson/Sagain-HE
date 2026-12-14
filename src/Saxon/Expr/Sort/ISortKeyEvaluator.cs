@@ -9,7 +9,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>Something that can work out the sort keys of the item being sorted.</summary>
-public interface ISortKeyEvaluator
+internal interface ISortKeyEvaluator
 {
     /// <summary>The value of a sort key for the context item.</summary>
     /// <param name="n">The sort key's number, from 0.</param>

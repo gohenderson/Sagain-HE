@@ -48,7 +48,7 @@ namespace Saxon.Event;
 /// element is its name rather than the end of its start tag as with SAX.
 /// </para>
 /// </remarks>
-public static class XmlReaderSender
+internal static class XmlReaderSender
 {
     /// <summary>
     /// Reads a whole document from <paramref name="reader"/> and sends it to

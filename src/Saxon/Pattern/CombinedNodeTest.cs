@@ -19,7 +19,7 @@ namespace Saxon.Pattern;
 /// <remarks>
 /// <c>addTypeDetails</c> (for schema types) and the streaming hooks aren't ported.
 /// </remarks>
-public sealed class CombinedNodeTest : INodeTest, IEquatable<CombinedNodeTest>
+internal sealed class CombinedNodeTest : INodeTest, IEquatable<CombinedNodeTest>
 {
     private readonly INodeTest _nodetest1;
     private readonly INodeTest _nodetest2;

@@ -23,7 +23,7 @@ namespace Saxon.Expr;
 /// the stand-in for <c>xs:numeric</c> (<see cref="NumericType"/>) is a choice type. Export isn't
 /// ported.
 /// </remarks>
-public class ArithmeticExpression : BinaryExpression
+internal class ArithmeticExpression : BinaryExpression
 {
     private IItemType? _itemType;
 

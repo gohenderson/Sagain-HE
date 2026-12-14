@@ -12,7 +12,7 @@ namespace Saxon.Ma.Trie;
 
 /// <summary>An immutable singly linked list.</summary>
 /// <typeparam name="T">The element type.</typeparam>
-public abstract class ImmutableList<T> : IEnumerable<T>, IEquatable<ImmutableList<T>>
+internal abstract class ImmutableList<T> : IEnumerable<T>, IEquatable<ImmutableList<T>>
 {
     private protected ImmutableList()
     {

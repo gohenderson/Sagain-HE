@@ -26,7 +26,7 @@ namespace Saxon.Serialize;
 /// <c>setEscapeNonAscii</c>, which nothing calls, isn't ported (non-ASCII characters are written
 /// as they are when the encoding holds them), and neither is its unused <c>startContentOLD</c>.
 /// </remarks>
-public abstract class HtmlEmitter : XmlEmitter
+internal abstract class HtmlEmitter : XmlEmitter
 {
     private int _inScript;
     private readonly Stack<INodeName> _nodeNameStack = new();

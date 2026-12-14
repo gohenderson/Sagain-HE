@@ -13,7 +13,7 @@ namespace Saxon.Expr.Sort;
 /// The HTML ASCII case-insensitive collation: code point order, with the ASCII letters a to z
 /// taken as A to Z. (Java <c>HTML5CaseBlindCollator</c>.)
 /// </summary>
-public sealed class Html5CaseBlindCollator : ISubstringMatcher
+internal sealed class Html5CaseBlindCollator : ISubstringMatcher
 {
     /// <summary>The one instance.</summary>
     public static Html5CaseBlindCollator Instance { get; } = new();

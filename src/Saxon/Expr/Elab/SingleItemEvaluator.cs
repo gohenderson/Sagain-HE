@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Elab;
 
 /// <summary>Evaluates an expression that returns exactly one item, by item evaluation.</summary>
-public sealed class SingleItemEvaluator(ItemEvaluator evaluator) : ISequenceEvaluator
+internal sealed class SingleItemEvaluator(ItemEvaluator evaluator) : ISequenceEvaluator
 {
     /// <inheritdoc/>
     public ISequence Evaluate(IXPathContext context) =>

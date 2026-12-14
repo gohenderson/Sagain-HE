@@ -11,7 +11,7 @@ using Saxon.Type;
 namespace Saxon.Value;
 
 /// <summary>An xs:anyURI value. (Java <c>AnyURIValue</c>.)</summary>
-public sealed class AnyUriValue : StringValue
+internal sealed class AnyUriValue : StringValue
 {
     /// <summary>The zero-length URI.</summary>
     public static readonly AnyUriValue EmptyUri = new(string.Empty);

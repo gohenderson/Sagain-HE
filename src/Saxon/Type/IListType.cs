@@ -7,7 +7,7 @@
 namespace Saxon.Type;
 
 /// <summary>A simple type whose variety is list, such as <c>xs:NMTOKENS</c>.</summary>
-public interface IListType : ISimpleType, ICastingTarget
+internal interface IListType : ISimpleType, ICastingTarget
 {
     /// <summary>The simple type of the list's items.</summary>
     ISimpleType ItemType { get; }

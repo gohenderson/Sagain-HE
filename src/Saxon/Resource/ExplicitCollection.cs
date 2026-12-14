@@ -14,7 +14,7 @@ namespace Saxon.Resource;
 /// A collection of resources supplied by the application, for registering with
 /// <see cref="Configuration.RegisterCollection"/>. (Java <c>ExplicitCollection</c>.)
 /// </summary>
-public class ExplicitCollection : AbstractResourceCollection
+internal class ExplicitCollection : AbstractResourceCollection
 {
     private readonly IList<IResource> _resources;
 

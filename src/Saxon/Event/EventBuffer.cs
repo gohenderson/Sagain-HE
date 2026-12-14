@@ -15,7 +15,7 @@ namespace Saxon.Event;
 /// A receiver that keeps the events it is sent, to be sent on later with <see cref="Replay"/>.
 /// </summary>
 /// <param name="pipe">The pipeline.</param>
-public class EventBuffer(PipelineConfiguration pipe) : SequenceReceiver(pipe)
+internal class EventBuffer(PipelineConfiguration pipe) : SequenceReceiver(pipe)
 {
     private readonly List<ReceiverEvent> _buffer = [];
 

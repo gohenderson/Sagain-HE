@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>The groups of <c>group-adjacent</c>: runs of adjacent items with equal keys.</summary>
-public class GroupAdjacentIterator : IGroupIterator, ILastPositionFinder, ILookaheadIterator
+internal class GroupAdjacentIterator : IGroupIterator, ILastPositionFinder, ILookaheadIterator
 {
     private readonly PullEvaluator _select;
     private readonly IFocusIterator _population;

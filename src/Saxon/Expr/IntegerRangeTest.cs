@@ -18,7 +18,7 @@ namespace Saxon.Expr;
 /// Whether any item of a sequence is a whole number between two integers: what the optimizer
 /// makes of <c>$x = (M to N)</c>.
 /// </summary>
-public sealed class IntegerRangeTest : Expression
+internal sealed class IntegerRangeTest : Expression
 {
     private readonly Operand _valueOp;
     private readonly Operand _minOp;

@@ -12,7 +12,7 @@ using Saxon.Type;
 namespace Saxon.Event;
 
 /// <summary>A receiver that throws everything away.</summary>
-public class Sink(PipelineConfiguration pipe) : SequenceReceiver(pipe)
+internal class Sink(PipelineConfiguration pipe) : SequenceReceiver(pipe)
 {
     /// <inheritdoc/>
     public override void Open()

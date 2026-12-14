@@ -12,7 +12,7 @@ namespace Saxon.Z;
 /// <see cref="SetEquals"/>: the Java doesn't override <c>Object.equals</c> here, so neither
 /// does the port.
 /// </summary>
-public abstract class IntSet
+internal abstract class IntSet
 {
     /// <summary>An immutable snapshot of the set (the set itself if it's immutable).</summary>
     public abstract IntSet Copy();

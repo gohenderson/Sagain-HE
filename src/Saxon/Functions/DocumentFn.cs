@@ -43,7 +43,7 @@ namespace Saxon.Functions;
 /// whitespace stripping).
 /// </para>
 /// </remarks>
-public class DocumentFn : SystemFunction
+internal class DocumentFn : SystemFunction
 {
     private ILocation? _location;
 

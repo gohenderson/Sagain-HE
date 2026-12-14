@@ -21,7 +21,7 @@ namespace Saxon.Tree.Tiny;
 /// and it has no attributes and no namespaces of its own. Its text node is made when asked
 /// for (<see cref="TextNode"/>). (Java <c>TinyTextualElement</c>.)
 /// </summary>
-public class TinyTextualElement : TinyElementImpl
+internal class TinyTextualElement : TinyElementImpl
 {
     private TinyTextualElementText? _textNode;
 

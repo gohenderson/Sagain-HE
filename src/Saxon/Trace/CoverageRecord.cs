@@ -8,7 +8,7 @@
 namespace Saxon.Trace;
 
 /// <summary>How often each traceable line of a module was executed, for <see cref="CoverageTraceListener"/>.</summary>
-public class CoverageRecord
+internal class CoverageRecord
 {
     private readonly Dictionary<int, int> _coverage = [];
 

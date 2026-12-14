@@ -17,7 +17,7 @@ namespace Saxon.Expr.Instruct;
 /// The parameters of <c>xsl:iterate</c>: evaluating the block sets each parameter to its
 /// initial value.
 /// </summary>
-public class LocalParamBlock : Instruction
+internal class LocalParamBlock : Instruction
 {
     private readonly Operand[] _operanda;
 

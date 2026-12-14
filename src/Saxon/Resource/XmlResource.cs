@@ -15,7 +15,7 @@ namespace Saxon.Resource;
 /// <summary>
 /// A resource read as XML: its item is a document node. (Java <c>XmlResource</c>.)
 /// </summary>
-public class XmlResource : IResource
+internal class XmlResource : IResource
 {
     private INodeInfo? _doc;
     private readonly IXPathContext _context;

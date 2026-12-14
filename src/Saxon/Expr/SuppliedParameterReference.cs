@@ -17,7 +17,7 @@ namespace Saxon.Expr;
 /// A reference to the value supplied for a parameter, before any conversion: used in the
 /// conversion code of a stylesheet parameter (<c>xsl:param</c>).
 /// </summary>
-public class SuppliedParameterReference : Expression
+internal class SuppliedParameterReference : Expression
 {
     private SequenceType? _type;
 

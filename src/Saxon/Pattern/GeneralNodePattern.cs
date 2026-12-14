@@ -24,7 +24,7 @@ namespace Saxon.Pattern;
 /// ancestor (or the node itself) as the context node, the expression selects it. Used for
 /// patterns with positional predicates and others that can't be tested by looking upwards.
 /// </summary>
-public sealed class GeneralNodePattern : MatchPattern
+internal sealed class GeneralNodePattern : MatchPattern
 {
     private Expression _equivalentExpr;
     private readonly IItemType _itemType;

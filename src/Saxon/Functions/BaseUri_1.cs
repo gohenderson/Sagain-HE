@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:base-uri()</c> with one argument.</summary>
-public class BaseUri_1 : SystemFunction
+internal class BaseUri_1 : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

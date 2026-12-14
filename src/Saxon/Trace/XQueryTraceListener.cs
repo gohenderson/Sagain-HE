@@ -18,7 +18,7 @@ namespace Saxon.Trace;
 /// The trace listener for XQuery (the command line's <c>-T</c>): writes an element for each
 /// function, global variable, constructor, let expression and FLWOR clause entered.
 /// </summary>
-public class XQueryTraceListener : AbstractTraceListener
+internal class XQueryTraceListener : AbstractTraceListener
 {
     /// <inheritdoc/>
     protected override string GetOpeningAttributes() => "";

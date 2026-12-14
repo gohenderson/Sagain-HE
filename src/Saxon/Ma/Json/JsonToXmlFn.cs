@@ -24,7 +24,7 @@ namespace Saxon.Ma.Json;
 /// machinery (<c>EncodingDetector</c>, <c>ResourceLoader</c>, <c>UnparsedTextFunction</c>);
 /// nothing in Saxon-HE's XPath calls it.
 /// </remarks>
-public class JsonToXmlFn : SystemFunction
+internal class JsonToXmlFn : SystemFunction
 {
     /// <summary>The options of json-to-xml.</summary>
     /// <param name="version">The XPath version, such as 31.</param>

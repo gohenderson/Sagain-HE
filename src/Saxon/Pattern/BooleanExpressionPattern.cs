@@ -20,7 +20,7 @@ namespace Saxon.Pattern;
 /// A predicate pattern, <c>.[E]</c>: it matches an item when <c>E</c>, with the item as the
 /// context item, is true.
 /// </summary>
-public class BooleanExpressionPattern : MatchPattern, IPatternWithPredicate
+internal class BooleanExpressionPattern : MatchPattern, IPatternWithPredicate
 {
     private readonly Operand _expressionOp;
     private BooleanEvaluator? _predicateEvaluator;

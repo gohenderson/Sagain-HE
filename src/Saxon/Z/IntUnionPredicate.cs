@@ -7,7 +7,7 @@
 namespace Saxon.Z;
 
 /// <summary>A predicate true where either of two predicates is.</summary>
-public sealed class IntUnionPredicate : IIntPredicateProxy
+internal sealed class IntUnionPredicate : IIntPredicateProxy
 {
     private readonly IIntPredicateProxy _p1;
     private readonly IIntPredicateProxy _p2;

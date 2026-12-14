@@ -22,7 +22,7 @@ namespace Saxon.Event;
 /// <see cref="Expr.CardinalityChecker"/> check a result that is pushed rather than pulled.
 /// </summary>
 /// <remarks>Not ported: the unused <c>checkedElements</c> set.</remarks>
-public class TypeCheckingFilter : ProxyOutputter
+internal class TypeCheckingFilter : ProxyOutputter
 {
     private IItemType _requiredType = AnyItemType.Instance;
     private int _cardinality;

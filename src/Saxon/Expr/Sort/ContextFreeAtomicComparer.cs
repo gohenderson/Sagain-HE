@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>Compares values whose comparison needs no context, such as numbers and booleans.</summary>
-public sealed class ContextFreeAtomicComparer : IAtomicComparer
+internal sealed class ContextFreeAtomicComparer : IAtomicComparer
 {
     /// <summary>The one instance.</summary>
     public static ContextFreeAtomicComparer Instance { get; } = new();

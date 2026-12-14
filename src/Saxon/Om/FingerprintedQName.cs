@@ -15,7 +15,7 @@ namespace Saxon.Om;
 /// local parts and namespace URIs are. (The Java compares fingerprints even if they come from
 /// different name pools, and so does the port.)
 /// </remarks>
-public class FingerprintedQName : INodeName, IEquatable<INodeName>
+internal class FingerprintedQName : INodeName, IEquatable<INodeName>
 {
     private readonly StructuredQName _qName;
     private int _fingerprint = -1;

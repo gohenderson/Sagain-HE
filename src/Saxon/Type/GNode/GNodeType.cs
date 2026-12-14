@@ -20,7 +20,7 @@ namespace Saxon.Type.GNode;
 /// <c>isAtomizable(TypeHierarchy)</c> is the property <see cref="IsAtomizable"/>, and
 /// <see cref="ExplainMismatch"/> takes no <c>TypeHierarchy</c> (see <see cref="INodeTest"/>).
 /// </remarks>
-public abstract class GNodeType : IItemTypeWithSequenceTypeCache, INodeTest
+internal abstract class GNodeType : IItemTypeWithSequenceTypeCache, INodeTest
 {
     private SequenceTypeCache? _sequenceTypes;
 

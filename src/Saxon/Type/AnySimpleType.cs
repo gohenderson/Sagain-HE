@@ -17,7 +17,7 @@ namespace Saxon.Type;
 /// yet: <c>analyzeContentExpression</c>. Its
 /// <see cref="BaseType"/> is xs:anyType (<see cref="AnyType"/>).
 /// </remarks>
-public sealed class AnySimpleType : ISimpleType
+internal sealed class AnySimpleType : ISimpleType
 {
     private AnySimpleType()
     {

@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:index-of()</c>, with the collation bound.</summary>
-public class IndexOf : CollatingFunctionFixed
+internal class IndexOf : CollatingFunctionFixed
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

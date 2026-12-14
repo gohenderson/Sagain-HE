@@ -22,7 +22,7 @@ namespace Saxon.Expr.Instruct;
 /// XQuery Update isn't ported, so there is no update evaluator. In push mode the body's tail
 /// call is made here, before the trace listener is told the body has finished.
 /// </remarks>
-public class ComponentTracer : Instruction
+internal class ComponentTracer : Instruction
 {
     private Operand _baseOp = null!;
     private Dictionary<string, object?> _properties = new(10);

@@ -14,7 +14,7 @@ namespace Saxon.Expr.Flwor;
 /// </summary>
 /// <param name="source">The stream of the clauses before it.</param>
 /// <param name="groupByClause">The clause.</param>
-public sealed class GroupByClausePull(TuplePull source, GroupByClause groupByClause) : TuplePull
+internal sealed class GroupByClausePull(TuplePull source, GroupByClause groupByClause) : TuplePull
 {
     private List<List<GroupByClause.ObjectToBeGrouped>>? _groups;
     private int _next;

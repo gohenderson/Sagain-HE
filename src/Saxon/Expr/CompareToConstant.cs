@@ -15,7 +15,7 @@ namespace Saxon.Expr;
 /// Only the base class and its static helper <see cref="InterpretComparisonResult"/> are ported
 /// so far; the subclasses and the rest come with the optimizer.
 /// </remarks>
-public abstract class CompareToConstant : UnaryExpression
+internal abstract class CompareToConstant : UnaryExpression
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="p0">The expression compared with the constant.</param>

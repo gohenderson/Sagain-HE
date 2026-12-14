@@ -7,7 +7,7 @@
 namespace Saxon.Type;
 
 /// <summary>A schema component that is referred to isn't in the schema.</summary>
-public abstract class MissingComponentException : Exception
+internal abstract class MissingComponentException : Exception
 {
     /// <summary>An exception naming the missing component.</summary>
     protected MissingComponentException(string reference)

@@ -21,7 +21,7 @@ public enum RecoveryPolicy
 }
 
 /// <summary>Conversions for <see cref="RecoveryPolicy"/>.</summary>
-public static class RecoveryPolicyExtensions
+internal static class RecoveryPolicyExtensions
 {
     /// <summary>The recovery policy named in a configuration file.</summary>
     /// <param name="s">One of <c>recoverSilently</c>, <c>recoverWithWarnings</c> or <c>doNotRecover</c>.</param>

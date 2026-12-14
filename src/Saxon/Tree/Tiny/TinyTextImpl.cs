@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Tree.Tiny;
 
 /// <summary>A text node of a tiny tree. (Java <c>TinyTextImpl</c>.)</summary>
-public sealed class TinyTextImpl : TinyNodeImpl
+internal sealed class TinyTextImpl : TinyNodeImpl
 {
     /// <summary>A text node of a tree.</summary>
     /// <param name="tree">The tree.</param>

@@ -7,7 +7,7 @@
 namespace Saxon.Str;
 
 /// <summary>A string of whitespace only, held compactly.</summary>
-public abstract class WhitespaceString : UnicodeString
+internal abstract class WhitespaceString : UnicodeString
 {
     /// <summary>The same string in an ordinary form.</summary>
     public abstract UnicodeString Uncompress();

@@ -19,7 +19,7 @@ namespace Saxon.Expr.Flwor;
 /// the group's keys and each retained variable to the concatenation of its values.
 /// </summary>
 /// <param name="config">The configuration.</param>
-public class GroupByClause(Configuration config) : Clause
+internal class GroupByClause(Configuration config) : Clause
 {
     private LocalVariableBinding[] _bindings = [];
     private IStringCollator[] _stringCollators = [];

@@ -19,7 +19,7 @@ namespace Saxon.Expr;
 /// again with the new arguments in place, or calls the other function the tail call is on. Deep
 /// recursion through tail calls so runs as a loop, in a fixed amount of stack.
 /// </summary>
-public sealed class TailCallLoop : UnaryExpression
+internal sealed class TailCallLoop : UnaryExpression
 {
     /// <summary>Creates the loop.</summary>
     /// <param name="function">The function whose body this is.</param>

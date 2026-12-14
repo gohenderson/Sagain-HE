@@ -10,7 +10,7 @@ namespace Saxon.Om;
 /// A two-way mapping between namespace prefixes and small integer prefix codes, local to one
 /// document (the tiny tree uses it). Not thread-safe, as in the Java.
 /// </summary>
-public class PrefixPool
+internal class PrefixPool
 {
     private const int Limit = 2047;
 

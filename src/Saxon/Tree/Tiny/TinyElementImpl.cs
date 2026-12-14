@@ -23,7 +23,7 @@ namespace Saxon.Tree.Tiny;
 /// The Java's <c>hasUniformNamespaces</c> (always false) and its unused
 /// <c>isSkipValidator</c> aren't ported.
 /// </remarks>
-public class TinyElementImpl : TinyParentNodeImpl
+internal class TinyElementImpl : TinyParentNodeImpl
 {
     /// <summary>An element of a tree.</summary>
     /// <param name="tree">The tree.</param>

@@ -18,7 +18,7 @@ namespace Saxon.Expr.Instruct;
 /// The instruction <c>xsl:break</c>: it asks the enclosing <c>xsl:iterate</c> to stop, after
 /// the current iteration (its <c>select</c> or content, if any, is compiled into a block before it).
 /// </summary>
-public class BreakInstr : Instruction, ITailCallInfo
+internal class BreakInstr : Instruction, ITailCallInfo
 {
     /// <inheritdoc/>
     public override IEnumerable<Operand> Operands() => [];

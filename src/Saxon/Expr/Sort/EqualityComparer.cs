@@ -11,7 +11,7 @@ namespace Saxon.Expr.Sort;
 
 /// <summary>Compares values that can be compared only for equality, such as QNames in XPath 3.1.</summary>
 /// <remarks>The Java throws <c>ClassCastException</c> for ordering; the port throws <see cref="InvalidCastException"/>.</remarks>
-public sealed class EqualityComparer : IAtomicComparer
+internal sealed class EqualityComparer : IAtomicComparer
 {
     /// <summary>The one instance.</summary>
     public static EqualityComparer Instance { get; } = new();

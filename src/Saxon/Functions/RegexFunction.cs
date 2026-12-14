@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// <c>tokenize()</c> and <c>analyze-string()</c>. If the regular expression and the flags are
 /// string literals, the expression is compiled once, when the call is made.
 /// </summary>
-public abstract class RegexFunction : SystemFunction, IStatefulSystemFunction
+internal abstract class RegexFunction : SystemFunction, IStatefulSystemFunction
 {
     private IRegularExpression? _staticRegex;
 

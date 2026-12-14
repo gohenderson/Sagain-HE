@@ -46,7 +46,7 @@ namespace Saxon.Query;
 /// 4.0), and the <c>saxon:output</c> option's parameter documents' character maps.
 /// </para>
 /// </remarks>
-public partial class XQueryParser : XPathParser
+internal partial class XQueryParser : XPathParser
 {
     private static readonly System.Text.RegularExpressions.Regex EncNamePattern =
         new("^[A-Za-z]([A-Za-z0-9._\\x2D])*$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);

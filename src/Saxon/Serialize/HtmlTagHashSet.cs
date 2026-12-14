@@ -11,7 +11,7 @@ namespace Saxon.Serialize;
 /// matches them, in a fixed-size open-addressed table.
 /// </summary>
 /// <remarks>The table must be bigger than the number of names put in it.</remarks>
-public class HtmlTagHashSet
+internal class HtmlTagHashSet
 {
     private readonly string?[] _strings;
     private readonly int _size;

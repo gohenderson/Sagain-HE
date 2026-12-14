@@ -18,7 +18,7 @@ namespace Saxon.Resource;
 /// </summary>
 /// <param name="context">The dynamic context.</param>
 /// <param name="details">The details.</param>
-public class UnknownResource(IXPathContext context, AbstractResourceCollection.InputDetails details) : IResource
+internal class UnknownResource(IXPathContext context, AbstractResourceCollection.InputDetails details) : IResource
 {
     private readonly Configuration _config = (context ?? throw new ArgumentNullException(nameof(context))).Configuration;
 

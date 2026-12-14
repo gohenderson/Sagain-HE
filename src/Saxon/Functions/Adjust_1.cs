@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The functions <c>fn:adjust-date-to-timezone()</c> and the like, with one argument.</summary>
-public class Adjust_1 : SystemFunction
+internal class Adjust_1 : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

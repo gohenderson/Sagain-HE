@@ -14,7 +14,7 @@ namespace Saxon.Tree.Linked;
 /// The base of the linked tree's axis iterators: it steps from node to node, keeping the
 /// next node that satisfies the predicate. (Java <c>TreeEnumeration</c>.)
 /// </summary>
-public abstract class TreeEnumeration : ILookaheadIterator
+internal abstract class TreeEnumeration : ILookaheadIterator
 {
     /// <summary>The node the axis starts from.</summary>
     protected NodeImpl Start { get; }

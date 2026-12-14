@@ -16,7 +16,7 @@ namespace Saxon.Value;
 /// copy of the parts of the dynamic context it depends on (the local variables it uses and the
 /// context item).
 /// </summary>
-public abstract class Closure : ISequence, IContextOriginator
+internal abstract class Closure : ISequence, IContextOriginator
 {
     /// <summary>Evaluates the expression.</summary>
     protected PullEvaluator? InputEvaluator { get; set; }

@@ -17,7 +17,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:apply-templates</c> instruction.</summary>
-public class XSLApplyTemplates : StyleElement
+internal class XSLApplyTemplates : StyleElement
 {
     private Expression? _select;
     private Expression? _separator;

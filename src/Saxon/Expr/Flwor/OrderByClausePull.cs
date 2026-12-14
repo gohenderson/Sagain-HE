@@ -14,7 +14,7 @@ namespace Saxon.Expr.Flwor;
 /// The tuple stream of an <c>order by</c> clause: reads every tuple of the base stream,
 /// sorts them by their keys (stably), and gives them in that order.
 /// </summary>
-public sealed class OrderByClausePull : TuplePull
+internal sealed class OrderByClausePull : TuplePull
 {
     private readonly TuplePull _base;
     private readonly OrderByClause _orderByClause;

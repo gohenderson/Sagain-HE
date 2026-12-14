@@ -16,7 +16,7 @@ using Saxon.Type;
 namespace Saxon.Functions;
 
 /// <summary>A call on <c>current-grouping-key()</c>.</summary>
-public class CurrentGroupingKeyCall : Expression, ICallable
+internal class CurrentGroupingKeyCall : Expression, ICallable
 {
     /// <inheritdoc/>
     public override Expression? ScopingExpression => CurrentGroupCall.FindControllingInstruction(this);

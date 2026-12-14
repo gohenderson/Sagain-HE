@@ -7,7 +7,7 @@
 namespace Saxon.Type;
 
 /// <summary>Ways a schema type can be derived from another, as bit flags (the values of DOM's <c>TypeInfo</c>).</summary>
-public static class Derivation
+internal static class Derivation
 {
     /// <summary>Derivation by restriction.</summary>
     public const int DerivationRestriction = 1;

@@ -13,7 +13,7 @@ namespace Saxon.Expr;
 /// Atomizes the nodes of an axis iterator that can deliver their atomized values directly
 /// (saving the creation of node objects).
 /// </summary>
-public sealed class AxisAtomizingIterator : ISequenceIterator
+internal sealed class AxisAtomizingIterator : ISequenceIterator
 {
     private readonly IAtomizedValueIterator _base;
     private IAtomicSequence? _results;

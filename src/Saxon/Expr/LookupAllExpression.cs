@@ -28,7 +28,7 @@ namespace Saxon.Expr;
 /// makes a string a <c>StringLiteral</c> (the Java's <c>new Literal</c> doesn't); they evaluate
 /// the same.
 /// </remarks>
-public class LookupAllExpression : UnaryExpression
+internal class LookupAllExpression : UnaryExpression
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="lhs">The maps or arrays.</param>

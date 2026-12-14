@@ -24,7 +24,7 @@ namespace Saxon.Om;
 /// <c>MultiSequenceIterator</c>. <c>makeSequenceArray</c> and
 /// <c>fromItems</c> aren't needed: C# makes arrays of interfaces itself.</para>
 /// </remarks>
-public static class SequenceTool
+internal static class SequenceTool
 {
     /// <summary>
     /// The answer of a comparison when two values have no defined order, such as some pairs of

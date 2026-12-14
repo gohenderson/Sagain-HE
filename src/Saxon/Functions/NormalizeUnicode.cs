@@ -17,7 +17,7 @@ namespace Saxon.Functions;
 /// Java's <c>java.text.Normalizer</c> is <see cref="string.Normalize(NormalizationForm)"/>, whose
 /// Unicode version is the platform's (on .NET Framework, Windows').
 /// </remarks>
-public class NormalizeUnicode : SystemFunction
+internal class NormalizeUnicode : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

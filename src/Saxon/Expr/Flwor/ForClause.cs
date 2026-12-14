@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Flwor;
 
 /// <summary>A <c>for</c> clause of a FLWOR expression, with one range variable and perhaps a position variable.</summary>
-public class ForClause : Clause
+internal class ForClause : Clause
 {
     private LocalVariableBinding? _rangeVariable;
     private Operand? _sequenceOp;

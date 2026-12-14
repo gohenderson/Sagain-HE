@@ -17,7 +17,7 @@ namespace Saxon.Functions;
 /// <remarks>
 /// Java's <c>UTF8CharacterSet.encode</c> is <see cref="Encoding.UTF8"/>.
 /// </remarks>
-public class EncodeForUri : ScalarSystemFunction
+internal class EncodeForUri : ScalarSystemFunction
 {
     private const string Hex = "0123456789ABCDEF";
 

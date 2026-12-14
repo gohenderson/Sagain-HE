@@ -11,7 +11,7 @@ using Saxon.Om;
 namespace Saxon.Style;
 
 /// <summary>The common base of <c>xsl:break</c> and <c>xsl:next-iteration</c>.</summary>
-public abstract class XSLBreakOrContinue : StyleElement
+internal abstract class XSLBreakOrContinue : StyleElement
 {
     /// <summary>The enclosing <c>xsl:iterate</c>, once <see cref="ValidatePosition"/> has found it.</summary>
     protected XSLIterate? XslIterate { get; private set; }

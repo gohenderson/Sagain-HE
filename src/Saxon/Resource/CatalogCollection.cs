@@ -20,7 +20,7 @@ namespace Saxon.Resource;
 /// whose <c>doc</c> elements give the resources' URIs, relative to the catalog. (Java
 /// <c>CatalogCollection</c>.)
 /// </summary>
-public class CatalogCollection : AbstractResourceCollection
+internal class CatalogCollection : AbstractResourceCollection
 {
     private bool _stable;
 

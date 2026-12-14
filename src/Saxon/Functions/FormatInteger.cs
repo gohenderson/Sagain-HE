@@ -23,7 +23,7 @@ using DotNetRegex = System.Text.RegularExpressions.Regex;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:format-integer()</c>, with two or three arguments.</summary>
-public class FormatInteger : SystemFunction, IStatefulSystemFunction
+internal class FormatInteger : SystemFunction, IStatefulSystemFunction
 {
     private static readonly ARegularExpression BadDecimalHashPattern =
         ARegularExpression.Compile("(([\\dXx]+|\\w+)#+.*)|(#+[^\\dXx]+)", "");

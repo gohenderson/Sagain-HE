@@ -15,7 +15,7 @@ namespace Saxon.Expr.Flwor;
 /// The push-mode tuple stream of an <c>order by</c> clause: keeps every tuple with its sort key
 /// values, and when the stream closes, sorts them and passes them on in order.
 /// </summary>
-public sealed class OrderByClausePush : TuplePush
+internal sealed class OrderByClausePush : TuplePush
 {
     private readonly TuplePush _destination;
     private readonly OrderByClause _orderByClause;

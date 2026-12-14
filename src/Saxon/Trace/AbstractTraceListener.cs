@@ -32,7 +32,7 @@ namespace Saxon.Trace;
 /// The properties are written in the order a Java <c>HashMap</c> holds them
 /// (<see cref="JavaHashMapOrder"/>), so that the trace is the same as the Java's.
 /// </remarks>
-public abstract class AbstractTraceListener : ITraceListener
+internal abstract class AbstractTraceListener : ITraceListener
 {
     private static readonly StringBuilder SpaceBuffer = new("                ");
     private readonly Stack<object> _stack = new();

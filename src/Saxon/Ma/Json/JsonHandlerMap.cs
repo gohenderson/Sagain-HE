@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Json;
 
 /// <summary>A handler for the JSON parser that builds the maps and arrays the JSON represents.</summary>
-public class JsonHandlerMap : JsonHandler
+internal class JsonHandlerMap : JsonHandler
 {
     private readonly Stack<object> _stack = new();
     private readonly Stack<UnicodeString> _keys = new();

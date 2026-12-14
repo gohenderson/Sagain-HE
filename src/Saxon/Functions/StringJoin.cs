@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// Pushing the result to an outputter (Java <c>PushableFunction.process</c>) isn't ported, nor
 /// is <c>equals()</c>/<c>hashCode()</c>, which only function items use.
 /// </remarks>
-public class StringJoin : FoldingFunction
+internal class StringJoin : FoldingFunction
 {
     /// <summary>Whether an empty sequence gives an empty sequence (rather than a zero-length string).</summary>
     public bool ReturnEmptyIfEmpty { get; set; }

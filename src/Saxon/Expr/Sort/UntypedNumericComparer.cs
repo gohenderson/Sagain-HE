@@ -23,7 +23,7 @@ namespace Saxon.Expr.Sort;
 /// The Java converts the string while synchronized on the untyped value; the converters here are
 /// safe to share, so the port doesn't lock.
 /// </remarks>
-public class UntypedNumericComparer : IAtomicComparer
+internal class UntypedNumericComparer : IAtomicComparer
 {
     private ConversionRules _rules = ConversionRules.Default;
 

@@ -23,7 +23,7 @@ namespace Saxon.Serialize;
 /// Java's <c>escapeURL</c> takes a configuration it doesn't use; the port's
 /// <see cref="EscapeUrl"/> doesn't.
 /// </remarks>
-public class HtmlUriEscaper(IReceiver nextReceiver) : ProxyReceiver(nextReceiver)
+internal class HtmlUriEscaper(IReceiver nextReceiver) : ProxyReceiver(nextReceiver)
 {
     // two sets, so as not to build "element+attribute" for most attributes
     private static readonly HtmlTagHashSet UrlAttributes = new(47);

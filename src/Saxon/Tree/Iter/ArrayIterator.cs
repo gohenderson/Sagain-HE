@@ -15,7 +15,7 @@ namespace Saxon.Tree.Iter;
 /// An iterator over a slice of an array of items. (Java <c>ArrayIterator</c>; the concrete
 /// class is <see cref="ArrayIterator{T}"/>, Java <c>ArrayIterator.Of</c>.)
 /// </summary>
-public abstract class ArrayIterator : IFocusIterator, ILastPositionFinder, ILookaheadIterator,
+internal abstract class ArrayIterator : IFocusIterator, ILastPositionFinder, ILookaheadIterator,
     IGroundedIterator, IReversibleIterator
 {
     /// <summary>The position in the array of the next item to read, counting from 0.</summary>
@@ -80,7 +80,7 @@ public abstract class ArrayIterator : IFocusIterator, ILastPositionFinder, ILook
 /// slice twice, and fails after the end (SAXON-BUGS.md).
 /// </remarks>
 /// <typeparam name="T">The type of the items.</typeparam>
-public class ArrayIterator<T> : ArrayIterator
+internal class ArrayIterator<T> : ArrayIterator
     where T : class, IItem
 {
     /// <summary>An iterator over all the items of an array, which it holds without copying.</summary>

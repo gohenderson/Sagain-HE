@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>A sorted sequence: the expression made by <c>xsl:sort</c> in <c>xsl:for-each</c> and <c>xsl:apply-templates</c>.</summary>
-public class SortExpression : Expression, ISortKeyEvaluator
+internal class SortExpression : Expression, ISortKeyEvaluator
 {
     private readonly Operand _selectOp;
     private readonly Operand _sortOp;

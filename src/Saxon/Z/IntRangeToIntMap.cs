@@ -19,7 +19,7 @@ namespace Saxon.Z;
 /// <c>keyIterator()</c>. Java's <c>put</c> and <c>remove</c>,
 /// which only throw, are left out.
 /// </remarks>
-public class IntRangeToIntMap
+internal class IntRangeToIntMap
 {
     private int[] _startPoints;
     private int[] _endPoints;

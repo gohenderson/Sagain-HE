@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Type;
 
 /// <summary>A register of the built-in schema types, by fingerprint and by local name.</summary>
-public static class BuiltInType
+internal static class BuiltInType
 {
     private static readonly Dictionary<int, ISchemaType> Lookup = new(100);
     private static readonly Dictionary<string, ISchemaType> LookupByLocalName = new(100);

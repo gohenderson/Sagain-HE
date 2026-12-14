@@ -12,7 +12,7 @@ using Saxon.Type;
 namespace Saxon.Pattern;
 
 /// <summary>The pattern <c>P1 except P2</c>, which matches what the first operand matches and the second doesn't.</summary>
-public class ExceptPattern : VennPattern
+internal class ExceptPattern : VennPattern
 {
     /// <summary>Creates the pattern.</summary>
     /// <param name="p1">The first operand.</param>

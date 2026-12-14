@@ -17,7 +17,7 @@ namespace Saxon.Functions;
 /// a literal URI at compile time (<c>Feature.PRE_EVALUATE_DOC_FUNCTION</c>, off by default)
 /// isn't ported: the document is always read when the call is evaluated.
 /// </remarks>
-public class Doc : SystemFunction
+internal class Doc : SystemFunction
 {
     /// <inheritdoc/>
     public override int GetCardinality(Expression[] args)

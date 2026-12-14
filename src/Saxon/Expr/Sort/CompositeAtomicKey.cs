@@ -8,7 +8,7 @@
 namespace Saxon.Expr.Sort;
 
 /// <summary>The match key of a composite grouping key: equal when the match keys of its values are equal.</summary>
-public sealed class CompositeAtomicKey : IEquatable<CompositeAtomicKey>
+internal sealed class CompositeAtomicKey : IEquatable<CompositeAtomicKey>
 {
     private readonly List<IAtomicMatchKey> _keys;
 

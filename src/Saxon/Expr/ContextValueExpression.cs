@@ -20,7 +20,7 @@ namespace Saxon.Expr;
 /// XPath 4.0's <c>Parcel</c> (a context value holding a sequence) isn't ported, so the context
 /// value is always a single item or absent. Not ported: streaming.
 /// </remarks>
-public class ContextValueExpression : Expression
+internal class ContextValueExpression : Expression
 {
     /// <inheritdoc/>
     public override string ExpressionName => "dott";

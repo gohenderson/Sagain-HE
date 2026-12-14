@@ -31,7 +31,7 @@ namespace Saxon.Expr.Sort;
 /// is the comparer's, as with any sort.
 /// </para>
 /// </remarks>
-public static class NodeRunSort
+internal static class NodeRunSort
 {
     // A run that wins this many times in a row is searched for its next block.
     private const int MinGallop = 7;

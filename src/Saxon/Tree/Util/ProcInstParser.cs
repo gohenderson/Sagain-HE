@@ -18,7 +18,7 @@ namespace Saxon.Tree.Util;
 /// with an XML parser that isn't namespace-aware. The Java keeps a pool of SAX parsers; the port
 /// makes an <see cref="XmlTextReader"/> each time, which reads no DTD and fetches nothing.
 /// </remarks>
-public static class ProcInstParser
+internal static class ProcInstParser
 {
     /// <summary>
     /// Gets a pseudo-attribute. This is useful only if the processing instruction's data uses

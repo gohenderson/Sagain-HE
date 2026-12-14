@@ -13,7 +13,7 @@ namespace Saxon.Type.GNode;
 /// <summary>
 /// The base of the node types that match XML nodes (not JNodes). (Java <c>XNodeType</c>.)
 /// </summary>
-public abstract class XNodeType : GNodeType
+internal abstract class XNodeType : GNodeType
 {
     /// <summary><see cref="Om.Genre.XNode"/>.</summary>
     public override Genre Genre => Genre.XNode;

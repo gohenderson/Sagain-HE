@@ -19,7 +19,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Instruct;
 
 /// <summary>An instruction that constructs an attribute whose name is computed (XQuery's <c>attribute {name} {...}</c>).</summary>
-public sealed class ComputedAttribute : AttributeCreator
+internal sealed class ComputedAttribute : AttributeCreator
 {
     private readonly Operand _nameOp;
     private Operand? _namespaceOp;

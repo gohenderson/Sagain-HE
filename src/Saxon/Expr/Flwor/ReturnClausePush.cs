@@ -13,7 +13,7 @@ namespace Saxon.Expr.Flwor;
 /// <remarks>Not ported: <c>close</c>, which does nothing, as <see cref="TuplePush.Close"/> does.</remarks>
 /// <param name="outputter">The outputter.</param>
 /// <param name="returnExpr">The <c>return</c> expression, elaborated for push mode.</param>
-public sealed class ReturnClausePush(IOutputter outputter, PushEvaluator returnExpr) : TuplePush(outputter)
+internal sealed class ReturnClausePush(IOutputter outputter, PushEvaluator returnExpr) : TuplePush(outputter)
 {
     /// <inheritdoc/>
     public override void ProcessTuple(IXPathContext context) => Expression.DispatchTailCall(returnExpr(Outputter, context));

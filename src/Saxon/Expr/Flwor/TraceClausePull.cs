@@ -11,7 +11,7 @@ namespace Saxon.Expr.Flwor;
 /// <param name="base">The stream of the clause traced.</param>
 /// <param name="traceClause">The trace clause.</param>
 /// <param name="baseClause">The clause traced.</param>
-public sealed class TraceClausePull(TuplePull @base, TraceClause traceClause, Clause baseClause) : TuplePull
+internal sealed class TraceClausePull(TuplePull @base, TraceClause traceClause, Clause baseClause) : TuplePull
 {
     /// <inheritdoc/>
     public override bool NextTuple(IXPathContext context)

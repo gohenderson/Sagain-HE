@@ -17,7 +17,7 @@ using Saxon.Type;
 namespace Saxon.Pattern;
 
 /// <summary>A pattern with a predicate, <c>P[E]</c>, other than a positional one.</summary>
-public class BasePatternWithPredicate : MatchPattern, IPatternWithPredicate
+internal class BasePatternWithPredicate : MatchPattern, IPatternWithPredicate
 {
     private readonly Operand _basePatternOp;
     private readonly Operand _predicateOp;

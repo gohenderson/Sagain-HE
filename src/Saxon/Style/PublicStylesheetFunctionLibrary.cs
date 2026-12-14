@@ -17,7 +17,7 @@ namespace Saxon.Style;
 /// A function library that gives access to the public and final functions of another library
 /// of stylesheet functions: <c>xsl:evaluate</c> can call only those.
 /// </summary>
-public class PublicStylesheetFunctionLibrary : IFunctionLibrary
+internal class PublicStylesheetFunctionLibrary : IFunctionLibrary
 {
     private readonly IFunctionLibrary _base;
 

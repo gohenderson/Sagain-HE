@@ -9,7 +9,7 @@ using Saxon.Z;
 namespace Saxon.Regex.CharClass;
 
 /// <summary>A set of characters (code points) in a regular expression.</summary>
-public interface ICharacterClass : IIntPredicateProxy
+internal interface ICharacterClass : IIntPredicateProxy
 {
     /// <summary>
     /// Whether this class and another certainly have no character in common. False means

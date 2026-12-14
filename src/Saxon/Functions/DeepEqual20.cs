@@ -13,7 +13,7 @@ namespace Saxon.Functions;
 /// The function <c>fn:deep-equal()</c> as Saxon-HE registers it: each call is passed to a
 /// <see cref="DeepEqual"/> with the XPath 2.0 and 3.1 rules.
 /// </summary>
-public class DeepEqual20 : CollatingFunctionFixed
+internal class DeepEqual20 : CollatingFunctionFixed
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

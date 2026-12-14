@@ -11,7 +11,7 @@ namespace Saxon.Trans;
 /// this is any Saxon-PE or Saxon-EE feature, such as XPath 4.0 syntax.
 /// </summary>
 /// <remarks>The reason codes are constants here; the Java's are too.</remarks>
-public class LicenseException : Exception
+internal class LicenseException : Exception
 {
     /// <summary>The licence has expired.</summary>
     public const int Expired = 1;

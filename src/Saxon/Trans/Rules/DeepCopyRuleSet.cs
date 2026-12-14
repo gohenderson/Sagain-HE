@@ -18,7 +18,7 @@ namespace Saxon.Trans.Rules;
 /// The built-in rules of <c>on-no-match="deep-copy"</c>: copy any item, with a node's
 /// descendants.
 /// </summary>
-public sealed class DeepCopyRuleSet : IBuiltInRuleSet
+internal sealed class DeepCopyRuleSet : IBuiltInRuleSet
 {
     private static readonly DeepCopyRuleSet InstanceWithCopyNs = new(true);
     private static readonly DeepCopyRuleSet InstanceWithNoCopyNs = new(false);

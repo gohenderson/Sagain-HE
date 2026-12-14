@@ -14,7 +14,7 @@ namespace Saxon.Om;
 /// <see cref="IItem"/> to call (.NET Framework has no default interface methods). An item is
 /// a sequence of one item: itself.
 /// </summary>
-public static class ItemDefaults
+internal static class ItemDefaults
 {
     /// <summary>The string value: the <see cref="IGroundedValue.UnicodeStringValue"/> as a .NET string.</summary>
     /// <param name="item">The item.</param>

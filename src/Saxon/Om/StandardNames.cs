@@ -12,7 +12,7 @@ namespace Saxon.Om;
 /// Well-known names (XSLT elements and attributes, XML Schema types and elements, xml: and
 /// xsi: attributes) and their fixed fingerprints: small integers, 128 to a namespace.
 /// </summary>
-public static class StandardNames
+internal static class StandardNames
 {
     private const int DfltNs = 0;
     private const int XslNs = 1;

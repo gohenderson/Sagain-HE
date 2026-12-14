@@ -15,7 +15,7 @@ namespace Saxon.Functions.Hof;
 /// The function <c>fn:for-each-pair()</c> (formerly <c>fn:map-pairs()</c>), a standard function
 /// in XQuery 3.0.
 /// </summary>
-public class ForEachPairFn : SystemFunction
+internal class ForEachPairFn : SystemFunction
 {
     /// <summary>The result item type: the result item type of the function argument, where known.</summary>
     /// <param name="args">The actual arguments.</param>

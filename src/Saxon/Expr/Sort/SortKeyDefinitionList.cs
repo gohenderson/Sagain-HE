@@ -12,7 +12,7 @@ namespace Saxon.Expr.Sort;
 
 /// <summary>The sort keys of a sort, held as one operand.</summary>
 /// <param name="sortKeyDefinitions">The sort keys, most significant first.</param>
-public class SortKeyDefinitionList(SortKeyDefinition[] sortKeyDefinitions) : PseudoExpression, IEnumerable<SortKeyDefinition>
+internal class SortKeyDefinitionList(SortKeyDefinition[] sortKeyDefinitions) : PseudoExpression, IEnumerable<SortKeyDefinition>
 {
     private readonly SortKeyDefinition[] _sortKeyDefinitions = sortKeyDefinitions ?? throw new ArgumentNullException(nameof(sortKeyDefinitions));
 

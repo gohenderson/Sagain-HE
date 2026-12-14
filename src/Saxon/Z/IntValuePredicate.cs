@@ -7,7 +7,7 @@
 namespace Saxon.Z;
 
 /// <summary>A predicate true for one int.</summary>
-public sealed class IntValuePredicate(int target) : IIntPredicateProxy
+internal sealed class IntValuePredicate(int target) : IIntPredicateProxy
 {
     /// <inheritdoc/>
     public bool Test(int value) => value == target;

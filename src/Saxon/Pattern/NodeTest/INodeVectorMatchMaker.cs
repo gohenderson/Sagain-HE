@@ -12,7 +12,7 @@ namespace Saxon.Pattern.NodeTest;
 /// A node predicate that can test nodes of a tree held as arrays (the tiny tree) by their
 /// node numbers, without making node objects. (Java <c>NodeVectorMatchMaker</c>.)
 /// </summary>
-public interface INodeVectorMatchMaker
+internal interface INodeVectorMatchMaker
 {
     /// <summary>
     /// A function that tests a node of <paramref name="tree"/> by its node number. It must

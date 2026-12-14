@@ -17,7 +17,7 @@ namespace Saxon.Resource;
 /// Reads a <c>data:</c> URI (RFC 2397) as a resource: base64 content as binary, other content as
 /// text. (Java <c>DataURIScheme</c>.)
 /// </summary>
-public static class DataURIScheme
+internal static class DataURIScheme
 {
     /// <summary>Makes the resource that a <c>data:</c> URI holds.</summary>
     /// <param name="uri">The URI.</param>

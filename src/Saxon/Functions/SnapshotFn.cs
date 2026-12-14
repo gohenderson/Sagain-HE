@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// <c>closeAncestors</c>, <c>makeAncestorList</c>) and <c>getStreamerName</c>, used for
 /// streaming.
 /// </remarks>
-public class SnapshotFn : SystemFunction
+internal class SnapshotFn : SystemFunction
 {
     /// <inheritdoc/>
     public override int GetCardinality(Expression[] args) =>

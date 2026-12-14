@@ -16,7 +16,7 @@ namespace Saxon.Functions;
 /// The XSLT function <c>current-group()</c>. A static call becomes a
 /// <see cref="CurrentGroupCall"/>; a dynamic call fails before XSLT 4.0.
 /// </summary>
-public class CurrentGroup : ContextAccessorFunction
+internal class CurrentGroup : ContextAccessorFunction
 {
     /// <inheritdoc/>
     public override Expression MakeFunctionCall(params Expression[] arguments) => new CurrentGroupCall();

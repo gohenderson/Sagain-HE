@@ -17,7 +17,7 @@ namespace Saxon.Tree.Iter;
 /// Not ported yet: <c>setRoleDiagnostic</c>, which adds what was being atomized to an error
 /// message.
 /// </remarks>
-public class AtomizingIterator : IAtomicIterator
+internal class AtomizingIterator : IAtomicIterator
 {
     private readonly ISequenceIterator _base;
     private IAtomicSequence? _currentValue;

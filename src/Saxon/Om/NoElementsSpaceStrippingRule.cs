@@ -10,7 +10,7 @@ using Saxon.Type;
 namespace Saxon.Om;
 
 /// <summary>A rule that strips whitespace from no elements. (Java <c>NoElementsSpaceStrippingRule</c>.)</summary>
-public sealed class NoElementsSpaceStrippingRule : ISpaceStrippingRule
+internal sealed class NoElementsSpaceStrippingRule : ISpaceStrippingRule
 {
     private NoElementsSpaceStrippingRule()
     {

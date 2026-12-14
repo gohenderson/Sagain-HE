@@ -12,6 +12,6 @@ namespace Saxon.Style;
 /// A top-level element in a stylesheet that isn't in the XSLT namespace: user-defined data,
 /// ignored by the compiler. (Java <c>DataElement</c>.)
 /// </summary>
-public class DataElement : ElementImpl
+internal class DataElement : ElementImpl
 {
 }

@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Tree.Wrapper;
 
 /// <summary>Makes a wrapper for a node. (Java <c>WrappingFunction</c>.)</summary>
-public interface IWrappingFunction
+internal interface IWrappingFunction
 {
     /// <summary>Wraps a node.</summary>
     /// <param name="node">The node to wrap.</param>

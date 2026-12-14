@@ -19,7 +19,7 @@ namespace Saxon.Ma.Map;
 /// Builds a map from key-value pairs added one at a time, choosing the representation when the
 /// map is complete.
 /// </summary>
-public class GeneralMapBuilder
+internal class GeneralMapBuilder
 {
     private bool _allStrings = true;
 

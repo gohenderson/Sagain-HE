@@ -18,7 +18,7 @@ namespace Saxon.Type.Coercion;
 /// matches a function-type alternative. Only XPath 4.0's choice types can have one, and XPath
 /// 4.0 needs Saxon-PE (ARCHITECTURE.md).
 /// </remarks>
-public sealed class ChoiceCoercionPlan : AtomicCoercionPlan
+internal sealed class ChoiceCoercionPlan : AtomicCoercionPlan
 {
     private readonly int _version;
 

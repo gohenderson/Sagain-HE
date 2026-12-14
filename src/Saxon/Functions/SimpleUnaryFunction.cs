@@ -19,7 +19,7 @@ namespace Saxon.Functions;
 /// <param name="lambda">What the function does with its argument.</param>
 /// <param name="argumentType">Its argument's type.</param>
 /// <param name="resultType">Its result type.</param>
-public class SimpleUnaryFunction(Func<ISequence, ISequence> lambda, SequenceType argumentType, SequenceType resultType)
+internal class SimpleUnaryFunction(Func<ISequence, ISequence> lambda, SequenceType argumentType, SequenceType resultType)
     : AbstractFunction
 {
     private readonly Func<ISequence, ISequence> _lambda = lambda ?? throw new ArgumentNullException(nameof(lambda));

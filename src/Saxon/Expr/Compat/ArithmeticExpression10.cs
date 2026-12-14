@@ -21,7 +21,7 @@ namespace Saxon.Expr.Compat;
 /// keep their XPath 2.0 arithmetic.
 /// </summary>
 /// <remarks>Evaluation uses <see cref="ArithmeticExpression"/>'s elaborator, as in the Java.</remarks>
-public class ArithmeticExpression10 : ArithmeticExpression, ICallable
+internal class ArithmeticExpression10 : ArithmeticExpression, ICallable
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="p0">The first operand.</param>

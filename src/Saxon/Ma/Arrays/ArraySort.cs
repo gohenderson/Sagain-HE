@@ -18,7 +18,7 @@ namespace Saxon.Ma.Arrays;
 /// unwraps them; the port sorts the members themselves, calling the key function on each
 /// member as the Java does after unwrapping its parcel.
 /// </remarks>
-public class ArraySort : ArrayFunctionSet.ArrayGeneratingFunction
+internal class ArraySort : ArrayFunctionSet.ArrayGeneratingFunction
 {
     /// <summary>The array, with its members sorted by the key function's values (atomized members by default) under the collation.</summary>
     /// <param name="context">The dynamic context.</param>

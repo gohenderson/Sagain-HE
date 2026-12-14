@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Json;
 
 /// <summary>The function <c>fn:json-doc()</c>: <c>parse-json()</c> of a text resource, read as <c>unparsed-text()</c> reads it.</summary>
-public class JsonDoc : SystemFunction
+internal class JsonDoc : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

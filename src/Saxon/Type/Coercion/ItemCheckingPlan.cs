@@ -10,7 +10,7 @@ namespace Saxon.Type.Coercion;
 
 /// <summary>A coercion plan that only checks that each item matches the required type.</summary>
 /// <remarks>JNodes (an XPath 4.0 feature) aren't ported, so the Java's branch for them is left out.</remarks>
-public sealed class ItemCheckingPlan : CoercionPlan
+internal sealed class ItemCheckingPlan : CoercionPlan
 {
     /// <summary>The shared instance.</summary>
     public static ItemCheckingPlan Instance { get; } = new();

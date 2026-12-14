@@ -16,7 +16,7 @@ namespace Saxon.Expr.Sort;
 /// The groups of <c>group-by</c>: every group is formed when the iterator is made, in the order
 /// of the first appearance of each key.
 /// </summary>
-public class GroupByIterator : IGroupIterator, ILastPositionFinder, ILookaheadIterator
+internal class GroupByIterator : IGroupIterator, ILastPositionFinder, ILookaheadIterator
 {
     private readonly ISequenceIterator _population;
     private readonly IStringCollator? _collator;

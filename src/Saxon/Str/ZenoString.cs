@@ -20,7 +20,7 @@ namespace Saxon.Str;
 /// 2021. The Java's unused private alternatives (<c>consolidate</c>, <c>consolidate1</c>) and
 /// diagnostics that print to <c>System.err</c> aren't ported.
 /// </remarks>
-public class ZenoString : UnicodeString
+internal class ZenoString : UnicodeString
 {
     private List<UnicodeString> _segments = [];
     private List<long> _offsets = [];

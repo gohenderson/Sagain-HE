@@ -12,7 +12,7 @@ namespace Saxon.Expr.Elab;
 /// The elaborator for instructions that construct elements and documents: they are evaluated
 /// in push mode, and pull and item evaluation run the push function into a <see cref="SequenceCollector"/>.
 /// </summary>
-public abstract class ComplexNodePushElaborator : FallbackElaborator
+internal abstract class ComplexNodePushElaborator : FallbackElaborator
 {
     /// <inheritdoc/>
     public override PullEvaluator ElaborateForPull()

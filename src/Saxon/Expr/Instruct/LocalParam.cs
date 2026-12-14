@@ -233,7 +233,7 @@ public sealed class LocalParam : Instruction, ILocalBinding
     public override Elaborator GetElaborator() => new LocalParamElaborator();
 
     /// <summary>Elaborates a parameter: a push function that sets the parameter's slot.</summary>
-    public sealed class LocalParamElaborator : PushElaborator
+    internal sealed class LocalParamElaborator : PushElaborator
     {
         /// <inheritdoc/>
         public override PushEvaluator ElaborateForPush()

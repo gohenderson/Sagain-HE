@@ -27,7 +27,7 @@ namespace Saxon.Expr;
 /// Not ported: JNodes (XPath 4.0) and schema-typed content beyond untyped and simple types
 /// (Saxon-EE).
 /// </remarks>
-public sealed class Atomizer : UnaryExpression
+internal sealed class Atomizer : UnaryExpression
 {
     /// <summary>Node kinds whose typed value is always a string.</summary>
     public static readonly UType StringKinds = UType.Namespace.Union(UType.Comment).Union(UType.Pi);

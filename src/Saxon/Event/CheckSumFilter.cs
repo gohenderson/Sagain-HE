@@ -23,7 +23,7 @@ namespace Saxon.Event;
 /// <remarks>Files from Saxon 12.5 on must have a correct digest as well as a correct checksum.
 /// The Java also accepts any checksum when the system property <c>saxon-checksum</c> is
 /// <c>skip</c>; the port has no system properties, so it doesn't.</remarks>
-public class CheckSumFilter : ProxyReceiver
+internal class CheckSumFilter : ProxyReceiver
 {
     /// <summary>The target of the checksum processing instruction.</summary>
     public const string Sigma = "Σ";

@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:include</c> or <c>xsl:import</c> declaration.</summary>
-public abstract class XSLGeneralIncorporate : StyleElement
+internal abstract class XSLGeneralIncorporate : StyleElement
 {
     private string? _href;
 

@@ -13,4 +13,4 @@ namespace Saxon.Expr;
 /// applies (Java's functional interface, a delegate here).
 /// </summary>
 /// <param name="item">The item.</param>
-public delegate IItem? ItemMappingFunction(IItem item);
+internal delegate IItem? ItemMappingFunction(IItem item);

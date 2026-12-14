@@ -12,7 +12,7 @@ using Saxon.Type;
 namespace Saxon.Event;
 
 /// <summary>Sends every event to two receivers.</summary>
-public class TeeOutputter : SequenceReceiver
+internal class TeeOutputter : SequenceReceiver
 {
     /// <summary>Makes the tee.</summary>
     /// <param name="seq1">The first receiver.</param>

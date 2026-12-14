@@ -28,7 +28,7 @@ namespace Saxon.Expr;
 /// <c>StackOverflowError</c> to raise SXLM0001, .NET can't catch a stack overflow, so the
 /// call checks there is stack left before calling, and raises SXLM0001 when there isn't.
 /// </remarks>
-public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponentInvocation, IContextOriginator
+internal class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponentInvocation, IContextOriginator
 {
     /// <summary>Not a tail call.</summary>
     public const int NotTailCall = 0;

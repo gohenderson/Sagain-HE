@@ -7,6 +7,6 @@
 namespace Saxon.Functions;
 
 /// <summary>The base class of the functions that act on a whole sequence, such as <c>exists()</c> and <c>empty()</c>.</summary>
-public abstract class Aggregate : SystemFunction
+internal abstract class Aggregate : SystemFunction
 {
 }

@@ -9,7 +9,7 @@ using Saxon.Z;
 namespace Saxon.Regex.CharClass;
 
 /// <summary>A character class of one code point.</summary>
-public class SingletonCharacterClass(int codepoint) : ICharacterClass
+internal class SingletonCharacterClass(int codepoint) : ICharacterClass
 {
     /// <inheritdoc/>
     public bool Test(int value) => value == Codepoint;

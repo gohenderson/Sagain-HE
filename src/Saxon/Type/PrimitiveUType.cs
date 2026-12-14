@@ -108,7 +108,7 @@ public enum PrimitiveUType
 /// The Java enum's methods: C# enums can't have them. New in the port, from
 /// <c>PrimitiveUType.java</c>.
 /// </summary>
-public static class PrimitiveUTypeExtensions
+internal static class PrimitiveUTypeExtensions
 {
     /// <summary>The bit for this type in a <see cref="UType"/> (Java <c>getBit()</c>).</summary>
     public static int GetBit(this PrimitiveUType type) => (int)type;

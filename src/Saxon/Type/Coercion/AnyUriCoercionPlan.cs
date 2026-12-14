@@ -9,7 +9,7 @@ using Saxon.Value;
 namespace Saxon.Type.Coercion;
 
 /// <summary>The coercion plan for <c>xs:anyURI</c>: strings are promoted (Java <c>AnyURICoercionPlan</c>).</summary>
-public sealed class AnyUriCoercionPlan : AtomicCoercionPlan
+internal sealed class AnyUriCoercionPlan : AtomicCoercionPlan
 {
     /// <summary>The shared instance.</summary>
     public static new AnyUriCoercionPlan Instance { get; } = new();

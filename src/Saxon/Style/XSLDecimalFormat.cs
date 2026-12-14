@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:decimal-format</c> declaration.</summary>
-public class XSLDecimalFormat : StyleElement
+internal class XSLDecimalFormat : StyleElement
 {
     private readonly Dictionary<string, UnicodeString> _decimalProperties = new(10);
     private bool _prepared;

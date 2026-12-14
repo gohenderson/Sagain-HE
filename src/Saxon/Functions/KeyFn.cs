@@ -25,7 +25,7 @@ namespace Saxon.Functions;
 /// when the origin isn't the document node; it then finds the same nodes by the general route,
 /// as this port does directly.
 /// </remarks>
-public class KeyFn : SystemFunction, IStatefulSystemFunction
+internal class KeyFn : SystemFunction, IStatefulSystemFunction
 {
     private KeyDefinitionSet? _staticKeySet;
 

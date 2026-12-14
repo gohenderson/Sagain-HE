@@ -22,7 +22,7 @@ namespace Saxon.Trace;
 /// traceable line of the stylesheet or query is executed, and at the end writes an XML report
 /// with a <c>T</c> element for each line, executed or not.
 /// </summary>
-public class CoverageTraceListener : ITraceListener
+internal class CoverageTraceListener : ITraceListener
 {
     private Configuration? _config;
     private readonly Dictionary<string, CoverageRecord> _histograms = [];

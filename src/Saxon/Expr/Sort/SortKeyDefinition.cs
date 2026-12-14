@@ -21,7 +21,7 @@ namespace Saxon.Expr.Sort;
 /// values first or last). XQuery's <c>order by</c> makes these; so does XSLT's
 /// <c>xsl:sort</c>, with its data types (<c>text</c> and <c>number</c>).
 /// </summary>
-public class SortKeyDefinition : PseudoExpression
+internal class SortKeyDefinition : PseudoExpression
 {
     private readonly int _specVersion;
     private Operand? _sortKey;

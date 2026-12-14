@@ -22,7 +22,7 @@ namespace Saxon.Functions;
 /// <c>adjustToDecimal</c> and sub-picture class, are hints, not code to port: the port keeps the
 /// Java's code, so the results are the Java's.
 /// </remarks>
-public class FormatNumber : SystemFunction, IStatefulSystemFunction
+internal class FormatNumber : SystemFunction, IStatefulSystemFunction
 {
     private StructuredQName? _decimalFormatName; // null for the default format
     private UnicodeString? _picture;

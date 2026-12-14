@@ -19,7 +19,7 @@ namespace Saxon.Trans.Rules;
 /// </summary>
 /// <remarks>The warning goes to the configuration's logger, where the Java sends it to the
 /// controller's error reporter.</remarks>
-public sealed class RuleSetWithWarnings : IBuiltInRuleSet
+internal sealed class RuleSetWithWarnings : IBuiltInRuleSet
 {
     /// <summary>Creates the rule set.</summary>
     /// <param name="baseRuleSet">The rule set that processes the items.</param>

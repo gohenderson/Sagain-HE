@@ -13,7 +13,7 @@ namespace Saxon.Expr.Flwor;
 
 /// <summary>A FLWOR clause as the trace listener sees it.</summary>
 /// <param name="clause">The clause.</param>
-public class ClauseInfo(Clause clause) : ITraceable
+internal class ClauseInfo(Clause clause) : ITraceable
 {
     /// <summary>The clause.</summary>
     public Clause Clause { get; } = clause ?? throw new ArgumentNullException(nameof(clause));

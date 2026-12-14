@@ -10,14 +10,14 @@ namespace Saxon.Z;
 /// A test on an int (Java <c>IntPredicateProxy</c>, which stands in for
 /// <c>java.util.function.IntPredicate</c> in Saxon's C# build too).
 /// </summary>
-public interface IIntPredicateProxy
+internal interface IIntPredicateProxy
 {
     /// <summary>Whether the int satisfies the predicate.</summary>
     bool Test(int value);
 }
 
 /// <summary>Java's default methods of <c>IntPredicateProxy</c>.</summary>
-public static class IntPredicateProxyExtensions
+internal static class IntPredicateProxyExtensions
 {
     /// <summary>A predicate true where this one or the other is.</summary>
     public static IIntPredicateProxy Union(this IIntPredicateProxy predicate, IIntPredicateProxy other)

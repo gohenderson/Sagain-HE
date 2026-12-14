@@ -11,7 +11,7 @@ using Saxon.Trace;
 namespace Saxon.Expr.Flwor;
 
 /// <summary>A <c>where</c> clause of a FLWOR expression.</summary>
-public class WhereClause : Clause
+internal class WhereClause : Clause
 {
     private readonly Operand _predicateOp;
     private BooleanEvaluator? _predicateEvaluator;

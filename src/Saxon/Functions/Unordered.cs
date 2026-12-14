@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:unordered()</c>: a call on it is its argument.</summary>
-public class Unordered : SystemFunction
+internal class Unordered : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments) =>

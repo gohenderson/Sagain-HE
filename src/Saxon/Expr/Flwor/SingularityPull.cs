@@ -7,7 +7,7 @@
 namespace Saxon.Expr.Flwor;
 
 /// <summary>The stream of one empty tuple, which the first clause of a FLWOR expression reads.</summary>
-public sealed class SingularityPull : TuplePull
+internal sealed class SingularityPull : TuplePull
 {
     private bool _done;
 

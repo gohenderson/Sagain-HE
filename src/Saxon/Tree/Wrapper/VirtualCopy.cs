@@ -22,7 +22,7 @@ namespace Saxon.Tree.Wrapper;
 /// identity, without copying anything. Each node of the copy wraps the node it copies. Used by
 /// <c>fn:copy-of</c> and <c>fn:snapshot</c>.
 /// </summary>
-public class VirtualCopy : INodeInfo
+internal class VirtualCopy : INodeInfo
 {
     private protected Func<string?> _systemIdSupplier;
     private protected readonly INodeInfo _original;

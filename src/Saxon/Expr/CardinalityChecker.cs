@@ -20,7 +20,7 @@ namespace Saxon.Expr;
 /// <summary>Checks at run time that a sequence has the required cardinality (number of items).</summary>
 /// <remarks>Not ported: <c>process</c> (push evaluation goes through the
 /// elaborator).</remarks>
-public sealed class CardinalityChecker : UnaryExpression
+internal sealed class CardinalityChecker : UnaryExpression
 {
     private readonly int _requiredCardinality;
     private readonly Func<RoleDiagnostic> _roleSupplier;

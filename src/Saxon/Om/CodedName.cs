@@ -10,7 +10,7 @@ namespace Saxon.Om;
 /// A node name held as a fingerprint, a prefix and the <see cref="NamePool"/> the fingerprint
 /// comes from.
 /// </summary>
-public class CodedName : INodeName, IEquatable<INodeName>
+internal class CodedName : INodeName, IEquatable<INodeName>
 {
     private readonly int _fingerprint;
     private readonly string _prefix;

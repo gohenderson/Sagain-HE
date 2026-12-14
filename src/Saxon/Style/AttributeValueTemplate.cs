@@ -18,7 +18,7 @@ namespace Saxon.Style;
 /// Compiles an attribute value template (or a text value template, or a shadow attribute): a
 /// string with XPath expressions in curly braces.
 /// </summary>
-public static class AttributeValueTemplate
+internal static class AttributeValueTemplate
 {
     /// <summary>Compiles a value template into an expression that gives its string value.</summary>
     /// <param name="avt">The template.</param>

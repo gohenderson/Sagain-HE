@@ -28,7 +28,7 @@ namespace Saxon.Event;
 /// style parser; the port has no SAX sources.
 /// </remarks>
 /// <param name="next">The receiver to pass events on to (usually a <see cref="Sink"/>).</param>
-public class PIGrabber(IReceiver next) : ProxyReceiver(next)
+internal class PIGrabber(IReceiver next) : ProxyReceiver(next)
 {
     private const string StartMarker = "#start#";
 

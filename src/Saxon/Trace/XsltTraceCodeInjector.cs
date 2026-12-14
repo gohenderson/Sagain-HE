@@ -15,7 +15,7 @@ using Saxon.Tree;
 namespace Saxon.Trace;
 
 /// <summary>The code injector for XSLT: traces instructions and the expressions written in the stylesheet.</summary>
-public class XsltTraceCodeInjector : TraceCodeInjector
+internal class XsltTraceCodeInjector : TraceCodeInjector
 {
     /// <inheritdoc/>
     protected override bool IsApplicable(Expression exp)

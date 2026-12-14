@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Elab;
 
 /// <summary>Evaluates an expression eagerly, by reading its iterator into a grounded value.</summary>
-public sealed class EagerPullEvaluator(PullEvaluator select) : ISequenceEvaluator
+internal sealed class EagerPullEvaluator(PullEvaluator select) : ISequenceEvaluator
 {
     /// <inheritdoc/>
     public ISequence Evaluate(IXPathContext context) => SequenceTool.ToGroundedValue(select(context));

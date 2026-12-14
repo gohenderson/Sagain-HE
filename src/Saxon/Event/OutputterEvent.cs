@@ -15,7 +15,7 @@ namespace Saxon.Event;
 /// An outputter event held for later, as an <see cref="OutputterEventBuffer"/> holds them: each
 /// kind of event is a nested class, and <see cref="Replay"/> sends it to an outputter.
 /// </summary>
-public abstract class OutputterEvent
+internal abstract class OutputterEvent
 {
     /// <summary>Sends the event to an outputter.</summary>
     /// <param name="output">The outputter.</param>

@@ -19,7 +19,7 @@ namespace Saxon.Expr.Instruct;
 /// The base of instructions that construct nodes with no children: text, comment, processing
 /// instruction, namespace and attribute nodes. The value comes from <see cref="Select"/>.
 /// </summary>
-public abstract class SimpleNodeConstructor : Instruction
+internal abstract class SimpleNodeConstructor : Instruction
 {
     /// <summary>Creates the instruction, with an empty value.</summary>
     protected SimpleNodeConstructor()

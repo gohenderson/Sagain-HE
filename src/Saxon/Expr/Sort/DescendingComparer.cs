@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>A comparer that reverses another's order.</summary>
-public class DescendingComparer : IAtomicComparer
+internal class DescendingComparer : IAtomicComparer
 {
     /// <summary>Creates the comparer.</summary>
     /// <param name="base">The comparer to reverse.</param>

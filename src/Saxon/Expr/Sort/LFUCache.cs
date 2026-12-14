@@ -18,7 +18,7 @@ namespace Saxon.Expr.Sort;
 /// </summary>
 /// <typeparam name="TKey">The key type.</typeparam>
 /// <typeparam name="TValue">The value type.</typeparam>
-public class LFUCache<TKey, TValue>
+internal class LFUCache<TKey, TValue>
     where TKey : notnull
     where TValue : class
 {

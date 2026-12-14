@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Functions;
 
 /// <summary>A function, such as <c>sum()</c>, that computes its result by folding its first argument.</summary>
-public abstract class FoldingFunction : SystemFunction
+internal abstract class FoldingFunction : SystemFunction
 {
     /// <summary>The fold for one call.</summary>
     /// <param name="context">The dynamic context.</param>

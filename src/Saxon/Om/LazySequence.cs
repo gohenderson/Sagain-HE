@@ -10,7 +10,7 @@ namespace Saxon.Om;
 /// A sequence over an iterator, which can be read only once: it's for passing a lazily
 /// evaluated sequence to code that reads it once at most. (Java <c>LazySequence</c>.)
 /// </summary>
-public class LazySequence : ISequence
+internal class LazySequence : ISequence
 {
     private readonly ISequenceIterator _iterator;
     private readonly object _lock = new();

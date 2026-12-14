@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:tokenize()</c> with a regular expression and flags.</summary>
-public class Tokenize_3 : RegexFunction
+internal class Tokenize_3 : RegexFunction
 {
     /// <inheritdoc/>
     protected override bool AllowRegexMatchingEmptyString() =>

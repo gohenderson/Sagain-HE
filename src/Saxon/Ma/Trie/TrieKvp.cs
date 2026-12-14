@@ -11,7 +11,7 @@ namespace Saxon.Ma.Trie;
 /// <typeparam name="TKey">The key type.</typeparam>
 /// <typeparam name="TValue">The value type.</typeparam>
 /// <remarks>A class rather than a record, which .NET Framework 4.8 can't compile; equal, as in the Java, when the keys and values are.</remarks>
-public sealed class TrieKvp<TKey, TValue> : IEquatable<TrieKvp<TKey, TValue>>
+internal sealed class TrieKvp<TKey, TValue> : IEquatable<TrieKvp<TKey, TValue>>
 {
     /// <summary>Creates the pair.</summary>
     /// <param name="key">The key.</param>

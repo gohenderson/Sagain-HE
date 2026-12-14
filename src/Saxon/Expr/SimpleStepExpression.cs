@@ -18,7 +18,7 @@ namespace Saxon.Expr;
 /// evaluated directly from that node, without setting the focus.
 /// </summary>
 /// <remarks>XPath 4.0's <c>SelectorTest</c> (for JNodes) and streaming aren't ported.</remarks>
-public sealed class SimpleStepExpression : SlashExpression
+internal sealed class SimpleStepExpression : SlashExpression
 {
     private static readonly OperandRole StepRole =
         new(OperandRole.UsesNewFocus | OperandRole.HigherOrder, OperandUsage.Transmission, SequenceType.AnySequence);

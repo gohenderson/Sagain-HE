@@ -16,7 +16,7 @@ namespace Saxon.Functions;
 /// <c>fn:year-from-date()</c>.
 /// </summary>
 /// <remarks>Java's nested enum <c>AccessorFn.Component</c> is <see cref="AccessorComponent"/>.</remarks>
-public abstract class AccessorFn : ScalarSystemFunction
+internal abstract class AccessorFn : ScalarSystemFunction
 {
     /// <summary>The component that the function gets.</summary>
     public abstract AccessorComponent ComponentId { get; }

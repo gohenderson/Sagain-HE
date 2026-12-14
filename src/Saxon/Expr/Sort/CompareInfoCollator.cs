@@ -13,7 +13,7 @@ namespace Saxon.Expr.Sort;
 
 /// <summary>How much of a difference between strings a <see cref="CompareInfoCollator"/> sees
 /// (Java's <c>Collator</c> strengths).</summary>
-public enum CollationStrength
+internal enum CollationStrength
 {
     /// <summary>Base letters only: case and accents are ignored.</summary>
     Primary,
@@ -36,7 +36,7 @@ public enum CollationStrength
 /// substrings are matched with <see cref="CompareInfo.IndexOf(string, string, CompareOptions)"/>
 /// rather than by walking collation elements.
 /// </summary>
-public sealed class CompareInfoCollator : ISubstringMatcher
+internal sealed class CompareInfoCollator : ISubstringMatcher
 {
     private readonly CompareInfo _compareInfo;
     private readonly CompareOptions _options;

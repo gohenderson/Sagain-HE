@@ -18,7 +18,7 @@ namespace Saxon.Expr.Instruct;
 /// <c>xsl:iterate</c> for the next iteration.
 /// </summary>
 /// <remarks>Streaming isn't ported.</remarks>
-public class NextIteration : Instruction, ITailCallInfo
+internal class NextIteration : Instruction, ITailCallInfo
 {
     private IReadOnlyList<WithParam>? _actualParams;
 

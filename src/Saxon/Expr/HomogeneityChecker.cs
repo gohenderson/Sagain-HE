@@ -19,7 +19,7 @@ namespace Saxon.Expr;
 /// non-nodes, putting nodes into document order. Static type checking usually replaces it with
 /// a <see cref="DocumentSorter"/> or removes it.
 /// </summary>
-public sealed class HomogeneityChecker : UnaryExpression
+internal sealed class HomogeneityChecker : UnaryExpression
 {
     /// <summary>Creates the checker.</summary>
     /// <param name="base">The path expression.</param>

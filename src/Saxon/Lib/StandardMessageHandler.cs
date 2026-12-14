@@ -17,7 +17,7 @@ namespace Saxon.Lib;
 /// with no XML declaration, to the configuration's <see cref="Configuration.Logger"/> unless
 /// another writer is set.
 /// </summary>
-public class StandardMessageHandler
+internal class StandardMessageHandler
 {
     private readonly Configuration _config;
     private readonly object _lock = new();

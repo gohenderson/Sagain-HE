@@ -25,7 +25,7 @@ namespace Saxon.Expr;
 /// expression in the port), update evaluation (XQuery Update) and
 /// <c>checkPermittedContents</c> (schema-aware).
 /// </remarks>
-public class ForExpression : Assignation
+internal class ForExpression : Assignation
 {
     private int _actionCardinality = StaticProperty.AllowsMany;
 

@@ -9,7 +9,7 @@ using System.Collections;
 namespace Saxon.Om;
 
 /// <summary>The attributes of an element that has none. (A Java enum with one value.)</summary>
-public sealed class EmptyAttributeMap : IAttributeMap
+internal sealed class EmptyAttributeMap : IAttributeMap
 {
     private EmptyAttributeMap()
     {

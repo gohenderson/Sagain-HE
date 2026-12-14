@@ -12,7 +12,7 @@ using Saxon.Type;
 namespace Saxon.Expr;
 
 /// <summary>Drops empty text nodes from the result of an expression.</summary>
-public sealed class EmptyTextNodeRemover : UnaryExpression
+internal sealed class EmptyTextNodeRemover : UnaryExpression
 {
     /// <summary>Makes the remover.</summary>
     /// <param name="p0">The expression.</param>

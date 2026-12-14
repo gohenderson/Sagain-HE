@@ -16,7 +16,7 @@ namespace Saxon.Style;
 
 /// <summary>An <c>xsl:attribute</c> instruction.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1711", Justification = "The name of the XSLT element, as in the Java")]
-public sealed class XSLAttribute : XSLLeafNodeConstructor
+internal sealed class XSLAttribute : XSLLeafNodeConstructor
 {
     private Expression? _attributeName;
     private Expression? _separator;

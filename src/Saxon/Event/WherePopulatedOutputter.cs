@@ -20,7 +20,7 @@ namespace Saxon.Event;
 /// empty (see <see cref="WherePopulated.IsDeemedEmpty"/>), holding back a top-level element or
 /// document's start tag until its first content arrives, and dropping the node if none does.
 /// </summary>
-public class WherePopulatedOutputter : ProxyOutputter
+internal class WherePopulatedOutputter : ProxyOutputter
 {
     private int _level;
     private bool _pendingStartTag;

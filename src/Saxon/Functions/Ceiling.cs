@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:ceiling()</c>.</summary>
-public sealed class Ceiling : ScalarSystemFunction
+internal sealed class Ceiling : ScalarSystemFunction
 {
     /// <inheritdoc/>
     public override AtomicValue? Evaluate(IItem arg, IXPathContext context) => ((NumericValue)arg).Ceiling();

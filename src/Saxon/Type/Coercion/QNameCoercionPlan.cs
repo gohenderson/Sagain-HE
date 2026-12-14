@@ -12,7 +12,7 @@ namespace Saxon.Type.Coercion;
 /// The coercion plan for <c>xs:QName</c> and <c>xs:NOTATION</c>: untyped values can't be
 /// converted implicitly (XPTY0117).
 /// </summary>
-public sealed class QNameCoercionPlan : AtomicCoercionPlan
+internal sealed class QNameCoercionPlan : AtomicCoercionPlan
 {
     /// <summary>The shared instance.</summary>
     public static new QNameCoercionPlan Instance { get; } = new();

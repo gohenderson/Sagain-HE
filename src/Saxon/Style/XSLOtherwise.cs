@@ -9,7 +9,7 @@ using Saxon.Expr;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:otherwise</c> element, within <c>xsl:choose</c>.</summary>
-public class XSLOtherwise : StyleElement
+internal class XSLOtherwise : StyleElement
 {
     private Expression? _select;
 

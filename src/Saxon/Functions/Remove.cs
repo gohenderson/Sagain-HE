@@ -13,7 +13,7 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:remove()</c>.</summary>
 /// <remarks>Java's <c>IntSet</c> of positions is a <see cref="HashSet{T}"/>.</remarks>
-public class Remove : SystemFunction
+internal class Remove : SystemFunction
 {
     /// <inheritdoc/>
     /// <remarks>

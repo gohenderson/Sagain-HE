@@ -27,7 +27,7 @@ namespace Saxon.Lib;
 /// when the wrapper is made, where the Java reads it through (Java override not needed:
 /// <c>setSystemId</c>, <c>getSystemId</c>, the inherited property does it).
 /// </remarks>
-public sealed class AugmentedSource : Source
+internal sealed class AugmentedSource : Source
 {
     private readonly List<FilterFactory> _filters = [];
 

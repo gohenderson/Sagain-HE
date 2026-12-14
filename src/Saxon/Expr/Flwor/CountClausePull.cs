@@ -11,7 +11,7 @@ namespace Saxon.Expr.Flwor;
 /// <summary>The tuple stream of a <c>count</c> clause: each tuple of the base stream, numbered from 1.</summary>
 /// <param name="base">The stream of the clauses before it.</param>
 /// <param name="countClause">The clause.</param>
-public sealed class CountClausePull(TuplePull @base, CountClause countClause) : TuplePull
+internal sealed class CountClausePull(TuplePull @base, CountClause countClause) : TuplePull
 {
     private readonly int _slot = countClause.RangeVariable.LocalSlotNumber;
     private int _count;

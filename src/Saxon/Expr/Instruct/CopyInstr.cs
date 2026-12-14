@@ -29,7 +29,7 @@ namespace Saxon.Expr.Instruct;
 /// validation other than preserve or strip fails. The streaming rewrite in <c>optimize</c> isn't
 /// ported either.
 /// </remarks>
-public class CopyInstr : ElementCreator
+internal class CopyInstr : ElementCreator
 {
     private IItemType _selectItemType = AnyItemType.Instance;
     private IItemType? _resultItemType;

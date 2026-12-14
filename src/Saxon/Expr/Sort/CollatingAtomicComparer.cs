@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>Compares strings using a collation.</summary>
-public sealed class CollatingAtomicComparer : IAtomicComparer, IEquatable<CollatingAtomicComparer>
+internal sealed class CollatingAtomicComparer : IAtomicComparer, IEquatable<CollatingAtomicComparer>
 {
     private readonly IStringCollator _collator;
 

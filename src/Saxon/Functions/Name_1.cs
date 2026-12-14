@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:name()</c> with one argument.</summary>
-public class Name_1 : ScalarSystemFunction
+internal class Name_1 : ScalarSystemFunction
 {
     /// <inheritdoc/>
     public override AtomicValue? Evaluate(IItem arg, IXPathContext context) =>

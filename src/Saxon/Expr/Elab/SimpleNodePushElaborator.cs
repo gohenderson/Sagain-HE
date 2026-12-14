@@ -16,7 +16,7 @@ namespace Saxon.Expr.Elab;
 /// The elaborator for instructions that construct nodes with no children: pull and item
 /// evaluation make a parentless node (an <see cref="Orphan"/>); subclasses give push evaluation.
 /// </summary>
-public abstract class SimpleNodePushElaborator : Elaborator
+internal abstract class SimpleNodePushElaborator : Elaborator
 {
     /// <inheritdoc/>
     public override ISequenceEvaluator Eagerly() => new OptionalItemEvaluator(ElaborateForItem());

@@ -24,7 +24,7 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>The Java has the name computation twice, in <c>getElementName</c> (used by
 /// streaming) and in the push elaborator; the port has the elaborator's only. Not ported: the
 /// schema-aware parts and export.</remarks>
-public class ComputedElement : ElementCreator
+internal class ComputedElement : ElementCreator
 {
     private readonly Operand _nameOp;
     private Operand? _namespaceOp;

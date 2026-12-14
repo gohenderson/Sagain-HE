@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>A built-in function with no arguments whose result is a constant, such as <c>true()</c>.</summary>
-public abstract class ConstantSystemFunction : SystemFunction
+internal abstract class ConstantSystemFunction : SystemFunction
 {
     private readonly IGroundedValue _value;
 

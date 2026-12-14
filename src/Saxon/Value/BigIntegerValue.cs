@@ -22,7 +22,7 @@ namespace Saxon.Value;
 /// An xs:integer (or built-in subtype, including xs:unsignedLong) of any size, used for values that
 /// don't fit comfortably in a long.
 /// </summary>
-public sealed class BigIntegerValue : IntegerValue
+internal sealed class BigIntegerValue : IntegerValue
 {
     private static readonly BigInteger MaxIntBig = new(int.MaxValue);
     private static readonly BigInteger MinIntBig = new(int.MinValue);

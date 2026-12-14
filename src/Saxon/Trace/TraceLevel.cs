@@ -7,7 +7,7 @@
 namespace Saxon.Trace;
 
 /// <summary>The levels of detail of a trace.</summary>
-public static class TraceLevel
+internal static class TraceLevel
 {
     /// <summary>No tracing.</summary>
     public const int None = 0;

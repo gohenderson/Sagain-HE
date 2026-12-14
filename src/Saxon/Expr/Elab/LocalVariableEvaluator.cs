@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Elab;
 
 /// <summary>Evaluates a local variable: the value in its slot, materialized.</summary>
-public sealed class LocalVariableEvaluator(int slot) : ISequenceEvaluator
+internal sealed class LocalVariableEvaluator(int slot) : ISequenceEvaluator
 {
     /// <inheritdoc/>
     public ISequence Evaluate(IXPathContext context)

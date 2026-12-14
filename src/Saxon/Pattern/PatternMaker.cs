@@ -13,7 +13,7 @@ using Saxon.Trans;
 namespace Saxon.Pattern;
 
 /// <summary>Makes patterns from the expressions the pattern parser reads.</summary>
-public static class PatternMaker
+internal static class PatternMaker
 {
     /// <summary>Converts an expression to a pattern.</summary>
     /// <param name="expression">The expression.</param>

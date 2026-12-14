@@ -7,7 +7,7 @@
 namespace Saxon.Z;
 
 /// <summary>An iterator over ints from a start, by a step (up or down), up to a limit (inclusive).</summary>
-public sealed class IntStepIterator(int start, int step, int limit) : IIntIterator
+internal sealed class IntStepIterator(int start, int step, int limit) : IIntIterator
 {
     private int _current = start;
 

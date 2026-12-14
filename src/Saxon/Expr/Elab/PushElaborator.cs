@@ -17,7 +17,7 @@ namespace Saxon.Expr.Elab;
 /// An elaborator for expressions evaluated naturally in push mode: the other ways run the push
 /// function into a <see cref="SequenceCollector"/>.
 /// </summary>
-public abstract class PushElaborator : Elaborator
+internal abstract class PushElaborator : Elaborator
 {
     /// <inheritdoc/>
     public override PullEvaluator ElaborateForPull()

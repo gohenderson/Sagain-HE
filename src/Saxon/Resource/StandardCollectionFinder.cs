@@ -24,7 +24,7 @@ namespace Saxon.Resource;
 /// The Java takes the pattern for ZIP URIs from <c>Feature.ZIP_URI_PATTERN</c>, which isn't ported either, so the
 /// default pattern is used.
 /// </remarks>
-public class StandardCollectionFinder
+internal class StandardCollectionFinder
 {
     private const string DefaultZipUriPattern = "^jar:|\\.jar$|\\.zip$|\\.docx$|\\.xlsx$";
 

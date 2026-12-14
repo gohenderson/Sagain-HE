@@ -17,7 +17,7 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>Not ported: streaming. In a tail position the instruction returns a
 /// tail call (<see cref="CallTemplatePackage"/>) for the caller to make. The Java catches a
 /// stack overflow to report deep recursion as SXLM0001; .NET can't catch one.</remarks>
-public class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
+internal class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
 {
     private IReadOnlyList<WithParam> _actualParams = WithParam.EmptyArray;
     private IReadOnlyList<WithParam> _tunnelParams = WithParam.EmptyArray;

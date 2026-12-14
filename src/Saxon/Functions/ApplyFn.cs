@@ -31,7 +31,7 @@ namespace Saxon.Functions;
 /// then doesn't use it, and the <c>dyn</c> attribute kept for SEF files.
 /// </para>
 /// </remarks>
-public sealed class ApplyFn : SystemFunction
+internal sealed class ApplyFn : SystemFunction
 {
     /// <summary>The result item type: the supplied function's, where known.</summary>
     /// <param name="args">The arguments.</param>

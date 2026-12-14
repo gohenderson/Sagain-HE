@@ -22,7 +22,7 @@ namespace Saxon.Functions;
 /// registered with the configuration, then by the controller's collection finder. An unknown
 /// URI gives the empty collection. (Java <c>CollectionFn</c>.)
 /// </summary>
-public class CollectionFn : SystemFunction, ICallable
+internal class CollectionFn : SystemFunction, ICallable
 {
     /// <summary>The URI of the empty collection.</summary>
     public const string EmptyCollectionUri = "http://saxon.sf.net/collection/empty";

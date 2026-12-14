@@ -25,7 +25,7 @@ namespace Saxon.Expr.Accum;
 /// error, XTDE3400.
 /// </remarks>
 /// <param name="acc">The accumulator.</param>
-public class AccumulatorData(Accumulator? acc) : IAccumulatorData
+internal class AccumulatorData(Accumulator? acc) : IAccumulatorData
 {
     private readonly List<(Visit Visit, ISequence Value)> _values = [];
     private bool _building;

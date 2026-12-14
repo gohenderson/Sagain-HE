@@ -11,7 +11,7 @@ using Saxon.Pattern.QName;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:try</c> instruction.</summary>
-public class XSLTry : StyleElement
+internal class XSLTry : StyleElement
 {
     private readonly List<IQNameTest> _catchTests = [];
     private readonly List<Expression?> _catchExprs = [];

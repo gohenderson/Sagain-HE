@@ -9,7 +9,7 @@ using Saxon.Z;
 namespace Saxon.Expr.Number;
 
 /// <summary>Which characters are letters or digits, and the decimal digit families.</summary>
-public static class Alphanumeric
+internal static class Alphanumeric
 {
     // The zero digits of the decimal digit families, in order. SAXON-BUGS.md 48: the Java has
     // 0x107ce, 0x107d8, 0x107e2, 0x107ec and 0x107f6 for the five mathematical digit families,

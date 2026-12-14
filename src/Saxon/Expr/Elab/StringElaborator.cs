@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Elab;
 
 /// <summary>An elaborator for expressions that return a string: the other ways are derived from string evaluation.</summary>
-public abstract class StringElaborator : Elaborator
+internal abstract class StringElaborator : Elaborator
 {
     /// <summary>Whether an empty result is returned as a zero-length string (false, unless overridden).</summary>
     public virtual bool ReturnZeroLengthWhenAbsent => false;

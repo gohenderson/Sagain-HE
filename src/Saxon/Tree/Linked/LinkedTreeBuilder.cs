@@ -18,7 +18,7 @@ namespace Saxon.Tree.Linked;
 /// Builds a linked tree from a stream of receiver events. A tree that starts with an element
 /// rather than a document gets a hidden (imaginary) document node. (Java <c>LinkedTreeBuilder</c>.)
 /// </summary>
-public class LinkedTreeBuilder : Builder
+internal class LinkedTreeBuilder : Builder
 {
     private readonly Stack<NamespaceMap> _namespaceStack = new();
     private ParentNodeImpl? _currentNode;

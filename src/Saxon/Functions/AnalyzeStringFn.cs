@@ -23,7 +23,7 @@ namespace Saxon.Functions;
 /// element's attributes and its one namespace (the default namespace, <c>fn:</c>'s) as the
 /// outputter would pass them on.
 /// </remarks>
-public class AnalyzeStringFn : RegexFunction
+internal class AnalyzeStringFn : RegexFunction
 {
     private static readonly FingerprintedQName ResultName = new("", NamespaceUri.Fn, "analyze-string-result");
     private static readonly FingerprintedQName NonMatchName = new("", NamespaceUri.Fn, "non-match");

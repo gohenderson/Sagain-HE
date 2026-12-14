@@ -12,7 +12,7 @@ namespace Saxon.Expr;
 
 /// <summary>The first item of a sequence: <c>E[1]</c>.</summary>
 /// <remarks>Streaming isn't ported.</remarks>
-public sealed class FirstItemExpression : SingleItemFilter
+internal sealed class FirstItemExpression : SingleItemFilter
 {
     private FirstItemExpression(Expression @base)
         : base(@base)

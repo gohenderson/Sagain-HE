@@ -17,7 +17,7 @@ namespace Saxon.Expr.Accum;
 /// The values of an accumulator for a tree copied from part of another (one whose
 /// <see cref="TinyTree.CopiedFrom"/> is set): those of the corresponding original nodes.
 /// </summary>
-public class PathMappedAccumulatorData : IAccumulatorData
+internal class PathMappedAccumulatorData : IAccumulatorData
 {
     private readonly IAccumulatorData _originalData;
     private readonly INodeInfo _origin;

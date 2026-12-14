@@ -23,7 +23,7 @@ namespace Saxon.Expr.Instruct;
 /// empty (see <see cref="IsDeemedEmpty"/>).
 /// </summary>
 /// <remarks>Streaming isn't ported.</remarks>
-public class WherePopulated : UnaryExpression
+internal class WherePopulated : UnaryExpression
 {
     /// <summary>Makes the instruction.</summary>
     /// <param name="base">Its content.</param>

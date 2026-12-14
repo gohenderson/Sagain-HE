@@ -10,7 +10,7 @@ using Saxon.Tree.Iter;
 namespace Saxon.Expr;
 
 /// <summary>Iterates over a grounded value from a given position to the end.</summary>
-public class ValueTailIterator : IGroundedIterator, ILookaheadIterator
+internal class ValueTailIterator : IGroundedIterator, ILookaheadIterator
 {
     private readonly IGroundedValue _baseValue;
     private readonly int _start; // zero-based

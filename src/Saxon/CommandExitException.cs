@@ -11,7 +11,7 @@ namespace Saxon;
 /// code; <c>Execute</c> catches it and exits the process with that code. It is a
 /// <see cref="Api.CommandExitException"/>, so code written for SaxonCS can catch that.
 /// </summary>
-public class CommandExitException : Api.CommandExitException
+internal class CommandExitException : Api.CommandExitException
 {
     // Each constructor sets the code itself, as the Java's do; the code is kept in the
     // Api.CommandExitException base, where SaxonCS's API has it. The Java's constructor with

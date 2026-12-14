@@ -10,7 +10,7 @@ namespace Saxon.Expr.Instruct;
 
 /// <summary>What <c>xsl:next-match</c> and <c>xsl:apply-imports</c> have in common: they
 /// apply another template rule to the context item, passing parameters.</summary>
-public abstract class ApplyNextMatchingTemplate : Instruction, ITemplateCall
+internal abstract class ApplyNextMatchingTemplate : Instruction, ITemplateCall
 {
     /// <summary>Creates the instruction.</summary>
     protected ApplyNextMatchingTemplate()

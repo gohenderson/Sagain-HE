@@ -16,7 +16,7 @@ namespace Saxon.Tree.Util;
 /// (Java <c>SteppingNavigator</c>.)
 /// </summary>
 /// <remarks>The Java's <c>FollowingElementStepper</c>, which nothing uses, isn't ported.</remarks>
-public static class SteppingNavigator
+internal static class SteppingNavigator
 {
     /// <summary>
     /// The node after <paramref name="start"/> in document order, within the subtree rooted at

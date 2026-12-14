@@ -34,7 +34,7 @@ namespace Saxon.Functions;
 /// comparisons are consistent.
 /// </para>
 /// </remarks>
-public class SortBy : SystemFunction
+internal class SortBy : SystemFunction
 {
     /// <summary>An item with its sort keys. (Java <c>SortBy.ItemToBeSorted</c>.)</summary>
     /// <typeparam name="T">What is sorted.</typeparam>

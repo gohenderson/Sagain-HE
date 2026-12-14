@@ -10,7 +10,7 @@ namespace Saxon.Lib.Catalog;
 /// <summary>
 /// A setting of a <see cref="CatalogManager"/>, named by the URI xmlresolver gives it.
 /// </summary>
-public abstract class ResolverFeature
+internal abstract class ResolverFeature
 {
     private protected ResolverFeature(string name) => Name = name;
 
@@ -27,7 +27,7 @@ public abstract class ResolverFeature
 
 /// <summary>A setting of a <see cref="CatalogManager"/> with a value of type <typeparamref name="T"/>.</summary>
 /// <typeparam name="T">The type of the value.</typeparam>
-public sealed class ResolverFeature<T> : ResolverFeature
+internal sealed class ResolverFeature<T> : ResolverFeature
 {
     internal ResolverFeature(string name, T defaultValue)
         : base(name) => DefaultValue = defaultValue;
@@ -47,7 +47,7 @@ public sealed class ResolverFeature<T> : ResolverFeature
 /// opened (the resolver here only maps URIs; the port reads <c>file:</c> URIs itself, SECURITY.md),
 /// RDDL, access restrictions, and logging.
 /// </remarks>
-public static class ResolverFeatures
+internal static class ResolverFeatures
 {
     /// <summary>
     /// The catalog files to search, in order: URIs or file names, resolved against the current

@@ -25,7 +25,7 @@ namespace Saxon.Expr.Instruct;
 /// (<c>ApplyTemplatesPackage</c>) for the caller to make. The Java catches a stack overflow to
 /// report deep recursion as SXLM0001; .NET can't catch one.
 /// </remarks>
-public class ApplyTemplates : Instruction, ITemplateCall, IComponentInvocation
+internal class ApplyTemplates : Instruction, ITemplateCall, IComponentInvocation
 {
     private readonly Operand _selectOp;
     private Operand? _separatorOp;

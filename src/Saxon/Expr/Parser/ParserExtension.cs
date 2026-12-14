@@ -25,7 +25,7 @@ namespace Saxon.Expr.Parser;
 /// <c>processSchemaImports</c>, <c>parseDeepUpdateExpression</c>), which in Saxon-HE only
 /// report that the feature needs another edition.
 /// </remarks>
-public static class ParserExtension
+internal static class ParserExtension
 {
     /// <summary>
     /// A stand-in binding for an XSLT local variable used inside an inline function declared

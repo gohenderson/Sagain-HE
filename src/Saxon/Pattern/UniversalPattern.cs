@@ -13,7 +13,7 @@ using Saxon.Type;
 namespace Saxon.Pattern;
 
 /// <summary>The pattern <c>.</c>, which matches any item.</summary>
-public class UniversalPattern : MatchPattern
+internal class UniversalPattern : MatchPattern
 {
     /// <summary>Creates the pattern, with priority -1.</summary>
     public UniversalPattern() => SetPriority(-1);

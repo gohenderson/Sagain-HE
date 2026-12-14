@@ -7,7 +7,7 @@
 namespace Saxon.Z;
 
 /// <summary>A predicate true for the members of an <see cref="IntSet"/>.</summary>
-public sealed class IntSetPredicate : IIntPredicateProxy
+internal sealed class IntSetPredicate : IIntPredicateProxy
 {
     /// <summary>A predicate for the members of a set.</summary>
     public IntSetPredicate(IntSet set)

@@ -9,7 +9,7 @@ using Saxon.Z;
 namespace Saxon.Regex.CharClass;
 
 /// <summary>A character class given by a test on each code point.</summary>
-public sealed class PredicateCharacterClass(Func<int, bool> predicate) : ICharacterClass
+internal sealed class PredicateCharacterClass(Func<int, bool> predicate) : ICharacterClass
 {
     private readonly Func<int, bool> _predicate = predicate ?? throw new ArgumentNullException(nameof(predicate));
 

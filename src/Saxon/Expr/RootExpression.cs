@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// type checking, is a choice of the document node kind alone. Not ported:
 /// export and streaming.
 /// </remarks>
-public class RootExpression : Expression
+internal class RootExpression : Expression
 {
     private bool _contextMaybeUndefined = true;
     private bool _doneWarnings;

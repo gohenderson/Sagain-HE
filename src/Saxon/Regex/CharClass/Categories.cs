@@ -21,7 +21,7 @@ namespace Saxon.Regex.CharClass;
 /// are the same as Saxon's on Java whatever the platform's Unicode version. The Java builds a
 /// tiny tree from it; the port reads it with an <see cref="XmlReader"/>.
 /// </remarks>
-public static class Categories
+internal static class Categories
 {
     /// <summary>A Unicode general category, or a major category such as <c>L</c>.</summary>
     public sealed class Category : ICharacterClass

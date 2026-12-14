@@ -12,7 +12,7 @@ using Saxon.Trace;
 namespace Saxon.Pattern;
 
 /// <summary>A pattern made of two others by <c>union</c>, <c>intersect</c> or <c>except</c>.</summary>
-public abstract class VennPattern : MatchPattern
+internal abstract class VennPattern : MatchPattern
 {
     /// <summary>The first operand.</summary>
     protected MatchPattern P1 { get; private set; }

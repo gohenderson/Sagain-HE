@@ -20,7 +20,7 @@ namespace Saxon.Expr.Sort;
 /// length (U+0130 becomes two code points). The port answers false, and maps the positions
 /// back to the original string.
 /// </remarks>
-public sealed class UnicodeCaseBlindCollator : ISubstringMatcher
+internal sealed class UnicodeCaseBlindCollator : ISubstringMatcher
 {
     /// <summary>The one instance.</summary>
     public static UnicodeCaseBlindCollator Instance { get; } = new();

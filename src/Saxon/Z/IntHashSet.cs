@@ -14,7 +14,7 @@ namespace Saxon.Z;
 /// value (int.MinValue by default), can't be a member.
 /// </summary>
 /// <remarks>Not ported: <c>containsSome</c>, which nothing in Saxon-HE calls.</remarks>
-public sealed class IntHashSet : IntSet
+internal sealed class IntHashSet : IntSet
 {
     private const int Nbit = 30;
     private const int MaxSize = 1 << Nbit;

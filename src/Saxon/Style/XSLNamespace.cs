@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:namespace</c> instruction.</summary>
-public class XSLNamespace : XSLLeafNodeConstructor
+internal class XSLNamespace : XSLLeafNodeConstructor
 {
     private Expression? _name;
 

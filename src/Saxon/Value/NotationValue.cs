@@ -15,7 +15,7 @@ namespace Saxon.Value;
 
 /// <summary>An xs:NOTATION value.</summary>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
-public sealed class NotationValue : QualifiedNameValue
+internal sealed class NotationValue : QualifiedNameValue
 {
     /// <summary>An xs:NOTATION from its parts, checking them if asked.</summary>
     /// <exception cref="XPathException">

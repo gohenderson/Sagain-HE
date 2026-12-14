@@ -13,7 +13,7 @@ using Saxon.Type.GNode;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:on-completion</c> element, compiled by its parent <see cref="XSLIterate"/>.</summary>
-public sealed class XSLOnCompletion : StyleElement
+internal sealed class XSLOnCompletion : StyleElement
 {
     private Expression? _select;
 

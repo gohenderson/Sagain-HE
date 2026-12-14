@@ -33,7 +33,7 @@ namespace Saxon.Expr.Instruct;
 /// override not needed: <c>CacheKey</c>, a value tuple is the key). Not ported:
 /// <c>setActualParameters</c>, the Java's other name for <c>setActualParams</c>.
 /// </remarks>
-public sealed class EvaluateInstr : Expression
+internal sealed class EvaluateInstr : Expression
 {
     private static readonly StringValue SvDefaultCollation = new("default-collation");
 

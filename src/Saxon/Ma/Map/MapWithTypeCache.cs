@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Map;
 
 /// <summary>A map that remembers a type its entries are known to conform to, to answer <see cref="Conforms"/> quickly.</summary>
-public abstract class MapWithTypeCache : MapItem
+internal abstract class MapWithTypeCache : MapItem
 {
     /// <summary>A key type the keys are known to conform to, or null.</summary>
     protected IPlainType? KnownKeyType { get; private set; }

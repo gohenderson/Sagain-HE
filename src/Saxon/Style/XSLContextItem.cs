@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:context-item</c> element, inside <c>xsl:template</c>.</summary>
-public class XSLContextItem : StyleElement
+internal class XSLContextItem : StyleElement
 {
     private IItemType _requiredType = AnyItemType.Instance;
     private Optionality _optionality = Optionality.Optional;

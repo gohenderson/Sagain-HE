@@ -19,7 +19,7 @@ namespace Saxon.Event;
 /// </summary>
 /// <param name="next">The receiver of the element's events.</param>
 /// <param name="id">The ID.</param>
-public class IDFilter(IReceiver next, string id) : ProxyReceiver(next)
+internal class IDFilter(IReceiver next, string id) : ProxyReceiver(next)
 {
     private readonly string _requiredId = id;
     private int _activeDepth;

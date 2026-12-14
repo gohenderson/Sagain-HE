@@ -19,7 +19,7 @@ namespace Saxon.Functions;
 /// The function <c>copy-of()</c>. A static call compiles to a <see cref="CopyOf"/> instruction;
 /// a dynamic call makes virtual copies.
 /// </summary>
-public class CopyOfFn : SystemFunction
+internal class CopyOfFn : SystemFunction
 {
     /// <inheritdoc/>
     public override int GetCardinality(Expression[] args) =>

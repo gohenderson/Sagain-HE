@@ -21,7 +21,7 @@ namespace Saxon.Expr.Sort;
 /// The Java synchronizes the run-time choice of
 /// comparison function on an array; the port uses a lock on a small state object.
 /// </remarks>
-public class GenericAtomicComparer : IAtomicComparer, IEquatable<GenericAtomicComparer>
+internal class GenericAtomicComparer : IAtomicComparer, IEquatable<GenericAtomicComparer>
 {
     private readonly IStringCollator _collator;
     private readonly IXPathContext? _context;

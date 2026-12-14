@@ -16,7 +16,7 @@ namespace Saxon.Tree.Iter;
 /// An iterator that merges adjacent text nodes from the sequence it reads into single text
 /// nodes, and drops text nodes that are then empty.
 /// </summary>
-public sealed class AdjacentTextNodeMergingIterator : ILookaheadIterator
+internal sealed class AdjacentTextNodeMergingIterator : ILookaheadIterator
 {
     private readonly ISequenceIterator _base;
     private IItem? _next;

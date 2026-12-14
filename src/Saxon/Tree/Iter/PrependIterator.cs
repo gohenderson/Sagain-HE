@@ -12,7 +12,7 @@ namespace Saxon.Tree.Iter;
 /// An iterator over one item followed by the items of another iterator. (Java
 /// <c>PrependIterator</c>.)
 /// </summary>
-public class PrependIterator : ISequenceIterator
+internal class PrependIterator : ISequenceIterator
 {
     private readonly ISequenceIterator _base;
     private IItem? _start;

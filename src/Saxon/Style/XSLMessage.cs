@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:message</c> instruction.</summary>
-public sealed class XSLMessage : StyleElement
+internal sealed class XSLMessage : StyleElement
 {
     private Expression? _terminate;
     private Expression? _select;

@@ -13,7 +13,7 @@ namespace Saxon.Ma.Map;
 /// A map made by changing a fixed map: the fixed map, with the positions removed and the values
 /// replaced, and a map of the entries added.
 /// </summary>
-public class DeltaMap : MapWithTypeCache
+internal class DeltaMap : MapWithTypeCache
 {
     private readonly AbstractFixedMap _fixedMap;
     private readonly MapItem _additionalEntries;

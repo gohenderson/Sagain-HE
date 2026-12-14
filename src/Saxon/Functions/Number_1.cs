@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:number()</c> with one argument.</summary>
-public class Number_1 : ScalarSystemFunction
+internal class Number_1 : ScalarSystemFunction
 {
     /// <inheritdoc/>
     public override AtomicValue? Evaluate(IItem arg, IXPathContext context) => ToNumber((AtomicValue)arg);

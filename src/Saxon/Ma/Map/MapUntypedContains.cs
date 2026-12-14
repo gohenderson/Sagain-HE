@@ -24,7 +24,7 @@ namespace Saxon.Ma.Map;
 /// type allows any number of maps) is an empty sequence (bug 99); the port returns false. With
 /// more than one map, only the first is used, as in the Java.
 /// </remarks>
-public class MapUntypedContains : SystemFunction
+internal class MapUntypedContains : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

@@ -19,7 +19,7 @@ namespace Saxon.Resource;
 /// <c>content-type</c> and <c>last-modified</c>), with <c>name</c>, its URI, and <c>fetch</c>, a
 /// function that reads the resource. (Java <c>MetadataResource</c>, for <c>metadata=yes</c>.)
 /// </summary>
-public class MetadataResource : IResource
+internal class MetadataResource : IResource
 {
     private readonly IDictionary<string, IGroundedValue> _properties;
     private readonly string? _resourceUri;

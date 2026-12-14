@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:copy-of</c> instruction.</summary>
-public sealed class XSLCopyOf : StyleElement
+internal sealed class XSLCopyOf : StyleElement
 {
     private Expression? _select;
     private bool _copyNamespaces;

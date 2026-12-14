@@ -7,7 +7,7 @@
 namespace Saxon.Z;
 
 /// <summary>A predicate on ints given by a delegate.</summary>
-public sealed class IntPredicateLambda : IIntPredicateProxy
+internal sealed class IntPredicateLambda : IIntPredicateProxy
 {
     private readonly Func<int, bool> _lambda;
 

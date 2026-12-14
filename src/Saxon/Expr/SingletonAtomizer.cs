@@ -18,7 +18,7 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>Atomizes a sequence that must give at most one atomic value (or exactly one, if empty isn't allowed).</summary>
-public sealed class SingletonAtomizer : UnaryExpression
+internal sealed class SingletonAtomizer : UnaryExpression
 {
     private readonly bool _allowEmpty;
     private readonly Func<RoleDiagnostic> _roleSupplier;

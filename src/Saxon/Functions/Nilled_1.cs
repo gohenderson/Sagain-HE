@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:nilled()</c> with one argument.</summary>
-public class Nilled_1 : SystemFunction
+internal class Nilled_1 : SystemFunction
 {
     private static BooleanValue? GetNilledProperty(INodeInfo? node)
     {

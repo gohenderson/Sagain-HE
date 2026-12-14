@@ -16,7 +16,7 @@ namespace Saxon.Expr.Sort;
 /// Compares atomic values for sorting or grouping, where NaN is equal to NaN and comes before
 /// every other value; values of types that can't be compared raise XPTY0004.
 /// </summary>
-public class AtomicSortComparer : IAtomicComparer
+internal class AtomicSortComparer : IAtomicComparer
 {
     private readonly IStringCollator _collator;
     private readonly IXPathContext? _context;

@@ -16,7 +16,7 @@ namespace Saxon.Style;
 /// <c>use-character-maps</c> on <c>xsl:output</c>, <c>xsl:result-document</c> or another
 /// character map.
 /// </summary>
-public sealed class XSLCharacterMap : StyleElement
+internal sealed class XSLCharacterMap : StyleElement
 {
     private string? _use;
     private List<XSLCharacterMap>? _characterMapElements;

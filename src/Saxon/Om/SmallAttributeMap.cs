@@ -17,7 +17,7 @@ namespace Saxon.Om;
 /// the Java hands out its own list, against the interface's contract that changing the list
 /// doesn't change the map.
 /// </remarks>
-public class SmallAttributeMap : IAttributeMap
+internal class SmallAttributeMap : IAttributeMap
 {
     /// <summary>The most attributes a small map is used for. (Java <c>LIMIT</c>.)</summary>
     public const int Limit = 8;

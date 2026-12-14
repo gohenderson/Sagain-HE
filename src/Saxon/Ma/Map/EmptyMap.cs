@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Map;
 
 /// <summary>A map with no entries.</summary>
-public sealed class EmptyMap : MapItem
+internal sealed class EmptyMap : MapItem
 {
     /// <summary>The empty map with XPath 3.1's rules for keys.</summary>
     public static readonly EmptyMap Instance31 = new(31);

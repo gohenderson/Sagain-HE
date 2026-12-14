@@ -12,7 +12,7 @@ namespace Saxon.Om;
 /// <c>AtomicLong.getAndIncrement</c> does. (Saxonica's transpiler hint for .NET returns the
 /// value after it; the port keeps the Java's meaning.)
 /// </remarks>
-public class AtomicCounter
+internal class AtomicCounter
 {
     private long _counter;
 

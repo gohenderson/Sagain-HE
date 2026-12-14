@@ -15,7 +15,7 @@ using Saxon.Type;
 namespace Saxon.Value;
 
 /// <summary>An xs:gYear value: a year, such as <c>2026</c>, and an optional timezone.</summary>
-public sealed class GYearValue : GDateValue
+internal sealed class GYearValue : GDateValue
 {
     private static readonly System.Text.RegularExpressions.Regex Pattern = new(@"\A(?:(-?[0-9]+)(Z|[+-][0-9][0-9]:[0-9][0-9])?)\z", RegexOptions.CultureInvariant);
 

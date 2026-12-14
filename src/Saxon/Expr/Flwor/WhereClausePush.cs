@@ -13,7 +13,7 @@ namespace Saxon.Expr.Flwor;
 /// <param name="outputter">The outputter.</param>
 /// <param name="destination">The next clause's stream.</param>
 /// <param name="predicate">The condition.</param>
-public sealed class WhereClausePush(IOutputter outputter, TuplePush destination, BooleanEvaluator predicate) : TuplePush(outputter)
+internal sealed class WhereClausePush(IOutputter outputter, TuplePush destination, BooleanEvaluator predicate) : TuplePush(outputter)
 {
     /// <inheritdoc/>
     public override void ProcessTuple(IXPathContext context)

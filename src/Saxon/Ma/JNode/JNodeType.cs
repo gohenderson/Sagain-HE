@@ -20,7 +20,7 @@ namespace Saxon.Ma.JNode;
 /// axis from a <c>gnode()</c> can reach a JNode). <c>getCoercionPlan</c> (Java
 /// <c>JNodeCoercionPlan</c>) isn't ported.
 /// </remarks>
-public abstract class JNodeType : GNodeType
+internal abstract class JNodeType : GNodeType
 {
     /// <summary>The type of the node's value: <c>item()*</c>.</summary>
     public virtual Value.SequenceType ValueType => Value.SequenceType.AnySequence;

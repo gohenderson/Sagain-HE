@@ -14,7 +14,7 @@ namespace Saxon.Tree.Iter;
 /// An atomic iterator over the empty sequence. (Java <c>EmptyAtomicIterator</c>, an enum with
 /// one value.)
 /// </summary>
-public sealed class EmptyAtomicIterator : IAtomicIterator, IReversibleIterator, ILastPositionFinder,
+internal sealed class EmptyAtomicIterator : IAtomicIterator, IReversibleIterator, ILastPositionFinder,
     IGroundedIterator, ILookaheadIterator
 {
     private EmptyAtomicIterator()

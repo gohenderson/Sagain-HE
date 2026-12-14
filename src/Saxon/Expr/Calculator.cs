@@ -26,7 +26,7 @@ namespace Saxon.Expr;
 /// packages.</para>
 /// </remarks>
 [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "The calculators are the Java's public nested classes.")]
-public abstract class Calculator
+internal abstract class Calculator
 {
     /// <summary>The operator <c>+</c>.</summary>
     public const int PlusOp = 0;

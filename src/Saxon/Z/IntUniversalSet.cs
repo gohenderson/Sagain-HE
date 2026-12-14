@@ -7,7 +7,7 @@
 namespace Saxon.Z;
 
 /// <summary>The set of all ints (immutable).</summary>
-public sealed class IntUniversalSet : IntSet
+internal sealed class IntUniversalSet : IntSet
 {
     private IntUniversalSet()
     {

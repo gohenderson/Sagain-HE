@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>A function that gets a value from the static context, such as <c>fn:default-collation()</c>.</summary>
-public abstract class StaticContextAccessor : SystemFunction
+internal abstract class StaticContextAccessor : SystemFunction
 {
     /// <summary>Gets the value.</summary>
     /// <param name="rsc">The static context.</param>

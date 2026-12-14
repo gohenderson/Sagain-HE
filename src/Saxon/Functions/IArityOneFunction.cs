@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Functions;
 
 /// <summary>A function with a quicker entry point for a call with one argument.</summary>
-public interface IArityOneFunction
+internal interface IArityOneFunction
 {
     /// <summary>Calls the function.</summary>
     /// <param name="context">The dynamic context.</param>

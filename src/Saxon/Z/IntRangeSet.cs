@@ -19,7 +19,7 @@ namespace Saxon.Z;
 /// doesn't reset it, so <c>size()</c> goes wrong; the port keeps the count right
 /// (SAXON-BUGS.md).
 /// </remarks>
-public sealed class IntRangeSet : IntSet
+internal sealed class IntRangeSet : IntSet
 {
     private int[] _startPoints;
     private int[] _endPoints;

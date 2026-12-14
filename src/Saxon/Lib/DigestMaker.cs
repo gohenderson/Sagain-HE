@@ -14,7 +14,7 @@ namespace Saxon.Lib;
 /// Builds a SHA-256 digest of a series of strings and integers, each as its UTF-8 bytes, and gives
 /// it as 64 lower-case hexadecimal digits. SEF files carry one (<see cref="Event.CheckSumFilter"/>).
 /// </summary>
-public sealed class DigestMaker
+internal sealed class DigestMaker
 {
     // The bytes are kept and hashed once, when the digest is asked for.
     private readonly List<byte> _bytes = [];

@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// XSLT's <c>stream-available()</c>: whether a document can be read, tested by parsing it
 /// until its first element start tag. (Java <c>StreamAvailable</c>.)
 /// </summary>
-public class StreamAvailable : SystemFunction, ICallable
+internal class StreamAvailable : SystemFunction, ICallable
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

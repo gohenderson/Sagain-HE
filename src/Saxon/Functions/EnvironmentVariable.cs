@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:environment-variable()</c>.</summary>
-public class EnvironmentVariable : SystemFunction
+internal class EnvironmentVariable : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

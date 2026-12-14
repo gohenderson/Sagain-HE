@@ -25,7 +25,7 @@ namespace Saxon.Resource;
 /// (on Unix, from .NET 7) whether an execute permission bit is set, or (elsewhere) true
 /// (ARCHITECTURE.md, "Differences").
 /// </remarks>
-public class DirectoryCollection : AbstractResourceCollection
+internal class DirectoryCollection : AbstractResourceCollection
 {
     private readonly string _dirFile;
     private ISpaceStrippingRule? _whitespaceRules;

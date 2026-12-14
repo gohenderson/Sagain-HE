@@ -16,7 +16,7 @@ namespace Saxon.Om;
 /// gives such annotations, and Saxon-HE has no schemas (its built-in complex types allow mixed
 /// content), so the stripper would never remove anything and there is none.
 /// </remarks>
-public sealed class IgnorableSpaceStrippingRule : ISpaceStrippingRule
+internal sealed class IgnorableSpaceStrippingRule : ISpaceStrippingRule
 {
     private IgnorableSpaceStrippingRule()
     {

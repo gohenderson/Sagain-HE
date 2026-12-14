@@ -17,7 +17,7 @@ namespace Saxon.Expr;
 /// The Java's <c>simplify</c> rejects types that need XSD 1.1 when the configuration is set to
 /// XSD 1.0; the port has no XSD 1.0 setting (Saxon's default is 1.1), so that check is left out.
 /// </remarks>
-public abstract class CastingExpression : UnaryExpression
+internal abstract class CastingExpression : UnaryExpression
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="source">The operand.</param>

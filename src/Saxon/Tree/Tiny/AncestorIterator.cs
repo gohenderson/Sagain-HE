@@ -13,7 +13,7 @@ namespace Saxon.Tree.Tiny;
 /// The ancestor axis of a node, nearest first, filtered by a predicate.
 /// (Java <c>AncestorIterator</c>.)
 /// </summary>
-public sealed class AncestorIterator : ISequenceIterator
+internal sealed class AncestorIterator : ISequenceIterator
 {
     private INodeInfo? _current;
     private readonly INodePredicate? _test;

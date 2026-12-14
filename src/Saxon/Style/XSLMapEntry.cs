@@ -13,7 +13,7 @@ namespace Saxon.Style;
 /// <summary>An <c>xsl:map-entry</c> instruction.</summary>
 /// <remarks>As with <see cref="XSLMap"/>, the Java's <c>AutoDocumentInhibitor</c> and strict
 /// streamability handling aren't ported.</remarks>
-public class XSLMapEntry : StyleElement
+internal class XSLMapEntry : StyleElement
 {
     private Expression? _key;
     private Expression? _select;

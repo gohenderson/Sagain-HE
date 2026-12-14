@@ -14,7 +14,7 @@ namespace Saxon.Trace;
 /// The code injector for coverage of a query (the command line's <c>-TC</c>): wraps every
 /// expression for tracing, and records the lines that can be executed.
 /// </summary>
-public class XQueryCoverageCodeInjector : TraceCodeInjector
+internal class XQueryCoverageCodeInjector : TraceCodeInjector
 {
     /// <summary>The lines that can be executed, by module.</summary>
     public Dictionary<string, CoverageRecord> Histograms { get; } = [];

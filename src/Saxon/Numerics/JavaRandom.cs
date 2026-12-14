@@ -11,7 +11,7 @@ namespace Saxon.Numerics;
 /// Java's <c>java.util.Random</c>: the same numbers for the same seed, as
 /// <c>fn:random-number-generator</c> needs to give the Java's answers.
 /// </summary>
-public sealed class JavaRandom
+internal sealed class JavaRandom
 {
     private const long Multiplier = 0x5DEECE66DL;
     private const long Addend = 0xBL;

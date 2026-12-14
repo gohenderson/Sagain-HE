@@ -13,7 +13,7 @@ namespace Saxon.Expr.Flwor;
 /// <param name="base">The tuple stream.</param>
 /// <param name="returnAction">Evaluates the return clause.</param>
 /// <param name="context">The dynamic context.</param>
-public sealed class ReturnClauseIterator(TuplePull @base, PullEvaluator returnAction, IXPathContext context) : ISequenceIterator
+internal sealed class ReturnClauseIterator(TuplePull @base, PullEvaluator returnAction, IXPathContext context) : ISequenceIterator
 {
     private ISequenceIterator? _results;
 

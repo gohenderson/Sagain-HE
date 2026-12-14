@@ -14,7 +14,7 @@ using Saxon.Trans;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:iterate</c> instruction.</summary>
-public sealed class XSLIterate : StyleElement
+internal sealed class XSLIterate : StyleElement
 {
     private Expression? _select;
 

@@ -7,7 +7,7 @@
 namespace Saxon.Z;
 
 /// <summary>A set of one int (immutable).</summary>
-public sealed class IntSingletonSet(int member) : IntSet
+internal sealed class IntSingletonSet(int member) : IntSet
 {
     /// <summary>The member.</summary>
     public int Member => member;

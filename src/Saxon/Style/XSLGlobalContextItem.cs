@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:global-context-item</c> declaration.</summary>
-public class XSLGlobalContextItem : XSLContextItem
+internal class XSLGlobalContextItem : XSLContextItem
 {
     /// <inheritdoc/>
     public override bool IsDeclaration => true;

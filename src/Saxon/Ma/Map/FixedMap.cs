@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Map;
 
 /// <summary>A fixed map with keys of any type.</summary>
-public class FixedMap : AbstractFixedMap
+internal class FixedMap : AbstractFixedMap
 {
     private readonly AtomicValue[] _keyArray;
 

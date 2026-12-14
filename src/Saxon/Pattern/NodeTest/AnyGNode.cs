@@ -17,7 +17,7 @@ namespace Saxon.Pattern.NodeTest;
 /// The Java's single instance is <c>AnyGNode.TEST</c>; here it's <see cref="Instance"/>,
 /// because a member can't be called <c>Test</c> as well as the method.
 /// </remarks>
-public sealed class AnyGNode : INodePredicate, INodeVectorMatchMaker
+internal sealed class AnyGNode : INodePredicate, INodeVectorMatchMaker
 {
     private AnyGNode()
     {

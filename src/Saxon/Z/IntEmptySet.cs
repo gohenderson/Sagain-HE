@@ -7,7 +7,7 @@
 namespace Saxon.Z;
 
 /// <summary>The empty set of ints (immutable).</summary>
-public sealed class IntEmptySet : IntSet
+internal sealed class IntEmptySet : IntSet
 {
     private IntEmptySet()
     {

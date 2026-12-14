@@ -24,7 +24,7 @@ namespace Saxon.Event;
 /// <remarks>The outer document node, if any, isn't passed on.</remarks>
 /// <param name="next">The outputter that receives the events.</param>
 /// <param name="trigger">The action to run before the first significant item.</param>
-public class SignificantItemDetector(IOutputter next, Action trigger) : ProxyOutputter(next)
+internal class SignificantItemDetector(IOutputter next, Action trigger) : ProxyOutputter(next)
 {
     private readonly Action _trigger = trigger ?? throw new ArgumentNullException(nameof(trigger));
     private int _level;

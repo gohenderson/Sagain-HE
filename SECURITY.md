@@ -53,5 +53,7 @@ resolver-controlled paths, sanitised log messages, and matching integer widths.
 - **Secret scanning** with push protection.
 - **Weekly Security report** (`security-report.yml`): vulnerable or outdated NuGet packages, open
   CodeQL alerts, and a newer Saxon-HE source upstream, as one issue assigned to the owner.
+  Outdated test packages on .NET 6 and 7 are left out: they are held back on purpose, as newer
+  ones need .NET 8 (`Directory.Packages.props`). Vulnerable packages are reported on every target.
 - Workflows pin every action to a commit SHA, check out without keeping credentials, and ask
   only for the permissions they need. Releases run in a protected environment.

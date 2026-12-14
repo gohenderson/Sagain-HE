@@ -18,7 +18,7 @@ namespace Saxon.Style;
 /// The function library that binds <c>xsl:original</c>, within an overriding function in
 /// <c>xsl:override</c>, to the overridden function of the used package.
 /// </summary>
-public sealed class XSLOriginalLibrary : IFunctionLibrary
+internal sealed class XSLOriginalLibrary : IFunctionLibrary
 {
     private XSLOriginalLibrary()
     {

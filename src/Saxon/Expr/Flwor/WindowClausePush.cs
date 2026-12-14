@@ -18,7 +18,7 @@ namespace Saxon.Expr.Flwor;
 /// <param name="outputter">The outputter.</param>
 /// <param name="destination">The next clause's stream.</param>
 /// <param name="windowClause">The clause.</param>
-public sealed class WindowClausePush(IOutputter outputter, TuplePush destination, WindowClause windowClause) : TuplePush(outputter)
+internal sealed class WindowClausePush(IOutputter outputter, TuplePush destination, WindowClause windowClause) : TuplePush(outputter)
 {
     private List<WindowClause.Window> _currentWindows = [];
 

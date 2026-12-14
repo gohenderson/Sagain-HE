@@ -14,7 +14,7 @@ namespace Saxon.Om;
 /// <remarks>
 /// It isn't a JAXP <c>Source</c> as in the Java.
 /// </remarks>
-public class GenericTreeInfo : ITreeInfo
+internal class GenericTreeInfo : ITreeInfo
 {
     private readonly object _lock = new();
     private INodeInfo? _root;

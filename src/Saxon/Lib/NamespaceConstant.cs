@@ -11,7 +11,7 @@ namespace Saxon.Lib;
 /// <summary>
 /// Namespace URIs that Saxon knows, as constants, and a few helpers about them.
 /// </summary>
-public static class NamespaceConstant
+internal static class NamespaceConstant
 {
     /// <summary>A URI representing the null namespace (actually, an empty string)</summary>
     public const string Null = "";

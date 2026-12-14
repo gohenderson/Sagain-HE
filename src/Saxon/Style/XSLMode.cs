@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:mode</c> declaration.</summary>
-public sealed class XSLMode : StyleElement
+internal sealed class XSLMode : StyleElement
 {
     private SimpleMode? _mode;
     private bool _prepared;

@@ -13,7 +13,7 @@ using Saxon.Om;
 namespace Saxon.Trans.Rules;
 
 /// <summary>The built-in rules of <c>on-no-match="fail"</c>: fail with XTDE0555.</summary>
-public sealed class FailRuleSet : IBuiltInRuleSet
+internal sealed class FailRuleSet : IBuiltInRuleSet
 {
     private FailRuleSet()
     {

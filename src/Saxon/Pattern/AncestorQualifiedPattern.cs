@@ -19,7 +19,7 @@ namespace Saxon.Pattern;
 /// A pattern <c>P/Q</c> or <c>P//Q</c>: a node matches if it matches <c>Q</c> (the base
 /// pattern) and its parent, or an ancestor, matches <c>P</c> (the upper pattern).
 /// </summary>
-public sealed class AncestorQualifiedPattern : MatchPattern
+internal sealed class AncestorQualifiedPattern : MatchPattern
 {
     private MatchPattern _basePattern;
     private MatchPattern _upperPattern;

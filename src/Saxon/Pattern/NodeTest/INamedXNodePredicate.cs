@@ -12,7 +12,7 @@ namespace Saxon.Pattern.NodeTest;
 /// A predicate that matches XML nodes of one kind with names that pass a test, so a tree can
 /// look nodes up by name instead of testing each. (Java <c>NamedXNodePredicate</c>.)
 /// </summary>
-public interface INamedXNodePredicate : INodePredicate
+internal interface INamedXNodePredicate : INodePredicate
 {
     /// <summary>The kind of node matched, such as <see cref="Type.SaxonType.Element"/>.</summary>
     int NodeKind { get; }

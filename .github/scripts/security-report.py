@@ -20,15 +20,32 @@ def gh(path):
         return None
 
 
-def packages(path, marker):
-    """Lines of `dotnet list package` output that name a package (">" rows)."""
+# Target frameworks whose test packages are held back on purpose (Directory.Packages.props):
+# xUnit v3 2.0, its Visual Studio runner 3.1 and Microsoft.NET.Test.Sdk 17.14 need .NET 8, so
+# the tests on .NET 6 and 7 stay on the last versions that support them. Newer versions there
+# aren't something to act on, so the report leaves them out.
+PINNED_FRAMEWORKS = {"net6.0", "net7.0"}
+
+
+def packages(path, marker, skip_frameworks=frozenset()):
+    """Lines of `dotnet list package` output that name a package (">" rows), each with its
+    target framework, leaving out the frameworks in skip_frameworks."""
     try:
         text = open(path).read()
     except OSError:
         return []
     if marker and marker not in text:
         return []
-    return [line.strip() for line in text.splitlines() if line.strip().startswith(">")]
+    rows = []
+    framework = None
+    for line in text.splitlines():
+        line = line.strip()
+        header = re.match(r"\[([^\]]+)\]:", line)
+        if header:
+            framework = header.group(1)
+        elif line.startswith(">") and framework not in skip_frameworks:
+            rows.append(f"{line} [{framework}]" if framework else line)
+    return list(dict.fromkeys(rows))
 
 
 sections = []
@@ -37,7 +54,7 @@ vulnerable = packages("vulnerable.txt", "has the following vulnerable packages")
 if vulnerable:
     sections.append("## Vulnerable NuGet packages\n\n" + "\n".join(f"- `{v}`" for v in vulnerable))
 
-outdated = packages("outdated.txt", "has the following updates")
+outdated = packages("outdated.txt", "has the following updates", PINNED_FRAMEWORKS)
 if outdated:
     sections.append("## Newer NuGet packages\n\nDependabot should offer these; merge its pull requests.\n\n"
                     + "\n".join(f"- `{o}`" for o in outdated))

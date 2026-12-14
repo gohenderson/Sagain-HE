@@ -14,7 +14,7 @@ using Saxon.Type;
 namespace Saxon.Serialize;
 
 /// <summary>The emitter of the html output method for HTML 5.</summary>
-public class Html50Emitter : HtmlEmitter
+internal class Html50Emitter : HtmlEmitter
 {
     private static readonly HtmlTagHashSet EmptyTags = Html40Emitter.MakeEmptyTags(
         "area", "base", "basefont", "br", "col", "embed", "frame", "hr", "img", "input", "isindex", "keygen",

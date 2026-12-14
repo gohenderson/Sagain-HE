@@ -65,7 +65,7 @@ public enum OperatorSymbol
 }
 
 /// <summary>The display form of an <see cref="OperatorSymbol"/> (Java <c>OperatorSymbol.toString()</c>).</summary>
-public static class OperatorSymbolExtensions
+internal static class OperatorSymbolExtensions
 {
     /// <summary>The operator as written in XPath, for example <c>div</c> or <c>!=</c>.</summary>
     /// <param name="op">The operator.</param>

@@ -17,7 +17,7 @@ namespace Saxon.Functions;
 /// <c>collection()</c>, an unknown collection URI is an error (FODC0002). (Java
 /// <c>UriCollection</c>.)
 /// </summary>
-public class UriCollection : SystemFunction
+internal class UriCollection : SystemFunction
 {
     private static IteratorWrapper GetUris(string? absoluteUri, IXPathContext context)
     {

@@ -17,7 +17,7 @@ namespace Saxon.Value;
 /// listening; here the completion is reported when the item is computed, which the Java
 /// also does.
 /// </remarks>
-public class SingletonClosure : Closure
+internal class SingletonClosure : Closure
 {
     private readonly object _sync = new();
     private bool _built;

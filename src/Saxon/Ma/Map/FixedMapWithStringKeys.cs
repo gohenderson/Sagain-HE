@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Map;
 
 /// <summary>A fixed map whose keys are all strings (<c>xs:string</c>), held as Unicode strings.</summary>
-public class FixedMapWithStringKeys : AbstractFixedMap
+internal class FixedMapWithStringKeys : AbstractFixedMap
 {
     private readonly UnicodeString[] _keyArray;
 

@@ -33,7 +33,7 @@ namespace Saxon.Cmd;
 /// run the command without a process of its own; and a usage message ends the command by
 /// throwing <see cref="CommandExitException"/>, where the Java calls <c>System.exit</c>.</para>
 /// </remarks>
-public class Transform
+internal class Transform
 {
     private Processor? _processor;
     private XsltCompiler? _compiler;

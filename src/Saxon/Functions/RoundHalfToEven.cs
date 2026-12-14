@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:round-half-to-even()</c>, with one or two arguments.</summary>
-public sealed class RoundHalfToEven : SystemFunction
+internal sealed class RoundHalfToEven : SystemFunction
 {
     /// <inheritdoc/>
     public override int GetCardinality(Expression[] args)

@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:string-to-codepoints()</c>.</summary>
-public class StringToCodepoints : SystemFunction
+internal class StringToCodepoints : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

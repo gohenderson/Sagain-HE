@@ -11,7 +11,7 @@ namespace Saxon.Event;
 /// <c>event</c>) and with attributes, as an <see cref="int"/>: what each means depends on the
 /// event.
 /// </summary>
-public static class ReceiverOption
+internal static class ReceiverOption
 {
     /// <summary>No options.</summary>
     public const int None = 0;

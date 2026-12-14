@@ -7,7 +7,7 @@
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:sort</c> element.</summary>
-public class XSLSort : XSLSortOrMergeKey
+internal class XSLSort : XSLSortOrMergeKey
 {
     /// <inheritdoc/>
     public override void Validate(ComponentDeclaration? decl)

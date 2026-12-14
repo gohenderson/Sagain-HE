@@ -15,7 +15,7 @@ namespace Saxon.Expr.Sort;
 /// A collation that puts upper-case letters before lower-case ones, or the reverse, among
 /// strings that a base collation finds equal.
 /// </summary>
-public sealed class CaseFirstCollator : IStringCollator
+internal sealed class CaseFirstCollator : IStringCollator
 {
     private static readonly Categories.Category Letters = Categories.GetCategory("L")!;
     private static readonly Categories.Category UpperCase = Categories.GetCategory("Lu")!;

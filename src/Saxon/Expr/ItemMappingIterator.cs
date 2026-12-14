@@ -14,7 +14,7 @@ namespace Saxon.Expr;
 /// Applies a function to each item of a sequence, giving one item or none for each: a simpler
 /// and faster <see cref="MappingIterator"/>.
 /// </summary>
-public class ItemMappingIterator : ILookaheadIterator, ILastPositionFinder
+internal class ItemMappingIterator : ILookaheadIterator, ILastPositionFinder
 {
     private readonly ISequenceIterator _base;
     private readonly ItemMappingFunction _action;

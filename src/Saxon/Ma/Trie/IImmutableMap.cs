@@ -10,7 +10,7 @@ namespace Saxon.Ma.Trie;
 /// <summary>An immutable map: putting or removing an entry gives a new map.</summary>
 /// <typeparam name="TKey">The key type.</typeparam>
 /// <typeparam name="TValue">The value type.</typeparam>
-public interface IImmutableMap<TKey, TValue> : IEnumerable<TrieKvp<TKey, TValue>>
+internal interface IImmutableMap<TKey, TValue> : IEnumerable<TrieKvp<TKey, TValue>>
 {
     /// <summary>A map with an entry added or replaced.</summary>
     /// <param name="key">The key.</param>

@@ -9,7 +9,7 @@ namespace Saxon.Lib;
 /// <summary>
 /// The names (URIs) of the configuration features, as strings. (Java <c>FeatureKeys</c>.)
 /// </summary>
-public static class FeatureKeys
+internal static class FeatureKeys
 {
     /// <summary>FeatureKeys defines a set of constants, representing the names of Saxon configuration options which can be supplied to the Saxon implementations of the JAXP interfaces TransformerFactory, SchemaFactory, Validator, and ValidationHandler, and to other interfaces such as the s9api {@link net.sf.saxon.s9api.Processor} / public abstract class FeatureKeys { /** ALLOW_EXTERNAL_FUNCTIONS has rather wider effect than the name might suggest.</summary>
     public const string AllowExternalFunctions = "http://saxon.sf.net/feature/allow-external-functions";

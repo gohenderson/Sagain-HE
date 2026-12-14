@@ -12,7 +12,7 @@ namespace Saxon.Trans;
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores",
     Justification = "The error codes, as Saxon names them.")]
-public static class SaxonErrorCode
+internal static class SaxonErrorCode
 {
     /// <summary>SXCH0002: cannot supply output to ContentHandler because it is not well-formed</summary>
     public const string SXCH0002 = "SXCH0002";

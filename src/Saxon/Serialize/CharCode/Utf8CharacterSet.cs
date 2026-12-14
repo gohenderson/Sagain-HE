@@ -10,7 +10,7 @@ namespace Saxon.Serialize.CharCode;
 /// <remarks>Not ported: <c>getUTF8Encoding</c>, <c>encode</c> and <c>decodeUTF8</c>, the Java's
 /// methods that encode UTF-8 for its UTF-8 writer and URI escaping; .NET's encoders do that
 /// here.</remarks>
-public sealed class Utf8CharacterSet : ICharacterSet
+internal sealed class Utf8CharacterSet : ICharacterSet
 {
     private Utf8CharacterSet()
     {

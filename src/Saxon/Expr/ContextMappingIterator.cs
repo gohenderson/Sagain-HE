@@ -12,7 +12,7 @@ namespace Saxon.Expr;
 /// Applies a mapping function to each item of a sequence, with the item as the context item,
 /// and concatenates the results: how the <c>/</c> operator evaluates its right operand.
 /// </summary>
-public sealed class ContextMappingIterator : ISequenceIterator
+internal sealed class ContextMappingIterator : ISequenceIterator
 {
     private readonly IFocusIterator _base;
     private readonly ContextMappingFunction _action;

@@ -15,7 +15,7 @@ namespace Saxon.Lib;
 /// Checks XQuery's own annotations: <c>%public</c>, <c>%private</c>, <c>%updating</c> and
 /// <c>%simple</c>.
 /// </summary>
-public sealed class XQueryFunctionAnnotationHandler : IFunctionAnnotationHandler
+internal sealed class XQueryFunctionAnnotationHandler : IFunctionAnnotationHandler
 {
     private sealed class DisallowedCombination(StructuredQName one, StructuredQName? two, string errorCode, params string[] where)
     {

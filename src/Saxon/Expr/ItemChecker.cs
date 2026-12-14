@@ -20,7 +20,7 @@ namespace Saxon.Expr;
 /// <summary>Checks at run time that each item of a sequence is of a required item type.</summary>
 /// <remarks>Not ported: <c>process</c> (push evaluation goes through the
 /// elaborator).</remarks>
-public sealed class ItemChecker : UnaryExpression
+internal sealed class ItemChecker : UnaryExpression
 {
     private readonly IItemType _requiredItemType;
     private readonly Func<RoleDiagnostic> _roleSupplier;

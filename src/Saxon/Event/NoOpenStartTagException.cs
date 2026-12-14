@@ -11,7 +11,7 @@ using Saxon.Type;
 namespace Saxon.Event;
 
 /// <summary>The error of writing an attribute or namespace node where there's no start tag open for it.</summary>
-public class NoOpenStartTagException : XPathException
+internal class NoOpenStartTagException : XPathException
 {
     /// <summary>Creates the error.</summary>
     /// <param name="message">The message.</param>

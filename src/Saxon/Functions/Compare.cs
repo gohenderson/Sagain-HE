@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:compare()</c>, with the collation bound.</summary>
-public class Compare : CollatingFunctionFixed
+internal class Compare : CollatingFunctionFixed
 {
     private static Int64Value? CompareStrings(StringValue? s1, StringValue? s2, GenericAtomicComparer comparer)
     {

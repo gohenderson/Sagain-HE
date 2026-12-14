@@ -11,7 +11,7 @@ namespace Saxon.Type;
 
 /// <summary>The item type <c>item()</c>, which matches every item. (Java <c>AnyItemType</c>, an enum with one instance.)</summary>
 /// <remarks>The Java's <c>asChoiceItemType</c> is <see cref="ChoiceItemType.AsChoice"/>.</remarks>
-public sealed class AnyItemType : IItemTypeWithSequenceTypeCache
+internal sealed class AnyItemType : IItemTypeWithSequenceTypeCache
 {
     private readonly SequenceTypeCache _cache;
 

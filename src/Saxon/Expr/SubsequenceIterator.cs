@@ -16,7 +16,7 @@ namespace Saxon.Expr;
 /// the port clamps it for both. No caller in Saxon passes a minimum below 1:
 /// <c>fn:subsequence</c> and the positional filters clamp it first.
 /// </remarks>
-public class SubsequenceIterator : ILastPositionFinder, ILookaheadIterator
+internal class SubsequenceIterator : ILastPositionFinder, ILookaheadIterator
 {
     private readonly ISequenceIterator _base;
     private int _basePosition;

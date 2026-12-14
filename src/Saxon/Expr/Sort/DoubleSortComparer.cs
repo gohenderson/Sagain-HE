@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>Compares numbers for sorting, with NaN equal to NaN and before every other number.</summary>
-public sealed class DoubleSortComparer : IAtomicComparer
+internal sealed class DoubleSortComparer : IAtomicComparer
 {
     /// <summary>The one instance.</summary>
     public static DoubleSortComparer Instance { get; } = new();

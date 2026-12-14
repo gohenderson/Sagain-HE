@@ -19,7 +19,7 @@ namespace Saxon.Pattern;
 /// <see cref="BasicAlphaCode"/> is "NP" for processing instructions and "NN" for namespaces;
 /// the Java's gives "NA" for every kind but elements (SAXON-BUGS.md).
 /// </remarks>
-public class PortableNamedXNodeType : XNodeType
+internal class PortableNamedXNodeType : XNodeType
 {
     private readonly int _nodeKind;
     private readonly UType _uType;

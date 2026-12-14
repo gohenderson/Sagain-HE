@@ -13,7 +13,7 @@ namespace Saxon.Expr.Sort;
 /// Compares values whose comparison needs no context, using XPath 4.0's transitive comparison
 /// of numbers.
 /// </summary>
-public sealed class ContextFreeAtomicComparer40 : IAtomicComparer
+internal sealed class ContextFreeAtomicComparer40 : IAtomicComparer
 {
     /// <summary>The one instance.</summary>
     public static ContextFreeAtomicComparer40 Instance { get; } = new();

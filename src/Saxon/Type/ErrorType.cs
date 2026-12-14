@@ -23,7 +23,7 @@ namespace Saxon.Type;
 /// <see cref="GNodeType"/>, though it implements those interfaces). Not ported:
 /// <c>analyzeContentExpression</c> (schema-aware content checks).
 /// </remarks>
-public sealed class ErrorType : GNodeType, IAtomicType, IUnionType
+internal sealed class ErrorType : GNodeType, IAtomicType, IUnionType
 {
     private ErrorType()
     {
