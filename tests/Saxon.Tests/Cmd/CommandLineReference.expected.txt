@@ -90,3 +90,8 @@ t.catalogList: exit=0|out=<out source="doc"><doc href="http://example.com/docs/d
 t.catalogMissing: exit=2|out=|err=Catalog file not found: nope.xml\n|file=
 t.catalogTarget: exit=2|out=|err=Error at char 5 in expression in xsl:sequence/@select on line 3 column 61 of missing.xsl:\n  FODC0002  I/O error reported by XML parser processing urn:example:missing. Caused by\n  java.net.MalformedURLException: unknown protocol: urn\nIn template xsl:initial-template on line 2 column 45 of missing.xsl:\nI/O error reported by XML parser processing urn:example:missing\n|file=
 q.catalog: exit=0|out=<d/>text via catalog|err=|file=
+t.config: exit=0|out=12|err=|file=
+t.badConfig: exit=2|out=|err=Warning \n  Invalid configuration property global/@lineNumbering. Supplied value: 'maybe'; required:\n  'http://saxon.sf.net/feature/linenumbering must be 'true' or 'false' (or on|off, yes|no, 1|0)'\nWarning \n  Unrecognized configuration property global/@lineNumbering\nInvalid configuration property global/@lineNumbering. Supplied value: 'maybe'; required: 'http://saxon.sf.net/feature/linenumbering must be 'true' or 'false' (or on|off, yes|no, 1|0)'\n|file=
+t.missingConfig: exit=2|out=|err=Configuration file nosuch.xml does not exist\n|file=
+q.config: exit=0|out=x|err=|file=
+q.badConfig: exit=2|out=|err=Warning \n  Invalid configuration property global/@lineNumbering. Supplied value: 'maybe'; required:\n  'http://saxon.sf.net/feature/linenumbering must be 'true' or 'false' (or on|off, yes|no, 1|0)'\nWarning \n  Unrecognized configuration property global/@lineNumbering\nInvalid configuration property global/@lineNumbering. Supplied value: 'maybe'; required: 'http://saxon.sf.net/feature/linenumbering must be 'true' or 'false' (or on|off, yes|no, 1|0)'\n|file=

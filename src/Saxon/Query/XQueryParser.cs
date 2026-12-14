@@ -134,7 +134,7 @@ public partial class XQueryParser : XPathParser
             req.AddRequiredSequenceType(mainModule.RequiredContextValueType, true);
             exec.GlobalContextRequirement = req;
         }
-        var outputProps = new OutputProperties();
+        var outputProps = new OutputProperties(config.DefaultSerializationProperties);
         if (outputProps.GetProperty(OutputKeys.Method) is null)
         {
             outputProps.SetProperty(OutputKeys.Method, "xml");

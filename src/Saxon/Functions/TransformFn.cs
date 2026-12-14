@@ -28,8 +28,8 @@ namespace Saxon.Functions;
 /// name, and gives a map of its results. (Java <c>TransformFn</c>.)
 /// </summary>
 /// <remarks>
-/// The transformation runs in the caller's configuration. Not ported: the Saxon vendor option
-/// <c>saxon:configuration</c> (there are no configuration files), schema validation of the
+/// The transformation runs in the caller's configuration, or with the Saxon vendor option
+/// <c>saxon:configuration</c> in one read from that configuration file. Not ported: schema validation of the
 /// source (Saxon-HE has no schemas), streaming and tracing. As in the Java, the compiler and
 /// the transformation get the caller's resource resolver.
 /// </remarks>
@@ -461,9 +461,18 @@ public class TransformFn : SystemFunction, ICallable
         var writeResultDocuments = false;
         if (vendorOptions is not null)
         {
-            if (vendorOptions.Get(new QNameValue("", NamespaceUri.Saxon, "configuration")) is not null)
+            var configOption = vendorOptions.Get(new QNameValue("", NamespaceUri.Saxon, "configuration"));
+            if (configOption is not null)
             {
-                throw new XPathException("The vendor option saxon:configuration is not available in this port (there are no configuration files)", "FOXT0002");
+                // The transformation runs in a configuration read from the file, sharing the
+                // caller's name pool. (The Java also refuses schema-typed nodes in its parameters
+                // then; Saxon-HE has none.)
+                var configFile = (INodeInfo)configOption.Head()!;
+                targetConfig = Configuration.ReadConfiguration(new NodeSource(configFile), targetConfig);
+                if (!context.Configuration.GetBooleanProperty(Lib.Feature.AllowExternalFunctions))
+                {
+                    targetConfig.SetBooleanProperty(Lib.Feature.AllowExternalFunctions, false);
+                }
             }
             var optionValue = vendorOptions.Get(new QNameValue("", NamespaceUri.Saxon, "schema-validation"));
             if (optionValue is not null)

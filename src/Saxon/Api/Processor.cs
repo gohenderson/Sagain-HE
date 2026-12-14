@@ -45,29 +45,35 @@ public class Processor : Configuration.IApiProvider
         Implementation.Processor = this;
     }
 
-    /// <summary>
-    /// A processor set up by a configuration file. The port has no configuration files, so
-    /// this throws <see cref="NotSupportedException"/>, as the command line's <c>-config</c> does.
-    /// </summary>
+    /// <summary>A processor set up by a configuration file (Java <c>Processor(Source)</c>).</summary>
     /// <param name="configurationFile">The configuration file.</param>
-    /// <exception cref="NotSupportedException">Always.</exception>
+    /// <exception cref="SaxonApiException">The file can't be read, or isn't a valid configuration file.</exception>
     public Processor(Stream configurationFile)
         : this(configurationFile, null)
     {
     }
 
-    /// <summary>
-    /// A processor set up by a configuration file. The port has no configuration files, so
-    /// this throws <see cref="NotSupportedException"/>, as the command line's <c>-config</c> does.
-    /// </summary>
+    /// <summary>A processor set up by a configuration file (Java <c>Processor(Source)</c>).</summary>
     /// <param name="configurationFile">The configuration file.</param>
-    /// <param name="baseUri">The base URI for relative URIs in the file.</param>
-    /// <exception cref="NotSupportedException">Always.</exception>
+    /// <param name="baseUri">The base URI for relative URIs in the file (package and catalog
+    /// locations), or null.</param>
+    /// <exception cref="SaxonApiException">The file can't be read, or isn't a valid configuration file.</exception>
     public Processor(Stream configurationFile, Uri? baseUri)
     {
-        _ = configurationFile ?? throw new ArgumentNullException(nameof(configurationFile));
-        _ = baseUri;
-        throw new NotSupportedException("Configuration files are not available in this port");
+        if (configurationFile is null)
+        {
+            throw new ArgumentNullException(nameof(configurationFile));
+        }
+        try
+        {
+            Implementation = Configuration.ReadConfiguration(
+                new Lib.StreamSource(configurationFile, baseUri?.ToString()));
+        }
+        catch (XPathException e)
+        {
+            throw new SaxonApiException(e);
+        }
+        Implementation.Processor = this;
     }
 
     /// <summary>A processor over an existing configuration. As in the Java, the configuration

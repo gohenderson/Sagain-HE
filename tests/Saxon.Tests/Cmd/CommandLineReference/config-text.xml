@@ -1,0 +1,4 @@
+<configuration xmlns="http://saxon.sf.net/ns/configuration" label="text">
+  <global lineNumbering="true"/>
+  <serialization method="text"/>
+</configuration>
