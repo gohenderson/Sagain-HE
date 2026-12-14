@@ -889,7 +889,7 @@ public class Controller : IContextOriginator
                                                                + two.VariableQName.DisplayName + ", which depends directly or indirectly on the value of "
                                                                + one.VariableQName.DisplayName);
                 }
-                foreach (var var in transitiveDependencies.ToList())
+                foreach (var var in new List<GlobalVariable>(transitiveDependencies))
                 {
                     // register the transitive dependencies
                     RegisterGlobalVariableDependency(one, var);

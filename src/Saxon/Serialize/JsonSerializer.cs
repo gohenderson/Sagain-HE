@@ -127,11 +127,15 @@ public class JsonSerializer : SequenceWriter
                     var keys = _allowDuplicateKeys ? null : new HashSet<UnicodeString>();
                     var oneLiner = !_isIndenting || IsOneLinerMap(map);
                     _emitter.StartMap(oneLiner);
-                    IEnumerable<AtomicValue> keyList = map.KeyValuePairs().Select(pair => pair.Key).ToList();
+                    var keyList = new List<AtomicValue>();
+                    foreach (var pair in map.KeyValuePairs())
+                    {
+                        keyList.Add(pair.Key);
+                    }
                     if (_propertySorter is not null)
                     {
                         // a stable sort, as Java's List.sort is
-                        keyList = keyList.OrderBy(k => k, _propertySorter).ToList();
+                        keyList = new List<AtomicValue>(Functions.SortBy.StableSort(keyList.ToArray(), _propertySorter.Compare));
                     }
                     foreach (var key in keyList)
                     {

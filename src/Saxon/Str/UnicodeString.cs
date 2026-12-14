@@ -204,7 +204,24 @@ public abstract class UnicodeString : IAtomicMatchKey, IEquatable<UnicodeString>
         {
             return false;
         }
-        return CodePoints().SequenceEqual(other.CodePoints());
+        using var iter1 = CodePoints().GetEnumerator();
+        using var iter2 = other.CodePoints().GetEnumerator();
+        while (true)
+        {
+            var more1 = iter1.MoveNext();
+            var more2 = iter2.MoveNext();
+            if (more1 && more2)
+            {
+                if (iter1.Current != iter2.Current)
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                return !(more1 || more2);
+            }
+        }
     }
 
     /// <summary>

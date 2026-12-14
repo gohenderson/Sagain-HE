@@ -96,7 +96,7 @@ internal sealed class MultipleNodeKindTest : INodeTest
 
     private string Format(Func<IItemType, string> show)
     {
-        var list = _uType.Decompose().ToList();
+        var list = new List<PrimitiveUType>(_uType.Decompose());
         var fsb = new StringBuilder(64);
         if (list.Count == 1)
         {

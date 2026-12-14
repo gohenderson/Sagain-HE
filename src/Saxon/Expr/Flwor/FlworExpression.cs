@@ -39,7 +39,15 @@ public class FlworExpression : Expression
     public void Init(List<Clause> clauses, Expression returnClause)
     {
         _clauses = clauses ?? throw new ArgumentNullException(nameof(clauses));
-        var looping = clauses.Any(IsLoopingClause);
+        var looping = false;
+        foreach (var c in clauses)
+        {
+            if (IsLoopingClause(c))
+            {
+                looping = true;
+                break;
+            }
+        }
         _returnClauseOp = new Operand(this, returnClause, looping ? RepeatedReturn : SingleReturn);
     }
 
@@ -62,9 +70,12 @@ public class FlworExpression : Expression
         {
             return;
         }
-        if (_clauses.Any(c => c is TraceClause))
+        foreach (var clause in _clauses)
         {
-            return;
+            if (clause is TraceClause)
+            {
+                return;
+            }
         }
         var expandedList = new List<Clause>(_clauses.Count * 2) { _clauses[0] };
         for (var i = 1; i < _clauses.Count; i++)
@@ -91,9 +102,29 @@ public class FlworExpression : Expression
     private Operand ReturnClauseOp => _returnClauseOp ?? throw new InvalidOperationException("The FLWOR expression has no return clause");
 
     /// <inheritdoc/>
-    public override bool HasVariableBinding(IBinding binding) => _clauses.Any(c => ClauseHasBinding(c, binding));
+    public override bool HasVariableBinding(IBinding binding)
+    {
+        foreach (var c in _clauses)
+        {
+            if (ClauseHasBinding(c, binding))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
-    private static bool ClauseHasBinding(Clause c, IBinding binding) => c.RangeVariables.Any(b => ReferenceEquals(b, binding));
+    private static bool ClauseHasBinding(Clause c, IBinding binding)
+    {
+        foreach (var b in c.RangeVariables)
+        {
+            if (ReferenceEquals(b, binding))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <inheritdoc/>
     public override bool AllowExtractingCommonSubexpressions => false;
@@ -132,8 +163,24 @@ public class FlworExpression : Expression
     }
 
     /// <inheritdoc/>
-    public override bool ImplementsStaticTypeCheck =>
-        _clauses.All(c => c.ClauseKey is Clause.ClauseName.Let or Clause.ClauseName.Where);
+    public override bool ImplementsStaticTypeCheck
+    {
+        get
+        {
+            foreach (var c in _clauses)
+            {
+                switch (c.ClauseKey)
+                {
+                    case Clause.ClauseName.Let:
+                    case Clause.ClauseName.Where:
+                        continue;
+                    default:
+                        return false;
+                }
+            }
+            return true;
+        }
+    }
 
     /// <inheritdoc/>
     public override Expression StaticTypeCheck(SequenceType req, bool backwardsCompatible,
@@ -256,7 +303,15 @@ public class FlworExpression : Expression
                             tryAgain = true;
                             break;
                         }
-                        var suppressInlining = _clauses.Any(c2 => c2.ContainsNonInlineableVariableReference(lc.RangeVariable));
+                        var suppressInlining = false;
+                        foreach (var c2 in _clauses)
+                        {
+                            if (c2.ContainsNonInlineableVariableReference(lc.RangeVariable))
+                            {
+                                suppressInlining = true;
+                                break;
+                            }
+                        }
                         if (!suppressInlining)
                         {
                             var oneRef = lc.RangeVariable.NominalReferenceCount == 1;
@@ -293,7 +348,15 @@ public class FlworExpression : Expression
             }
         }
 
-        var depends = _clauses.Any(w => w is WhereClause wc && w.IsRepeated && ExpressionTool.DependsOnFocus(wc.Predicate));
+        var depends = false;
+        foreach (var w in _clauses)
+        {
+            if (w is WhereClause wc && w.IsRepeated && ExpressionTool.DependsOnFocus(wc.Predicate))
+            {
+                depends = true;
+                break;
+            }
+        }
         if (depends && contextInfo is not null)
         {
             var expr1 = opt.TryToFactorOutDot(this, contextInfo.ItemType);

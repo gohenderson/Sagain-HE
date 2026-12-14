@@ -482,13 +482,29 @@ internal class VennExpression : BinaryExpression
     protected override int ComputeHashCode() => LhsExpression.GetHashCode() ^ RhsExpression.GetHashCode();
 
     /// <inheritdoc/>
-    public override ISequenceIterator Iterate(IXPathContext context) => Operator switch
+    public override ISequenceIterator Iterate(IXPathContext context)
     {
-        OperatorSymbol.Union => new UnionIterator(GatherUnionLeaves(this).Select(e => e.Iterate(context)).ToList(), GlobalOrderComparer.Instance),
-        OperatorSymbol.Intersect => new IntersectionIterator(LhsExpression.Iterate(context), RhsExpression.Iterate(context), GlobalOrderComparer.Instance),
-        OperatorSymbol.Except => new DifferenceIterator(LhsExpression.Iterate(context), RhsExpression.Iterate(context), GlobalOrderComparer.Instance),
-        _ => throw new NotSupportedException("Unknown operator in Venn Expression"),
-    };
+        switch (Operator)
+        {
+            case OperatorSymbol.Union:
+                {
+                    // If either of the operands is a union expression, then we merge its component
+                    // iterators into a single multi-way union iterator
+                    var operands = new List<ISequenceIterator>();
+                    foreach (var e in GatherUnionLeaves(this))
+                    {
+                        operands.Add(e.Iterate(context));
+                    }
+                    return new UnionIterator(operands, GlobalOrderComparer.Instance);
+                }
+            case OperatorSymbol.Intersect:
+                return new IntersectionIterator(LhsExpression.Iterate(context), RhsExpression.Iterate(context), GlobalOrderComparer.Instance);
+            case OperatorSymbol.Except:
+                return new DifferenceIterator(LhsExpression.Iterate(context), RhsExpression.Iterate(context), GlobalOrderComparer.Instance);
+            default:
+                throw new NotSupportedException("Unknown operator in Venn Expression");
+        }
+    }
 
     // The leaf operands of a tree of unions, left to right.
     private static List<Expression> GatherUnionLeaves(VennExpression exp)
@@ -531,7 +547,11 @@ internal class VennExpression : BinaryExpression
             var exp = (VennExpression)Expression;
             if (exp.Operator == OperatorSymbol.Union)
             {
-                var leafEvaluators = GatherUnionLeaves(exp).Select(e => e.MakeElaborator().ElaborateForPull()).ToList();
+                var leafEvaluators = new List<PullEvaluator>();
+                foreach (var e in GatherUnionLeaves(exp))
+                {
+                    leafEvaluators.Add(e.MakeElaborator().ElaborateForPull());
+                }
                 return context =>
                 {
                     var iterators = new List<ISequenceIterator>(leafEvaluators.Count);

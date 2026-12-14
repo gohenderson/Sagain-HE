@@ -67,7 +67,24 @@ internal sealed class UnionQNameTest : IQNameTest, IEquatable<UnionQNameTest>
     }
 
     /// <summary>The tests' own descriptions, separated by <c>|</c>.</summary>
-    public override string ToString() => string.Join("|", _ordered.Select(t => t.ToString()));
+    public override string ToString()
+    {
+        var started = false;
+        var fsb = new StringBuilder(256);
+        foreach (var qt in _ordered)
+        {
+            if (started)
+            {
+                fsb.Append('|');
+            }
+            else
+            {
+                started = true;
+            }
+            fsb.Append(qt);
+        }
+        return fsb.ToString();
+    }
 
     /// <summary>The tests' exported forms, separated by spaces.</summary>
     public string ExportQNameTest()
@@ -156,7 +173,7 @@ internal sealed class UnionQNameTest : IQNameTest, IEquatable<UnionQNameTest>
 
     /// <summary>Whether <paramref name="other"/> is a union of the same set of tests.</summary>
     public bool Equals(UnionQNameTest? other) =>
-        other is not null && _set.Count == other._set.Count && other._set.All(_set.Contains);
+        other is not null && _set.Count == other._set.Count && _set.IsSupersetOf(other._set);
 
     /// <summary>A hash code from the tests' own, whatever their order.</summary>
     public override int GetHashCode()

@@ -1298,15 +1298,24 @@ internal static class ExpressionTool
 
     /// <summary>The expression's display form, in parentheses if it has operands.</summary>
     /// <param name="exp">The expression.</param>
-    public static string Parenthesize(Expression exp) =>
-        (exp ?? throw new ArgumentNullException(nameof(exp))).Operands().Any() ? "(" + exp + ")" : exp.ToString();
+    public static string Parenthesize(Expression exp)
+    {
+        using var ops = (exp ?? throw new ArgumentNullException(nameof(exp))).Operands().GetEnumerator();
+        return ops.MoveNext() ? "(" + exp + ")" : exp.ToString();
+    }
 
     /// <summary>The expression's short display form, in parentheses if it has two or more operands.</summary>
     /// <param name="exp">The expression.</param>
     public static string ParenthesizeShort(Expression exp) =>
-        (exp ?? throw new ArgumentNullException(nameof(exp))).Operands().Skip(1).Any()
+        HasTwoOrMoreOperands(exp ?? throw new ArgumentNullException(nameof(exp)))
             ? "(" + exp.ToShortString() + ")"
             : exp.ToShortString();
+
+    private static bool HasTwoOrMoreOperands(Expression exp)
+    {
+        using var ops = exp.Operands().GetEnumerator();
+        return ops.MoveNext() && ops.MoveNext();
+    }
     /// <summary>
     /// Passes an expression and its subexpressions to a code injector, bottom up, so that they
     /// can be wrapped for tracing.

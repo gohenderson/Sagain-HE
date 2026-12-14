@@ -213,7 +213,7 @@ internal abstract class HtmlEmitter : XmlEmitter
         }
         var disabled = false;
         chars = chars.Tidy();
-        var codePoints = chars.CodePoints().ToArray();
+        var codePoints = StringTool.Expand(chars);
         var segstart = 0;
         while (segstart < codePoints.Length)
         {

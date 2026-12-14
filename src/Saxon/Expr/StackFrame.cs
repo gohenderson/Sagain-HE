@@ -43,7 +43,10 @@ public class StackFrame
         var s = new StackFrame(StackFrameMap, (ISequence?[])Slots.Clone());
         if (_dynamicStack is not null)
         {
-            s._dynamicStack = new Stack<ISequence>(_dynamicStack.Reverse());
+            // The Java's shallowCopy: the same values, the same one on top.
+            var values = _dynamicStack.ToArray();
+            Array.Reverse(values);
+            s._dynamicStack = new Stack<ISequence>(values);
         }
         return s;
     }

@@ -34,8 +34,20 @@ internal class BmpString : UnicodeString
         {
             throw new ArgumentNullException(nameof(baseString));
         }
-        System.Diagnostics.Debug.Assert(!baseString.Any(c => Utf16CharacterSet.IsSurrogate(c)), "BmpString holds no surrogates");
+        System.Diagnostics.Debug.Assert(!HasSurrogates(baseString), "BmpString holds no surrogates");
         return new BmpString(baseString);
+    }
+
+    private static bool HasSurrogates(string s)
+    {
+        foreach (var c in s)
+        {
+            if (Utf16CharacterSet.IsSurrogate(c))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <inheritdoc/>

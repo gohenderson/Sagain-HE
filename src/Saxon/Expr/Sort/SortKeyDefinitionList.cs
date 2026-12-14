@@ -17,8 +17,15 @@ internal class SortKeyDefinitionList(SortKeyDefinition[] sortKeyDefinitions) : P
     private readonly SortKeyDefinition[] _sortKeyDefinitions = sortKeyDefinitions ?? throw new ArgumentNullException(nameof(sortKeyDefinitions));
 
     /// <inheritdoc/>
-    public override IEnumerable<Operand> Operands() =>
-        _sortKeyDefinitions.Select(skd => new Operand(this, skd, OperandRole.Inspect)).ToList();
+    public override IEnumerable<Operand> Operands()
+    {
+        var list = new List<Operand>(Size);
+        foreach (var skd in _sortKeyDefinitions)
+        {
+            list.Add(new Operand(this, skd, OperandRole.Inspect));
+        }
+        return list;
+    }
 
     /// <inheritdoc/>
     public override bool IsLiftable(bool forStreaming) => false;
@@ -36,8 +43,15 @@ internal class SortKeyDefinitionList(SortKeyDefinition[] sortKeyDefinitions) : P
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <inheritdoc/>
-    public override Expression Copy(RebindingMap rebindings) =>
-        new SortKeyDefinitionList(_sortKeyDefinitions.Select(s => s.CopyDefinition(rebindings)).ToArray());
+    public override Expression Copy(RebindingMap rebindings)
+    {
+        var s2 = new SortKeyDefinition[_sortKeyDefinitions.Length];
+        for (var i = 0; i < _sortKeyDefinitions.Length; i++)
+        {
+            s2[i] = _sortKeyDefinitions[i].CopyDefinition(rebindings);
+        }
+        return new SortKeyDefinitionList(s2);
+    }
 
     /// <inheritdoc/>
     public override void Export(ExpressionPresenter output)

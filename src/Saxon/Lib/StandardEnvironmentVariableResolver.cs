@@ -10,8 +10,15 @@ namespace Saxon.Lib;
 internal class StandardEnvironmentVariableResolver : IEnvironmentVariableResolver
 {
     /// <inheritdoc/>
-    public ISet<string> GetAvailableEnvironmentVariables() =>
-        new HashSet<string>(Environment.GetEnvironmentVariables().Keys.Cast<object>().Select(k => k.ToString()!));
+    public ISet<string> GetAvailableEnvironmentVariables()
+    {
+        var names = new HashSet<string>();
+        foreach (var k in Environment.GetEnvironmentVariables().Keys)
+        {
+            names.Add(k.ToString()!);
+        }
+        return names;
+    }
 
     /// <inheritdoc/>
     public string? GetEnvironmentVariable(string name) => Environment.GetEnvironmentVariable(name);

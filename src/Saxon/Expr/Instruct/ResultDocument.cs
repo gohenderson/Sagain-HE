@@ -742,7 +742,11 @@ public class ResultDocument : Instruction, IContextOriginator
     private static string ExportProperties(OutputProperties props)
     {
         var writer = new System.Text.StringBuilder();
-        var entries = props.PropertyNames.Select(k => new KeyValuePair<string, string>(k, props.GetProperty(k)!));
+        var entries = new List<KeyValuePair<string, string>>();
+        foreach (var k in props.PropertyNames)
+        {
+            entries.Add(new KeyValuePair<string, string>(k, props.GetProperty(k)!));
+        }
         foreach (var entry in Trace.AbstractTraceListener.JavaHashMapOrder(entries))
         {
             var key = entry.Key;

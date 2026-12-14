@@ -27,9 +27,15 @@ internal class TupleExpression : Expression
 
     /// <summary>Sets the variables.</summary>
     /// <param name="refs">References to them.</param>
-    public void SetVariables(IList<LocalVariableReference> refs) =>
-        _operanda = (refs ?? throw new ArgumentNullException(nameof(refs)))
-            .Select(r => new Operand(this, r, OperandRole.SameFocusAction)).ToList();
+    public void SetVariables(IList<LocalVariableReference> refs)
+    {
+        var e = new List<Operand>((refs ?? throw new ArgumentNullException(nameof(refs))).Count);
+        for (var i = 0; i < refs.Count; i++)
+        {
+            e.Add(new Operand(this, refs[i], OperandRole.SameFocusAction));
+        }
+        _operanda = e;
+    }
 
     /// <summary>How many variables there are.</summary>
     public int Size => _operanda.Count;
@@ -45,8 +51,17 @@ internal class TupleExpression : Expression
 
     /// <summary>Whether one of the variables is the binding.</summary>
     /// <param name="binding">The binding.</param>
-    public bool IncludesBinding(IBinding binding) =>
-        _operanda.Any(o => ReferenceEquals(((LocalVariableReference)o.ChildExpression).Binding, binding));
+    public bool IncludesBinding(IBinding binding)
+    {
+        foreach (var o in _operanda)
+        {
+            if (ReferenceEquals(((LocalVariableReference)o.ChildExpression).Binding, binding))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <summary>
     /// The item type: the Java's is a Java external object type for <c>FlworTuple</c>, which
@@ -180,7 +195,19 @@ internal class TupleExpression : Expression
     public override int IntrinsicDependencies => 0;
 
     /// <inheritdoc/>
-    public override string ToString() => "tuple(" + string.Join(", ", _operanda.Select(o => o.ChildExpression.ToString())) + ")";
+    public override string ToString()
+    {
+        var sb = new System.Text.StringBuilder("tuple(");
+        for (var i = 0; i < _operanda.Count; i++)
+        {
+            if (i > 0)
+            {
+                sb.Append(", ");
+            }
+            sb.Append(_operanda[i].ChildExpression);
+        }
+        return sb.Append(')').ToString();
+    }
 
     /// <inheritdoc/>
     public override void Export(ExpressionPresenter output)

@@ -168,7 +168,9 @@ internal class SortedIterator : ISequenceIterator, ILastPositionFinder, ILookahe
 
     private void DoSort()
     {
-        _values = BuildArray().ToArray();
+        var list = BuildArray();
+        _values = new ObjectToBeSorted[list.Count];
+        list.CopyTo(_values, 0);
         _count = _values.Length;
         if (_count < 2)
         {

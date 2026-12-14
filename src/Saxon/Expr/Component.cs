@@ -154,9 +154,20 @@ public class Component
     /// <summary>The numbers of the components this one refers to, separated by spaces.</summary>
     /// <param name="componentIdMap">The numbers given to components so far; new ones are added.</param>
     /// <returns>The list.</returns>
-    public string ListComponentReferences(IDictionary<Component, int> componentIdMap) =>
-        string.Join(" ", ComponentBindings.Select(r => ObtainComponentId(r.Target, componentIdMap)
-            .ToString(System.Globalization.CultureInfo.InvariantCulture)));
+    public string ListComponentReferences(IDictionary<Component, int> componentIdMap)
+    {
+        var fsb = new System.Text.StringBuilder(128);
+        foreach (var r in ComponentBindings)
+        {
+            var targetId = ObtainComponentId(r.Target, componentIdMap);
+            if (fsb.Length != 0)
+            {
+                fsb.Append(' ');
+            }
+            fsb.Append(targetId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        return fsb.ToString();
+    }
 
     private static int ObtainComponentId(Component component, IDictionary<Component, int> componentIdMap)
     {

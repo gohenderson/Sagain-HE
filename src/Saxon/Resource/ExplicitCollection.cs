@@ -34,8 +34,14 @@ internal class ExplicitCollection : AbstractResourceCollection
     public override bool StripWhitespace(ISpaceStrippingRule? rules) => false;
 
     /// <inheritdoc/>
-    public override IEnumerable<string> GetResourceUris(IXPathContext context) =>
-        _resources.Select(r => r.ResourceUri!);
+    public override IEnumerable<string> GetResourceUris(IXPathContext context)
+    {
+        // The Java's MappingJavaIterator over the resources.
+        foreach (var r in _resources)
+        {
+            yield return r.ResourceUri!;
+        }
+    }
 
     /// <inheritdoc/>
     public override IEnumerable<IResource?> GetResources(IXPathContext context) => _resources;

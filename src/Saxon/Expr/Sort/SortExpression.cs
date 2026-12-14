@@ -66,7 +66,15 @@ internal class SortExpression : Expression, ISortKeyEvaluator
             return select2;
         }
         var sortedItemType = Select.ItemType;
-        var allKeysFixed = SortKeyDefinitionList.All(skd => skd.IsFixed);
+        var allKeysFixed = true;
+        foreach (var sortKeyDefinition in SortKeyDefinitionList)
+        {
+            if (!sortKeyDefinition.IsFixed)
+            {
+                allKeysFixed = false;
+                break;
+            }
+        }
         if (allKeysFixed)
         {
             _comparators = new IAtomicComparer[SortKeyDefinitionList.Size];
@@ -151,7 +159,17 @@ internal class SortExpression : Expression, ISortKeyEvaluator
 
     /// <summary>Whether an expression is one of the sort keys.</summary>
     /// <param name="child">The expression.</param>
-    public bool IsSortKey(Expression child) => SortKeyDefinitionList.Any(skd => ReferenceEquals(skd.SortKey, child));
+    public bool IsSortKey(Expression child)
+    {
+        foreach (var sortKeyDefinition in SortKeyDefinitionList)
+        {
+            if (ReferenceEquals(sortKeyDefinition.SortKey, child))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <inheritdoc/>
     protected override int ComputeCardinality() => Select.Cardinality;

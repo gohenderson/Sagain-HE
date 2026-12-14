@@ -255,7 +255,15 @@ public sealed class UnicodeBuilder : IUnicodeWriter
     public void Write(string chars) => Append(chars);
 
     /// <inheritdoc/>
-    public void WriteRepeatedAscii(byte asciiChar, int count) => Append(new Twine8(Enumerable.Repeat(asciiChar, count).ToArray()));
+    public void WriteRepeatedAscii(byte asciiChar, int count)
+    {
+        var bytes = new byte[count];
+        for (var i = 0; i < count; i++)
+        {
+            bytes[i] = asciiChar;
+        }
+        Append(new Twine8(bytes));
+    }
 
     /// <summary>Does nothing: there's nothing to finish.</summary>
     public void Close()

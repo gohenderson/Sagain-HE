@@ -369,7 +369,12 @@ internal class VirtualCopy : INodeInfo
         }
         if (ReferenceEquals(_original, _root))
         {
-            return _original.AllNamespaces!.ToArray();
+            var bindings = new List<NamespaceBinding>();
+            foreach (var binding in _original.AllNamespaces!)
+            {
+                bindings.Add(binding);
+            }
+            return bindings.ToArray();
         }
         return _original.GetDeclaredNamespaces(buffer);
     }

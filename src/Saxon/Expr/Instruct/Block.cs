@@ -84,7 +84,10 @@ internal class Block : Instruction
             var list = new List<Expression>(10);
             if (e1 is Block)
             {
-                list.AddRange(e1.Operands().Select(o => o.ChildExpression));
+                foreach (var o in e1.Operands())
+                {
+                    list.Add(o.ChildExpression);
+                }
             }
             else
             {
@@ -92,7 +95,10 @@ internal class Block : Instruction
             }
             if (e2 is Block)
             {
-                list.AddRange(e2.Operands().Select(o => o.ChildExpression));
+                foreach (var o in e2.Operands())
+                {
+                    list.Add(o.ChildExpression);
+                }
             }
             else
             {
@@ -111,12 +117,20 @@ internal class Block : Instruction
         {
             throw new ArgumentNullException(nameof(list));
         }
-        return list.Count switch
+        if (list.Count == 0)
         {
-            0 => Literal.MakeEmptySequence(),
-            1 => list[0],
-            _ => new Block(list.ToArray()),
-        };
+            return Literal.MakeEmptySequence();
+        }
+        if (list.Count == 1)
+        {
+            return list[0];
+        }
+        var exps = new Expression[list.Count];
+        for (var i = 0; i < exps.Length; i++)
+        {
+            exps[i] = list[i];
+        }
+        return new Block(exps);
     }
 
     /// <inheritdoc/>
@@ -124,8 +138,20 @@ internal class Block : Instruction
 
     /// <summary>Whether a parameter declared in this block (one of its children) is the binding.</summary>
     /// <param name="binding">The variable binding.</param>
-    public override bool HasVariableBinding(IBinding binding) =>
-        binding is LocalParam && _operanda.Any(o => ReferenceEquals(o.ChildExpression, binding));
+    public override bool HasVariableBinding(IBinding binding)
+    {
+        if (binding is LocalParam)
+        {
+            foreach (var o in _operanda)
+            {
+                if (ReferenceEquals(o.ChildExpression, binding))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
     /// <summary>The operands.</summary>
     public IReadOnlyList<Operand> Operanda => _operanda;
@@ -374,7 +400,21 @@ internal class Block : Instruction
     public sealed override bool MayCreateNewNodes => SomeOperandCreatesNewNodes();
 
     /// <inheritdoc/>
-    public override bool IsVacuousExpression => Operands().All(o => o.ChildExpression.IsVacuousExpression);
+    public override bool IsVacuousExpression
+    {
+        get
+        {
+            // true if all subexpressions are vacuous
+            foreach (var o in Operands())
+            {
+                if (!o.ChildExpression.IsVacuousExpression)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
 
     /// <summary>
     /// Simplifies the operands, flattening nested blocks and empty sequences; a block of atomic
@@ -473,8 +513,17 @@ internal class Block : Instruction
     }
 
     /// <summary>Whether shared-append evaluation would pay off (some operand is a variable reference or literal).</summary>
-    public bool IsCandidateForSharedAppend() =>
-        Operands().Any(o => o.ChildExpression is VariableReference or Literal);
+    public bool IsCandidateForSharedAppend()
+    {
+        foreach (var o in Operands())
+        {
+            if (o.ChildExpression is VariableReference or Literal)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <inheritdoc/>
     public override Expression TypeCheck(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)

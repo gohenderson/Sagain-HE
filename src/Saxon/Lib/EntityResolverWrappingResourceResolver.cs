@@ -78,7 +78,19 @@ internal class EntityResolverWrappingResourceResolver : XmlResolver
     {
         var colon = uri.IndexOf(':');
         // more than one letter, so that a Windows drive letter isn't taken for a scheme
-        return colon > 1 && char.IsLetter(uri[0]) && uri.Substring(0, colon).All(c => char.IsLetterOrDigit(c) || c is '+' or '-' or '.');
+        if (colon <= 1 || !char.IsLetter(uri[0]))
+        {
+            return false;
+        }
+        for (var i = 0; i < colon; i++)
+        {
+            var c = uri[i];
+            if (!(char.IsLetterOrDigit(c) || c is '+' or '-' or '.'))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     /// <summary>

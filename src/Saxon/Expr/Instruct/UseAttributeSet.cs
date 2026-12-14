@@ -74,12 +74,20 @@ internal class UseAttributeSet : Instruction, IComponentInvocation, IContextOrig
         {
             throw new ArgumentNullException(nameof(targets));
         }
-        return targets.Count switch
+        if (targets.Count == 0)
         {
-            0 => Literal.MakeEmptySequence(),
-            1 => targets[0],
-            _ => new Block(targets.ToArray<Expression>()),
-        };
+            return Literal.MakeEmptySequence();
+        }
+        if (targets.Count == 1)
+        {
+            return targets[0];
+        }
+        var exps = new Expression[targets.Count];
+        for (var i = 0; i < exps.Length; i++)
+        {
+            exps[i] = targets[i];
+        }
+        return new Block(exps);
     }
 
     private static UseAttributeSet? MakeUseAttributeSet(StructuredQName name, StyleElement instruction)

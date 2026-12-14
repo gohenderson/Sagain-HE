@@ -62,7 +62,18 @@ internal sealed class IndentWhitespace : WhitespaceString
     }
 
     /// <inheritdoc/>
-    public override IEnumerable<int> CodePoints() => Enumerable.Repeat(10, Newlines).Concat(Enumerable.Repeat(32, Spaces));
+    public override IEnumerable<int> CodePoints()
+    {
+        // The Java's newlines then spaces (ConcatenatingIntIterator of two IntRepeatIterators).
+        for (var i = 0; i < Newlines; i++)
+        {
+            yield return 10;
+        }
+        for (var i = 0; i < Spaces; i++)
+        {
+            yield return 32;
+        }
+    }
 
     /// <inheritdoc/>
     public override string ToString() => new string('\n', Newlines) + new string(' ', Spaces);

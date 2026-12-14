@@ -89,7 +89,12 @@ internal class DynamicFunctionCall : Expression
     public int Arity => _suppliedArguments.Length;
 
     /// <inheritdoc/>
-    public override IEnumerable<Operand> Operands() => new[] { _targetFunction }.Concat(_suppliedArguments);
+    public override IEnumerable<Operand> Operands()
+    {
+        var allOperands = new List<Operand>(Arity + 1) { _targetFunction };
+        allOperands.AddRange(_suppliedArguments);
+        return allOperands;
+    }
 
     /// <inheritdoc/>
     public override Expression TypeCheck(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)

@@ -45,7 +45,17 @@ internal class CatalogCollection : AbstractResourceCollection
     {
         CheckNotNull(CollectionUri, context);
         var resourceUris = GetResourceUris(context);
-        return resourceUris.Select(uri =>
+        return Resources();
+
+        IEnumerable<IResource?> Resources()
+        {
+            foreach (var uri in resourceUris)
+            {
+                yield return Resource(uri);
+            }
+        }
+
+        IResource? Resource(string uri)
         {
             try
             {
@@ -86,7 +96,7 @@ internal class CatalogCollection : AbstractResourceCollection
                 }
                 return (IResource?)null;
             }
-        });
+        }
     }
 
     /// <inheritdoc/>

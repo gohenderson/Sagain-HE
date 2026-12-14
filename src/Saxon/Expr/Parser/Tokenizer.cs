@@ -1123,7 +1123,7 @@ internal sealed class Tokenizer
     // start character, name characters, then optionally whitespace and anything but newlines.
     private static bool LooksLikePI(string s)
     {
-        var cps = StringTool.CodePoints(s).ToArray();
+        var cps = new List<int>(StringTool.CodePoints(s)).ToArray();
         if (cps.Length == 0 || !IsXmlNameStart(cps[0]))
         {
             return false;

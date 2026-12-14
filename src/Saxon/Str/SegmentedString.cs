@@ -203,7 +203,11 @@ internal class SegmentedString : UnicodeString
         {
             return this;
         }
-        var segmentList = new List<UnicodeString>(_segments.Take(_segments.Length - 1));
+        var segmentList = new List<UnicodeString>(_segments.Length);
+        for (var i = 0; i < _segments.Length - 1; i++)
+        {
+            segmentList.Add(_segments[i]);
+        }
         var currentSegment = new UnicodeBuilder();
         currentSegment.Append(_segments[_segments.Length - 1]);
         if (currentSegment.Length == SegmentLength)

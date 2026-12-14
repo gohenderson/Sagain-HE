@@ -91,7 +91,15 @@ internal class OrderByClause : Clause
             throw new ArgumentNullException(nameof(visitor));
         }
         var sortKeys = SortKeyDefinitions;
-        var allKeysFixed = sortKeys.All(sk => sk.IsFixed);
+        var allKeysFixed = true;
+        foreach (var sk in sortKeys)
+        {
+            if (!sk.IsFixed)
+            {
+                allKeysFixed = false;
+                break;
+            }
+        }
         if (allKeysFixed)
         {
             _comparators = new IAtomicComparer[sortKeys.Size];
