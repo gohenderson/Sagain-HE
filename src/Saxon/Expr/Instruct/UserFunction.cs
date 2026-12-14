@@ -374,8 +374,7 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
     /// <param name="output">The destination.</param>
     public void Process(XPathContextMajor context, ISequence[] actualArgs, Event.IOutputter output)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        context.SetStackFrame(StackFrameMap, actualArgs);
+        (context ?? throw new ArgumentNullException(nameof(context))).SetStackFrame(StackFrameMap, actualArgs);
         PushEvaluator pushEvaluator;
         lock (_lock)
         {
