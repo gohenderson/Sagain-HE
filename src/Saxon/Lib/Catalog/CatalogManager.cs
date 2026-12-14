@@ -7,6 +7,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using System.Xml;
 using Saxon.Functions;
 using Saxon.Resource;
@@ -228,11 +229,7 @@ internal sealed class CatalogManager
                 catalogs = found.Delegates;
                 continue;
             }
-            var next = new List<string>();
-            foreach (var e in catalog.Entries(EntryKind.NextCatalog))
-            {
-                next.Add(e.Target.ToString());
-            }
+            var next = catalog.Entries(EntryKind.NextCatalog).Select(e => e.Target.ToString()).ToList();
             next.AddRange(catalogs);
             catalogs = next;
             if (found.Uri is not null)
@@ -334,15 +331,8 @@ internal sealed class CatalogManager
                     return new Found(entry.Target.ToString(), null);
                 }
             }
-            var delegates = new List<CatalogEntry>();
-            foreach (var e in catalog.Entries(EntryKind.DelegatePublic))
-            {
-                if (e.PreferPublic || systemId is null)
-                {
-                    delegates.Add(e);
-                }
-            }
-            return Delegate(delegates, s => publicId.StartsWith(s, StringComparison.Ordinal), s => s);
+            return Delegate(catalog.Entries(EntryKind.DelegatePublic).Where(e => e.PreferPublic || systemId is null),
+                s => publicId.StartsWith(s, StringComparison.Ordinal), s => s);
         }
         return Found.Nothing;
     }

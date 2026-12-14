@@ -57,30 +57,38 @@ transpiled by tools that aren't published; this port is written in the open inst
   `System.Xml.Linq`/`XmlDocument` wrappers.
 - `net.sf.saxon.transpile` (Saxonica's annotations for their own transpiler) is read as a hint
   (`@CSharpReplaceBody` shows what Saxonica does on .NET) and not ported.
-- No LINQ (see "No LINQ" below).
+- LINQ only where the Java uses its own library (see "LINQ" below).
 
-### No LINQ
+### LINQ
 
-The library doesn't use `System.Linq`: each method is written as the Java writes it, so that the
-C# reads beside the Java line by line. `Saxon.csproj` removes `System.Linq` from the implicit
-usings, so a LINQ extension method doesn't compile; don't call `System.Linq.Enumerable` by its
-full name either. The Java's own patterns have these equivalents:
+Each method is written the way the Java writes it, so that the C# reads beside the Java line by
+line. LINQ is used only where the Java calls its own standard library, and nowhere else:
 
-- A loop that searches (`for (Operand o : operands()) { if (...) return true; } return false;`)
-  stays a `foreach` with an early return, not `Any`, `All` or `FirstOrDefault`.
-- An array built by index stays one, not `Select(...).ToArray()`; `Arrays.fill` is a loop;
-  `System.arraycopy` is `Array.Copy`; a copy of a collection is `new List<T>(source)`, kept
-  wherever the C# loops over a snapshot of a collection the loop changes.
-- `List.equals` and `Map.equals` are pairwise loops, not `SequenceEqual`.
-- Java's `Iterable` and `Iterator` helpers (`tree.jiter`'s `ConcatenatingIterable`,
-  `MappingJavaIterator` and the like, not ported) are C# iterator methods (`yield return`),
-  lazy as they are.
-- `List.sort` and `Arrays.sort` of objects (stable: TimSort) are `SortBy.StableSort`, which
-  makes TimSort's comparisons for short lists; a Java `HashMap`'s iteration order is buckets
-  filled in insertion order.
+- Where the Java writes a loop (`for (Operand o : operands()) { if (...) return true; } return
+  false;`), the C# writes the same loop, not `Any`, `All` or `FirstOrDefault`. An array the Java
+  fills by index is filled by index; `System.arraycopy` is `Array.Copy`.
+- Where the Java calls one of Saxon's own methods, that method is ported and called, as
+  `OperandArray.every` is (`Saxon.Expr.Oper.OperandArray.Every`), and a Saxon regular expression
+  stays one (`ARegularExpression`, as in `Tokenizer` and `PackageLoaderHE`).
+- Where the Java calls the JDK, the C# calls .NET's counterpart, and where that is LINQ, LINQ:
+  `java.util.stream` (the `streams` API, `XdmValue.select`, `AttributeMapWithIdentity`),
+  `List.equals` and `Arrays.equals` (`SequenceEqual`), `Map.equals` (`Count` and `All`),
+  `List.sort` and `Arrays.sort` of objects (stable: `OrderBy`), `subList` (`Skip`, `Take`),
+  `Arrays.copyOf` (`Take`), `Arrays.fill` (`Enumerable.Repeat`), `Collection.toArray`
+  (`ToArray`) and `Iterator.next` on an iterable (`GetEnumerator` and `MoveNext`, or
+  `FirstOrDefault`). `String.matches` is `Regex.IsMatch` with `\A...\z`.
+- `tree.jiter`'s `ConcatenatingIterable`, `MappingJavaIterator` and the like (not ported) adapt
+  Java's `Iterator`s; their .NET counterparts are `Concat`, `Select` and `SelectMany`.
+- No helper method is written to stand in for LINQ: where the port needs one (a Java `HashMap`'s
+  iteration order, a conversion the Java doesn't need, code new in the port), it uses LINQ.
 
-Code outside the library (the tests and tools) may use LINQ. The public API is unchanged: an
-`XdmValue` or `XdmStream` is an `IEnumerable`, so callers can use LINQ on it, and `XdmStream`'s
+`Saxon.csproj` removes `System.Linq` from the implicit usings, so a file that uses LINQ says so
+with `using System.Linq;` and the rest can't call it by accident. On .NET Framework,
+`string.Contains(char)` and an array's `Contains` are LINQ (on .NET they are `string`'s and
+`MemoryExtensions`'), so the library writes `IndexOf(c) >= 0` and `Array.IndexOf` for them.
+
+Code outside the library (the tests and tools) may use LINQ freely. The public API is unchanged:
+an `XdmValue` or `XdmStream` is an `IEnumerable`, so callers can use LINQ on it, and `XdmStream`'s
 own `Where`, `Distinct`, `Skip` and the rest still hide LINQ's.
 
 ### Renames by idiom
@@ -2857,8 +2865,7 @@ Differences:
   `Optional` is a nullable result, and `NoSuchElementException` is
   `InvalidOperationException`. `.NET Framework` has no default interface methods, so
   `IExtensionFunction.ResultType` is implemented by each class.
-- `streams` uses `IEnumerable` in place of `java.util.stream` (callers can use LINQ on it; the
-  library's own operations are iterator methods: "No LINQ"): a `Step<T>` gives an
+- `streams` uses `IEnumerable` and LINQ in place of `java.util.stream`: a `Step<T>` gives an
   `IEnumerable<T>` from an item, `XdmStream<T>` is an `IEnumerable<T>` with the Java's extra
   operations, and the collectors are methods of `XdmStream`. The Java's operations that give
   an `XdmStream` are kept so that the stream's own methods can follow them: `filter` (as

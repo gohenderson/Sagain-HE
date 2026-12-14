@@ -271,12 +271,8 @@ internal partial class XQueryParser
     protected override Expression ParseExtensionExpression()
     {
         var pragmaContent = Tokenizer.CurrentToken.ToString();
-        StringValue? qname = null;
-        foreach (var token in Whitespace.Tokens(pragmaContent.Substring(2, pragmaContent.Length - 4)))
-        {
-            qname = token;
-            break;
-        }
+        using var tokenizer = Whitespace.Tokens(pragmaContent.Substring(2, pragmaContent.Length - 4)).GetEnumerator();
+        var qname = tokenizer.MoveNext() ? tokenizer.Current : null;
         if (qname is null)
         {
             Grumble("Missing EQName in pragma");

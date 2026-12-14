@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
@@ -125,12 +126,7 @@ internal class Block : Instruction
         {
             return list[0];
         }
-        var exps = new Expression[list.Count];
-        for (var i = 0; i < exps.Length; i++)
-        {
-            exps[i] = list[i];
-        }
-        return new Block(exps);
+        return new Block(list.ToArray());
     }
 
     /// <inheritdoc/>

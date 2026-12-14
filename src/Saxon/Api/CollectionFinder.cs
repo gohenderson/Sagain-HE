@@ -5,6 +5,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr;
 using Saxon.Lib;
 using Saxon.Om;
@@ -51,17 +52,6 @@ internal static class ApiResources
     /// <summary>An API resource as an engine resource.</summary>
     public static Lib.IResource AsEngineResource(IResource resource) => new EngineResource(resource);
 
-    /// <summary>API resources as engine resources, in order.</summary>
-    public static List<Lib.IResource> AsEngineResources(IEnumerable<IResource> resources)
-    {
-        var list = new List<Lib.IResource>();
-        foreach (var resource in resources)
-        {
-            list.Add(AsEngineResource(resource));
-        }
-        return list;
-    }
-
     private sealed class EngineResource(IResource resource) : Lib.IResource
     {
         public string ResourceUri => resource.ResourceUri?.ToString() ?? "";
@@ -82,7 +72,7 @@ internal static class ApiResources
         var resources = finder(uri);
         return resources is null
             ? null
-            : new Resource.ExplicitCollection(config, collectionUri ?? "", AsEngineResources(resources));
+            : new Resource.ExplicitCollection(config, collectionUri ?? "", resources.Select(AsEngineResource).ToList());
     };
 
     /// <summary>The resources of a collection an engine finder finds.</summary>

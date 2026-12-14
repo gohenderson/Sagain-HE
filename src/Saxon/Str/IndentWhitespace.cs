@@ -4,6 +4,8 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
+
 namespace Saxon.Str;
 
 /// <summary>
@@ -62,18 +64,7 @@ internal sealed class IndentWhitespace : WhitespaceString
     }
 
     /// <inheritdoc/>
-    public override IEnumerable<int> CodePoints()
-    {
-        // The Java's newlines then spaces (ConcatenatingIntIterator of two IntRepeatIterators).
-        for (var i = 0; i < Newlines; i++)
-        {
-            yield return 10;
-        }
-        for (var i = 0; i < Spaces; i++)
-        {
-            yield return 32;
-        }
-    }
+    public override IEnumerable<int> CodePoints() => Enumerable.Repeat(10, Newlines).Concat(Enumerable.Repeat(32, Spaces));
 
     /// <inheritdoc/>
     public override string ToString() => new string('\n', Newlines) + new string(' ', Spaces);

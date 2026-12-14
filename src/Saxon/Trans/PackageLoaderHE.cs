@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
+using System.Linq;
 using Saxon.Api;
 using Saxon.Event;
 using Saxon.Expr;
@@ -290,15 +291,7 @@ internal partial class PackageLoaderHE : IPackageLoader
         pack.StripsTypeAnnotations = packageElement.GetAttributeValue(NamespaceUri.Null, "stripType") == "1";
         pack.KeyManager = new KeyManager(pack.Configuration, pack);
         pack.IsDeclaredModes = packageElement.GetAttributeValue(NamespaceUri.Null, "declaredModes") == "1";
-        var usePacks = new List<INodeInfo>();
-        foreach (var n in Children(packageElement))
-        {
-            if (n.LocalPart == "package")
-            {
-                usePacks.Add(n);
-            }
-        }
-        foreach (var usePack in usePacks)
+        foreach (var usePack in Children(packageElement).Where(n => n.LocalPart == "package").ToList())
         {
             var subPack = new StylesheetPackage(_config);
             subPack.RuleManager = new RuleManager(pack);
@@ -339,12 +332,7 @@ internal partial class PackageLoaderHE : IPackageLoader
         ReadGlobalContext(packageElement);
         ReadKeys(packageElement);
         ReadComponents(packageElement, false);
-        INodeInfo? overridden = null;
-        foreach (var n in ExportChildren(packageElement, "overridden"))
-        {
-            overridden = n;
-            break;
-        }
+        var overridden = ExportChildren(packageElement, "overridden").FirstOrDefault();
         if (overridden is not null)
         {
             ReadComponents(overridden, true);
@@ -382,16 +370,8 @@ internal partial class PackageLoaderHE : IPackageLoader
     }
 
     // The element children of a node with a local name in the export namespace.
-    private static IEnumerable<INodeInfo> ExportChildren(INodeInfo parent, string localName)
-    {
-        foreach (var n in Children(parent))
-        {
-            if (n.LocalPart == localName && n.NamespaceUri == NamespaceUri.SaxonXsltExport)
-            {
-                yield return n;
-            }
-        }
-    }
+    private static IEnumerable<INodeInfo> ExportChildren(INodeInfo parent, string localName) =>
+        Children(parent).Where(n => n.LocalPart == localName && n.NamespaceUri == NamespaceUri.SaxonXsltExport);
 
     private void ReadGlobalContext(INodeInfo packageElement)
     {
@@ -501,8 +481,7 @@ internal partial class PackageLoaderHE : IPackageLoader
             }
             else
             {
-                var grandchild = (INodeInfo?)child.IterateChildAxis(NodeKindType.Element).Next()
-                    ?? throw new InvalidOperationException("Sequence contains no elements");
+                var grandchild = (INodeInfo)child.IterateChildAxis(NodeKindType.Element).Next()!;
                 var kind = grandchild.LocalPart;
                 Actor cc = kind switch
                 {
@@ -1027,7 +1006,7 @@ internal partial class PackageLoaderHE : IPackageLoader
                     // before 13.x, single-character properties were written as a decimal code point
                     UnicodeString val = new StringValue(att.Value).UnicodeStringValue;
                     var s = val.ToString();
-                    if (s.Length >= 2 && IsAsciiDigits(s))
+                    if (val.Length >= 2 && AllNumeric.Matches(val))
                     {
                         val = new UnicodeChar(JavaParseInt(s));
                     }
@@ -1901,19 +1880,9 @@ internal partial class PackageLoaderHE : IPackageLoader
         return loc;
     }
 
-    // Java Integer.parseInt.
-    private static bool IsAsciiDigits(string s)
-    {
-        foreach (var c in s)
-        {
-            if (c is < '0' or > '9')
-            {
-                return false;
-            }
-        }
-        return true;
-    }
+    private static readonly Regex.ARegularExpression AllNumeric = Regex.ARegularExpression.Compile("[0-9]+", "");
 
+    // Java Integer.parseInt.
     private static int JavaParseInt(string s) =>
         int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var v)
             ? v

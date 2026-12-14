@@ -5,6 +5,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using System.Text;
 using System.Xml.Linq;
 using Saxon.Om;
@@ -273,8 +274,8 @@ internal class XObjectWrapper : AbstractNodeWrapper, ISiblingCountingNode, IStep
                 {
                     _index = _node switch
                     {
-                        XAttribute a => AttributeIndex(a),
-                        XNode n and not XDocument => SiblingIndex(n),
+                        XAttribute a => a.Parent!.Attributes().Where(x => !x.IsNamespaceDeclaration).TakeWhile(x => x != a).Count(),
+                        XNode n and not XDocument => n.NodesBeforeSelf().Count(),
                         _ => 0,
                     };
                 }
@@ -347,17 +348,7 @@ internal class XObjectWrapper : AbstractNodeWrapper, ISiblingCountingNode, IStep
         {
             lock (_docWrapper.DocNode)
             {
-                if (_node is XContainer c)
-                {
-                    foreach (var n in c.Nodes())
-                    {
-                        if (!IsPassedOver(n))
-                        {
-                            return true;
-                        }
-                    }
-                }
-                return false;
+                return _node is XContainer c && c.Nodes().Any(n => !IsPassedOver(n));
             }
         }
     }
@@ -374,50 +365,8 @@ internal class XObjectWrapper : AbstractNodeWrapper, ISiblingCountingNode, IStep
             {
                 return null;
             }
-            if (_localNamespaces is null)
-            {
-                var bindings = new List<NamespaceBinding>();
-                foreach (var a in e.Attributes())
-                {
-                    if (a.IsNamespaceDeclaration)
-                    {
-                        bindings.Add(Binding(a));
-                    }
-                }
-                _localNamespaces = bindings.ToArray();
-            }
-            return _localNamespaces;
+            return _localNamespaces ??= [.. e.Attributes().Where(a => a.IsNamespaceDeclaration).Select(Binding)];
         }
-    }
-
-    // The position of an attribute among its element's attributes that aren't namespace declarations.
-    private static int AttributeIndex(XAttribute attribute)
-    {
-        var index = 0;
-        foreach (var x in attribute.Parent!.Attributes())
-        {
-            if (x.IsNamespaceDeclaration)
-            {
-                continue;
-            }
-            if (x == attribute)
-            {
-                break;
-            }
-            index++;
-        }
-        return index;
-    }
-
-    // The number of nodes before a node among its parent's children.
-    private static int SiblingIndex(XNode node)
-    {
-        var index = 0;
-        for (var n = node.PreviousNode; n is not null; n = n.PreviousNode)
-        {
-            index++;
-        }
-        return index;
     }
 
     private static NamespaceBinding Binding(XAttribute declaration) =>
@@ -644,13 +593,7 @@ internal class XObjectWrapper : AbstractNodeWrapper, ISiblingCountingNode, IStep
                 _start = start;
                 if (start._node is XElement e)
                 {
-                    foreach (var a in e.Attributes())
-                    {
-                        if (!a.IsNamespaceDeclaration)
-                        {
-                            _attList.Add(a);
-                        }
-                    }
+                    _attList.AddRange(e.Attributes().Where(a => !a.IsNamespaceDeclaration));
                 }
             }
         }

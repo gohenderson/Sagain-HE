@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr;
 using Saxon.Expr.Sort;
 using Saxon.Om;
@@ -70,7 +71,7 @@ internal class StringMapBuilder
         {
             return new SingleEntryMap(new StringValue(_keys[0]), _values[0], _specVersion);
         }
-        if (!GeneralMapBuilder.HasPossibleDuplicates(KeyHashes(_keys), _keys.Count))
+        if (!GeneralMapBuilder.HasPossibleDuplicates(_keys.Select(k => k.LongHashCode()), _keys.Count))
         {
             return new FixedMapWithStringKeys(_keys.ToArray(), _values.ToArray(), _specVersion, null);
         }
@@ -125,14 +126,5 @@ internal class StringMapBuilder
             return new SingleEntryMap(new StringValue(_keys[0]), _values[0], _specVersion);
         }
         return new FixedMapWithStringKeys(_keys.ToArray(), _values.ToArray(), _specVersion, null);
-    }
-
-    // The keys' 64-bit hash codes, computed as the filter reaches them.
-    private static IEnumerable<long> KeyHashes(List<UnicodeString> keys)
-    {
-        foreach (var k in keys)
-        {
-            yield return k.LongHashCode();
-        }
     }
 }

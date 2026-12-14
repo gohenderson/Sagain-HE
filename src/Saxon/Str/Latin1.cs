@@ -4,6 +4,8 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
+
 namespace Saxon.Str;
 
 /// <summary>
@@ -27,20 +29,8 @@ internal sealed class Latin1 : Twine8
         {
             throw new ArgumentNullException(nameof(baseString));
         }
-        System.Diagnostics.Debug.Assert(IsLatin1(baseString), "Latin1 holds only characters up to 255");
+        System.Diagnostics.Debug.Assert(!baseString.Any(c => c > 255), "Latin1 holds only characters up to 255");
         return new Latin1(baseString);
-    }
-
-    private static bool IsLatin1(string s)
-    {
-        foreach (var c in s)
-        {
-            if (c > 255)
-            {
-                return false;
-            }
-        }
-        return true;
     }
 
     /// <inheritdoc/>

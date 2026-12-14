@@ -257,30 +257,9 @@ public class XdmValue : IEnumerable<XdmItem>
     /// <param name="first">The first sequence.</param>
     /// <param name="second">The second sequence.</param>
     /// <typeparam name="TInput">The kind of item.</typeparam>
-    public static IEnumerable<TInput> Concat<TInput>(IEnumerable<TInput> first, IEnumerable<TInput> second)
-    {
-        if (first is null)
-        {
-            throw new ArgumentNullException(nameof(first));
-        }
-        if (second is null)
-        {
-            throw new ArgumentNullException(nameof(second));
-        }
-        return Concatenate(first, second);
-
-        static IEnumerable<TInput> Concatenate(IEnumerable<TInput> first, IEnumerable<TInput> second)
-        {
-            foreach (var item in first)
-            {
-                yield return item;
-            }
-            foreach (var item in second)
-            {
-                yield return item;
-            }
-        }
-    }
+    public static IEnumerable<TInput> Concat<TInput>(IEnumerable<TInput> first, IEnumerable<TInput> second) =>
+        System.Linq.Enumerable.Concat(first ?? throw new ArgumentNullException(nameof(first)),
+            second ?? throw new ArgumentNullException(nameof(second)));
 
     /// <summary>The items a step gives from each item of this value that is a <typeparamref name="TInput"/>.</summary>
     /// <param name="step">The step.</param>
@@ -292,21 +271,7 @@ public class XdmValue : IEnumerable<XdmItem>
         {
             throw new ArgumentNullException(nameof(step));
         }
-        return SelectSteps(step);
-    }
-
-    private IEnumerable<TResult> SelectSteps<TInput, TResult>(Api.Step<TInput, TResult> step)
-    {
-        foreach (var item in this)
-        {
-            if (item is TInput input)
-            {
-                foreach (var result in step.Invoke(input))
-                {
-                    yield return result;
-                }
-            }
-        }
+        return System.Linq.Enumerable.SelectMany(System.Linq.Enumerable.OfType<TInput>(this), step.Invoke);
     }
 
     /// <summary>The items that are a <typeparamref name="T"/> and satisfy a condition.</summary>
@@ -318,18 +283,7 @@ public class XdmValue : IEnumerable<XdmItem>
         {
             throw new ArgumentNullException(nameof(predicate));
         }
-        return Matching(predicate);
-    }
-
-    private IEnumerable<T> Matching<T>(Predicate<T> predicate)
-    {
-        foreach (var item in this)
-        {
-            if (item is T t && predicate(t))
-            {
-                yield return t;
-            }
-        }
+        return System.Linq.Enumerable.Where(System.Linq.Enumerable.OfType<T>(this), t => predicate(t));
     }
 
     /// <summary>The item at a position, counted from 0.</summary>
@@ -497,25 +451,8 @@ public class XdmValue : IEnumerable<XdmItem>
 
     /// <summary>The items that satisfy a condition.</summary>
     /// <param name="predicate">The condition.</param>
-    public XdmValue Where(Func<XdmItem, bool> predicate)
-    {
-        if (predicate is null)
-        {
-            throw new ArgumentNullException(nameof(predicate));
-        }
-        return new XdmValue(Filter(predicate));
-    }
-
-    private IEnumerable<XdmItem> Filter(Func<XdmItem, bool> predicate)
-    {
-        foreach (var item in this)
-        {
-            if (predicate(item))
-            {
-                yield return item;
-            }
-        }
-    }
+    public XdmValue Where(Func<XdmItem, bool> predicate) =>
+        new(System.Linq.Enumerable.Where(this, predicate ?? throw new ArgumentNullException(nameof(predicate))));
 
     /// <summary>Whether the value matches a sequence type.</summary>
     /// <param name="type">The sequence type.</param>

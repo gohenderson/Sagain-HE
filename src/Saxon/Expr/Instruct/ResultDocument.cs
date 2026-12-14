@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Event;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
@@ -742,11 +743,7 @@ public class ResultDocument : Instruction, IContextOriginator
     private static string ExportProperties(OutputProperties props)
     {
         var writer = new System.Text.StringBuilder();
-        var entries = new List<KeyValuePair<string, string>>();
-        foreach (var k in props.PropertyNames)
-        {
-            entries.Add(new KeyValuePair<string, string>(k, props.GetProperty(k)!));
-        }
+        var entries = props.PropertyNames.Select(k => new KeyValuePair<string, string>(k, props.GetProperty(k)!));
         foreach (var entry in Trace.AbstractTraceListener.JavaHashMapOrder(entries))
         {
             var key = entry.Key;

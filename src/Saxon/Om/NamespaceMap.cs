@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
+using System.Linq;
 using System.Text;
 
 namespace Saxon.Om;
@@ -97,9 +98,9 @@ public class NamespaceMap : INamespaceBindingSet, INamespaceResolver, IEquatable
         {
             throw new ArgumentNullException(nameof(bindings));
         }
-        var bindingArray = new List<NamespaceBinding>(bindings).ToArray();
+        var bindingArray = bindings.ToArray();
         // A stable sort, as Java's Arrays.sort of objects is, so the last binding of a prefix stays last.
-        bindingArray = Functions.SortBy.StableSort(bindingArray, (a, b) => string.CompareOrdinal(a.Prefix, b.Prefix));
+        bindingArray = [.. bindingArray.OrderBy(b => b.Prefix, StringComparer.Ordinal)];
         var prefixes = new List<string>(bindingArray.Length);
         var uris = new List<NamespaceUri>(bindingArray.Length);
         foreach (var binding in bindingArray)
@@ -695,22 +696,5 @@ public class NamespaceMap : INamespaceBindingSet, INamespaceResolver, IEquatable
     /// <summary>Whether another map has the same bindings (of either kind of map).</summary>
     public bool Equals(NamespaceMap? other) =>
         ReferenceEquals(this, other)
-        || (other is not null && ArraysEqual(_prefixes, other._prefixes) && ArraysEqual(_uris, other._uris));
-
-    // The Java's Arrays.equals: the same length, and equal elements at each position.
-    private static bool ArraysEqual<T>(T[] a, T[] b)
-    {
-        if (a.Length != b.Length)
-        {
-            return false;
-        }
-        for (var i = 0; i < a.Length; i++)
-        {
-            if (!Equals(a[i], b[i]))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
+        || (other is not null && _prefixes.SequenceEqual(other._prefixes, StringComparer.Ordinal) && _uris.SequenceEqual(other._uris));
 }

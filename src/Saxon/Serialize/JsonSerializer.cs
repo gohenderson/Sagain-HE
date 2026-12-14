@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using Saxon.Event;
 using Saxon.Lib;
@@ -135,7 +136,7 @@ public class JsonSerializer : SequenceWriter
                     if (_propertySorter is not null)
                     {
                         // a stable sort, as Java's List.sort is
-                        keyList = new List<AtomicValue>(Functions.SortBy.StableSort(keyList.ToArray(), _propertySorter.Compare));
+                        keyList = keyList.OrderBy(k => k, _propertySorter).ToList();
                     }
                     foreach (var key in keyList)
                     {

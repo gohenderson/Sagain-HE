@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using System.Text;
 
 namespace Saxon.Str;
@@ -86,16 +87,7 @@ internal class ZenoString : UnicodeString
     }
 
     /// <inheritdoc/>
-    public override IEnumerable<int> CodePoints()
-    {
-        foreach (var segment in _segments)
-        {
-            foreach (var cp in segment.CodePoints())
-            {
-                yield return cp;
-            }
-        }
-    }
+    public override IEnumerable<int> CodePoints() => _segments.SelectMany(s => s.CodePoints());
 
     /// <inheritdoc/>
     public override long Length

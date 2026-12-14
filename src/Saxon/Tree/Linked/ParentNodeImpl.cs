@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
@@ -109,19 +110,7 @@ public abstract class ParentNodeImpl : NodeImpl
         }
         else
         {
-            return Filtered((NodeImpl[])_children, filter);
-        }
-    }
-
-    // The nodes that satisfy the filter, lazily (the Java's IterableUsingIteratorSupplier).
-    private static IEnumerable<INodeInfo> Filtered(NodeImpl[] nodeArray, INodePredicate filter)
-    {
-        foreach (var n in nodeArray)
-        {
-            if (filter.Test(n))
-            {
-                yield return n;
-            }
+            return ((NodeImpl[])_children).Where(n => filter.Test(n));
         }
     }
 

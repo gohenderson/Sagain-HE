@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
+using System.Linq;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
@@ -82,12 +83,7 @@ internal class UseAttributeSet : Instruction, IComponentInvocation, IContextOrig
         {
             return targets[0];
         }
-        var exps = new Expression[targets.Count];
-        for (var i = 0; i < exps.Length; i++)
-        {
-            exps[i] = targets[i];
-        }
-        return new Block(exps);
+        return new Block(targets.ToArray<Expression>());
     }
 
     private static UseAttributeSet? MakeUseAttributeSet(StructuredQName name, StyleElement instruction)

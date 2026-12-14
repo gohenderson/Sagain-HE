@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using System.Net;
 using System.Text;
 using System.Xml;
@@ -78,19 +79,7 @@ internal class EntityResolverWrappingResourceResolver : XmlResolver
     {
         var colon = uri.IndexOf(':');
         // more than one letter, so that a Windows drive letter isn't taken for a scheme
-        if (colon <= 1 || !char.IsLetter(uri[0]))
-        {
-            return false;
-        }
-        for (var i = 0; i < colon; i++)
-        {
-            var c = uri[i];
-            if (!(char.IsLetterOrDigit(c) || c is '+' or '-' or '.'))
-            {
-                return false;
-            }
-        }
-        return true;
+        return colon > 1 && char.IsLetter(uri[0]) && uri.Substring(0, colon).All(c => char.IsLetterOrDigit(c) || c is '+' or '-' or '.');
     }
 
     /// <summary>

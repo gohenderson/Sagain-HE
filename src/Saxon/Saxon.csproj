@@ -37,8 +37,8 @@
     <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/unicodeBlocks.xml" LogicalName="Saxon.Data.unicodeBlocks.xml" Link="Data/unicodeBlocks.xml" />
     <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/profile.xsl" LogicalName="Saxon.Data.profile.xsl" Link="Data/profile.xsl" />
   </ItemGroup>
-  <!-- No LINQ in the library: each method is written as the Java writes it, with loops and
-       iterators (ARCHITECTURE.md, "No LINQ"). ImplicitUsings would bring System.Linq in. -->
+  <!-- LINQ only where the Java calls its own library (ARCHITECTURE.md, "LINQ"): a file that uses it
+       says so with `using System.Linq;`. ImplicitUsings would bring System.Linq in everywhere. -->
   <ItemGroup>
     <Using Remove="System.Linq" />
   </ItemGroup>

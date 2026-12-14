@@ -10,30 +10,20 @@ namespace Saxon.Lib;
 /// <summary>Finds a feature's data by its name or code. (Java <c>FeatureIndex</c>.)</summary>
 internal static class FeatureIndex
 {
-    private static readonly Dictionary<string, FeatureData> ByName = IndexByName();
+    private static readonly Dictionary<string, FeatureData> ByName = new(StringComparer.Ordinal);
 
-    private static readonly Dictionary<int, FeatureData> ByCode = IndexByCode();
+    private static readonly Dictionary<int, FeatureData> ByCode = new();
 
-    // The Java's static initializer, which fills both maps from FeatureData.featureList.
-    private static Dictionary<string, FeatureData> IndexByName()
+#pragma warning disable CA1810 // The Java's static initializer, which fills both maps in one loop.
+    static FeatureIndex()
     {
-        var byName = new Dictionary<string, FeatureData>(StringComparer.Ordinal);
         foreach (var data in FeatureData.FeatureList)
         {
-            byName[data.Uri] = data;
+            ByName[data.Uri] = data;
+            ByCode[data.Code] = data;
         }
-        return byName;
     }
-
-    private static Dictionary<int, FeatureData> IndexByCode()
-    {
-        var byCode = new Dictionary<int, FeatureData>();
-        foreach (var data in FeatureData.FeatureList)
-        {
-            byCode[data.Code] = data;
-        }
-        return byCode;
-    }
+#pragma warning restore CA1810
 
     /// <summary>The names of all the features, in order.</summary>
     public static IEnumerable<string> Names => new SortedSet<string>(ByName.Keys, StringComparer.Ordinal);

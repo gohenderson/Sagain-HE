@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using System.Text;
 
 namespace Saxon.Str;
@@ -203,11 +204,7 @@ internal class SegmentedString : UnicodeString
         {
             return this;
         }
-        var segmentList = new List<UnicodeString>(_segments.Length);
-        for (var i = 0; i < _segments.Length - 1; i++)
-        {
-            segmentList.Add(_segments[i]);
-        }
+        var segmentList = new List<UnicodeString>(_segments.Take(_segments.Length - 1));
         var currentSegment = new UnicodeBuilder();
         currentSegment.Append(_segments[_segments.Length - 1]);
         if (currentSegment.Length == SegmentLength)

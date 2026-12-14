@@ -4,6 +4,8 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
+
 namespace Saxon.Str;
 
 /// <summary>Builds a <see cref="UnicodeString"/> by appending text.</summary>
@@ -255,15 +257,7 @@ public sealed class UnicodeBuilder : IUnicodeWriter
     public void Write(string chars) => Append(chars);
 
     /// <inheritdoc/>
-    public void WriteRepeatedAscii(byte asciiChar, int count)
-    {
-        var bytes = new byte[count];
-        for (var i = 0; i < count; i++)
-        {
-            bytes[i] = asciiChar;
-        }
-        Append(new Twine8(bytes));
-    }
+    public void WriteRepeatedAscii(byte asciiChar, int count) => Append(new Twine8(Enumerable.Repeat(asciiChar, count).ToArray()));
 
     /// <summary>Does nothing: there's nothing to finish.</summary>
     public void Close()

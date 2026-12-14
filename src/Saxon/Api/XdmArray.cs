@@ -139,40 +139,85 @@ public class XdmArray : XdmFunctionItem
 
     /// <summary>An array of <c>xs:boolean</c> values.</summary>
     /// <param name="input">The values.</param>
-    public static XdmArray MakeArray(bool[] input) => new(AtomicMembers(input, o => new XdmAtomicValue(o)));
-
-    /// <summary>An array of <c>xs:long</c> values.</summary>
-    /// <param name="input">The values.</param>
-    public static XdmArray MakeArray(long[] input) => new(AtomicMembers(input, o => new XdmAtomicValue(o)));
-
-    /// <summary>An array of <c>xs:int</c> values.</summary>
-    /// <param name="input">The values.</param>
-    public static XdmArray MakeArray(int[] input) => new(AtomicMembers(input, o => new XdmAtomicValue(o)));
-
-    /// <summary>An array of <c>xs:short</c> values.</summary>
-    /// <param name="input">The values.</param>
-    public static XdmArray MakeArray(short[] input) => new(AtomicMembers(input, o => new XdmAtomicValue(o)));
-
-    /// <summary>An array of <c>xs:unsignedByte</c> values.</summary>
-    /// <param name="input">The values.</param>
-    public static XdmArray MakeArray(byte[] input) => new(AtomicMembers(input, o => new XdmAtomicValue(o)));
-
-    /// <summary>An array of <c>xs:byte</c> values.</summary>
-    /// <param name="input">The values.</param>
-    public static XdmArray MakeArray(sbyte[] input) => new(AtomicMembers(input, o => new XdmAtomicValue(o)));
-
-    /// <summary>An array of <c>xs:double</c> values.</summary>
-    /// <param name="input">The values.</param>
-    public static XdmArray MakeArray(double[] input) => new(AtomicMembers(input, o => new XdmAtomicValue(o)));
-
-    // The members of an array of primitive values, each made an atomic value (the Java's loops).
-    private static List<XdmValue> AtomicMembers<T>(T[] input, Func<T, XdmAtomicValue> make)
+    public static XdmArray MakeArray(bool[] input)
     {
         var result = new List<XdmValue>((input ?? throw new ArgumentNullException(nameof(input))).Length);
         foreach (var o in input)
         {
-            result.Add(make(o));
+            result.Add(new XdmAtomicValue(o));
         }
-        return result;
+        return new XdmArray(result);
+    }
+
+    /// <summary>An array of <c>xs:long</c> values.</summary>
+    /// <param name="input">The values.</param>
+    public static XdmArray MakeArray(long[] input)
+    {
+        var result = new List<XdmValue>((input ?? throw new ArgumentNullException(nameof(input))).Length);
+        foreach (var o in input)
+        {
+            result.Add(new XdmAtomicValue(o));
+        }
+        return new XdmArray(result);
+    }
+
+    /// <summary>An array of <c>xs:int</c> values.</summary>
+    /// <param name="input">The values.</param>
+    public static XdmArray MakeArray(int[] input)
+    {
+        var result = new List<XdmValue>((input ?? throw new ArgumentNullException(nameof(input))).Length);
+        foreach (var o in input)
+        {
+            result.Add(new XdmAtomicValue(o));
+        }
+        return new XdmArray(result);
+    }
+
+    /// <summary>An array of <c>xs:short</c> values.</summary>
+    /// <param name="input">The values.</param>
+    public static XdmArray MakeArray(short[] input)
+    {
+        var result = new List<XdmValue>((input ?? throw new ArgumentNullException(nameof(input))).Length);
+        foreach (var o in input)
+        {
+            result.Add(new XdmAtomicValue(o));
+        }
+        return new XdmArray(result);
+    }
+
+    /// <summary>An array of <c>xs:unsignedByte</c> values.</summary>
+    /// <param name="input">The values.</param>
+    public static XdmArray MakeArray(byte[] input)
+    {
+        var result = new List<XdmValue>((input ?? throw new ArgumentNullException(nameof(input))).Length);
+        foreach (var o in input)
+        {
+            result.Add(new XdmAtomicValue(o));
+        }
+        return new XdmArray(result);
+    }
+
+    /// <summary>An array of <c>xs:byte</c> values.</summary>
+    /// <param name="input">The values.</param>
+    public static XdmArray MakeArray(sbyte[] input)
+    {
+        var result = new List<XdmValue>((input ?? throw new ArgumentNullException(nameof(input))).Length);
+        foreach (var o in input)
+        {
+            result.Add(new XdmAtomicValue(o));
+        }
+        return new XdmArray(result);
+    }
+
+    /// <summary>An array of <c>xs:double</c> values.</summary>
+    /// <param name="input">The values.</param>
+    public static XdmArray MakeArray(double[] input)
+    {
+        var result = new List<XdmValue>((input ?? throw new ArgumentNullException(nameof(input))).Length);
+        foreach (var o in input)
+        {
+            result.Add(new XdmAtomicValue(o));
+        }
+        return new XdmArray(result);
     }
 }

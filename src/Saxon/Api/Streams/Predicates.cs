@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Om;
 
 namespace Saxon.Api.Streams;
@@ -56,7 +57,7 @@ public static class Predicates
     /// <param name="step">The step.</param>
     public static Func<XdmItem, bool> Empty<T>(Step<T> step)
         where T : XdmItem =>
-        item => !HasAny((step ?? throw new ArgumentNullException(nameof(step))).Apply(item));
+        item => !(step ?? throw new ArgumentNullException(nameof(step))).Apply(item).Any();
 
     /// <summary>The opposite of a condition.</summary>
     /// <param name="condition">The condition.</param>
@@ -73,7 +74,7 @@ public static class Predicates
     /// <param name="step">The step.</param>
     public static Func<XdmItem, bool> Exists<T>(Step<T> step)
         where T : XdmItem =>
-        item => HasAny((step ?? throw new ArgumentNullException(nameof(step))).Apply(item));
+        item => (step ?? throw new ArgumentNullException(nameof(step))).Apply(item).Any();
 
     /// <summary>Whether the node has a name with a namespace URI and local name.</summary>
     /// <param name="uri">The namespace URI, or "" for none.</param>
@@ -177,14 +178,14 @@ public static class Predicates
     /// <param name="condition">The condition.</param>
     public static Func<XdmItem, bool> Some<T>(Step<T> step, Func<T, bool> condition)
         where T : XdmItem =>
-        item => AnyMatch(step.Apply(item), condition);
+        item => step.Apply(item).Any(condition);
 
     /// <summary>Whether every item a step gives satisfies a condition.</summary>
     /// <param name="step">The step.</param>
     /// <param name="condition">The condition.</param>
     public static Func<XdmItem, bool> Every<T>(Step<T> step, Func<T, bool> condition)
         where T : XdmItem =>
-        item => AllMatch(step.Apply(item), condition);
+        item => step.Apply(item).All(condition);
 
     /// <summary>Whether an atomic value is the same map key as another (XPath 4.0's rules).</summary>
     /// <param name="value">The other value.</param>
@@ -219,44 +220,4 @@ public static class Predicates
 
     private static Func<XdmItem, bool> NodeKindPredicate(XdmNodeKind kind) =>
         item => item is XdmNode node && node.NodeKind == kind;
-
-    private static bool HasAny<T>(IEnumerable<T> items)
-    {
-        using var e = items.GetEnumerator();
-        return e.MoveNext();
-    }
-
-    // The Java's anyMatch.
-    private static bool AnyMatch<T>(IEnumerable<T> items, Func<T, bool> condition)
-    {
-        if (condition is null)
-        {
-            throw new ArgumentNullException(nameof(condition));
-        }
-        foreach (var t in items)
-        {
-            if (condition(t))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // The Java's allMatch.
-    private static bool AllMatch<T>(IEnumerable<T> items, Func<T, bool> condition)
-    {
-        if (condition is null)
-        {
-            throw new ArgumentNullException(nameof(condition));
-        }
-        foreach (var t in items)
-        {
-            if (!condition(t))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
 }

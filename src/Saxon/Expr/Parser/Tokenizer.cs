@@ -1098,6 +1098,8 @@ internal sealed class Tokenizer
     /// <param name="offset">The position.</param>
     public int GetColumnNumber(int offset) => (int)(GetLineAndColumn(offset) & 0x7fffffff);
 
+    private static readonly Regex.ARegularExpression PiRegex = Regex.ARegularExpression.Compile("\\i\\c*(\\s+.*)?", "");
+
     /// <summary>
     /// Reads an XQuery direct processing instruction constructor, if one starts here (just
     /// after the <c>&lt;</c>).
@@ -1110,7 +1112,7 @@ internal sealed class Tokenizer
         {
             return false;
         }
-        if (!LooksLikePI(Input.Substring(InputOffset + 1, end - InputOffset - 1)))
+        if (!PiRegex.Matches(StringTool.FromCharSequence(Input.Substring(InputOffset + 1, end - InputOffset - 1))))
         {
             return false;
         }
@@ -1119,47 +1121,6 @@ internal sealed class Tokenizer
         return true;
     }
 
-    // The Java matches Saxon's regular expression \i\c*(\s+.*)?; this checks it by hand: a name
-    // start character, name characters, then optionally whitespace and anything but newlines.
-    private static bool LooksLikePI(string s)
-    {
-        var cps = new List<int>(StringTool.CodePoints(s)).ToArray();
-        if (cps.Length == 0 || !IsXmlNameStart(cps[0]))
-        {
-            return false;
-        }
-        var i = 1;
-        while (i < cps.Length && IsXmlNameChar(cps[i]))
-        {
-            i++;
-        }
-        if (i == cps.Length)
-        {
-            return true;
-        }
-        if (!IsRegexSpace(cps[i]))
-        {
-            return false;
-        }
-        while (i < cps.Length && IsRegexSpace(cps[i]))
-        {
-            i++;
-        }
-        for (; i < cps.Length; i++)
-        {
-            if (cps[i] is '\n' or '\r')
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static bool IsXmlNameStart(int c) => c == ':' || NameChecker.IsNCNameStartChar(c);
-
-    private static bool IsXmlNameChar(int c) => c == ':' || NameChecker.IsNCNameChar(c);
-
-    private static bool IsRegexSpace(int c) => c is ' ' or '\t' or '\n' or '\r';
 
     /// <summary>
     /// Reads an XQuery direct comment constructor, if one starts here (at the <c>!</c> of

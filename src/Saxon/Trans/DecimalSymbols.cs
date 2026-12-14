@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Api;
 using Saxon.Om;
 using Saxon.Str;
@@ -405,22 +406,9 @@ public sealed class DecimalSymbols : IEquatable<DecimalSymbols>
     public static bool IsValidZeroDigit(int zeroDigit) => Array.BinarySearch(ZeroDigits, zeroDigit) >= 0;
 
     /// <inheritdoc/>
-    public bool Equals(DecimalSymbols? other)
-    {
-        // The Java's Map.equals: the same properties with equal values.
-        if (other is null || _properties.Count != other._properties.Count)
-        {
-            return false;
-        }
-        foreach (var kv in _properties)
-        {
-            if (!other._properties.TryGetValue(kv.Key, out var v) || !kv.Value.Equals(v))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
+    public bool Equals(DecimalSymbols? other) =>
+        other is not null && _properties.Count == other._properties.Count &&
+        _properties.All(kv => other._properties.TryGetValue(kv.Key, out var v) && kv.Value.Equals(v));
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is DecimalSymbols other && Equals(other);

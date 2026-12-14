@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr;
 using Saxon.Lib;
 using Saxon.Om;
@@ -34,14 +35,8 @@ internal class ExplicitCollection : AbstractResourceCollection
     public override bool StripWhitespace(ISpaceStrippingRule? rules) => false;
 
     /// <inheritdoc/>
-    public override IEnumerable<string> GetResourceUris(IXPathContext context)
-    {
-        // The Java's MappingJavaIterator over the resources.
-        foreach (var r in _resources)
-        {
-            yield return r.ResourceUri!;
-        }
-    }
+    public override IEnumerable<string> GetResourceUris(IXPathContext context) =>
+        _resources.Select(r => r.ResourceUri!);
 
     /// <inheritdoc/>
     public override IEnumerable<IResource?> GetResources(IXPathContext context) => _resources;

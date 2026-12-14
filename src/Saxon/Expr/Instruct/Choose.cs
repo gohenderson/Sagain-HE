@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
@@ -145,18 +146,7 @@ public class Choose : Instruction, IConditionalInstruction
     public IEnumerable<Operand> Actions() => _actionOps;
 
     /// <inheritdoc/>
-    public override IEnumerable<Operand> Operands()
-    {
-        // The Java's ConcatenatingIterable over the conditions, then the actions.
-        foreach (var o in _conditionOps)
-        {
-            yield return o;
-        }
-        foreach (var o in _actionOps)
-        {
-            yield return o;
-        }
-    }
+    public override IEnumerable<Operand> Operands() => _conditionOps.Concat(_actionOps);
 
     /// <inheritdoc/>
     public override bool AllowExtractingCommonSubexpressions => false;

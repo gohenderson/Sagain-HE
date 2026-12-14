@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Trace;
@@ -195,19 +196,7 @@ internal class TupleExpression : Expression
     public override int IntrinsicDependencies => 0;
 
     /// <inheritdoc/>
-    public override string ToString()
-    {
-        var sb = new System.Text.StringBuilder("tuple(");
-        for (var i = 0; i < _operanda.Count; i++)
-        {
-            if (i > 0)
-            {
-                sb.Append(", ");
-            }
-            sb.Append(_operanda[i].ChildExpression);
-        }
-        return sb.Append(')').ToString();
-    }
+    public override string ToString() => "tuple(" + string.Join(", ", _operanda.Select(o => o.ChildExpression.ToString())) + ")";
 
     /// <inheritdoc/>
     public override void Export(ExpressionPresenter output)

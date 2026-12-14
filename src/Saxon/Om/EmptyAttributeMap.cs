@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
+using System.Linq;
 
 namespace Saxon.Om;
 
@@ -58,7 +59,7 @@ internal sealed class EmptyAttributeMap : IAttributeMap
     public List<AttributeInfo> AsList() => new(0);
 
     /// <summary>Enumerates nothing.</summary>
-    public IEnumerator<AttributeInfo> GetEnumerator() => ((IEnumerable<AttributeInfo>)Array.Empty<AttributeInfo>()).GetEnumerator();
+    public IEnumerator<AttributeInfo> GetEnumerator() => Enumerable.Empty<AttributeInfo>().GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

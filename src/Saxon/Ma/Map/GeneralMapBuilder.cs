@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
+using System.Linq;
 using Saxon.Expr;
 using Saxon.Expr.Sort;
 using Saxon.Om;
@@ -176,16 +177,7 @@ internal class GeneralMapBuilder
         {
             throw new ArgumentNullException(nameof(keys));
         }
-        return HasPossibleDuplicates(KeyHashes(keys, specVersion), keys.Count);
-    }
-
-    // The keys' 64-bit hash codes, computed as the filter reaches them.
-    private static IEnumerable<long> KeyHashes(List<AtomicValue> keys, int specVersion)
-    {
-        foreach (var key in keys)
-        {
-            yield return AtomicMatchKeys.LongHashCode(key.AsMapKey(specVersion)!);
-        }
+        return HasPossibleDuplicates(keys.Select(key => AtomicMatchKeys.LongHashCode(key.AsMapKey(specVersion)!)), keys.Count);
     }
 
     /// <summary>The Bloom filter of <see cref="HasPossibleDuplicates(List{AtomicValue}, int)"/>, on 64-bit hash codes.</summary>

@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr;
 using Saxon.Functions;
 using Saxon.Lib;
@@ -60,18 +61,7 @@ internal class DirectoryCollection : AbstractResourceCollection
     {
         var options = OptionsFromQueryParameters(Params, context).WithSpaceStrippingRule(_whitespaceRules);
         var metadata = Params!.MetaData == true;
-        var inputs = GetResourceUris(context);
-        return Resources();
-
-        IEnumerable<IResource?> Resources()
-        {
-            foreach (var input in inputs)
-            {
-                yield return Resource(input);
-            }
-        }
-
-        IResource? Resource(string input)
+        return GetResourceUris(context).Select(input =>
         {
             try
             {
@@ -103,7 +93,7 @@ internal class DirectoryCollection : AbstractResourceCollection
                 // As in the Java, with no on-error parameter the resource is left out.
                 return null;
             }
-        }
+        });
     }
 
     private static MetadataResource MakeMetadataResource(IResource resource, InputDetails details, IXPathContext context)
@@ -213,14 +203,7 @@ internal class DirectoryCollection : AbstractResourceCollection
     // Java's File.listFiles(FilenameFilter): the entries in the file system's order.
     private static List<string> ListFiles(string directory, URIQueryParameters.RegexFilter? filter)
     {
-        var files = new List<string>();
-        foreach (var e in Directory.EnumerateFileSystemEntries(directory))
-        {
-            if (filter is null || filter.Accept(directory, Path.GetFileName(e)))
-            {
-                files.Add(e);
-            }
-        }
-        return files;
+        var entries = Directory.EnumerateFileSystemEntries(directory);
+        return filter is null ? entries.ToList() : entries.Where(e => filter.Accept(directory, Path.GetFileName(e))).ToList();
     }
 }

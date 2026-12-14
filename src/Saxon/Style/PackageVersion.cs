@@ -7,6 +7,7 @@
 
 
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using Saxon.Om;
 using Saxon.Trans;
@@ -116,22 +117,7 @@ public sealed class PackageVersion : IComparable<PackageVersion>, IEquatable<Pac
     public bool Equals(PackageVersion? other) =>
         other is not null && EqualParts(_parts, other._parts) && string.Equals(Suffix, other.Suffix, StringComparison.Ordinal);
 
-    // The Java's List.equals.
-    private static bool EqualParts(List<int> a, List<int> b)
-    {
-        if (a.Count != b.Count)
-        {
-            return false;
-        }
-        for (var i = 0; i < a.Count; i++)
-        {
-            if (a[i] != b[i])
-            {
-                return false;
-            }
-        }
-        return true;
-    }
+    private static bool EqualParts(List<int> a, List<int> b) => a.SequenceEqual(b);
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => Equals(obj as PackageVersion);

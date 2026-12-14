@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Om;
@@ -53,22 +54,8 @@ public abstract class AbstractFunction : IFunctionItem
     public virtual bool IsSequenceVariadic => false;
 
     /// <summary>The required type of each argument.</summary>
-    public virtual SequenceType[] ArgumentTypes
-    {
-        get
-        {
-            if (FunctionItemType.ArgumentTypes is { } argumentTypes)
-            {
-                return argumentTypes;
-            }
-            var argTypes = new SequenceType[Arity];
-            for (var i = 0; i < argTypes.Length; i++)
-            {
-                argTypes[i] = SequenceType.AnySequence;
-            }
-            return argTypes;
-        }
-    }
+    public virtual SequenceType[] ArgumentTypes =>
+        FunctionItemType.ArgumentTypes ?? Enumerable.Repeat(SequenceType.AnySequence, Arity).ToArray();
 
     /// <summary>The declared type of the result.</summary>
     public virtual SequenceType ResultType => FunctionItemType.ResultType;
