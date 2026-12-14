@@ -1,0 +1,1 @@
+count(//item) + count(//person) + count(//bidder) + count(//text())

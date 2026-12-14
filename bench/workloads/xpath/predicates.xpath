@@ -1,0 +1,1 @@
+/site/people/person[profile/@income > 50000][address/country = 'Germany']/name

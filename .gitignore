@@ -20,3 +20,6 @@ java/target/
 
 # Python bytecode (tools/port-report)
 __pycache__/
+# Benchmarks: the generated inputs and BenchmarkDotNet's output (bench/README.md)
+bench/.data/
+BenchmarkDotNet.Artifacts/

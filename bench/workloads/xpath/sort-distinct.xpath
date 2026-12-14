@@ -1,0 +1,1 @@
+string-join(sort(distinct-values(//location)), ',') || count(distinct-values(//personref/@person))

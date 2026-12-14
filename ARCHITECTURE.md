@@ -129,6 +129,9 @@ get the net48 build, so they need none of net462's extra packages.
   package (XmlResolver 6.1) brings about thirty packages with it (NLog and
   `Microsoft.Extensions.Configuration` among them), some of which don't support .NET 6 and 7
   and some of which have known vulnerabilities, for a few hundred lines of catalog lookup.
+- **Packages outside the library.** The tests use xUnit and Microsoft.NET.Test.Sdk, and the
+  benchmarks (`bench/`, not shipped) use BenchmarkDotNet, the standard .NET benchmarking
+  library, for its warm-up, statistics and allocation counts.
 - **Support:** .NET 6, 7, 8 and 9 are past Microsoft's end of support (8 and 9 ended on
   10 November 2026), but are targeted on purpose; `CheckEolTargetFramework` is off so the SDK
   doesn't warn.

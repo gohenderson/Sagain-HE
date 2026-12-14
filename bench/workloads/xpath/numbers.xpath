@@ -1,0 +1,1 @@
+avg(//closed_auction/price) + max(//open_auction/current) + sum(//increase[. > 10]) div count(//increase)

@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/bench/">
+    <Project Path="bench/Saxon.Benchmarks/Saxon.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Saxon.Cmd/Saxon.Cmd.csproj" />
     <Project Path="src/Saxon/Saxon.csproj" />

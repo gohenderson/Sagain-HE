@@ -1,0 +1,1 @@
+count(/site/open_auctions/open_auction[bidder[last()]/increase > bidder[1]/increase * 2]) || ' ' || string-join(/site/open_auctions/open_auction[bidder[position() = last() - 1]/increase > 40]/@id, ',')
