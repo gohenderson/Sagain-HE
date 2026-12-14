@@ -2069,8 +2069,8 @@ Not ported: validation (strict, lax and by type, and the schema parts of `FixedE
 XQuery 4.0's deep update (`update map`, `update array`).
 
 With XSLT: a temporary tree that holds only text (`<xsl:variable name="v">text</xsl:variable>`)
-is built as a tiny tree with one text node, where the Java makes a `TextFragmentValue`, a
-lighter document node of its own; the nodes answer the same. `ElementCreator`'s check that
+is a `TextFragmentValue`, a lighter document node holding one text node, as in the Java (so
+`generate-id` gives the Java's `tt`-numbered identifiers for it). `ElementCreator`'s check that
 an element needn't be validated lets strip and preserve through, as Saxon-HE's schema
 (`MinimalSchema.getElementValidator`) does nothing for them. `ValueOf` takes a null select,
 which `xsl:value-of` with content sets later, as the Java does.
