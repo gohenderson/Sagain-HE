@@ -138,6 +138,37 @@ public class SefLoadingTests
         Assert.NotNull(pack.Link());
     }
 
+    [Fact]
+    public void AConsumingOperandLoadsAndEvaluatesItsExpression()
+    {
+        // Java PackageLoaderHE "consume": a ConsumingOperand, which evaluates its operand when
+        // the stack frame holds no dynamic value.
+        var processor = new Processor(false);
+        var sef = Unsigned(SefFile("initial-template"));
+        Assert.Contains("<gVarRef name='Q{}g' bSlot='0'/>", sef, StringComparison.Ordinal);
+        sef = sef.Replace("<gVarRef name='Q{}g' bSlot='0'/>", "<consume><gVarRef name='Q{}g' bSlot='0'/></consume>");
+        Assert.Contains("global hello", Run(processor, Sign(processor.Implementation, sef), null), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AConsumingOperandTakesTheStackFramesDynamicValueFirst()
+    {
+        // Java ConsumingOperand.evaluate and its elaborator: the dynamic value on the stack
+        // frame, if there is one, is popped and used in place of the operand.
+        var config = new Processor(false).Implementation;
+        var op = new ConsumingOperand(Literal.MakeLiteral(new StringValue("operand")));
+        var context = new Controller(config).NewXPathContext();
+        context.OpenStackFrame(1);
+        Assert.Equal("operand", op.EvaluateItem(context)!.StringValue);
+        context.StackFrame.PushDynamicValue(new StringValue("pushed"));
+        Assert.Equal("pushed", op.EvaluateItem(context)!.StringValue);
+        Assert.False(context.StackFrame.HoldsDynamicValue);
+        context.StackFrame.PushDynamicValue(new StringValue("pushed again"));
+        Assert.Equal("pushed again", op.MakeElaborator().ElaborateForItem()(context)!.StringValue);
+        Assert.Equal("operand", op.MakeElaborator().ElaborateForPull()(context).Next()!.StringValue);
+        Assert.Equal("consume(operand)", op.ToString());
+    }
+
     // Saxon bug (SAXON-BUGS.md): the Java's loader makes a curried function (a partial
     // application kept as a value, exported as curriedFunc) with no map of its placeholders, so
     // using the function fails with a NullPointerException. The port maps the placeholders.

@@ -1287,8 +1287,8 @@ Shape (idiomatic .NET, same behaviour):
 - A document is parsed as `Configuration.BuildDocumentTree` parses
   ([SECURITY.md](SECURITY.md)): the DTD, external DTD and external entities are read, as
   Saxon's Java parser reads them, through the resource resolvers. The Java strips whitespace in
-  element-only content declared by a DTD (`IgnorableSpaceStrippingRule`), which isn't ported
-  (as for `parse-xml()`).
+  element-only content declared by a DTD (the parser reports it as ignorable whitespace), which
+  `XmlReader` doesn't report without validating (as for `parse-xml()`).
 - A resource resolver can return `Lib.EmptySource.Instance` for a document it won't supply, as
   in the Java: `document()` then returns an empty sequence, `doc()` fails with FODC0002,
   `doc-available()` is false, and an `xsl:include` or `xsl:import` includes an empty module.
@@ -2631,8 +2631,10 @@ Differences:
   keeps the two it can apply: the space stripping rule and the accumulators. So
   `DocumentFn.MakeDoc` has an overload with a space stripping rule (null for the
   stylesheet's), for the Java's overload with parse options.
-- `saxon:strip-space` takes `#all`, `#none` and `#default`. `#ignorable`, which needs
-  `IgnorableWhitespaceStripper`, isn't ported and is reported with SXNP0001, as are
+- `saxon:strip-space` takes `#all`, `#none`, `#ignorable` and `#default`. `#ignorable`
+  strips whitespace in elements whose type has element-only content
+  (`IgnorableWhitespaceStripper`), which only schema validation gives, so in Saxon-HE it strips
+  nothing, as in the Java. Reported with SXNP0001:
   `saxon:dtd-validation="yes"`, `saxon:xinclude="yes"` and
   `saxon:expand-attribute-defaults="no"`. `saxon:line-numbering` is accepted, since the port's
   trees keep the parser's line numbers anyway.
@@ -2691,7 +2693,9 @@ Java bugs not kept:
 ### `net.sf.saxon.trans.PackageLoaderHE`: loading exported packages (SEF files)
 
 Ported: `trans/PackageLoaderHE` (with `trans/packages/IPackageLoader`), `event/Valve`,
-`event/CheckSumFilter` and `lib/DigestMaker`, and the pieces they need: `importAttributes` on
+`event/CheckSumFilter` and `lib/DigestMaker`, `expr/ConsumingOperand` (the `consume` element,
+which takes the value on the stack frame's dynamic stack if there is one), and the pieces they
+need: `importAttributes` on
 the system functions that export attributes, `ElementCreator.setInheritanceFlags`,
 `TypeChecker.makePromotingConverter`, `UntypedSequenceConverter.makeUntypedSequenceRejector`,
 `XPathParser.parseItemType`, `Mode.getBuiltInRuleSetForCode`, the checksum option of
