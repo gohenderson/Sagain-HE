@@ -20,7 +20,8 @@ Results, and what profiling found, are in `results/`. The first baseline is
 expressions, [results/2026-12-14-push.md](results/2026-12-14-push.md); and the port against the
 Java, SaxonCS-HE and DAXon, [results/2026-12-14-engines.md](results/2026-12-14-engines.md); after
 push evaluation of function calls and type checks,
-[results/2026-12-14-push2.md](results/2026-12-14-push2.md).
+[results/2026-12-14-push2.md](results/2026-12-14-push2.md); after the document-order sort,
+[results/2026-12-14-sort.md](results/2026-12-14-sort.md).
 
 ## The workloads
 
