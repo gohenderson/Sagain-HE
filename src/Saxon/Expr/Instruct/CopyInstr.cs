@@ -10,9 +10,11 @@ using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
+using Saxon.Value;
 
 namespace Saxon.Expr.Instruct;
 
@@ -273,5 +275,34 @@ public class CopyInstr : ElementCreator
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("copy", this);
+        ExportValidationAndType(output);
+        var flags = "";
+        if (IsCopyNamespaces)
+        {
+            flags = "c";
+        }
+        if (IsBequeathNamespacesToChildren)
+        {
+            flags += "i";
+        }
+        if (IsInheritNamespacesFromParent)
+        {
+            flags += "n";
+        }
+        if (IsLocal)
+        {
+            flags += "l";
+        }
+        output.EmitAttribute("flags", flags);
+        output.EmitAttribute("sit", SequenceType.MakeSequenceType(_selectItemType, Cardinality).ToAlphaCode());
+        output.SetChildRole("content");
+        ContentExpression.Export(output);
+        output.EndElement();
     }
 }

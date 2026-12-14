@@ -9,6 +9,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -17,8 +18,8 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>Checks at run time that each item of a sequence is of a required item type.</summary>
-/// <remarks>Not ported: <c>process</c> (push evaluation goes through the elaborator) and export
-/// (SEF files).</remarks>
+/// <remarks>Not ported: <c>process</c> (push evaluation goes through the
+/// elaborator).</remarks>
 public sealed class ItemChecker : UnaryExpression
 {
     private readonly IItemType _requiredItemType;
@@ -313,5 +314,15 @@ public sealed class ItemChecker : UnaryExpression
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("treat", this);
+        output.EmitAttribute("as", AlphaCode.FromItemType(_requiredItemType));
+        output.EmitAttribute("diag", _roleSupplier().Save());
+        BaseExpression.Export(output);
+        output.EndElement();
     }
 }

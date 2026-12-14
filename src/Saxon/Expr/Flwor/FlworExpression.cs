@@ -8,6 +8,7 @@ using System.Text;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -568,5 +569,19 @@ public class FlworExpression : Expression
                 return new ReturnClauseIterator(stream, returnPull, context);
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("FLWOR", this);
+        foreach (var c in _clauses)
+        {
+            c.Explain(output);
+        }
+        output.StartSubsidiaryElement("return");
+        ReturnClause.Export(output);
+        output.EndSubsidiaryElement();
+        output.EndElement();
     }
 }

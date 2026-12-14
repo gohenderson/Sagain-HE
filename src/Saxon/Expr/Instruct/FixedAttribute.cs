@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Util;
 using Saxon.Type;
@@ -177,5 +178,30 @@ public sealed class FixedAttribute : AttributeCreator
             }
             return base.ElaborateForItem();
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("att", this);
+        output.EmitAttribute("name", _nodeName.DisplayName);
+        if (!_nodeName.StructuredQName.HasUri(NamespaceUri.Null))
+        {
+            output.EmitAttribute("nsuri", _nodeName.StructuredQName.NamespaceUri.ToString());
+        }
+        if (ValidationAction != Validation.Skip && ValidationAction != Validation.ByType)
+        {
+            output.EmitAttribute("validation", Validation.Describe(ValidationAction));
+        }
+        if (SchemaType is { } type)
+        {
+            output.EmitAttribute("type", type.StructuredQName);
+        }
+        if (IsLocal)
+        {
+            output.EmitAttribute("flags", "l");
+        }
+        Select.Export(output);
+        output.EndElement();
     }
 }

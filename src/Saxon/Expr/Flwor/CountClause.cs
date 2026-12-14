@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 
 namespace Saxon.Expr.Flwor;
 
@@ -44,4 +45,12 @@ public class CountClause : Clause
 
     /// <inheritdoc/>
     public override string ToString() => "count $" + RangeVariable.VariableQName.DisplayName;
+
+    /// <inheritdoc/>
+    public override void Explain(ExpressionPresenter output)
+    {
+        output.StartElement("count");
+        output.EmitAttribute("var", RangeVariable.VariableQName);
+        output.EndElement();
+    }
 }

@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
@@ -14,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>An <c>instance of</c> expression: <c>expr instance of SequenceType</c>.</summary>
-/// <remarks>Export and the streaming hooks aren't ported.</remarks>
+/// <remarks>The streaming hooks aren't ported.</remarks>
 public sealed class InstanceOfExpression : UnaryExpression
 {
     private readonly IItemType _targetType;
@@ -221,5 +222,14 @@ public sealed class InstanceOfExpression : UnaryExpression
                 return allowsZero || count != 0;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("instance", this);
+        output.EmitAttribute("of", SequenceType.MakeSequenceType(_targetType, _targetCardinality).ToAlphaCode());
+        BaseExpression.Export(output);
+        output.EndElement();
     }
 }

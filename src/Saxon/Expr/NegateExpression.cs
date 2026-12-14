@@ -7,13 +7,13 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
 namespace Saxon.Expr;
 
 /// <summary>A unary minus: <c>-x</c>.</summary>
-/// <remarks>Export isn't ported.</remarks>
 public class NegateExpression : UnaryExpression
 {
     /// <summary>Creates the expression.</summary>
@@ -93,5 +93,17 @@ public class NegateExpression : UnaryExpression
             }
             return context => ((NumericValue?)argEval(context))?.Negate();
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("minus", this);
+        if (IsBackwardsCompatible)
+        {
+            output.EmitAttribute("vn", "1");
+        }
+        BaseExpression.Export(output);
+        output.EndElement();
     }
 }

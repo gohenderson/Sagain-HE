@@ -8,6 +8,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -786,5 +787,17 @@ public class Choose : Instruction, IConditionalInstruction
             }
             return EmptySequence.Instance;
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("choose", this);
+        for (var i = 0; i < Size; i++)
+        {
+            GetCondition(i).Export(output);
+            GetAction(i).Export(output);
+        }
+        output.EndElement();
     }
 }

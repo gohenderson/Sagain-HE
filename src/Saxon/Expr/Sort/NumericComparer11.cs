@@ -21,4 +21,7 @@ public sealed class NumericComparer11 : NumericComparer
 
     /// <summary>The instance (Java <c>getInstance()</c>).</summary>
     public static new NumericComparer11 Instance { get; } = new();
+
+    /// <inheritdoc/>
+    public override string Save() => "NC11";
 }

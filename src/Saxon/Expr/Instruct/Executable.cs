@@ -10,6 +10,7 @@ using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Query;
 using Saxon.Serialize;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type.Coercion;
 using Saxon.Value;
@@ -20,9 +21,6 @@ namespace Saxon.Expr.Instruct;
 /// A compiled query, stylesheet or XPath expression as a whole: the run-time information
 /// shared by all its parts.
 /// </summary>
-/// <remarks>
-/// Not ported yet: <c>explainGlobalVariables</c> (<c>explain</c>).
-/// </remarks>
 public class Executable
 {
     private readonly List<PackageData> _packages = [];
@@ -270,5 +268,21 @@ public class Executable
             }
         }
         return contextValue;
+    }
+
+    /// <summary>Writes the global variables of every package to an expression presenter.</summary>
+    /// <param name="presenter">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void ExplainGlobalVariables(ExpressionPresenter presenter)
+    {
+        presenter.StartElement("globalVariables");
+        foreach (var pack in Packages)
+        {
+            foreach (var v in pack.GlobalVariableList)
+            {
+                v.Export(presenter);
+            }
+        }
+        presenter.EndElement();
     }
 }

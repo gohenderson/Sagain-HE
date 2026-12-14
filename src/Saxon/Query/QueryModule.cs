@@ -27,7 +27,7 @@ namespace Saxon.Query;
 /// <remarks>
 /// Not ported: schema imports and validation (Saxon-EE), XQuery Update, tracing (code
 /// injectors), the error reporter (static errors are thrown, not reported), type aliases,
-/// keys, <c>explainGlobalFunctions</c> and <c>getForwardReferenceCount</c>.
+/// keys and <c>getForwardReferenceCount</c>.
 /// </remarks>
 public class QueryModule : IStaticContext
 {
@@ -808,4 +808,9 @@ public class QueryModule : IStaticContext
         get => _languageLevel;
         set => _languageLevel = value;
     }
+
+    /// <summary>Writes the query's functions to an expression presenter.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void ExplainGlobalFunctions(ExpressionPresenter output) => GlobalFunctionLibrary.ExplainGlobalFunctions(output);
 }

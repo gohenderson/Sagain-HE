@@ -10,6 +10,7 @@ using Saxon.Event;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 
@@ -20,7 +21,7 @@ namespace Saxon.Expr.Instruct;
 /// instructions (<see cref="OnEmptyExpr"/>, <see cref="OnNonEmptyExpr"/>): those are evaluated
 /// or not depending on whether the other instructions produce anything significant.
 /// </summary>
-/// <remarks>Export, streaming and checking permitted contents against a schema type aren't ported.</remarks>
+/// <remarks>Streaming and checking permitted contents against a schema type aren't ported.</remarks>
 public class ConditionalBlock : Instruction
 {
     private const int OnEmpty = 0;
@@ -383,5 +384,16 @@ public class ConditionalBlock : Instruction
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("condSeq", this);
+        foreach (var o in Operands())
+        {
+            o.ChildExpression.Export(output);
+        }
+        output.EndElement();
     }
 }

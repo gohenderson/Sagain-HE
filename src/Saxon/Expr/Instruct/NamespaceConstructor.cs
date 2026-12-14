@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Util;
 using Saxon.Type;
@@ -249,5 +250,20 @@ public class NamespaceConstructor : SimpleNodeConstructor
             }
             return o;
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("namespace", this);
+        if (IsLocal)
+        {
+            output.EmitAttribute("flags", "l");
+        }
+        output.SetChildRole("name");
+        NameExp.Export(output);
+        output.SetChildRole("select");
+        Select.Export(output);
+        output.EndElement();
     }
 }

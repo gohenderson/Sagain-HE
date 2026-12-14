@@ -8,6 +8,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -19,9 +20,9 @@ namespace Saxon.Expr;
 /// values as they are.
 /// </summary>
 /// <remarks>
-/// User-defined union types, package loading and export aren't ported, so a union required type
-/// isn't supported yet, and <c>makeUntypedSequenceRejector</c> (used only when loading packages)
-/// and <c>export</c> are left out.
+/// User-defined union types and package loading aren't ported, so a union required type isn't
+/// supported yet, and <c>makeUntypedSequenceRejector</c> (used only when loading packages) is
+/// left out.
 /// </remarks>
 public sealed class UntypedSequenceConverter : AtomicSequenceConverter
 {
@@ -203,5 +204,18 @@ public sealed class UntypedSequenceConverter : AtomicSequenceConverter
                 return result.AsAtomic();
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("cvUntyped", this);
+        output.EmitAttribute("to", AlphaCode.FromItemType(RequiredItemType));
+        if (RoleSupplier is not null)
+        {
+            output.EmitAttribute("diag", RoleSupplier().Save());
+        }
+        BaseExpression.Export(output);
+        output.EndElement();
     }
 }

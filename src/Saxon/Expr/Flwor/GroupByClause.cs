@@ -8,6 +8,7 @@ using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Value;
 
 namespace Saxon.Expr.Flwor;
@@ -235,5 +236,20 @@ public class GroupByClause(Configuration config) : Clause
             }
             return true;
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Explain(ExpressionPresenter output)
+    {
+        output.StartElement("group-by");
+        foreach (var o in RetainedTupleExpression.Operands())
+        {
+            var reference = (LocalVariableReference)o.ChildExpression;
+            output.StartSubsidiaryElement("by");
+            output.EmitAttribute("var", reference.DisplayName);
+            output.EmitAttribute("slot", ((ILocalBinding)reference.Binding!).LocalSlotNumber);
+            output.EndSubsidiaryElement();
+        }
+        output.EndElement();
     }
 }

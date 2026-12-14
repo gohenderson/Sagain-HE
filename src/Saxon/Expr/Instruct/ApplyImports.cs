@@ -7,13 +7,14 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 
 namespace Saxon.Expr.Instruct;
 
 /// <summary>An <c>xsl:apply-imports</c> instruction: applies the best template rule for the
 /// context item from the modules that the current rule's module imports.</summary>
-/// <remarks>Not ported: exporting, tracing and streaming.</remarks>
+/// <remarks>Not ported: tracing and streaming.</remarks>
 public class ApplyImports : ApplyNextMatchingTemplate
 {
     /// <summary>Creates the instruction.</summary>
@@ -68,5 +69,21 @@ public class ApplyImports : ApplyNextMatchingTemplate
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("applyImports", this);
+        output.EmitAttribute("flags", "i"); // used to mean "allow any item", that is non-nodes
+        if (ActualParams is { Count: > 0 })
+        {
+            WithParam.ExportParameters(ActualParams, output, false);
+        }
+        if (TunnelParams is { Count: > 0 })
+        {
+            WithParam.ExportParameters(TunnelParams, output, true);
+        }
+        output.EndElement();
     }
 }

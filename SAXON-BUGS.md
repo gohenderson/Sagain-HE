@@ -159,6 +159,10 @@ a test (CLAUDE.md).
 | 140 | `trans/ConfigurationReader.readWithParam` | A `withParam` with no `name` or `select` goes on after the error and fails with `NullPointerException` | [#239] | No |
 | 141 | `trans/ConfigurationReader.endElement` | Catalog files are dropped when `allowedProtocols` came first in the file | [#239] | No |
 | 142 | `Configuration.getConfigurationProperty` | `XSLT_INITIAL_TEMPLATE` and `XSLT_INITIAL_MODE` fail with `NullPointerException` when they aren't set | [#239] | No |
+| 143 | `trace/ExpressionPresenter.jsUnescape` | Every `\u` escape fails with `NumberFormatException`: it parses the `u` and three digits as a decimal number | [#240] | No |
+| 144 | `expr/ErrorExpression.export` | Writes `isTypeErr` the wrong way round, so a loaded package turns type errors into other errors and the reverse | [#240] | No |
+| 145 | `expr/instruct/EvaluateInstr.copy` | Drops the default XPath namespace, so `dxns` never appears in the explain or export of `xsl:evaluate` | [#240] | No |
+| 146 | `Query.doQuery` | `-explain` tests `processor.equals(processor.getSaxonEdition())`, a processor against a string, so it never sets `saxon:indent-spaces` | [#240] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2247,6 +2251,65 @@ changes linked trees through the API.
 - **Test:** `ConfigurationReaderReferenceTests.ItReadsConfigurationFilesAsTheJavaDoes`.
 - **Reported to Saxonica:** no.
 
+## Explain (`net.sf.saxon.trace.ExpressionPresenter` and the `export` methods)
+
+### 143. `ExpressionPresenter.jsUnescape` can't read a `\u` escape
+
+- **Java:** `trace/ExpressionPresenter.java`, `jsUnescape`, lines 684-688.
+- **What goes wrong:** at `case 'u'` the index is on the `u`, so `in.substring(i, i + 4)` is
+  `u` and three hexadecimal digits, which `Integer.parseInt` rejects with
+  `NumberFormatException`; had it parsed, `sb.append(int)` would have appended the number's
+  decimal digits rather than the character. `jsEscape` writes `\u` for control characters and
+  everything from U+D800 up, so any such character in a string that a SEF file stores escaped
+  (`PackageLoaderHE` reads serialization parameters this way) can't be read back.
+- **Confirmed:** on the Java reference build: `jsUnescape(jsEscape("A\u0001B"))` fails with
+  `NumberFormatException: For input string: "u000"`.
+- **Port:** reads the four hexadecimal digits after the `u` as a UTF-16 code unit.
+- **Test:** `ExpressionPresenterTests.JsUnescapeReadsWhatJsEscapeWrites`.
+- **Reported to Saxonica:** no.
+
+### 144. `ErrorExpression.export` writes `isTypeErr` the wrong way round
+
+- **Java:** `expr/ErrorExpression.java`, `export`, line 258; read by
+  `trans/PackageLoaderHE.java`, line 2464.
+- **What goes wrong:** `export` writes `isTypeErr="0"` when the error is a type error and `"1"`
+  when it isn't, while `PackageLoaderHE` takes `"1"` to mean a type error. A deferred error in an
+  exported package therefore comes back as a type error when it wasn't one (and the reverse),
+  which changes how `try`/`catch` and error reporting treat it.
+- **Confirmed:** on the Java reference build, by `ExplainReference.java`: the explain of
+  `xs:integer("x")` in a branch that isn't taken shows `code="FORG0001" isTypeErr="1"`.
+- **Port:** writes `"1"` for a type error, as the loader reads it.
+- **Test:** `ExplainReferenceTests.ExplainMatchesTheJava` (which puts the Java's value back
+  before comparing) and `ExpressionPresenterTests.AnErrorExpressionSaysWhetherItIsATypeError`.
+- **Reported to Saxonica:** no.
+
+### 145. `EvaluateInstr.copy` drops the default XPath namespace
+
+- **Java:** `expr/instruct/EvaluateInstr.java`, `copy`, lines 218-234.
+- **What goes wrong:** the copy is given everything but `defaultXPathNamespace`, which
+  `XSLEvaluate.compile` sets. The compiler copies the instruction on the way, so `export` never
+  has one to write, and the `dxns` attribute never appears in the explain or the export of
+  `xsl:evaluate`. (Evaluation doesn't use the field: the namespace context gives the default.)
+- **Confirmed:** on the Java reference build, by `ExplainReference.java`: the `xsl:evaluate`
+  in `attribute-sets.xsl` explains as `<evaluate>`.
+- **Port:** copies it, so the explain shows `dxns=""`.
+- **Test:** `ExplainReferenceTests.ExplainMatchesTheJava` (which takes `dxns` out before
+  comparing).
+- **Reported to Saxonica:** no.
+
+### 146. `Query`'s `-explain` compares a processor with a string
+
+- **Java:** `Query.java`, `doQuery`, line 429.
+- **What goes wrong:** `processor.equals(processor.getSaxonEdition())` compares the `Processor`
+  with the string `"HE"`, `"PE"` or `"EE"`, so it is never true, and `-explain` on a query never
+  sets `saxon:indent-spaces` to 2. `Transform` asks whether the configuration is licensed for
+  Saxon-PE, which is what this presumably meant.
+- **Confirmed:** by reading: `Processor` doesn't override `equals`.
+- **Port:** never sets it either; in Saxon-HE the intended test would be false too, so the
+  output is the same.
+- **Test:** `CommandLineReferenceTests.CommandsDoAsTheJavaDoes` (`q.explain`).
+- **Reported to Saxonica:** no.
+
 ## The push API (`net.sf.saxon.event.RegularSequenceChecker`)
 
 ### 106. `RegularSequenceChecker` fails with a NullPointerException after `close`
@@ -2528,3 +2591,4 @@ owner of this repository.
 [#235]: https://github.com/gohenderson/Sagain-HE/pull/235
 [#238]: https://github.com/gohenderson/Sagain-HE/pull/238
 [#239]: https://github.com/gohenderson/Sagain-HE/pull/239
+[#240]: https://github.com/gohenderson/Sagain-HE/pull/240

@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Tree.Iter;
 using Saxon.Type;
 
@@ -17,7 +18,7 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>
 /// XPath 4.0's <c>Parcel</c> (a context value holding a sequence) isn't ported, so the context
-/// value is always a single item or absent. Not ported: export and streaming.
+/// value is always a single item or absent. Not ported: streaming.
 /// </remarks>
 public class ContextValueExpression : Expression
 {
@@ -110,5 +111,12 @@ public class ContextValueExpression : Expression
                 return SingletonIterator.MakeIterator(current);
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("dott", this);
+        output.EndElement();
     }
 }

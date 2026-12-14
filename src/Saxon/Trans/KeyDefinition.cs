@@ -12,6 +12,7 @@ using Saxon.Expr.Instruct;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Pattern;
+using Saxon.Trace;
 using Saxon.Type;
 
 namespace Saxon.Trans;
@@ -124,4 +125,75 @@ public class KeyDefinition : Actor, IContextOriginator
             return _useExpressionEvaluator ??= Body!.MakeElaborator().ElaborateForPull();
         }
     }
+
+    /// <summary>Writes the key definition to an expression presenter.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <param name="reusable">Whether the key's indexes can be reused across transformations.</param>
+    /// <param name="componentIdMap">The component numbers, when exporting a package; otherwise null.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void Export(ExpressionPresenter output, bool reusable, IDictionary<Component, int>? componentIdMap)
+    {
+        output.StartElement("key");
+        output.EmitAttribute("name", ObjectName);
+        if (CollationName is not null && Lib.NamespaceConstant.CodepointCollationUri != CollationName)
+        {
+            output.EmitAttribute("collation", CollationName);
+        }
+        output.EmitAttribute("line", LineNumber);
+        output.EmitAttribute("module", SystemId);
+        if (StackFrameMap is { NumberOfVariables: not 0 })
+        {
+            output.EmitAttribute("slots", StackFrameMap.NumberOfVariables);
+        }
+        if (componentIdMap is not null)
+        {
+            output.EmitAttribute("binds", DeclaringComponent!.ListComponentReferences(componentIdMap));
+        }
+        var flags = "";
+        if (IsBackwardsCompatible)
+        {
+            flags += "b";
+        }
+        if (IsRangeKey)
+        {
+            flags += "r";
+            output.EmitAttribute("range", "1");
+        }
+        if (Match.UType.Overlaps(UType.Attribute))
+        {
+            flags += "a";
+        }
+        if (Match.UType.Overlaps(UType.Namespace))
+        {
+            flags += "n";
+        }
+        if (IsComposite)
+        {
+            flags += "c";
+        }
+        if (reusable)
+        {
+            flags += "u";
+        }
+        if (IsConvertUntypedToOther)
+        {
+            flags += "v";
+        }
+        if (IsStrictComparison)
+        {
+            flags += "s";
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        Match.Export(output);
+        Body!.Export(output);
+        output.EndElement();
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>Not used: key definitions are exported with
+    /// <see cref="Export(ExpressionPresenter, bool, IDictionary{Component, int})"/>.</remarks>
+    public override void Export(ExpressionPresenter output) => throw new NotSupportedException();
 }

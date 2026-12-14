@@ -13,6 +13,7 @@ using Saxon.Om;
 using Saxon.Query;
 using Saxon.Serialize;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Tiny;
 using Saxon.Type;
@@ -274,5 +275,18 @@ public class MessageInstr : Instruction
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("message", this);
+        output.SetChildRole("select");
+        Select.Export(output);
+        output.SetChildRole("terminate");
+        Terminate.Export(output);
+        output.SetChildRole("error");
+        ErrorCode.Export(output);
+        output.EndElement();
     }
 }

@@ -14,7 +14,6 @@ namespace Saxon.Api;
 /// A compiled query, which can be run any number of times, in any number of threads, through
 /// the evaluators it loads. (Java <c>s9api.XQueryExecutable</c>.)
 /// </summary>
-/// <remarks><c>explain</c> isn't ported (there is no <c>ExpressionPresenter</c>).</remarks>
 public class XQueryExecutable
 {
     private readonly Processor _processor;
@@ -42,6 +41,26 @@ public class XQueryExecutable
 #pragma warning disable CA1822 // An instance member, as in the Java
     public bool IsUpdateQuery => XQueryExpression.IsUpdateQuery;
 #pragma warning restore CA1822
+
+    /// <summary>
+    /// Writes a diagnostic description of the compiled query, as XML, to the destination.
+    /// </summary>
+    /// <param name="destination">Where the description goes.</param>
+    /// <exception cref="SaxonApiException">If writing fails.</exception>
+    public void Explain(IDestination destination)
+    {
+        _ = destination ?? throw new ArgumentNullException(nameof(destination));
+        var config = _processor.Implementation;
+        try
+        {
+            var pipe = config.MakePipelineConfiguration();
+            UnderlyingCompiledQuery.Explain(new Trace.ExpressionPresenter(config, destination.GetReceiver(pipe, config.ObtainDefaultSerializationProperties())));
+        }
+        catch (Trans.XPathException e)
+        {
+            throw new SaxonApiException(e);
+        }
+    }
 
     /// <summary>The compiled query.</summary>
     public XQueryExpression UnderlyingCompiledQuery { get; }

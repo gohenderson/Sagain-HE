@@ -8,6 +8,7 @@ using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -104,4 +105,7 @@ public abstract class MapOrArray : IFunctionItem
 
     /// <inheritdoc/>
     public IGroundedValue Concatenate(params IGroundedValue[] others) => GroundedValueDefaults.Concatenate(this, others);
+
+    /// <inheritdoc/>
+    public abstract void Export(ExpressionPresenter output);
 }

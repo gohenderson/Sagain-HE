@@ -11,6 +11,7 @@ using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -24,8 +25,7 @@ namespace Saxon.Ma.Map;
 /// item of arity one, from a key to its value.
 /// </summary>
 /// <remarks>
-/// Not ported: <c>deepEquals</c> (see <see cref="IFunctionItem"/>), <c>getWithPlan</c> (unused in the Java), <c>getAnnotations</c> (XQuery) and <c>export</c>
-/// (SEF files).
+/// Not ported: <c>deepEquals</c> (see <see cref="IFunctionItem"/>), <c>getWithPlan</c> (unused in the Java), and <c>getAnnotations</c> (XQuery).
 /// </remarks>
 public abstract class MapItem : MapOrArray
 {
@@ -466,4 +466,17 @@ public abstract class MapItem : MapOrArray
     public static readonly CallableFunction XslMapDuplicatesAction = new(
         (context, arguments) => throw new XPathException("Duplicate key in xsl:map instruction", "XTDE3365"),
         new SpecificFunctionType([], SequenceType.AnySequence));
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("map");
+        output.EmitAttribute("size", Size);
+        foreach (var kvp in KeyValuePairs())
+        {
+            Literal.ExportAtomicValue(kvp.Key, output);
+            Literal.ExportValue(kvp.Value, output);
+        }
+        output.EndElement();
+    }
 }

@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -19,7 +20,7 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>
 /// The Java keeps an <c>XmlProcessingError</c>; this keeps the <see cref="XPathException"/>
-/// itself. Not ported: export (SEF files).
+/// itself.
 /// </remarks>
 public class ErrorExpression : Expression
 {
@@ -170,5 +171,20 @@ public class ErrorExpression : Expression
             var expr = (ErrorExpression)Expression;
             return context => throw expr.MakeError(context);
         }
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The <c>isTypeErr</c> attribute is "1" for a type error, as SEF loading reads it; the
+    /// Java writes it the wrong way round (SAXON-BUGS.md, bug 144).</remarks>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("error", this);
+        output.EmitAttribute("message", Exception.Message);
+        if (Exception.ErrorCodeQName is not null)
+        {
+            output.EmitAttribute("code", Exception.ErrorCodeQName.LocalPart);
+        }
+        output.EmitAttribute("isTypeErr", Exception.IsTypeError ? "1" : "0");
+        output.EndElement();
     }
 }

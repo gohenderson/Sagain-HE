@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
+using Saxon.Trace;
 using Saxon.Value;
 
 namespace Saxon.Expr.Flwor;
@@ -126,4 +127,17 @@ public class OrderByClause : Clause
     /// <param name="c">The dynamic context.</param>
     public AtomicValue? EvaluateSortKey(int n, IXPathContext c) =>
         (AtomicValue?)SortKeyDefinitions.GetSortKeyDefinition(n).SortKey.EvaluateItem(c);
+
+    /// <inheritdoc/>
+    public override void Explain(ExpressionPresenter output)
+    {
+        output.StartElement("order-by");
+        foreach (var k in SortKeyDefinitions)
+        {
+            output.StartSubsidiaryElement("key");
+            k.SortKey.Export(output);
+            output.EndSubsidiaryElement();
+        }
+        output.EndElement();
+    }
 }

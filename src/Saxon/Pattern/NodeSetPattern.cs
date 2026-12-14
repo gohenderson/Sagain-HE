@@ -9,6 +9,7 @@ using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -144,5 +145,17 @@ public class NodeSetPattern : MatchPattern
         ExpressionTool.CopyLocationInfo(this, n);
         n.OriginalText = OriginalText;
         return n;
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.nodeSet");
+        if (_itemType is not null)
+        {
+            output.EmitAttribute("test", AlphaCode.FromItemType(_itemType));
+        }
+        SelectionExpression.Export(output);
+        output.EndElement();
     }
 }

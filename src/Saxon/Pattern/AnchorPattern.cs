@@ -7,6 +7,7 @@
 using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Type.GNode;
 
@@ -48,4 +49,11 @@ public class AnchorPattern : MatchPattern
 
     /// <inheritdoc/>
     public override MatchPattern CopyPattern(RebindingMap rebindings) => this;
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.anchor");
+        output.EndElement();
+    }
 }

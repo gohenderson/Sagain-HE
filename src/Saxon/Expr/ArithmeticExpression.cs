@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -338,6 +339,19 @@ public class ArithmeticExpression : BinaryExpression
                     throw e.MaybeWithLocation(exp.Location).MaybeWithContext(context);
                 }
             };
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override string Tag => "arith";
+
+    /// <inheritdoc/>
+    protected override void ExplainExtraAttributes(ExpressionPresenter output)
+    {
+        if (Calculator is not null)
+        {
+            // may be null during optimizer tracing
+            output.EmitAttribute("calc", Calculator.Code);
         }
     }
 }

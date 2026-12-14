@@ -8,6 +8,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Ma.Arrays;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -16,7 +17,7 @@ namespace Saxon.Expr;
 
 /// <summary>A <c>castable as</c> expression: whether a cast would succeed.</summary>
 /// <remarks>
-/// Export isn't ported. An array that reaches the evaluator unatomized gives false, as in the Java.
+/// An array that reaches the evaluator unatomized gives false, as in the Java.
 /// As in the Java, nothing sets <see cref="CastingExpression.Converter"/> before
 /// <c>PreEvaluate</c>, so <c>'12' castable as xs:integer</c> is left until run time; only an empty
 /// or longer literal operand is answered when the expression is compiled.
@@ -212,4 +213,7 @@ public sealed class CastableExpression : CastingExpression
             };
         }
     }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) => Export(output, "castable");
 }

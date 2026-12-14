@@ -53,4 +53,10 @@ public interface INodeTest : INodePredicate
 
     /// <summary>A short description for messages.</summary>
     string ToShortString();
+
+    /// <summary>
+    /// The test as written in exported expression trees: for most tests, the alphacode of
+    /// <see cref="ItemType"/>. (The Java's default method, <c>export()</c>.)
+    /// </summary>
+    string Export();
 }

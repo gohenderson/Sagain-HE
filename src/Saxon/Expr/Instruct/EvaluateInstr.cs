@@ -15,6 +15,7 @@ using Saxon.Ma.Map;
 using Saxon.Om;
 using Saxon.Style;
 using Saxon.Sxpath;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -29,7 +30,7 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>
 /// Compiled expressions are kept in a cache for each instruction, held by the controller and
 /// keyed by the expression's text, base URI, schema awareness and namespace context (Java
-/// override not needed: <c>CacheKey</c>, a value tuple is the key). Not ported: <c>export</c> (SEF files), and
+/// override not needed: <c>CacheKey</c>, a value tuple is the key). Not ported:
 /// <c>setActualParameters</c>, the Java's other name for <c>setActualParams</c>.
 /// </remarks>
 public sealed class EvaluateInstr : Expression
@@ -530,5 +531,53 @@ public sealed class EvaluateInstr : Expression
             }
             return -1;
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("evaluate", this);
+        if (!SequenceType.AnySequence.Equals(_requiredType))
+        {
+            output.EmitAttribute("as", _requiredType.ToAlphaCode());
+        }
+        if (DefaultXPathNamespace is not null)
+        {
+            output.EmitAttribute("dxns", DefaultXPathNamespace.ToString());
+        }
+        output.SetChildRole("xpath");
+        Xpath.Export(output);
+        if (ContextItemExpr is not null)
+        {
+            output.SetChildRole("cxt");
+            ContextItemExpr.Export(output);
+        }
+        if (BaseUriExpr is not null)
+        {
+            output.SetChildRole("baseUri");
+            BaseUriExpr.Export(output);
+        }
+        if (NamespaceContextExpr is not null)
+        {
+            output.SetChildRole("nsCxt");
+            NamespaceContextExpr.Export(output);
+        }
+        if (SchemaAwareExpr is not null)
+        {
+            output.SetChildRole("sa");
+            SchemaAwareExpr.Export(output);
+        }
+        if (_optionsOp is not null)
+        {
+            output.SetChildRole("options");
+            _optionsOp.ChildExpression.Export(output);
+        }
+        WithParam.ExportParameters(ActualParams, output, false);
+        if (_dynamicParamsOp is not null)
+        {
+            output.SetChildRole("wp");
+            _dynamicParamsOp.ChildExpression.Export(output);
+        }
+        output.EndElement();
     }
 }

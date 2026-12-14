@@ -9,6 +9,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -302,5 +303,21 @@ public class ForClause : Clause
         }
         fsb.Append("in ").Append(abbreviate ? Sequence.ToShortString() : Sequence.ToString());
         return fsb.ToString();
+    }
+
+    /// <inheritdoc/>
+    public override void Explain(ExpressionPresenter output)
+    {
+        output.StartElement(ClauseKey.ToString().ToLowerInvariant());
+        output.EmitAttribute("var", RangeVariable.VariableQName);
+        output.EmitAttribute("slot", RangeVariable.LocalSlotNumber);
+        var posVar = PositionVariable;
+        if (posVar is not null)
+        {
+            output.EmitAttribute("at", posVar.VariableQName);
+            output.EmitAttribute("at-slot", posVar.LocalSlotNumber);
+        }
+        Sequence.Export(output);
+        output.EndElement();
     }
 }

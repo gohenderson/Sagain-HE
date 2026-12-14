@@ -21,7 +21,7 @@ namespace Saxon.Style;
 /// <summary>An <c>xsl:template</c> declaration: a named template, a template rule, or both.</summary>
 /// <remarks>
 /// Not ported: just-in-time compilation of template rules (which the port never does, so a
-/// template is never deferred), tail calls, the <c>saxon:explain</c> output, strict
+/// template is never deferred), tail calls, strict
 /// streamability checks, and the code injector used for tracing.
 /// </remarks>
 public sealed class XSLTemplate : StyleElement, IStylesheetComponent
@@ -34,6 +34,7 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
     private string? _visibilityAtt;
     private StructuredQName[]? _modeNames;
     private bool _prioritySpecified;
+    private bool _explaining;
     private double _priority;
     private SlotManager? _stackFrameMap;
     private NamedTemplate? _compiledNamedTemplate;
@@ -240,7 +241,10 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
                         {
                             extraAsAtt = att.Value;
                         }
-                        // saxon:explain isn't ported
+                        else if (name.LocalPart == "explain")
+                        {
+                            _explaining = IsYes(Whitespace.Trim(att.Value));
+                        }
                     }
                     else
                     {
@@ -881,6 +885,13 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
             body = ExpressionTool.OptimizeComponentBody(body, Compilation, visitor, cisi, true);
             _compiledNamedTemplate.Body = body;
             AllocateLocalSlots(body);
+            if (_explaining)
+            {
+                var err = config.Logger;
+                err.LogInfo("Optimized expression tree for named template at line " +
+                            LineNumber + " in " + SystemId + ':');
+                body.Explain(err);
+            }
             body.RestoreParentPointers();
         }
         if (Match is null)
@@ -934,6 +945,13 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
                     {
                         r.Pattern = m2;
                     }
+                }
+                if (_explaining)
+                {
+                    var err = config.Logger;
+                    err.LogInfo("Optimized expression tree for template rule at line " +
+                                LineNumber + " in " + SystemId + ':');
+                    templateRuleBody.Explain(err);
                 }
             }
         }

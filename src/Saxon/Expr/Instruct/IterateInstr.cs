@@ -9,6 +9,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -19,7 +20,7 @@ namespace Saxon.Expr.Instruct;
 /// with parameters that <c>xsl:next-iteration</c> sets for the next item, until the items run
 /// out (then <c>xsl:on-completion</c> is evaluated) or <c>xsl:break</c> stops it.
 /// </summary>
-/// <remarks>Tracing, export, streaming and bytecode compilation aren't ported.</remarks>
+/// <remarks>Tracing, streaming and bytecode compilation aren't ported.</remarks>
 public sealed class IterateInstr : Instruction, IContextSwitchingExpression
 {
     private readonly Operand _selectOp;
@@ -212,5 +213,23 @@ public sealed class IterateInstr : Instruction, IContextSwitchingExpression
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("iterate", this);
+        output.SetChildRole("select");
+        SelectExpression.Export(output);
+        output.SetChildRole("params");
+        InitiallyExp.Export(output);
+        if (!Literal.IsEmptySequence(OnCompletion))
+        {
+            output.SetChildRole("on-completion");
+            OnCompletion.Export(output);
+        }
+        output.SetChildRole("action");
+        ActionExpression.Export(output);
+        output.EndElement();
     }
 }

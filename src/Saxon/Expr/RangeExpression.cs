@@ -8,6 +8,7 @@ using System.Numerics;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -15,7 +16,6 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>A range expression: <c>a to b</c>.</summary>
-/// <remarks>Export isn't ported.</remarks>
 public class RangeExpression : Expression
 {
     private readonly Operand _start;
@@ -188,5 +188,15 @@ public class RangeExpression : Expression
                 return AscendingRangeIterator.MakeRangeIterator(av1, Int64Value.PlusOne, av3);
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        // As in the Java, a "by" expression isn't exported.
+        output.StartElement("to", this);
+        StartExpression.Export(output);
+        EndExpression.Export(output);
+        output.EndElement();
     }
 }

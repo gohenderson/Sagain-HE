@@ -26,7 +26,7 @@ namespace Saxon.Style;
 /// the global context item).
 /// </summary>
 /// <remarks>
-/// Not ported: exporting packages.
+/// Not ported: exporting packages (SEF files, which needs Saxon-EE).
 /// </remarks>
 public class StylesheetPackage : PackageData
 {

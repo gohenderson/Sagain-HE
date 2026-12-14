@@ -9,6 +9,7 @@ using Saxon.Event;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -17,8 +18,8 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>Checks at run time that a sequence has the required cardinality (number of items).</summary>
-/// <remarks>Not ported: <c>process</c> (push evaluation goes through the elaborator) and export
-/// (SEF files).</remarks>
+/// <remarks>Not ported: <c>process</c> (push evaluation goes through the
+/// elaborator).</remarks>
 public sealed class CardinalityChecker : UnaryExpression
 {
     private readonly int _requiredCardinality;
@@ -344,5 +345,20 @@ public sealed class CardinalityChecker : UnaryExpression
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("check", this);
+        var occ = Value.Cardinality.GetOccurrenceIndicator(_requiredCardinality);
+        if (occ.Length == 0)
+        {
+            occ = "1";
+        }
+        output.EmitAttribute("card", occ);
+        output.EmitAttribute("diag", _roleSupplier().Save());
+        BaseExpression.Export(output);
+        output.EndElement();
     }
 }

@@ -9,6 +9,7 @@ using Saxon.Expr.Flwor;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -21,8 +22,8 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>
 /// Not ported: <c>process</c> (push evaluation goes through the elaborator, as for every
-/// expression in the port), update evaluation (XQuery Update), <c>checkPermittedContents</c>
-/// (schema-aware) and export (SEF files).
+/// expression in the port), update evaluation (XQuery Update) and
+/// <c>checkPermittedContents</c> (schema-aware).
 /// </remarks>
 public class ForExpression : Assignation
 {
@@ -471,5 +472,35 @@ public class ForExpression : Assignation
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("for", this);
+        ExplainSpecializedAttributes(output);
+        output.EmitAttribute("var", VariableQName);
+        var varType = Sequence.ItemType;
+        if (!ReferenceEquals(varType, AnyItemType.Instance))
+        {
+            output.EmitAttribute("as", AlphaCode.FromItemType(varType));
+        }
+        output.EmitAttribute("slot", LocalSlotNumber);
+        if (PositionVariable is not null)
+        {
+            output.EmitAttribute("pos", PositionVariable.VariableQName);
+            output.EmitAttribute("posSlot", PositionVariable.LocalSlotNumber);
+        }
+        output.SetChildRole("in");
+        Sequence.Export(output);
+        output.SetChildRole("return");
+        Action.Export(output);
+        output.EndElement();
+    }
+
+    /// <summary>Writes any attributes a subclass adds to the exported element.</summary>
+    /// <param name="output">The presenter.</param>
+    protected virtual void ExplainSpecializedAttributes(ExpressionPresenter output)
+    {
     }
 }

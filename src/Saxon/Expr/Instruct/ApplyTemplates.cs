@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Trans.Rules;
 using Saxon.Tree.Iter;
@@ -20,7 +21,7 @@ namespace Saxon.Expr.Instruct;
 /// of a sequence.
 /// </summary>
 /// <remarks>
-/// Not ported: exporting and streaming. In a tail position the instruction returns a tail call
+/// Not ported: streaming. In a tail position the instruction returns a tail call
 /// (<c>ApplyTemplatesPackage</c>) for the caller to make. The Java catches a stack overflow to
 /// report deep recursion as SXLM0001; .NET can't catch one.
 /// </remarks>
@@ -317,5 +318,49 @@ public class ApplyTemplates : Instruction, ITemplateCall, IComponentInvocation
             _evaluationContext.SetCurrentComponent(_targetMode);
             return _targetMode.Mode.ApplyTemplates(_params, _tunnelParams, _separator, _output, _evaluationContext, _locationId);
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("applyT", this);
+        if (Mode is not null && !Mode.IsUnnamedMode)
+        {
+            output.EmitAttribute("mode", Mode.ModeName);
+        }
+        var flags = "";
+        if (UsesCurrentMode)
+        {
+            flags = "c";
+        }
+        if (UseTailRecursion)
+        {
+            flags += "t";
+        }
+        if (IsImplicitSelect)
+        {
+            flags += "i";
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        output.EmitAttribute("bSlot", BindingSlot);
+        output.SetChildRole("select");
+        Select.Export(output);
+        if (SeparatorExpression is not null)
+        {
+            output.SetChildRole("separator");
+            SeparatorExpression.Export(output);
+        }
+        if (ActualParams is { Count: > 0 })
+        {
+            WithParam.ExportParameters(ActualParams, output, false);
+        }
+        if (TunnelParams is { Count: > 0 })
+        {
+            WithParam.ExportParameters(TunnelParams, output, true);
+        }
+        output.EndElement();
     }
 }

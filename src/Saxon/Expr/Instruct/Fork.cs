@@ -7,6 +7,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 
 namespace Saxon.Expr.Instruct;
@@ -15,7 +16,7 @@ namespace Saxon.Expr.Instruct;
 /// The instruction <c>xsl:fork</c>. Without streaming, its prongs are evaluated one after
 /// another, as a sequence.
 /// </summary>
-/// <remarks>Export and streaming aren't ported.</remarks>
+/// <remarks>Streaming isn't ported.</remarks>
 public class Fork : Instruction
 {
     private readonly Operand[] _operanda;
@@ -122,5 +123,16 @@ public class Fork : Instruction
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("fork", this);
+        foreach (var o in Operands())
+        {
+            o.ChildExpression.Export(output);
+        }
+        output.EndElement();
     }
 }

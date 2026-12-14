@@ -6,6 +6,7 @@
 
 using Saxon.Functions;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -16,7 +17,6 @@ namespace Saxon.Expr;
 /// Casting to a list type, such as <c>xs:NMTOKENS</c>: the function behind <c>cast as</c> and
 /// the constructor function for a list type.
 /// </summary>
-/// <remarks>Not ported: <c>export</c> (SEF files).</remarks>
 public class ListConstructorFunction : AbstractFunction
 {
     /// <summary>Creates the function.</summary>
@@ -109,5 +109,14 @@ public class ListConstructorFunction : AbstractFunction
             throw failure.MakeException();
         }
         return TargetType.GetTypedValue(cs, NamespaceResolver, rules);
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("acFnRef");
+        output.EmitAttribute("name", TargetType.StructuredQName!.EQName);
+        output.EmitAttribute("flags", IsAllowEmpty ? "le" : "l");
+        output.EndElement();
     }
 }

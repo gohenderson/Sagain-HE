@@ -7,13 +7,14 @@
 
 using Saxon.Expr.Instruct;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
+using Saxon.Trans.Rules;
 using Saxon.Value;
 
 namespace Saxon.Expr.Accum;
 
 /// <summary>An XSLT 3.0 accumulator (<c>xsl:accumulator</c>): its initial value and its rules.</summary>
-/// <remarks>Not ported: <c>export</c> (SEF files).</remarks>
 public class Accumulator : Actor
 {
     /// <summary>An accumulator with no rules yet.</summary>
@@ -68,4 +69,54 @@ public class Accumulator : Actor
 
     /// <summary>The accumulator's name, as an object name.</summary>
     public StructuredQName? ObjectName => AccumulatorName;
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) => Export(output, null);
+
+    /// <summary>Writes the accumulator to an expression presenter.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <param name="componentIdMap">The component numbers, when exporting a package; otherwise null.</param>
+    public void Export(ExpressionPresenter output, IDictionary<Component, int>? componentIdMap)
+    {
+        output.StartElement("accumulator");
+        output.EmitAttribute("name", ObjectName!);
+        output.EmitAttribute("line", LineNumber);
+        output.EmitAttribute("module", SystemId);
+        output.EmitAttribute("as", Type!.ToAlphaCode());
+        output.EmitAttribute("streamable", IsDeclaredStreamable ? "1" : "0");
+        output.EmitAttribute("slots", SlotManagerForInitialValueExpression!.NumberOfVariables);
+        if (componentIdMap is not null)
+        {
+            output.EmitAttribute("binds", DeclaringComponent!.ListComponentReferences(componentIdMap));
+        }
+        if (IsUniversallyApplicable)
+        {
+            output.EmitAttribute("flags", "u");
+        }
+        output.SetChildRole("init");
+        InitialValueExpression!.Export(output);
+        void Action(Rule r)
+        {
+            var rule = (AccumulatorRule)r.Action;
+            output.StartElement("accRule");
+            output.EmitAttribute("slots", rule.StackFrameMap.NumberOfVariables);
+            output.EmitAttribute("rank", r.Rank);
+            if (rule.IsCapturing)
+            {
+                output.EmitAttribute("flags", "c");
+            }
+            r.Pattern.Export(output);
+            r.Action.Export(output);
+            output.EndElement();
+        }
+        output.StartElement("pre");
+        output.EmitAttribute("slots", PreDescentRules.StackFrameSlotsNeeded);
+        PreDescentRules.ProcessRules(Action);
+        output.EndElement();
+        output.StartElement("post");
+        output.EmitAttribute("slots", PostDescentRules.StackFrameSlotsNeeded);
+        PostDescentRules.ProcessRules(Action);
+        output.EndElement();
+        output.EndElement();
+    }
 }

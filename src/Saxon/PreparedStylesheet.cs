@@ -12,6 +12,7 @@ using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Serialize;
 using Saxon.Style;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Trans.Rules;
 
@@ -22,8 +23,7 @@ namespace Saxon;
 /// by every transformation that uses it.
 /// </summary>
 /// <remarks>
-/// Not ported: the output URI resolver, and <c>explain</c> (which writes the compiled
-/// stylesheet out).
+/// Not ported: the output URI resolver.
 /// </remarks>
 public class PreparedStylesheet : Executable
 {
@@ -250,5 +250,73 @@ public class PreparedStylesheet : Executable
         {
             return null;
         }
+    }
+
+    /// <summary>Writes the named templates to an expression presenter.</summary>
+    /// <param name="presenter">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void ExplainNamedTemplates(ExpressionPresenter presenter)
+    {
+        if (presenter is null)
+        {
+            throw new ArgumentNullException(nameof(presenter));
+        }
+        presenter.StartElement("namedTemplates");
+        if (_namedTemplateTable is not null)
+        {
+            foreach (var t in _namedTemplateTable.Values)
+            {
+                presenter.StartElement("template");
+                presenter.EmitAttribute("name", t.TemplateName!.DisplayName);
+                presenter.EmitAttribute("line", t.LineNumber);
+                presenter.EmitAttribute("module", t.SystemId);
+                t.Body?.Export(presenter);
+                presenter.EndElement();
+            }
+        }
+        presenter.EndElement();
+    }
+
+    /// <summary>Writes the compiled stylesheet to an expression presenter, as XML, and closes it.</summary>
+    /// <param name="presenter">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void Explain(ExpressionPresenter presenter)
+    {
+        if (presenter is null)
+        {
+            throw new ArgumentNullException(nameof(presenter));
+        }
+        presenter.StartElement("stylesheet");
+        presenter.Namespace("fn", NamespaceUri.Fn);
+        presenter.Namespace("xs", NamespaceUri.Schema);
+        ExplainGlobalVariables(presenter);
+        RuleManager?.ExplainTemplateRules(presenter);
+        ExplainNamedTemplates(presenter);
+        presenter.StartElement("accumulators");
+        if (TopLevelPackage?.AccumulatorRegistry is { } registry)
+        {
+            foreach (var acc in registry.AllAccumulators)
+            {
+                acc.Export(presenter);
+            }
+        }
+        presenter.EndElement();
+        presenter.StartElement("functions");
+        if (FunctionLibrary is not null)
+        {
+            foreach (var lib in FunctionLibrary.LibraryList)
+            {
+                if (lib is Functions.ExecutableFunctionLibrary efl)
+                {
+                    foreach (var func in efl.AllFunctions)
+                    {
+                        func.Export(presenter);
+                    }
+                }
+            }
+        }
+        presenter.EndElement();
+        presenter.EndElement();
+        presenter.Close();
     }
 }

@@ -11,6 +11,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -277,5 +278,14 @@ public sealed class GeneralNodePattern : MatchPattern
         n._topNodeEquivalent = _topNodeEquivalent?.Copy(rebindings);
         n._precondition = _precondition;
         return n;
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.genNode");
+        output.EmitAttribute("test", AlphaCode.FromItemType(_itemType));
+        _equivalentExpr.Export(output);
+        output.EndElement();
     }
 }

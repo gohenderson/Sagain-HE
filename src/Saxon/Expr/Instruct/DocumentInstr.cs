@@ -12,6 +12,7 @@ using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Tiny;
 using Saxon.Type;
@@ -276,5 +277,42 @@ public class DocumentInstr : ParentNodeConstructor
                 }
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("doc", this);
+        if (!output.Options.Relocatable)
+        {
+            output.EmitAttribute("base", StaticBaseUriString);
+        }
+        var flags = "";
+        if (IsTextOnly)
+        {
+            flags += "t";
+        }
+        if (IsLocal)
+        {
+            flags += "l";
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        if (ConstantText is not null)
+        {
+            output.EmitAttribute("text", ConstantText.ToString());
+        }
+        if (ValidationAction != Validation.Skip && ValidationAction != Validation.ByType)
+        {
+            output.EmitAttribute("validation", Validation.Describe(ValidationAction));
+        }
+        if (SchemaType is { } schemaType)
+        {
+            output.EmitAttribute("type", schemaType.StructuredQName);
+        }
+        ContentExpression.Export(output);
+        output.EndElement();
     }
 }

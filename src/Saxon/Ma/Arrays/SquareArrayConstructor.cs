@@ -8,6 +8,7 @@ using Saxon.Expr;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -16,7 +17,7 @@ namespace Saxon.Ma.Arrays;
 
 /// <summary>A square array constructor, <c>[a, b, c]</c>: each operand gives one member.</summary>
 /// <remarks>
-/// Not ported: <c>getStreamerName</c> (streaming) and <c>export</c> (SEF files). The Java's
+/// Not ported: <c>getStreamerName</c> (streaming). The Java's
 /// <c>evaluateItem</c> evaluates each operand with <c>ExpressionTool.eagerEvaluate</c>; here it
 /// goes through the elaborator, which evaluates them eagerly too.
 /// </remarks>
@@ -214,5 +215,16 @@ public class SquareArrayConstructor : Expression, IPingable
                 return expr.MakeArray(members);
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("arrayBlock", this);
+        foreach (var o in Operands())
+        {
+            o.ChildExpression.Export(output);
+        }
+        output.EndElement();
     }
 }

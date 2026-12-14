@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -16,7 +17,7 @@ namespace Saxon.Expr;
 /// Whether the context item is (or isn't) the last in the sequence being processed: what
 /// <c>position() = last()</c> (or <c>position() != last()</c>) becomes.
 /// </summary>
-/// <remarks>Not ported: export and streaming.</remarks>
+/// <remarks>Not ported: streaming.</remarks>
 public sealed class IsLastExpression : Expression
 {
     /// <summary>Creates the expression.</summary>
@@ -94,5 +95,13 @@ public sealed class IsLastExpression : Expression
             }
             return context => !context.IsAtLast();
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("isLast", this);
+        output.EmitAttribute("test", Condition ? "1" : "0");
+        output.EndElement();
     }
 }

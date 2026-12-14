@@ -53,4 +53,7 @@ public sealed class EmptyGreatestComparer(IAtomicComparer baseComparer) : IAtomi
 
     /// <inheritdoc/>
     public bool ComparesEqual(AtomicValue? a, AtomicValue? b) => (a is null && b is null) || BaseComparer.ComparesEqual(a, b);
+
+    /// <inheritdoc/>
+    public string Save() => "EG|" + BaseComparer.Save();
 }

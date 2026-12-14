@@ -6,6 +6,7 @@
 
 using Saxon.Expr;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -15,7 +16,6 @@ namespace Saxon.Functions;
 /// An anonymous function of no arguments that works its result out only when it's called, such
 /// as the <c>next</c> function of <c>fn:random-number-generator</c>.
 /// </summary>
-/// <remarks>Not ported: <c>export</c>, which the Java says a transient value can't do.</remarks>
 /// <param name="lambda">What the function does.</param>
 /// <param name="resultType">Its result type.</param>
 public class SimpleLazyFunction(Func<ISequence> lambda, SequenceType resultType) : AbstractFunction
@@ -47,4 +47,8 @@ public class SimpleLazyFunction(Func<ISequence> lambda, SequenceType resultType)
 
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments) => _lambda();
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) =>
+        throw new NotSupportedException("A SimpleLazyFunction is a transient value that cannot be exported");
 }

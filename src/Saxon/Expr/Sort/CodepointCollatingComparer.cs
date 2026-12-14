@@ -45,4 +45,7 @@ public sealed class CodepointCollatingComparer : IAtomicComparer
 
     /// <inheritdoc/>
     public bool ComparesEqual(AtomicValue? a, AtomicValue? b) => a!.Equals(b);
+
+    /// <inheritdoc/>
+    public string Save() => "CCC";
 }

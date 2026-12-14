@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -14,7 +15,6 @@ namespace Saxon.Expr.Instruct;
 /// What a query or stylesheet requires of its global context item: its type, whether it may or
 /// must be absent, and (in XQuery) whether it's external and its default value.
 /// </summary>
-/// <remarks>Not ported: <c>export</c> (SEF files).</remarks>
 public class GlobalContextRequirement
 {
     private readonly List<SequenceType> _requiredTypes = [];
@@ -58,5 +58,24 @@ public class GlobalContextRequirement
     {
         var type = ContextValueOptionality == Optionality.Prohibited ? ErrorType.Instance : RequiredItemType;
         return (config ?? throw new ArgumentNullException(nameof(config))).MakeContextItemStaticInfo(type, ContextValueOptionality);
+    }
+
+    /// <summary>Writes the requirement to an expression presenter.</summary>
+    /// <param name="output">The presenter.</param>
+    public void Export(ExpressionPresenter output)
+    {
+        output.StartElement("glob");
+        var use = ContextValueOptionality switch
+        {
+            Parser.Optionality.Prohibited => "pro",
+            Parser.Optionality.Required => "req",
+            _ => "opt",
+        };
+        output.EmitAttribute("use", use);
+        if (!RequiredItemType.Equals(AnyItemType.Instance))
+        {
+            output.EmitAttribute("type", RequiredItemType.ToExportString());
+        }
+        output.EndElement();
     }
 }

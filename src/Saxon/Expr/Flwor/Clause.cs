@@ -6,6 +6,7 @@
 
 using Saxon.Api;
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 
 namespace Saxon.Expr.Flwor;
 
@@ -157,4 +158,9 @@ public abstract class Clause
         ClauseName.Diag => "diag",
         _ => "for_member",
     };
+
+    /// <summary>Writes the clause to an expression presenter.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <exception cref="Trans.XPathException">The export fails.</exception>
+    public abstract void Explain(ExpressionPresenter output);
 }

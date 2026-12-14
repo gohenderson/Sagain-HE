@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -28,8 +29,8 @@ namespace Saxon.Expr.Instruct;
 /// which the port's optimizer doesn't do; updating functions (<c>setUpdating</c>,
 /// <c>isUpdating</c>, <c>setIxslUpdating</c>, <c>callUpdating</c>), which need XQuery Update or
 /// Saxon-JS; streamability (<c>setDeclaredStreamability</c>, <c>getDeclaredStreamability</c>,
-/// <c>prepareForStreaming</c>), <c>export</c> and
-/// <c>isExportable</c> (SEF files), <c>deepEquals</c> (Saxon's own deep equality), and XPath 4.0's
+/// <c>prepareForStreaming</c>; an exported function's streamability flag is always "U",
+/// unclassified), <c>deepEquals</c> (Saxon's own deep equality), and XPath 4.0's
 /// optional parameters (<c>setArityRange</c>, <c>getDefaultValueExpression</c>,
 /// <c>makeExpandedArgumentArray</c>) with the <c>FunctionDefinition</c> interface
 /// (<c>getNumberOfParameters</c>, <c>getParameterName</c>). <c>acceptsNodesWithoutAtomization</c>
@@ -268,6 +269,14 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
     /// <summary>Counts a reference to the function.</summary>
     public void IncrementReferenceCount() => ReferenceCount++;
 
+    /// <summary>Whether the function is kept when its package is exported: it is used, it isn't
+    /// private, or the package keeps unused functions. (Only Saxon-EE's package export asks; as in
+    /// the Java, the package must be a stylesheet package.)</summary>
+    public override bool IsExportable =>
+        ReferenceCount > 0 ||
+        (DeclaredVisibility != Visibility.Undefined && DeclaredVisibility != Visibility.Private) ||
+        ((Style.StylesheetPackage)PackageData!).IsRetainUnusedFunctions;
+
     /// <summary>
     /// Whether the function overrides an extension function of the same name (XSLT
     /// <c>override-extension-function</c>, or <c>override</c> in XSLT 2.0); true by default.
@@ -460,5 +469,42 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
             }
         }
         return -1;
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("function");
+        if (FunctionName is not null)
+        {
+            output.EmitAttribute("name", FunctionName);
+            output.EmitAttribute("line", LineNumber);
+            output.EmitAttribute("module", SystemId);
+        }
+        var flags = Determinism switch
+        {
+            FunctionDeterminism.Proactive => "p",
+            FunctionDeterminism.Elidable => "e",
+            _ => "d",
+        };
+        if (IsMemoFunction)
+        {
+            flags += "m";
+        }
+        // Streamability isn't ported (Saxon-EE): every function is unclassified.
+        flags += "U";
+        output.EmitAttribute("flags", flags);
+        output.EmitAttribute("as", DeclaredResultType.ToAlphaCode());
+        output.EmitAttribute("slots", StackFrameMap!.NumberOfVariables);
+        foreach (var p in _parameterDefinitions)
+        {
+            output.StartElement("arg");
+            output.EmitAttribute("name", p.VariableQName);
+            output.EmitAttribute("as", p.RequiredType.ToAlphaCode());
+            output.EndElement();
+        }
+        output.SetChildRole("body");
+        Body!.Export(output);
+        output.EndElement();
     }
 }

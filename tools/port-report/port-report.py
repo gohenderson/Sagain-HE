@@ -168,8 +168,8 @@ NEEDS_PE_EE = {
     "net/sf/saxon/jaxp/StreamingTransformerImpl.java": _STREAM,
     "net/sf/saxon/expr/MultiSubscriptExpression.java": "EE optimizer",
     "net/sf/saxon/expr/elab/IndexedVariableEvaluator.java": "EE optimizer",
-    "net/sf/saxon/expr/ExportAgent.java": "SEF export: Saxon-EE",
     "net/sf/saxon/s9api/SchemaManager.java": _SCHEMA,
+    "net/sf/saxon/type/gnode/SchemaNodeTest.java": _SCHEMA,
     "net/sf/saxon/s9api/SchemaValidator.java": _SCHEMA,
     "net/sf/saxon/s9api/XsdCompiler.java": _SCHEMA,
     "net/sf/saxon/s9api/XsdSchema.java": _SCHEMA,
@@ -205,15 +205,11 @@ JAXP_REASONS = ("JAXP", "SAX", "StAX", "Java DOM")
 # (functional interfaces, int collections, writers) that .NET has its own of, or interfaces
 # folded into the classes that use them. A key ending "/" is a package.
 _SEF = "Loading compiled (SEF) packages"
-_EXPLAIN = "explain (the expression tree as XML)"
 MISSING = {
     "net/sf/saxon/trans/PackageLoaderHE.java": _SEF,
     "net/sf/saxon/trans/packages/IPackageLoader.java": _SEF,
     "net/sf/saxon/expr/ConsumingOperand.java": _SEF,
     "net/sf/saxon/event/CheckSumFilter.java": _SEF + " and their checksums",
-    "net/sf/saxon/trace/ExpressionPresenter.java": _EXPLAIN,
-    "net/sf/saxon/type/AlphaCode.java": _EXPLAIN + " and SEF type codes",
-    "net/sf/saxon/type/gnode/SchemaNodeTest.java": _EXPLAIN + " and SEF type codes",
     "net/sf/saxon/event/IgnorableWhitespaceStripper.java": "saxon:strip-space=\"#ignorable\" (reported with SXNP0001)",
     "net/sf/saxon/Gizmo.java": "Gizmo, Saxon's interactive command-line tool",
     "net/sf/saxon/gizmo/": "Gizmo, Saxon's interactive command-line tool",

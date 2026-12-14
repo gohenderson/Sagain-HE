@@ -7,6 +7,7 @@
 using Saxon.Api;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 
 namespace Saxon.Expr.Instruct;
@@ -17,9 +18,9 @@ namespace Saxon.Expr.Instruct;
 /// </summary>
 /// <remarks>
 /// In the Java an actor owns its body as an <c>ExpressionOwner</c>, and is its own
-/// <c>Location</c>. Not ported: <c>export</c> (SEF files).
+/// <c>Location</c>.
 /// </remarks>
-public abstract class Actor : ILocation
+public abstract class Actor : ILocation, IExportAgent
 {
     private Expression? _body;
 
@@ -203,4 +204,12 @@ public abstract class Actor : ILocation
         }
         return _pushEvaluator!(output, context);
     }
+
+    /// <summary>Writes the component's code to an expression presenter.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public abstract void Export(ExpressionPresenter output);
+
+    /// <summary>Whether the component can be exported (Java <c>isExportable</c>).</summary>
+    public virtual bool IsExportable => true;
 }

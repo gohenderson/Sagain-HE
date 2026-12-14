@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -180,4 +181,15 @@ public class TupleExpression : Expression
 
     /// <inheritdoc/>
     public override string ToString() => "tuple(" + string.Join(", ", _operanda.Select(o => o.ChildExpression.ToString())) + ")";
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("tuple", this);
+        foreach (var o in Operands())
+        {
+            o.ChildExpression.Export(output);
+        }
+        output.EndElement();
+    }
 }

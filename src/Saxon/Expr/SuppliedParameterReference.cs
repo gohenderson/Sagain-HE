@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -135,5 +136,17 @@ public class SuppliedParameterReference : Expression
             var slot = Slot;
             return context => context.EvaluateLocalVariable(slot)!.Head();
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("supplied", this);
+        output.EmitAttribute("slot", SlotNumber);
+        if (_type is not null)
+        {
+            output.EmitAttribute("sType", AlphaCode.FromSequenceType(_type));
+        }
+        output.EndElement();
     }
 }

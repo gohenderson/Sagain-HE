@@ -13,7 +13,7 @@ namespace Saxon.Expr.Instruct;
 /// A global parameter: in XQuery, an external variable. Its value is the one supplied, converted
 /// to its type, or else its default.
 /// </summary>
-/// <remarks>Not ported: tracing tags and <c>export</c>'s flags (SEF files).</remarks>
+/// <remarks>Not ported: tracing tags.</remarks>
 public sealed class GlobalParam : GlobalVariable
 {
     /// <summary>Whether a value must be supplied because the type has no default (XSLT).</summary>

@@ -9,6 +9,7 @@ using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Value;
 
@@ -25,8 +26,7 @@ namespace Saxon.Query;
 /// <c>FunctionDefinition</c> interface, which are XQuery 4.0's; updating functions
 /// (<c>setUpdating</c>, <c>isUpdating</c>), which need XQuery Update and Saxon-EE; the
 /// properties for diagnostics (<c>getProperty</c>, <c>getProperties</c>,
-/// <c>getHostLanguage</c>, <c>getNamespaceResolver</c>), which nothing in Saxon-HE reads; and
-/// <c>explain</c>.
+/// <c>getHostLanguage</c>, <c>getNamespaceResolver</c>), which nothing in Saxon-HE reads.
 /// </remarks>
 public class XQueryFunction : IDeclaration
 {
@@ -276,4 +276,28 @@ public class XQueryFunction : IDeclaration
 
     /// <inheritdoc/>
     public ILocation SaveLocation() => this;
+
+    /// <summary>Writes the function to an expression presenter.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void Explain(ExpressionPresenter output)
+    {
+        output.StartElement("declareFunction");
+        output.EmitAttribute("name", FunctionName.DisplayName);
+        output.EmitAttribute("arity", NumberOfParameters);
+        if (_compiledFunction is null)
+        {
+            output.EmitAttribute("unreferenced", "true");
+        }
+        else
+        {
+            if (_compiledFunction.IsMemoFunction)
+            {
+                output.EmitAttribute("memo", "true");
+            }
+            output.EmitAttribute("tailRecursive", _compiledFunction.IsTailRecursive ? "true" : "false");
+            Body!.Export(output);
+        }
+        output.EndElement();
+    }
 }

@@ -100,6 +100,8 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
     tests/Saxon.Tests/Api/FeatureReference.inputs.txt > tests/Saxon.Tests/Api/FeatureReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/ConfigurationReaderReference.java \
     tests/Saxon.Tests/Trans/ConfigurationReaderReference.inputs.txt > tests/Saxon.Tests/Trans/ConfigurationReaderReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/ExplainReference.java \
+    tests/Saxon.Tests/Trace/ExplainReference.inputs.txt > tests/Saxon.Tests/Trace/ExplainReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/ConfigurationReference.java \
     > tests/Saxon.Tests/ConfigurationReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/PushReference.java \

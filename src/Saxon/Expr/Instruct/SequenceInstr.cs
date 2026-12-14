@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 
 namespace Saxon.Expr.Instruct;
 
@@ -76,4 +77,7 @@ public class SequenceInstr : UnaryExpression
             return expr.BaseExpression.MakeElaborator().ElaborateForPush();
         }
     }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) => BaseExpression.Export(output);
 }

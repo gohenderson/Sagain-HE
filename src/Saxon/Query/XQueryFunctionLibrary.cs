@@ -11,6 +11,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Functions.Hof;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 
 namespace Saxon.Query;
@@ -20,7 +21,7 @@ namespace Saxon.Query;
 /// The Java keeps, for each namespace, an immutable map from local name to a list of the
 /// functions of that name, newest first, so that <c>copy</c> can share them; here each copy
 /// has its own dictionaries and lists. Not ported: functions with optional parameters (XQuery
-/// 4.0) and keyword arguments, and <c>explainGlobalFunctions</c>.
+/// 4.0) and keyword arguments.
 /// </remarks>
 public class XQueryFunctionLibrary : IXQueryFunctionBinder
 {
@@ -285,5 +286,16 @@ public class XQueryFunctionLibrary : IXQueryFunctionBinder
                 e => e.Key, e => e.Value.ToDictionary(f => f.Key, f => new List<XQueryFunction>(f.Value))),
         };
         return qfl;
+    }
+
+    /// <summary>Writes every function to an expression presenter.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void ExplainGlobalFunctions(ExpressionPresenter output)
+    {
+        foreach (var fn in AllFunctions)
+        {
+            fn.Explain(output);
+        }
     }
 }

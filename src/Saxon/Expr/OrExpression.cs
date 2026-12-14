@@ -134,4 +134,7 @@ public class OrExpression : BooleanExpression
             };
         }
     }
+
+    /// <inheritdoc/>
+    protected override string Tag => "or";
 }

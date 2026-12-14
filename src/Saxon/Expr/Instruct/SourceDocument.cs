@@ -10,7 +10,9 @@ using Saxon.Expr.Accum;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
+using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -25,9 +27,9 @@ namespace Saxon.Expr.Instruct;
 /// </summary>
 /// <remarks>
 /// The Java keeps the parse options; the port keeps the only ones it can apply, the space
-/// stripping rule and the accumulators, given to the constructor. Not ported:
-/// <c>setUsedAccumulators</c>, which only the SEF loader calls; <c>export</c> and
-/// <c>getExportTag</c> (SEF files). Not ported yet: <c>push</c> (push evaluation).
+/// stripping rule and the accumulators, given to the constructor; the other options exported
+/// (line numbering, attribute defaults, DTD validation, XInclude) are the configuration's. Not
+/// ported: <c>setUsedAccumulators</c>, which only the SEF loader calls. Not ported yet: <c>push</c> (push evaluation).
 /// </remarks>
 public class SourceDocument : Instruction
 {
@@ -168,5 +170,55 @@ public class SourceDocument : Instruction
                 return null;
             };
         }
+    }
+
+    /// <summary>The name of the exported element.</summary>
+    public virtual string ExportTag => "sourceDoc";
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement(ExportTag, this);
+        var parseOptions = Configuration.ParseOptions;
+        var validation = parseOptions.SchemaValidationMode;
+        if (validation != Validation.Skip && validation != Validation.ByType)
+        {
+            output.EmitAttribute("validation", validation);
+        }
+        var flags = "";
+        if (SpaceStrippingRule is null)
+        {
+            flags += "s";
+        }
+        else if (ReferenceEquals(SpaceStrippingRule, AllElementsSpaceStrippingRule.Instance))
+        {
+            flags += "S";
+        }
+        if (parseOptions.IsLineNumbering)
+        {
+            flags += "l";
+        }
+        if (parseOptions.IsExpandAttributeDefaults)
+        {
+            flags += "a";
+        }
+        if (parseOptions.DtdValidationMode == Validation.Strict)
+        {
+            flags += "d";
+        }
+        if (parseOptions.IsXIncludeAware)
+        {
+            flags += "i";
+        }
+        output.EmitAttribute("flags", flags);
+        if (Accumulators is { Count: > 0 })
+        {
+            output.EmitAttribute("accum", string.Join(" ", Accumulators.Select(acc => acc.AccumulatorName!.EQName)));
+        }
+        output.SetChildRole("href");
+        _hrefOp.ChildExpression.Export(output);
+        output.SetChildRole("body");
+        _bodyOp.ChildExpression.Export(output);
+        output.EndElement();
     }
 }

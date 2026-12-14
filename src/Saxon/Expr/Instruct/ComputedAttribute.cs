@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Util;
 using Saxon.Type;
@@ -415,5 +416,33 @@ public sealed class ComputedAttribute : AttributeCreator
             }
             return base.ElaborateForItem();
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("compAtt", this);
+        if (ValidationAction != Validation.Skip)
+        {
+            output.EmitAttribute("validation", Validation.Describe(ValidationAction));
+        }
+        if (SchemaType is { } type)
+        {
+            output.EmitAttribute("type", type.StructuredQName);
+        }
+        if (IsLocal)
+        {
+            output.EmitAttribute("flags", "l");
+        }
+        output.SetChildRole("name");
+        NameExp.Export(output);
+        if (NamespaceExp is not null)
+        {
+            output.SetChildRole("namespace");
+            NamespaceExp.Export(output);
+        }
+        output.SetChildRole("select");
+        Select.Export(output);
+        output.EndElement();
     }
 }

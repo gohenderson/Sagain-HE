@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
@@ -210,5 +211,14 @@ public class DocumentSorter : UnaryExpression
             var expr = (DocumentSorter)Expression;
             return expr.BaseExpression.MakeElaborator().ElaborateForBoolean();
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("docOrder", this);
+        output.EmitAttribute("intra", Comparer is LocalOrderComparer ? "1" : "0");
+        BaseExpression.Export(output);
+        output.EndElement();
     }
 }

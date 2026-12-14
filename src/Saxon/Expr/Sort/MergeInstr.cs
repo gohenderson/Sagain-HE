@@ -10,7 +10,9 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
+using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -23,7 +25,7 @@ namespace Saxon.Expr.Sort;
 /// <remarks>
 /// Not ported: streamed merge sources (<c>prepareForStreaming</c>, <c>getStreamerName</c>:
 /// Saxon-HE has no streaming), validation of the documents read by <c>for-each-source</c>
-/// (<c>checkPermittedContents</c>: Saxon-HE has no schemas), and <c>export</c> (SEF files).
+/// (<c>checkPermittedContents</c>: Saxon-HE has no schemas).
 /// <c>MergeSource</c>'s <c>copy</c>, <c>setRowSelect</c>, <c>getMergeKeyDefinitionSet</c> and
 /// <c>setMergeKeyDefinitionSet</c> are <see cref="MergeSource.CopyMergeSource"/>,
 /// <see cref="MergeSource.InitRowSelect"/> and <see cref="MergeSource.MergeKeyDefinitions"/>
@@ -684,5 +686,52 @@ public class MergeInstr : Instruction
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("merge", this);
+        foreach (var mergeSource in _mergeSources)
+        {
+            output.StartSubsidiaryElement("mergeSrc");
+            if (mergeSource.SourceName is not null && !mergeSource.SourceName.StartsWith("saxon-merge-source-", StringComparison.Ordinal))
+            {
+                output.EmitAttribute("name", mergeSource.SourceName);
+            }
+            if (mergeSource.Validation != Validation.Skip && mergeSource.Validation != Validation.ByType)
+            {
+                output.EmitAttribute("validation", Validation.Describe(mergeSource.Validation));
+            }
+            if (mergeSource.Validation == Validation.ByType && mergeSource.SchemaType is { } type)
+            {
+                output.EmitAttribute("type", type.StructuredQName);
+            }
+            if (mergeSource.Accumulators is { Count: > 0 })
+            {
+                output.EmitAttribute("accum", string.Join(" ", mergeSource.Accumulators.Select(acc => acc.AccumulatorName!.EQName)));
+            }
+            if (mergeSource.Streamable)
+            {
+                output.EmitAttribute("flags", "s");
+            }
+            if (mergeSource.ForEachItemOp is { } fei)
+            {
+                output.SetChildRole("forEachItem");
+                fei.ChildExpression.Export(output);
+            }
+            if (mergeSource.ForEachStreamOp is { } fes)
+            {
+                output.SetChildRole("forEachStream");
+                fes.ChildExpression.Export(output);
+            }
+            output.SetChildRole("selectRows");
+            mergeSource.RowSelectOp!.ChildExpression.Export(output);
+            mergeSource.MergeKeyDefinitions.Export(output);
+            output.EndSubsidiaryElement();
+        }
+        output.SetChildRole("action");
+        Action.Export(output);
+        output.EndElement();
     }
 }

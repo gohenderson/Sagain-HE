@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 
 namespace Saxon.Expr;
 
@@ -13,7 +14,6 @@ namespace Saxon.Expr;
 /// An argument of a function call that wasn't supplied, to be replaced by the parameter's
 /// default value.
 /// </summary>
-/// <remarks>Export isn't ported.</remarks>
 public class DefaultedArgumentExpression : PseudoExpression
 {
     /// <inheritdoc/>
@@ -38,4 +38,7 @@ public class DefaultedArgumentExpression : PseudoExpression
             return new StringLiteral(visitor.StaticContext.DefaultCollationName);
         }
     }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) => throw new NotSupportedException();
 }

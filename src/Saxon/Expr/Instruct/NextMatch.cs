@@ -7,13 +7,14 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 
 namespace Saxon.Expr.Instruct;
 
 /// <summary>An <c>xsl:next-match</c> instruction: applies the next template rule, in rank order,
 /// that matches the context item.</summary>
-/// <remarks>Not ported: exporting, tracing and streaming.</remarks>
+/// <remarks>Not ported: tracing and streaming.</remarks>
 public class NextMatch : ApplyNextMatchingTemplate
 {
     /// <summary>Creates the instruction.</summary>
@@ -142,5 +143,21 @@ public class NextMatch : ApplyNextMatchingTemplate
             }
             return nh.ApplyLeavingTail(_output, c2);
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("nextMatch", this);
+        output.EmitAttribute("flags", UseTailRecursion ? "t" : "i");
+        if (ActualParams is { Count: > 0 })
+        {
+            WithParam.ExportParameters(ActualParams, output, false);
+        }
+        if (TunnelParams is { Count: > 0 })
+        {
+            WithParam.ExportParameters(TunnelParams, output, true);
+        }
+        output.EndElement();
     }
 }

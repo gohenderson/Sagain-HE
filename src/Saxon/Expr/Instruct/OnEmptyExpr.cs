@@ -9,13 +9,14 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 
 namespace Saxon.Expr.Instruct;
 
 /// <summary>
 /// The instruction <c>xsl:on-empty</c>: its content is evaluated only if the rest of the sequence constructor it is in produces nothing significant (see <see cref="ConditionalBlock"/>).
 /// </summary>
-/// <remarks>Export and streaming aren't ported.</remarks>
+/// <remarks>Streaming isn't ported.</remarks>
 public class OnEmptyExpr : UnaryExpression
 {
     /// <summary>Makes the instruction.</summary>
@@ -66,4 +67,12 @@ public class OnEmptyExpr : UnaryExpression
 
     /// <inheritdoc/>
     public override Elaborator GetElaborator() => new SequenceInstr.SequenceInstrElaborator();
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("onEmpty", this);
+        BaseExpression.Export(output);
+        output.EndElement();
+    }
 }

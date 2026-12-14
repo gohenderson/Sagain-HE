@@ -11,6 +11,7 @@ using Saxon.Expr.Sort;
 using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -762,5 +763,22 @@ public abstract class GeneralComparison : BinaryExpression, IComparisonExpressio
                 throw e.MaybeWithLocation(loc).MaybeWithContext(context);
             }
         }
+    }
+
+    /// <inheritdoc/>
+    protected override string Tag => "gc";
+
+    /// <inheritdoc/>
+    protected override void ExplainExtraAttributes(ExpressionPresenter output)
+    {
+        var cc = CardinalityKind switch
+        {
+            ComparisonCardinality.OneToOne => "1:1",
+            ComparisonCardinality.ManyToOne => "N:1",
+            ComparisonCardinality.ManyToMany => "M:N",
+            _ => "",
+        };
+        output.EmitAttribute("card", cc);
+        output.EmitAttribute("comp", AtomicComparer!.Save());
     }
 }

@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 
 namespace Saxon.Expr.Flwor;
 
@@ -96,4 +97,12 @@ public class WhereClause : Clause
     /// <inheritdoc/>
     public override IDictionary<string, object?> GetTraceInfo() =>
         new Dictionary<string, object?>(1) { ["condition"] = Predicate.ToShortString() };
+
+    /// <inheritdoc/>
+    public override void Explain(ExpressionPresenter output)
+    {
+        output.StartElement("where");
+        Predicate.Export(output);
+        output.EndElement();
+    }
 }

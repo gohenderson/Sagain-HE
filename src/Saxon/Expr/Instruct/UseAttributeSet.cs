@@ -9,6 +9,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Style;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -19,7 +20,7 @@ namespace Saxon.Expr.Instruct;
 /// An invocation of an attribute set, made from a name in <c>use-attribute-sets</c> on a
 /// literal result element, <c>xsl:element</c>, <c>xsl:copy</c> or <c>xsl:attribute-set</c>.
 /// </summary>
-/// <remarks>Export and streaming aren't ported.</remarks>
+/// <remarks>Streaming isn't ported.</remarks>
 public class UseAttributeSet : Instruction, IComponentInvocation, IContextOriginator
 {
     private readonly StructuredQName _targetName;
@@ -199,5 +200,18 @@ public class UseAttributeSet : Instruction, IComponentInvocation, IContextOrigin
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("useAS", this);
+        output.EmitAttribute("name", _targetName);
+        output.EmitAttribute("bSlot", BindingSlot);
+        if (IsDeclaredStreamable)
+        {
+            output.EmitAttribute("flags", "s");
+        }
+        output.EndElement();
     }
 }

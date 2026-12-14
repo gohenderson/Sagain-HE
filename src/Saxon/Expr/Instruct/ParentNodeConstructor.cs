@@ -145,4 +145,8 @@ public abstract class ParentNodeConstructor : Instruction
 
     /// <inheritdoc/>
     public override bool AlwaysCreatesNewNodes => true;
+
+    /// <summary>Whether the result only goes into the content of another node being
+    /// constructed (see <see cref="ExpressionTool.IsLocalConstructor"/>).</summary>
+    public bool IsLocal => ExpressionTool.IsLocalConstructor(this);
 }

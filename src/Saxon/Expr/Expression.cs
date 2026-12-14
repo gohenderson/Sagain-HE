@@ -30,9 +30,8 @@ namespace Saxon.Expr;
 /// makes.
 /// </para>
 /// <para>
-/// Not ported yet: push evaluation (<c>process</c>, which writes to an <c>Outputter</c>), and
-/// <c>explain</c> (<c>trace.ExpressionPresenter</c>). Not ported: <c>export</c> (SEF files),
-/// streaming and XQuery Update (Saxon-EE). The Java's <c>getStaticBaseURI()</c> is
+/// Not ported yet: push evaluation (<c>process</c>, which writes to an <c>Outputter</c>). Not
+/// ported: streaming and XQuery Update (Saxon-EE). The Java's <c>getStaticBaseURI()</c> is
 /// <see cref="StaticBaseUriString"/>.
 /// </para>
 /// <para>
@@ -41,7 +40,7 @@ namespace Saxon.Expr;
 /// <see cref="ComputeHashCode"/>.
 /// </para>
 /// </remarks>
-public abstract class Expression : IIdentityComparable, Trace.ITraceable
+public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITraceable
 {
 #pragma warning disable CS1591 // The bits of GetImplementationMethod(), as their names say.
     public const int EvaluateMethod = 1;
@@ -558,6 +557,31 @@ public abstract class Expression : IIdentityComparable, Trace.ITraceable
 
     /// <summary>A short description, for diagnostics.</summary>
     public virtual string ToShortString() => ExpressionName;
+
+    /// <summary>Writes the expression tree to an expression presenter, as XML.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <exception cref="XPathException">The export fails, for example because an expression
+    /// won't work in the target environment.</exception>
+    public abstract void Export(Trace.ExpressionPresenter output);
+
+    /// <summary>Writes the expression tree to a logger, as XML (what <c>explain</c> shows).</summary>
+    /// <param name="output">The logger.</param>
+    public void Explain(Lib.Logger output)
+    {
+        var ep = new Trace.ExpressionPresenter(Configuration, output);
+        ep.Options = new Trace.ExpressionPresenter.ExportOptions { Explaining = true };
+        try
+        {
+            Export(ep);
+        }
+        catch (XPathException e)
+        {
+            ep.StartElement("failure");
+            ep.EmitAttribute("message", e.Message);
+            ep.EndElement();
+        }
+        ep.Close();
+    }
 
     /// <summary>
     /// Makes this expression the parent of a child: sets the child's parent pointer, shares

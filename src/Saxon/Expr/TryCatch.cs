@@ -9,6 +9,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Pattern.QName;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -457,5 +458,24 @@ public class TryCatch : Expression
                 return result;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("try", this);
+        if (RollbackOutput)
+        {
+            output.EmitAttribute("flags", "r");
+        }
+        _tryOp.ChildExpression.Export(output);
+        foreach (var clause in _catchClauses)
+        {
+            output.StartElement("catch");
+            output.EmitAttribute("errors", clause.NameTest.ExportQNameTest());
+            clause.CatchOp.ChildExpression.Export(output);
+            output.EndElement();
+        }
+        output.EndElement();
     }
 }

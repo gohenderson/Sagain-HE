@@ -8,6 +8,7 @@ using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -18,7 +19,7 @@ namespace Saxon.Functions;
 /// <summary>The base class of function items: what every function has, and what it can't do as an item.</summary>
 /// <remarks>
 /// Not ported: <c>getAnnotations</c> (XPath has no annotations), <c>deepEquals</c> (see
-/// <see cref="IFunctionItem"/>) and <c>export</c> (SEF files). <see cref="ArgumentTypes"/> and
+/// <see cref="IFunctionItem"/>). <see cref="ArgumentTypes"/> and
 /// <see cref="ResultType"/> are the signature, which <see cref="FunctionItemType"/> describes
 /// as a type.
 /// </remarks>
@@ -161,4 +162,8 @@ public abstract class AbstractFunction : IFunctionItem
 
     /// <inheritdoc/>
     public IGroundedValue Concatenate(params IGroundedValue[] others) => GroundedValueDefaults.Concatenate(this, others);
+
+    /// <inheritdoc/>
+    public virtual void Export(ExpressionPresenter output) =>
+        throw new NotSupportedException("export() not implemented for " + GetType());
 }

@@ -11,6 +11,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Util;
 using Saxon.Type;
@@ -234,5 +235,35 @@ public sealed class ValueOf : SimpleNodeConstructor
                 }
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("valueOf", this);
+        var flags = "";
+        if (IsDisableOutputEscaping)
+        {
+            flags += "d";
+        }
+        if (ReceiverOption.Contains(Options, ReceiverOption.NoSpecialChars))
+        {
+            flags += "S";
+        }
+        if (IsNoNodeIfEmpty)
+        {
+            flags += "e";
+        }
+        if (IsLocal)
+        {
+            flags += "l";
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        output.SetChildRole("select");
+        Select.Export(output);
+        output.EndElement();
     }
 }

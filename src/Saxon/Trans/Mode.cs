@@ -9,6 +9,7 @@ using Saxon.Event;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans.Rules;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -21,10 +22,7 @@ namespace Saxon.Trans;
 /// match (its built-in rule set).
 /// </summary>
 /// <remarks>
-/// Not ported: exporting and explaining a mode (<c>export</c>, <c>exportUseAccumulators</c>,
-/// <c>exportTemplateRules</c>, <c>explain</c>, <c>explainTemplateRules</c>) and the codes for
-/// exported built-in rule sets (<c>getCodeForBuiltInRuleSet</c>,
-/// <c>getBuiltInRuleSetForCode</c>), which are for SEF files. <c>setStreamable</c> is the setter of
+/// Not ported yet: <c>getBuiltInRuleSetForCode</c>, which only SEF loading needs. <c>setStreamable</c> is the setter of
 /// <see cref="IsDeclaredStreamable"/>; <c>RuleFilter</c> and <c>RuleAction</c> are delegates;
 /// <c>handleRuleNotNull</c> and its <c>RuleInfo</c> result are inlined in
 /// <see cref="ApplyTemplates"/>; and the Java's <c>checkMustByUntyped</c> is
@@ -394,4 +392,122 @@ public abstract class Mode : Actor
             }
         }
     }
+
+    /// <inheritdoc/>
+    public sealed override void Export(ExpressionPresenter output)
+    {
+        var s = output.StartElement("mode");
+        if (!IsUnnamedMode)
+        {
+            output.EmitAttribute("name", ModeName);
+        }
+        output.EmitAttribute("onNo", GetCodeForBuiltInRuleSet(BuiltInRuleSet));
+        var flags = ModeFlags();
+        if (!HasRules)
+        {
+            flags += "e";
+        }
+        if (!IsCopyNamespaces)
+        {
+            flags += "n";
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        ExportUseAccumulators(output);
+        output.EmitAttribute("patternSlots", StackFrameSlotsNeeded);
+        ExportTemplateRules(output);
+        var e = output.EndElement();
+        if (s != e)
+        {
+            throw new InvalidOperationException("Export tree unbalanced for mode " + ModeName);
+        }
+    }
+
+    /// <summary>Writes the accumulators the mode uses (nothing here).</summary>
+    /// <param name="presenter">The presenter.</param>
+    protected virtual void ExportUseAccumulators(ExpressionPresenter presenter)
+    {
+    }
+
+    /// <summary>Writes the mode's template rules, as an exported package has them.</summary>
+    /// <param name="presenter">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public abstract void ExportTemplateRules(ExpressionPresenter presenter);
+
+    /// <summary>Writes the mode's template rules, as <c>explain</c> shows them.</summary>
+    /// <param name="presenter">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public abstract void ExplainTemplateRules(ExpressionPresenter presenter);
+
+    /// <summary>Writes the mode, as <c>explain</c> shows it.</summary>
+    /// <param name="presenter">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void Explain(ExpressionPresenter presenter)
+    {
+        var s = presenter.StartElement("mode");
+        if (!IsUnnamedMode)
+        {
+            presenter.EmitAttribute("name", ModeName);
+        }
+        presenter.EmitAttribute("onNo", GetCodeForBuiltInRuleSet(BuiltInRuleSet));
+        var flags = ModeFlags();
+        if (flags.Length != 0)
+        {
+            presenter.EmitAttribute("flags", flags);
+        }
+        presenter.EmitAttribute("patternSlots", StackFrameSlotsNeeded);
+        ExplainTemplateRules(presenter);
+        var e = presenter.EndElement();
+        if (s != e)
+        {
+            throw new InvalidOperationException("tree unbalanced");
+        }
+    }
+
+    private string ModeFlags()
+    {
+        var flags = "";
+        if (IsDeclaredStreamable)
+        {
+            flags += "s";
+        }
+        if (IsUnnamedMode)
+        {
+            flags += "d";
+        }
+        if (MustBeTyped)
+        {
+            flags += "t";
+        }
+        if (MustBeUntyped)
+        {
+            flags += "u";
+        }
+        if (RecoveryPolicy == RecoveryPolicy.DoNotRecover)
+        {
+            flags += "F";
+        }
+        else if (RecoveryPolicy == RecoveryPolicy.RecoverWithWarnings)
+        {
+            flags += "W";
+        }
+        return flags;
+    }
+
+    /// <summary>The code that exported expression trees use for a built-in rule set.</summary>
+    /// <param name="builtInRuleSet">The rule set.</param>
+    /// <returns>The code, such as "TC" for the text-only-copy rules.</returns>
+    public static string GetCodeForBuiltInRuleSet(IBuiltInRuleSet builtInRuleSet) => builtInRuleSet switch
+    {
+        ShallowCopyRuleSet => "SC",
+        ShallowSkipRuleSet => "SS",
+        DeepCopyRuleSet => "DC",
+        DeepSkipRuleSet => "DS",
+        FailRuleSet => "FF",
+        TextOnlyCopyRuleSet => "TC",
+        RuleSetWithWarnings w => GetCodeForBuiltInRuleSet(w.BaseRuleSet) + "+W",
+        _ => "???",
+    };
 }

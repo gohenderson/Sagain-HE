@@ -17,7 +17,7 @@ namespace Saxon.Expr;
 /// A path <c>E/axis::test</c> where <c>E</c> delivers at most one node: the axis step is
 /// evaluated directly from that node, without setting the focus.
 /// </summary>
-/// <remarks>XPath 4.0's <c>SelectorTest</c> (for JNodes) isn't ported. Export and streaming aren't ported.</remarks>
+/// <remarks>XPath 4.0's <c>SelectorTest</c> (for JNodes) and streaming aren't ported.</remarks>
 public sealed class SimpleStepExpression : SlashExpression
 {
     private static readonly OperandRole StepRole =

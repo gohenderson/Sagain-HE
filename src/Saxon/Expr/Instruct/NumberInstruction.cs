@@ -9,6 +9,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Pattern;
+using Saxon.Trace;
 using Saxon.Tree.Iter;
 using Saxon.Tree.Util;
 using Saxon.Type;
@@ -21,7 +22,7 @@ namespace Saxon.Expr.Instruct;
 /// the position of the node being numbered. The formatting is done by
 /// <see cref="NumberSequenceFormatter"/>.
 /// </summary>
-/// <remarks>Export and the Enterprise Edition optimization aren't ported.</remarks>
+/// <remarks>The Enterprise Edition optimization isn't ported.</remarks>
 public class NumberInstruction : Expression
 {
     /// <summary>level="single".</summary>
@@ -161,5 +162,25 @@ public class NumberInstruction : Expression
                 return expr.GetPlaceMarker(source, context);
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("nodeNum", this);
+        output.EmitAttribute("level", LevelNames[Level]);
+        output.SetChildRole("select");
+        Select.Export(output);
+        if (Count is not null)
+        {
+            output.SetChildRole("count");
+            Count.Export(output);
+        }
+        if (From is not null)
+        {
+            output.SetChildRole("from");
+            From.Export(output);
+        }
+        output.EndElement();
     }
 }

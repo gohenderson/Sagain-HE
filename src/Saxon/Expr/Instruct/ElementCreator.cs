@@ -10,6 +10,7 @@ using Saxon.Ma.Arrays;
 using Saxon.Ma.Map;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -174,6 +175,20 @@ public abstract class ElementCreator : ParentNodeConstructor
         if (!IsPreservingTypes && (SchemaType is not null || ValidationAction is not (Validation.Strip or Validation.Preserve)))
         {
             throw new NotSupportedException("Validating a constructed element needs a schema (Saxon-EE)");
+        }
+    }
+
+    /// <summary>Writes the validation and type attributes of an exported element constructor.</summary>
+    /// <param name="output">The presenter.</param>
+    protected void ExportValidationAndType(ExpressionPresenter output)
+    {
+        if (ValidationAction != Validation.Skip && ValidationAction != Validation.ByType)
+        {
+            output.EmitAttribute("validation", Validation.Describe(ValidationAction));
+        }
+        if (ValidationAction == Validation.ByType && SchemaType is { } type)
+        {
+            output.EmitAttribute("type", type.StructuredQName);
         }
     }
 }

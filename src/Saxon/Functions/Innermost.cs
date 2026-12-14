@@ -8,13 +8,13 @@ using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Tree.Util;
 using Saxon.Type;
 
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:innermost()</c>.</summary>
-/// <remarks>Exporting and importing the "presorted" flag (for SEF files) isn't ported.</remarks>
 public class Innermost : SystemFunction
 {
     private bool _presorted;
@@ -106,5 +106,15 @@ public class Innermost : SystemFunction
         }
 
         public void Dispose() => _in.Dispose();
+    }
+
+    /// <inheritdoc/>
+    public override void ExportAttributes(ExpressionPresenter output)
+    {
+        base.ExportAttributes(output);
+        if (_presorted)
+        {
+            output.EmitAttribute("flags", "p");
+        }
     }
 }

@@ -9,6 +9,11 @@ namespace Saxon.Trans.Rules;
 /// <summary>The action of a rule: a template rule, or an accumulator rule.</summary>
 public interface IRuleTarget
 {
+    /// <summary>Writes the target to an expression presenter.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    void Export(Trace.ExpressionPresenter output);
+
     /// <summary>Registers a rule that has this target.</summary>
     /// <param name="rule">The rule.</param>
     void RegisterRule(Rule rule);

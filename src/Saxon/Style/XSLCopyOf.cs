@@ -118,6 +118,7 @@ public sealed class XSLCopyOf : StyleElement
         var inst = new CopyOf(_select!, _copyNamespaces, _validation, _schemaType, false);
         inst.SetLocation(SaveLocation());
         inst.IsCopyAccumulators = _copyAccumulators;
+        inst.SetSchemaAware(compilation.IsSchemaAware);
         return inst;
     }
 }

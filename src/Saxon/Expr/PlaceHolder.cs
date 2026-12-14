@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 
 namespace Saxon.Expr;
 
@@ -26,4 +27,10 @@ public class PlaceHolder : PseudoExpression
 
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings) => new PlaceHolder(PlaceHolderSequence);
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        // no action
+    }
 }

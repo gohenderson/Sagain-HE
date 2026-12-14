@@ -9,6 +9,7 @@ using Saxon.Expr.Parser;
 using Saxon.Ma.Arrays;
 using Saxon.Ma.Map;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -22,8 +23,8 @@ namespace Saxon.Expr;
 /// item): the members of arrays, or the values of maps, for the keys that the right operand gives.
 /// </summary>
 /// <remarks>
-/// Not ported: lookups on external objects (Saxon-PE), record types (XPath 4.0), <c>makeEntry</c>
-/// (XPath 4.0's entries) and <c>export</c> (SEF files). As in Saxonica's .NET build (its
+/// Not ported: lookups on external objects (Saxon-PE), record types (XPath 4.0) and <c>makeEntry</c>
+/// (XPath 4.0's entries). As in Saxonica's .NET build (its
 /// <c>CSharpReplaceBody</c> hint), the left operand must be maps or arrays, without the Java's
 /// external objects.
 /// </remarks>
@@ -355,5 +356,14 @@ public class LookupExpression : BinaryExpression
                 };
             }
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("lookup", this);
+        LhsExpression.Export(output);
+        RhsExpression.Export(output);
+        output.EndElement();
     }
 }

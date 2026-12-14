@@ -95,3 +95,7 @@ t.badConfig	transform	-s:a.xml	-xsl:a.xsl	-config:config-bad.xml
 t.missingConfig	transform	-s:a.xml	-xsl:a.xsl	-config:nosuch.xml
 q.config	query	-qs:<a>x</a>	-config:config-text.xml
 q.badConfig	query	-qs:1	-config:config-bad.xml
+t.explain	transform	-s:a.xml	-xsl:b.xsl	-explain
+t.explainFile	transform	-s:a.xml	-xsl:b.xsl	-explain:out.xml
+q.explain	query	-qs:<a>{1+1}</a>	-explain
+q.explainFile	query	-qs:1+1	-explain:out.xml

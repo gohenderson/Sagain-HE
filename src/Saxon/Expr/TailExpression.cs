@@ -7,12 +7,13 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 
 namespace Saxon.Expr;
 
 /// <summary>The items of a sequence from a position on: <c>tail(E)</c>, or <c>E[position() ge N]</c>.</summary>
-/// <remarks>Export and streaming aren't ported.</remarks>
+/// <remarks>Streaming isn't ported.</remarks>
 public sealed class TailExpression : UnaryExpression
 {
     /// <summary>Creates the expression.</summary>
@@ -104,5 +105,14 @@ public sealed class TailExpression : UnaryExpression
             var start = expr.Start;
             return context => TailIterator.Make(baseEval(context), start);
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("tail", this);
+        output.EmitAttribute("start", Start);
+        BaseExpression.Export(output);
+        output.EndElement();
     }
 }

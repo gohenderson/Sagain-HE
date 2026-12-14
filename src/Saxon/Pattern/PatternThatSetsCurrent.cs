@@ -11,6 +11,7 @@ using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -125,4 +126,12 @@ public class PatternThatSetsCurrent : MatchPattern
 
     /// <summary>The pattern.</summary>
     public MatchPattern WrappedPattern => _wrappedPattern;
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.withCurrent");
+        _wrappedPattern.Export(output);
+        output.EndElement();
+    }
 }

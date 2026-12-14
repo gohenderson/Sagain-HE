@@ -794,7 +794,7 @@ Shape (idiomatic .NET, same behaviour):
 
 - Function items: `IFunctionItem` is Java's `FunctionItem` interface; `AbstractFunction`
   implements it. XSLT's parts of user functions (components, visibility, streamability,
-  `xsl:function` attributes) and the SEF export of function items aren't ported
+  `xsl:function` attributes) aren't ported
   here; memo functions come with the stylesheet compiler. `DynamicFunctionCall`'s rewrite of a call on a map or array to `map:get` or
   `array:get` comes with maps and arrays.
 - `XPathEvaluator` builds the executable's run-time function library (for `function-lookup()`)
@@ -933,8 +933,8 @@ Shape (idiomatic .NET, same behaviour):
 - A function disabled with `Configuration.DisableFunction` isn't found by `function-lookup()`
   or `function-available()`, and a static call or named reference to it is XPST0017, as in
   the Java.
-- Export and import for SEF files (`exportAttributes`, `importAttributes`) and streaming
-  (`getStreamerName`) aren't ported.
+- Import from SEF files (`importAttributes`) and streaming (`getStreamerName`) aren't
+  ported. Export (`exportAttributes`) is, for `explain` (see "Explain").
 - `math:` uses `System.Math`, which may differ from `java.lang.Math` in the last bit for some
   arguments (Java allows its own `Math` that much latitude too). `normalize-unicode()` uses
   `string.Normalize`, whose Unicode version is the platform's. `encode-for-uri()` and
@@ -959,7 +959,7 @@ Shape (idiomatic .NET, same behaviour):
   replacements its `@CSharpReplaceBody` annotations name for Saxonica's .NET build, so doubles
   are formatted as the Java formats them. `DecimalSymbols.Property` is the top-level enum
   `DecimalProperty`, as a nested type named `Property` clashes with a keyword in other .NET
-  languages. `DecimalSymbols.export` (for SEF files) isn't ported.
+  languages. `DecimalSymbols.export` (only for packages exported as SEF files, Saxon-EE) isn't ported.
 - `format-integer` tests a picture's characters with `Categories` (the Unicode categories the
   regular expressions use), where the Java asks `Character.getType`; both follow the Unicode
   database, though their versions can differ. It matches XPath 4.0's radix pictures with a
@@ -1916,8 +1916,7 @@ items to the trace function's destination, labelled `FLWOR<-` when pulled and `F
 pushed (the `Query` command's top-level expression, for one), as in the Java.
 
 Not ported yet: XQuery 4.0's clauses (`for member`, `for key`/`value`, `while`, and
-destructuring `let`), which throw `NotSupportedException`; and `FLWORExpression`'s streaming
-and export (`explain`) methods. The tracing code injector is ported (`TraceClause`,
+destructuring `let`), which throw `NotSupportedException`; and `FLWORExpression`'s streaming. The tracing code injector is ported (`TraceClause`,
 `TraceClausePull`, `TraceClausePush` and `ClauseInfo`; see `trace`).
 
 Checked against the Java: the FLWOR, `order by`, `group by` and window sections of
@@ -1993,7 +1992,7 @@ Differences:
 
 Not ported: validation (strict, lax and by type, and the schema parts of `FixedElement`,
 `CopyOf` and `AttributeCreator`, which throw `NotSupportedException`; Saxon-HE has no schemas),
-`cdata` on `ValueOf` (XSLT), copying line numbers, export, streaming, and
+`cdata` on `ValueOf` (XSLT), copying line numbers, streaming, and
 XQuery 4.0's deep update (`update map`, `update array`).
 
 With XSLT: a temporary tree that holds only text (`<xsl:variable name="v">text</xsl:variable>`)
@@ -2140,7 +2139,7 @@ Shape (idiomatic .NET, same behaviour):
 - `AttributeGetter` reads the attribute with `INodeInfo.GetAttributeValue`, with the same
   result as the Java's attribute map lookup.
 
-Not ported: exporting patterns, streaming (`StreamingFunctionArgumentPattern`, the
+Not ported: streaming (`StreamingFunctionArgumentPattern`, the
 streamability checks), `JNodePattern`, `SelectorTest` and `RawSelectorNodeTest` (XSD
 identity constraints, Saxon-EE), the optimizer's indexing of `NodeSetPattern` (Saxon-EE), and,
 until the parts of XSLT they need are ported, patterns using `key()` (`KeyFn`) and the checks
@@ -2207,8 +2206,7 @@ Shape (idiomatic .NET, same behaviour):
   where the Java casts the context to a major context (the same object when, as always,
   it's given one).
 
-Not ported: exporting and
-explaining modes, rules and templates, streaming, compound modes (`CompoundMode`, for `xsl:override`), the XSLT 4.0 `on-no-match=
+Not ported: streaming, the XSLT 4.0 `on-no-match=
 "shallow-copy-all"` and `xsl:mode/@as` (`ShallowCopyAllRuleSet`, `RuleSetWithTypeCheck`: both
 throw `NotSupportedException`), the rule optimizer hooks (which do nothing in Saxon-HE), and the
 rest of `XsltController` (result documents, attribute sets, the principal output gatekeeper),
@@ -2450,7 +2448,8 @@ Not ported yet, each failing with SXNP0001 when a stylesheet uses it:
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
 parameters. Also not ported:
 streaming (`streamable="yes"` is checked as a value and ignored), schema-aware processing,
-`saxon:explain`, and exporting a compiled stylesheet. Function and template calls in a tail
+and exporting a compiled stylesheet (SEF files, Saxon-EE). `saxon:explain="yes"` on
+`xsl:template` and `xsl:function` logs the optimized body, as in the Java. Function and template calls in a tail
 position are tail calls, as in the Java (`TailCallLoop` and `ITailCall`, above), so tail
 recursion doesn't use the .NET stack; other deep recursion does.
 
@@ -2553,7 +2552,7 @@ Differences:
   reported as XTTE2230.
 - `for-each-source` reads each document with `DocumentFn.makeDoc`, applying the merge
   source's accumulators. Streaming (`streamable="yes"`) and the Java's streamed fallback,
-  validation of the inputs, and exporting a compiled `xsl:merge` aren't ported.
+  and validation of the inputs aren't ported.
 - `current-merge-key-array()` (XSLT 4.0) isn't ported.
 
 Java bugs not kept:
@@ -2869,8 +2868,7 @@ Differences:
     base URI is `BaseUri` when the input has none), compiles associated stylesheets and packages
     from streams, has a settable `DefaultCollationName`, and `GetUnderlyingCompilerInfo()`.
   - `XsltExecutable.GlobalParameters` and `WhitespaceStrippingPolicy` are SaxonCS's methods
-    `GetGlobalParameters()` and `getWhitespaceStrippingPolicy()`. `Explain` throws
-    `NotSupportedException`, as `-explain` does.
+    `GetGlobalParameters()` and `getWhitespaceStrippingPolicy()`.
   - `XsltPackage.Name` is `PackageName`, with `getUnderlyingPreparedPackage()`; `Save` needs
     Saxon-EE's export, so it throws `NotSupportedException`, as `-export` does.
   - The transformers' base output URI is `Xslt30Transformer.BaseOutputURI` (a string) and
@@ -2920,7 +2918,7 @@ Differences:
   (`Element.text` returning an `Element`) are `new` members of `IDocument` and `IElement`.
   `RegularSequenceChecker` throws `InvalidOperationException` where the Java throws
   `IllegalStateException`.
-- The XSLT API has no `explain`, `export`, `save` or loading of exported (SEF) packages
+- The XSLT API has no `export`, `save` or loading of exported (SEF) packages
   (`LoadLibraryPackage` and `LoadExecutablePackage` fail, as they do in the Java's Saxon-HE),
   streaming, just-in-time compilation
   or schemas, no `MessageListener2`, and no JAXP `URIResolver` (the resource resolver is
@@ -2931,7 +2929,7 @@ Differences:
   place of the Java's `TreeReceiver`.
 - The XQuery API has no schemas, streaming, XQuery Update or separately compiled libraries
   (those settings throw `NotSupportedException` when turned on, and `CompileLibrary` fails as
-  in the Java's Saxon-HE), no `explain`, and
+  in the Java's Saxon-HE), and
   its context value is a single item (XQuery 4.0's context sequences need the Java's
   `Parcel`). A query compiler's warnings go to its error reporter through the static
   context's warning handler; a `StaticQueryContext` made directly has no error reporter
@@ -3372,7 +3370,7 @@ Differences:
   it into the exit code. With `-quit:off`, they throw `InvalidOperationException` (the Java's
   `RuntimeException`).
 - Options for what the port hasn't got end the command with exit code 2 and a message:
-  `-explain`, `-export`, `-init` (no
+  `-export`, `-init` (no
   `Initializer`), `-or` (no `OutputURIResolver`) and `-stublib`; and as in the Java's
   Saxon-HE, `-scmin`, `-xsd`, `-stream:on` and `-update:on`. `-x`, `-y`, `-dtd:on` and
   `-xmlversion:1.1` fail as the features they set do. A `-mr` or `-r` class is a .NET class
@@ -3500,3 +3498,53 @@ Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `XQueryCoverageCodeInjector` wraps the step of a `SimpleStepExpression`, so `-TC` on any query
   with a path such as `//item` fails with a `ClassCastException` (110); the port leaves that
   step alone.
+
+### Explain (`trace.ExpressionPresenter`, `type.AlphaCode`, the `export` methods)
+
+Ported: `trace/ExpressionPresenter` (with `ExportOptions` and `jsEscape`/`jsUnescape`),
+`expr/ExportAgent` (`IExportAgent`), the output half of `type/AlphaCode` (`fromItemType`,
+`fromSequenceType`, `makeTree` and the writer; the parser comes with loading SEF files), and the
+`export` and `explain` methods of the expressions, instructions, FLWOR clauses, patterns, node
+tests, comparers (`save`), sort keys, function items, maps and arrays, modes and rules
+(`SimpleMode.processRules` with its group actions, `CompoundMode`, `RuleManager`), keys,
+accumulators, components, user functions, global variables and the executables
+(`PreparedStylesheet.explain`, `XQueryExpression.explain`). With them come
+`XsltExecutable.Explain` and `XQueryExecutable.Explain` in the API, `-explain` (to a file, or
+to standard error) on the command line, and `saxon:explain="yes"` on `xsl:template` and
+`xsl:function`, which logs the optimized body through the configuration's logger.
+
+Saxon-HE writes the same tree to a SEF file only through Saxon-EE's export, so the parts that
+serve only that aren't ported: `StylesheetPackage.export`, `CharacterMap.export`,
+`DecimalSymbols.export`, the space-stripping rules' `export`, the export agents of
+`function-lookup` and bound user functions, `ApplyFn`'s extra attributes, and the `schemaRole`
+attribute (schemas need Saxon-EE).
+
+Differences:
+
+- Where the Java's order comes from an `IntHashMap` (a window clause's variables, which decides
+  their slots, and a mode's rule chains for named elements and attributes), the port replays
+  the Java's table (`Z.IntHashMapOrder`) so the order is the same. The stylesheet's functions,
+  named templates and accumulators, and a query's functions, come from `HashMap`s whose keys'
+  hash codes take in a `NamespaceUri`'s identity hash code, so their order in the Java can
+  change from one JVM to another; the port gives them in declaration order.
+- A user function's streamability is always `U` (unclassified), as Saxon-HE has no streaming.
+- `-explain` on a query never sets `saxon:indent-spaces`, as in the Java, whose test for it
+  can't be true (146, kept: Saxon-HE wouldn't set it anyway).
+
+Checked against the Java: `ExplainReferenceTests` explains the 30 queries and stylesheets of
+`ExplainReference.inputs.txt` and expects what `tools/reference/ExplainReference.java` gets
+from Saxon-HE (`ExplainReference.expected.txt`); both sides sort the functions, templates and
+accumulators above, sort the members of a choice made from a `UType` (the Java's
+`UType.decompose` is a `HashSet` of enum constants), and number anonymous functions `f_#` (the
+Java names them by identity hash code). `CommandLineReferenceTests` runs `-explain` for a
+stylesheet and a query, to standard error and to a file.
+
+Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `ExpressionPresenter.jsUnescape` parses `\u` escapes from the `u` as a decimal number, so every
+  one fails with `NumberFormatException` (143); the port reads the four hexadecimal digits.
+- `ErrorExpression.export` writes `isTypeErr="1"` for an error that isn't a type error and `"0"`
+  for one that is, the reverse of what `PackageLoaderHE` reads (144); the port writes `"1"` for a
+  type error.
+- `EvaluateInstr.copy` drops the default XPath namespace, so `dxns` never appears in the
+  explain output of `xsl:evaluate` (145); the port copies it.

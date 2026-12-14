@@ -10,6 +10,7 @@ using Saxon.Functions;
 using Saxon.Functions.Registry;
 using Saxon.Om;
 using Saxon.Query;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -120,4 +121,7 @@ public class DraftFunctionReference : DraftExpression
         ExpressionTool.CopyLocationInfo(this, reference);
         return reference;
     }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) => throw CannotExecute();
 }

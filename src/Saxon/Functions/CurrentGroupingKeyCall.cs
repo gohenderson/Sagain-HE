@@ -9,6 +9,7 @@ using Saxon.Expr;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 
@@ -56,5 +57,12 @@ public class CurrentGroupingKeyCall : Expression, ICallable
                 return result.Iterate();
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("currentGroupingKey");
+        output.EndElement();
     }
 }

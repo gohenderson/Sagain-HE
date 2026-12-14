@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Pattern.QName;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -173,5 +174,49 @@ public class FixedElement : ElementCreator
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("elem", this);
+        output.EmitAttribute("name", _elementName.DisplayName);
+        output.EmitAttribute("nsuri", _elementName.NamespaceUri.ToString());
+        var flags = InheritanceFlags;
+        if (!_elementName.NamespaceUri.IsEmpty && _elementName.Prefix.Length == 0)
+        {
+            flags += "d"; // the default namespace
+        }
+        if (IsLocal)
+        {
+            flags += "l";
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        var fsb = new System.Text.StringBuilder(256);
+        if (!ActiveNamespaces.IsEmpty)
+        {
+            foreach (var ns in ActiveNamespaces)
+            {
+                var prefix = ns.Prefix;
+                if (prefix != "xml")
+                {
+                    fsb.Append(prefix.Length == 0 ? "#" : prefix);
+                    if (!ns.NamespaceUri.Equals(RetainedStaticContext!.GetUriForPrefix(prefix, true)))
+                    {
+                        fsb.Append('=');
+                        fsb.Append(ns.NamespaceUri);
+                    }
+                    fsb.Append(' ');
+                }
+            }
+            fsb.Length -= 1;
+            output.EmitAttribute("namespaces", fsb.ToString());
+        }
+        ExportValidationAndType(output);
+        ContentExpression.Export(output);
+        output.EndElement();
     }
 }

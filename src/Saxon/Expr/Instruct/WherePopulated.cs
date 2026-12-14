@@ -12,6 +12,7 @@ using Saxon.Expr.Parser;
 using Saxon.Ma.Arrays;
 using Saxon.Ma.Map;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -21,7 +22,7 @@ namespace Saxon.Expr.Instruct;
 /// The instruction <c>xsl:where-populated</c>: its content's result, without the items deemed
 /// empty (see <see cref="IsDeemedEmpty"/>).
 /// </summary>
-/// <remarks>Export and streaming aren't ported.</remarks>
+/// <remarks>Streaming isn't ported.</remarks>
 public class WherePopulated : UnaryExpression
 {
     /// <summary>Makes the instruction.</summary>
@@ -115,5 +116,13 @@ public class WherePopulated : UnaryExpression
             var basePull = expr.BaseExpression.MakeElaborator().ElaborateForPull();
             return context => new ItemMappingIterator(basePull(context), FilterItem);
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("condCont", this);
+        BaseExpression.Export(output);
+        output.EndElement();
     }
 }

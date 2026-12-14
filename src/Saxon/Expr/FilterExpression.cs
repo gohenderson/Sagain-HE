@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Functions.Registry;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -1106,5 +1107,28 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
                 GC.SuppressFinalize(this);
             }
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("filter", this);
+        var flags = "";
+        if (_filterIsIndependent)
+        {
+            flags += "i";
+        }
+        if (_filterIsPositional)
+        {
+            flags += "p";
+        }
+        if (_filterIsSingletonBoolean)
+        {
+            flags += "b";
+        }
+        output.EmitAttribute("flags", flags);
+        Base.Export(output);
+        Filter.Export(output);
+        output.EndElement();
     }
 }

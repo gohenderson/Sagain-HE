@@ -9,6 +9,7 @@ using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Tree.Util;
@@ -191,4 +192,18 @@ public class GeneralPositionalPattern : MatchPattern
 
     /// <inheritdoc/>
     public override string Reconstruct() => NodeTest + "[" + _positionExpr + "]";
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.genPos");
+        output.EmitAttribute("test", AlphaCode.FromItemType(NodeTest.ItemType));
+        if (!_usesPosition)
+        {
+            // the flag is this way round for compatibility with Saxon 9.8
+            output.EmitAttribute("flags", "P");
+        }
+        _positionExpr.Export(output);
+        output.EndElement();
+    }
 }

@@ -9,6 +9,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -18,7 +19,7 @@ namespace Saxon.Expr;
 /// <summary>A cast: <c>expr cast as type</c>, or a constructor function such as <c>xs:date(...)</c>.</summary>
 /// <remarks>
 /// The Java's <c>Callable.call</c> (for calling a constructor function as a function item)
-/// comes with function items. Export isn't ported.
+/// comes with function items.
 /// </remarks>
 public class CastExpression : CastingExpression
 {
@@ -341,4 +342,7 @@ public class CastExpression : CastingExpression
             return context => exp.DoCast((AtomicValue?)argEval(context), context);
         }
     }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) => Export(output, "cast");
 }

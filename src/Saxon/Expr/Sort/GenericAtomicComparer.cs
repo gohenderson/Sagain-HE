@@ -18,7 +18,7 @@ namespace Saxon.Expr.Sort;
 /// right comparer or comparison function for given static types.
 /// </summary>
 /// <remarks>
-/// Export isn't ported, so <c>save()</c> is left out. The Java synchronizes the run-time choice of
+/// The Java synchronizes the run-time choice of
 /// comparison function on an array; the port uses a lock on a small state object.
 /// </remarks>
 public class GenericAtomicComparer : IAtomicComparer, IEquatable<GenericAtomicComparer>
@@ -394,4 +394,7 @@ public class GenericAtomicComparer : IAtomicComparer, IEquatable<GenericAtomicCo
 
     /// <inheritdoc/>
     public override int GetHashCode() => _collator.GetHashCode();
+
+    /// <inheritdoc/>
+    public virtual string Save() => "GAC|" + _collator.CollationUri;
 }

@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions.Registry;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -23,8 +24,7 @@ namespace Saxon.Functions;
 /// static context of the call.
 /// </summary>
 /// <remarks>
-/// Not ported: export (<c>export</c>, <c>exportAttributes</c>, <c>exportAdditionalArguments</c>,
-/// <c>importAttributes</c>), streaming (<c>getStreamerName</c>), <c>dynamicCall</c> and the
+/// Not ported: <c>importAttributes</c> (loading SEF files), streaming (<c>getStreamerName</c>), <c>dynamicCall</c> and the
 /// parameter names of function items (<c>IFunctionWithRetainedParameterNames</c>), which come
 /// with function items; nor <c>equals</c>, which compares function items.
 /// </remarks>
@@ -422,4 +422,31 @@ public abstract class SystemFunction : AbstractFunction
 
     /// <summary>The function's own elaborator for a call on it, or null to use the call's default.</summary>
     public virtual Elaborator? GetElaborator() => null;
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("fnRef");
+        var qName = FunctionName;
+        output.EmitAttribute("name", qName.HasUri(NamespaceUri.Fn) ? qName.LocalPart : qName.EQName);
+        output.EmitAttribute("arity", Arity);
+        if ((Details.Properties & BuiltInFunctionSet.DependsOnStaticContext) != 0)
+        {
+            output.EmitRetainedStaticContext(RetainedStaticContext!, null);
+        }
+        output.EndElement();
+    }
+
+    /// <summary>Writes any attributes of a call on this function that the export needs.</summary>
+    /// <param name="output">The presenter.</param>
+    public virtual void ExportAttributes(ExpressionPresenter output)
+    {
+    }
+
+    /// <summary>Writes any extra arguments of a call on this function that the export needs.</summary>
+    /// <param name="call">The call.</param>
+    /// <param name="output">The presenter.</param>
+    public virtual void ExportAdditionalArguments(SystemFunctionCall call, ExpressionPresenter output)
+    {
+    }
 }

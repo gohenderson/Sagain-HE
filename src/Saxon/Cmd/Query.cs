@@ -345,8 +345,7 @@ public class Query
             }
             if (Explaining)
             {
-                // The Java writes the compiled expression tree (XQueryExecutable.explain)
-                Quit("Explaining a compiled query (-explain) is not available in this port", 2);
+                config.SetConfigurationProperty(Feature.TraceOptimizerDecisions, true);
             }
             compiler.StreamingEnabled = Streaming;
 
@@ -413,6 +412,11 @@ public class Query
                     throw new CommandExitException(2, err.Message);
                 }
                 throw new InvalidOperationException(err.Message);
+            }
+
+            if (Explaining)
+            {
+                Explain(exp);
             }
 
             var evaluator = exp.Load();
@@ -1066,6 +1070,22 @@ public class Query
             throw new CommandExitException(string.IsNullOrEmpty(message) ? 0 : 2, message);
         }
         throw new InvalidOperationException(message);
+    }
+
+    /// <summary>Writes the compiled query's expression tree for <c>-explain</c>, to the named
+    /// file or else to the error output.</summary>
+    private void Explain(XQueryExecutable exp)
+    {
+        var output = string.IsNullOrEmpty(ExplainOutputFileName)
+            ? _processor!.NewSerializer(ErrorOutput)
+            : _processor!.NewSerializer(new FileInfo(ExplainOutputFileName));
+        output.SetOutputProperty(Serializer.Property.Method, "xml");
+        output.SetOutputProperty(Serializer.Property.Indent, "yes");
+        output.SetOutputProperty(Serializer.Property.OmitXmlDeclaration, "yes");
+        // The Java also sets saxon:indent-spaces to 2 when processor.equals(getSaxonEdition()),
+        // which compares a Processor with a string and is never true.
+        exp.Explain(output);
+        ErrorOutput.Flush();
     }
 
     /// <summary>Creates a file, and its directory, if they don't exist.</summary>

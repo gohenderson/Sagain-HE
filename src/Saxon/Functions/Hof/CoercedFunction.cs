@@ -7,6 +7,7 @@
 using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.Coercion;
@@ -18,7 +19,6 @@ namespace Saxon.Functions.Hof;
 /// A function item coerced to a required function type: calling it coerces the arguments to the
 /// target function's types, and the result to the required result type.
 /// </summary>
-/// <remarks>Not ported: <c>export</c> (SEF files).</remarks>
 public class CoercedFunction : AbstractFunction
 {
     private IFunctionItem? _targetFunction;
@@ -144,4 +144,13 @@ public class CoercedFunction : AbstractFunction
     private static string WrongArityMessage(IFunctionItem supplied, int expected) =>
         "The supplied function (" + supplied.Description + ") has " + FunctionCall.Plural(supplied.Arity, "parameter") +
         " - expected a function with " + FunctionCall.Plural(expected, "parameter");
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("coercedFn");
+        output.EmitAttribute("type", _requiredType.ToExportString());
+        new FunctionLiteral(_targetFunction!).Export(output);
+        output.EndElement();
+    }
 }
