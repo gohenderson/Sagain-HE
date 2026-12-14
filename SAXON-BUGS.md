@@ -152,7 +152,7 @@ a test (CLAUDE.md).
 | 133 | `s9api/QName.fromEQName` | Reads the first two characters before it tests the length, so `fromEQName("Q")` and `fromEQName("")` fail with `StringIndexOutOfBoundsException` | [#208] | No |
 | 134 | `functions/StaticBaseUri.makeFunctionCall` | `static-base-uri()` with no static base URI fails to compile with `NullPointerException` instead of giving the empty sequence | [#218] | No |
 | 135 | `expr/flwor/DiagnosticClausePull.nextTuple` | Saxon's FLWOR `trace` clause fails with `NullPointerException` when the trace function's destination is set to null, where `fn:trace` writes nothing | [#221] | No |
-| 136 | `expr/ItemChecker` and `expr/CardinalityChecker`, `elaborateForPush` | A pushed type check whose expression can't be pushed skips the check nested inside it, so a function `as element()` can return two elements | [#234] | No |
+| 136 | `expr/ItemChecker` and `expr/CardinalityChecker`, `elaborateForPush` | A pushed type check whose expression can't be pushed skips the check nested inside it, so a function `as element()` can return two elements | [#235] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2435,4 +2435,4 @@ owner of this repository.
 [#208]: https://github.com/gohenderson/Sagain-HE/pull/208
 [#218]: https://github.com/gohenderson/Sagain-HE/pull/218
 [#221]: https://github.com/gohenderson/Sagain-HE/pull/221
-[#234]: https://github.com/gohenderson/Sagain-HE/pull/234
+[#235]: https://github.com/gohenderson/Sagain-HE/pull/235
