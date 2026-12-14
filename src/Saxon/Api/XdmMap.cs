@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
+using System.Linq;
 using Saxon.Ma.Map;
 using Saxon.Om;
 using Saxon.Trans;
@@ -88,15 +89,8 @@ public class XdmMap : XdmFunctionItem
         new(UnderlyingValue.Remove((key ?? throw new ArgumentNullException(nameof(key))).UnderlyingValue));
 
     /// <summary>The keys, as a new set.</summary>
-    public HashSet<XdmAtomicValue> KeySet()
-    {
-        var keys = new HashSet<XdmAtomicValue>();
-        foreach (var kvp in UnderlyingValue.KeyValuePairs())
-        {
-            keys.Add((XdmAtomicValue)Wrap(kvp.Key));
-        }
-        return keys;
-    }
+    public HashSet<XdmAtomicValue> KeySet() =>
+        new(UnderlyingValue.KeyValuePairs().Select(kvp => (XdmAtomicValue)Wrap(kvp.Key)));
 
     /// <summary>The entries, as a new set of <see cref="DictionaryEntry"/>s (key and value). (Java <c>entrySet()</c>, whose entries are the private <c>XdmMapEntry</c>.)</summary>
     public HashSet<DictionaryEntry> EntrySet()
@@ -110,23 +104,14 @@ public class XdmMap : XdmFunctionItem
     }
 
     /// <summary>The map as a new dictionary.</summary>
-    public Dictionary<XdmAtomicValue, XdmValue> AsDictionary() => EntriesAsDictionary();
-
-    private Dictionary<XdmAtomicValue, XdmValue> EntriesAsDictionary()
-    {
-        var map = new Dictionary<XdmAtomicValue, XdmValue>();
-        foreach (var e in Entries)
-        {
-            map.Add(e.Key, e.Value);
-        }
-        return map;
-    }
+    public Dictionary<XdmAtomicValue, XdmValue> AsDictionary() => Entries.ToDictionary(e => e.Key, e => e.Value);
 
     /// <summary>The map as a read-only dictionary.</summary>
     public IReadOnlyDictionary<XdmAtomicValue, XdmValue> AsImmutableMap() => new ImmutableView(this);
 
     /// <summary>The map as a new dictionary.</summary>
-    public IDictionary<XdmAtomicValue, XdmValue> AsMap() => EntriesAsDictionary();
+    public IDictionary<XdmAtomicValue, XdmValue> AsMap() =>
+        Entries.ToDictionary(e => e.Key, e => e.Value);
 
     /// <summary>Whether the map has no entries. (Java's deprecated <c>isEmpty</c>, which
     /// overrides <c>Map.isEmpty</c>; <see cref="IsEmptyMap"/> is the same.)</summary>

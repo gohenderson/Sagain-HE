@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Serialize.CharCode;
 
 namespace Saxon.Str;
@@ -34,20 +35,8 @@ internal class BmpString : UnicodeString
         {
             throw new ArgumentNullException(nameof(baseString));
         }
-        System.Diagnostics.Debug.Assert(!HasSurrogates(baseString), "BmpString holds no surrogates");
+        System.Diagnostics.Debug.Assert(!baseString.Any(c => Utf16CharacterSet.IsSurrogate(c)), "BmpString holds no surrogates");
         return new BmpString(baseString);
-    }
-
-    private static bool HasSurrogates(string s)
-    {
-        foreach (var c in s)
-        {
-            if (Utf16CharacterSet.IsSurrogate(c))
-            {
-                return true;
-            }
-        }
-        return false;
     }
 
     /// <inheritdoc/>

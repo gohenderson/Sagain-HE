@@ -573,12 +573,8 @@ public class QueryModule : IStaticContext
             {
                 _topModule._libraryVariables!.TryGetValue(qName, out variable);
             }
-            IBindingReference? first = null;
-            foreach (var reference in uv.IterateReferences())
-            {
-                first = reference;
-                break;
-            }
+            using var iter = uv.IterateReferences().GetEnumerator();
+            var first = iter.MoveNext() ? iter.Current : null;
             var firstLoc = first is null ? Loc.None : ((VariableReference)first).Location;
             if (variable is null)
             {

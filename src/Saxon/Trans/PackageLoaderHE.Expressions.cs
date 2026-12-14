@@ -1275,8 +1275,7 @@ internal partial class PackageLoaderHE
                         node = loader._config.BuildDocumentTree(new StringReader(content), baseUri).RootNode;
                         if (kind == SaxonType.Element)
                         {
-                            node = VirtualCopy.MakeVirtualCopy((INodeInfo?)node.IterateChildAxis(NodeKindType.Element).Next()
-                                ?? throw new InvalidOperationException("Sequence contains no elements"));
+                            node = VirtualCopy.MakeVirtualCopy((INodeInfo)node.IterateChildAxis(NodeKindType.Element).Next()!);
                         }
                         break;
                     }

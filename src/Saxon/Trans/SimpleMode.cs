@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Om;
@@ -865,9 +866,16 @@ public class SimpleMode : Mode
         var rules = new List<Rule>(100);
         ProcessRules(rules.Add);
         // A stable sort, as the Java's List.sort is
-        var sorted = Functions.SortBy.StableSort(rules.ToArray(), (x, y) => x.CompareComputedRank(y));
+        var sorted = rules.Select((r, i) => (r, i))
+            .OrderBy(x => x, Comparer<(Rule r, int i)>.Create((x, y) =>
+            {
+                var c = x.r.CompareComputedRank(y.r);
+                return c != 0 ? c : x.i.CompareTo(y.i);
+            }))
+            .Select(x => x.r)
+            .ToList();
         var rank = start;
-        for (var i = 0; i < sorted.Length; i++)
+        for (var i = 0; i < sorted.Count; i++)
         {
             if (i > 0 && sorted[i - 1].CompareComputedRank(sorted[i]) != 0)
             {
@@ -875,7 +883,7 @@ public class SimpleMode : Mode
             }
             sorted[i].Rank = rank;
         }
-        _highestRank = start + sorted.Length;
+        _highestRank = start + sorted.Count;
     }
 
     /// <inheritdoc/>

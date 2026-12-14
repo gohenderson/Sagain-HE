@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
+using System.Linq;
 using Saxon.Api;
 using Saxon.Event;
 using Saxon.Expr;
@@ -592,24 +593,12 @@ internal class JsonReceiver : IReceiver
         }
     }
 
-    private static bool IsHexDigits(string digits)
-    {
-        foreach (var c in digits)
-        {
-            if (!Uri.IsHexDigit(c))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
     // Java's Integer.parseInt(s, 16) for four characters: an optional sign, then hex digits.
     private static int JavaParseHex(string s)
     {
         var negative = s.Length > 1 && s[0] == '-';
         var digits = s.Length > 1 && s[0] is '-' or '+' ? s.Substring(1) : s;
-        if (digits.Length == 0 || !IsHexDigits(digits))
+        if (digits.Length == 0 || !digits.All(Uri.IsHexDigit))
         {
             throw new FormatException("For input string: \"" + s + "\" under radix 16");
         }

@@ -375,8 +375,17 @@ internal class ChoiceItemType : IItemType
     /// <remarks>As in the Java, the 4.0 plan whatever the version.</remarks>
     public virtual Coercion.CoercionPlan? GetCoercionPlan(int version) => Coercion.ChoiceCoercionPlan.Instance40;
 
-    private static readonly IItemType[] AtomicMembers =
-    {
+    /// <summary>A choice of every kind of item: JNodes, each kind of XNode, functions and each primitive atomic type.</summary>
+    public static readonly ChoiceItemType ChoiceOfAny = Of(
+        Ma.JNode.AnyJNodeType.Instance,
+        NodeKindType.Element,
+        NodeKindType.Attribute,
+        NodeKindType.Namespace,
+        NodeKindType.Document,
+        NodeKindType.Text,
+        NodeKindType.Comment,
+        NodeKindType.ProcessingInstruction,
+        AnyFunctionType.Instance,
         BuiltInAtomicType.String,
         BuiltInAtomicType.AnyUri,
         BuiltInAtomicType.Decimal,
@@ -397,42 +406,50 @@ internal class ChoiceItemType : IItemType
         BuiltInAtomicType.Base64Binary,
         BuiltInAtomicType.QName,
         BuiltInAtomicType.Notation,
-        BuiltInAtomicType.UntypedAtomic,
-    };
+        BuiltInAtomicType.UntypedAtomic);
 
-    private static readonly IItemType[] XNodeMembers =
-    {
+    /// <summary>A choice of every kind of GNode: JNodes and each kind of XNode.</summary>
+    public static readonly ChoiceItemType ChoiceOfGNode = Of(
+        Ma.JNode.AnyJNodeType.Instance,
         NodeKindType.Element,
         NodeKindType.Attribute,
         NodeKindType.Namespace,
         NodeKindType.Document,
         NodeKindType.Text,
         NodeKindType.Comment,
-        NodeKindType.ProcessingInstruction,
-    };
-
-    /// <summary>A choice of every kind of item: JNodes, each kind of XNode, functions and each primitive atomic type.</summary>
-    public static readonly ChoiceItemType ChoiceOfAny =
-        new(Join([Ma.JNode.AnyJNodeType.Instance], XNodeMembers, [AnyFunctionType.Instance], AtomicMembers));
-
-    /// <summary>A choice of every kind of GNode: JNodes and each kind of XNode.</summary>
-    public static readonly ChoiceItemType ChoiceOfGNode =
-        new(Join([Ma.JNode.AnyJNodeType.Instance], XNodeMembers));
-
-    // The members, in order, of several lists of them.
-    private static IItemType[] Join(params IItemType[][] parts)
-    {
-        var members = new List<IItemType>();
-        foreach (var part in parts)
-        {
-            members.AddRange(part);
-        }
-        return members.ToArray();
-    }
+        NodeKindType.ProcessingInstruction);
 
     /// <summary>A choice of every kind of XNode.</summary>
-    public static readonly ChoiceItemType ChoiceOfXNode = new(XNodeMembers);
+    public static readonly ChoiceItemType ChoiceOfXNode = Of(
+        NodeKindType.Element,
+        NodeKindType.Attribute,
+        NodeKindType.Namespace,
+        NodeKindType.Document,
+        NodeKindType.Text,
+        NodeKindType.Comment,
+        NodeKindType.ProcessingInstruction);
 
     /// <summary>A choice of every primitive atomic type.</summary>
-    public static readonly ChoiceItemType ChoiceOfAtomic = new(AtomicMembers);
+    public static readonly ChoiceItemType ChoiceOfAtomic = Of(
+        BuiltInAtomicType.String,
+        BuiltInAtomicType.AnyUri,
+        BuiltInAtomicType.Decimal,
+        BuiltInAtomicType.Duration,
+        BuiltInAtomicType.GYear,
+        BuiltInAtomicType.GYearMonth,
+        BuiltInAtomicType.GMonth,
+        BuiltInAtomicType.GMonthDay,
+        BuiltInAtomicType.GDay,
+        BuiltInAtomicType.Time,
+        BuiltInAtomicType.Date,
+        BuiltInAtomicType.DateTime,
+        BuiltInAtomicType.DateTimeStamp,
+        BuiltInAtomicType.Boolean,
+        BuiltInAtomicType.Double,
+        BuiltInAtomicType.Float,
+        BuiltInAtomicType.HexBinary,
+        BuiltInAtomicType.Base64Binary,
+        BuiltInAtomicType.QName,
+        BuiltInAtomicType.Notation,
+        BuiltInAtomicType.UntypedAtomic);
 }

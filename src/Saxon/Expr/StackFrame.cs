@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr.Instruct;
 using Saxon.Om;
 
@@ -43,10 +44,7 @@ public class StackFrame
         var s = new StackFrame(StackFrameMap, (ISequence?[])Slots.Clone());
         if (_dynamicStack is not null)
         {
-            // The Java's shallowCopy: the same values, the same one on top.
-            var values = _dynamicStack.ToArray();
-            Array.Reverse(values);
-            s._dynamicStack = new Stack<ISequence>(values);
+            s._dynamicStack = new Stack<ISequence>(_dynamicStack.Reverse());
         }
         return s;
     }

@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Om;
 using Saxon.Type;
 using Saxon.Value;
@@ -52,7 +53,7 @@ public static class Steps
             case XdmNode node:
                 try
                 {
-                    return AtomicValues(node.TypedValue);
+                    return node.TypedValue.Cast<XdmAtomicValue>();
                 }
                 catch (SaxonApiException e)
                 {
@@ -61,7 +62,7 @@ public static class Steps
             case XdmArray array:
                 try
                 {
-                    return AtomicValues(XdmValue.Wrap(array.UnderlyingValue.Atomize()));
+                    return XdmValue.Wrap(array.UnderlyingValue.Atomize()).Cast<XdmAtomicValue>();
                 }
                 catch (Trans.XPathException e)
                 {
@@ -71,15 +72,6 @@ public static class Steps
                 throw new SaxonApiUncheckedException(new SaxonApiException("Cannot atomize supplied value"));
         }
     });
-
-    // The items of an atomized value, each an atomic value, read lazily.
-    private static IEnumerable<XdmAtomicValue> AtomicValues(XdmValue value)
-    {
-        foreach (var item in value)
-        {
-            yield return (XdmAtomicValue)item;
-        }
-    }
 
     /// <summary>The atomized value of the item, cast to an atomic type.</summary>
     /// <param name="type">The type.</param>
@@ -494,13 +486,13 @@ public static class Steps
     /// <summary>Applies steps in turn, like a path expression; with no steps, gives nothing.</summary>
     /// <param name="steps">The steps.</param>
     public static Step<XdmNode> Path(params Step<XdmNode>[] steps) =>
-        PathFromList(new List<Step<XdmNode>>(steps ?? throw new ArgumentNullException(nameof(steps))));
+        PathFromList((steps ?? throw new ArgumentNullException(nameof(steps))).ToList());
 
     private static Step<XdmNode> PathFromList(List<Step<XdmNode>> steps) => steps.Count switch
     {
         0 => Nothing<XdmNode>(),
         1 => steps[0],
-        _ => steps[0].Then(PathFromList(steps.GetRange(1, steps.Count - 1))),
+        _ => steps[0].Then(PathFromList(steps.Skip(1).ToList())),
     };
 
     /// <summary>
@@ -558,15 +550,7 @@ public static class Steps
 
     /// <summary>The whitespace-separated tokens of the item's string value, as strings.</summary>
     public static Step<XdmAtomicValue> Tokenize() => Step<XdmAtomicValue>.Of(item =>
-        TokenValues(Whitespace.Tokens(item.UnderlyingValue.UnicodeStringValue)));
-
-    private static IEnumerable<XdmAtomicValue> TokenValues(IEnumerable<StringValue> tokens)
-    {
-        foreach (var token in tokens)
-        {
-            yield return new XdmAtomicValue(token);
-        }
-    }
+        Whitespace.Tokens(item.UnderlyingValue.UnicodeStringValue).Select(token => new XdmAtomicValue(token)));
 
     /// <summary>The element of a document whose ID is the item's string value, if any.</summary>
     /// <param name="doc">The document.</param>

@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using Saxon.Api;
 using Saxon.Lib;
@@ -121,35 +122,18 @@ internal sealed class CommandLineOptions
     // lists permitted values in that order.
     private static List<string> JavaHashSetOrder(string[] values)
     {
-        var seen = new HashSet<string>();
-        var distinct = new List<string>(values.Length);
-        foreach (var v in values)
-        {
-            if (seen.Add(v))
-            {
-                distinct.Add(v);
-            }
-        }
+        var distinct = values.Distinct().ToList();
         var capacity = 16;
         while (capacity < (int)(distinct.Count / .75f) + 1)
         {
             capacity <<= 1;
         }
-        var table = new List<string>?[capacity];
-        foreach (var v in distinct)
-        {
-            var hash = Str.StringTool.JavaHashCode(v);
-            (table[(hash ^ (int)((uint)hash >> 16)) & (capacity - 1)] ??= []).Add(v);
-        }
-        var ordered = new List<string>(distinct.Count);
-        foreach (var bucket in table)
-        {
-            if (bucket is not null)
-            {
-                ordered.AddRange(bucket);
-            }
-        }
-        return ordered;
+        return distinct
+            .Select((v, i) => (Value: v, Index: i, Hash: Str.StringTool.JavaHashCode(v)))
+            .OrderBy(e => (e.Hash ^ (int)((uint)e.Hash >> 16)) & (capacity - 1))
+            .ThenBy(e => e.Index)
+            .Select(e => e.Value)
+            .ToList();
     }
 
     private static string DisplayPermittedValues(List<string> permittedValues)

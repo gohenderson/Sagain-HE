@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Api;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
@@ -137,32 +138,14 @@ public class XQueryFunctionLibrary : IXQueryFunctionBinder
         {
             if (functions._functionsByNamespace.TryGetValue(ns, out var theirs))
             {
-                _functionsByNamespace[ns] = CopyLocalMap(theirs);
+                _functionsByNamespace[ns] = theirs.ToDictionary(e => e.Key, e => new List<XQueryFunction>(e.Value));
             }
             return;
         }
-        // A snapshot: declaring a function changes the map.
-        var declared = new List<XQueryFunction>();
-        foreach (var homonyms in localMap.Values)
-        {
-            declared.AddRange(homonyms);
-        }
-        foreach (var fn in declared)
+        foreach (var fn in localMap.Values.SelectMany(l => l).ToList())
         {
             DeclareFunction(fn);
         }
-    }
-
-    // A copy of a namespace's functions, so that the copy can change without changing the original
-    // (the Java's maps are immutable).
-    private static Dictionary<string, List<XQueryFunction>> CopyLocalMap(Dictionary<string, List<XQueryFunction>> localMap)
-    {
-        var copy = new Dictionary<string, List<XQueryFunction>>(localMap.Count, localMap.Comparer);
-        foreach (var e in localMap)
-        {
-            copy[e.Key] = new List<XQueryFunction>(e.Value);
-        }
-        return copy;
     }
 
     /// <inheritdoc/>
@@ -252,21 +235,8 @@ public class XQueryFunctionLibrary : IXQueryFunctionBinder
         GetDeclaration((functionKey ?? throw new ArgumentNullException(nameof(functionKey))).ComponentName, functionKey.Arity);
 
     /// <summary>All the functions declared (Java <c>processAllFunctions</c>, which calls an action on each).</summary>
-    public IEnumerable<XQueryFunction> AllFunctions
-    {
-        get
-        {
-            var all = new List<XQueryFunction>();
-            foreach (var localMap in _functionsByNamespace.Values)
-            {
-                foreach (var homonyms in localMap.Values)
-                {
-                    all.AddRange(homonyms);
-                }
-            }
-            return all;
-        }
-    }
+    public IEnumerable<XQueryFunction> AllFunctions =>
+        _functionsByNamespace.Values.SelectMany(m => m.Values).SelectMany(l => l).ToList();
 
     /// <summary>
     /// Compiles every function, then type-checks the calls on them (once every function is
@@ -318,12 +288,11 @@ public class XQueryFunctionLibrary : IXQueryFunctionBinder
     /// <inheritdoc/>
     public IFunctionLibrary Copy()
     {
-        var qfl = new XQueryFunctionLibrary(Configuration);
-        qfl._functionsByNamespace = new Dictionary<NamespaceUri, Dictionary<string, List<XQueryFunction>>>(_functionsByNamespace.Count);
-        foreach (var e in _functionsByNamespace)
+        var qfl = new XQueryFunctionLibrary(Configuration)
         {
-            qfl._functionsByNamespace[e.Key] = CopyLocalMap(e.Value);
-        }
+            _functionsByNamespace = _functionsByNamespace.ToDictionary(
+                e => e.Key, e => e.Value.ToDictionary(f => f.Key, f => new List<XQueryFunction>(f.Value))),
+        };
         return qfl;
     }
 

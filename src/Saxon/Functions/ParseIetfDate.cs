@@ -80,40 +80,6 @@ internal class ParseIetfDate : SystemFunction
         return i + 1; // 0 when it isn't a month name
     }
 
-    // The Java's s.matches("[A-Za-z]+").
-    private static bool IsLetters(string s)
-    {
-        if (s.Length == 0)
-        {
-            return false;
-        }
-        foreach (var c in s)
-        {
-            if (c is not ((>= 'A' and <= 'Z') or (>= 'a' and <= 'z')))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    // The Java's s.matches("[0-9]+").
-    private static bool IsDigits(string s)
-    {
-        if (s.Length == 0)
-        {
-            return false;
-        }
-        foreach (var c in s)
-        {
-            if (c is not (>= '0' and <= '9'))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private static int ParseInt(string s) => int.Parse(s, NumberStyles.None, CultureInfo.InvariantCulture);
 
     private static int RequireDSep(List<string> tokens, int i, string input)
@@ -194,7 +160,7 @@ internal class ParseIetfDate : SystemFunction
         var timeValue = new List<TimeValue>();
         var i = 0;
         var currentToken = tokens[i];
-        if (IsLetters(currentToken) && IsDayName(currentToken))
+        if (System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[A-Za-z]+\z") && IsDayName(currentToken))
         {
             currentToken = tokens[++i];
             if (currentToken == ",")
@@ -213,7 +179,7 @@ internal class ParseIetfDate : SystemFunction
             month = GetMonthNumber(currentToken);
             i = RequireDSep(tokens, i + 1, input);
             currentToken = tokens[i];
-            if (!IsDigits(currentToken))
+            if (!System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
             {
                 BadDate("Day number expected after month name", input);
             }
@@ -235,7 +201,7 @@ internal class ParseIetfDate : SystemFunction
                 BadDate("Space missing after time string", input);
             }
             currentToken = tokens[++i];
-            if (IsDigits(currentToken))
+            if (System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
             {
                 year = CheckTwoOrFourDigits(input, currentToken);
             }
@@ -244,7 +210,7 @@ internal class ParseIetfDate : SystemFunction
                 BadDate("Year number expected after time", input);
             }
         }
-        else if (IsDigits(currentToken))
+        else if (System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
         {
             if (currentToken.Length > 2)
             {
@@ -260,7 +226,7 @@ internal class ParseIetfDate : SystemFunction
             month = GetMonthNumber(currentToken);
             i = RequireDSep(tokens, ++i, input);
             currentToken = tokens[i];
-            if (IsDigits(currentToken))
+            if (System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
             {
                 year = CheckTwoOrFourDigits(input, currentToken);
             }
@@ -336,7 +302,7 @@ internal class ParseIetfDate : SystemFunction
         var i = currentPosition;
         var n = currentPosition; // the time's last token, returned
         var currentToken = tokens[i];
-        if (!IsDigits(currentToken))
+        if (!System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
         {
             BadDate("Hour number expected", input);
         }
@@ -351,7 +317,7 @@ internal class ParseIetfDate : SystemFunction
             BadDate("Separator ':' missing after hour", input);
         }
         currentToken = tokens[++i];
-        if (!IsDigits(currentToken))
+        if (!System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
         {
             BadDate("Minutes expected after hour", input);
         }
@@ -371,7 +337,7 @@ internal class ParseIetfDate : SystemFunction
         else if (currentToken == ":")
         {
             currentToken = tokens[++i];
-            if (!IsDigits(currentToken))
+            if (!System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
             {
                 BadDate("Seconds expected after ':' separator after minutes", input);
             }
@@ -390,7 +356,7 @@ internal class ParseIetfDate : SystemFunction
             else if (currentToken == ".")
             {
                 currentToken = tokens[++i];
-                if (!IsDigits(currentToken))
+                if (!System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
                 {
                     BadDate("Fractional part of seconds expected after decimal point", input);
                 }
@@ -411,7 +377,7 @@ internal class ParseIetfDate : SystemFunction
             if (currentToken == " ")
             {
                 currentToken = tokens[++i];
-                if (IsDigits(currentToken))
+                if (System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
                 {
                     // no timezone: this is the year
                     n = i - 2;
@@ -420,7 +386,7 @@ internal class ParseIetfDate : SystemFunction
             }
             if (!finished)
             {
-                if (IsLetters(currentToken))
+                if (System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[A-Za-z]+\z"))
                 {
                     if (!IsTimezoneName(currentToken))
                     {
@@ -436,7 +402,7 @@ internal class ParseIetfDate : SystemFunction
                     var tzOffsetHours = 0;
                     var tzOffsetMinutes = 0;
                     currentToken = tokens[++i];
-                    if (!IsDigits(currentToken))
+                    if (!System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
                     {
                         BadDate("Parsing timezone offset, number expected after '" + sign + "'", input);
                     }
@@ -458,7 +424,7 @@ internal class ParseIetfDate : SystemFunction
                         if (currentToken == ":")
                         {
                             currentToken = tokens[++i];
-                            if (IsDigits(currentToken))
+                            if (System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
                             {
                                 if (currentToken.Length != 2)
                                 {
@@ -489,7 +455,7 @@ internal class ParseIetfDate : SystemFunction
                     else if (currentToken == " ")
                     {
                         currentToken = tokens[++i];
-                        if (IsDigits(currentToken))
+                        if (System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[0-9]+\z"))
                         {
                             // this is the year
                             n = i - 2;
@@ -503,7 +469,7 @@ internal class ParseIetfDate : SystemFunction
                         {
                             currentToken = tokens[++i];
                         }
-                        if (!IsLetters(currentToken))
+                        if (!System.Text.RegularExpressions.Regex.IsMatch(currentToken, @"\A[A-Za-z]+\z"))
                         {
                             BadDate("Timezone name expected after '('", input);
                         }

@@ -72,7 +72,7 @@ internal class IriToUri : ScalarSystemFunction
     {
         foreach (var c in codePoints)
         {
-            if (!(c < 0x7f && AllowedAscii[c]))
+            if (c >= 0x7f || !AllowedAscii[c])
             {
                 return false;
             }

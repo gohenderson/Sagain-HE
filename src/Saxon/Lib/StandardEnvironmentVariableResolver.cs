@@ -4,21 +4,16 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
+
 namespace Saxon.Lib;
 
 /// <summary>The process's environment variables (the Java's <c>System.getenv</c>).</summary>
 internal class StandardEnvironmentVariableResolver : IEnvironmentVariableResolver
 {
     /// <inheritdoc/>
-    public ISet<string> GetAvailableEnvironmentVariables()
-    {
-        var names = new HashSet<string>();
-        foreach (var k in Environment.GetEnvironmentVariables().Keys)
-        {
-            names.Add(k.ToString()!);
-        }
-        return names;
-    }
+    public ISet<string> GetAvailableEnvironmentVariables() =>
+        new HashSet<string>(Environment.GetEnvironmentVariables().Keys.Cast<object>().Select(k => k.ToString()!));
 
     /// <inheritdoc/>
     public string? GetEnvironmentVariable(string name) => Environment.GetEnvironmentVariable(name);

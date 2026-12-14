@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Om;
@@ -112,15 +113,7 @@ internal class CoercedFunction : AbstractFunction
         }
         var target = Target;
         var req = _requiredType;
-        var argTypes = target.FunctionItemType.ArgumentTypes;
-        if (argTypes is null)
-        {
-            argTypes = new SequenceType[target.Arity];
-            for (var i = 0; i < argTypes.Length; i++)
-            {
-                argTypes[i] = SequenceType.AnySequence;
-            }
-        }
+        var argTypes = target.FunctionItemType.ArgumentTypes ?? Enumerable.Repeat(SequenceType.AnySequence, target.Arity).ToArray();
         var suppliedArity = Math.Min(arguments.Length, argTypes.Length);
         var config = context.Configuration;
         var coercionRules = CoercionRules.ForVersion(config, _allow40 ? 40 : 31);

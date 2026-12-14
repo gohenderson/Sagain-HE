@@ -5,6 +5,8 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
+using System.Linq;
+
 namespace Saxon.Expr.Sort;
 
 /// <summary>The match key of a composite grouping key: equal when the match keys of its values are equal.</summary>
@@ -17,22 +19,7 @@ internal sealed class CompositeAtomicKey : IEquatable<CompositeAtomicKey>
     public CompositeAtomicKey(List<IAtomicMatchKey> keys) => _keys = keys;
 
     /// <inheritdoc/>
-    public bool Equals(CompositeAtomicKey? other)
-    {
-        // The Java's List.equals: the same size, and equal keys at each position.
-        if (other is null || _keys.Count != other._keys.Count)
-        {
-            return false;
-        }
-        for (var i = 0; i < _keys.Count; i++)
-        {
-            if (!Equals(_keys[i], other._keys[i]))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
+    public bool Equals(CompositeAtomicKey? other) => other is not null && _keys.SequenceEqual(other._keys);
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => Equals(obj as CompositeAtomicKey);

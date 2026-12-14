@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using System.Text;
 using Saxon.Expr;
 using Saxon.Expr.Elab;
@@ -148,15 +149,7 @@ internal class DynamicPartialApply : Expression
     protected override int ComputeSpecialProperties() => StaticProperty.ComputedFunction;
 
     /// <inheritdoc/>
-    public override IEnumerable<Operand> Operands()
-    {
-        // The Java's ConcatenatingIterable: the function item, then the arguments.
-        yield return _functionItemOperand;
-        foreach (var o in _operanda)
-        {
-            yield return o;
-        }
-    }
+    public override IEnumerable<Operand> Operands() => new[] { _functionItemOperand }.Concat(_operanda);
 
     /// <inheritdoc/>
     public override int GetImplementationMethod() => EvaluateMethod;

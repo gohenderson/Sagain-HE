@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using Saxon.Lib;
 using Saxon.Regex.CharClass;
@@ -33,14 +34,6 @@ internal abstract class AbstractNumberer : INumberer
 
     /// <summary>Words in title case.</summary>
     public const int TitleCase = 2;
-
-    // The first radix digits (the Java's Arrays.copyOf; the radix is from 2 to 36).
-    private static int[] CopyOf(int[] alphabet, int radix)
-    {
-        var digits = new int[Math.Min(Math.Max(radix, 0), alphabet.Length)];
-        Array.Copy(alphabet, digits, digits.Length);
-        return digits;
-    }
 
     private static readonly int[] LowerCaseAlphabet = StringTool.Expand(new Twine8("0123456789abcdefghijklmnopqrstuvwxyz"));
     private static readonly int[] UpperCaseAlphabet = StringTool.Expand(new Twine8("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"));
@@ -110,12 +103,12 @@ internal abstract class AbstractNumberer : INumberer
         if (letterValue is not null && letterValue.StartsWith("x", StringComparison.Ordinal))
         {
             var radix = int.Parse(letterValue.Substring(1), CultureInfo.InvariantCulture);
-            digits = CopyOf(LowerCaseAlphabet, radix);
+            digits = LowerCaseAlphabet.Take(radix).ToArray();
         }
         else if (letterValue is not null && letterValue.StartsWith("X", StringComparison.Ordinal))
         {
             var radix = int.Parse(letterValue.Substring(1), CultureInfo.InvariantCulture);
-            digits = CopyOf(UpperCaseAlphabet, radix);
+            digits = UpperCaseAlphabet.Take(radix).ToArray();
         }
 
         if (number < 0)

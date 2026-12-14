@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Event;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
@@ -388,10 +389,7 @@ public class ConfigurationReader : IReceiver
 
     private void ReportUnrecognized(Dictionary<string, string> props, string element)
     {
-        var names = new string[props.Count];
-        props.Keys.CopyTo(names, 0);
-        Array.Sort(names, StringComparer.Ordinal);
-        foreach (var name in names)
+        foreach (var name in props.Keys.OrderBy(k => k, StringComparer.Ordinal))
         {
             if (name != "#element")
             {

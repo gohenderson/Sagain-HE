@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Event;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
@@ -168,24 +169,7 @@ internal class TryCatch : Expression
     /// <inheritdoc/>
     protected override bool EqualsExpression(Expression other) =>
         other is TryCatch t && t._tryOp.ChildExpression.IsEqual(_tryOp.ChildExpression) &&
-        CatchClausesEqual(t._catchClauses, _catchClauses);
-
-    // The Java's List.equals: the same size, and equal clauses at each position.
-    private static bool CatchClausesEqual(List<CatchClause> a, List<CatchClause> b)
-    {
-        if (a.Count != b.Count)
-        {
-            return false;
-        }
-        for (var i = 0; i < a.Count; i++)
-        {
-            if (!Equals(a[i], b[i]))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
+        t._catchClauses.SequenceEqual(_catchClauses);
 
     /// <inheritdoc/>
     protected override int ComputeHashCode()

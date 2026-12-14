@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using System.Text;
 
 using Saxon.Expr;
@@ -212,34 +213,16 @@ internal class RecordType : IFunctionItemType
 
     private static string[] JavaHashOrder(List<string> names)
     {
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        var distinct = new List<string>(names.Count);
-        foreach (var name in names)
-        {
-            if (seen.Add(name))
-            {
-                distinct.Add(name);
-            }
-        }
+        var distinct = names.Distinct(StringComparer.Ordinal).ToList();
         var capacity = 16;
         while (distinct.Count > capacity * 3 / 4)
         {
             capacity *= 2;
         }
-        var table = new List<string>?[capacity];
-        foreach (var name in distinct)
-        {
-            (table[JavaSpreadHash(name) & (capacity - 1)] ??= []).Add(name);
-        }
-        var ordered = new List<string>(distinct.Count);
-        foreach (var bucket in table)
-        {
-            if (bucket is not null)
-            {
-                ordered.AddRange(bucket);
-            }
-        }
-        return ordered.ToArray();
+        return distinct
+            .Select((name, index) => (name, index, bucket: JavaSpreadHash(name) & (capacity - 1)))
+            .OrderBy(x => x.bucket).ThenBy(x => x.index)
+            .Select(x => x.name).ToArray();
     }
 
     private static int JavaSpreadHash(string s)
@@ -385,25 +368,9 @@ internal class RecordType : IFunctionItemType
     public override bool Equals(object? obj) =>
         ReferenceEquals(this, obj) ||
         (obj is RecordType other && IsExtensible == other.IsExtensible &&
-         FieldTypesEqual(_fieldTypes, other._fieldTypes) &&
+         _fieldTypes.Count == other._fieldTypes.Count &&
+         _fieldTypes.All(e => other._fieldTypes.TryGetValue(e.Key, out var t) && e.Value.Equals(t)) &&
          _optionalFields.SetEquals(other._optionalFields));
-
-    // The Java's Map.equals: the same keys, with equal types.
-    private static bool FieldTypesEqual(Dictionary<string, SequenceType> a, Dictionary<string, SequenceType> b)
-    {
-        if (a.Count != b.Count)
-        {
-            return false;
-        }
-        foreach (var e in a)
-        {
-            if (!b.TryGetValue(e.Key, out var t) || !e.Value.Equals(t))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
 
     /// <inheritdoc/>
     public override int GetHashCode()

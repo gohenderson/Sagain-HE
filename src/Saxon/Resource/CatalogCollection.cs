@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr;
 using Saxon.Functions;
 using Saxon.Lib;
@@ -45,17 +46,7 @@ internal class CatalogCollection : AbstractResourceCollection
     {
         CheckNotNull(CollectionUri, context);
         var resourceUris = GetResourceUris(context);
-        return Resources();
-
-        IEnumerable<IResource?> Resources()
-        {
-            foreach (var uri in resourceUris)
-            {
-                yield return Resource(uri);
-            }
-        }
-
-        IResource? Resource(string uri)
+        return resourceUris.Select(uri =>
         {
             try
             {
@@ -96,7 +87,7 @@ internal class CatalogCollection : AbstractResourceCollection
                 }
                 return (IResource?)null;
             }
-        }
+        });
     }
 
     /// <inheritdoc/>

@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using System.Text;
 using Saxon.Expr;
 using Saxon.Expr.Sort;
@@ -104,15 +105,9 @@ public abstract class MapItem : MapOrArray
     }
 
     /// <summary>The entries, each as a single-entry map.</summary>
-    public ISequenceIterator Entries()
-    {
-        var entries = new List<IItem>();
-        foreach (var entry in KeyValuePairs())
-        {
-            entries.Add(new SingleEntryMap(entry.Key, entry.Value, SpecVersion));
-        }
-        return new ListIterator<IItem>(entries);
-    }
+    public ISequenceIterator Entries() =>
+        new ListIterator<IItem>(KeyValuePairs()
+            .Select(entry => (IItem)new SingleEntryMap(entry.Key, entry.Value, SpecVersion)).ToList());
 
     /// <summary>A map with an entry added, or replaced if the key is already there.</summary>
     /// <param name="key">The key.</param>

@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
+using System.Linq;
 using Saxon.Om;
 using Saxon.Trans;
 
@@ -139,24 +140,7 @@ public sealed class AnnotationList : IReadOnlyList<Annotation>
     }
 
     /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is AnnotationList other && ListEquals(_list, other._list);
-
-    // The Java's List.equals: treat the annotation list as ordered.
-    private static bool ListEquals(List<Annotation> a, List<Annotation> b)
-    {
-        if (a.Count != b.Count)
-        {
-            return false;
-        }
-        for (var i = 0; i < a.Count; i++)
-        {
-            if (!Equals(a[i], b[i]))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
+    public override bool Equals(object? obj) => obj is AnnotationList other && _list.SequenceEqual(other._list);
 
     /// <inheritdoc/>
     public override int GetHashCode()

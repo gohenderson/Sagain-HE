@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
+using System.Linq;
 using System.Text;
 using Saxon.Api;
 using Saxon.Expr;
@@ -129,26 +130,13 @@ internal abstract class AbstractTraceListener : ITraceListener
         {
             throw new ArgumentNullException(nameof(properties));
         }
-        var list = new List<KeyValuePair<string, T>>(properties);
+        var list = properties.ToList();
         var buckets = 16;
         while (list.Count > buckets * 3 / 4)
         {
             buckets *= 2;
         }
-        var table = new List<KeyValuePair<string, T>>?[buckets];
-        foreach (var e in list)
-        {
-            (table[JavaBucket(e.Key, buckets)] ??= []).Add(e);
-        }
-        var ordered = new List<KeyValuePair<string, T>>(list.Count);
-        foreach (var bucket in table)
-        {
-            if (bucket is not null)
-            {
-                ordered.AddRange(bucket);
-            }
-        }
-        return ordered;
+        return list.OrderBy(e => JavaBucket(e.Key, buckets));
     }
 
     private static int JavaBucket(string key, int buckets)

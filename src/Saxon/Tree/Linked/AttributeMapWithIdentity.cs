@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
+using System.Linq;
 using Saxon.Om;
 using Saxon.Tree.Iter;
 
@@ -172,18 +173,7 @@ internal class AttributeMapWithIdentity : IAttributeMap
     public IAttributeMap Apply(Func<AttributeInfo, AttributeInfo> mapper) => AttributeMapDefaults.Apply(this, mapper);
 
     /// <summary>The attributes, skipping deleted ones.</summary>
-    public List<AttributeInfo> AsList()
-    {
-        var list = new List<AttributeInfo>();
-        foreach (var info in _attributes)
-        {
-            if (info is not DeletedAttributeInfo)
-            {
-                list.Add(info);
-            }
-        }
-        return list;
-    }
+    public List<AttributeInfo> AsList() => _attributes.Where(info => info is not DeletedAttributeInfo).ToList();
 
     /// <summary>The attributes, skipping deleted ones.</summary>
     public IEnumerator<AttributeInfo> GetEnumerator()

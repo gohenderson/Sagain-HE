@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
+using System.Linq;
 using Saxon.Expr;
 using Saxon.Om;
 using Saxon.Trans;
@@ -31,17 +32,7 @@ internal class UriCollection : SystemFunction
             throw new XPathException("No collection has been defined for href: " + (absoluteUri ?? ""))
                 .WithErrorCode("FODC0002").WithXPathContext(context);
         }
-        var sources = collection.GetResourceUris(context);
-        return new IteratorWrapper(AnyUris(sources).GetEnumerator());
-    }
-
-    // The Java's MappingJavaIterator from each URI to an xs:anyURI.
-    private static IEnumerable<IItem> AnyUris(IEnumerable<string> uris)
-    {
-        foreach (var s in uris)
-        {
-            yield return new AnyUriValue(s);
-        }
+        return new IteratorWrapper(collection.GetResourceUris(context).Select(s => (IItem)new AnyUriValue(s)).GetEnumerator());
     }
 
     /// <inheritdoc/>

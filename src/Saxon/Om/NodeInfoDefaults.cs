@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Event;
 using Saxon.Expr.Parser;
 using Saxon.Pattern.NodeTest;
@@ -49,22 +50,13 @@ internal static class NodeInfoDefaults
     /// <summary>The children, from the child axis.</summary>
     /// <param name="node">The node.</param>
     public static IEnumerable<INodeInfo> Children(INodeInfo node) =>
-        Nodes(Check(node).IterateChildAxis(null));
+        Check(node).IterateChildAxis(null).AsEnumerable().Cast<INodeInfo>();
 
     /// <summary>The children that satisfy a predicate, from the child axis.</summary>
     /// <param name="node">The node.</param>
     /// <param name="filter">The condition.</param>
     public static IEnumerable<INodeInfo> Children(INodeInfo node, INodePredicate filter) =>
-        Nodes(Check(node).IterateChildAxis(filter));
-
-    // The nodes an axis iterator gives (the Java's IterableSequenceIterator).
-    private static IEnumerable<INodeInfo> Nodes(ISequenceIterator iterator)
-    {
-        foreach (var item in iterator.AsEnumerable())
-        {
-            yield return (INodeInfo)item;
-        }
-    }
+        Check(node).IterateChildAxis(filter).AsEnumerable().Cast<INodeInfo>();
 
     /// <summary>An element's attributes, built from its attribute axis; empty for other kinds.</summary>
     /// <param name="node">The node.</param>

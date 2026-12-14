@@ -7,6 +7,7 @@
 
 
 using System.Globalization;
+using System.Linq;
 using Saxon.Event;
 using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
@@ -271,7 +272,7 @@ public class Processor : Configuration.IApiProvider
         }
         var uri = collectionUri.ToString();
         RegisterCollection(uri, new Resource.ExplicitCollection(Implementation, uri,
-            ApiResources.AsEngineResources(collection)));
+            collection.Select(ApiResources.AsEngineResource).ToList()));
     }
 
     /// <summary>

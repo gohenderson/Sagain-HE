@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Linq;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
@@ -156,21 +157,12 @@ internal class LookupAllExpression : UnaryExpression
             return context => new MappingIterator(baseEval(context), item => item switch
             {
                 ArrayItem array => MembersIterator(array.Members()),
-                MapItem map => MembersIterator(MapValues(map)),
+                MapItem map => MembersIterator(map.KeyValuePairs().Select(kvp => kvp.Value)),
                 _ => throw new XPathException("Left-hand operand of lookup operator `?` must be a map or array", "XPTY0004").AsTypeError(),
             });
         }
 
         private static ValuesIterator MembersIterator(IEnumerable<IGroundedValue> values) => new(values.GetEnumerator());
-
-        // The values of a map's entries, in order (the Java's MapEntriesIterator, then each entry's value).
-        private static IEnumerable<IGroundedValue> MapValues(MapItem map)
-        {
-            foreach (var kvp in map.KeyValuePairs())
-            {
-                yield return kvp.Value;
-            }
-        }
 
         /// <summary>The items of a series of values, in order.</summary>
         private sealed class ValuesIterator(IEnumerator<IGroundedValue> values) : ISequenceIterator
