@@ -29,7 +29,8 @@ transpiled by tools that aren't published; this port is written in the open inst
   `/// Not ported: <c>exportAttributes</c>, <c>getStreamerName</c> (SEF export and streaming).`,
   `Not ported yet:` for one still to do, and `(Java override not needed: <c>name</c>, reason.)`
   for an override the base class's member makes unnecessary. A whole Java file left out goes in
-  `tools/port-report/not-ported.json` with its reason. (tools/port-report/README.md, "Left out".)
+  `tools/port-report/not-ported.json` with its reason and kind (Java platform code, JAXP, needs
+  Saxon-PE/EE, superseded, done another way, unused). (tools/port-report/README.md, "Left out".)
 - Deliberate differences from the Java are listed in this file under "Differences", with the
   reason, so a reader never has to guess whether a difference is a bug.
 - Bugs found in Saxon's Java while porting are listed in [SAXON-BUGS.md](SAXON-BUGS.md): the

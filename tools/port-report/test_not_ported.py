@@ -84,7 +84,24 @@ class RegistryTest(unittest.TestCase):
 
     def test_the_registry_loads(self):
         registry = not_ported.load_registry()
-        self.assertTrue(all(state in (LEFT, PENDING) and why for state, why in registry.values()))
+        self.assertTrue(all(state in (LEFT, PENDING) and why for state, why, _ in registry.values()))
+        # Every file left out says what kind of file it is, which sets its status.
+        self.assertTrue(all(status in not_ported.KINDS.values()
+                            for state, _, status in registry.values() if state == LEFT))
+
+    def test_a_left_out_file_needs_a_kind(self):
+        import json, os, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "np.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"a/B.java": {"reason": "why"}}, f)
+            with self.assertRaises(ValueError):
+                not_ported.load_registry(path)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"a/B.java": {"kind": "unused", "reason": "why"},
+                           "a/C.java": {"reason": "later", "yet": True}}, f)
+            self.assertEqual(not_ported.load_registry(path),
+                             {"a/B.java": (LEFT, "why", "java-unused"), "a/C.java": (PENDING, "later", None)})
 
 
 if __name__ == "__main__":

@@ -33,15 +33,15 @@ Every file gets one status. The page shows them as tiles in four groups.
 | The port | Ported | A C# header names the Java file. Several C# files can name one Java file: they're listed together and their lines summed. |
 | | Ported in part | Every C# file that names it says `(in part)` or similar. |
 | Not ported yet | Missing feature | A feature the port doesn't have yet (`MISSING`), each one in ARCHITECTURE.md. None is left. |
-| | Optimization | An optimization the port leaves out (`OPTIMIZATIONS`). None is left. |
-| Not needed in an HE port on .NET | Needs Saxon-PE/EE | Only Saxon-PE or Saxon-EE uses it (`NEEDS_PE_EE`): XPath, XSLT and XQuery 4.0 (which need PE), XQuery Update, streaming, schema validation, the EE optimizer, SEF export and PE's extensions. |
-| | JAXP (Java XML API) | Saxon's implementation of JAXP, the Java API for XML Processing (`JAXP_REASONS`): its transformer and XPath APIs, SAX, StAX, DOM and datatypes. .NET has no such API to implement. |
-| | Java platform code | Java's own platform APIs that .NET has its own of (`JAVA_PLATFORM`): Java iterables, `java.util.regex`, Java double formatting, Java extension-function values and the like. |
+| | Optimization | An optimization the port leaves out (`OPTIMIZATIONS`). |
+| Not needed in an HE port on .NET | Needs Saxon-PE/EE | Only Saxon-PE or Saxon-EE uses it (`NEEDS_PE_EE`, or kind `pe-ee` in `not-ported.json`): XPath, XSLT and XQuery 4.0 (which need PE), XQuery Update, streaming, schema validation, the EE optimizer, SEF export and PE's extensions. |
+| | JAXP (Java XML API) | Saxon's implementation of JAXP, the Java API for XML Processing (`JAXP_REASONS`, or kind `jaxp`): its transformer and XPath APIs, SAX, StAX, DOM and datatypes, and the classes that carry them through Saxon. .NET has no such API to implement. |
+| | Java platform code | Java's own platform APIs and idioms that .NET has its own of (`JAVA_PLATFORM`, or kind `platform`): Java iterables and int iterators, `java.util.regex`, Java double formatting, functional interfaces (delegates in .NET), checked-exception helpers, class loading, `java.util.logging` and the like. |
 | | Java XML library adapters | `option.axiom`, `jdom2`, `xom`, `dom4j` (`NOT_PORTED_PACKAGES`). |
 | | Saxonica's transpiler hints | `net.sf.saxon.transpile`, read as hints, not ported. |
-| | Left out | Named in `not-ported.json` (below, "Left out"), with the reason. |
-| | Done another way in the port | Any other unported file that ported Java code refers to: a Java idiom .NET has its own of (functional interfaces, int collections, writers), or an interface folded into the classes that use it. The reason names the Java files that use it. |
-| | Unused in Saxon-HE | No Java file refers to it, or only unported ones do. |
+| | Superseded in Saxon | Kept in Saxon for old code, with a newer way the port has (kind `superseded`): `OutputURIResolver` (now `ResultDocumentResolver`), the old `MessageListener`s, the debugger hook. |
+| | Done another way in the port | An interface folded into the classes that use it (kind `replaced`), or any other unported file that ported Java code refers to (the reason then names the Java files that use it). |
+| | Unused in Saxon-HE | Nothing in Saxon-HE uses it (kind `unused`: diagnostic filters, development counters, classes only Saxon-PE's extensions use), or no Java file refers to it, or only unported ones do. |
 | | Package documentation | `package-info.java`: no code. |
 | New in C#: no Java file | SaxonCS's API, Stands in for Java's library, .NET XML bridges, Other | `// New in the port`, sorted by what the header says the file is. |
 
@@ -170,9 +170,13 @@ to-do list.
   note. The outline's count leaves out the left-out members too.
 
 **Whole Java files.** `not-ported.json` lists Java files (or packages, ending `/`) that no C#
-header names, with the reason: a string for a file left out (status "Left out"), or
-`{"reason": "…", "yet": true}` for one still to port ("Missing feature"). The script warns when
-an entry names a file `java/` doesn't have, or one a C# header says is ported. The tables at the
+header names, with the reason and its kind, `{"kind": "…", "reason": "…"}`, or
+`{"reason": "…", "yet": true}` for one still to port ("Missing feature"). The kind sets the
+file's status: `platform` (Java platform code), `jaxp` (JAXP), `pe-ee` (Needs Saxon-PE/EE),
+`superseded` (Superseded in Saxon), `replaced` (Done another way in the port) or `unused`
+(Unused in Saxon-HE); a file without one is an error, so nothing lands in a vague "left out".
+The script warns when an entry names a file `java/` doesn't have, or one a C# header says is
+ported. The tables at the
 top of `port-report.py` (`MISSING`, `NEEDS_PE_EE`, `JAVA_PLATFORM` and the rest) do the same job
 for whole groups of files and stay where they are.
 
