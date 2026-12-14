@@ -163,10 +163,10 @@ a test (CLAUDE.md).
 | 144 | `expr/ErrorExpression.export` | Writes `isTypeErr` the wrong way round, so a loaded package turns type errors into other errors and the reverse | [#240] | No |
 | 145 | `expr/instruct/EvaluateInstr.copy` | Drops the default XPath namespace, so `dxns` never appears in the explain or export of `xsl:evaluate` | [#240] | No |
 | 146 | `Query.doQuery` | `-explain` tests `processor.equals(processor.getSaxonEdition())`, a processor against a string, so it never sets `saxon:indent-spaces` | [#240] | No |
-| 147 | `trans/PackageLoaderHE` (`ifCall`) | Asks for a Saxon-PE license for every `saxon:` function but `saxon:apply`, so a package using Saxon-HE's own vendor functions (such as `$err:description` in `xsl:catch`) can't be loaded | [#241] | No |
-| 148 | `trans/PackageLoaderHE` (`fnRef`) | Asks for a Saxon-PE license ("higher order functions") for every function reference, which Saxon-HE supports, so a package using `name#1` or a partial application can't be loaded | [#241] | No |
-| 149 | `trans/PackageLoaderHE` (`ufCall`) | Ignores the `tailCall` attribute, so a loaded function's tail calls aren't tail calls and deep tail recursion fails with SXLM0001 | [#241] | No |
-| 150 | `trans/PackageLoaderHE` (`curriedFunc`) | Makes the curried function with no map of its placeholders (`null`, marked "TODO: FIXME"), so using it fails with a `NullPointerException` | [#241] | No |
+| 147 | `trans/PackageLoaderHE` (`ifCall`) | Asks for a Saxon-PE license for every `saxon:` function but `saxon:apply`, so a package using Saxon-HE's own vendor functions (such as `$err:description` in `xsl:catch`) can't be loaded | [#242] | No |
+| 148 | `trans/PackageLoaderHE` (`fnRef`) | Asks for a Saxon-PE license ("higher order functions") for every function reference, which Saxon-HE supports, so a package using `name#1` or a partial application can't be loaded | [#242] | No |
+| 149 | `trans/PackageLoaderHE` (`ufCall`) | Ignores the `tailCall` attribute, so a loaded function's tail calls aren't tail calls and deep tail recursion fails with SXLM0001 | [#242] | No |
+| 150 | `trans/PackageLoaderHE` (`curriedFunc`) | Makes the curried function with no map of its placeholders (`null`, marked "TODO: FIXME"), so using it fails with a `NullPointerException` | [#242] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2660,4 +2660,4 @@ owner of this repository.
 [#238]: https://github.com/gohenderson/Sagain-HE/pull/238
 [#239]: https://github.com/gohenderson/Sagain-HE/pull/239
 [#240]: https://github.com/gohenderson/Sagain-HE/pull/240
-[#241]: https://github.com/gohenderson/Sagain-HE/pull/241
+[#242]: https://github.com/gohenderson/Sagain-HE/pull/242
