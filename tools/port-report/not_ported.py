@@ -119,8 +119,22 @@ def member_state(java_member, notes):
 REGISTRY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "not-ported.json")
 
 
-def load_registry(path=REGISTRY):
-    """{java path or package ending "/": (state, reason)} from not-ported.json."""
+# The kinds of left-out file in not-ported.json, and the report status each one gets.
+KINDS = {
+    "platform": "left-platform",     # Java platform code: a Java idiom or API .NET has its own of
+    "jaxp": "jaxp",                  # JAXP, SAX and StAX: Java's XML APIs
+    "pe-ee": "beyond-he",            # needs Saxon-PE or Saxon-EE
+    "superseded": "left-superseded", # superseded in Saxon itself
+    "replaced": "java-replaced",     # done another way in the port (an interface folded in)
+    "unused": "java-unused",         # nothing in Saxon-HE uses it
+}
+
+
+def load_registry(path=REGISTRY, older=False):
+    """{java path or package ending "/": (state, reason, status)} from not-ported.json. The
+    status is the report's: KINDS[kind] for a file left out, None for one still to port. With
+    older (an earlier commit's file, for --check), a plain string, the form before kinds, is a
+    file left out and counted as unused."""
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as f:
@@ -129,10 +143,14 @@ def load_registry(path=REGISTRY):
     for key, value in data.items():
         if key.startswith("$"):
             continue
-        if isinstance(value, str):
-            out[key] = (LEFT, value)
+        if older and isinstance(value, str):
+            out[key] = (LEFT, value, KINDS["unused"])
+        elif value.get("yet"):
+            out[key] = (PENDING, value["reason"], None)
         else:
-            out[key] = (PENDING if value.get("yet") else LEFT, value["reason"])
+            if value.get("kind") not in KINDS:
+                raise ValueError(f"not-ported.json: {key} needs a kind, one of {', '.join(KINDS)}")
+            out[key] = (LEFT, value["reason"], KINDS[value["kind"]])
     return out
 
 

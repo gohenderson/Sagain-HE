@@ -206,8 +206,10 @@ JAXP_REASONS = ("JAXP", "SAX", "StAX", "Java DOM")
 # folded into the classes that use them. A key ending "/" is a package.
 # None left: every feature Saxon-HE has is ported.
 MISSING: dict[str, str] = {}
-# None left: every optimization Saxon-HE has is ported.
-OPTIMIZATIONS: dict[str, str] = {}
+OPTIMIZATIONS = {
+    "net/sf/saxon/value/TextFragmentValue.java":
+        "A document node holding only text, which DocumentInstr makes for a text-only temporary tree",
+}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -521,7 +523,7 @@ def build(args):
     inherited = member_scan.inherited_renames(
         [(read(cs), metrics["C:" + cs]["members"]) for cs in cs_files])
     cs_notes = {cs: not_ported.file_notes(metrics["C:" + cs]["members"]) for cs in cs_files}
-    registry = not_ported.load_registry(args.registry)
+    registry = not_ported.load_registry(args.registry, getattr(args, "older_registry", False))
     for key in registry:
         if key.endswith("/"):
             if not any(j.startswith(key) for j in java_files):
@@ -575,7 +577,7 @@ def build(args):
                 status, reason = "beyond-he", why
             entry = not_ported.registered(java, registry)
             if entry:
-                status = "left-out" if entry[0] == not_ported.LEFT else "java-missing"
+                status = entry[2] if entry[0] == not_ported.LEFT else "java-missing"
                 reason = entry[1]
             if java in modelled:
                 reason = (reason + "; " if reason else "") + "Modelled on by " + ", ".join(
@@ -665,6 +667,7 @@ def build_at(args, commit):
     try:
         base_args = argparse.Namespace(**vars(args))
         base_args.registry = os.path.join(tmp, "tools", "port-report", "not-ported.json")
+        base_args.older_registry = True
         with contextlib.redirect_stderr(open(os.devnull, "w")):
             return build(base_args)
     finally:
