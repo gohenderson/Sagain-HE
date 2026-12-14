@@ -325,7 +325,15 @@ public class PackageLibrary
         {
             lock (_lock)
             {
-                return _packages.Values.Where(d => d.LoadedPackage is not null).Select(d => d.LoadedPackage!).ToList();
+                var result = new List<StylesheetPackage>();
+                foreach (var details in _packages.Values)
+                {
+                    if (details.LoadedPackage is not null)
+                    {
+                        result.Add(details.LoadedPackage);
+                    }
+                }
+                return result;
             }
         }
     }

@@ -186,8 +186,12 @@ internal sealed class XSLCharacterMap : StyleElement
         }
         // The Java casts each child to XSLOutputCharacter, and fails on any other child before
         // validation reports it (SAXON-BUGS.md, 82); other children are left to validation.
-        foreach (var oc in Children().OfType<XSLOutputCharacter>())
+        foreach (var childNode in Children())
         {
+            if (childNode is not XSLOutputCharacter oc)
+            {
+                continue;
+            }
             map[oc.CodePoint] = oc.ReplacementString!;
         }
     }

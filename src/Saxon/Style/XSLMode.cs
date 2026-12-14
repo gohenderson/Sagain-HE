@@ -294,7 +294,12 @@ internal sealed class XSLMode : StyleElement
             }
             else if (f == "use-accumulators" && _accumulators is not null /* can be null after an error */)
             {
-                var names = _accumulators.Select(acc => acc.AccumulatorName!.EQName).ToArray();
+                var names = new string[_accumulators.Count];
+                var i = 0;
+                foreach (var acc in _accumulators)
+                {
+                    names[i++] = acc.AccumulatorName!.EQName;
+                }
                 Array.Sort(names, string.CompareOrdinal);
                 _mode!.ActivePart.SetExplicitProperty(f, string.Join(" ", names), decl.Precedence);
             }

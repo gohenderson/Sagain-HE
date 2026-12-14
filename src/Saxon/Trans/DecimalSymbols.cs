@@ -405,9 +405,22 @@ public sealed class DecimalSymbols : IEquatable<DecimalSymbols>
     public static bool IsValidZeroDigit(int zeroDigit) => Array.BinarySearch(ZeroDigits, zeroDigit) >= 0;
 
     /// <inheritdoc/>
-    public bool Equals(DecimalSymbols? other) =>
-        other is not null && _properties.Count == other._properties.Count &&
-        _properties.All(kv => other._properties.TryGetValue(kv.Key, out var v) && kv.Value.Equals(v));
+    public bool Equals(DecimalSymbols? other)
+    {
+        // The Java's Map.equals: the same properties with equal values.
+        if (other is null || _properties.Count != other._properties.Count)
+        {
+            return false;
+        }
+        foreach (var kv in _properties)
+        {
+            if (!other._properties.TryGetValue(kv.Key, out var v) || !kv.Value.Equals(v))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is DecimalSymbols other && Equals(other);

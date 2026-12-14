@@ -1781,8 +1781,12 @@ public abstract class StyleElement : ElementImpl
     internal SortKeyDefinitionList? MakeSortKeys(Compilation compilation, ComponentDeclaration decl)
     {
         var numberOfSortKeys = 0;
-        foreach (var child in Children().OfType<XSLSortOrMergeKey>())
+        foreach (var childNode in Children())
         {
+            if (childNode is not XSLSortOrMergeKey child)
+            {
+                continue;
+            }
             child.Compile(compilation, decl);
             if (child is XSLSort sort && numberOfSortKeys != 0 && sort.Stable is not null)
             {
@@ -1796,8 +1800,12 @@ public abstract class StyleElement : ElementImpl
         }
         var keys = new SortKeyDefinition[numberOfSortKeys];
         var k = 0;
-        foreach (var child in Children().OfType<XSLSortOrMergeKey>())
+        foreach (var childNode in Children())
         {
+            if (childNode is not XSLSortOrMergeKey child)
+            {
+                continue;
+            }
             keys[k++] = (SortKeyDefinition)child.SortKeyDefinition.Simplify();
         }
         return new SortKeyDefinitionList(keys);

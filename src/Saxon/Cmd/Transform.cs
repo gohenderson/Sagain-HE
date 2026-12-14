@@ -390,7 +390,12 @@ internal class Transform
                 PackageLibrary? lib = null;
                 try
                 {
-                    lib = new PackageLibrary(compiler.UnderlyingCompilerInfo, packs.Select(p => new FileInfo(p)));
+                    var files = new List<FileInfo>(packs.Count);
+                    foreach (var p in packs)
+                    {
+                        files.Add(new FileInfo(p));
+                    }
+                    lib = new PackageLibrary(compiler.UnderlyingCompilerInfo, files);
                 }
                 catch (XPathException e)
                 {

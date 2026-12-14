@@ -120,7 +120,11 @@ internal partial class PackageLoaderHE : IPackageLoader
         {
             return;
         }
-        var accNameList = Tokens(accumulatorNames).Select(StructuredQName.FromEQName40).ToList();
+        var accNameList = new List<StructuredQName>();
+        foreach (var token in Tokens(accumulatorNames))
+        {
+            accNameList.Add(StructuredQName.FromEQName40(token));
+        }
         var pack = loader.PackStack.Peek();
         loader.AddCompletionAction(() =>
         {
@@ -198,7 +202,7 @@ internal partial class PackageLoaderHE : IPackageLoader
             TopLevelPackage = pack;
         }
         PackStack.Push(pack);
-        var packageElement = doc.Children(NodeKindType.Element).FirstOrDefault()
+        var packageElement = (INodeInfo?)doc.IterateChildAxis(NodeKindType.Element).Next()
             ?? throw new XPathException("Outermost element of XSLT export file must be 'package'", SaxonErrorCode.SXPK0002);
         if (packageElement.NamespaceUri != NamespaceUri.SaxonXsltExport)
         {
@@ -286,7 +290,15 @@ internal partial class PackageLoaderHE : IPackageLoader
         pack.StripsTypeAnnotations = packageElement.GetAttributeValue(NamespaceUri.Null, "stripType") == "1";
         pack.KeyManager = new KeyManager(pack.Configuration, pack);
         pack.IsDeclaredModes = packageElement.GetAttributeValue(NamespaceUri.Null, "declaredModes") == "1";
-        foreach (var usePack in Children(packageElement).Where(n => n.LocalPart == "package").ToList())
+        var usePacks = new List<INodeInfo>();
+        foreach (var n in Children(packageElement))
+        {
+            if (n.LocalPart == "package")
+            {
+                usePacks.Add(n);
+            }
+        }
+        foreach (var usePack in usePacks)
         {
             var subPack = new StylesheetPackage(_config);
             subPack.RuleManager = new RuleManager(pack);
@@ -327,7 +339,12 @@ internal partial class PackageLoaderHE : IPackageLoader
         ReadGlobalContext(packageElement);
         ReadKeys(packageElement);
         ReadComponents(packageElement, false);
-        var overridden = ExportChildren(packageElement, "overridden").FirstOrDefault();
+        INodeInfo? overridden = null;
+        foreach (var n in ExportChildren(packageElement, "overridden"))
+        {
+            overridden = n;
+            break;
+        }
         if (overridden is not null)
         {
             ReadComponents(overridden, true);
@@ -339,7 +356,7 @@ internal partial class PackageLoaderHE : IPackageLoader
         ReadDecimalFormats(packageElement);
         ResolveFixups();
         Fixups.Pop();
-        foreach (var a in CompletionActions.ToList())
+        foreach (var a in new List<Action>(CompletionActions))
         {
             a();
         }
@@ -365,14 +382,26 @@ internal partial class PackageLoaderHE : IPackageLoader
     }
 
     // The element children of a node with a local name in the export namespace.
-    private static IEnumerable<INodeInfo> ExportChildren(INodeInfo parent, string localName) =>
-        Children(parent).Where(n => n.LocalPart == localName && n.NamespaceUri == NamespaceUri.SaxonXsltExport);
+    private static IEnumerable<INodeInfo> ExportChildren(INodeInfo parent, string localName)
+    {
+        foreach (var n in Children(parent))
+        {
+            if (n.LocalPart == localName && n.NamespaceUri == NamespaceUri.SaxonXsltExport)
+            {
+                yield return n;
+            }
+        }
+    }
 
     private void ReadGlobalContext(INodeInfo packageElement)
     {
         GlobalContextRequirement? req = null;
-        foreach (var varElement in Children(packageElement).Where(n => n.LocalPart == "glob"))
+        foreach (var varElement in Children(packageElement))
         {
+            if (varElement.LocalPart != "glob")
+            {
+                continue;
+            }
             if (req is null)
             {
                 req = new GlobalContextRequirement();
@@ -472,7 +501,8 @@ internal partial class PackageLoaderHE : IPackageLoader
             }
             else
             {
-                var grandchild = Children(child).First();
+                var grandchild = (INodeInfo?)child.IterateChildAxis(NodeKindType.Element).Next()
+                    ?? throw new InvalidOperationException("Sequence contains no elements");
                 var kind = grandchild.LocalPart;
                 Actor cc = kind switch
                 {
@@ -547,7 +577,7 @@ internal partial class PackageLoaderHE : IPackageLoader
         {
             var.SetContainsLocals(new SlotManager(slots));
         }
-        var bodyElement = Children(varElement).FirstOrDefault();
+        var bodyElement = (INodeInfo?)varElement.IterateChildAxis(NodeKindType.Element).Next();
         if (bodyElement is null)
         {
             var.Body = Literal.MakeEmptySequence();
@@ -767,11 +797,16 @@ internal partial class PackageLoaderHE : IPackageLoader
         });
 
         // the rules, in reverse order
-        var ruleElements = Descendants(modeElement)
-            .Where(n => n.LocalPart == "templateRule" && n.NamespaceUri == NamespaceUri.SaxonXsltExport)
-            .Reverse()
-            .ToList();
-        foreach (var templateRuleElement in ruleElements)
+        var ruleStack = new LinkedList<INodeInfo>();
+        foreach (var n in Descendants(modeElement))
+        {
+            if (n.LocalPart == "templateRule" && n.NamespaceUri == NamespaceUri.SaxonXsltExport)
+            {
+                // process rules in reverse order
+                ruleStack.AddFirst(n);
+            }
+        }
+        foreach (var templateRuleElement in ruleStack)
         {
             var precedence = GetIntegerAttribute(templateRuleElement, "prec");
             var rank = GetIntegerAttribute(templateRuleElement, "rank");
@@ -992,7 +1027,7 @@ internal partial class PackageLoaderHE : IPackageLoader
                     // before 13.x, single-character properties were written as a decimal code point
                     UnicodeString val = new StringValue(att.Value).UnicodeStringValue;
                     var s = val.ToString();
-                    if (s.Length >= 2 && s.All(c => c >= '0' && c <= '9'))
+                    if (s.Length >= 2 && IsAsciiDigits(s))
                     {
                         val = new UnicodeChar(JavaParseInt(s));
                     }
@@ -1006,13 +1041,31 @@ internal partial class PackageLoaderHE : IPackageLoader
     /// <summary>The n'th element child of an element (counting from 0), or null.</summary>
     /// <param name="parent">The element.</param>
     /// <param name="n">Which child.</param>
-    public INodeInfo? GetChild(INodeInfo parent, int n) => Children(parent).Skip(n).FirstOrDefault();
+    public INodeInfo? GetChild(INodeInfo parent, int n)
+    {
+        var iter = parent.IterateChildAxis(NodeKindType.Element);
+        var node = (INodeInfo?)iter.Next();
+        while (node is not null && n-- > 0)
+        {
+            node = (INodeInfo?)iter.Next();
+        }
+        return node;
+    }
 
     /// <summary>The first element child of an element with a role attribute, or null.</summary>
     /// <param name="parent">The element.</param>
     /// <param name="role">The role.</param>
-    public INodeInfo? GetChildWithRole(INodeInfo parent, string role) =>
-        Children(parent).FirstOrDefault(n => n.GetAttributeValue(NamespaceUri.Null, "role") == role);
+    public INodeInfo? GetChildWithRole(INodeInfo parent, string role)
+    {
+        foreach (var n in Children(parent))
+        {
+            if (n.GetAttributeValue(NamespaceUri.Null, "role") == role)
+            {
+                return n;
+            }
+        }
+        return null;
+    }
 
     /// <summary>The expression of an element's first element child.</summary>
     /// <param name="parent">The element.</param>
@@ -1222,7 +1275,15 @@ internal partial class PackageLoaderHE : IPackageLoader
     public List<StructuredQName> GetListOfQNameAttribute(INodeInfo element, string localName)
     {
         var val = element.GetAttributeValue(NamespaceUri.Null, localName);
-        return val is null ? [] : val.Split(' ').Select(s => ResolveQName(s, element)).ToList();
+        var list = new List<StructuredQName>();
+        if (val is not null)
+        {
+            foreach (var s in val.Split(' '))
+            {
+                list.Add(ResolveQName(s, element));
+            }
+        }
+        return list;
     }
 
     private static StructuredQName ResolveQName(string val, INodeInfo element)
@@ -1705,8 +1766,17 @@ internal partial class PackageLoaderHE : IPackageLoader
 
     // The nearest binding of a variable, from the top of the stack down (a .NET Stack
     // enumerates from the top).
-    private static ILocalBinding? FindLocalBinding(Stack<ILocalBinding> locals, StructuredQName name) =>
-        locals.FirstOrDefault(b => b.VariableQName.Equals(name));
+    private static ILocalBinding? FindLocalBinding(Stack<ILocalBinding> locals, StructuredQName name)
+    {
+        foreach (var b in locals)
+        {
+            if (b.VariableQName.Equals(name))
+            {
+                return b;
+            }
+        }
+        return null;
+    }
 
     /// <summary>The expressions of an element's element children.</summary>
     /// <param name="loader">The loader.</param>
@@ -1717,7 +1787,12 @@ internal partial class PackageLoaderHE : IPackageLoader
         {
             throw new ArgumentNullException(nameof(loader));
         }
-        return Children(element).Select(c => loader.LoadExpression(c)!).ToList();
+        var list = new List<Expression>();
+        foreach (var c in Children(element))
+        {
+            list.Add(loader.LoadExpression(c)!);
+        }
+        return list;
     }
 
     /// <summary>The expressions of an element's element children.</summary>
@@ -1827,6 +1902,18 @@ internal partial class PackageLoaderHE : IPackageLoader
     }
 
     // Java Integer.parseInt.
+    private static bool IsAsciiDigits(string s)
+    {
+        foreach (var c in s)
+        {
+            if (c is < '0' or > '9')
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static int JavaParseInt(string s) =>
         int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var v)
             ? v

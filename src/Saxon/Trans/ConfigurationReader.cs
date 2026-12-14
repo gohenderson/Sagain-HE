@@ -388,7 +388,10 @@ public class ConfigurationReader : IReceiver
 
     private void ReportUnrecognized(Dictionary<string, string> props, string element)
     {
-        foreach (var name in props.Keys.OrderBy(k => k, StringComparer.Ordinal))
+        var names = new string[props.Count];
+        props.Keys.CopyTo(names, 0);
+        Array.Sort(names, StringComparer.Ordinal);
+        foreach (var name in names)
         {
             if (name != "#element")
             {

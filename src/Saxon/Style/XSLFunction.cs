@@ -604,8 +604,21 @@ internal sealed class XSLFunction : StyleElement, IStylesheetComponent
     }
 
     /// <summary>The declared types of the parameters.</summary>
-    public SequenceType[] ArgumentTypes =>
-        Children().OfType<XSLLocalParam>().Select(p => p.RequiredType).ToArray();
+    public SequenceType[] ArgumentTypes
+    {
+        get
+        {
+            var types = new List<SequenceType>();
+            foreach (var node in Children())
+            {
+                if (node is XSLLocalParam param)
+                {
+                    types.Add(param.RequiredType);
+                }
+            }
+            return types.ToArray();
+        }
+    }
 
     /// <summary>The compiled function, made (without its body) the first time it is asked for.</summary>
     public UserFunction CompiledFunction

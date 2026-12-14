@@ -63,7 +63,17 @@ public class StylesheetPackage : PackageData
 
     /// <summary>Whether this package uses another, directly or indirectly.</summary>
     /// <param name="pack">The other package.</param>
-    public bool Contains(StylesheetPackage pack) => _usedPackages.Any(p => p == pack || p.Contains(pack));
+    public bool Contains(StylesheetPackage pack)
+    {
+        foreach (var p in _usedPackages)
+        {
+            if (p == pack || p.Contains(pack))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <summary>Sets the XSLT version, times ten.</summary>
     /// <param name="version">The version.</param>
@@ -633,8 +643,21 @@ public class StylesheetPackage : PackageData
         }
     }
 
-    private bool MayCreateSecondaryResultDocuments() =>
-        CreatesSecondaryResultDocuments || _usedPackages.Any(p => p.MayCreateSecondaryResultDocuments());
+    private bool MayCreateSecondaryResultDocuments()
+    {
+        if (CreatesSecondaryResultDocuments)
+        {
+            return true;
+        }
+        foreach (var p in _usedPackages)
+        {
+            if (p.MayCreateSecondaryResultDocuments())
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <summary>The abstract components of the package.</summary>
     public IReadOnlyDictionary<SymbolicName, Component> AbstractComponents => _abstractComponents;

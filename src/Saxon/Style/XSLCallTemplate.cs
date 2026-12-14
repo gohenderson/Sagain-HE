@@ -97,15 +97,30 @@ internal class XSLCallTemplate : StyleElement
         var declaredParams = _template!.LocalParamDetails;
         foreach (var param in declaredParams)
         {
-            if (param.IsRequired && !param.IsTunnel &&
-                !Children().OfType<XSLWithParam>().Any(wp => wp.VariableQName.Equals(param.Name)))
+            if (param.IsRequired && !param.IsTunnel)
             {
-                CompileError("No value supplied for required parameter " +
-                             Err.Wrap(param.Name.DisplayName, Err.Variable), "XTSE0690");
+                var ok = false;
+                foreach (var withParam in Children())
+                {
+                    if (withParam is XSLWithParam wp && wp.VariableQName.Equals(param.Name))
+                    {
+                        ok = true;
+                        break;
+                    }
+                }
+                if (!ok)
+                {
+                    CompileError("No value supplied for required parameter " +
+                                 Err.Wrap(param.Name.DisplayName, Err.Variable), "XTSE0690");
+                }
             }
         }
-        foreach (var withParam in Children().OfType<XSLWithParam>())
+        foreach (var childNode in Children())
         {
+            if (childNode is not XSLWithParam withParam)
+            {
+                continue;
+            }
             if (withParam.IsTunnelParam)
             {
                 continue;
