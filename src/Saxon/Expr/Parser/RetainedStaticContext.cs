@@ -1,9 +1,10 @@
-// Ported from net/sf/saxon/expr/parser/RetainedStaticContext.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/parser/RetainedStaticContext.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
 
@@ -16,11 +17,12 @@ namespace Saxon.Expr.Parser;
 /// </summary>
 /// <remarks>
 /// Not ported: the imported schema (<c>setImportedSchema</c>, <c>getImportedSchema</c>,
-/// <c>getImportedSchemaRoleName</c>: Saxon-EE). Not ported yet: <c>getStaticBaseUri()</c> as a
-/// <c>java.net.URI</c> (<see cref="StaticBaseUriString"/> is the string).
+/// <c>getImportedSchemaRoleName</c>: Saxon-EE). The Java's <c>java.net.URI</c> is the internal
+/// <c>JavaUri</c>, so <see cref="GetStaticBaseUri"/> is internal.
 /// </remarks>
 public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStaticContext>
 {
+    private JavaUri? _staticBaseUri;
     private INamespaceResolver _namespaces;
     private NamespaceUri? _defaultElementNamespace;
 
@@ -52,7 +54,18 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
         }
         Configuration = sc.Configuration;
         PackageData = sc.PackageData;
-        StaticBaseUriString = sc.StaticBaseUri;
+        if (sc.StaticBaseUri is not null)
+        {
+            StaticBaseUriString = sc.StaticBaseUri;
+            try
+            {
+                _staticBaseUri = ExpressionTool.GetBaseUri(sc, null, true);
+            }
+            catch (Trans.XPathException)
+            {
+                _staticBaseUri = null;
+            }
+        }
         DefaultCollationName = sc.DefaultCollationName;
         _defaultElementNamespace = sc.DefaultElementNamespace;
         IsBackwardsCompatibility = sc.IsInBackwardsCompatibleMode;
@@ -78,8 +91,32 @@ public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStat
             if (value is not null)
             {
                 field = value;
+                try
+                {
+                    _staticBaseUri = new JavaUri(value);
+                }
+                catch (FormatException)
+                {
+                    _staticBaseUri = null;
+                }
             }
         }
+    }
+
+    /// <summary>The static base URI as a URI.</summary>
+    /// <returns>The static base URI, or null if it isn't known.</returns>
+    /// <exception cref="Trans.XPathException">The static base URI isn't a valid URI.</exception>
+    internal JavaUri? GetStaticBaseUri()
+    {
+        if (_staticBaseUri is null)
+        {
+            if (string.IsNullOrEmpty(StaticBaseUriString))
+            {
+                return null;
+            }
+            throw new Trans.XPathException("Supplied static base URI " + StaticBaseUriString + " is not a valid URI");
+        }
+        return _staticBaseUri;
     }
 
     /// <summary>The default collation's URI.</summary>

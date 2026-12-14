@@ -76,7 +76,7 @@ internal static class NodeInfoDefaults
         return atts;
     }
 
-    /// <summary>Copies a node to a receiver with the generic <see cref="Navigator.Copy"/>.</summary>
+    /// <summary>Copies a node to a receiver with the generic <see cref="Navigator.Copy(INodeInfo, Event.IReceiver, int, Api.ILocation)"/>.</summary>
     /// <param name="node">The node.</param>
     /// <param name="receiver">The receiver.</param>
     /// <param name="copyOptions">What to copy, as <see cref="CopyOptions"/> flags.</param>

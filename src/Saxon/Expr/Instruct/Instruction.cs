@@ -121,7 +121,7 @@ public abstract class Instruction : Expression
     /// <param name="output">The outputter.</param>
     /// <param name="context">The dynamic context.</param>
     /// <exception cref="Trans.XPathException">A dynamic error.</exception>
-    public void Process(IOutputter output, IXPathContext context)
+    public override void Process(IOutputter output, IXPathContext context)
     {
         try
         {

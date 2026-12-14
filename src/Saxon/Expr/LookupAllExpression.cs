@@ -81,7 +81,7 @@ internal class LookupAllExpression : UnaryExpression
         }
         if (BaseExpression is Literal)
         {
-            return Literal.MakeLiteral(SequenceTool.ToGroundedValue(Iterate(visitor.StaticContext.MakeEarlyEvaluationContext())));
+            return Literal.MakeLiteral(SequenceTool.ToGroundedValue(Iterate(visitor.MakeDynamicContext())));
         }
         return this;
     }
@@ -96,7 +96,7 @@ internal class LookupAllExpression : UnaryExpression
         Operand.Optimize(visitor, contextInfo);
         if (BaseExpression is Literal)
         {
-            return Literal.MakeLiteral(SequenceTool.ToGroundedValue(Iterate(visitor.StaticContext.MakeEarlyEvaluationContext())));
+            return Literal.MakeLiteral(SequenceTool.ToGroundedValue(Iterate(visitor.MakeDynamicContext())));
         }
 
         // See W3C bug 30228. In the interests of keeping certain tests streamable, we do a rewrite of [A,B,C]?*

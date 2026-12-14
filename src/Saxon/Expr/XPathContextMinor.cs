@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/expr/XPathContextMinor.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/XPathContextMinor.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -16,7 +16,7 @@ namespace Saxon.Expr;
 /// context's. See <see cref="IXPathContext"/>.
 /// </summary>
 /// <remarks>
-/// Not ported yet: <c>getErrorReporter</c>. Not ported: thread managers
+/// Not ported: thread managers
 /// (<c>trackFocusMultithreaded</c>, <c>getThreadManager</c>, <c>waitForChildThreads</c>:
 /// multithreading, Saxon-EE). The Java's cached <c>last()</c>, a <c>LastValue</c>, is an
 /// <c>int?</c> here (Java override not needed: <c>LastValue</c>, a nullable int does it).
@@ -218,6 +218,9 @@ public class XPathContextMinor : IXPathContext
     /// <inheritdoc/>
     public virtual Lib.IResourceResolver? ResourceResolver =>
         Caller is not null ? Caller.ResourceResolver : _controller?.ResourceResolver;
+
+    /// <inheritdoc/>
+    public virtual Lib.IErrorReporter ErrorReporter => Caller!.ErrorReporter;
 
     /// <inheritdoc/>
     public virtual Sort.IGroupIterator? CurrentGroupIterator => MajorContext.CurrentGroupIterator;

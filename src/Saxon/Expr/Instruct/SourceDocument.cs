@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/expr/instruct/SourceDocument.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/instruct/SourceDocument.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -30,7 +30,7 @@ namespace Saxon.Expr.Instruct;
 /// stripping rule and the accumulators, given to the constructor; the other options exported
 /// (line numbering, attribute defaults, DTD validation, XInclude) are the configuration's.
 /// Not ported: <c>setUsedAccumulators</c> (the <see cref="Accumulators"/> setter, which the SEF
-/// loader uses, does the same). Not ported yet: <c>push</c> (push evaluation).
+/// loader uses, does the same).
 /// </remarks>
 internal class SourceDocument : Instruction
 {
@@ -149,6 +149,22 @@ internal class SourceDocument : Instruction
             controller.AccumulatorManager.SetApplicableAccumulators(doc.TreeInfo, Accumulators);
         }
         return doc;
+    }
+
+    /// <summary>Evaluates the instruction in push mode.</summary>
+    /// <param name="output">The destination for the result.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <exception cref="XPathException">A dynamic error.</exception>
+    public void Push(Event.IOutputter output, IXPathContext context)
+    {
+        var href = Href.EvaluateAsString(context).ToString();
+        var doc = ReadDocument(href, context);
+        if (doc is not null)
+        {
+            var c2 = context.NewMinorContext();
+            c2.CurrentIterator = new ManualIterator(doc);
+            Body.Process(output, c2);
+        }
     }
 
     private sealed class SourceDocumentElaborator : PushElaborator

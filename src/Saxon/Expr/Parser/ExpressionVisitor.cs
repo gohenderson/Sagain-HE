@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/expr/parser/ExpressionVisitor.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/parser/ExpressionVisitor.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -13,7 +13,7 @@ namespace Saxon.Expr.Parser;
 /// guarding against too deep a recursion.
 /// </summary>
 /// <remarks>
-/// Not ported yet: <c>makeDynamicContext</c> (the early evaluation context). Not ported: the
+/// Not ported: the
 /// target edition (<c>getTargetEdition</c>) and the schema for type checking
 /// (<c>setSchemaForTypeChecking</c>, <c>getSchemaForTypeChecking</c>): Saxon-EE.
 /// </remarks>
@@ -63,6 +63,12 @@ public class ExpressionVisitor
             StaticContext.IssueWarning(message, errorCode, locator);
         }
     }
+
+    /// <summary>
+    /// Makes a dynamic context for evaluating constant subexpressions early.
+    /// </summary>
+    /// <returns>A dynamic evaluation context.</returns>
+    public IXPathContext MakeDynamicContext() => StaticContext.MakeEarlyEvaluationContext();
 
     /// <summary>The optimizer, with the static context's optimizer options.</summary>
     public Optimizer ObtainOptimizer() =>

@@ -17,9 +17,7 @@ namespace Saxon.Expr.Parser;
 /// <remarks>
 /// Not ported: the helpers for XQuery Update (<c>isNotAllowedInUpdatingContext</c>) and
 /// streaming (<c>clearStreamabilityData</c>); <c>markTailFunctionCalls</c>, a wrapper for
-/// <see cref="Expression.MarkTailFunctionCalls"/>, which callers use directly; and
-/// <c>getBaseURI</c> and <c>getCurrentDirectory</c>, which only the unported
-/// <c>RetainedStaticContext.getStaticBaseUri</c> uses. Nothing in Saxon-HE calls <c>containsLocalParam</c>,
+/// <see cref="Expression.MarkTailFunctionCalls"/>, which callers use directly. Nothing in Saxon-HE calls <c>containsLocalParam</c>,
 /// <c>containsSubexpression</c>, <c>computeEvaluationModesForUserFunctionCalls</c>,
 /// <c>hasTwoOrMoreOperands</c> or <c>indent</c>, and
 /// <c>validateTree</c> is a debugging aid, so they aren't ported either.
@@ -1294,6 +1292,74 @@ internal static class ExpressionTool
             expr.ResetLocalStaticProperties();
         }
         return found;
+    }
+
+    /// <summary>The current directory, as a URI ending in "/".</summary>
+    /// <returns>The current directory's URI, or null if it can't be found.</returns>
+    public static string? GetCurrentDirectory()
+    {
+        string dir;
+        try
+        {
+            dir = Environment.CurrentDirectory;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return null;
+        }
+        if (!dir.EndsWith("/", StringComparison.Ordinal))
+        {
+            dir += '/';
+        }
+        return Resource.JavaFile.ToUri(dir);
+    }
+
+    /// <summary>
+    /// The base URI of an expression, kept on the expression tree for when it's evaluated: the
+    /// static context's base URI, or the current directory if it has none.
+    /// </summary>
+    /// <param name="env">The static context.</param>
+    /// <param name="locator">Where the expression is, for an error message.</param>
+    /// <param name="fail">Whether to throw when the base URI isn't a valid URI; otherwise null is
+    /// returned.</param>
+    /// <returns>The base URI, or null.</returns>
+    /// <exception cref="XPathException">The base URI isn't a valid URI, and <paramref name="fail"/> is true.</exception>
+    public static JavaUri? GetBaseUri(IStaticContext env, Api.ILocation? locator, bool fail)
+    {
+        JavaUri? expressionBaseUri = null;
+        string? @base = null;
+        try
+        {
+            @base = env.StaticBaseUri;
+            if (@base is null)
+            {
+                @base = GetCurrentDirectory();
+            }
+            if (!string.IsNullOrEmpty(@base))
+            {
+                expressionBaseUri = new JavaUri(@base!);
+            }
+        }
+        catch (FormatException)
+        {
+            // perhaps escaping special characters will fix the problem
+            var esc = IriToUri.DoIriToUri(Str.StringView.Tidy(@base!)).ToString();
+            try
+            {
+                expressionBaseUri = new JavaUri(esc);
+            }
+            catch (FormatException)
+            {
+                // don't fail unless the base URI is actually needed (it usually isn't)
+                expressionBaseUri = null;
+            }
+            if (expressionBaseUri is null && fail)
+            {
+                throw new XPathException("The base URI " + Err.Wrap(env.StaticBaseUri, Err.Uri) +
+                                         " is not a valid URI").WithLocation(locator);
+            }
+        }
+        return expressionBaseUri;
     }
 
     /// <summary>The expression's display form, in parentheses if it has operands.</summary>

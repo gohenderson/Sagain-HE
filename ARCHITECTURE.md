@@ -754,8 +754,7 @@ Shape (idiomatic .NET, same behaviour):
   it has a name but isn't in the tables of principal node kinds and isn't found by
   `GetAxisNumber`.
 
-Not ported yet: `NodeInfo.deliver` and `asActiveSource`, `Navigator.copy` to an `Outputter`,
-and the controller's remembered numbers for `Navigator.getNumberSimple`. Not ported: the
+Not ported yet: `NodeInfo.deliver` and `asActiveSource`. Not ported: the
 schema-aware parts of `NamedXNodeType` (list types, simple content, anonymous types: Saxon-HE
 has no schema processor, so only built-in types reach them).
 
@@ -1013,8 +1012,8 @@ Shape (idiomatic .NET, same behaviour):
 - `deep-equal()`: the Java's `SaxonDeepEqual` (Saxon's own flags-driven deep equality, and
   the `deepEquals` method of function items that goes with it) isn't ported: only the DOM
   wrapper uses it. Nor are XPath 4.0's JNodes. The
-  `debug` option's explanations go to the standard error stream, where the Java reports them
-  as warnings to an error reporter.
+  `debug` option's explanations are reported as warnings to the dynamic context's error
+  reporter, as in the Java.
 - `format-number` ports the Java's own `adjustToDecimal` and `SubPicture`, not the
   replacements its `@CSharpReplaceBody` annotations name for Saxonica's .NET build, so doubles
   are formatted as the Java formats them. `DecimalSymbols.Property` is the top-level enum

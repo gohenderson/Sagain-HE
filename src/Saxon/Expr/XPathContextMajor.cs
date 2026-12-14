@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/expr/XPathContextMajor.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/XPathContextMajor.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -16,8 +16,7 @@ namespace Saxon.Expr;
 /// <see cref="IXPathContext"/>.
 /// </summary>
 /// <remarks>
-/// Not ported yet: <c>getErrorReporter</c> and <c>setErrorReporter</c> (the controller's
-/// <c>ErrorReporter</c> is used). Not ported: thread managers (<c>ThreadManager</c>,
+/// Not ported: thread managers (<c>ThreadManager</c>,
 /// <c>getThreadManager</c>, <c>createThreadManager</c>, <c>waitForChildThreads</c>:
 /// multithreading, Saxon-EE), and <c>resetParameterValues</c>, which nothing in Saxon-HE calls
 /// (tail calls use <see cref="RequestTailCall"/>).
@@ -77,6 +76,7 @@ public class XPathContextMajor : XPathContextMinor
         };
         c.StackFrame = StackFrame;
         c._currentException = _currentException;
+        c._errorReporter = _errorReporter;
         c._resourceResolver = _resourceResolver;
         c.CurrentOutputUri = CurrentOutputUri;
         c.TemporaryOutputState = TemporaryOutputState;
@@ -102,6 +102,7 @@ public class XPathContextMajor : XPathContextMinor
         c.Last = prev.CachedLast;
         c.StackFrame = prev.StackFrame;
         c._currentException = p._currentException;
+        c._errorReporter = p._errorReporter;
         c._resourceResolver = p._resourceResolver;
         c.CurrentOutputUri = prev.CurrentOutputUri;
         c.TemporaryOutputState = prev.TemporaryOutputState;
@@ -136,6 +137,16 @@ public class XPathContextMajor : XPathContextMinor
     /// null for the controller's. (Java <c>setResourceResolver()</c>.)</summary>
     /// <param name="resolver">The resolver, or null.</param>
     public void SetResourceResolver(Lib.IResourceResolver? resolver) => _resourceResolver = resolver;
+
+    private Lib.IErrorReporter? _errorReporter;
+
+    /// <summary>Sets the error reporter for this context and the contexts made from it, or null
+    /// for the controller's. (Java <c>setErrorReporter()</c>.)</summary>
+    /// <param name="reporter">The error reporter, or null.</param>
+    public void SetErrorReporter(Lib.IErrorReporter? reporter) => _errorReporter = reporter;
+
+    /// <inheritdoc/>
+    public override Lib.IErrorReporter ErrorReporter => _errorReporter ?? Controller!.ErrorReporter;
 
     /// <inheritdoc/>
     public override Sort.IGroupIterator? CurrentGroupIterator => _currentGroupIterator;

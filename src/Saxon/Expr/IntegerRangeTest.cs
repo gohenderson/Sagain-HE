@@ -77,7 +77,7 @@ internal sealed class IntegerRangeTest : Expression
         }
         if (Min is Literal && Max is Literal && Value is Literal)
         {
-            return Literal.MakeLiteral((BooleanValue)EvaluateItem(visitor.StaticContext.MakeEarlyEvaluationContext()));
+            return Literal.MakeLiteral((BooleanValue)EvaluateItem(visitor.MakeDynamicContext()));
         }
         return this;
     }

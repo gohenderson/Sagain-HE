@@ -168,7 +168,7 @@ internal class NumberSequenceFormatter : Expression
         OptimizeChildren(visitor, contextInfo);
         if (HasFixedOperands())
         {
-            var val = EvaluateItem(visitor.StaticContext.MakeEarlyEvaluationContext())!;
+            var val = EvaluateItem(visitor.MakeDynamicContext())!;
             var literal = new StringLiteral((StringValue)val);
             ExpressionTool.CopyLocationInfo(this, literal);
             return literal;

@@ -21,7 +21,7 @@ namespace Saxon.Sxpath;
 /// </summary>
 /// <remarks>
 /// Not ported yet: <c>getCollectionFinder</c>, <c>setCollectionFinder</c>,
-/// <c>getErrorReporter</c>, <c>setErrorReporter</c>, <c>getUnparsedTextURIResolver</c> and
+/// <c>getUnparsedTextURIResolver</c> and
 /// <c>setUnparsedTextURIResolver</c>.
 /// </remarks>
 public class XPathDynamicContext
@@ -133,6 +133,16 @@ public class XPathDynamicContext
     {
         get => _contextObject.ResourceResolver;
         set => _contextObject.SetResourceResolver(value);
+    }
+
+    /// <summary>
+    /// The error reporter, set on this context alone; on get, the controller's if none is set
+    /// here, which in turn defaults to the configuration's.
+    /// </summary>
+    public Lib.IErrorReporter ErrorReporter
+    {
+        get => _contextObject.ErrorReporter;
+        set => _contextObject.SetErrorReporter(value);
     }
 
     /// <summary>Checks that every external variable has a value.</summary>

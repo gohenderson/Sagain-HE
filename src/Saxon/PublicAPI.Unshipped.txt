@@ -1768,6 +1768,7 @@ Saxon.Expr.IXPathContext.CurrentOutputUri.get -> string?
 Saxon.Expr.IXPathContext.CurrentOutputUri.set -> void
 Saxon.Expr.IXPathContext.CurrentRegexIterator.get -> Saxon.Regex.IRegexIterator?
 Saxon.Expr.IXPathContext.CurrentTemplateRule.get -> Saxon.Trans.Rules.Rule?
+Saxon.Expr.IXPathContext.ErrorReporter.get -> Saxon.Lib.IErrorReporter!
 Saxon.Expr.IXPathContext.EvaluateLocalVariable(int slotNumber) -> Saxon.Om.ISequence?
 Saxon.Expr.IXPathContext.GetLast() -> int
 Saxon.Expr.IXPathContext.GetTargetComponent(int bindingSlot) -> Saxon.Expr.Component?
@@ -1957,7 +1958,6 @@ Saxon.Expr.Instruct.ITailCall.ProcessLeavingTail() -> Saxon.Expr.Instruct.ITailC
 Saxon.Expr.Instruct.Instruction
 Saxon.Expr.Instruct.Instruction.Instruction() -> void
 Saxon.Expr.Instruct.Instruction.IsXslt.get -> bool
-Saxon.Expr.Instruct.Instruction.Process(Saxon.Event.IOutputter! output, Saxon.Expr.IXPathContext! context) -> void
 Saxon.Expr.Instruct.Instruction.SomeOperandCreatesNewNodes() -> bool
 Saxon.Expr.Instruct.LocalParam
 Saxon.Expr.Instruct.LocalParam.AddReference(Saxon.Expr.VariableReference! reference, bool isLoopingReference) -> void
@@ -2278,6 +2278,7 @@ Saxon.Expr.Parser.ExpressionVisitor.IsOptimizeForStreaming.set -> void
 Saxon.Expr.Parser.ExpressionVisitor.IsSuppressWarnings.get -> bool
 Saxon.Expr.Parser.ExpressionVisitor.IsSuppressWarnings.set -> void
 Saxon.Expr.Parser.ExpressionVisitor.IssueWarning(string! message, string? errorCode, Saxon.Api.ILocation? locator) -> void
+Saxon.Expr.Parser.ExpressionVisitor.MakeDynamicContext() -> Saxon.Expr.IXPathContext!
 Saxon.Expr.Parser.ExpressionVisitor.ObtainOptimizer() -> Saxon.Expr.Parser.Optimizer!
 Saxon.Expr.Parser.ExpressionVisitor.StaticContext.get -> Saxon.Expr.IStaticContext!
 Saxon.Expr.Parser.ExpressionVisitor.StaticContext.set -> void
@@ -2521,6 +2522,7 @@ Saxon.Expr.XPathContextMajor.SetCurrentMergeGroupIterator(Saxon.Expr.Sort.MergeG
 Saxon.Expr.XPathContextMajor.SetCurrentMode(Saxon.Expr.Component.M? mode) -> void
 Saxon.Expr.XPathContextMajor.SetCurrentRegexIterator(Saxon.Regex.IRegexIterator? iterator) -> void
 Saxon.Expr.XPathContextMajor.SetCurrentTemplateRule(Saxon.Trans.Rules.Rule? rule) -> void
+Saxon.Expr.XPathContextMajor.SetErrorReporter(Saxon.Lib.IErrorReporter? reporter) -> void
 Saxon.Expr.XPathContextMajor.SetLocalParameters(Saxon.Expr.Instruct.ParameterSet? localParameters) -> void
 Saxon.Expr.XPathContextMajor.SetResourceResolver(Saxon.Lib.IResourceResolver? resolver) -> void
 Saxon.Expr.XPathContextMajor.SetStackFrame(Saxon.Expr.Instruct.SlotManager? map, Saxon.Om.ISequence?[]! variables) -> void
@@ -4370,6 +4372,8 @@ Saxon.Sxpath.WarningHandler
 Saxon.Sxpath.XPathDynamicContext
 Saxon.Sxpath.XPathDynamicContext.CheckExternalVariables(Saxon.Expr.Instruct.SlotManager! stackFrameMap, int numberOfExternals) -> void
 Saxon.Sxpath.XPathDynamicContext.ContextItem.get -> Saxon.Om.IItem?
+Saxon.Sxpath.XPathDynamicContext.ErrorReporter.get -> Saxon.Lib.IErrorReporter!
+Saxon.Sxpath.XPathDynamicContext.ErrorReporter.set -> void
 Saxon.Sxpath.XPathDynamicContext.ResourceResolver.get -> Saxon.Lib.IResourceResolver?
 Saxon.Sxpath.XPathDynamicContext.ResourceResolver.set -> void
 Saxon.Sxpath.XPathDynamicContext.SetContextItem(Saxon.Om.IItem! item) -> void
@@ -6529,6 +6533,7 @@ override Saxon.Expr.Instruct.Instruction.IsInstruction.get -> bool
 override Saxon.Expr.Instruct.Instruction.ItemType.get -> Saxon.Type.IItemType!
 override Saxon.Expr.Instruct.Instruction.Iterate(Saxon.Expr.IXPathContext! context) -> Saxon.Om.ISequenceIterator!
 override Saxon.Expr.Instruct.Instruction.NetCost.get -> int
+override Saxon.Expr.Instruct.Instruction.Process(Saxon.Event.IOutputter! output, Saxon.Expr.IXPathContext! context) -> void
 override Saxon.Expr.Instruct.LocalParam.Cardinality.get -> int
 override Saxon.Expr.Instruct.LocalParam.Copy(Saxon.Expr.Parser.RebindingMap! rebindings) -> Saxon.Expr.Expression!
 override Saxon.Expr.Instruct.LocalParam.Export(Saxon.Trace.ExpressionPresenter! output) -> void
@@ -6685,6 +6690,7 @@ override Saxon.Expr.XPathContextMajor.CurrentMergeGroupIterator.get -> Saxon.Exp
 override Saxon.Expr.XPathContextMajor.CurrentMode.get -> Saxon.Expr.Component.M?
 override Saxon.Expr.XPathContextMajor.CurrentRegexIterator.get -> Saxon.Regex.IRegexIterator?
 override Saxon.Expr.XPathContextMajor.CurrentTemplateRule.get -> Saxon.Trans.Rules.Rule?
+override Saxon.Expr.XPathContextMajor.ErrorReporter.get -> Saxon.Lib.IErrorReporter!
 override Saxon.Expr.XPathContextMajor.GetTargetComponent(int bindingSlot) -> Saxon.Expr.Component?
 override Saxon.Expr.XPathContextMajor.LocalParameters.get -> Saxon.Expr.Instruct.ParameterSet?
 override Saxon.Expr.XPathContextMajor.NewContext() -> Saxon.Expr.XPathContextMajor!
@@ -8599,6 +8605,7 @@ virtual Saxon.Expr.Expression.NetCost.get -> int
 virtual Saxon.Expr.Expression.ObjectName.get -> Saxon.Om.StructuredQName?
 virtual Saxon.Expr.Expression.Operands() -> System.Collections.Generic.IEnumerable<Saxon.Expr.Operand!>!
 virtual Saxon.Expr.Expression.Optimize(Saxon.Expr.Parser.ExpressionVisitor! visitor, Saxon.Expr.Parser.ContextItemStaticInfo! contextInfo) -> Saxon.Expr.Expression!
+virtual Saxon.Expr.Expression.Process(Saxon.Event.IOutputter! output, Saxon.Expr.IXPathContext! context) -> void
 virtual Saxon.Expr.Expression.ResetLocalStaticProperties() -> void
 virtual Saxon.Expr.Expression.ScopingExpression.get -> Saxon.Expr.Expression?
 virtual Saxon.Expr.Expression.SetFiltered(bool filtered) -> void
@@ -8678,6 +8685,7 @@ virtual Saxon.Expr.XPathContextMinor.CurrentMergeGroupIterator.get -> Saxon.Expr
 virtual Saxon.Expr.XPathContextMinor.CurrentMode.get -> Saxon.Expr.Component.M?
 virtual Saxon.Expr.XPathContextMinor.CurrentRegexIterator.get -> Saxon.Regex.IRegexIterator?
 virtual Saxon.Expr.XPathContextMinor.CurrentTemplateRule.get -> Saxon.Trans.Rules.Rule?
+virtual Saxon.Expr.XPathContextMinor.ErrorReporter.get -> Saxon.Lib.IErrorReporter!
 virtual Saxon.Expr.XPathContextMinor.GetTargetComponent(int bindingSlot) -> Saxon.Expr.Component?
 virtual Saxon.Expr.XPathContextMinor.LocalParameters.get -> Saxon.Expr.Instruct.ParameterSet?
 virtual Saxon.Expr.XPathContextMinor.NewContext() -> Saxon.Expr.XPathContextMajor!
