@@ -1,0 +1,333 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <key name='Q{}k2'
+        line='1'
+        module='file:/sef/functions-keys.xsl'
+        binds=''
+        flags='u'>
+      <p.venn op='union'>
+         <p.nodeTest test='NE nQ{}a'/>
+         <p.nodeTest test='NE nQ{}b'/>
+      </p.venn>
+      <attVal baseUri='file:/sef/functions-keys.xsl'
+              ns='f=urn:f xs=~ xsl=~'
+              line='1'
+              name='Q{}k'/>
+   </key>
+   <key name='Q{}k'
+        line='1'
+        module='file:/sef/functions-keys.xsl'
+        binds=''
+        flags='u'>
+      <p.nodeTest test='NE nQ{}a'/>
+      <attVal baseUri='file:/sef/functions-keys.xsl'
+              ns='f=urn:f xs=~ xsl=~'
+              line='1'
+              name='Q{}id'/>
+   </key>
+   <co id='0' vis='PRIVATE' binds=''>
+      <function name='Q{urn:f}priv'
+                line='1'
+                module='file:/sef/functions-keys.xsl'
+                flags='pmU'
+                as='*'
+                slots='1'>
+         <arg name='Q{}m' as='1FM'/>
+         <lookup role='body'
+                 baseUri='file:/sef/functions-keys.xsl'
+                 ns='f=urn:f xs=~ xsl=~'
+                 line='1'>
+            <varRef name='Q{}m' slot='0'/>
+            <str val='a'/>
+         </lookup>
+      </function>
+   </co>
+   <co id='1' binds='1'>
+      <function name='Q{urn:f}sq'
+                line='1'
+                module='file:/sef/functions-keys.xsl'
+                flags='pU'
+                as='1ADI'
+                slots='1'>
+         <arg name='Q{}n' as='1ADI'/>
+         <choose role='body'
+                 baseUri='file:/sef/functions-keys.xsl'
+                 ns='f=urn:f xs=~ xsl=~'
+                 line='1'>
+            <vc op='le' onEmpty='0'>
+               <varRef name='Q{}n' slot='0'/>
+               <int val='0'/>
+            </vc>
+            <int val='0'/>
+            <true/>
+            <arith op='+' calc='i+i'>
+               <arith op='*' calc='i*i'>
+                  <varRef name='Q{}n' slot='0'/>
+                  <varRef name='Q{}n' slot='0'/>
+               </arith>
+               <ufCall name='Q{urn:f}sq' tailCall='false' bSlot='0'>
+                  <arith op='-' calc='i-i'>
+                     <varRef name='Q{}n' slot='0'/>
+                     <int val='1'/>
+                  </arith>
+               </ufCall>
+            </arith>
+         </choose>
+      </function>
+   </co>
+   <co id='2' binds='2'>
+      <function name='Q{urn:f}tail'
+                line='1'
+                module='file:/sef/functions-keys.xsl'
+                flags='pU'
+                as='1ADI'
+                slots='2'>
+         <arg name='Q{}n' as='1ADI'/>
+         <arg name='Q{}acc' as='1ADI'/>
+         <tailCallLoop role='body'
+                       baseUri='file:/sef/functions-keys.xsl'
+                       ns='f=urn:f xs=~ xsl=~'
+                       line='1'>
+            <choose>
+               <vc op='eq' onEmpty='0'>
+                  <varRef name='Q{}n' slot='0'/>
+                  <int val='0'/>
+               </vc>
+               <varRef name='Q{}acc' slot='1'/>
+               <true/>
+               <ufCall name='Q{urn:f}tail' tailCall='self' bSlot='0'>
+                  <arith op='-' calc='i-i'>
+                     <varRef name='Q{}n' slot='0'/>
+                     <int val='1'/>
+                  </arith>
+                  <arith op='+' calc='i+i'>
+                     <varRef name='Q{}acc' slot='1'/>
+                     <varRef name='Q{}n' slot='0'/>
+                  </arith>
+               </ufCall>
+            </choose>
+         </tailCallLoop>
+      </function>
+   </co>
+   <co id='3' binds='1 0 2 1 4'>
+      <mode onNo='TC' flags='dW' useAcc='Q{}acc' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='0'
+                       rank='0'
+                       minImp='0'
+                       slots='0'
+                       matches='ND'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/functions-keys.xsl'>
+            <p.nodeTest role='match' test='ND' flags='t'/>
+            <elem role='action'
+                  baseUri='file:/sef/functions-keys.xsl'
+                  ns='f=urn:f xs=~ xsl=~'
+                  line='1'
+                  name='out'
+                  nsuri=''
+                  flags='V'>
+               <sequence>
+                  <valueOf flags='l'>
+                     <fn role='select' name='string-join'>
+                        <convert from='A' to='AS'>
+                           <data>
+                              <mergeAdj>
+                                 <sequence>
+                                    <slash>
+                                       <fn name='key'>
+                                          <str val='k'/>
+                                          <str val='x'/>
+                                       </fn>
+                                       <fn name='string'>
+                                          <dot type='1N'/>
+                                       </fn>
+                                    </slash>
+                                    <fn name='count'>
+                                       <fn name='key'>
+                                          <str val='k2'/>
+                                          <str val='2'/>
+                                       </fn>
+                                    </fn>
+                                    <ufCall name='Q{urn:f}sq' tailCall='false' bSlot='0'>
+                                       <int val='3'/>
+                                    </ufCall>
+                                    <ufCall name='Q{urn:f}priv' tailCall='false' bSlot='1'>
+                                       <map size='1'>
+                                          <str val='a'/>
+                                          <int val='1'/>
+                                       </map>
+                                    </ufCall>
+                                    <ufCall name='Q{urn:f}tail' tailCall='false' bSlot='2'>
+                                       <int val='1000'/>
+                                       <int val='0'/>
+                                    </ufCall>
+                                    <literal count='2'>
+                                       <str val='3.0'/>
+                                       <true/>
+                                    </literal>
+                                    <fn name='unparsed-entity-uri'>
+                                       <str val='u'/>
+                                    </fn>
+                                 </sequence>
+                              </mergeAdj>
+                           </data>
+                        </convert>
+                        <str val=' '/>
+                     </fn>
+                  </valueOf>
+                  <forEach>
+                     <axis name='descendant' nodeTest='NE nQ{}a'/>
+                     <elem name='n' nsuri='' flags='Vl'>
+                        <valueOf flags='l'>
+                           <fn role='select' name='string-join'>
+                              <convert from='ADI' to='AS'>
+                                 <sequence>
+                                    <fn name='accumulator-before'>
+                                       <str val='acc'/>
+                                    </fn>
+                                    <fn name='accumulator-after'>
+                                       <str val='acc'/>
+                                    </fn>
+                                 </sequence>
+                              </convert>
+                              <str val=' '/>
+                           </fn>
+                        </valueOf>
+                     </elem>
+                  </forEach>
+                  <analyzeString>
+                     <str role='select' val='ab12cd345'/>
+                     <str role='regex' val='([0-9]+)'/>
+                     <str role='flags' val=''/>
+                     <elem role='matching' name='m' nsuri='' flags='V'>
+                        <valueOf flags='l'>
+                           <fn role='select' name='regex-group'>
+                              <int val='1'/>
+                           </fn>
+                        </valueOf>
+                     </elem>
+                     <valueOf role='nonMatching'>
+                        <fn role='select' name='upper-case'>
+                           <dot type='1AS'/>
+                        </fn>
+                     </valueOf>
+                  </analyzeString>
+                  <dynCall ns='array=~ f=urn:f map=~ xs=~ xsl=~'>
+                     <ufRef name='Q{urn:f}sq' arity='1' bSlot='3'/>
+                     <int val='2'/>
+                  </dynCall>
+                  <fn ns='array=~ f=urn:f map=~ xs=~ xsl=~' name='sum'>
+                     <ifCall name='Q{http://www.w3.org/2005/xpath-functions/map}keys' type='*A'>
+                        <map size='2'>
+                           <int val='1'/>
+                           <int val='2'/>
+                           <int val='3'/>
+                           <int val='4'/>
+                        </map>
+                     </ifCall>
+                     <int val='0'/>
+                  </fn>
+                  <ifCall ns='array=~ f=urn:f map=~ xs=~ xsl=~'
+                          name='Q{http://www.w3.org/2005/xpath-functions/array}size'
+                          type='1ADI'>
+                     <array size='3'>
+                        <int val='1'/>
+                        <int val='2'/>
+                        <int val='3'/>
+                     </array>
+                  </ifCall>
+                  <filter ns='array=~ f=urn:f map=~ xs=~ xsl=~' flags='b'>
+                     <range from='1' to='5'/>
+                     <vc op='eq' onEmpty='0'>
+                        <arith op='mod' calc='i%i'>
+                           <dot type='1ADI'/>
+                           <int val='2'/>
+                        </arith>
+                        <int val='0'/>
+                     </vc>
+                  </filter>
+                  <dynCall ns='array=~ f=urn:f map=~ xs=~ xsl=~'>
+                     <ufRef name='Q{http://ns.saxonica.com/anonymous-type}f_1'
+                            arity='1'
+                            bSlot='4'/>
+                     <int val='1'/>
+                  </dynCall>
+               </sequence>
+            </elem>
+         </templateRule>
+      </mode>
+   </co>
+   <co id='4' binds=''>
+      <function name='Q{http://ns.saxonica.com/anonymous-type}f_1'
+                line='0'
+                flags='pU'
+                as='*'
+                slots='1'>
+         <arg name='Q{}x' as='*'/>
+         <arith role='body'
+                baseUri='file:/sef/functions-keys.xsl'
+                ns='array=~ f=urn:f map=~ xs=~ xsl=~'
+                line='1'
+                op='+'
+                calc='a+a'>
+            <cvUntyped to='AO'>
+               <coercer type='?A' diag='1|0||+'>
+                  <varRef name='Q{}x' slot='0'/>
+               </coercer>
+            </cvUntyped>
+            <int val='1'/>
+         </arith>
+      </function>
+   </co>
+   <accumulator name='Q{}acc'
+                line='0'
+                as='1ADI'
+                streamable='0'
+                slots='0'
+                binds=''>
+      <int role='init' val='0'/>
+      <pre slots='0'>
+         <accRule slots='2' rank='0'>
+            <p.nodeTest test='NE nQ{}a'/>
+            <arith baseUri='file:/sef/functions-keys.xsl'
+                   ns='f=urn:f xs=~ xsl=~'
+                   line='1'
+                   op='+'
+                   calc='i+i'>
+               <supplied slot='0' sType='1ADI'/>
+               <int val='1'/>
+            </arith>
+         </accRule>
+      </pre>
+      <post slots='0'>
+         <accRule slots='2' rank='0'>
+            <p.nodeTest test='NE nQ{}b'/>
+            <arith baseUri='file:/sef/functions-keys.xsl'
+                   ns='f=urn:f xs=~ xsl=~'
+                   line='1'
+                   op='+'
+                   calc='i+i'>
+               <supplied slot='0' sType='1ADI'/>
+               <int val='10'/>
+            </arith>
+         </accRule>
+      </post>
+   </accumulator>
+   <output>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ 338592a7?>
+<?Σ2 2ba56d5aedde411ee0c3c40cf18245b4f03c6822bee5c07d031e5c151755cc0d?>

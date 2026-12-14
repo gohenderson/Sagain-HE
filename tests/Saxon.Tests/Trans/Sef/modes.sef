@@ -1,0 +1,230 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds=''>
+      <mode name='Q{}m' onNo='SC' flags='W' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='1.0'
+                       seq='0'
+                       rank='2'
+                       minImp='0'
+                       slots='0'
+                       matches='NE nQ{}a'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/modes.xsl'>
+            <p.nodeTest role='match' test='NE nQ{}a'/>
+            <elem role='action'
+                  baseUri='file:/sef/modes.xsl'
+                  ns='xs=~ xsl=~'
+                  line='1'
+                  name='x'
+                  nsuri=''
+                  flags='V'
+                  namespaces='xs'>
+               <nextMatch flags='i'/>
+            </elem>
+         </templateRule>
+         <templateRule prec='0'
+                       prio='0.5'
+                       seq='3'
+                       rank='1'
+                       minImp='0'
+                       slots='1'
+                       matches='NE nQ{}d'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/modes.xsl'>
+            <p.withUpper role='match' axis='ancestor' upFirst='false'>
+               <p.nodeTest test='NE nQ{}d'/>
+               <p.nodeTest test='NE nQ{}c'/>
+            </p.withUpper>
+            <sequence role='action'
+                      baseUri='file:/sef/modes.xsl'
+                      ns='xs=~ xsl=~'
+                      line='1'>
+               <param name='Q{}w' slot='0' flags='t'>
+                  <str role='select' val=''/>
+                  <supplied role='conversion' slot='0'/>
+               </param>
+               <elem name='dd' nsuri='' flags='V' namespaces='xs'>
+                  <sequence>
+                     <att name='w' flags='l'>
+                        <fn name='string-join'>
+                           <convert from='A' to='AS'>
+                              <data>
+                                 <mergeAdj>
+                                    <varRef name='Q{}w' slot='0'/>
+                                 </mergeAdj>
+                              </data>
+                           </convert>
+                           <str val=' '/>
+                        </fn>
+                     </att>
+                     <applyT flags='ci' bSlot='-1'>
+                        <axis role='select' name='child' nodeTest='N'/>
+                     </applyT>
+                  </sequence>
+               </elem>
+            </sequence>
+         </templateRule>
+         <templateRule prec='0'
+                       prio='0.5'
+                       seq='4'
+                       part='2'
+                       rank='1'
+                       minImp='0'
+                       slots='0'
+                       matches='NE nQ{}b'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/modes.xsl'>
+            <p.withUpper role='match' axis='parent' upFirst='false'>
+               <p.simPos test='NE nQ{}b' pos='2'/>
+               <p.nodeTest test='NE nQ{}r'/>
+            </p.withUpper>
+            <empty role='action'/>
+         </templateRule>
+         <templateRule prec='0'
+                       prio='0.0'
+                       seq='4'
+                       rank='0'
+                       minImp='0'
+                       slots='0'
+                       matches='NE nQ{}h'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/modes.xsl'>
+            <p.nodeTest role='match' test='NE nQ{}h'/>
+            <empty role='action'/>
+         </templateRule>
+         <templateRule prec='0'
+                       prio='0.0'
+                       seq='4'
+                       part='1'
+                       rank='0'
+                       minImp='0'
+                       slots='0'
+                       matches='NP nQ{}p'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/modes.xsl'>
+            <p.nodeTest role='match' test='NP nQ{}p'/>
+            <empty role='action'/>
+         </templateRule>
+      </mode>
+   </co>
+   <co id='1' binds=''>
+      <mode name='Q{}s' onNo='DS' flags='W' patternSlots='0'/>
+   </co>
+   <co id='2' binds='0 1 2 2'>
+      <mode onNo='TC' flags='dW' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='5'
+                       rank='0'
+                       minImp='0'
+                       slots='0'
+                       matches='ND'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/modes.xsl'>
+            <p.nodeTest role='match' test='ND' flags='t'/>
+            <elem role='action'
+                  baseUri='file:/sef/modes.xsl'
+                  ns='xs=~ xsl=~'
+                  line='1'
+                  name='out'
+                  nsuri=''
+                  flags='V'
+                  namespaces='xs'>
+               <sequence>
+                  <applyT mode='Q{}m' flags='i' bSlot='0'>
+                     <axis role='select' name='child' nodeTest='N'/>
+                     <withParam name='Q{}w' flags='t' as='1ADI'>
+                        <int val='1'/>
+                     </withParam>
+                  </applyT>
+                  <applyT mode='Q{}s' bSlot='1'>
+                     <sort role='select'>
+                        <axis role='select' name='descendant' nodeTest='NE nQ{}a'/>
+                        <sortKey comp='DESC|NC11'>
+                           <attVal role='select' name='Q{}k'/>
+                           <str role='order' val='descending'/>
+                           <str role='dataType' val='number'/>
+                           <str role='lang' val=''/>
+                           <str role='caseOrder' val='#default'/>
+                           <str role='stable' val='yes'/>
+                           <str role='collation'
+                                val='http://www.w3.org/2005/xpath-functions/collation/codepoint'/>
+                        </sortKey>
+                     </sort>
+                  </applyT>
+                  <applyT bSlot='2'>
+                     <axis role='select' name='descendant' nodeTest='NE nQ{}a'/>
+                  </applyT>
+               </sequence>
+            </elem>
+         </templateRule>
+         <templateRule prec='0'
+                       prio='1.0'
+                       seq='1'
+                       rank='2'
+                       minImp='0'
+                       slots='0'
+                       matches='NE nQ{}a'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/modes.xsl'>
+            <p.nodeTest role='match' test='NE nQ{}a'/>
+            <elem role='action'
+                  baseUri='file:/sef/modes.xsl'
+                  ns='xs=~ xsl=~'
+                  line='1'
+                  name='x'
+                  nsuri=''
+                  flags='V'
+                  namespaces='xs'>
+               <nextMatch flags='i'/>
+            </elem>
+         </templateRule>
+         <templateRule prec='0'
+                       prio='0.0'
+                       seq='2'
+                       rank='1'
+                       minImp='0'
+                       slots='0'
+                       matches='NE nQ{}a'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/modes.xsl'>
+            <p.nodeTest role='match' test='NE nQ{}a'/>
+            <elem role='action'
+                  baseUri='file:/sef/modes.xsl'
+                  ns='xs=~ xsl=~'
+                  line='1'
+                  name='y'
+                  nsuri=''
+                  flags='V'
+                  namespaces='xs'>
+               <applyT flags='i' bSlot='3'>
+                  <axis role='select' name='child' nodeTest='N'/>
+               </applyT>
+            </elem>
+         </templateRule>
+      </mode>
+   </co>
+   <output>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ 86ff5c8f?>
+<?Σ2 b1f9a8ed9d90fa7df8d4bbd1c3384fc88494297095e05d191eecec712d331707?>

@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds='1 2'>
+      <mode onNo='TC' flags='dW' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='0'
+                       rank='0'
+                       minImp='0'
+                       slots='0'
+                       matches='ND'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/xslt2.xsl'>
+            <p.nodeTest role='match' test='ND' flags='t'/>
+            <elem role='action'
+                  baseUri='file:/sef/xslt2.xsl'
+                  ns='xs=~ xsl=~'
+                  line='1'
+                  name='out'
+                  nsuri=''
+                  flags='V'
+                  namespaces='xs'>
+               <sequence>
+                  <forEach>
+                     <sort>
+                        <axis role='select' name='descendant' nodeTest='NE nQ{}a'/>
+                        <sortKey comp='AtSC|632|http://www.w3.org/2005/xpath-functions/collation/codepoint'>
+                           <check role='select' card='?' diag='4|0|XTTE1020|xsl:sort/select'>
+                              <coercer type='*A' diag='4|0||xsl:sort/select'>
+                                 <dot type='1NE nQ{}a'/>
+                              </coercer>
+                           </check>
+                           <str role='order' val='ascending'/>
+                           <str role='lang' val=''/>
+                           <str role='caseOrder' val='#default'/>
+                           <str role='stable' val='yes'/>
+                           <str role='collation'
+                                val='http://www.w3.org/2005/xpath-functions/collation/codepoint'/>
+                        </sortKey>
+                     </sort>
+                     <valueOf flags='l'>
+                        <convert role='select' from='ADI' to='AS'>
+                           <fn name='position'/>
+                        </convert>
+                     </valueOf>
+                  </forEach>
+                  <callT name='Q{}n' bSlot='0'>
+                     <withParam name='Q{}z' flags='c' as='1ADI'>
+                        <int val='1'/>
+                     </withParam>
+                  </callT>
+                  <callT ns='p=urn:p xs=~ xsl=~' name='Q{urn:p}m' bSlot='1'/>
+               </sequence>
+            </elem>
+         </templateRule>
+      </mode>
+   </co>
+   <co id='1' binds=''>
+      <template name='Q{}n'
+                flags='os'
+                line='1'
+                module='file:/sef/xslt2.xsl'
+                slots='1'>
+         <sequence role='body'
+                   baseUri='file:/sef/xslt2.xsl'
+                   ns='xs=~ xsl=~'
+                   line='1'>
+            <param name='Q{}z' slot='0'>
+               <str role='select' val=''/>
+               <supplied role='conversion' slot='0'/>
+            </param>
+            <valueOf>
+               <fn role='select' name='string-join'>
+                  <convert from='A' to='AS'>
+                     <data>
+                        <mergeAdj>
+                           <varRef name='Q{}z' slot='0'/>
+                        </mergeAdj>
+                     </data>
+                  </convert>
+                  <str val=' '/>
+               </fn>
+            </valueOf>
+         </sequence>
+      </template>
+   </co>
+   <co id='2' binds=''>
+      <template name='Q{urn:p}m'
+                flags='os'
+                line='1'
+                module='file:/sef/xslt2.xsl'
+                slots='0'>
+         <elem role='body'
+               baseUri='file:/sef/xslt2.xsl'
+               ns='p=urn:p xs=~ xsl=~'
+               line='1'
+               name='m'
+               nsuri=''
+               flags='V'
+               namespaces='p xs'>
+            <empty/>
+         </elem>
+      </template>
+   </co>
+   <output>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='20'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ 26a40150?>
+<?Σ2 f115cd55e258c864a575547f3a11bbe2c1d4467923ce5b04e3bc428f159b445c?>

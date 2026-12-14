@@ -1,0 +1,213 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds=''>
+      <mode onNo='TC' flags='dW' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='0'
+                       rank='0'
+                       minImp='0'
+                       slots='1'
+                       matches='ND'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/grouping.xsl'>
+            <p.nodeTest role='match' test='ND' flags='t'/>
+            <elem role='action'
+                  baseUri='file:/sef/grouping.xsl'
+                  ns='xs=~ xsl=~'
+                  line='1'
+                  name='out'
+                  nsuri=''
+                  flags='V'
+                  namespaces='xs'>
+               <sequence>
+                  <forEachGroup algorithm='by'>
+                     <axis role='select' name='descendant' nodeTest='NE nQ{}a'/>
+                     <attVal role='key' name='Q{}k'/>
+                     <sortKey role='sort'
+                              comp='AtSC|632|http://www.w3.org/2005/xpath-functions/collation/codepoint'>
+                        <check role='select' card='?' diag='4|0|XTTE1020|xsl:sort/select'>
+                           <currentGroupingKey/>
+                        </check>
+                        <str role='order' val='ascending'/>
+                        <str role='lang' val=''/>
+                        <str role='caseOrder' val='#default'/>
+                        <str role='stable' val='yes'/>
+                        <str role='collation'
+                             val='http://www.w3.org/2005/xpath-functions/collation/codepoint'/>
+                     </sortKey>
+                     <str role='collation'
+                          val='http://www.w3.org/2005/xpath-functions/collation/codepoint'/>
+                     <elem role='content' name='g' nsuri='' flags='Vl' namespaces='xs'>
+                        <sequence>
+                           <att name='k' flags='l'>
+                              <fn name='string-join'>
+                                 <convert from='A' to='AS'>
+                                    <currentGroupingKey/>
+                                 </convert>
+                                 <str val=' '/>
+                              </fn>
+                           </att>
+                           <att name='n' flags='l'>
+                              <convert from='ADI' to='AS'>
+                                 <fn name='count'>
+                                    <currentGroup/>
+                                 </fn>
+                              </convert>
+                           </att>
+                        </sequence>
+                     </elem>
+                  </forEachGroup>
+                  <forEachGroup algorithm='adjacent'>
+                     <slash role='select' simple='2'>
+                        <axis name='child' nodeTest='NE nQ{}r'/>
+                        <axis name='child' nodeTest='NE'/>
+                     </slash>
+                     <fn role='key' name='name'>
+                        <dot type='1NE'/>
+                     </fn>
+                     <str role='collation'
+                          val='http://www.w3.org/2005/xpath-functions/collation/codepoint'/>
+                     <elem role='content' name='x' nsuri='' flags='Vl' namespaces='xs'>
+                        <sequence>
+                           <att name='n' flags='l'>
+                              <fn name='string-join'>
+                                 <convert from='A' to='AS'>
+                                    <currentGroupingKey/>
+                                 </convert>
+                                 <str val=' '/>
+                              </fn>
+                           </att>
+                           <att name='c' flags='l'>
+                              <convert from='ADI' to='AS'>
+                                 <fn name='count'>
+                                    <currentGroup/>
+                                 </fn>
+                              </convert>
+                           </att>
+                        </sequence>
+                     </elem>
+                  </forEachGroup>
+                  <forEachGroup algorithm='starting'>
+                     <filter role='select' flags=''>
+                        <axis name='descendant' nodeTest='NE'/>
+                        <axis name='parent' nodeTest='NE nQ{}c'/>
+                     </filter>
+                     <p.nodeTest role='match' test='NE nQ{}h'/>
+                     <str role='collation'
+                          val='http://www.w3.org/2005/xpath-functions/collation/codepoint'/>
+                     <elem role='content' name='y' nsuri='' flags='Vl' namespaces='xs'>
+                        <att name='c' flags='l'>
+                           <convert from='ADI' to='AS'>
+                              <fn name='count'>
+                                 <currentGroup/>
+                              </fn>
+                           </convert>
+                        </att>
+                     </elem>
+                  </forEachGroup>
+                  <forEachGroup algorithm='ending'>
+                     <filter role='select' flags=''>
+                        <axis name='descendant' nodeTest='NE'/>
+                        <axis name='parent' nodeTest='NE nQ{}c'/>
+                     </filter>
+                     <p.nodeTest role='match' test='NE nQ{}z'/>
+                     <str role='collation'
+                          val='http://www.w3.org/2005/xpath-functions/collation/codepoint'/>
+                     <elem role='content' name='y' nsuri='' flags='Vl' namespaces='xs'>
+                        <att name='c' flags='l'>
+                           <convert from='ADI' to='AS'>
+                              <fn name='count'>
+                                 <currentGroup/>
+                              </fn>
+                           </convert>
+                        </att>
+                     </elem>
+                  </forEachGroup>
+                  <iterate>
+                     <range role='select' from='1' to='10'/>
+                     <params role='params'>
+                        <param name='Q{}t' slot='0'>
+                           <int role='select' val='0'/>
+                           <supplied role='conversion' slot='0'/>
+                        </param>
+                     </params>
+                     <valueOf role='on-completion' flags='l'>
+                        <fn role='select' name='string-join'>
+                           <convert from='A' to='AS'>
+                              <data>
+                                 <mergeAdj>
+                                    <varRef name='Q{}t' slot='0'/>
+                                 </mergeAdj>
+                              </data>
+                           </convert>
+                           <str val=' '/>
+                        </fn>
+                     </valueOf>
+                     <choose role='action'>
+                        <vc op='gt' onEmpty='0'>
+                           <dot type='1ADI'/>
+                           <int val='5'/>
+                        </vc>
+                        <sequence>
+                           <varRef name='Q{}t' slot='0'/>
+                           <break/>
+                        </sequence>
+                        <true/>
+                        <nextIteration>
+                           <withParam name='Q{}t' as='?A' slot='0'>
+                              <arith op='+' calc='a+a'>
+                                 <cvUntyped to='AO'>
+                                    <coercer type='?A' diag='1|0||+'>
+                                       <varRef name='Q{}t' slot='0'/>
+                                    </coercer>
+                                 </cvUntyped>
+                                 <dot type='1ADI'/>
+                              </arith>
+                           </withParam>
+                        </nextIteration>
+                     </choose>
+                  </iterate>
+                  <sort>
+                     <slash role='select'>
+                        <slash simple='2'>
+                           <axis name='descendant' nodeTest='NE nQ{}a'/>
+                           <axis name='attribute' nodeTest='NA nQ{}k'/>
+                        </slash>
+                        <fn name='string'>
+                           <dot type='1NA'/>
+                        </fn>
+                     </slash>
+                     <sortKey comp='CAC|http://saxon.sf.net/collation?lang=en;case-order=upper-first'>
+                        <dot role='select' type='1AS'/>
+                        <str role='order' val='ascending'/>
+                        <str role='lang' val='en'/>
+                        <str role='caseOrder' val='upper-first'/>
+                        <str role='stable' val='yes'/>
+                     </sortKey>
+                  </sort>
+                  <fork>
+                     <int val='1'/>
+                     <int val='2'/>
+                  </fork>
+               </sequence>
+            </elem>
+         </templateRule>
+      </mode>
+   </co>
+   <output>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ 3c3177da?>
+<?Σ2 a07ad4544aa7879e582a4a371056d6d9d91b6d37b6dda6eeb9d241b2ea899dc9?>

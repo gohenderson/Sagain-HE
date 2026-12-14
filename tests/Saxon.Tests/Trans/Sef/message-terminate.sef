@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds=''>
+      <mode onNo='TC' flags='dWe' patternSlots='0'/>
+   </co>
+   <co id='1' binds=''>
+      <template name='Q{http://www.w3.org/1999/XSL/Transform}initial-template'
+                flags='os'
+                line='1'
+                module='file:/sef/message-terminate.xsl'
+                slots='0'>
+         <elem role='body'
+               baseUri='file:/sef/message-terminate.xsl'
+               ns='xsl=~'
+               line='1'
+               name='out'
+               nsuri=''
+               flags='V'>
+            <message>
+               <valueOf role='select' flags='S'>
+                  <str role='select' val='stopped'/>
+               </valueOf>
+               <str role='terminate' val='yes'/>
+               <fn role='error' name='concat'>
+                  <str val='Q{'/>
+                  <str val='urn:e}'/>
+                  <str val='stop'/>
+               </fn>
+            </message>
+         </elem>
+      </template>
+   </co>
+   <output>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ 64028556?>
+<?Σ2 5d93ed9518f150e654d3c8bae1fa3c124d7dd25fa0171ba5379c68544848ad8d?>

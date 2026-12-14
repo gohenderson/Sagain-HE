@@ -1,0 +1,216 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds='1'>
+      <attributeSet name='Q{}s1'
+                    line='1'
+                    module='file:/sef/declarations.xsl'
+                    slots='0'
+                    binds='1'>
+         <sequence baseUri='file:/sef/declarations.xsl' ns='xs=~ xsl=~' line='1'>
+            <useAS name='Q{}s2' bSlot='0'/>
+            <att name='a'>
+               <str val='1'/>
+            </att>
+         </sequence>
+      </attributeSet>
+   </co>
+   <co id='1' binds=''>
+      <attributeSet name='Q{}s2'
+                    line='1'
+                    module='file:/sef/declarations.xsl'
+                    slots='0'
+                    binds='0'>
+         <att baseUri='file:/sef/declarations.xsl'
+              ns='xs=~ xsl=~'
+              line='1'
+              name='b'>
+            <str val='2'/>
+         </att>
+      </attributeSet>
+   </co>
+   <co id='2' binds='0 1'>
+      <mode onNo='TC' flags='dW' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='0'
+                       rank='0'
+                       minImp='0'
+                       slots='0'
+                       matches='ND'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/declarations.xsl'>
+            <p.nodeTest role='match' test='ND' flags='t'/>
+            <elem role='action'
+                  baseUri='file:/sef/declarations.xsl'
+                  ns='xs=~ xsl=~'
+                  line='1'
+                  name='e'
+                  nsuri=''
+                  flags='V'
+                  namespaces='xs'>
+               <sequence>
+                  <useAS name='Q{}s1' bSlot='0'/>
+                  <copyOf>
+                     <axis name='descendant' nodeTest='NE nQ{}a'/>
+                  </copyOf>
+                  <forEach>
+                     <axis name='descendant' nodeTest='NE nQ{}b'/>
+                     <copy flags='cnl' sit='1NE nQ{}b'>
+                        <choose role='content'>
+                           <true/>
+                           <useAS name='Q{}s2' bSlot='1'/>
+                        </choose>
+                     </copy>
+                  </forEach>
+                  <valueOf flags='l'>
+                     <fn role='select' name='string-join'>
+                        <sequence>
+                           <fn name='format-number'>
+                              <dec val='12345.5'/>
+                              <str val='#.##0,0'/>
+                              <str val='d'/>
+                           </fn>
+                           <fn name='format-number'>
+                              <fn name='number'>
+                                 <str val='x'/>
+                              </fn>
+                              <str val='0'/>
+                           </fn>
+                           <fn name='format-number'>
+                              <dbl val='INF'/>
+                              <str val='0'/>
+                           </fn>
+                        </sequence>
+                        <str val=' '/>
+                     </fn>
+                  </valueOf>
+                  <elem name='p' nsuri='' flags='Vl' namespaces='xs'>
+                     <sequence>
+                        <valueOf flags='l'>
+                           <fn role='select' name='string-join'>
+                              <convert from='AZ' to='AS'>
+                                 <data>
+                                    <axis name='descendant' nodeTest='NE nQ{}pre'/>
+                                 </data>
+                              </convert>
+                              <str val=' '/>
+                           </fn>
+                        </valueOf>
+                        <valueOf flags='Sl'>
+                           <str role='select' val='|'/>
+                        </valueOf>
+                        <valueOf flags='l'>
+                           <convert role='select' from='ADI' to='AS'>
+                              <fn name='count'>
+                                 <slash simple='2'>
+                                    <axis name='child' nodeTest='NE nQ{}r'/>
+                                    <axis name='child' nodeTest='N'/>
+                                 </slash>
+                              </fn>
+                           </convert>
+                        </valueOf>
+                        <valueOf flags='l'>
+                           <str role='select' val='§'/>
+                        </valueOf>
+                     </sequence>
+                  </elem>
+                  <evaluate>
+                     <str role='xpath' val='1+1'/>
+                     <dot role='cxt' type='1ND' flags='a'/>
+                     <str role='sa' val='no'/>
+                     <map role='options' size='0'/>
+                     <map role='wp' size='0'/>
+                  </evaluate>
+                  <merge>
+                     <mergeSrc name='one'>
+                        <axis role='selectRows' name='descendant' nodeTest='NE nQ{}d'/>
+                        <sortKey>
+                           <check role='select' card='?' diag='4|0|XTTE1020|xsl:merge-key/select'>
+                              <cast flags='ae' as='?ADI'>
+                                 <coercer type='1A' diag='2|0||cast as'>
+                                    <dot type='1NE nQ{}d'/>
+                                 </coercer>
+                              </cast>
+                           </check>
+                           <str role='order' val='ascending'/>
+                           <str role='lang' val=''/>
+                           <str role='caseOrder' val='#default'/>
+                           <str role='stable' val='yes'/>
+                           <str role='collation'
+                                val='http://www.w3.org/2005/xpath-functions/collation/codepoint'/>
+                        </sortKey>
+                     </mergeSrc>
+                     <mergeSrc name='two'>
+                        <literal role='selectRows' count='2'>
+                           <int val='3'/>
+                           <int val='5'/>
+                        </literal>
+                        <sortKey>
+                           <check role='select' card='?' diag='4|0|XTTE1020|xsl:merge-key/select'>
+                              <check card='?' diag='4|0|XTTE1020|xsl:merge-key/select'>
+                                 <coercer type='*A' diag='4|0||xsl:merge-key/select'>
+                                    <dot type='1U m[NE,AD]'/>
+                                 </coercer>
+                              </check>
+                           </check>
+                           <str role='order' val='ascending'/>
+                           <str role='lang' val=''/>
+                           <str role='caseOrder' val='#default'/>
+                           <str role='stable' val='yes'/>
+                           <str role='collation'
+                                val='http://www.w3.org/2005/xpath-functions/collation/codepoint'/>
+                        </sortKey>
+                     </mergeSrc>
+                     <elem role='action' name='m' nsuri='' flags='Vl' namespaces='xs'>
+                        <sequence>
+                           <att name='k' flags='l'>
+                              <fn name='string-join'>
+                                 <convert from='A' to='AS'>
+                                    <fn name='current-merge-key'/>
+                                 </convert>
+                                 <str val=' '/>
+                              </fn>
+                           </att>
+                           <att name='n' flags='l'>
+                              <convert from='ADI' to='AS'>
+                                 <fn name='count'>
+                                    <fn name='current-merge-group'/>
+                                 </fn>
+                              </convert>
+                           </att>
+                        </sequence>
+                     </elem>
+                  </merge>
+               </sequence>
+            </elem>
+         </templateRule>
+      </mode>
+   </co>
+   <output>
+      <property name='indent' value='yes'/>
+      <property name='method' value='xml'/>
+      <property name='omit-xml-declaration' value='yes'/>
+      <property name='use-character-maps' value=' cm'/>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <charMap name='Q{}cm'>
+      <m c='167' s='[S]'/>
+   </charMap>
+   <strip>
+      <s test='NE' prec='0'/>
+      <p test='NE nQ{}pre' prec='0'/>
+   </strip>
+   <decimalFormat infinity='inf' NaN='nan'/>
+   <decimalFormat name='Q{}d' decimal-separator=',' grouping-separator='.'/>
+</package>
+<?Σ 36e688fb?>
+<?Σ2 fa47174bfa3fc82e59200ada42d49ef347e1bbfa2371cb645c9053edd23ad419?>
