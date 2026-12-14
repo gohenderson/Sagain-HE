@@ -44,8 +44,7 @@ namespace Saxon.Tree.Tiny;
 /// (<see cref="NodeKindArray"/> and so on); Saxon's <c>IntHashSet</c> and <c>IntHashMap</c>
 /// are <see cref="HashSet{T}"/> and <see cref="Dictionary{TKey, TValue}"/>;
 /// <see cref="DiagnosticDump()"/> writes to a <see cref="TextWriter"/> (standard error by
-/// default); <c>showSize</c>, which writes to Saxon's logger, and the
-/// <c>getNamespaceBindings</c> and <c>getNamespaceParentArray</c> that the Java leaves
+/// default); the <c>getNamespaceBindings</c> and <c>getNamespaceParentArray</c> that the Java leaves
 /// unimplemented, aren't ported. Saxon-HE has no schema processor, so typed values are never
 /// cached (the Java caches them only when schema validation is licensed).
 /// </para>
@@ -868,7 +867,7 @@ internal sealed class TinyTree : GenericTreeInfo, INodeVectorTree
                         }
                         next++;
                     }
-                    return new StringValue(sb.ToUnicodeString(), BuiltInAtomicType.UntypedAtomic);
+                    return sb.ToStringItem(BuiltInAtomicType.UntypedAtomic);
                 }
             case SaxonType.Text:
                 return new StringValue(TinyTextImpl.GetStringValue(this, nodeNr));
@@ -1225,6 +1224,18 @@ internal sealed class TinyTree : GenericTreeInfo, INodeVectorTree
 
     /// <summary>The number of attributes.</summary>
     public int NumberOfAttributes => numberOfAttributes;
+
+    /// <summary>Logs the size of the tree: its nodes, characters and attributes.</summary>
+    /// <param name="logger">Where to write.</param>
+    public void ShowSize(Lib.Logger logger)
+    {
+        if (logger is null)
+        {
+            throw new ArgumentNullException(nameof(logger));
+        }
+        logger.LogInfo("Tree size: " + numberOfNodes + " nodes, " + textBuffer.Length + " characters, " +
+                       numberOfAttributes + " attributes");
+    }
 
     /// <summary>The number of distinct namespace maps (Java <c>getNumberOfNamespaces</c>).</summary>
     public int NumberOfNamespaces => numberOfNamespaces;

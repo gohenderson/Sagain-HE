@@ -374,7 +374,7 @@ default interface methods, so its do-nothing `open` and `close` are in
 
 Not ported: `UnicodeBuilder` as a `java.io.Writer` (.NET hasn't got one); `TwineConsumer`,
 which nothing in Saxon-HE uses; and `ZenoString`'s unused private `consolidate`/`consolidate1` and its
-`System.err` diagnostics. Not ported yet: `UnicodeBuilder.toStringItem`.
+`System.err` diagnostics.
 
 Java bugs not kept (each has a test in `UnicodeStringTests`, and each was checked against the
 Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
@@ -579,6 +579,9 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   port it does.
 - `SmallAttributeMap.asList()` hands out the map's own list, so changing it changes the map;
   the port returns a copy, as `AttributeMap.asList()`'s contract says.
+- `FocusTrackingIterator.getSiblingPosition` fails with a `NullPointerException` when an
+  earlier count went past its maximum, as a pattern such as `a[$n]` can make it; the port
+  counts again (157; the tests are in `NotPortedYetMembersTests`).
 
 Java behaviour kept, because results depend on it (`OmReferenceTests` checks it against the
 Java):
@@ -670,8 +673,7 @@ Shape (idiomatic .NET, same behaviour):
 - CA1716 (`Next` and `Step` are VB keywords) and CA1711 (`LookaheadIteratorImpl`'s suffix)
   are suppressed for these names, to keep the Java's.
 
-Not ported yet: `GroundedValue.containsNode`, `FocusTrackingIterator.getSiblingPosition`,
-`Item.getLabel`, `AtomizingIterator.setRoleDiagnostic`, and `SequenceTool`'s
+Not ported yet: `GroundedValue.containsNode`, `Item.getLabel`, and `SequenceTool`'s
 `getSequenceType`, `getUType` and `joinSequences`. Not ported: `Item.isStreamed` (streaming
 isn't in Saxon-HE), `NodeWrappingAxisIterator` (the Java XML library adapters) and
 `SequenceIteratorOverJavaIterator`.
@@ -1653,7 +1655,7 @@ as `JsonHandlerXml` (the XML representation, for `json-to-xml`), `ParseJsonFn` a
 `JsonDoc` (`json-doc`) reads the text as `unparsed-text()` does (below) and parses it as
 `parse-json` does.
 
-Not yet: `JsonToXMLFn.decodeBinary`. `XMLToJsonFn` pushes its result to an outputter's string
+`XMLToJsonFn` pushes its result to an outputter's string
 receiver (`PushableFunction`), as in the Java.
 
 Shape (idiomatic .NET, same behaviour):
@@ -1750,6 +1752,9 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `IntBlockSet.size` is one short; the port counts both ends.
 - `IntRangeToIntMap.clear` leaves the count, so `size` and `isEmpty` still see the old
   ranges; the port resets it (131; the test is in `PortGapTests`).
+- `IntRangeToIntMap.keyIterator` reads the unused slots of its arrays as ranges 0-0, so it
+  stops after the first key; the port's `Keys()` uses only the ranges in use (156; the test is
+  in `NotPortedYetMembersTests`).
 - `IntComplementSet.add` gives false when it adds the value and true when it doesn't, and
   `containsAll` of the universal set is true exactly when it shouldn't be; the port gives the
   right answers.
@@ -1829,8 +1834,7 @@ Shape (idiomatic .NET, same behaviour):
 - `Builder`'s tree-model constants have a `Model` suffix (`TinyTreeModel`), so they don't hide
   the `TinyTree` class in builders.
 - `TinyTree.GetUnparsedEntity` gives "" for a missing public identifier, as `ITreeInfo` says.
-- `TinyTree.DiagnosticDump` writes to a `TextWriter`; `showSize`, which writes to Saxon's
-  logger, isn't ported. `Builder`'s timing isn't ported.
+- `TinyTree.DiagnosticDump` writes to a `TextWriter`.
 
 What an `XmlReader` can't tell, and so a tree built from one doesn't have (the Java gets these
 from SAX): unparsed entities; the attribute types declared through parameter entities for an
@@ -2206,9 +2210,6 @@ Shape (idiomatic .NET, same behaviour):
   pattern's are its own (`Pattern.getDependencies`).
 - A recoverable dynamic error in a pattern is written as a warning to the configuration's
   logger, where the Java's `handleDynamicError` sends it to the error reporter.
-- `GeneralPositionalPattern` always counts siblings with `Navigator.GetSiblingPosition`; the
-  Java asks a node for its position directly when the node can say (a Saxon-EE tree), with the
-  same answer.
 - `AttributeGetter` reads the attribute with `INodeInfo.GetAttributeValue`, with the same
   result as the Java's attribute map lookup.
 

@@ -19,7 +19,7 @@ namespace Saxon.Trans;
 /// through methods that can't throw checked exceptions, isn't ported: .NET has no checked
 /// exceptions, so the port throws the <see cref="XPathException"/> itself
 /// (ARCHITECTURE.md, "Differences"). JAXP's <c>TransformerException.getLocator()</c> is
-/// <see cref="Location"/>. Not ported yet: <c>makeXPathException</c>.
+/// <see cref="Location"/>.
 /// </remarks>
 public class XPathException : Exception
 {
@@ -283,6 +283,30 @@ public class XPathException : Exception
         {
             ErrorCodeQName = new StructuredQName("err", NamespaceUri.Err, code);
         }
+    }
+
+    /// <summary>
+    /// An <see cref="XPathException"/> for an exception of another kind: the exception itself if
+    /// it is one, else its inner exception if that is one, else a new one wrapping it.
+    /// </summary>
+    /// <remarks>
+    /// The Java's case for a JAXP <c>TransformerException</c>, which copies its locator, isn't
+    /// needed: .NET has no such exception.
+    /// </remarks>
+    /// <param name="err">The exception.</param>
+    /// <returns>The <see cref="XPathException"/>.</returns>
+    public static XPathException MakeXPathException(Exception err)
+    {
+        if (err is null)
+        {
+            throw new ArgumentNullException(nameof(err));
+        }
+        return err switch
+        {
+            XPathException xe => xe,
+            { InnerException: XPathException inner } => inner,
+            _ => new XPathException(err),
+        };
     }
 
     /// <summary>The exception for an error reported as an <see cref="Api.IXmlProcessingError"/>:

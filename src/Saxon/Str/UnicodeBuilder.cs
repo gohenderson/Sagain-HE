@@ -16,8 +16,7 @@ namespace Saxon.Str;
 /// part widens from 8 to 16 or 24 bits per code point as wider code points arrive, so each
 /// segment uses the narrowest width its own code points allow. <see cref="ToUnicodeString"/>
 /// copies the structure into a <see cref="SegmentedString"/>.</para>
-/// <para>The Java class is also a <c>java.io.Writer</c>, which .NET hasn't got. Not ported
-/// yet: <c>toStringItem</c>.</para>
+/// <para>The Java class is also a <c>java.io.Writer</c>, which .NET hasn't got.</para>
 /// </remarks>
 public sealed class UnicodeBuilder : IUnicodeWriter, IUniStringConsumer
 {
@@ -117,6 +116,14 @@ public sealed class UnicodeBuilder : IUnicodeWriter, IUniStringConsumer
         }
         return new SegmentedString([.. _archive, _activePart.ToUnicodeString()]);
     }
+
+    /// <summary>
+    /// A string value of the given type holding the string built. The caller warrants that it's
+    /// a valid instance of the type: it isn't validated or whitespace-normalized.
+    /// </summary>
+    /// <param name="type">The type, such as xs:string or xs:untypedAtomic.</param>
+    /// <returns>The string value.</returns>
+    public Value.StringValue ToStringItem(Type.IAtomicType type) => new(ToUnicodeString(), type);
 
     /// <summary>The string built, as a .NET string.</summary>
     public override string ToString() => ToUnicodeString().ToString();

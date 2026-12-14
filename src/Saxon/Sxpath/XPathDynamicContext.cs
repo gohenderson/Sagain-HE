@@ -19,11 +19,6 @@ namespace Saxon.Sxpath;
 /// The dynamic context for evaluating a free-standing XPath expression: the context item and
 /// the values of the external variables. Made by <see cref="XPathExpression.CreateDynamicContext()"/>.
 /// </summary>
-/// <remarks>
-/// Not ported yet: <c>getCollectionFinder</c>, <c>setCollectionFinder</c>,
-/// <c>getUnparsedTextURIResolver</c> and
-/// <c>setUnparsedTextURIResolver</c>.
-/// </remarks>
 public class XPathDynamicContext
 {
     private readonly IItemType _contextItemType;
@@ -133,6 +128,27 @@ public class XPathDynamicContext
     {
         get => _contextObject.ResourceResolver;
         set => _contextObject.SetResourceResolver(value);
+    }
+
+    /// <summary>
+    /// What <c>fn:collection</c> and <c>fn:uri-collection</c> use to dereference collection
+    /// URIs: the controller's. (Java <c>getCollectionFinder</c> and <c>setCollectionFinder</c>.)
+    /// </summary>
+    public Lib.CollectionFinder? CollectionFinder
+    {
+        get => _contextObject.Controller!.CollectionFinder;
+        set => _contextObject.Controller!.CollectionFinder = value;
+    }
+
+    /// <summary>
+    /// What resolves the URIs given to <c>fn:unparsed-text()</c> and its relatives: the
+    /// controller's, which is the configuration's unless one is set. (Java
+    /// <c>getUnparsedTextURIResolver</c> and <c>setUnparsedTextURIResolver</c>.)
+    /// </summary>
+    public Lib.IUnparsedTextUriResolver UnparsedTextUriResolver
+    {
+        get => _contextObject.Controller!.UnparsedTextUriResolver;
+        set => _contextObject.Controller!.UnparsedTextUriResolver = value;
     }
 
     /// <summary>

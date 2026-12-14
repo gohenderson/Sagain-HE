@@ -22,9 +22,6 @@ namespace Saxon.Pattern;
 /// A pattern <c>T[E]</c> where <c>T</c> is a node test on the child axis and <c>E</c> may
 /// depend on the position, such as <c>para[position() mod 2 = 0]</c> or <c>para[$n]</c>.
 /// </summary>
-/// <remarks>The Java asks a <c>FocusTrackingIterator</c> for the sibling position, which it
-/// caches; the port always counts the siblings (<see cref="Navigator.GetSiblingPosition"/>),
-/// which gives the same position.</remarks>
 internal class GeneralPositionalPattern : MatchPattern
 {
     private Expression _positionExpr;
@@ -131,7 +128,7 @@ internal class GeneralPositionalPattern : MatchPattern
             var actualPosition = -1;
             if (_usesPosition)
             {
-                actualPosition = Navigator.GetSiblingPosition(node, NodeTest, int.MaxValue);
+                actualPosition = GetActualPosition(node, int.MaxValue, context.CurrentIterator);
                 var c3 = c2.NewMinorContext();
                 c3.CurrentIterator = new ManualIterator(node, actualPosition);
                 c = c3;
@@ -143,7 +140,7 @@ internal class GeneralPositionalPattern : MatchPattern
                 var requiredPos = position.AsSubscript();
                 if (actualPosition < 0 && requiredPos != -1)
                 {
-                    actualPosition = Navigator.GetSiblingPosition(node, NodeTest, requiredPos);
+                    actualPosition = GetActualPosition(node, requiredPos, context.CurrentIterator);
                 }
                 return requiredPos != -1 && actualPosition == requiredPos;
             }
@@ -163,6 +160,15 @@ internal class GeneralPositionalPattern : MatchPattern
             return false;
         }
     }
+
+    /// <summary>
+    /// The node's position among the siblings that match the node test: the focus iterator's
+    /// if it's a <see cref="FocusTrackingIterator"/>, which remembers the last one, else counted.
+    /// </summary>
+    private int GetActualPosition(INodeInfo node, int max, IFocusIterator? iterator) =>
+        iterator is FocusTrackingIterator fti
+            ? fti.GetSiblingPosition(node, NodeTest, max)
+            : Navigator.GetSiblingPosition(node, NodeTest, max);
 
     /// <inheritdoc/>
     public override UType UType => NodeTest.UType;

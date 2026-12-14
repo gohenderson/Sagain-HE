@@ -22,7 +22,7 @@ namespace Saxon.Tree.Tiny;
 /// </summary>
 /// <remarks>
 /// It keeps, for each element name asked for on the descendant axis, the list of elements
-/// with that name. The Java's <c>showSize</c>, which writes to Saxon's logger, isn't ported.
+/// with that name.
 /// </remarks>
 internal sealed class TinyDocumentImpl : TinyParentNodeImpl
 {
@@ -212,6 +212,10 @@ internal sealed class TinyDocumentImpl : TinyParentNodeImpl
 
         receiver.EndDocument();
     }
+
+    /// <summary>Logs the size of the tree: its nodes, characters and attributes.</summary>
+    /// <param name="logger">Where to write.</param>
+    public void ShowSize(Lib.Logger logger) => tree.ShowSize(logger);
 
     /// <summary>The document number, as the hash code.</summary>
     public override int GetHashCode() => (int)tree.DocumentNumber;
