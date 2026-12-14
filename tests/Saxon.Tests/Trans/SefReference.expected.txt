@@ -4,7 +4,7 @@ instructions	!load LicenseException Requested feature (Saxon extension functions
 instructions	#source: <?xml version="1.0" encoding="UTF-8"?><out xmlns:xs="http://www.w3.org/2001/XMLSchema"><e3 xmlns="urn:x" xmlns:p="urn:p" a="1"/><!--c--><?pi d?><yes/>vii(1)1.1(2)1.4(3)1.7t1caught bad<e>empty</e>v</out>
 grouping	<?xml version="1.0" encoding="UTF-8"?><out xmlns:xs="http://www.w3.org/2001/XMLSchema"><g k="1" n="1"/><g k="2" n="2"/><x n="a" c="1"/><x n="b" c="2"/><x n="a" c="1"/><x n="c" c="1"/><x n="pre" c="1"/><x n="a" c="1"/><y c="4"/><y c="3"/><y c="1"/>15 1 2 2 1 2</out>
 functions-keys	!SXLM0001 Too many nested function calls. May be due to infinite recursion
-functions-keys	#source: <?xml version="1.0" encoding="UTF-8"?><out>10 2 14 1 500500 3.0 true <n>1 1</n><n>22 22</n><n>23 23</n>AB<m>12</m>CD<m>345</m>5 4 3 2 4 2</out>
+functions-keys	#source: <?xml version="1.0" encoding="UTF-8"?><out>10 2 14 1 5000050000 3.0 true <n>1 1</n><n>22 22</n><n>23 23</n>AB<m>12</m>CD<m>345</m>5 4 3 2 4 2</out>
 declarations	<e xmlns:xs="http://www.w3.org/2001/XMLSchema" b="2" a="1">\n   <a id="x" k="2">10</a>\n   <a k="1">20</a>\n   <a id="y" k="2">30</a>\n   <b b="2"/>\n   <b b="2"/>12.345,5 nan inf<p>  keep  |7[S]</p>2<m k="3" n="2"/>\n   <m k="4" n="1"/>\n   <m k="5" n="1"/>\n</e>\n
 xslt2	<?xml version="1.0" encoding="UTF-8"?><out xmlns:xs="http://www.w3.org/2001/XMLSchema">1231<m xmlns:p="urn:p"/></out>
 expressions	<?xml version="1.0" encoding="UTF-8"?><out>2 4 6 true true true true false 5 9 3 2 1 -3 3.5 0.3333333333333333 true 2020-01-03 true 1 a a-b a1 ab 2 6 c 2 1 2 1 2 3 2 3 4 1 true true true 13 2 axc a b c 1.5 4 3 false false true</out>

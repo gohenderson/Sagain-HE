@@ -8,7 +8,7 @@ instructions	<?xml version="1.0" encoding="UTF-8"?><out xmlns:xs="http://www.w3.
 
 # The Java's loader ignores a user function call's tailCall attribute, so a loaded function's
 # self tail calls aren't tail calls and deep recursion fails (SXLM0001).
-functions-keys	<?xml version="1.0" encoding="UTF-8"?><out>10 2 14 1 500500 3.0 true <n>1 1</n><n>22 22</n><n>23 23</n>AB<m>12</m>CD<m>345</m>5 4 3 2 4 2</out>
+functions-keys	<?xml version="1.0" encoding="UTF-8"?><out>10 2 14 1 5000050000 3.0 true <n>1 1</n><n>22 22</n><n>23 23</n>AB<m>12</m>CD<m>345</m>5 4 3 2 4 2</out>
 
 # The Java's loader asks for a Saxon-PE license ("higher order functions") for a function
 # reference (fnRef), which Saxon-HE supports.

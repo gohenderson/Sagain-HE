@@ -2356,7 +2356,7 @@ changes linked trees through the API.
   call is an ordinary one and the function's tail recursion uses the stack. A function that
   recurses deeply in a tail call, which runs from the source stylesheet, fails when loaded.
 - **Confirmed:** on the Java reference build, by `SefReference.java`: `functions-keys.sef`, where
-  `f:tail(1000, 0)` recurses a thousand times in a tail call, fails with SXLM0001 "Too many
+  `f:tail(100000, 0)` recurses 100,000 times in a tail call, fails with SXLM0001 "Too many
   nested function calls", and its source stylesheet gives the sum (`SefReference.expected.txt`).
 - **Port:** reads the attribute (`UserFunctionCall.TailCallKind`), so the call is a tail call
   again.
