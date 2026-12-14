@@ -38,7 +38,7 @@ public sealed class PackageDetails
     /// <summary>The package's source, or null.</summary>
     public Source? SourceLocation { get; set; }
 
-    /// <summary>The package exported as a SEF file, or null (loading one isn't ported).</summary>
+    /// <summary>The package exported as a SEF file, or null.</summary>
     public Source? ExportLocation { get; set; }
 
     /// <summary>The priority among packages of the same name, or <see cref="int.MinValue"/>.</summary>

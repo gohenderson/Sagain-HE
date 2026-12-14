@@ -26,8 +26,6 @@ namespace Saxon;
 /// built from an <see cref="XmlReader"/>, a <see cref="TextReader"/> or a <see cref="Stream"/>
 /// (<see cref="BuildDocumentTree(XmlReader, string, TreeModel)"/>), where the Java takes a JAXP
 /// <c>Source</c>.</para>
-/// <para>Not ported yet: <c>makePackageLoader</c> (loading SEF packages), a missing feature in
-/// ARCHITECTURE.md.</para>
 /// <para>Not ported: <c>instantiateConfiguration</c>, <c>makeLicensedConfiguration</c>,
 /// <c>setDynamicLoader</c>, <c>getDynamicLoader</c>, <c>getClass</c>, <c>makeParser</c>,
 /// <c>makeEmitter</c>, <c>isAssertionsEnabled</c>, <c>registerCleanupAction</c>,
@@ -480,6 +478,11 @@ public partial class Configuration
     /// <summary>Makes a template rule (a factory method, which Saxon-EE overrides).</summary>
     /// <returns>The template rule.</returns>
     public virtual Expr.Instruct.TemplateRule MakeTemplateRule() => new();
+
+    /// <summary>Makes a package loader, for loading exported (SEF) packages, for this edition.
+    /// (Java <c>makePackageLoader</c>.)</summary>
+    /// <returns>The loader.</returns>
+    public virtual Trans.Packages.IPackageLoader MakePackageLoader() => new Trans.PackageLoaderHE(this);
 
     /// <summary>
     /// Makes a user-defined function: a <see cref="Expr.Instruct.MemoFunction"/> if it is to

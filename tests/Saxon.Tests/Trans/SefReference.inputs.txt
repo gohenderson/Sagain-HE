@@ -1,5 +1,5 @@
 # Stylesheets that tools/reference/SefReference.java compiles and exports as SEF files (into
-# tests/Saxon.Tests/Trans/Sef/NAME.sef), then loads and runs; SefReferenceTests.cs loads the same
+# tests/Saxon.Tests/Trans/SefReference/NAME.sef), then loads and runs; SefReferenceTests.cs loads the same
 # SEF files with the port and runs them. Lines, with fields separated by tabs:
 #   doc  XML          the source document for the stylesheets that follow ("-" for none: the
 #                     stylesheet is started at its xsl:initial-template)

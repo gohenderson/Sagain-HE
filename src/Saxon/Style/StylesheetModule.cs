@@ -10,6 +10,7 @@ using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Tree.Linked;
+using Saxon.Tree.Tiny;
 using Saxon.Tree.Util;
 using Saxon.Type;
 using Saxon.Value;
@@ -21,9 +22,6 @@ namespace Saxon.Style;
 /// <c>xsl:include</c> or <c>xsl:import</c>, with its declarations in order of precedence once
 /// its includes and imports are spliced in.
 /// </summary>
-/// <remarks>
-/// Loading a compiled (exported) package isn't ported.
-/// </remarks>
 public class StylesheetModule
 {
     private int _precedence;
@@ -149,11 +147,31 @@ public class StylesheetModule
         PushAndCheck(styleSource, compilation, NestedIntegerValue.Two);
         compilation.SetMinimalPackageData();
         var (styleBuilder, pipeline) = MakePipeline(styleSource, true, compilation, NestedIntegerValue.Two);
-        // (The Java diverts a compiled package, through a Valve and checksum filter, to the
-        // package loader; exported packages aren't ported.)
+
+        // A compiled (exported) package goes, through a checksum filter, to a tree for the
+        // package loader instead.
+        var config = compilation.Configuration;
+        var packageBuilder = new TinyBuilder(config.MakePipelineConfiguration()) { SystemId = styleSource.SystemId };
+        var checksummer = new CheckSumFilter(packageBuilder) { CheckExistingChecksum = true };
+        var valve = new Valve(NamespaceUri.SaxonXsltExport, pipeline, checksummer);
         try
         {
-            Sender.Send(styleSource, pipeline);
+            Sender.Send(styleSource, valve);
+            if (valve.WasDiverted)
+            {
+                // Implies we have loaded a pre-compiled package
+                if (!checksummer.IsChecksumCorrect)
+                {
+                    throw new XPathException("Compiled package cannot be loaded: incorrect checksum");
+                }
+                var loader = config.MakePackageLoader();
+                var pack = loader.LoadPackageDoc(packageBuilder.CurrentRoot!);
+                compilation.SetPackageData(pack);
+                var pss = new PreparedStylesheet(compilation);
+                pack.CheckForAbstractComponents();
+                pack.UpdatePreparedStylesheet(pss);
+                return pss;
+            }
             var doc = styleBuilder.CurrentRoot!;
             styleBuilder.Reset();
             compilation.PopModule();

@@ -404,4 +404,14 @@ public abstract class Minimax : CollatingFunctionFixed
             output.EmitAttribute("flags", "i");
         }
     }
+
+    /// <inheritdoc/>
+    public override void ImportAttributes(IReadOnlyDictionary<string, string> attributes)
+    {
+        base.ImportAttributes(attributes);
+        if (attributes is not null && attributes.TryGetValue("flags", out var flags) && flags.IndexOf('i') >= 0)
+        {
+            IgnoreNaN = true;
+        }
+    }
 }

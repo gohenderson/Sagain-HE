@@ -97,4 +97,14 @@ public class Outermost : SystemFunction
             output.EmitAttribute("flags", "p");
         }
     }
+
+    /// <inheritdoc/>
+    public override void ImportAttributes(IReadOnlyDictionary<string, string> attributes)
+    {
+        base.ImportAttributes(attributes);
+        if (attributes is not null && attributes.TryGetValue("flags", out var flags) && flags.IndexOf('p') >= 0)
+        {
+            _presorted = true;
+        }
+    }
 }

@@ -15,7 +15,6 @@ namespace Saxon.Trans.Packages;
 /// The packages that <c>xsl:use-package</c> can find, by name and version: compiled packages,
 /// and packages whose source is compiled the first time they are used.
 /// </summary>
-/// <remarks>Loading a package exported as a SEF file isn't ported.</remarks>
 public class PackageLibrary
 {
     private readonly object _lock = new();
@@ -218,7 +217,7 @@ public class PackageLibrary
     /// <param name="details">The package's details.</param>
     /// <param name="disallowed">The packages that use this one, directly or not (to catch cycles).</param>
     /// <returns>The package, or null if there's no way to get it.</returns>
-    /// <exception cref="XPathException">The package has errors (or a SEF file was given), or
+    /// <exception cref="XPathException">The package has errors, or
     /// there is a cycle of dependencies (XTSE3005).</exception>
     public StylesheetPackage? ObtainLoadedPackage(PackageDetails details, IList<VersionedPackageName> disallowed)
     {
@@ -232,8 +231,15 @@ public class PackageLibrary
         }
         if (details.ExportLocation is not null)
         {
-            throw new XPathException("Loading the exported package " + details.NameAndVersion +
-                                     " is not supported yet by Sagain-HE", StyleNodeFactory.NotPortedErrorCode);
+            TestForCycles(details, disallowed);
+            details.BeingProcessed = Environment.CurrentManagedThreadId;
+            var input = details.ExportLocation;
+            var loader = _config.MakePackageLoader();
+            var pack = loader.LoadPackage(input);
+            CheckNameAndVersion(pack, details);
+            details.LoadedPackage = pack;
+            details.BeingProcessed = 0;
+            return pack;
         }
         if (details.SourceLocation is not null)
         {

@@ -20,7 +20,7 @@ namespace Saxon.Functions;
 /// </summary>
 /// <remarks>
 /// Only the Unicode code point collation is available so far, so any other collation name
-/// gives FOCH0002. Importing the collation (loading SEF files) isn't ported.
+/// gives FOCH0002, also when a loaded SEF file names one (<see cref="ImportAttributes"/>).
 /// </remarks>
 public abstract class CollatingFunctionFixed : SystemFunction, IStatefulSystemFunction
 {
@@ -154,6 +154,15 @@ public abstract class CollatingFunctionFixed : SystemFunction, IStatefulSystemFu
         if (_collationName != Lib.NamespaceConstant.CodepointCollationUri)
         {
             output.EmitAttribute("collation", _collationName);
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void ImportAttributes(IReadOnlyDictionary<string, string> attributes)
+    {
+        if (attributes is not null && attributes.TryGetValue("collation", out var collationName))
+        {
+            SetCollationName(collationName);
         }
     }
 }

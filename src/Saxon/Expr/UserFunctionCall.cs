@@ -116,6 +116,14 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponen
     /// <summary>Whether the call is a tail call on the function it's in.</summary>
     public bool IsRecursiveTailCall => _tailCall == SelfTailCall;
 
+    /// <summary>The kind of tail call this is (<see cref="NotTailCall"/>,
+    /// <see cref="ForeignTailCall"/> or <see cref="SelfTailCall"/>), as a SEF file records it.</summary>
+    internal int TailCallKind
+    {
+        get => _tailCall;
+        set => _tailCall = value;
+    }
+
     /// <summary>
     /// Marks the call as a tail call: <see cref="SelfTailCall"/> if it's a call on the function
     /// whose body this is, otherwise <see cref="ForeignTailCall"/>.

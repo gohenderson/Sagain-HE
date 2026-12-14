@@ -7,7 +7,6 @@
   "net/sf/saxon/event/ReceiverWithOutputProperties.java": "A marker interface with one implementation, Emitter, which has its members (Emitter.cs)",
   "net/sf/saxon/event/SinkOutputter.java": "Nothing in Saxon-HE uses it",
   "net/sf/saxon/event/TransformerReceiver.java": "JAXP's TransformerHandler as a Receiver: its one Saxon-HE use, TimingTraceListener, builds the document and transforms it directly",
-  "net/sf/saxon/event/Valve.java": "Diverts a compiled (SEF) package while reading a stylesheet: loading SEF packages isn't ported (ARCHITECTURE.md)",
   "net/sf/saxon/expr/CallableDelegate.java": "A wrapper that lets Saxonica's C# transpiler pass a lambda where Java takes an interface: the port takes a .NET delegate (CallableFunction takes the delegate)",
   "net/sf/saxon/expr/ErrorIterator.java": "Nothing in Saxon-HE uses it (Java's way round checked exceptions)",
   "net/sf/saxon/expr/ExpressionOwner.java": "An interface folded into its implementations, Operand and the actors (Operand.cs, Actor.cs)",

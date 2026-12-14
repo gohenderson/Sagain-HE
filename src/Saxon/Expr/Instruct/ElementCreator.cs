@@ -147,6 +147,23 @@ public abstract class ElementCreator : ParentNodeConstructor
     public string InheritanceFlags =>
         (IsInheritNamespacesFromParent ? "" : "P") + (IsBequeathNamespacesToChildren ? "" : "C") + (IsPreservingTypes ? "V" : "");
 
+    /// <summary>Sets the namespace inheritance from the flags that <see cref="InheritanceFlags"/>
+    /// gives, when an SEF file is loaded.</summary>
+    /// <param name="flags">The flags.</param>
+    public void SetInheritanceFlags(string flags)
+    {
+        if (flags is null)
+        {
+            throw new ArgumentNullException(nameof(flags));
+        }
+        IsInheritNamespacesFromParent = flags.IndexOf('P') < 0;
+        IsBequeathNamespacesToChildren = flags.IndexOf('C') < 0;
+        if (flags.IndexOf('V') >= 0)
+        {
+            IsPreservingTypes = true;
+        }
+    }
+
     /// <summary>The <see cref="ReceiverOption"/> flags for the element's start tag.</summary>
     internal int StartElementProperties
     {

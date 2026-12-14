@@ -208,10 +208,12 @@ public class DocumentInstr : ParentNodeConstructor
                 };
             }
             var content = expr.ContentExpression.MakeElaborator().ElaborateForPush();
-            if (!expr.IsPreservingTypes)
+            if (!expr.IsPreservingTypes && expr.ValidationAction is not (Validation.Skip or Validation.Strip))
             {
                 return (_, _) => throw new NotSupportedException("Validating a constructed document needs a schema (Saxon-EE)");
             }
+            // Without validation (skip or strip, as an SEF file gives a temporary tree), Saxon-HE's
+            // nodes have no type annotations to strip, so the document is built as it is.
             return (output, context) =>
             {
                 output.SystemId = expr.StaticBaseUriString;

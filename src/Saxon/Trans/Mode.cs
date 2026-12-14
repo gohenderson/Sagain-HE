@@ -22,7 +22,7 @@ namespace Saxon.Trans;
 /// match (its built-in rule set).
 /// </summary>
 /// <remarks>
-/// Not ported yet: <c>getBuiltInRuleSetForCode</c>, which only SEF loading needs. <c>setStreamable</c> is the setter of
+/// <c>setStreamable</c> is the setter of
 /// <see cref="IsDeclaredStreamable"/>; <c>RuleFilter</c> and <c>RuleAction</c> are delegates;
 /// <c>handleRuleNotNull</c> and its <c>RuleInfo</c> result are inlined in
 /// <see cref="ApplyTemplates"/>; and the Java's <c>checkMustByUntyped</c> is
@@ -494,6 +494,67 @@ public abstract class Mode : Actor
             flags += "W";
         }
         return flags;
+    }
+
+    /// <summary>The built-in rule set for a code in an exported expression tree (the reverse of
+    /// <see cref="GetCodeForBuiltInRuleSet"/>).</summary>
+    /// <param name="code">The code, such as "TC", maybe followed by "+W" (warnings) or "+C"
+    /// (a type check).</param>
+    /// <param name="requiredType">The mode's result type, for "+C".</param>
+    /// <param name="copyNamespaces">Whether the copying rule sets copy namespaces.</param>
+    /// <returns>The rule set.</returns>
+    /// <exception cref="ArgumentException">The code is unknown.</exception>
+    /// <exception cref="NotSupportedException">The code is for XSLT 4.0's
+    /// <c>shallow-copy-all</c> or a mode's <c>as</c> type, which aren't ported.</exception>
+    public static IBuiltInRuleSet GetBuiltInRuleSetForCode(string code, SequenceType requiredType, bool copyNamespaces)
+    {
+        if (code is null)
+        {
+            throw new ArgumentNullException(nameof(code));
+        }
+        _ = requiredType;
+        IBuiltInRuleSet @base;
+        if (code.StartsWith("SC", StringComparison.Ordinal))
+        {
+            @base = ShallowCopyRuleSet.GetInstance(copyNamespaces);
+        }
+        else if (code.StartsWith("SS", StringComparison.Ordinal))
+        {
+            @base = ShallowSkipRuleSet.Instance;
+        }
+        else if (code.StartsWith("DC", StringComparison.Ordinal))
+        {
+            @base = DeepCopyRuleSet.GetInstance(copyNamespaces);
+        }
+        else if (code.StartsWith("DS", StringComparison.Ordinal))
+        {
+            @base = DeepSkipRuleSet.Instance;
+        }
+        else if (code.StartsWith("FF", StringComparison.Ordinal))
+        {
+            @base = FailRuleSet.Instance;
+        }
+        else if (code.StartsWith("TC", StringComparison.Ordinal))
+        {
+            @base = TextOnlyCopyRuleSet.Instance;
+        }
+        else if (code.StartsWith("CA", StringComparison.Ordinal))
+        {
+            throw new NotSupportedException("on-no-match=\"shallow-copy-all\" (XSLT 4.0) isn't supported");
+        }
+        else
+        {
+            throw new ArgumentException(code, nameof(code));
+        }
+        if (code.IndexOf("+W", StringComparison.Ordinal) >= 0)
+        {
+            @base = new RuleSetWithWarnings(@base);
+        }
+        if (code.IndexOf("+C", StringComparison.Ordinal) >= 0)
+        {
+            throw new NotSupportedException("A mode's result type (XSLT 4.0) isn't supported");
+        }
+        return @base;
     }
 
     /// <summary>The code that exported expression trees use for a built-in rule set.</summary>

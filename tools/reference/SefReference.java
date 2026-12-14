@@ -20,7 +20,7 @@
 //
 // Run (from the repository root, after building the Java reference):
 //   java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/SefReference.java \
-//       tests/Saxon.Tests/Trans/SefReference.inputs.txt tests/Saxon.Tests/Trans/Sef \
+//       tests/Saxon.Tests/Trans/SefReference.inputs.txt tests/Saxon.Tests/Trans/SefReference \
 //       > tests/Saxon.Tests/Trans/SefReference.expected.txt
 //
 // C# port copyright the Sagain-HE contributors.

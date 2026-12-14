@@ -163,6 +163,10 @@ a test (CLAUDE.md).
 | 144 | `expr/ErrorExpression.export` | Writes `isTypeErr` the wrong way round, so a loaded package turns type errors into other errors and the reverse | [#240] | No |
 | 145 | `expr/instruct/EvaluateInstr.copy` | Drops the default XPath namespace, so `dxns` never appears in the explain or export of `xsl:evaluate` | [#240] | No |
 | 146 | `Query.doQuery` | `-explain` tests `processor.equals(processor.getSaxonEdition())`, a processor against a string, so it never sets `saxon:indent-spaces` | [#240] | No |
+| 147 | `trans/PackageLoaderHE` (`ifCall`) | Asks for a Saxon-PE license for every `saxon:` function but `saxon:apply`, so a package using Saxon-HE's own vendor functions (such as `$err:description` in `xsl:catch`) can't be loaded | [#241] | No |
+| 148 | `trans/PackageLoaderHE` (`fnRef`) | Asks for a Saxon-PE license ("higher order functions") for every function reference, which Saxon-HE supports, so a package using `name#1` or a partial application can't be loaded | [#241] | No |
+| 149 | `trans/PackageLoaderHE` (`ufCall`) | Ignores the `tailCall` attribute, so a loaded function's tail calls aren't tail calls and deep tail recursion fails with SXLM0001 | [#241] | No |
+| 150 | `trans/PackageLoaderHE` (`curriedFunc`) | Makes the curried function with no map of its placeholders (`null`, marked "TODO: FIXME"), so using it fails with a `NullPointerException` | [#241] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2310,6 +2314,70 @@ changes linked trees through the API.
 - **Test:** `CommandLineReferenceTests.CommandsDoAsTheJavaDoes` (`q.explain`).
 - **Reported to Saxonica:** no.
 
+## Loading exported packages (`net.sf.saxon.trans.PackageLoaderHE`)
+
+### 147. The loader asks for a Saxon-PE license for Saxon-HE's own vendor functions
+
+- **Java:** `trans/PackageLoaderHE.java`, the `ifCall` loader, lines 2817-2823.
+- **What goes wrong:** a call on a function in the `saxon:` namespace is loaded as
+  `saxon:apply` or else fails with `needsPELicense("Saxon extension functions")`. Saxon-HE has
+  vendor functions of its own (`VendorFunctionSetHE`), and its compiler makes calls on them: the
+  variables of `xsl:catch` (`$err:description`, `$err:value` and the rest) become calls on
+  `saxon:dynamic-error-info`. A package that Saxon-HE compiled and exported itself can't be loaded
+  by Saxon-HE.
+- **Confirmed:** on the Java reference build, by `SefReference.java`: `instructions.sef`, which
+  has an `xsl:catch` using `$err:description`, fails to load with "LicenseException Requested
+  feature (Saxon extension functions) requires Saxon-PE" (`SefReference.expected.txt`).
+- **Port:** a function that `VendorFunctionSetHE` has is made from it; any other `saxon:`
+  function still needs Saxon-PE.
+- **Test:** `SefReferenceTests.LoadsAndRunsSefFilesAsTheJavaDoes` (`instructions`, whose answer
+  is in `SefReference.differences.txt`).
+- **Reported to Saxonica:** no.
+
+### 148. The loader asks for a Saxon-PE license for function references
+
+- **Java:** `trans/PackageLoaderHE.java`, the `fnRef` loader, line 2609.
+- **What goes wrong:** every function reference (a named function reference such as `count#1`,
+  or the function of a partial application) begins with `needsPELicense("higher order
+  functions")`. Higher-order functions have been in Saxon-HE since 10, and its compiler exports
+  them, so a package that uses one can't be loaded.
+- **Confirmed:** on the Java reference build, by `SefReference.java`: `maps-arrays.sef` fails to
+  load with "LicenseException Requested feature (higher order functions) requires Saxon-PE"
+  (`SefReference.expected.txt`).
+- **Port:** doesn't ask.
+- **Test:** `SefReferenceTests.LoadsAndRunsSefFilesAsTheJavaDoes` (`maps-arrays`).
+- **Reported to Saxonica:** no.
+
+### 149. The loader ignores a function call's `tailCall` attribute
+
+- **Java:** `trans/PackageLoaderHE.java`, the `ufCall` loader, lines 3600-3619.
+- **What goes wrong:** `UserFunctionCall.export` writes `tailCall="self"` or `"foreign"` for a
+  call in a tail position, which the optimizer found; the loader doesn't read it, so every loaded
+  call is an ordinary one and the function's tail recursion uses the stack. A function that
+  recurses deeply in a tail call, which runs from the source stylesheet, fails when loaded.
+- **Confirmed:** on the Java reference build, by `SefReference.java`: `functions-keys.sef`, where
+  `f:tail(1000, 0)` recurses a thousand times in a tail call, fails with SXLM0001 "Too many
+  nested function calls", and its source stylesheet gives the sum (`SefReference.expected.txt`).
+- **Port:** reads the attribute (`UserFunctionCall.TailCallKind`), so the call is a tail call
+  again.
+- **Test:** `SefReferenceTests.LoadsAndRunsSefFilesAsTheJavaDoes` (`functions-keys`).
+- **Reported to Saxonica:** no.
+
+### 150. A loaded curried function has no map of its placeholders
+
+- **Java:** `trans/PackageLoaderHE.java`, the `curriedFunc` loader, line 2288.
+- **What goes wrong:** the function value of a partial application (`CurriedFunction`, exported
+  as `curriedFunc`) is made with `new CurriedFunction(targetFn, argValues, null)`, marked
+  "TODO: FIXME". Its `unboundArgumentMap` is null, so asking for its arity or type, or calling
+  it, throws a `NullPointerException`.
+- **Confirmed:** on the Java reference build, by a throwaway program that loaded
+  `<curriedFunc><map><str val='k'/><str val='v'/></map><args><x/></args></curriedFunc>` with
+  `PackageLoaderHE.loadExpression` and asked for its arity: "Cannot read the array length because
+  \"this.unboundArgumentMap\" is null" in `CurriedFunction.getArity`.
+- **Port:** maps the placeholders (the arguments exported as `x`), in order.
+- **Test:** `SefLoadingTests.ACurriedFunctionValueLoadsAndCanBeCalled`.
+- **Reported to Saxonica:** no.
+
 ## The push API (`net.sf.saxon.event.RegularSequenceChecker`)
 
 ### 106. `RegularSequenceChecker` fails with a NullPointerException after `close`
@@ -2592,3 +2660,4 @@ owner of this repository.
 [#238]: https://github.com/gohenderson/Sagain-HE/pull/238
 [#239]: https://github.com/gohenderson/Sagain-HE/pull/239
 [#240]: https://github.com/gohenderson/Sagain-HE/pull/240
+[#241]: https://github.com/gohenderson/Sagain-HE/pull/241

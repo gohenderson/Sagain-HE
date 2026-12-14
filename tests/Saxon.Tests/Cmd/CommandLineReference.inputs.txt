@@ -15,6 +15,8 @@ t.out	transform	-s:a.xml	-xsl:a.xsl	-o:out.xml
 t.json	transform	-json:a.json	-xsl:j.xsl
 t.sAndJson	transform	-s:a.xml	-json:a.json	-xsl:a.xsl
 t.nogo	transform	-xsl:a.xsl	-nogo
+t.sef	transform	-it	-xsl:it.sef	g=cli
+t.sefChanged	transform	-it	-xsl:changed.sef
 t.tree	transform	-s:a.xml	-xsl:a.xsl	-tree:linked
 t.strip	transform	-s:a.xml	-xsl:a.xsl	-strip:all
 t.ns	transform	-s:a.xml	-xsl:a.xsl	-ns:##any
