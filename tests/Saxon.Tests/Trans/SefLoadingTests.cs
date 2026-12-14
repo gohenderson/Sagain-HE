@@ -151,6 +151,22 @@ public class SefLoadingTests
     }
 
     [Fact]
+    public void TheOptimizedComparisonsAndConditionalSortLoad()
+    {
+        // Java PackageLoaderHE "compareToString", "compareToInt" and "conditionalSort". The
+        // integer constant is read as a BigInteger and its longValue() kept, so 2^64 + 1 becomes 1
+        // and 2^64 becomes 0.
+        var processor = new Processor(false);
+        var sef = Unsigned(SefFile("initial-template"));
+        sef = sef.Replace("<gVarRef name='Q{}g' bSlot='0'/>",
+            "<compareToString op='eq' val='hello'><str val='hello'/></compareToString>"
+            + "<compareToInt op='lt' val='18446744073709551617'><int val='0'/></compareToInt>"
+            + "<compareToInt op='lt' val='18446744073709551616'><int val='0'/></compareToInt>"
+            + "<conditionalSort><true/><docOrder intra='0'><empty/></docOrder></conditionalSort>");
+        Assert.Contains("true true false hello 3", Run(processor, Sign(processor.Implementation, sef), null), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AConsumingOperandTakesTheStackFramesDynamicValueFirst()
     {
         // Java ConsumingOperand.evaluate and its elaborator: the dynamic value on the stack

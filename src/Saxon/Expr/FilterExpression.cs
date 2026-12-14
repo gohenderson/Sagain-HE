@@ -241,8 +241,19 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
             }
         }
 
-        // (The Java rewrites axis::*[local-name() = 'literal'] as axis::*:literal here, when the
-        // predicate is a CompareToStringConstant; Saxon-HE makes those only when loading a SEF.)
+        // rewrite axis::*[local-name() = 'literal'] as axis::*:local (people write this a lot in XSLT 1.0)
+        if (Base is AxisExpression axis
+            && ReferenceEquals(axis.NodeTest, NodeKindType.Element)
+            && Filter is CompareToStringConstant cts
+            && cts.SingletonOperator == OperatorSymbol.FEQ
+            && cts.LhsExpression.IsCallOn<LocalName_1>()
+            && ((SystemFunctionCall)cts.LhsExpression).GetArg(0) is ContextItemExpression)
+        {
+            var ax2 = new AxisExpression(axis.Axis,
+                new NamedXNodeType(SaxonType.Element, new Pattern.QName.LocalQNameTest(cts.Comparand.ToString()), config));
+            ExpressionTool.CopyLocationInfo(this, ax2);
+            return ax2;
+        }
 
         // if the result of evaluating the filter cannot include numeric values, then we can use
         // its effective boolean value

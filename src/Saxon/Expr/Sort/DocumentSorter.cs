@@ -16,11 +16,7 @@ namespace Saxon.Expr.Sort;
 
 /// <summary>Sorts a sequence of nodes into document order and removes duplicates.</summary>
 /// <remarks>
-/// <see cref="Optimize"/> leaves out two rewrites that only make evaluation faster: the one that
-/// pushes the sort through a <c>ConditionalSorter</c> (which Saxon-HE never makes), and the one
-/// that takes the first item of a path whose last step doesn't depend on the focus (it needs
-/// <c>FirstItemExpression</c>, which comes with the optimizer). Not ported:
-/// export and streaming.
+/// Not ported: export and streaming.
 /// </remarks>
 public class DocumentSorter : UnaryExpression
 {
@@ -110,14 +106,43 @@ public class DocumentSorter : UnaryExpression
                 // the operand returns at most one node
                 return sortable;
             }
-            if (sortable is SlashExpression slash &&
-                slash.LhsExpression is DocumentSorter lhs &&
-                slash.RhsExpression is AxisExpression rhs && rhs.Axis == AxisInfo.Child)
+            if (sortable is SlashExpression slash)
             {
-                // (X)/child::Y can be sorted as a whole, without sorting X first.
-                var s1 = new SlashExpression(lhs.BaseExpression, rhs);
-                ExpressionTool.CopyLocationInfo(this, s1);
-                return new DocumentSorter(s1).Optimize(visitor, contextInfo);
+                // Bug 3389: try to rewrite sort(conditionalSort($var/child::x) / child::y)
+                // as conditionalSort($var, (child::x/child::y))
+                var lhs = slash.LhsExpression;
+                var rhs = slash.RhsExpression;
+                if (lhs is ConditionalSorter c &&
+                    slash.RhsExpression.HasSpecialProperty(StaticProperty.PeerNodeset))
+                {
+                    var d = c.DocumentSorter;
+                    var condition = c.Condition;
+                    Expression s = new SlashExpression(d.BaseExpression, rhs);
+                    s = s.Optimize(visitor, contextInfo);
+                    return new ConditionalSorter(condition, new DocumentSorter(s));
+                }
+                // docOrder(docOrder(A)/B) can be rewritten as docOrder(A/B). However, this may not always
+                // be wise, because the inner docOrder might eliminate many duplicates, reducing the cost
+                // of the /B operation. We therefore do it only if B is a low-cost operation.
+                if (lhs is DocumentSorter lhsSorter && rhs is AxisExpression axis && axis.Axis == AxisInfo.Child)
+                {
+                    var s1 = new SlashExpression(lhsSorter.BaseExpression, rhs);
+                    ExpressionTool.CopyLocationInfo(this, s1);
+                    return new DocumentSorter(s1).Optimize(visitor, contextInfo);
+                }
+                // docOrder(A/B) can be rewritten as head(A)!docOrder(B) in the case where B returns nodes
+                // and is independent of the focus. We already know it returns nodes otherwise we wouldn't be here.
+                // SEE BUG 4640
+                if (!ExpressionTool.DependsOnFocus(rhs) &&
+                    !rhs.HasSpecialProperty(StaticProperty.HasSideEffects) &&
+                    rhs.HasSpecialProperty(StaticProperty.NoNodesNewlyCreated))
+                {
+                    var e1 = FirstItemExpression.MakeFirstItemExpression(slash.LhsExpression);
+                    var e2 = new DocumentSorter(slash.RhsExpression);
+                    var e3 = new SlashExpression(e1, e2);
+                    ExpressionTool.CopyLocationInfo(this, e3);
+                    return e3.Optimize(visitor, contextInfo);
+                }
             }
             if (tryHarder)
             {
@@ -130,7 +155,10 @@ public class DocumentSorter : UnaryExpression
                 break;
             }
         }
-        // Optimizer.makeConditionalDocumentSorter returns the sorter unchanged in Saxon-HE.
+        if (sortable is SlashExpression slashExpression && !visitor.IsOptimizeForStreaming && ParentExpression is not ConditionalSorter)
+        {
+            return visitor.ObtainOptimizer().MakeConditionalDocumentSorter(this, slashExpression);
+        }
         return this;
     }
 
