@@ -17,7 +17,7 @@ namespace Saxon.Expr;
 
 /// <summary>A literal: an expression whose value is a constant, known at compile time.</summary>
 /// <remarks>
-/// Not ported yet: push evaluation (<c>process</c>). Not ported: export (<c>export</c>,
+/// Not ported: <c>process</c> (push evaluation goes through the elaborator) and export (<c>export</c>,
 /// <c>exportValue</c>, <c>exportAtomicValue</c>: SEF files).
 /// </remarks>
 public class Literal : Expression
@@ -356,6 +356,30 @@ public class Literal : Expression
         {
             var value = Value;
             return _ => value.Iterate();
+        }
+
+        /// <inheritdoc/>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var value = Value;
+            var loc = Expression.Location;
+            if (value is IItem it)
+            {
+                return (output, _) =>
+                {
+                    output.Append(it, loc, Event.ReceiverOption.AllNamespaces);
+                    return null;
+                };
+            }
+            return (output, _) =>
+            {
+                var iter = value.Iterate();
+                for (var item = iter.Next(); item is not null; item = iter.Next())
+                {
+                    output.Append(item, loc, Event.ReceiverOption.AllNamespaces);
+                }
+                return null;
+            };
         }
 
         /// <inheritdoc/>

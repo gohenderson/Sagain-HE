@@ -744,5 +744,43 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
                 return new ContextMappingIterator(mapper, c2);
             };
         }
+
+        /// <inheritdoc/>
+        /// <remarks>Evaluates the step for each node of the left operand, pushing its result,
+        /// so nodes it constructs go straight to the output.</remarks>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (SlashExpression)Expression;
+            var select = expr.SelectExpression.MakeElaborator().ElaborateForPull();
+            var action = expr.ActionExpression.MakeElaborator().ElaborateForPush();
+            if (expr._contextFree && expr.Step is AxisExpression step)
+            {
+                return (output, context) =>
+                {
+                    var outer = select(context);
+                    for (var a = outer.Next(); a is not null; a = outer.Next())
+                    {
+                        var inner = step.Iterate((IGNode)a);
+                        for (var b = inner.Next(); b is not null; b = inner.Next())
+                        {
+                            output.Append(b, expr.Location, Event.ReceiverOption.AllNamespaces);
+                        }
+                    }
+                    return null;
+                };
+            }
+            return (output, context) =>
+            {
+                var c2 = context.NewMinorContext();
+                var iter = c2.TrackFocus(select(context));
+                Instruct.ITailCall? tc = null;
+                while (iter.Next() is not null)
+                {
+                    DispatchTailCall(tc);
+                    tc = action(output, c2);
+                }
+                return tc;
+            };
+        }
     }
 }

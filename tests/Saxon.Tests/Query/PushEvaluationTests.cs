@@ -1,6 +1,8 @@
 // New in the port: tests of push-mode evaluation of for expressions and FLWOR expressions
 // (ForExpression, OuterForExpression and FLWORExpression's elaborateForPush, and the
-// TuplePush streams of the clauses). Each expected result is what the Java reference gives
+// TuplePush streams of the clauses), user function calls (UserFunctionCall, UserFunction.process),
+// type checks (ItemChecker, CardinalityChecker, TypeCheckingFilter), paths, variable references
+// and literals. Each expected result is what the Java reference gives
 // for the query run to a serializer (XQueryEvaluator.run), which evaluates the query in push
 // mode; pulling the same query must give the same result.
 //
@@ -68,6 +70,60 @@ public class PushEvaluationTests
     {
         Assert.Equal(expected, Push(query));
         Assert.Equal(expected, Pull(query));
+    }
+
+    [Theory]
+    [InlineData("declare function local:f($n) { <e n=\"{$n}\">{$n * 2}</e> }; <r>{local:f(1), local:f(2)}</r>",
+        "<r><e n=\"1\">2</e><e n=\"2\">4</e></r>")]
+    [InlineData("declare function local:t($n) { if ($n = 0) then <end/> else (<s>{$n}</s>, local:t($n - 1)) }; <r>{local:t(3)}</r>",
+        "<r><s>3</s><s>2</s><s>1</s><end/></r>")]
+    [InlineData("declare function local:f($n) as element()* { for $i in 1 to $n return <i>{$i}</i> }; <r>{local:f(3)}</r>",
+        "<r><i>1</i><i>2</i><i>3</i></r>")]
+    [InlineData("declare function local:f($n) as element() { <e>{$n}</e> }; <r>{local:f(5)}</r>",
+        "<r><e>5</e></r>")]
+    [InlineData("declare function local:f() as attribute() { attribute x {1} }; <r>{local:f()}</r>",
+        "<r x=\"1\"/>")]
+    [InlineData("declare function local:f() as text()+ { text {'a'}, text {'b'} }; <r>{local:f()}</r>",
+        "<r>ab</r>")]
+    [InlineData("declare function local:f() as xs:integer+ { 1, 2, 3 }; <r>{local:f()}</r>",
+        "<r>1 2 3</r>")]
+    [InlineData("declare function local:f() as document-node() { document { <a/> } }; <r>{local:f()}</r>",
+        "<r><a/></r>")]
+    [InlineData("declare variable $g := (<a/>, <b/>); <r>{$g}</r>", "<r><a/><b/></r>")]
+    [InlineData("<r>{let $x := (<a/>, 1) return $x}</r>", "<r><a/>1</r>")]
+    [InlineData("<r>{(1, 'two', 3.0)}</r>", "<r>1 two 3</r>")]
+    [InlineData("<r>{<a><b>1</b><b>2</b></a>/b}</r>", "<r><b>1</b><b>2</b></r>")]
+    [InlineData("<r>{<a><b>1</b><b>2</b></a>/b/<c>{string(.)}</c>}</r>", "<r><c>1</c><c>2</c></r>")]
+    public void AFunctionCallCheckPathOrVariableGivesTheSameResultPushedOrPulled(string query, string expected)
+    {
+        Assert.Equal(expected, Push(query));
+        Assert.Equal(expected, Pull(query));
+    }
+
+    [Theory]
+    [InlineData("declare function local:f($n) as element() { for $i in 1 to $n return <e/> }; <r>{local:f(2)}</r>",
+        "A sequence of more than one item is not allowed as the result of a call to local:f")]
+    [InlineData("declare function local:f($n) as element() { for $i in 1 to $n return <e/> }; <r>{local:f(0)}</r>",
+        "An empty sequence is not allowed as the result of a call to local:f")]
+    [InlineData("declare function local:f() as element(a) { <b/> }; <r>{local:f()}</r>",
+        "The required item type of the result of a call to local:f is element(Q{}a); the supplied value <b> does not match. The node name does not match")]
+    public void APushedResultThatFailsItsTypeCheckGivesTheJavasError(string query, string message)
+    {
+        // TypeCheckingFilter: the messages the Java reference gives for these queries.
+        var e = Assert.Throws<SaxonApiException>(() => Push(query));
+        Assert.Equal("XPTY0004", e.ErrorCode?.LocalName);
+        Assert.Equal(message, e.Message);
+    }
+
+    [Fact]
+    public void APushedResultIsCheckedWhenItsExpressionCantBePushed()
+    {
+        // SAXON-BUGS.md, bug 136: the Java reference writes <r><b/><c/></r> for this query, as
+        // ItemChecker's push elaborator pulls the path without the cardinality check inside it;
+        // pulled (count(local:f(...))), it fails with XPTY0004.
+        var query = "declare function local:f($d) as element() { $d/node() }; <r>{local:f(<a><b/><c/></a>)}</r>";
+        var e = Assert.Throws<SaxonApiException>(() => Push(query));
+        Assert.Equal("XPTY0004", e.ErrorCode?.LocalName);
     }
 
     [Fact]

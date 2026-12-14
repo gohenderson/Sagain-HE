@@ -5,17 +5,20 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
+using Saxon.Event;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type;
+using Saxon.Type.GNode;
 using Saxon.Value;
 
 namespace Saxon.Expr;
 
 /// <summary>Checks at run time that a sequence has the required cardinality (number of items).</summary>
-/// <remarks>Not ported yet: push evaluation. Not ported: export (SEF files).</remarks>
+/// <remarks>Not ported: <c>process</c> (push evaluation goes through the elaborator) and export
+/// (SEF files).</remarks>
 public sealed class CardinalityChecker : UnaryExpression
 {
     private readonly int _requiredCardinality;
@@ -292,6 +295,54 @@ public sealed class CardinalityChecker : UnaryExpression
             var expr = (CardinalityChecker)Expression;
             var argEval = expr.BaseExpression.MakeElaborator().ElaborateForPull();
             return context => expr.CheckCardinality(argEval(context), context);
+        }
+
+        /// <inheritdoc/>
+        /// <remarks>
+        /// When the argument (inside any item type check) can be pushed, checks the items as
+        /// they are written, through a <see cref="TypeCheckingFilter"/>, so nodes the argument
+        /// constructs go straight to the output. Otherwise pulls the whole argument, with its
+        /// item type check: the Java pulls it without the check (SAXON-BUGS.md, bug 136).
+        /// </remarks>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (CardinalityChecker)Expression;
+            var next = expr.BaseExpression;
+            IItemType type = AnyItemType.Instance;
+            if (next is ItemChecker checker)
+            {
+                type = checker.RequiredType;
+                next = checker.BaseExpression;
+            }
+            if ((next.GetImplementationMethod() & ProcessMethod) != 0 && type is not DocumentNodeType)
+            {
+                var pushEval = next.MakeElaborator().ElaborateForPush();
+                return (output, context) =>
+                {
+                    var filter = new TypeCheckingFilter(output);
+                    filter.SetRequiredType(type, expr._requiredCardinality, expr._roleSupplier(), expr.Location);
+                    DispatchTailCall(pushEval(filter, context));
+                    try
+                    {
+                        filter.FinalCheck();
+                    }
+                    catch (XPathException e)
+                    {
+                        throw e.MaybeWithLocation(expr.Location);
+                    }
+                    return null;
+                };
+            }
+            var argEval = expr.BaseExpression.MakeElaborator().ElaborateForPull();
+            return (output, context) =>
+            {
+                var iter = expr.CheckCardinality(argEval(context), context);
+                for (var item = iter.Next(); item is not null; item = iter.Next())
+                {
+                    output.Append(item);
+                }
+                return null;
+            };
         }
     }
 }

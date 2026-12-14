@@ -18,7 +18,9 @@ same workloads through the same API calls (SaxonCS's `Saxon.Api` here, s9api in 
 Results, and what profiling found, are in `results/`. The first baseline is
 [results/2026-12-14.md](results/2026-12-14.md); after push evaluation of `for` and FLWOR
 expressions, [results/2026-12-14-push.md](results/2026-12-14-push.md); and the port against the
-Java, SaxonCS-HE and DAXon, [results/2026-12-14-engines.md](results/2026-12-14-engines.md).
+Java, SaxonCS-HE and DAXon, [results/2026-12-14-engines.md](results/2026-12-14-engines.md); after
+push evaluation of function calls and type checks,
+[results/2026-12-14-push2.md](results/2026-12-14-push2.md).
 
 ## The workloads
 

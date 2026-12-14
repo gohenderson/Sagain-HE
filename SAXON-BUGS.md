@@ -152,6 +152,7 @@ a test (CLAUDE.md).
 | 133 | `s9api/QName.fromEQName` | Reads the first two characters before it tests the length, so `fromEQName("Q")` and `fromEQName("")` fail with `StringIndexOutOfBoundsException` | [#208] | No |
 | 134 | `functions/StaticBaseUri.makeFunctionCall` | `static-base-uri()` with no static base URI fails to compile with `NullPointerException` instead of giving the empty sequence | [#218] | No |
 | 135 | `expr/flwor/DiagnosticClausePull.nextTuple` | Saxon's FLWOR `trace` clause fails with `NullPointerException` when the trace function's destination is set to null, where `fn:trace` writes nothing | [#221] | No |
+| 136 | `expr/ItemChecker` and `expr/CardinalityChecker`, `elaborateForPush` | A pushed type check whose expression can't be pushed skips the check nested inside it, so a function `as element()` can return two elements | [#235] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -657,6 +658,28 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
   `ListIterator` (`getLength` 7, three items).
 - **Port:** clamps the stored minimum too, so the length is the number of items.
 - **Test:** `XPathTests.ASubsequenceFromBeforeTheStartCountsOnlyItsItems`.
+- **Reported to Saxonica:** no.
+
+### 136. `ItemChecker` and `CardinalityChecker` push without the check they look through
+
+- **Java:** `expr/ItemChecker.java`, `ItemCheckerElaborator.elaborateForPush()`, lines 434-465,
+  and `expr/CardinalityChecker.java`, `CardinalityCheckerElaborator.elaborateForPush()`, lines
+  490-527.
+- **What goes wrong:** each push elaborator looks through the other checker inside it (an item
+  type check of a cardinality check, or the other way round) so that one `TypeCheckingFilter`
+  checks both. That's right when the expression inside can be pushed. When it can't (a path,
+  for example, has only `ITERATE_METHOD`), the "force pull-mode evaluation" branch pulls that
+  inner expression, not the checker it looked through, so that check is lost. A function
+  declared `as element()` whose body is `$d/node()` gets `ItemChecker(CardinalityChecker(path))`;
+  called where its result is pushed, it returns every node the path gives.
+- **Confirmed:** on the Java reference build: `declare function local:f($d) as element()
+  { $d/node() }; <r>{local:f(<a><b/><c/></a>)}</r>` writes `<r><b/><c/></r>`, but
+  `count(local:f(<a><b/><c/></a>))` fails with XPTY0004 ("A sequence of more than one item is
+  not allowed as the result of a call to local:f"). The `-explain` output shows the `treat`
+  (item check) around the `check card="1"`.
+- **Port:** the pull branch pulls the checker's whole base expression, inner check included, so
+  the pushed query fails with XPTY0004 as the pulled one does.
+- **Test:** `PushEvaluationTests.APushedResultIsCheckedWhenItsExpressionCantBePushed`.
 - **Reported to Saxonica:** no.
 
 ## `net.sf.saxon.expr.parser`
@@ -2412,3 +2435,4 @@ owner of this repository.
 [#208]: https://github.com/gohenderson/Sagain-HE/pull/208
 [#218]: https://github.com/gohenderson/Sagain-HE/pull/218
 [#221]: https://github.com/gohenderson/Sagain-HE/pull/221
+[#235]: https://github.com/gohenderson/Sagain-HE/pull/235

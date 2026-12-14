@@ -20,8 +20,8 @@ namespace Saxon.Expr;
 /// <remarks>
 /// As the Java does for XQuery, the call goes straight to its function. Not ported: XSLT's
 /// components and binding slots (by which a call is redirected to an overriding function),
-/// streamed and indexed arguments, inlining, push and update evaluation, and <c>export</c> (SEF
-/// files). A call in a tail position of a function body (<see cref="MarkTailFunctionCalls"/>)
+/// streamed and indexed arguments, inlining, update evaluation, <c>process</c> (push evaluation
+/// goes through the elaborator) and <c>export</c> (SEF files). A call in a tail position of a function body (<see cref="MarkTailFunctionCalls"/>)
 /// doesn't call the function: it asks the <see cref="TailCallLoop"/> around the body to make the
 /// call. Where the Java catches a
 /// <c>StackOverflowError</c> to raise SXLM0001, .NET can't catch a stack overflow, so the
@@ -282,6 +282,13 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponen
     {
         private static ISequence Call(UserFunctionCall expr, UserFunction? fixedTarget, ISequenceEvaluator[] argEvaluators, IXPathContext context)
         {
+            var (target, c2, actualArgs) = Prepare(expr, fixedTarget, argEvaluators, context);
+            return target.Call(c2, actualArgs);
+        }
+
+        private static (UserFunction Target, IXPathContext Context, ISequence[] Arguments) Prepare(
+            UserFunctionCall expr, UserFunction? fixedTarget, ISequenceEvaluator[] argEvaluators, IXPathContext context)
+        {
             try
             {
                 RuntimeHelpers.EnsureSufficientExecutionStack();
@@ -309,7 +316,7 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponen
             {
                 ((XPathContextMajor)c2).SetCurrentComponent(component);
             }
-            return target.Call(c2, actualArgs);
+            return (target, c2, actualArgs);
         }
 
         public override PullEvaluator ElaborateForPull()
@@ -326,6 +333,22 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponen
             var target = expr.BindingSlot >= 0 ? null : expr._function ?? throw new InvalidOperationException("The function call is not bound");
             var argEvaluators = expr.AllocateArgumentEvaluators();
             return context => Call(expr, target, argEvaluators, context).Head();
+        }
+
+        /// <inheritdoc/>
+        /// <remarks>Calls the function in push mode (<see cref="UserFunction.Process"/>), so the
+        /// nodes its body constructs go straight to the output.</remarks>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (UserFunctionCall)Expression;
+            var target = expr.BindingSlot >= 0 ? null : expr._function ?? throw new InvalidOperationException("The function call is not bound");
+            var argEvaluators = expr.AllocateArgumentEvaluators();
+            return (output, context) =>
+            {
+                var (function, c2, actualArgs) = Prepare(expr, target, argEvaluators, context);
+                function.Process((XPathContextMajor)c2, actualArgs, output);
+                return null;
+            };
         }
     }
 }
