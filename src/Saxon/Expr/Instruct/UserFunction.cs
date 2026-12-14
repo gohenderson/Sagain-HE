@@ -445,6 +445,9 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
     /// <inheritdoc/>
     public Genre Genre => Genre.Function;
 
+    /// <summary>Null: the item has no label. (Java <c>Item.getLabel()</c>'s default.)</summary>
+    public Ma.Map.MapItem? Label => null;
+
     /// <inheritdoc/>
     public IItem? ItemAt(int n) => n == 0 ? this : null;
 

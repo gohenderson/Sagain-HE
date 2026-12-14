@@ -40,6 +40,9 @@ internal abstract class ObjectValue : IAnyExternalObject
     /// <inheritdoc/>
     public Genre Genre => Genre.External;
 
+    /// <summary>Null: the item has no label. (Java <c>Item.getLabel()</c>'s default.)</summary>
+    public Ma.Map.MapItem? Label => null;
+
     /// <summary>The string value: the object's <c>ToString()</c>.</summary>
     public UnicodeString UnicodeStringValue => StringView.Tidy(_value.ToString() ?? "");
 

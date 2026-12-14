@@ -15,8 +15,8 @@ namespace Saxon.Om;
 /// <remarks>
 /// .NET Framework has no default interface methods, so the Java's default methods are
 /// implemented by each class, with the help of <see cref="GroundedValueDefaults"/>. Java
-/// <c>asIterable()</c> is the extension method <see cref="SequenceTool.Items(IGroundedValue)"/>.
-/// Not ported yet: <c>containsNode()</c>.
+/// <c>asIterable()</c> and <c>containsNode()</c> are the extension methods
+/// <see cref="SequenceTool.Items(IGroundedValue)"/> and <see cref="GroundedValueDefaults.ContainsNode"/>.
 /// </remarks>
 public interface IGroundedValue : ISequence
 {

@@ -2127,6 +2127,7 @@ Saxon.Expr.Instruct.UserFunction.IsTailRecursive.get -> bool
 Saxon.Expr.Instruct.UserFunction.IsTrustedResultType.get -> bool
 Saxon.Expr.Instruct.UserFunction.ItemAt(int n) -> Saxon.Om.IItem?
 Saxon.Expr.Instruct.UserFunction.Iterate() -> Saxon.Om.ISequenceIterator!
+Saxon.Expr.Instruct.UserFunction.Label.get -> Saxon.Ma.Map.MapItem?
 Saxon.Expr.Instruct.UserFunction.Length.get -> int
 Saxon.Expr.Instruct.UserFunction.MakeNewContext(Saxon.Expr.IXPathContext! callingContext, Saxon.Expr.IContextOriginator? originator) -> Saxon.Expr.IXPathContext!
 Saxon.Expr.Instruct.UserFunction.MakeRepeatable() -> Saxon.Om.ISequence!
@@ -2568,6 +2569,7 @@ Saxon.Functions.AbstractFunction.Concatenate(params Saxon.Om.IGroundedValue![]! 
 Saxon.Functions.AbstractFunction.Head() -> Saxon.Om.IItem!
 Saxon.Functions.AbstractFunction.ItemAt(int n) -> Saxon.Om.IItem?
 Saxon.Functions.AbstractFunction.Iterate() -> Saxon.Om.ISequenceIterator!
+Saxon.Functions.AbstractFunction.Label.get -> Saxon.Ma.Map.MapItem?
 Saxon.Functions.AbstractFunction.Length.get -> int
 Saxon.Functions.AbstractFunction.MakeRepeatable() -> Saxon.Om.ISequence!
 Saxon.Functions.AbstractFunction.Materialize() -> Saxon.Om.IGroundedValue!
@@ -3022,6 +3024,7 @@ Saxon.Ma.MapOrArray
 Saxon.Ma.MapOrArray.Concatenate(params Saxon.Om.IGroundedValue![]! others) -> Saxon.Om.IGroundedValue!
 Saxon.Ma.MapOrArray.Head() -> Saxon.Om.IItem!
 Saxon.Ma.MapOrArray.Iterate() -> Saxon.Om.ISequenceIterator!
+Saxon.Ma.MapOrArray.Label.get -> Saxon.Ma.Map.MapItem?
 Saxon.Ma.MapOrArray.Length.get -> int
 Saxon.Ma.MapOrArray.MakeRepeatable() -> Saxon.Om.ISequence!
 Saxon.Ma.MapOrArray.MapOrArray() -> void
@@ -3181,6 +3184,7 @@ Saxon.Om.IIdentityComparable.IsIdentical(Saxon.Om.IIdentityComparable! other) ->
 Saxon.Om.IItem
 Saxon.Om.IItem.Atomize() -> Saxon.Om.IAtomicSequence!
 Saxon.Om.IItem.Genre.get -> Saxon.Om.Genre
+Saxon.Om.IItem.Label.get -> Saxon.Ma.Map.MapItem?
 Saxon.Om.IMutableDocumentInfo
 Saxon.Om.IMutableDocumentInfo.ResetIndexes() -> void
 Saxon.Om.IMutableNodeInfo
@@ -5087,6 +5091,7 @@ Saxon.Tree.Linked.NodeImpl.IteratePrecedingOrSelfAxis(Saxon.Pattern.NodeTest.INo
 Saxon.Tree.Linked.NodeImpl.IteratePrecedingSiblingAxis(Saxon.Pattern.NodeTest.INodePredicate? predicate) -> Saxon.Om.ISequenceIterator!
 Saxon.Tree.Linked.NodeImpl.IteratePrecedingSiblingOrSelfAxis(Saxon.Pattern.NodeTest.INodePredicate? predicate) -> Saxon.Om.ISequenceIterator!
 Saxon.Tree.Linked.NodeImpl.IterateSelfAxis(Saxon.Pattern.NodeTest.INodePredicate? predicate) -> Saxon.Om.ISequenceIterator!
+Saxon.Tree.Linked.NodeImpl.Label.get -> Saxon.Ma.Map.MapItem?
 Saxon.Tree.Linked.NodeImpl.Length.get -> int
 Saxon.Tree.Linked.NodeImpl.LocalPart.get -> string!
 Saxon.Tree.Linked.NodeImpl.MakeRepeatable() -> Saxon.Om.ISequence!
@@ -5209,6 +5214,7 @@ Saxon.Type.BuiltInAtomicType.IsSameType(Saxon.Type.ISchemaType! other) -> bool
 Saxon.Type.BuiltInAtomicType.IsSimpleType.get -> bool
 Saxon.Type.BuiltInAtomicType.IsUnionType.get -> bool
 Saxon.Type.BuiltInAtomicType.IsZeroLength.get -> bool
+Saxon.Type.BuiltInAtomicType.Label.get -> Saxon.Ma.Map.MapItem?
 Saxon.Type.BuiltInAtomicType.Matches(Saxon.Om.IItem! item) -> bool
 Saxon.Type.BuiltInAtomicType.NormalizeItemType() -> Saxon.Type.IItemType!
 Saxon.Type.BuiltInAtomicType.NormalizedDefaultPriority.get -> double
@@ -5339,6 +5345,7 @@ Saxon.Type.Converter.UnfailingConverter.UnfailingConverter() -> void
 Saxon.Type.Converter.UpCastingConverter
 Saxon.Type.Converter.UpCastingConverter.UpCastingConverter(Saxon.Type.IAtomicType! annotation) -> void
 Saxon.Type.IAtomicMetadata
+Saxon.Type.IAtomicMetadata.Label.get -> Saxon.Ma.Map.MapItem?
 Saxon.Type.IAtomicMetadata.Type.get -> Saxon.Type.IAtomicType!
 Saxon.Type.IAtomicType
 Saxon.Type.IAtomicType.GetStringConverter(Saxon.Lib.ConversionRules! rules) -> Saxon.Type.StringConverter!
@@ -5605,6 +5612,7 @@ Saxon.Value.AtomicValue
 Saxon.Value.AtomicValue.AsAtomic() -> Saxon.Value.AtomicValue!
 Saxon.Value.AtomicValue.AtomicValue(Saxon.Type.IAtomicMetadata! metadata) -> void
 Saxon.Value.AtomicValue.Atomize() -> Saxon.Om.IAtomicSequence!
+Saxon.Value.AtomicValue.Cardinality.get -> int
 Saxon.Value.AtomicValue.Concatenate(params Saxon.Om.IGroundedValue![]! others) -> Saxon.Om.IGroundedValue!
 Saxon.Value.AtomicValue.Genre.get -> Saxon.Om.Genre
 Saxon.Value.AtomicValue.GetEnumerator() -> System.Collections.Generic.IEnumerator<Saxon.Value.AtomicValue!>!
@@ -5614,6 +5622,7 @@ Saxon.Value.AtomicValue.IsUntypedAtomic.get -> bool
 Saxon.Value.AtomicValue.ItemAt(int n) -> Saxon.Value.AtomicValue?
 Saxon.Value.AtomicValue.ItemType.get -> Saxon.Type.IAtomicType!
 Saxon.Value.AtomicValue.Iterate() -> Saxon.Tree.Iter.SingleAtomicIterator!
+Saxon.Value.AtomicValue.Label.get -> Saxon.Ma.Map.MapItem?
 Saxon.Value.AtomicValue.MakeRepeatable() -> Saxon.Om.ISequence!
 Saxon.Value.AtomicValue.Materialize() -> Saxon.Om.IGroundedValue!
 Saxon.Value.AtomicValue.Metadata.get -> Saxon.Type.IAtomicMetadata!
@@ -7828,6 +7837,7 @@ static Saxon.Type.Converter.Convert(Saxon.Value.AtomicValue! value, Saxon.Type.I
 static Saxon.Type.Converter.TwoPhaseConverter.MakeTwoPhaseConverter(Saxon.Type.IAtomicType! inputType, Saxon.Type.IAtomicType! viaType, Saxon.Type.IAtomicType! outputType, Saxon.Lib.ConversionRules! rules) -> Saxon.Type.Converter.TwoPhaseConverter!
 static Saxon.Type.StringToDouble.Instance.get -> Saxon.Type.StringToDouble!
 static Saxon.Type.TypeHierarchy.GetNearestNamedType(Saxon.Type.ISchemaType! type) -> Saxon.Type.ISchemaType!
+static Saxon.Type.TypeHierarchy.NormalizeItemType(Saxon.Type.IItemType! in) -> Saxon.Type.IItemType!
 static Saxon.Type.UType.FromTypeCode(int code) -> Saxon.Type.UType!
 static Saxon.Type.UType.GetUType(Saxon.Om.IGroundedValue! sequence) -> Saxon.Type.UType!
 static Saxon.Type.UType.GetUType(Saxon.Om.IItem! item) -> Saxon.Type.UType!

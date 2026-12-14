@@ -274,6 +274,9 @@ internal class NamespaceNode : INodeInfo
     /// <inheritdoc/>
     public Genre Genre => Genre.XNode;
 
+    /// <summary>Null: the item has no label. (Java <c>Item.getLabel()</c>'s default.)</summary>
+    public Ma.Map.MapItem? Label => null;
+
     /// <inheritdoc/>
     public IEnumerable<INodeInfo> Children() => NodeInfoDefaults.Children(this);
 

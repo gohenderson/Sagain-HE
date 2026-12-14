@@ -22,9 +22,6 @@ namespace Saxon.Pattern;
 /// A pattern that matches the nodes an expression selects, such as <c>$nodes</c>,
 /// <c>id('a')</c> or <c>key('k', 'v')</c>.
 /// </summary>
-/// <remarks>The Java's <c>GroundedValue.containsNode</c> for a global variable's value is a
-/// search through the value's items here (<see cref="SingletonIntersectExpression.ContainsNode"/>),
-/// which gives the same answer.</remarks>
 internal class NodeSetPattern : MatchPattern
 {
     private readonly Operand _selectionOp;
@@ -100,7 +97,7 @@ internal class NodeSetPattern : MatchPattern
             if (exp is GlobalVariableReference gvr)
             {
                 var value = gvr.EvaluateVariable(context);
-                return SingletonIntersectExpression.ContainsNode(value.Iterate(), node);
+                return value.Materialize().ContainsNode(node);
             }
             return SingletonIntersectExpression.ContainsNode(exp.Iterate(context), node);
         }

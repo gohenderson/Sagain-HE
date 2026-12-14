@@ -12,10 +12,6 @@ namespace Saxon.Type;
 /// Answers how item types relate (whether one is a subtype of another), and caches the
 /// answers. There is one for each <see cref="Configuration"/>.
 /// </summary>
-/// <remarks>
-/// Not ported yet: <c>normalizeItemType</c>, which splits <c>element(a|b)</c> into a choice
-/// type.
-/// </remarks>
 public class TypeHierarchy
 {
     private readonly ConcurrentDictionary<(IItemType, IItemType), Affinity> map = new();
@@ -43,6 +39,30 @@ public class TypeHierarchy
             type = baseType;
         }
         return type;
+    }
+
+    /// <summary>
+    /// The item type with a name test that is a union split into a choice: <c>element(a|b, T)</c>
+    /// becomes <c>element(a, T) | element(b, T)</c>. Any other type is returned as it is.
+    /// </summary>
+    /// <param name="in">The item type.</param>
+    /// <returns>The item type, or the equivalent choice type.</returns>
+    public static IItemType NormalizeItemType(IItemType @in)
+    {
+        if (@in is GNode.NamedXNodeType named && named.AllowedNodeNames is Pattern.UnionQNameTest union)
+        {
+            var config = named.Configuration;
+            var contentType = named.ContentType;
+            var nodeKind = named.NodeKind;
+            var nillable = named.IsNillable;
+            var memberTypes = new List<IItemType>();
+            foreach (var test in union.Tests)
+            {
+                memberTypes.Add(new GNode.NamedXNodeType(nodeKind, test, contentType, nillable, config));
+            }
+            return new ChoiceItemType(memberTypes);
+        }
+        return @in;
     }
 
     /// <summary>Whether one item type is the same as or a subtype of another.</summary>

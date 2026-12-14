@@ -17,8 +17,7 @@ namespace Saxon.Type;
 /// </summary>
 /// <remarks>
 /// Node kind codes are DOM's; the codes for built-in atomic types are fingerprints from
-/// <see cref="StandardNames"/>. Not ported yet: <c>XNODE_TYPE</c>, <c>ITEM_TYPE</c>,
-/// <c>isNodeType</c> and <c>unlabelItem</c>.
+/// <see cref="StandardNames"/>.
 /// </remarks>
 internal static class SaxonType
 {
@@ -58,6 +57,9 @@ internal static class SaxonType
     /// <summary>Any XML node.</summary>
     public const short XNode = 0;
 
+    /// <summary>The item type of any XML node, <c>node()</c>. (Java <c>XNODE_TYPE</c>.)</summary>
+    public static IItemType XNodeType => Saxon.Type.GNode.AnyXNodeType.Instance;
+
     /// <summary>Any node: an XML node or a JNode.</summary>
     public const int GNode = 22;
 
@@ -66,6 +68,9 @@ internal static class SaxonType
 
     /// <summary>Any item.</summary>
     public const short Item = 88;
+
+    /// <summary>The item type of any item, <c>item()</c>. (Java <c>ITEM_TYPE</c>.)</summary>
+    public static IItemType ItemType => AnyItemType.Instance;
 
     /// <summary>Any function item.</summary>
     public const short Function = 99;
@@ -328,16 +333,29 @@ internal static class SaxonType
                && IsGenerallyComparable(t1, t2, ordered);
     }
 
+    /// <summary>Whether an item type is <c>node()</c> or a subtype of it: a node test. (Java <c>isNodeType</c>.)</summary>
+    /// <param name="type">The item type.</param>
+    public static bool IsNodeType(IItemType type) => type is Pattern.NodeTest.INodeTest;
+
+    /// <summary>
+    /// The item without its label (XDM 4.0). Saxon-HE's items have no labels, so this is the
+    /// item itself, as in the Java. (Java <c>unlabelItem</c>.)
+    /// </summary>
+    /// <param name="item">The item.</param>
+    public static IItem UnlabelItem(IItem item) => item;
+
     /// <summary>The item type of an item (as specific as is cheap to work out).</summary>
     /// <param name="item">The item, or null (giving <c>item()</c>).</param>
     /// <param name="th">The type hierarchy, or null to use the node's configuration's.</param>
     /// <exception cref="NotSupportedException">The item is a JNode (XPath 4.0, not ported).</exception>
     public static IItemType GetItemType(IItem? item, TypeHierarchy? th)
     {
-        switch (item)
+        if (item is null)
         {
-            case null:
-                return AnyItemType.Instance;
+            return AnyItemType.Instance;
+        }
+        switch (UnlabelItem(item))
+        {
             case AtomicValue atomic:
                 return atomic.ItemType;
             case INodeInfo node:

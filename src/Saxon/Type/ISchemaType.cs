@@ -10,7 +10,8 @@ namespace Saxon.Type;
 
 /// <summary>A schema type: a simple type or a complex type.</summary>
 /// <remarks>
-/// Not ported yet: <c>analyzeContentExpression</c>.
+/// Not ported: <c>analyzeContentExpression</c> (schema-aware: only validation against a schema type (Saxon-EE) calls it, and it works through
+/// <c>checkPermittedContents</c>, which isn't ported either).
 /// </remarks>
 public interface ISchemaType : ISchemaComponent
 {

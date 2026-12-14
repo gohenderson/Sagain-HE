@@ -20,8 +20,7 @@ namespace Saxon.Om;
 /// .NET code read a sequence with <c>foreach</c> and LINQ.</para>
 /// <para><c>getItemType</c> is <see cref="Saxon.Type.SaxonType.GetItemType(ISequence, Saxon.Type.TypeHierarchy)"/>
 /// here, beside the other item-type helpers. Not ported: <c>convertToJava</c> (Java objects).
-/// Not ported yet: <c>getSequenceType</c>, <c>getUType</c>, and <c>joinSequences</c> with
-/// <c>MultiSequenceIterator</c>. <c>makeSequenceArray</c> and
+/// <c>makeSequenceArray</c> and
 /// <c>fromItems</c> aren't needed: C# makes arrays of interfaces itself.</para>
 /// </remarks>
 internal static class SequenceTool
@@ -360,6 +359,74 @@ internal static class SequenceTool
 
     /// <summary>The item, or the empty sequence for null.</summary>
     public static IGroundedValue ItemOrEmpty(IItem? item) => item is null ? EmptySequence.Instance : item;
+
+    /// <summary>
+    /// A sequence type for a value: the type of its items, with the cardinality <c>?</c> for
+    /// up to one item and <c>+</c> for more.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <param name="th">The type hierarchy.</param>
+    public static SequenceType GetSequenceType(IGroundedValue value, Type.TypeHierarchy th)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+        var it = Type.SaxonType.GetItemType(value, th);
+        var cardinality = value.Length <= 1 ? StaticProperty.AllowsZeroOrOne : StaticProperty.AllowsOneOrMore;
+        return SequenceType.MakeSequenceType(it, cardinality);
+    }
+
+    /// <summary>
+    /// The UType of a sequence's items: their lowest common supertype, or
+    /// <see cref="Type.UType.Void"/> for the empty sequence; <see cref="Type.UType.Any"/> for a
+    /// sequence that isn't grounded, which isn't read.
+    /// </summary>
+    /// <param name="sequence">The sequence.</param>
+    public static Type.UType GetUType(ISequence sequence)
+    {
+        if (sequence is IItem item)
+        {
+            return Type.UType.GetUType(item);
+        }
+        if (sequence is IGroundedValue)
+        {
+            var type = Type.UType.Void;
+            var iter = sequence.Iterate();
+            for (var next = iter.Next(); next is not null; next = iter.Next())
+            {
+                type = type.Union(Type.UType.GetUType(next));
+                if (type == Type.UType.Any)
+                {
+                    break;
+                }
+            }
+            return type;
+        }
+        return Type.UType.Any;
+    }
+
+    /// <summary>A lazy sequence of the items of several sequences, one after another.</summary>
+    /// <param name="sequences">The sequences.</param>
+    public static ISequence JoinSequences(ISequence[] sequences) =>
+        new LazySequence(new MultiSequenceIterator(sequences));
+
+    /// <summary>An iterator over the items of several sequences, one after another.</summary>
+    public sealed class MultiSequenceIterator : Expr.Instruct.AbstractBlockIterator
+    {
+        private readonly ISequence[] _sequences;
+
+        /// <summary>An iterator over the items of <paramref name="sequences"/>.</summary>
+        /// <param name="sequences">The sequences.</param>
+        public MultiSequenceIterator(ISequence[] sequences)
+        {
+            _sequences = sequences ?? throw new ArgumentNullException(nameof(sequences));
+            Init(sequences.Length);
+        }
+
+        /// <inheritdoc/>
+        public override ISequenceIterator GetNthChildIterator(int n) => _sequences[n].Iterate();
+    }
 
     /// <summary>
     /// The items an iterator has left, as a lazy .NET enumerable for <c>foreach</c> and LINQ.

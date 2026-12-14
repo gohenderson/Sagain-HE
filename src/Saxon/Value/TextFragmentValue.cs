@@ -227,6 +227,9 @@ internal sealed class TextFragmentValue : INodeInfo
     /// <inheritdoc/>
     public Genre Genre => Genre.XNode;
 
+    /// <summary>Null: the item has no label. (Java <c>Item.getLabel()</c>'s default.)</summary>
+    public Ma.Map.MapItem? Label => null;
+
     /// <inheritdoc/>
     public Configuration Configuration => _treeInfo.Configuration;
 
@@ -489,6 +492,9 @@ internal sealed class TextFragmentValue : INodeInfo
         }
 
         public Genre Genre => Genre.XNode;
+
+        /// <summary>Null: the item has no label. (Java <c>Item.getLabel()</c>'s default.)</summary>
+        public Ma.Map.MapItem? Label => null;
 
         public Configuration Configuration => _fragment.Configuration;
 

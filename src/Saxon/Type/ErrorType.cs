@@ -249,6 +249,9 @@ internal sealed class ErrorType : GNodeType, IAtomicType, IUnionType
     /// <summary>The type itself.</summary>
     public IAtomicType Type => this;
 
+    /// <summary>Null: no label. (Java <c>getLabel()</c>.)</summary>
+    public Ma.Map.MapItem? Label => null;
+
     /// <summary>Evaluating the expression will always fail.</summary>
     /// <param name="item">The item.</param>
     public override string? ExplainMismatch(IItem item) => "Evaluation of the supplied expression will always fail";

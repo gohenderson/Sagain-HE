@@ -19,8 +19,8 @@ namespace Saxon.Type;
 /// instance of each.
 /// </summary>
 /// <remarks>
-/// The Java's <c>asChoiceItemType</c> is <see cref="ChoiceItemType.AsChoice"/>. Not ported
-/// yet: <c>analyzeContentExpression</c> and <c>getLabel</c>. <see cref="HasSubType"/> uses
+/// The Java's <c>asChoiceItemType</c> is <see cref="ChoiceItemType.AsChoice"/>. Not ported:
+/// <c>analyzeContentExpression</c> (schema-aware, see <see cref="ISchemaType"/>). <see cref="HasSubType"/> uses
 /// <see cref="SaxonType.IsSubType"/> where the Java uses <c>Subsumption.derivesFrom</c>.
 /// </remarks>
 public sealed class BuiltInAtomicType : IAtomicType, IItemTypeWithSequenceTypeCache
@@ -740,6 +740,9 @@ public sealed class BuiltInAtomicType : IAtomicType, IItemTypeWithSequenceTypeCa
 
     /// <inheritdoc/>
     public IAtomicType Type => this;
+
+    /// <summary>Null: no label. (Java <c>getLabel()</c>.)</summary>
+    public Ma.Map.MapItem? Label => null;
 
     /// <inheritdoc/>
     public Genre Genre => Genre.Atomic;

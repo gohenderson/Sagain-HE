@@ -64,6 +64,9 @@ public abstract class MapOrArray : IFunctionItem
     /// <inheritdoc/>
     public abstract Genre Genre { get; }
 
+    /// <summary>Null: the item has no label. (Java <c>Item.getLabel()</c>'s default.)</summary>
+    public Ma.Map.MapItem? Label => null;
+
     /// <inheritdoc/>
     public abstract IAtomicSequence Atomize();
 

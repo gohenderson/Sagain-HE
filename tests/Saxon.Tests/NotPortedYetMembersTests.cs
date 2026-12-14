@@ -2,7 +2,10 @@
 // yet": the XPath dynamic context's collection finder and unparsed-text resolver,
 // XPathException.MakeXPathException, a builder's timing messages, the role an atomizing iterator
 // names in its errors, a focus-tracking iterator's sibling positions, UnicodeBuilder.ToStringItem,
-// IntRangeToIntMap.Keys and JsonToXmlFn.DecodeBinary. Each is checked against the Java source.
+// IntRangeToIntMap.Keys and JsonToXmlFn.DecodeBinary; item labels, ContainsNode, cardinalities,
+// SaxonType's constants and helpers, SequenceTool's GetSequenceType, GetUType and JoinSequences,
+// TypeHierarchy.NormalizeItemType, and a node's Deliver and AsActiveSource. Each is checked
+// against the Java source.
 //
 // C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
@@ -10,10 +13,14 @@
 
 using System.Text;
 using Saxon.Api;
+using Saxon.Event;
+using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Ma.Json;
 using Saxon.Om;
+using Saxon.Pattern;
+using Saxon.Pattern.QName;
 using Saxon.Str;
 using Saxon.Sxpath;
 using Saxon.Trans;
@@ -214,5 +221,144 @@ public class NotPortedYetMembersTests
         Assert.Equal("{\"a\":1}", JsonToXmlFn.DecodeBinary(context, utf16).StringValue);
         var e = Assert.ThrowsAny<XPathException>(() => JsonToXmlFn.DecodeBinary(context, [0x22, 0x01, 0x22]));
         Assert.Equal("FOUT1190", e.ErrorCodeQName?.LocalPart);
+    }
+
+    [Fact]
+    public void ItemsHaveNoLabels()
+    {
+        // Java Item.getLabel's default is null; AtomicValue's is its metadata's, and
+        // BuiltInAtomicType's is null. Type.unlabelItem returns the item.
+        var node = Doc("<r/>");
+        var str = new StringValue("x");
+        Assert.Null(node.Label);
+        Assert.Null(str.Label);
+        Assert.Null(BuiltInAtomicType.String.Label);
+        Assert.Same(str, SaxonType.UnlabelItem(str));
+        Assert.Same(BuiltInAtomicType.String, SaxonType.GetItemType(str, null));
+    }
+
+    [Fact]
+    public void TheTypeConstantsAndIsNodeTypeFollowTheJava()
+    {
+        // Java Type.XNODE_TYPE, ITEM_TYPE and isNodeType (type instanceof NodeTest).
+        Assert.Same(AnyXNodeType.Instance, SaxonType.XNodeType);
+        Assert.Same(AnyItemType.Instance, SaxonType.ItemType);
+        Assert.True(SaxonType.IsNodeType(NodeKindType.Element));
+        Assert.True(SaxonType.IsNodeType(AnyXNodeType.Instance));
+        Assert.False(SaxonType.IsNodeType(BuiltInAtomicType.String));
+        Assert.False(SaxonType.IsNodeType(AnyItemType.Instance));
+    }
+
+    [Fact]
+    public void AGroundedValueSaysWhetherItContainsANode()
+    {
+        // Java GroundedValue.containsNode: SingletonIntersectExpression.containsNode(iterate(), sought).
+        var r = Doc("<r><a/><b/></r>").Children().First();
+        var kids = r.Children().ToList();
+        var value = SequenceExtent.MakeSequenceExtent(new List<IItem> { kids[0] });
+        Assert.True(value.ContainsNode(kids[0]));
+        Assert.False(value.ContainsNode(kids[1]));
+        Assert.False(EmptySequence.Instance.ContainsNode(kids[0]));
+    }
+
+    [Fact]
+    public void AGlobalVariablesNodesMatchAsAPattern()
+    {
+        // Java NodeSetPattern.matches: value.containsNode for a global variable's value. Checked
+        // with the Java reference build (with the document as the source): "<out>-B-B</out>".
+        var proc = new Processor(false);
+        var xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>"
+                  + "<xsl:output omit-xml-declaration='yes'/>"
+                  + "<xsl:variable name='d'><r><a/><b/><a/><b/></r></xsl:variable>"
+                  + "<xsl:variable name='v' select='$d//b'/>"
+                  + "<xsl:template name='xsl:initial-template'><out><xsl:apply-templates select='$d/r/*'/></out></xsl:template>"
+                  + "<xsl:template match='$v'>B</xsl:template>"
+                  + "<xsl:template match='*'>-</xsl:template></xsl:stylesheet>";
+        var tr = proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(xsl), null)).Load30();
+        Assert.Equal("<out>-B-B</out>", tr.CallTemplate(null).ToString());
+    }
+
+    [Fact]
+    public void CardinalitiesFollowTheLength()
+    {
+        // Java ZeroOrMore.getCardinality and AtomicValue.getCardinality.
+        IItem one = new StringValue("x");
+        Assert.Equal(StaticProperty.Empty, new ZeroOrMore<IItem>([]).Cardinality);
+        Assert.Equal(StaticProperty.ExactlyOne, new ZeroOrMore<IItem>([one]).Cardinality);
+        Assert.Equal(StaticProperty.AllowsOneOrMore, new ZeroOrMore<IItem>([one, one]).Cardinality);
+        Assert.Equal(StaticProperty.ExactlyOne, new StringValue("x").Cardinality);
+    }
+
+    [Fact]
+    public void ASequenceTypeForAValueHasItsItemTypeAndCardinality()
+    {
+        // Java SequenceTool.getSequenceType: "?" for up to one item, "+" for more.
+        var th = _config.TypeHierarchy;
+        IItem s1 = new StringValue("a");
+        var one = SequenceTool.GetSequenceType(s1, th);
+        Assert.Same(BuiltInAtomicType.String, one.PrimaryType);
+        Assert.Equal(StaticProperty.AllowsZeroOrOne, one.Cardinality);
+        var two = SequenceTool.GetSequenceType(SequenceExtent.MakeSequenceExtent(new List<IItem> { s1, new StringValue("b") }), th);
+        Assert.Same(BuiltInAtomicType.String, two.PrimaryType);
+        Assert.Equal(StaticProperty.AllowsOneOrMore, two.Cardinality);
+    }
+
+    [Fact]
+    public void TheUTypeOfASequenceIsTheUnionOfItsItems()
+    {
+        // Java SequenceTool.getUType: an item's own, the union for a grounded value (VOID when
+        // empty), ANY for a sequence that isn't grounded.
+        IItem s = new StringValue("a");
+        IItem i = Int64Value.MakeIntegerValue(1);
+        Assert.Equal(UType.String, SequenceTool.GetUType(s));
+        Assert.Equal(UType.String.Union(UType.GetUType(i)),
+            SequenceTool.GetUType(SequenceExtent.MakeSequenceExtent(new List<IItem> { s, i })));
+        Assert.Equal(UType.Void, SequenceTool.GetUType(EmptySequence.Instance));
+        Assert.Equal(UType.Any, SequenceTool.GetUType(new LazySequence(s.Iterate())));
+    }
+
+    [Fact]
+    public void JoinedSequencesGiveTheirItemsInTurn()
+    {
+        // Java SequenceTool.joinSequences: a LazySequence over a MultiSequenceIterator.
+        IItem a = new StringValue("a");
+        IItem b = new StringValue("b");
+        IItem c = new StringValue("c");
+        var joined = SequenceTool.JoinSequences([a, EmptySequence.Instance,
+            SequenceExtent.MakeSequenceExtent(new List<IItem> { b, c })]);
+        Assert.IsType<LazySequence>(joined);
+        Assert.Equal("a b c", joined.Materialize().StringValue);
+    }
+
+    [Fact]
+    public void AUnionOfNamesBecomesAChoiceOfElementTypes()
+    {
+        // Java TypeHierarchy.normalizeItemType: element(a|b, T) is element(a, T) | element(b, T).
+        var union = new UnionQNameTest(new LocalQNameTest("a"), new LocalQNameTest("b"));
+        var type = new NamedXNodeType(SaxonType.Element, union, Untyped.Instance, false, _config);
+        var choice = Assert.IsType<ChoiceItemType>(TypeHierarchy.NormalizeItemType(type));
+        Assert.Equal(2, choice.MemberTypes.Count);
+        var a = Assert.IsType<NamedXNodeType>(choice.MemberTypes[0]);
+        Assert.Equal(new LocalQNameTest("a"), a.AllowedNodeNames);
+        Assert.Same(Untyped.Instance, a.ContentType);
+        Assert.Same(NodeKindType.Element, TypeHierarchy.NormalizeItemType(NodeKindType.Element));
+        var single = new NamedXNodeType(SaxonType.Element, new LocalQNameTest("a"), _config);
+        Assert.Same(single, TypeHierarchy.NormalizeItemType(single));
+    }
+
+    [Fact]
+    public void ANodeDeliversItselfAsADocument()
+    {
+        // Java NodeInfo.deliver: Sender.sendDocumentInfo; asActiveSource: new NodeSource(this).
+        var e = Doc("<r><a x='1'>t</a></r>").Children().First().Children().First();
+        var builder = new Saxon.Tree.Tiny.TinyBuilder(_config.MakePipelineConfiguration());
+        NodeInfoDefaults.Deliver(e, builder, null);
+        var doc = builder.CurrentRoot!;
+        Assert.Equal(SaxonType.Document, doc.NodeKind);
+        Assert.Equal("<a x=\"1\">t</a>", Saxon.Query.QueryResult.Serialize(doc.Children().First()).TrimEnd());
+        var source = Assert.IsType<NodeSource>(NodeInfoDefaults.AsActiveSource(e));
+        Assert.Same(e, source.Node);
+        var copy = _config.BuildDocumentTree(source, new ParseOptions()).RootNode;
+        Assert.Equal("a", copy.Children().First().LocalPart);
     }
 }

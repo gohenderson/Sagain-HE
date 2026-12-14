@@ -46,6 +46,9 @@ internal abstract class TinyNodeImpl : INodeInfo
     /// <summary><see cref="Om.Genre.XNode"/>.</summary>
     public Genre Genre => Genre.XNode;
 
+    /// <summary>Null: the item has no label. (Java <c>Item.getLabel()</c>'s default.)</summary>
+    public Ma.Map.MapItem? Label => null;
+
     /// <summary>The tree.</summary>
     public ITreeInfo TreeInfo => tree;
 

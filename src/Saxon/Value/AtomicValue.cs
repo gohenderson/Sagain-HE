@@ -26,8 +26,7 @@ namespace Saxon.Value;
 /// don't allow <see cref="object.Equals(object)"/> to throw, so here the base class keeps
 /// reference equality, and the subclasses override both as the Java's do.</para>
 /// <para>Not ported: <c>checkPermittedContents</c> (schema-aware content) and
-/// <c>checkValidInJavascript</c> (Saxon-JS). Not ported yet: <c>getCardinality</c> and
-/// <c>getLabel</c>.</para>
+/// <c>checkValidInJavascript</c> (Saxon-JS).</para>
 /// </remarks>
 public abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, IIdentityComparable
 {
@@ -52,6 +51,13 @@ public abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, I
 
     /// <summary>1: an atomic value is a sequence of one item.</summary>
     public virtual int Length => 1;
+
+    /// <summary>
+    /// The cardinality, as a <see cref="Expr.StaticProperty"/> code: always exactly one.
+    /// (Java <c>getCardinality()</c>.)
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "An instance member, as in the Java, so that any value can say its cardinality.")]
+    public int Cardinality => Expr.StaticProperty.ExactlyOne;
 
     /// <summary>Whether the value's type is xs:untypedAtomic.</summary>
     public bool IsUntypedAtomic => ReferenceEquals(ItemType, BuiltInAtomicType.UntypedAtomic);
@@ -162,6 +168,9 @@ public abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, I
 
     /// <summary>Atomic.</summary>
     public Genre Genre => Genre.Atomic;
+
+    /// <summary>The label of the value's metadata, or null. (Java <c>getLabel()</c>.)</summary>
+    public Ma.Map.MapItem? Label => Metadata.Label;
 
     /// <summary>An iterator over the value itself.</summary>
     public SingleAtomicIterator Iterate() => (SingleAtomicIterator)SingleAtomicIterator.MakeIterator(this);
