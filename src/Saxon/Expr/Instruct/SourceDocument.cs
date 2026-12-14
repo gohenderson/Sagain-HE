@@ -28,8 +28,9 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>
 /// The Java keeps the parse options; the port keeps the only ones it can apply, the space
 /// stripping rule and the accumulators, given to the constructor; the other options exported
-/// (line numbering, attribute defaults, DTD validation, XInclude) are the configuration's. Not
-/// ported yet: <c>push</c> (push evaluation). <c>setUsedAccumulators</c> is the <see cref="Accumulators"/> setter.
+/// (line numbering, attribute defaults, DTD validation, XInclude) are the configuration's.
+/// Not ported: <c>setUsedAccumulators</c> (the <see cref="Accumulators"/> setter, which the SEF
+/// loader uses, does the same). Not ported yet: <c>push</c> (push evaluation).
 /// </remarks>
 public class SourceDocument : Instruction
 {
