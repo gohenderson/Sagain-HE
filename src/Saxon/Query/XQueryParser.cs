@@ -327,7 +327,7 @@ internal partial class XQueryParser : XPathParser
         if (TryKeywordPair("xquery", "version"))
         {
             var queryVersion = Unescape(ExpectStringLiteral());
-            if (!AllowedVersions.Contains(queryVersion))
+            if (Array.IndexOf(AllowedVersions, queryVersion) < 0)
             {
                 Grumble("Invalid XQuery version " + queryVersion, "XQST0031");
             }

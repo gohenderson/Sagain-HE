@@ -695,5 +695,22 @@ public class NamespaceMap : INamespaceBindingSet, INamespaceResolver, IEquatable
     /// <summary>Whether another map has the same bindings (of either kind of map).</summary>
     public bool Equals(NamespaceMap? other) =>
         ReferenceEquals(this, other)
-        || (other is not null && _prefixes.SequenceEqual(other._prefixes, StringComparer.Ordinal) && _uris.SequenceEqual(other._uris));
+        || (other is not null && ArraysEqual(_prefixes, other._prefixes) && ArraysEqual(_uris, other._uris));
+
+    // The Java's Arrays.equals: the same length, and equal elements at each position.
+    private static bool ArraysEqual<T>(T[] a, T[] b)
+    {
+        if (a.Length != b.Length)
+        {
+            return false;
+        }
+        for (var i = 0; i < a.Length; i++)
+        {
+            if (!Equals(a[i], b[i]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 }

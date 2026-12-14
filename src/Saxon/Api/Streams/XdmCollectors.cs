@@ -44,34 +44,34 @@ public static class XdmCollectors
 
     /// <summary>The items as a value.</summary>
     /// <param name="items">The items.</param>
-    public static XdmValue AsXdmValue(IEnumerable<XdmItem> items) => new(items.ToList());
+    public static XdmValue AsXdmValue(IEnumerable<XdmItem> items) => new(new List<XdmItem>(items));
 
     /// <summary>The items, which must be nodes, as a list.</summary>
     /// <param name="items">The items.</param>
-    public static IList<XdmNode> AsListOfNodes(IEnumerable<XdmItem> items) => items.Select(i => (XdmNode)i).ToList();
+    public static IList<XdmNode> AsListOfNodes(IEnumerable<XdmItem> items) => new List<XdmNode>(Nodes(items));
 
     /// <summary>The only item, which must be a node, or null if there's none.</summary>
     /// <param name="items">The items.</param>
-    public static XdmNode? AsOptionalNode(IEnumerable<XdmItem> items) => (XdmNode?)AtMostOne(items.Select(i => (XdmNode)i));
+    public static XdmNode? AsOptionalNode(IEnumerable<XdmItem> items) => (XdmNode?)AtMostOne(Nodes(items));
 
     /// <summary>The only item, which must be a node.</summary>
     /// <param name="items">The items.</param>
-    public static XdmNode AsNode(IEnumerable<XdmItem> items) => (XdmNode)ExactlyOne(items.Select(i => (XdmNode)i));
+    public static XdmNode AsNode(IEnumerable<XdmItem> items) => (XdmNode)ExactlyOne(Nodes(items));
 
     /// <summary>The items, which must be atomic values, as a list.</summary>
     /// <param name="items">The items.</param>
     public static IList<XdmAtomicValue> AsListOfAtomic(IEnumerable<XdmItem> items) =>
-        items.Select(i => (XdmAtomicValue)i).ToList();
+        new List<XdmAtomicValue>(AtomicValues(items));
 
     /// <summary>The only item, which must be an atomic value, or null if there's none.</summary>
     /// <param name="items">The items.</param>
     public static XdmAtomicValue? AsOptionalAtomic(IEnumerable<XdmItem> items) =>
-        (XdmAtomicValue?)AtMostOne(items.Select(i => (XdmAtomicValue)i));
+        (XdmAtomicValue?)AtMostOne(AtomicValues(items));
 
     /// <summary>The only item, which must be an atomic value.</summary>
     /// <param name="items">The items.</param>
     public static XdmAtomicValue AsAtomic(IEnumerable<XdmItem> items) =>
-        (XdmAtomicValue)ExactlyOne(items.Select(i => (XdmAtomicValue)i));
+        (XdmAtomicValue)ExactlyOne(AtomicValues(items));
 
     /// <summary>The string value of the only item, or null if there's none.</summary>
     /// <param name="items">The items.</param>
@@ -80,6 +80,42 @@ public static class XdmCollectors
     /// <summary>The string value of the only item.</summary>
     /// <param name="items">The items.</param>
     public static string AsString(IEnumerable<XdmItem> items) => ExactlyOne(items).StringValue;
+
+    // Each item cast to a node as it is read.
+    private static IEnumerable<XdmNode> Nodes(IEnumerable<XdmItem> items)
+    {
+        if (items is null)
+        {
+            throw new ArgumentNullException(nameof(items));
+        }
+        return Cast(items);
+
+        static IEnumerable<XdmNode> Cast(IEnumerable<XdmItem> items)
+        {
+            foreach (var i in items)
+            {
+                yield return (XdmNode)i;
+            }
+        }
+    }
+
+    // Each item cast to an atomic value as it is read.
+    private static IEnumerable<XdmAtomicValue> AtomicValues(IEnumerable<XdmItem> items)
+    {
+        if (items is null)
+        {
+            throw new ArgumentNullException(nameof(items));
+        }
+        return Cast(items);
+
+        static IEnumerable<XdmAtomicValue> Cast(IEnumerable<XdmItem> items)
+        {
+            foreach (var i in items)
+            {
+                yield return (XdmAtomicValue)i;
+            }
+        }
+    }
 
     private static XdmItem? AtMostOne(IEnumerable<XdmItem> items)
     {

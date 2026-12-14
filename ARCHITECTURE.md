@@ -57,6 +57,31 @@ transpiled by tools that aren't published; this port is written in the open inst
   `System.Xml.Linq`/`XmlDocument` wrappers.
 - `net.sf.saxon.transpile` (Saxonica's annotations for their own transpiler) is read as a hint
   (`@CSharpReplaceBody` shows what Saxonica does on .NET) and not ported.
+- No LINQ (see "No LINQ" below).
+
+### No LINQ
+
+The library doesn't use `System.Linq`: each method is written as the Java writes it, so that the
+C# reads beside the Java line by line. `Saxon.csproj` removes `System.Linq` from the implicit
+usings, so a LINQ extension method doesn't compile; don't call `System.Linq.Enumerable` by its
+full name either. The Java's own patterns have these equivalents:
+
+- A loop that searches (`for (Operand o : operands()) { if (...) return true; } return false;`)
+  stays a `foreach` with an early return, not `Any`, `All` or `FirstOrDefault`.
+- An array built by index stays one, not `Select(...).ToArray()`; `Arrays.fill` is a loop;
+  `System.arraycopy` is `Array.Copy`; a copy of a collection is `new List<T>(source)`, kept
+  wherever the C# loops over a snapshot of a collection the loop changes.
+- `List.equals` and `Map.equals` are pairwise loops, not `SequenceEqual`.
+- Java's `Iterable` and `Iterator` helpers (`tree.jiter`'s `ConcatenatingIterable`,
+  `MappingJavaIterator` and the like, not ported) are C# iterator methods (`yield return`),
+  lazy as they are.
+- `List.sort` and `Arrays.sort` of objects (stable: TimSort) are `SortBy.StableSort`, which
+  makes TimSort's comparisons for short lists; a Java `HashMap`'s iteration order is buckets
+  filled in insertion order.
+
+Code outside the library (the tests and tools) may use LINQ. The public API is unchanged: an
+`XdmValue` or `XdmStream` is an `IEnumerable`, so callers can use LINQ on it, and `XdmStream`'s
+own `Where`, `Distinct`, `Skip` and the rest still hide LINQ's.
 
 ### Renames by idiom
 
@@ -2832,7 +2857,8 @@ Differences:
   `Optional` is a nullable result, and `NoSuchElementException` is
   `InvalidOperationException`. `.NET Framework` has no default interface methods, so
   `IExtensionFunction.ResultType` is implemented by each class.
-- `streams` uses `IEnumerable` and LINQ in place of `java.util.stream`: a `Step<T>` gives an
+- `streams` uses `IEnumerable` in place of `java.util.stream` (callers can use LINQ on it; the
+  library's own operations are iterator methods: "No LINQ"): a `Step<T>` gives an
   `IEnumerable<T>` from an item, `XdmStream<T>` is an `IEnumerable<T>` with the Java's extra
   operations, and the collectors are methods of `XdmStream`. The Java's operations that give
   an `XdmStream` are kept so that the stream's own methods can follow them: `filter` (as

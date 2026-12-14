@@ -108,7 +108,7 @@ internal sealed class XSLAssert : StyleElement
         if (errorCode is StringLiteral sl)
         {
             var code = sl.StringValue.StringValue;
-            if (code.Contains(':') && !code.StartsWith("Q{", StringComparison.Ordinal))
+            if (code.IndexOf(':') >= 0 && !code.StartsWith("Q{", StringComparison.Ordinal))
             {
                 var name = element.MakeQName(code, null, "error-code");
                 return new StringLiteral(name.EQName);

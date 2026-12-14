@@ -942,9 +942,9 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
         {
             throw new ArgumentNullException(nameof(flags));
         }
-        _filterIsIndependent = flags.Contains('i');
-        _filterIsPositional = flags.Contains('p');
-        _filterIsSingletonBoolean = flags.Contains('b');
+        _filterIsIndependent = flags.IndexOf('i') >= 0;
+        _filterIsPositional = flags.IndexOf('p') >= 0;
+        _filterIsSingletonBoolean = flags.IndexOf('b') >= 0;
     }
 
     /// <inheritdoc/>

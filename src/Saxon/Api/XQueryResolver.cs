@@ -46,8 +46,13 @@ internal sealed class XQueryResolverWrapper(XQueryResolver resolver) : IModuleUr
         {
             return null;
         }
-        return [.. resources.Select(r => r.InputStream is { } s && r.StreamEncoding is null
-            ? new StreamSource(s, r.ResourceUri?.ToString())
-            : new StreamSource(r.OpenReader(null), r.ResourceUri?.ToString()))];
+        var sources = new List<StreamSource>();
+        foreach (var r in resources)
+        {
+            sources.Add(r.InputStream is { } s && r.StreamEncoding is null
+                ? new StreamSource(s, r.ResourceUri?.ToString())
+                : new StreamSource(r.OpenReader(null), r.ResourceUri?.ToString()));
+        }
+        return [.. sources];
     }
 }

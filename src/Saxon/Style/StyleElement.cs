@@ -617,7 +617,7 @@ public abstract class StyleElement : ElementImpl
 
     internal void CheckAttributeValue(string name, string value, bool avt, string[] allowed)
     {
-        if (avt && value.Contains('{'))
+        if (avt && value.IndexOf('{') >= 0)
         {
             return;
         }
@@ -1827,15 +1827,15 @@ public abstract class StyleElement : ElementImpl
         {
             var name = v.ToString().ToLowerInvariant();
             if (name == s &&
-                (flags.Contains('h') || s != "hidden") &&
-                (flags.Contains('a') || s != "absent"))
+                (flags.IndexOf('h') >= 0 || s != "hidden") &&
+                (flags.IndexOf('a') >= 0 || s != "absent"))
             {
                 return v;
             }
         }
         InvalidAttribute("visibility", "public|final|private|abstract" +
-                                       (flags.Contains('h') ? "|hidden" : "") +
-                                       (flags.Contains('a') ? "|absent" : ""));
+                                       (flags.IndexOf('h') >= 0 ? "|hidden" : "") +
+                                       (flags.IndexOf('a') >= 0 ? "|absent" : ""));
         return Visibility.Undefined;
     }
 

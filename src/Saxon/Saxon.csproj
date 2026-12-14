@@ -37,6 +37,11 @@
     <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/unicodeBlocks.xml" LogicalName="Saxon.Data.unicodeBlocks.xml" Link="Data/unicodeBlocks.xml" />
     <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/profile.xsl" LogicalName="Saxon.Data.profile.xsl" Link="Data/profile.xsl" />
   </ItemGroup>
+  <!-- No LINQ in the library: each method is written as the Java writes it, with loops and
+       iterators (ARCHITECTURE.md, "No LINQ"). ImplicitUsings would bring System.Linq in. -->
+  <ItemGroup>
+    <Using Remove="System.Linq" />
+  </ItemGroup>
   <!-- .NET Framework 4.8 only: Span<T> and ReadOnlySpan<T>, which .NET 6 and later have built in
        (ARCHITECTURE.md, "Targets"). -->
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">

@@ -191,7 +191,7 @@ internal sealed class XSLOutput : StyleElement
                 var allowStar = property == SaxonOutputKeys.AttributeOrder;
                 value = SaxonOutputKeys.ParseListOfNodeNames(value, this, useDefaultNS, false, allowStar, "XTSE0280");
             }
-            if (IsQName(property) && value.Contains(':'))
+            if (IsQName(property) && value.IndexOf(':') >= 0)
             {
                 value = ResolveQName.DoResolveQName(value, this).StructuredQName.EQName;
             }
@@ -200,7 +200,7 @@ internal sealed class XSLOutput : StyleElement
         catch (XPathException err)
         {
             var code = property == "method" ? "XTSE1570" : "XTSE0020";
-            if (property.Contains('{'))
+            if (property.IndexOf('{') >= 0)
             {
                 CompileError(err.Message, code);
             }

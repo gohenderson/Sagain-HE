@@ -257,7 +257,7 @@ internal sealed class XSLFunction : StyleElement, IStylesheetComponent
 
     private string GetStreamabilityValue(string s)
     {
-        if (s.Contains(':'))
+        if (s.IndexOf(':') >= 0)
         {
             MakeQName(s, null, "streamability");
             return "unclassified";

@@ -311,7 +311,7 @@ public class XmlEmitter : Emitter
             string? quotedSystemId = null;
             if (systemId is not null)
             {
-                quotedSystemId = systemId.Contains('"') || (Delimiter == '\'' && !systemId.Contains('\''))
+                quotedSystemId = systemId.IndexOf('"') >= 0 || (Delimiter == '\'' && systemId.IndexOf('\'') < 0)
                     ? "'" + systemId + "'"
                     : '"' + systemId + '"';
             }

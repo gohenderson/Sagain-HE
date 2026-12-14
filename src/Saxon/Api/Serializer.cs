@@ -486,7 +486,16 @@ public class Serializer : AbstractDestination
     public IDictionary<int, string>? GetCharacterMap(QName name)
     {
         var map = CharacterMapIndex.GetCharacterMap((name ?? throw new ArgumentNullException(nameof(name))).StructuredQName);
-        return map is null ? null : new Dictionary<int, string>(map.Mapping.ToDictionary(e => e.Key, e => e.Value));
+        if (map is null)
+        {
+            return null;
+        }
+        var result = new Dictionary<int, string>(map.Mapping.Count);
+        foreach (var e in map.Mapping)
+        {
+            result[e.Key] = e.Value;
+        }
+        return result;
     }
 
     /// <summary>

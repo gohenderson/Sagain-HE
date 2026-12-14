@@ -928,7 +928,7 @@ public class SerializerFactory
 
     private static void CheckSystemIdentifier(string value)
     {
-        if (value.Contains('\'') && value.Contains('"'))
+        if (value.IndexOf('\'') >= 0 && value.IndexOf('"') >= 0)
         {
             throw new XPathException("The doctype-system parameter must not contain both an apostrophe and a quotation mark", "SEPM0016");
         }

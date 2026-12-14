@@ -51,6 +51,17 @@ internal static class ApiResources
     /// <summary>An API resource as an engine resource.</summary>
     public static Lib.IResource AsEngineResource(IResource resource) => new EngineResource(resource);
 
+    /// <summary>API resources as engine resources, in order.</summary>
+    public static List<Lib.IResource> AsEngineResources(IEnumerable<IResource> resources)
+    {
+        var list = new List<Lib.IResource>();
+        foreach (var resource in resources)
+        {
+            list.Add(AsEngineResource(resource));
+        }
+        return list;
+    }
+
     private sealed class EngineResource(IResource resource) : Lib.IResource
     {
         public string ResourceUri => resource.ResourceUri?.ToString() ?? "";
@@ -71,7 +82,7 @@ internal static class ApiResources
         var resources = finder(uri);
         return resources is null
             ? null
-            : new Resource.ExplicitCollection(config, collectionUri ?? "", resources.Select(AsEngineResource).ToList());
+            : new Resource.ExplicitCollection(config, collectionUri ?? "", AsEngineResources(resources));
     };
 
     /// <summary>The resources of a collection an engine finder finds.</summary>
@@ -83,10 +94,15 @@ internal static class ApiResources
         {
             return null;
         }
-        return collection.GetResources(context)
-            .Where(r => r is not null)
-            .Select(r => (IResource)new ItemResource(r!))
-            .ToList();
+        var resources = new List<IResource>();
+        foreach (var r in collection.GetResources(context))
+        {
+            if (r is not null)
+            {
+                resources.Add(new ItemResource(r));
+            }
+        }
+        return resources;
     };
 
     private sealed class ItemResource(Lib.IResource resource) : IResource

@@ -41,7 +41,18 @@ public class Step<TInput, TResult>
         {
             throw new ArgumentNullException(nameof(predicate));
         }
-        return new Step<TInput, TResult>(item => System.Linq.Enumerable.Where(Func(item), r => predicate(r)));
+        return new Step<TInput, TResult>(item => Filter(Func(item), predicate));
+    }
+
+    private static IEnumerable<TResult> Filter(IEnumerable<TResult> items, Predicate<TResult> predicate)
+    {
+        foreach (var r in items)
+        {
+            if (predicate(r))
+            {
+                yield return r;
+            }
+        }
     }
 
     /// <summary>A step that gives the items of this step followed by those of another.</summary>
@@ -52,13 +63,41 @@ public class Step<TInput, TResult>
         {
             throw new ArgumentNullException(nameof(other));
         }
-        return new Step<TInput, TResult>(item => System.Linq.Enumerable.Concat(Func(item), other.Func(item)));
+        return new Step<TInput, TResult>(item => Concatenate(Func(item), other.Func(item)));
+    }
+
+    private static IEnumerable<TResult> Concatenate(IEnumerable<TResult> first, IEnumerable<TResult> second)
+    {
+        foreach (var r in first)
+        {
+            yield return r;
+        }
+        foreach (var r in second)
+        {
+            yield return r;
+        }
     }
 
     /// <summary>A step that gives the item of this step at a position, counted from 0, if there is one.</summary>
     /// <param name="index">The position.</param>
-    public Step<TInput, TResult> At(int index) =>
-        new(item => System.Linq.Enumerable.Take(System.Linq.Enumerable.Skip(Func(item), index), index < 0 ? 0 : 1));
+    public Step<TInput, TResult> At(int index) => new(item => ItemAt(Func(item), index));
+
+    // The item at a position, as a sequence of none or one (none for a negative position), read lazily.
+    private static IEnumerable<TResult> ItemAt(IEnumerable<TResult> items, int index)
+    {
+        if (index < 0)
+        {
+            yield break;
+        }
+        foreach (var r in items)
+        {
+            if (index-- == 0)
+            {
+                yield return r;
+                yield break;
+            }
+        }
+    }
 
     /// <summary>A step that applies another step to each item this one gives.</summary>
     /// <param name="next">The next step.</param>
@@ -73,6 +112,17 @@ public class Step<TInput, TResult>
         {
             throw new ArgumentNullException(nameof(next));
         }
-        return new Step<TInput, TNext>(item => System.Linq.Enumerable.SelectMany(Func(item), next.Func));
+        return new Step<TInput, TNext>(item => FlatMap(Func(item), next));
+    }
+
+    private static IEnumerable<TNext> FlatMap<TNext>(IEnumerable<TResult> items, Step<TResult, TNext> next)
+    {
+        foreach (var r in items)
+        {
+            foreach (var n in next.Func(r))
+            {
+                yield return n;
+            }
+        }
     }
 }

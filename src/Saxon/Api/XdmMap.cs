@@ -88,21 +88,45 @@ public class XdmMap : XdmFunctionItem
         new(UnderlyingValue.Remove((key ?? throw new ArgumentNullException(nameof(key))).UnderlyingValue));
 
     /// <summary>The keys, as a new set.</summary>
-    public HashSet<XdmAtomicValue> KeySet() =>
-        new(UnderlyingValue.KeyValuePairs().Select(kvp => (XdmAtomicValue)Wrap(kvp.Key)));
+    public HashSet<XdmAtomicValue> KeySet()
+    {
+        var keys = new HashSet<XdmAtomicValue>();
+        foreach (var kvp in UnderlyingValue.KeyValuePairs())
+        {
+            keys.Add((XdmAtomicValue)Wrap(kvp.Key));
+        }
+        return keys;
+    }
 
     /// <summary>The entries, as a new set of <see cref="DictionaryEntry"/>s (key and value). (Java <c>entrySet()</c>, whose entries are the private <c>XdmMapEntry</c>.)</summary>
-    public HashSet<DictionaryEntry> EntrySet() => new(Entries.Select(e => new DictionaryEntry(e.Key, e.Value)));
+    public HashSet<DictionaryEntry> EntrySet()
+    {
+        var entries = new HashSet<DictionaryEntry>();
+        foreach (var e in Entries)
+        {
+            entries.Add(new DictionaryEntry(e.Key, e.Value));
+        }
+        return entries;
+    }
 
     /// <summary>The map as a new dictionary.</summary>
-    public Dictionary<XdmAtomicValue, XdmValue> AsDictionary() => Entries.ToDictionary(e => e.Key, e => e.Value);
+    public Dictionary<XdmAtomicValue, XdmValue> AsDictionary() => EntriesAsDictionary();
+
+    private Dictionary<XdmAtomicValue, XdmValue> EntriesAsDictionary()
+    {
+        var map = new Dictionary<XdmAtomicValue, XdmValue>();
+        foreach (var e in Entries)
+        {
+            map.Add(e.Key, e.Value);
+        }
+        return map;
+    }
 
     /// <summary>The map as a read-only dictionary.</summary>
     public IReadOnlyDictionary<XdmAtomicValue, XdmValue> AsImmutableMap() => new ImmutableView(this);
 
     /// <summary>The map as a new dictionary.</summary>
-    public IDictionary<XdmAtomicValue, XdmValue> AsMap() =>
-        Entries.ToDictionary(e => e.Key, e => e.Value);
+    public IDictionary<XdmAtomicValue, XdmValue> AsMap() => EntriesAsDictionary();
 
     /// <summary>Whether the map has no entries. (Java's deprecated <c>isEmpty</c>, which
     /// overrides <c>Map.isEmpty</c>; <see cref="IsEmptyMap"/> is the same.)</summary>
@@ -157,14 +181,29 @@ public class XdmMap : XdmFunctionItem
     }
 
     /// <summary>The values, as a new collection.</summary>
-    public ICollection<XdmValue> Values() =>
-        UnderlyingValue.KeyValuePairs().Select(kvp => Wrap(kvp.Value)).ToList();
+    public ICollection<XdmValue> Values()
+    {
+        var values = new List<XdmValue>();
+        foreach (var kvp in UnderlyingValue.KeyValuePairs())
+        {
+            values.Add(Wrap(kvp.Value));
+        }
+        return values;
+    }
 
     /// <summary>The entries.</summary>
-    public IReadOnlyCollection<KeyValuePair<XdmAtomicValue, XdmValue>> Entries =>
-        UnderlyingValue.KeyValuePairs()
-            .Select(kvp => new KeyValuePair<XdmAtomicValue, XdmValue>((XdmAtomicValue)Wrap(kvp.Key), Wrap(kvp.Value)))
-            .ToList();
+    public IReadOnlyCollection<KeyValuePair<XdmAtomicValue, XdmValue>> Entries
+    {
+        get
+        {
+            var entries = new List<KeyValuePair<XdmAtomicValue, XdmValue>>();
+            foreach (var kvp in UnderlyingValue.KeyValuePairs())
+            {
+                entries.Add(new KeyValuePair<XdmAtomicValue, XdmValue>((XdmAtomicValue)Wrap(kvp.Key), Wrap(kvp.Value)));
+            }
+            return entries;
+        }
+    }
 
     /// <summary>
     /// Makes a map from a .NET dictionary, converting each key with

@@ -52,7 +52,7 @@ public static class Steps
             case XdmNode node:
                 try
                 {
-                    return node.TypedValue.Cast<XdmAtomicValue>();
+                    return AtomicValues(node.TypedValue);
                 }
                 catch (SaxonApiException e)
                 {
@@ -61,7 +61,7 @@ public static class Steps
             case XdmArray array:
                 try
                 {
-                    return XdmValue.Wrap(array.UnderlyingValue.Atomize()).Cast<XdmAtomicValue>();
+                    return AtomicValues(XdmValue.Wrap(array.UnderlyingValue.Atomize()));
                 }
                 catch (Trans.XPathException e)
                 {
@@ -71,6 +71,15 @@ public static class Steps
                 throw new SaxonApiUncheckedException(new SaxonApiException("Cannot atomize supplied value"));
         }
     });
+
+    // The items of an atomized value, each an atomic value, read lazily.
+    private static IEnumerable<XdmAtomicValue> AtomicValues(XdmValue value)
+    {
+        foreach (var item in value)
+        {
+            yield return (XdmAtomicValue)item;
+        }
+    }
 
     /// <summary>The atomized value of the item, cast to an atomic type.</summary>
     /// <param name="type">The type.</param>
@@ -485,13 +494,13 @@ public static class Steps
     /// <summary>Applies steps in turn, like a path expression; with no steps, gives nothing.</summary>
     /// <param name="steps">The steps.</param>
     public static Step<XdmNode> Path(params Step<XdmNode>[] steps) =>
-        PathFromList((steps ?? throw new ArgumentNullException(nameof(steps))).ToList());
+        PathFromList(new List<Step<XdmNode>>(steps ?? throw new ArgumentNullException(nameof(steps))));
 
     private static Step<XdmNode> PathFromList(List<Step<XdmNode>> steps) => steps.Count switch
     {
         0 => Nothing<XdmNode>(),
         1 => steps[0],
-        _ => steps[0].Then(PathFromList(steps.Skip(1).ToList())),
+        _ => steps[0].Then(PathFromList(steps.GetRange(1, steps.Count - 1))),
     };
 
     /// <summary>
@@ -549,7 +558,15 @@ public static class Steps
 
     /// <summary>The whitespace-separated tokens of the item's string value, as strings.</summary>
     public static Step<XdmAtomicValue> Tokenize() => Step<XdmAtomicValue>.Of(item =>
-        Whitespace.Tokens(item.UnderlyingValue.UnicodeStringValue).Select(token => new XdmAtomicValue(token)));
+        TokenValues(Whitespace.Tokens(item.UnderlyingValue.UnicodeStringValue)));
+
+    private static IEnumerable<XdmAtomicValue> TokenValues(IEnumerable<StringValue> tokens)
+    {
+        foreach (var token in tokens)
+        {
+            yield return new XdmAtomicValue(token);
+        }
+    }
 
     /// <summary>The element of a document whose ID is the item's string value, if any.</summary>
     /// <param name="doc">The document.</param>

@@ -76,8 +76,12 @@ public class XQueryExecutable
     {
         var variables = new Dictionary<QName, ParameterDetails>();
         // The executable registers only the required parameters, so the module's are read.
-        foreach (var v in UnderlyingCompiledQuery.MainModule.AllGlobalVariables.OfType<Expr.Instruct.GlobalParam>())
+        foreach (var variable in UnderlyingCompiledQuery.MainModule.AllGlobalVariables)
         {
+            if (variable is not Expr.Instruct.GlobalParam v)
+            {
+                continue;
+            }
             variables[new QName(v.VariableQName)] = new ParameterDetails(_processor, v.RequiredType, v.IsRequiredParam, v.Location);
         }
         return variables;
