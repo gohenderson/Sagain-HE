@@ -215,6 +215,10 @@ public class WindowClause : Clause
     public override TuplePull GetPullStream(TuplePull source, IXPathContext context) => new WindowClausePull(source, this);
 
     /// <inheritdoc/>
+    public override TuplePush GetPushStream(TuplePush destination, Event.IOutputter output, IXPathContext context) =>
+        new WindowClausePush(output, destination, this);
+
+    /// <inheritdoc/>
     public override void ProcessOperands(OperandProcessor processor)
     {
         if (processor is null)

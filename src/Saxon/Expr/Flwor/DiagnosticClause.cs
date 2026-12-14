@@ -51,6 +51,10 @@ public class DiagnosticClause : Clause
     public override TuplePull GetPullStream(TuplePull source, IXPathContext context) => new DiagnosticClausePull(source, this);
 
     /// <inheritdoc/>
+    public override TuplePush GetPushStream(TuplePush destination, Event.IOutputter output, IXPathContext context) =>
+        new DiagnosticClausePush(output, destination, this);
+
+    /// <inheritdoc/>
     public override void ProcessOperands(OperandProcessor processor) =>
         (processor ?? throw new ArgumentNullException(nameof(processor)))(_sequenceOp!);
 

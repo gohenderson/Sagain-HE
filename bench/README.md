@@ -8,7 +8,8 @@ same workloads through the same API calls (SaxonCS's `Saxon.Api` here, s9api in 
 - `java/SaxonBench.java`: the Java harness, a single source file run by `java`.
 
 Results, and what profiling found, are in `results/`. The first baseline is
-[results/2026-12-14.md](results/2026-12-14.md).
+[results/2026-12-14.md](results/2026-12-14.md); after push evaluation of `for` and FLWOR
+expressions, [results/2026-12-14-push.md](results/2026-12-14-push.md).
 
 ## The workloads
 

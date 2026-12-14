@@ -20,8 +20,9 @@ namespace Saxon.Expr;
 /// range variable bound to the item, and concatenates the results.
 /// </summary>
 /// <remarks>
-/// Not ported yet: push evaluation. Not ported: update evaluation (XQuery Update),
-/// <c>checkPermittedContents</c> (schema-aware) and export (SEF files).
+/// Not ported: <c>process</c> (push evaluation goes through the elaborator, as for every
+/// expression in the port), update evaluation (XQuery Update), <c>checkPermittedContents</c>
+/// (schema-aware) and export (SEF files).
 /// </remarks>
 public class ForExpression : Assignation
 {
@@ -429,6 +430,45 @@ public class ForExpression : Assignation
                     context.SetLocalVariable(positionSlot, new Int64Value(fti.Position));
                     return itemEval(context);
                 });
+            };
+        }
+
+        /// <inheritdoc/>
+        /// <remarks>Binds the variable to each item in turn and sends the action's result
+        /// straight to the output, so that nodes the action constructs aren't first built as
+        /// trees of their own.</remarks>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (ForExpression)Expression;
+            var selectEval = expr.Sequence.MakeElaborator().ElaborateForPull();
+            var actionEval = expr.Action.MakeElaborator().ElaborateForPush();
+            var slot = expr.LocalSlotNumber;
+            if (expr.PositionVariable is null)
+            {
+                return (output, context) =>
+                {
+                    var @base = selectEval(context);
+                    for (var item = @base.Next(); item is not null; item = @base.Next())
+                    {
+                        context.SetLocalVariable(slot, item);
+                        DispatchTailCall(actionEval(output, context));
+                    }
+                    return null;
+                };
+            }
+            var positionSlot = expr.PositionVariable.LocalSlotNumber;
+            var label = BuiltInAtomicType.PositiveInteger;
+            return (output, context) =>
+            {
+                var @base = selectEval(context);
+                var fti = new FocusTrackingIterator(@base);
+                for (var item = fti.Next(); item is not null; item = fti.Next())
+                {
+                    context.SetLocalVariable(slot, item);
+                    context.SetLocalVariable(positionSlot, new Int64Value(fti.Position, label));
+                    DispatchTailCall(actionEval(output, context));
+                }
+                return null;
             };
         }
     }

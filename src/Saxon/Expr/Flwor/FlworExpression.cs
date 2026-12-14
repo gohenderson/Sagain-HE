@@ -19,6 +19,11 @@ namespace Saxon.Expr.Flwor;
 /// <c>order by</c>, <c>group by</c>, <c>count</c>, windows) and a return clause. It is evaluated
 /// as a pipeline of tuple streams, one for each clause (Java's <c>FLWORExpression</c>).
 /// </summary>
+/// <remarks>
+/// Not ported: <c>process</c> (push evaluation goes through the elaborator, as for every
+/// expression in the port), <c>returnPushEvaluator</c> and <c>getReturnPushEvaluator</c> (kept
+/// for Saxon-EE's bytecode; the push elaborator holds the return clause's evaluator).
+/// </remarks>
 public class FlworExpression : Expression
 {
     private static readonly OperandRole SingleReturn = new(0, OperandUsage.Transmission, SequenceType.AnySequence);
@@ -529,9 +534,26 @@ public class FlworExpression : Expression
     public override Elaborator GetElaborator() => new FlworElaborator();
 
     // Evaluates the expression by chaining the clauses' tuple streams and running the return
-    // clause for each tuple. (The Java's push evaluation isn't ported.)
+    // clause for each tuple: in pull mode from the first clause, in push mode from the last.
     private sealed class FlworElaborator : PullElaborator
     {
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (FlworExpression)Expression;
+            var returnPush = expr.ReturnClause.MakeElaborator().ElaborateForPush();
+            return (output, context) =>
+            {
+                TuplePush destination = new ReturnClausePush(output, returnPush);
+                for (var i = expr._clauses.Count - 1; i >= 0; i--)
+                {
+                    destination = expr._clauses[i].GetPushStream(destination, output, context);
+                }
+                destination.ProcessTuple(context);
+                destination.Close();
+                return null;
+            };
+        }
+
         public override PullEvaluator ElaborateForPull()
         {
             var expr = (FlworExpression)Expression;
