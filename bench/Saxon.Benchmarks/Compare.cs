@@ -32,7 +32,7 @@ internal static class Compare
                 default: only.Add(args[i]); break;
             }
         }
-        Console.WriteLine($"# engine\t.NET {Environment.Version} Sagain-HE; {Environment.ProcessorCount} CPUs; {System.Runtime.InteropServices.RuntimeInformation.OSDescription}");
+        Console.WriteLine($"# engine\t.NET {Environment.Version} {WorkloadRunner.Engine}; {Environment.ProcessorCount} CPUs; {System.Runtime.InteropServices.RuntimeInformation.OSDescription}");
         Console.WriteLine("# workload\tfirst_ms\tmedian_ms\tmean_ms\tmin_ms\truns\talloc_kb\toutput_bytes\toutput_sha256");
         foreach (var workload in Workload.All.Where(w => only.Count == 0 || only.Contains(w.Name)))
         {

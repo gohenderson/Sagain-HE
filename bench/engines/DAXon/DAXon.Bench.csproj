@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Outbridge's OutSmart.DAXon, a C# port of Saxon-HE 12.9, on the same workloads, for
+       comparison (bench/README.md). Its API is OutSmart.DAXon.Api, shaped like s9api, so it has
+       its own WorkloadRunner. Not in Saxon.slnx, so the solution's build and tests don't
+       download it. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Saxon.Benchmarks</RootNamespace>
+    <AssemblyName>DAXon.Bench</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Optimize>true</Optimize>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="OutSmart.DAXon" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Program.cs" />
+    <Compile Include="../../Saxon.Benchmarks/Workload.cs" />
+    <Compile Include="../../Saxon.Benchmarks/Inputs.cs" />
+    <Compile Include="../../Saxon.Benchmarks/Compare.cs" />
+  </ItemGroup>
+</Project>

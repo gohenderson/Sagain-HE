@@ -131,7 +131,10 @@ get the net48 build, so they need none of net462's extra packages.
   and some of which have known vulnerabilities, for a few hundred lines of catalog lookup.
 - **Packages outside the library.** The tests use xUnit and Microsoft.NET.Test.Sdk, and the
   benchmarks (`bench/`, not shipped) use BenchmarkDotNet, the standard .NET benchmarking
-  library, for its warm-up, statistics and allocation counts.
+  library, for its warm-up, statistics and allocation counts. Two harnesses there
+  (`bench/engines`, outside `Saxon.slnx`) use other XSLT engines, only to time them on the same
+  workloads and check the port's output against them: SaxonCS-HE (Saxonica's own .NET Saxon) and
+  OutSmart.DAXon (another C# port of Saxon), both MPL-2.0.
 - **Support:** .NET 6, 7, 8 and 9 are past Microsoft's end of support (8 and 9 ended on
   10 November 2026), but are targeted on purpose; `CheckEolTargetFramework` is off so the SDK
   doesn't warn.

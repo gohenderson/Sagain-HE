@@ -14,6 +14,9 @@
   <!-- The benchmarks (bench/README.md), not the library. -->
   <ItemGroup>
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+    <!-- Other .NET engines, timed on the same workloads (bench/engines). -->
+    <PackageVersion Include="SaxonCS-HE" Version="13.1.0" />
+    <PackageVersion Include="OutSmart.DAXon" Version="1.5.0" />
   </ItemGroup>
   <!-- Tests: the latest versions on .NET Framework 4.7.2 and 4.8 and .NET 8 and up. -->
   <ItemGroup Condition="'$(TargetFramework)' != 'net462' and '$(TargetFramework)' != 'net6.0' and '$(TargetFramework)' != 'net7.0'">
