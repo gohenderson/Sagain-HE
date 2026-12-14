@@ -109,6 +109,28 @@ The script warns when a header names a Java file `java/` doesn't have.
   Java one. The outline on the left lists the Java members; click one to go to it. "Plain"
   shows the files as they are.
 
+## Links to a view
+
+A link can open the page on a particular view, with these query parameters (read once, when
+the page loads):
+
+| Parameter | Value | Same as |
+| --- | --- | --- |
+| `chart` | `diff` or `members` | Chart: Line diff, Member coverage |
+| `count` | `code` or `lines` | Count: Code lines, All lines |
+| `bars` | `flat` or `tall` | Bars: Same height, Height shows it |
+| `width` | `lines` or `files` | Width: By Java lines, Per file |
+| `q` | text | the search box |
+| `sort` | column ids, comma-separated; `-` before one for descending (`-jlines`) | clicking the headers |
+| `show` | status keys, comma-separated (`ported`, `jaxp`, `beyond-he`, ... as in `STATUS` in `template.html`), or `all` | the tiles: only these statuses shown |
+| `bugs` | bug types, comma-separated (`wrong`, `crash`, ... as in `bug-types.json`), or `all` | the bug-marker buttons: only these shown |
+| a column id (`java`, `cs`, `members`, `logic`, `status`, `note`, ...) | a filter | the box under that column |
+
+For example, `?chart=members&width=files` shows member coverage with one bar per file, and
+`?status=bug&sort=-jlines` lists the files where the port fixes a Java bug, largest first. The
+Compare links (`#compare?java=…&cs=…`, with `&view=logic` for the Logic mode) work with these
+or alone. README.md links to a few views.
+
 ## How members are matched
 
 `members.py` lists each file's members: the declarations at the top level of every type body
