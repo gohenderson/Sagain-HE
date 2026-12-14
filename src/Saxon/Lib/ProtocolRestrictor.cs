@@ -106,6 +106,12 @@ public sealed class ProtocolRestrictor
             restrictor ?? throw new ArgumentNullException(nameof(restrictor));
         private readonly IResourceResolver? _nextResolver = next;
 
+        /// <summary>The rule.</summary>
+        internal ProtocolRestrictor Restrictor => _protocolRestrictor;
+
+        /// <summary>The resolver asked when the URI is allowed, or null.</summary>
+        internal IResourceResolver? Next => _nextResolver;
+
         /// <inheritdoc/>
         /// <exception cref="XPathException">The URI's protocol isn't allowed.</exception>
         public Source? Resolve(ResourceRequest request)

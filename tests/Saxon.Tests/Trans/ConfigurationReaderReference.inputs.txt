@@ -1,0 +1,57 @@
+# Configuration files read by ConfigurationReaderReference.java and ConfigurationReaderReferenceTests.cs,
+# one per line: NAME<TAB>XML. The base URI is file:/config/NAME.xml.
+empty	<configuration xmlns="http://saxon.sf.net/ns/configuration"/>
+labelled	<configuration xmlns="http://saxon.sf.net/ns/configuration" label="main" edition="HE"/>
+global	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global lineNumbering="true" defaultCollation="http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive" stripSpace="all" treeModel="linkedTree" recognizeUriQueryParameters="yes" timing="false" regexBacktrackingLimit="1000" eagerEvaluation="1" suppressXPathWarnings="on"/></configuration>
+globalEmptyValues	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global lineNumbering="" timing=""/></configuration>
+allowedProtocols	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global allowedProtocols="file, http"/></configuration>
+allowedProtocolsNone	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global allowedProtocols=""/></configuration>
+badBoolean	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global lineNumbering="maybe"/></configuration>
+badInteger	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global regexBacktrackingLimit="lots"/></configuration>
+badTreeModel	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global treeModel="oakTree"/></configuration>
+unrecognized	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global noSuchThing="1"/></configuration>
+obsolete	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global generateByteCode="true" lineNumbering="true"/></configuration>
+obsoleteXslt	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xslt recoveryPolicy="silent" versionWarning="false"/></configuration>
+foreignAttribute	<configuration xmlns="http://saxon.sf.net/ns/configuration" xmlns:x="urn:x"><global x:lineNumbering="true"/></configuration>
+xquery	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xquery defaultElementNamespace="urn:e" inheritNamespaces="false" preserveBoundarySpace="true" version="3.1"/></configuration>
+xqueryUnrecognized	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xquery bogus="1"/></configuration>
+xslt	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xslt initialTemplate="Q{urn:t}main" initialMode="m" disableXslEvaluate="true" enableAssertions="true" version="3.0"/></configuration>
+xsltBadInitialTemplate	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xslt initialTemplate="not a name"/></configuration>
+xsd	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xsd version="1.1" occurrenceLimits="100,250"/></configuration>
+serialization	<configuration xmlns="http://saxon.sf.net/ns/configuration" xmlns:saxon="http://saxon.sf.net/"><serialization method="xml" indent="yes" omit-xml-declaration="yes" saxon:indent-spaces="2"/></configuration>
+serializationBad	<configuration xmlns="http://saxon.sf.net/ns/configuration"><serialization method="nonsense"/></configuration>
+serializationBadIndent	<configuration xmlns="http://saxon.sf.net/ns/configuration"><serialization indent="perhaps"/></configuration>
+localizations	<configuration xmlns="http://saxon.sf.net/ns/configuration"><localizations defaultLanguage="de" defaultCountry="AT"><localization lang="fr" one="un"/></localizations></configuration>
+localizationsBad	<configuration xmlns="http://saxon.sf.net/ns/configuration"><localizations><lang/></localizations></configuration>
+collation	<configuration xmlns="http://saxon.sf.net/ns/configuration"><collations><collation uri="http://example.com/c" lang="en" ignore-case="yes"/></collations></configuration>
+collationNoUri	<configuration xmlns="http://saxon.sf.net/ns/configuration"><collations><collation lang="en"/></collations></configuration>
+collationBad	<configuration xmlns="http://saxon.sf.net/ns/configuration"><collations><collation uri="http://example.com/c" strength="enormous"/></collations></configuration>
+collationsWrongChild	<configuration xmlns="http://saxon.sf.net/ns/configuration"><collations><coll uri="http://example.com/c"/></collations></configuration>
+fileExtension	<configuration xmlns="http://saxon.sf.net/ns/configuration"><resources><fileExtension extension="foo" mediaType="text/plain"/></resources></configuration>
+fileExtensionMissing	<configuration xmlns="http://saxon.sf.net/ns/configuration"><resources><fileExtension extension="foo"/></resources></configuration>
+catalogFile	<configuration xmlns="http://saxon.sf.net/ns/configuration"><resources><catalogFile>catalogs/cat.xml</catalogFile><catalogFile>file:/other/cat2.xml</catalogFile></resources></configuration>
+catalogAfterProtocols	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global allowedProtocols="file"/><resources><catalogFile>cat.xml</catalogFile></resources></configuration>
+resourcesObsolete	<configuration xmlns="http://saxon.sf.net/ns/configuration"><resources><schemaDocument>s.xsd</schemaDocument></resources></configuration>
+resourcesUnknown	<configuration xmlns="http://saxon.sf.net/ns/configuration"><resources><widget>w</widget></resources></configuration>
+resourcesEmptyUnknown	<configuration xmlns="http://saxon.sf.net/ns/configuration"><resources><widget/></resources></configuration>
+extensionFunctionBad	<configuration xmlns="http://saxon.sf.net/ns/configuration"><resources><extensionFunction>no.such.Class</extensionFunction></resources></configuration>
+extensionElement	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xslt><extensionElement namespace="urn:x" factory="a.B"/></xslt></configuration>
+xsltUnknownChild	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xslt><widget/></xslt></configuration>
+packages	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xsltPackages><package name="p1" version="2.1" sourceLocation="p1.xsl" priority="5" base="b" shortName="s"><withParam name="a" select="1 + 2"/><withParam name="Q{urn:z}b" select="'x', 'y'"/></package><package name="p2" exportLocation="file:/elsewhere/p2.sef"/></xsltPackages></configuration>
+packagesLiteral	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xsltPackages><package name="p1" version="2.1" sourceLocation="p1.xsl" priority="5" base="b" shortName="s"><withParam name="a" select="3"/><withParam name="Q{urn:z}b" select="'x', 'y'"/></package><package name="p2" exportLocation="file:/elsewhere/p2.sef"/></xsltPackages></configuration>
+packageBadVersion	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xsltPackages><package name="p1" version="x.y"/></xsltPackages></configuration>
+packageBadPriority	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xsltPackages><package name="p1" priority="high"/></xsltPackages></configuration>
+packageParamBadSelect	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xsltPackages><package name="p1"><withParam name="a" select="1 +"/></package></xsltPackages></configuration>
+packageParamBadName	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xsltPackages><package name="p1"><withParam name="1a" select="1"/></package></xsltPackages></configuration>
+packageParamNoSelect	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xsltPackages><package name="p1"><withParam name="a"/></package></xsltPackages></configuration>
+packageParamWithExport	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xsltPackages><package name="p1" exportLocation="p1.sef"><withParam name="a" select="1"/></package></xsltPackages></configuration>
+packageUnknownChild	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xsltPackages><package name="p1"><param name="a"/></package></xsltPackages></configuration>
+packageNoName	<configuration xmlns="http://saxon.sf.net/ns/configuration"><xsltPackages><package/></xsltPackages></configuration>
+editionPE	<configuration xmlns="http://saxon.sf.net/ns/configuration" edition="PE"/>
+editionBad	<configuration xmlns="http://saxon.sf.net/ns/configuration" edition="XE"/>
+wrongRoot	<config xmlns="http://saxon.sf.net/ns/configuration"/>
+wrongNamespace	<configuration xmlns="urn:wrong"/>
+wrongChildNamespace	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global xmlns="urn:wrong"/></configuration>
+unknownSection	<configuration xmlns="http://saxon.sf.net/ns/configuration"><widgets/></configuration>
+twoErrors	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global lineNumbering="maybe"/><xquery inheritNamespaces="perhaps"/></configuration>
+notWellFormed	<configuration xmlns="http://saxon.sf.net/ns/configuration"><global></configuration>

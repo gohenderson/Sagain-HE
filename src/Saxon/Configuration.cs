@@ -26,9 +26,8 @@ namespace Saxon;
 /// built from an <see cref="XmlReader"/>, a <see cref="TextReader"/> or a <see cref="Stream"/>
 /// (<see cref="BuildDocumentTree(XmlReader, string, TreeModel)"/>), where the Java takes a JAXP
 /// <c>Source</c>.</para>
-/// <para>Not ported yet: <c>readConfiguration</c>, <c>readConfigurationFile</c>,
-/// <c>makeConfigurationReader</c> (configuration files); <c>makePackageLoader</c> (loading SEF
-/// packages). Both are missing features in ARCHITECTURE.md.</para>
+/// <para>Not ported yet: <c>makePackageLoader</c> (loading SEF packages), a missing feature in
+/// ARCHITECTURE.md.</para>
 /// <para>Not ported: <c>instantiateConfiguration</c>, <c>makeLicensedConfiguration</c>,
 /// <c>setDynamicLoader</c>, <c>getDynamicLoader</c>, <c>getClass</c>, <c>makeParser</c>,
 /// <c>makeEmitter</c>, <c>isAssertionsEnabled</c>, <c>registerCleanupAction</c>,
@@ -223,8 +222,57 @@ public partial class Configuration
         }
     }
 
+    /// <summary>
+    /// Reads a configuration file and makes the configuration it describes (Java
+    /// <c>readConfiguration</c>).
+    /// </summary>
+    /// <param name="source">The configuration file.</param>
+    /// <returns>The new configuration.</returns>
+    /// <exception cref="Trans.XPathException">The file can't be read, or isn't valid.</exception>
+    public static Configuration ReadConfiguration(Source source) =>
+        new Configuration().ReadConfigurationFile(source);
+
+    /// <summary>
+    /// Reads a configuration file and makes the configuration it describes, sharing the name
+    /// pool and document number allocator of another, so that their documents can be used
+    /// together (Java <c>readConfiguration</c>; <c>fn:transform</c> uses it).
+    /// </summary>
+    /// <param name="source">The configuration file.</param>
+    /// <param name="baseConfiguration">The configuration to share with.</param>
+    /// <returns>The new configuration.</returns>
+    /// <exception cref="Trans.XPathException">The file can't be read, or isn't valid.</exception>
+    public static Configuration ReadConfiguration(Source source, Configuration baseConfiguration) =>
+        new Configuration().ReadConfigurationFile(source, baseConfiguration);
+
+    /// <summary>Reads a configuration file (Java <c>readConfigurationFile</c>).</summary>
+    /// <param name="source">The configuration file.</param>
+    /// <returns>The new configuration.</returns>
+    protected virtual Configuration ReadConfigurationFile(Source source) =>
+        MakeConfigurationReader().MakeConfiguration(source);
+
+    /// <summary>Reads a configuration file, sharing with a base configuration (Java
+    /// <c>readConfigurationFile</c>).</summary>
+    /// <param name="source">The configuration file.</param>
+    /// <param name="baseConfiguration">The configuration to share with.</param>
+    /// <returns>The new configuration.</returns>
+    protected virtual Configuration ReadConfigurationFile(Source source, Configuration baseConfiguration)
+    {
+        var reader = MakeConfigurationReader();
+        reader.BaseConfiguration = baseConfiguration;
+        return reader.MakeConfiguration(source);
+    }
+
+    /// <summary>Makes the reader of configuration files (Java <c>makeConfigurationReader</c>).</summary>
+    protected virtual Trans.ConfigurationReader MakeConfigurationReader() => new();
+
     /// <summary>The name pool this configuration's documents, queries and stylesheets share.</summary>
-    public NamePool NamePool { get; } = new();
+    public NamePool NamePool
+    {
+        get => _namePool;
+        set => _namePool = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    private NamePool _namePool = new();
 
     /// <summary>
     /// Documents that every evaluation sees, which <c>doc()</c> looks in first (in the Java, those
@@ -734,7 +782,13 @@ public partial class Configuration
     public TypeHierarchy TypeHierarchy => _typeHierarchy ??= new TypeHierarchy(this);
 
     /// <summary>The allocator of document numbers, so each tree gets a different one.</summary>
-    public DocumentNumberAllocator DocumentNumberAllocator { get; } = new();
+    public DocumentNumberAllocator DocumentNumberAllocator
+    {
+        get => _documentNumberAllocator;
+        set => _documentNumberAllocator = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    private DocumentNumberAllocator _documentNumberAllocator = new();
 
     /// <summary>The default collation's URI: the Unicode code point collation unless changed.</summary>
     public string DefaultCollationName { get; set; } = NamespaceConstant.CodepointCollationUri;

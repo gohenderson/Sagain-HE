@@ -25,8 +25,7 @@ namespace Saxon.Cmd;
 /// other options of Saxon's <c>net.sf.saxon.Transform</c>.
 /// </summary>
 /// <remarks>
-/// <para>Options that need what the port hasn't got fail with a message: configuration files
-/// (<c>-config</c>), catalogs, <c>-a</c> (the stylesheet named by <c>&lt;?xml-stylesheet?&gt;</c>),
+/// <para>Options that need what the port hasn't got fail with a message: <c>-a</c> (the stylesheet named by <c>&lt;?xml-stylesheet?&gt;</c>),
 /// <c>-explain</c>, <c>-export</c>, trace listeners (<c>-T</c>, <c>-TC</c>, <c>-TP</c>),
 /// <c>-init</c>, <c>-or</c>, <c>-scmin</c> and <c>-stublib</c>; and as in Saxon-HE, schemas.</para>
 /// <para>New in the port: <see cref="Output"/> and <see cref="ErrorOutput"/>, where the primary
@@ -272,6 +271,7 @@ public class Transform
         }
 
         SchemaAware = false;
+        Processor? processor = null;
         var configFileName = options.GetOptionValue("config");
         if (configFileName is not null)
         {
@@ -279,25 +279,42 @@ public class Transform
             {
                 Quit("Configuration file " + configFileName + " does not exist", 2);
             }
-            // Reading a configuration file isn't ported
-            Quit("Configuration files (-config) are not available in this port", 2);
+            try
+            {
+                var fileConfig = new Trans.ConfigurationReader { Logger = new StandardLogger(ErrorOutput) }
+                    .MakeConfiguration(new StreamSource { SystemId = Resource.JavaFile.ToUri(configFileName) });
+                fileConfig.Logger = new StandardLogger(ErrorOutput);
+                InitializeConfiguration(fileConfig);
+                processor = new Processor(fileConfig);
+                // Java: schema-aware if the file's edition is EE; the port's is always HE.
+            }
+            catch (XPathException e)
+            {
+                Quit(e.Message, 2);
+            }
         }
-        SchemaAware = options.TestIfSchemaAware();
-        _processor = new Processor(true);
+        if (processor is null)
+        {
+            SchemaAware = options.TestIfSchemaAware();
+            processor = new Processor(true);
+            var newConfig = processor.Implementation;
+            newConfig.Logger = new StandardLogger(ErrorOutput);
+            InitializeConfiguration(newConfig);
+            _processor = processor;
+            try
+            {
+                SetFactoryConfiguration(SchemaAware, null);
+                newConfig.DefaultXsltCompilerInfo.IsSchemaAware = SchemaAware;
+            }
+            catch (Exception err) when (err is not CommandExitException)
+            {
+                ErrorOutput.WriteLine(err);
+                Quit(err.Message, 2);
+            }
+        }
+        _processor = processor!;
         var config = _processor.Implementation;
-        config.Logger = new StandardLogger(ErrorOutput);
         _traceDestination = new StandardLogger(ErrorOutput);
-        InitializeConfiguration(config);
-        try
-        {
-            SetFactoryConfiguration(SchemaAware, null);
-            config.DefaultXsltCompilerInfo.IsSchemaAware = SchemaAware;
-        }
-        catch (Exception err) when (err is not CommandExitException)
-        {
-            ErrorOutput.WriteLine(err);
-            Quit(err.Message, 2);
-        }
 
         try
         {

@@ -90,3 +90,8 @@ t.catalogList	transform	-s:a.xml	-xsl:http://example.com/style.xsl	-catalog:cata
 t.catalogMissing	transform	-s:a.xml	-xsl:a.xsl	-catalog:nope.xml
 t.catalogTarget	transform	-it	-xsl:catalog/missing.xsl	-catalog:catalog/catalog.xml
 q.catalog	query	-qs:doc('urn:example:doc'), unparsed-text('http://example.com/docs/t.txt')	-catalog:catalog/catalog.xml	!omit-xml-declaration=yes
+t.config	transform	-s:a.xml	-xsl:a.xsl	-config:config-text.xml
+t.badConfig	transform	-s:a.xml	-xsl:a.xsl	-config:config-bad.xml
+t.missingConfig	transform	-s:a.xml	-xsl:a.xsl	-config:nosuch.xml
+q.config	query	-qs:<a>x</a>	-config:config-text.xml
+q.badConfig	query	-qs:1	-config:config-bad.xml

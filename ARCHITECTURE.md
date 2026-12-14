@@ -1200,7 +1200,8 @@ Differences:
   levels (warnings and errors are reported; xmlresolver's debug messages aren't).
 - Not ported from `CatalogResourceResolver`: `getExternalSubset` (SAX's `EntityResolver2`;
   it throws in the Java, as a DTD request does below) and `resolveNamespace`, which nothing in
-  Saxon calls. Configuration files' `catalogFile` isn't ported, as configuration files aren't.
+  Saxon calls. A configuration file's `catalogFile` sets a `CatalogResourceResolver`'s catalogs
+  ("Configuration files" below).
 
 Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
@@ -2763,8 +2764,8 @@ Differences:
   `useSchema`; `ItemTypeFactory`'s schema methods throw, and asking an `XPathCompiler` to be
   schema-aware throws `NotSupportedException`. The port's parser reads XML 1.0 only and
   can't validate against a DTD: setting `Processor.XmlVersion` to 1.1 or
-  `DocumentBuilder.DtdValidation` to true throws `NotSupportedException`. There is no
-  configuration file (`Processor(Source)`). Configuration features are in "Configuration
+  `DocumentBuilder.DtdValidation` to true throws `NotSupportedException`. A configuration file
+  is read by `Processor(Stream)` ("Configuration files" below). Configuration features are in "Configuration
   features" below.
 - There are no SAX or StAX bridges (`BuildingContentHandler`, `BuildingStreamWriter`,
   `SAXDestination`). `DocumentBuilder` reads a `StreamSource`, and `DocumentBuilder.Wrap` takes
@@ -2856,8 +2857,8 @@ Differences:
   instance for a built-in type) and `ParseSequenceType`; `RegisterExtensionFunction` also
   takes a name, a function type and a `Func<XdmValue[], XdmValue>`; `RegisterFileExtension`,
   `GetMediaTypeForFileExtension` and `SetCatalogFiles` do what the command line's options do.
-  `Processor(Stream)` and `Processor(Stream, Uri)` read a configuration file in SaxonCS; here
-  they throw `NotSupportedException`, as `-config` does.
+  `Processor(Stream)` and `Processor(Stream, Uri)` read a configuration file, as in SaxonCS
+  (the Java's `Processor(Source)`), and throw `SaxonApiException` for an invalid one.
 - `DocumentBuilder` has SaxonCS's `ErrorReporter` (given a parse error before `Build` throws,
   as the Java's parse options' error reporter is), `XmlDocumentResolver` and `XmlResolver`
   (asked in turn for the document `Build(Uri)` reads, before it's fetched as usual),
@@ -3081,9 +3082,9 @@ controller's `getStylesheetCache`), `tree.wrapper.RebasedDocument` and `RebasedN
 Differences:
 
 - The transformation runs in the caller's configuration. As in the Java, the caller's resource
-  resolver fetches the stylesheet and the documents the transformation reads. The vendor
-  option `saxon:configuration` fails with FOXT0002 (there are no configuration files), and
-  `saxon:schema-validation` with "strict" or "lax" fails (Saxon-HE has no schemas). There is no
+  resolver fetches the stylesheet and the documents the transformation reads. With the vendor
+  option `saxon:configuration`, it runs in a configuration read from that file, sharing the
+  caller's name pool, as in the Java. `saxon:schema-validation` with "strict" or "lax" fails (Saxon-HE has no schemas). There is no
   timing output.
 - A requested property `supports-dynamic-evaluation` = false disables `xsl:evaluate` in the
   stylesheet `fn:transform` compiles (through `CompilerInfo.IsXslEvaluateDisabled`, new in the
@@ -3233,8 +3234,7 @@ in the Java), and the Saxon-HE answers `IsStreamabilityEnabled` and
 
 What isn't ported is listed on the type, as `Not ported:` and `Not ported yet:` notes. In short:
 
-- Not ported yet: configuration files (`readConfiguration`) and loading SEF packages
-  (`makePackageLoader`).
+- Not ported yet: loading SEF packages (`makePackageLoader`).
 - Saxon-PE and Saxon-EE: license files, schemas and validation, XQuery Update, streaming,
   multithreading, bytecode, SEF export, Saxon-PE's extension functions, and XPath 4.0's record
   and union types.
@@ -3258,9 +3258,60 @@ Differences:
   `MakeResourceResolver` doesn't accept a JAXP `URIResolver`.
 - `DefaultTreeModel` (the Java's `getTreeModel` and `setTreeModel`) is kept in `ParseOptions`, as
   the Java keeps it in `defaultParseOptions`.
+- `NamePool` and `DocumentNumberAllocator` can be set (the Java's `setNamePool` and
+  `setDocumentNumberAllocator`), as `Feature.NamePool` can, so that a configuration read from a
+  file can share them with another.
 
 Checked against the Java: `ConfigurationTests` asks the port what
 `tools/reference/ConfigurationReference.java` asks the Java (`ConfigurationReference.expected.txt`).
+
+### Configuration files (`trans.ConfigurationReader`)
+
+Ported: `ConfigurationReader`, and `Configuration.readConfiguration` (both forms),
+`readConfigurationFile` and `makeConfigurationReader`. A configuration file is read by
+`Configuration.ReadConfiguration`, `Processor(Stream)`, the command line's `-config` and
+`fn:transform`'s vendor option `saxon:configuration`. The reader is a receiver: each attribute of
+`global`, `xquery`, `xslt` and `xsd` sets the feature of that name; `serialization` sets the
+default serialization parameters (which XQuery's and XSLT's defaults start from); `resources`
+registers extension functions (by .NET class name), file extensions and catalog files;
+`collations`, `localizations` and `xsltPackages` do what their names say. Every error is reported
+as a warning (to the configuration's logger), and the first that isn't a warning is thrown.
+
+Differences:
+
+- A feature the port doesn't have (it throws `NotSupportedException` when set: the JAXP and
+  parser class features, `versionOfXml="1.1"`, `xInclude="true"`) is reported as "Configuration
+  property global/@x: Property x is not available in the port". The Java's `checkPlatform`,
+  which turns away the Java-only properties in SaxonCS, accepts them all, as the Java does.
+- `edition="PE"` or `"EE"` is an error ("Configuration edition PE is not available in
+  Saxon-HE"); Saxon-HE's Java fails to load the licensed configuration's class
+  (`RuntimeException`). `licenseFileLocation`, read only for those editions, isn't ported.
+- `externalObjectModel` is an error: the port has no external object models.
+- `catalogFile`: the port's default resource resolver is null, where the Java's is a
+  `CatalogResourceResolver`, so the reader makes one for the files.
+- `ConfigurationReader.Logger` is new: the command line sets it so the file's warnings go to its
+  error output.
+- `extensionElement`'s error names the platform as "SaxonCS-HE" (the Java: "SaxonJ-HE").
+- Unrecognized attributes are reported in name order; the Java's order is a hash set's.
+
+Checked against the Java: `ConfigurationReaderReferenceTests` reads the 55 files of
+`ConfigurationReaderReference.inputs.txt` as `tools/reference/ConfigurationReaderReference.java`
+does with the Java, and compares the error or what the configuration holds;
+`CommandLineReferenceTests` runs `-config` for both commands, and `TransformReferenceTests`
+`saxon:configuration`. `ConfigurationReaderTests` covers `Processor(Stream)` and bug 141.
+
+Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- An unknown element, or an invalid package version, fails with `NullPointerException` in
+  `error` (138); the port reports "Invalid configuration element ..." or the property.
+- `withParam`'s `select` is evaluated without type-checking it, so `1 + 2` fails with
+  `NullPointerException` (139); the port compiles it as an XPath expression.
+- `withParam` with no `name` or `select` goes on and fails with `NullPointerException` (140);
+  the port reports the missing attribute.
+- Catalog files are dropped when `allowedProtocols` has wrapped the resource resolver (141);
+  the port gives them to the catalog resolver inside.
+- `Configuration.getConfigurationProperty` of `XSLT_INITIAL_TEMPLATE` or `XSLT_INITIAL_MODE`
+  fails with `NullPointerException` when it isn't set (142); the port gives null.
 
 ### Configuration features (`lib.Feature`, `lib.FeatureKeys`, `lib.FeatureIndex`)
 
@@ -3321,7 +3372,7 @@ Differences:
   it into the exit code. With `-quit:off`, they throw `InvalidOperationException` (the Java's
   `RuntimeException`).
 - Options for what the port hasn't got end the command with exit code 2 and a message:
-  `-config` (no configuration files), `-explain`, `-export`, `-init` (no
+  `-explain`, `-export`, `-init` (no
   `Initializer`), `-or` (no `OutputURIResolver`) and `-stublib`; and as in the Java's
   Saxon-HE, `-scmin`, `-xsd`, `-stream:on` and `-update:on`. `-x`, `-y`, `-dtd:on` and
   `-xmlversion:1.1` fail as the features they set do. A `-mr` or `-r` class is a .NET class

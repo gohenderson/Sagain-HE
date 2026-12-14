@@ -35,3 +35,5 @@ tr.xpathVersion: !FOXT0001 No XSLT processor is available with xsl:xpath-version
 tr.okProps: <r p="0"/>
 tr.evalOff: <r p="0"/>
 tr.evalAfter: !XTDE3175 xsl:evaluate is not available in this configuration
+tr.configuration: <r c="http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive">0</r>
+tr.badConfiguration: !SaxonApiException Invalid configuration property global/@lineNumbering. Supplied value: 'maybe'; required: 'http://saxon.sf.net/feature/linenumbering must be 'true' or 'false' (or on|off, yes|no, 1|0)'

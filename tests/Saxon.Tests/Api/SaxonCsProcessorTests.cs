@@ -222,8 +222,7 @@ public class SaxonCsProcessorTests
         Assert.Equal(1.0m, _proc.XmlVersion);
         Assert.Throws<NotSupportedException>(() => _proc.XmlVersion = 1.1m);
         Assert.IsType<Saxon.Configuration>(_proc.Implementation);
-        Assert.Throws<NotSupportedException>(() => new Processor(new MemoryStream()));
-        Assert.Throws<NotSupportedException>(() => new Processor(new MemoryStream(), new Uri("file:///c.xml")));
+        Assert.Throws<SaxonApiException>(() => new Processor(new MemoryStream()));
     }
 
     [Fact]

@@ -23,8 +23,7 @@ namespace Saxon.Cmd;
 /// options of Saxon's <c>net.sf.saxon.Query</c>.
 /// </summary>
 /// <remarks>
-/// <para>Options that need what the port hasn't got fail with a message: configuration files
-/// (<c>-config</c>), catalogs, <c>-explain</c>, <c>-init</c>, <c>-scmin</c>; and as in Saxon-HE, schemas, streaming
+/// <para>Options that need what the port hasn't got fail with a message: <c>-explain</c>, <c>-init</c>, <c>-scmin</c>; and as in Saxon-HE, schemas, streaming
 /// and XQuery Update.</para>
 /// <para>New in the port: <see cref="Output"/> and <see cref="ErrorOutput"/>, as for
 /// <see cref="Transform"/>; and every exit (a usage message and a static error included) throws
@@ -266,18 +265,33 @@ public class Query
             Quit(err.Message, 2);
         }
 
+        Configuration? config = null;
         var configFile = options.GetOptionValue("config");
         if (configFile is not null)
         {
-            // Reading a configuration file isn't ported
-            Quit("Configuration files (-config) are not available in this port", 2);
+            try
+            {
+                config = new Trans.ConfigurationReader { Logger = new StandardLogger(ErrorOutput) }
+                    .MakeConfiguration(new StreamSource { SystemId = Resource.JavaFile.ToUri(configFile) });
+                config.Logger = new StandardLogger(ErrorOutput);
+                InitializeConfiguration(config);
+            }
+            catch (XPathException e)
+            {
+                Quit(e.Message, 2);
+            }
         }
-        var schemaAware = options.TestIfSchemaAware();
-        var config = Config = new Configuration();
-        config.Logger = new StandardLogger(ErrorOutput);
+        // Java: schema-aware if the configuration file's edition is EE; the port's is always HE.
+        var schemaAware = config is null && options.TestIfSchemaAware();
+        if (config is null)
+        {
+            config = new Configuration { Logger = new StandardLogger(ErrorOutput) };
+            InitializeConfiguration(config);
+        }
+        Config = config;
         _traceDestination = new StandardLogger(ErrorOutput);
-        InitializeConfiguration(config);
         var processor = _processor = new Processor(config);
+        config.Processor = processor;
 
         try
         {

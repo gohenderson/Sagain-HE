@@ -154,6 +154,11 @@ a test (CLAUDE.md).
 | 135 | `expr/flwor/DiagnosticClausePull.nextTuple` | Saxon's FLWOR `trace` clause fails with `NullPointerException` when the trace function's destination is set to null, where `fn:trace` writes nothing | [#221] | No |
 | 136 | `expr/ItemChecker` and `expr/CardinalityChecker`, `elaborateForPush` | A pushed type check whose expression can't be pushed skips the check nested inside it, so a function `as element()` can return two elements | [#235] | No |
 | 137 | `lib/ProtocolRestrictor(String)` | A `jar:<scheme>` rule fails with `NullPointerException` for a URI with no scheme instead of refusing it | [#238] | No |
+| 138 | `trans/ConfigurationReader.error` | A configuration file with an unknown element, or a package with an invalid version, fails with `NullPointerException` instead of the error meant for it | [#239] | No |
+| 139 | `trans/ConfigurationReader.readWithParam` | A static parameter's `select` is evaluated without type-checking it, so `select="1 + 2"` fails with `NullPointerException` | [#239] | No |
+| 140 | `trans/ConfigurationReader.readWithParam` | A `withParam` with no `name` or `select` goes on after the error and fails with `NullPointerException` | [#239] | No |
+| 141 | `trans/ConfigurationReader.endElement` | Catalog files are dropped when `allowedProtocols` came first in the file | [#239] | No |
+| 142 | `Configuration.getConfigurationProperty` | `XSLT_INITIAL_TEMPLATE` and `XSLT_INITIAL_MODE` fail with `NullPointerException` when they aren't set | [#239] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1238,6 +1243,63 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Test:** `FormatNumberTests.AMarkerAndRenditionNeedXPath40`.
 - **Reported to Saxonica:** no.
 
+### 138. `ConfigurationReader.error` fails when no requirement is given
+
+- **Java:** `trans/ConfigurationReader.java`, `error(String, String, String, String)`, lines
+  796-824, called with `required` null from `startElement` (an unknown section, an unknown child
+  of `xslt` or `package`), `endElement` (an unknown child of `resources`) and `readXsltPackage`
+  (an invalid `version`).
+- **What goes wrong:** `error` calls `required.equals("#obsolete")` (or `"#unrecognized"`)
+  before it looks at anything else, so with `required` null it throws `NullPointerException`
+  and the file's error ("Invalid configuration element widgets") is never reported:
+  `<configuration><widgets/></configuration>` fails with `NullPointerException`.
+- **Confirmed:** on the Java reference build, by `tools/reference/ConfigurationReaderReference.java`
+  (`unknownSection`, `resourcesUnknown`, `xsltUnknownChild`, `packageUnknownChild`,
+  `packageBadVersion`).
+- **Port:** compares with `==`, so the message is made: "Invalid configuration element
+  widgets", or for the version "... Supplied value: 'x.y'; required: 'null'".
+- **Test:** `ConfigurationReaderReferenceTests.ItReadsConfigurationFilesAsTheJavaDoes`.
+- **Reported to Saxonica:** no.
+
+### 139. `ConfigurationReader.readWithParam` evaluates a static parameter unchecked
+
+- **Java:** `trans/ConfigurationReader.java`, `readWithParam`, lines 685-689.
+- **What goes wrong:** the `select` expression is parsed with `XPathParser.parse` and evaluated
+  straight away, without `typeCheck`. Expressions that are only finished by type-checking fail:
+  an arithmetic expression has no calculator until then, so `<withParam name="a" select="1 +
+  2"/>` fails with `NullPointerException`.
+- **Confirmed:** on the Java reference build, by `ConfigurationReaderReference.java` (`packages`;
+  `packagesLiteral` with `select="3"` reads).
+- **Port:** compiles the expression as an XPath expression is compiled (`XPathEvaluator`), so the
+  parameter is 3.
+- **Test:** `ConfigurationReaderReferenceTests.ItReadsConfigurationFilesAsTheJavaDoes`.
+- **Reported to Saxonica:** no.
+
+### 140. `ConfigurationReader.readWithParam` goes on without `select`
+
+- **Java:** `trans/ConfigurationReader.java`, `readWithParam`, lines 668-689.
+- **What goes wrong:** a missing `name` or `select` is recorded as an error, and then the method
+  goes on to parse the missing value, which fails with `NullPointerException`, so the
+  "Missing configuration property withParam/@select" error is never reported.
+- **Confirmed:** on the Java reference build, by `ConfigurationReaderReference.java`
+  (`packageParamNoSelect`).
+- **Port:** stops after recording the error.
+- **Test:** `ConfigurationReaderReferenceTests.ItReadsConfigurationFilesAsTheJavaDoes`.
+- **Reported to Saxonica:** no.
+
+### 141. `ConfigurationReader.endElement` drops catalog files after `allowedProtocols`
+
+- **Java:** `trans/ConfigurationReader.java`, `endElement`, lines 875-880.
+- **What goes wrong:** the catalog files are given to the configuration's resource resolver only
+  if it is a `CatalogResourceResolver`. `global/@allowedProtocols` replaces the resolver with a
+  `RestrictedResourceResolver` around it, so when `global` comes before `resources` (the order
+  of the configuration schema) the catalog files are silently ignored.
+- **Confirmed:** on the Java reference build, by `ConfigurationReaderReference.java`
+  (`catalogAfterProtocols`: no catalog files; `catalogFile`: they're there).
+- **Port:** gives them to the catalog resolver inside the restricted one (making one if need be).
+- **Test:** `ConfigurationReaderTests.CatalogFilesSurviveAllowedProtocols`.
+- **Reported to Saxonica:** no.
+
 ## `net.sf.saxon.ma.json`
 
 ### 55. `XMLToJsonFn.convertToJson` accepts nodes other than documents and elements
@@ -2172,6 +2234,19 @@ changes linked trees through the API.
 - **Test:** `CommandLineReferenceTests`.
 - **Reported to Saxonica:** no.
 
+### 142. `Configuration.getConfigurationProperty` fails for an initial template or mode that isn't set
+
+- **Java:** `Configuration.java`, `getConfigurationProperty`, lines 5153-5157.
+- **What goes wrong:** `XSLT_INITIAL_MODE` and `XSLT_INITIAL_TEMPLATE` give
+  `getDefaultInitialMode().getClarkName()` and `getDefaultInitialTemplate().getClarkName()`,
+  which are null until set, so asking a new configuration for either fails with
+  `NullPointerException`.
+- **Confirmed:** on the Java reference build, by `ConfigurationReaderReference.java` (every
+  configuration that doesn't set them).
+- **Port:** gives null (it already did; this records it).
+- **Test:** `ConfigurationReaderReferenceTests.ItReadsConfigurationFilesAsTheJavaDoes`.
+- **Reported to Saxonica:** no.
+
 ## The push API (`net.sf.saxon.event.RegularSequenceChecker`)
 
 ### 106. `RegularSequenceChecker` fails with a NullPointerException after `close`
@@ -2452,3 +2527,4 @@ owner of this repository.
 [#221]: https://github.com/gohenderson/Sagain-HE/pull/221
 [#235]: https://github.com/gohenderson/Sagain-HE/pull/235
 [#238]: https://github.com/gohenderson/Sagain-HE/pull/238
+[#239]: https://github.com/gohenderson/Sagain-HE/pull/239

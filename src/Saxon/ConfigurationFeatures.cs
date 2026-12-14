@@ -428,11 +428,8 @@ public partial class Configuration
                     break;
                 }
             case FeatureCode.NamePool:
-                if (!ReferenceEquals(value, NamePool))
-                {
-                    // The port's name pool belongs to its configuration.
-                    throw new NotSupportedException("A configuration's name pool can't be replaced in the port");
-                }
+                NamePool = value as NamePool ?? throw new ArgumentException(
+                    "NAME_POOL value must be an instance of Saxon.Om.NamePool");
                 break;
             case FeatureCode.OptimizationLevel:
                 if (value is int v)
