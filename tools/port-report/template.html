@@ -1086,9 +1086,42 @@ window.addEventListener("resize", () => {
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
 document.documentElement.style.setProperty("--controls-h", $("controls").offsetHeight + "px");
+// A link can open the page on a view: ?chart=members&width=files&status=bug&sort=-members, say
+// (tools/port-report/README.md, "Links to a view"). Read once, at load.
+function applyQuery() {
+  const q = new URLSearchParams(location.search);
+  for (const [seg, attr] of [["count", "mode"], ["chart", "metric"], ["bars", "bars"], ["width", "width"]]) {
+    const v = q.get(seg);
+    const b = v && $(attr).querySelector(`[data-${attr}="${CSS.escape(v)}"]`);
+    if (b) b.click();
+  }
+  if (q.has("q")) { $("filter").value = q.get("q"); filterText = q.get("q").trim(); }
+  const list = k => (q.get(k) || "").split(",").map(s => s.trim()).filter(Boolean);
+  if (q.has("show")) {
+    const show = list("show");
+    hiddenStatus.clear();
+    if (!show.includes("all")) for (const k of Object.keys(STATUS)) if (!show.includes(k)) hiddenStatus.add(k);
+  }
+  if (q.has("bugs")) {
+    const keep = list("bugs");
+    hiddenBugTypes.clear();
+    if (!keep.includes("all")) for (const k of Object.keys(DATA.bugTypes)) if (!keep.includes(k)) hiddenBugTypes.add(k);
+  }
+  const keys = list("sort").map(k => k.startsWith("-") ? { id: k.slice(1), dir: -1 } : { id: k, dir: 1 })
+    .filter(k => COLUMNS.some(c => c.id === k.id && !c.nosort));
+  if (keys.length) sort = keys;
+  for (const c of COLUMNS) {
+    if (!q.has(c.id)) continue;
+    const inp = $("filters").querySelector(`input[data-id="${c.id}"]`); if (!inp) continue;
+    inp.value = q.get(c.id);
+    const f = compileFilter(c.id, inp.value);
+    if (f) colFilters[c.id] = f;
+  }
+}
+renderFilters();
+applyQuery();
 renderTiles();
 renderBugTypes();
-renderFilters();
 update();
 route();
 </script>

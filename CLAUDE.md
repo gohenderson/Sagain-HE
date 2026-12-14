@@ -20,6 +20,10 @@ of the port), BUILDING.md, TESTING.md and SECURITY.md before changing things.
 
 ## Rules of the port
 
+- A port of Saxon-HE 13.1 and no more (README.md, "Scope"): no new features, and no reworked
+  algorithms, for speed or otherwise. Performance work ports Saxon's own code paths. Where a
+  .NET library routine behaves differently from the Java one Saxon relies on, supply the Java
+  behaviour and record it in ARCHITECTURE.md.
 - `java/` is Saxonica's source, read-only. Change it only with `tools/extract-source.sh`.
 - Every C# file starts with `// Ported from <java path> (Saxon-HE 13.1).` and the MPL notice.
 - Idiomatic .NET (properties, nullable references, `IEnumerable`, .NET naming), keeping Saxon's
