@@ -203,7 +203,7 @@ public class UserFunctionReference : Expression, ICallable, IUserFunctionResolva
     }
 
     /// <summary>A user-defined function as a function item, bound to the controller under which it was made.</summary>
-    /// <remarks>Not ported: the export agent (SEF files).</remarks>
+    /// <remarks>Not ported: <c>export</c> and its export agent (SEF files).</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Keeps the Java's structure: UserFunctionReference.BoundUserFunction.")]
     public class BoundUserFunction : AbstractFunction, IContextOriginator
     {

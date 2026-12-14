@@ -269,6 +269,14 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
     /// <summary>Counts a reference to the function.</summary>
     public void IncrementReferenceCount() => ReferenceCount++;
 
+    /// <summary>Whether the function is kept when its package is exported: it is used, it isn't
+    /// private, or the package keeps unused functions. (Only Saxon-EE's package export asks; as in
+    /// the Java, the package must be a stylesheet package.)</summary>
+    public override bool IsExportable =>
+        ReferenceCount > 0 ||
+        (DeclaredVisibility != Visibility.Undefined && DeclaredVisibility != Visibility.Private) ||
+        ((Style.StylesheetPackage)PackageData!).IsRetainUnusedFunctions;
+
     /// <summary>
     /// Whether the function overrides an extension function of the same name (XSLT
     /// <c>override-extension-function</c>, or <c>override</c> in XSLT 2.0); true by default.
