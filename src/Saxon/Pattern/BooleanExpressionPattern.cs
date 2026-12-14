@@ -9,6 +9,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -102,5 +103,13 @@ public class BooleanExpressionPattern : MatchPattern, IPatternWithPredicate
         ExpressionTool.CopyLocationInfo(this, n);
         n.OriginalText = OriginalText;
         return n;
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.booleanExp");
+        Predicate.Export(output);
+        output.EndElement();
     }
 }

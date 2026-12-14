@@ -12,6 +12,7 @@ using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Pattern;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -22,7 +23,7 @@ namespace Saxon.Expr.Instruct;
 /// The instruction <c>xsl:for-each-group</c>: it divides the selected items into groups and
 /// evaluates its action once for each group, with the group's first item as the context item.
 /// </summary>
-/// <remarks>Tracing, export, streaming and <c>xsl:fork</c> aren't ported.</remarks>
+/// <remarks>Tracing, streaming and <c>xsl:fork</c> aren't ported.</remarks>
 public class ForEachGroup : Instruction, ISortKeyEvaluator, IContextSwitchingExpression
 {
     /// <summary>The <c>group-by</c> algorithm.</summary>
@@ -545,5 +546,50 @@ public class ForEachGroup : Instruction, ISortKeyEvaluator, IContextSwitchingExp
                 return new ContextMappingIterator(cxt => action(cxt), c2);
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("forEachGroup", this);
+        output.EmitAttribute("algorithm", Algorithm switch
+        {
+            GroupBy => "by",
+            GroupAdjacent => "adjacent",
+            GroupStarting => "starting",
+            GroupEnding => "ending",
+            GroupSplitWhen => "split",
+            _ => "** unknown algorithm **",
+        });
+        var flags = "";
+        if (IsComposite)
+        {
+            flags = "c";
+        }
+        if (IsInFork)
+        {
+            flags += "k";
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        output.SetChildRole("select");
+        SelectExpression.Export(output);
+        output.SetChildRole(Algorithm == GroupBy || Algorithm == GroupAdjacent || Algorithm == GroupSplitWhen ? "key" : "match");
+        GroupingKey.Export(output);
+        if (SortKeyDefinitions is not null)
+        {
+            output.SetChildRole("sort");
+            SortKeyDefinitions.Export(output);
+        }
+        if (CollationNameExpression is not null)
+        {
+            output.SetChildRole("collation");
+            CollationNameExpression.Export(output);
+        }
+        output.SetChildRole("content");
+        ActionExpression.Export(output);
+        output.EndElement();
     }
 }

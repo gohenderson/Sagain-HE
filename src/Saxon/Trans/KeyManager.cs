@@ -12,6 +12,7 @@ using Saxon.Functions;
 using Saxon.Om;
 using Saxon.Pattern;
 using Saxon.Sxpath;
+using Saxon.Trace;
 using Saxon.Tree.Iter;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -29,7 +30,6 @@ namespace Saxon.Trans;
 /// lives. The Java holds it in a weak hash map and keeps it alive with the document's (or the
 /// document pool's) user data, to the same effect. An index that can't be shared (the key uses
 /// global variables or other components) is held by the <see cref="Controller"/>.</para>
-/// <para>Export isn't ported.</para>
 /// </remarks>
 public class KeyManager
 {
@@ -337,4 +337,24 @@ public class KeyManager
 
     /// <summary>The number of keys (including the built-in one for <c>fn:idref()</c>).</summary>
     public int NumberOfKeyDefinitions => _keyDefinitions.Count;
+
+    /// <summary>Writes the key definitions (except the one <c>fn:idref</c> uses) to an expression
+    /// presenter.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <param name="componentIdMap">The component numbers, when exporting a package; otherwise null.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void ExportKeys(ExpressionPresenter output, IDictionary<Component, int>? componentIdMap)
+    {
+        foreach (var e in _keyDefinitions)
+        {
+            var reusable = e.Value.IsReusable;
+            foreach (var kd in e.Value.KeyDefinitions)
+            {
+                if (!kd.ObjectName.Equals(StandardNames.GetStructuredQName(StandardNames.XsIdrefs)))
+                {
+                    kd.Export(output, reusable, componentIdMap);
+                }
+            }
+        }
+    }
 }

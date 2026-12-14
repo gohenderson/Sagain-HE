@@ -44,6 +44,7 @@ public sealed class XSLFunction : StyleElement, IStylesheetComponent
     private string _streamability = "unclassified";
     private UserFunction.FunctionDeterminism _determinism = UserFunction.FunctionDeterminism.Proactive;
     private bool _memoFunction;
+    private bool _explaining;
 
     /// <inheritdoc/>
     public Actor? Actor => _compiledFunction;
@@ -149,7 +150,10 @@ public sealed class XSLFunction : StyleElement, IStylesheetComponent
                         IsExtensionAttributeAllowed(name.DisplayName);
                         _extraAsAtt = att.Value;
                     }
-                    // saxon:explain is accepted but does nothing: Expression.explain isn't ported.
+                    else if (local == "explain" && IsYes(Whitespace.Trim(att.Value)))
+                    {
+                        _explaining = true;
+                    }
                 }
             }
             else if (uri.Equals(NamespaceUri.Ixsl))
@@ -461,6 +465,10 @@ public sealed class XSLFunction : StyleElement, IStylesheetComponent
                 exp2 = fn.Body!;
                 fn.Body = new TailCallLoop(fn, exp2);
             }
+        }
+        if (_explaining)
+        {
+            exp2.Explain(Configuration.Logger);
         }
     }
 

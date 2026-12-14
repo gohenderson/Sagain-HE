@@ -6,13 +6,14 @@
 
 using Saxon.Expr;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 
 namespace Saxon.Functions;
 
 /// <summary>A function item whose implementation is a delegate (Java's <c>CallableDelegate.Lambda</c>).</summary>
-/// <remarks>Not ported: annotations, tags and <c>export</c> (SEF files).</remarks>
+/// <remarks>Not ported: annotations and tags.</remarks>
 public class CallableFunction : AbstractFunction
 {
     private readonly Func<IXPathContext, ISequence[], ISequence> _callable;
@@ -63,4 +64,10 @@ public class CallableFunction : AbstractFunction
 
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments) => _callable(context, arguments);
+
+    /// <inheritdoc/>
+    /// <remarks>Tags aren't ported, so this always fails, as the Java does for an untagged function.</remarks>
+    public override void Export(ExpressionPresenter output) =>
+        throw new NotSupportedException("An untagged CallableFunction is a transient value that cannot be exported. " +
+            "It may be possible to fix this by calling XsltCompiler.setCompileForExport(true).");
 }

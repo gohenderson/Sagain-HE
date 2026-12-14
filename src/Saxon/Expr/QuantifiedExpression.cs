@@ -8,6 +8,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -16,7 +17,7 @@ namespace Saxon.Expr;
 
 /// <summary>A quantified expression: <c>some $x in seq satisfies cond</c> or <c>every $x in seq satisfies cond</c>.</summary>
 /// <remarks>
-/// Not ported: XQuery Update checks, streaming and export (Saxon-EE).
+/// Not ported: XQuery Update checks and streaming (Saxon-EE).
 /// </remarks>
 public class QuantifiedExpression : Assignation
 {
@@ -246,5 +247,16 @@ public class QuantifiedExpression : Assignation
                 return !some;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement(ExpressionName, this);
+        output.EmitAttribute("var", VariableQName);
+        output.EmitAttribute("slot", LocalSlotNumber);
+        Sequence.Export(output);
+        Action.Export(output);
+        output.EndElement();
     }
 }

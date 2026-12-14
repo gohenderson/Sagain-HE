@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 
 namespace Saxon.Expr.Instruct;
@@ -257,4 +258,7 @@ public class TraceExpression : Instruction
             };
         }
     }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) => Child.Export(output);
 }

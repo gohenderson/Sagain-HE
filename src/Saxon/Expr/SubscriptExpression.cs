@@ -7,13 +7,14 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Tree.Iter;
 using Saxon.Value;
 
 namespace Saxon.Expr;
 
 /// <summary>The item at a position that doesn't depend on the focus: <c>E[N]</c>.</summary>
-/// <remarks>Export and streaming aren't ported.</remarks>
+/// <remarks>Streaming isn't ported.</remarks>
 public sealed class SubscriptExpression : SingleItemFilter
 {
     private readonly Operand _subscriptOp;
@@ -139,5 +140,14 @@ public sealed class SubscriptExpression : SingleItemFilter
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("subscript", this);
+        BaseExpression.Export(output);
+        Subscript.Export(output);
+        output.EndElement();
     }
 }

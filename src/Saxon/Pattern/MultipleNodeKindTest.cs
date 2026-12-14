@@ -121,4 +121,7 @@ public sealed class MultipleNodeKindTest : INodeTest
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is MultipleNodeKindTest other && _uType.Equals(other._uType);
+
+    /// <inheritdoc/>
+    public string Export() => AlphaCode.FromItemType(ItemType);
 }

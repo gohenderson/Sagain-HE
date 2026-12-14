@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Instruct;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 
 namespace Saxon.Expr;
@@ -15,7 +16,6 @@ namespace Saxon.Expr;
 /// variable or an attribute set): the code (its <see cref="Actor"/>) together with its
 /// visibility and the bindings of the references it makes to other components.
 /// </summary>
-/// <remarks>Not ported: exporting components (SEF files).</remarks>
 public class Component
 {
     private Actor _actor = null!;
@@ -112,5 +112,63 @@ public class Component
             get => (Mode)Actor;
             set => Actor = value;
         }
+    }
+
+    /// <summary>Writes the component to an expression presenter, as an exported package has it.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <param name="componentIdMap">The numbers given to components so far; new ones are added.</param>
+    /// <param name="packageIdMap">The numbers given to packages.</param>
+    /// <exception cref="Trans.XPathException">The export fails.</exception>
+    public void Export(ExpressionPresenter output, IDictionary<Component, int> componentIdMap,
+        IDictionary<Style.StylesheetPackage, int> packageIdMap)
+    {
+        if (output is null)
+        {
+            throw new ArgumentNullException(nameof(output));
+        }
+        if (packageIdMap is null)
+        {
+            throw new ArgumentNullException(nameof(packageIdMap));
+        }
+        output.StartElement("co");
+        var id = ObtainComponentId(this, componentIdMap);
+        output.EmitAttribute("id", id);
+        if (VisibilityProvenance != VisibilityProvenance.Defaulted)
+        {
+            output.EmitAttribute("vis", Visibility.ToString().ToUpperInvariant());
+        }
+        output.EmitAttribute("binds", ListComponentReferences(componentIdMap));
+        if (BaseComponent is not null && ReferenceEquals(Actor, BaseComponent.Actor))
+        {
+            output.EmitAttribute("base", ObtainComponentId(BaseComponent, componentIdMap));
+            output.EmitAttribute("dpack", DeclaringPackage is not null && packageIdMap.TryGetValue(DeclaringPackage, out var pid)
+                ? pid.ToString(System.Globalization.CultureInfo.InvariantCulture) : "null");
+        }
+        else
+        {
+            Actor.Export(output);
+        }
+        output.EndElement();
+    }
+
+    /// <summary>The numbers of the components this one refers to, separated by spaces.</summary>
+    /// <param name="componentIdMap">The numbers given to components so far; new ones are added.</param>
+    /// <returns>The list.</returns>
+    public string ListComponentReferences(IDictionary<Component, int> componentIdMap) =>
+        string.Join(" ", ComponentBindings.Select(r => ObtainComponentId(r.Target, componentIdMap)
+            .ToString(System.Globalization.CultureInfo.InvariantCulture)));
+
+    private static int ObtainComponentId(Component component, IDictionary<Component, int> componentIdMap)
+    {
+        if (componentIdMap is null)
+        {
+            throw new ArgumentNullException(nameof(componentIdMap));
+        }
+        if (!componentIdMap.TryGetValue(component, out var id))
+        {
+            id = componentIdMap.Count;
+            componentIdMap[component] = id;
+        }
+        return id;
     }
 }

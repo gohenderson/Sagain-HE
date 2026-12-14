@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Regex;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -22,7 +23,7 @@ namespace Saxon.Expr.Instruct;
 /// a regular expression and those that don't, and evaluates <c>xsl:matching-substring</c> or
 /// <c>xsl:non-matching-substring</c> for each, with the substring as the context item.
 /// </summary>
-/// <remarks>Export and checking permitted contents against a schema type aren't ported.</remarks>
+/// <remarks>Checking permitted contents against a schema type isn't ported.</remarks>
 public class AnalyzeString : Instruction, IContextOriginator
 {
     private static readonly OperandRole Action =
@@ -329,5 +330,28 @@ public class AnalyzeString : Instruction, IContextOriginator
                 return context.Configuration.CompileRegularExpression(regexStr, flagsStr, regexLang, null);
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("analyzeString", this);
+        output.SetChildRole("select");
+        _selectOp.ChildExpression.Export(output);
+        output.SetChildRole("regex");
+        _regexOp.ChildExpression.Export(output);
+        output.SetChildRole("flags");
+        Flags.Export(output);
+        if (Matching is not null)
+        {
+            output.SetChildRole("matching");
+            Matching.Export(output);
+        }
+        if (NonMatching is not null)
+        {
+            output.SetChildRole("nonMatching");
+            NonMatching.Export(output);
+        }
+        output.EndElement();
     }
 }

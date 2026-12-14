@@ -6,6 +6,7 @@
 
 using Saxon.Expr;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -13,7 +14,6 @@ using Saxon.Value;
 namespace Saxon.Functions.Hof;
 
 /// <summary>A constructor function for an atomic type, such as <c>xs:date#1</c>, as a function item.</summary>
-/// <remarks>Not ported: <c>export</c> (SEF files).</remarks>
 public class AtomicConstructorFunction : AbstractFunction
 {
     private readonly IAtomicType _targetType;
@@ -68,4 +68,12 @@ public class AtomicConstructorFunction : AbstractFunction
 
     /// <inheritdoc/>
     public override bool IsTrustedResultType => true;
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("acFnRef");
+        output.EmitAttribute("name", _targetType.TypeName);
+        output.EndElement();
+    }
 }

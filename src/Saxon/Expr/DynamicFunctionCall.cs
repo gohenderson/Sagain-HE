@@ -12,6 +12,7 @@ using Saxon.Functions.Registry;
 using Saxon.Ma.Arrays;
 using Saxon.Ma.Map;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -24,8 +25,7 @@ namespace Saxon.Expr;
 /// <remarks>
 /// A call on a map or an array with one argument becomes a call on <c>map:get</c> or
 /// <c>array:get</c>. The Java resets the current output URI
-/// and regex iterator for an XPath 3.1 call, which XSLT has; and <c>export</c> (SEF files)
-/// isn't ported.
+/// and regex iterator for an XPath 3.1 call, which XSLT has.
 /// </remarks>
 public class DynamicFunctionCall : Expression
 {
@@ -292,6 +292,40 @@ public class DynamicFunctionCall : Expression
                     return fn.Call(c2, coercedArgs).Iterate();
                 });
             };
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        if (output.Options.Target == "JS" && output.Options.TargetVersion == 2)
+        {
+            // for backwards compatibility, a call on saxon:apply
+            output.StartElement("ifCall", this);
+            output.EmitAttribute("name", "Q{http://saxon.sf.net/}apply");
+            output.EmitAttribute("type", "*");
+            if (_targetFunction.ChildExpression is Literal lit && lit.GroundedValue is IFunctionItem f && f.FunctionName is not null)
+            {
+                output.EmitAttribute("dyn", f.FunctionName.EQName + "#" + f.Arity);
+            }
+            _targetFunction.ChildExpression.Export(output);
+            output.StartSubsidiaryElement("arrayBlock");
+            foreach (var o in _suppliedArguments)
+            {
+                o.ChildExpression.Export(output);
+            }
+            output.EndSubsidiaryElement();
+            output.EndElement();
+        }
+        else
+        {
+            output.StartElement("dynCall", this);
+            _targetFunction.ChildExpression.Export(output);
+            foreach (var o in _suppliedArguments)
+            {
+                o.ChildExpression.Export(output);
+            }
+            output.EndElement();
         }
     }
 }

@@ -8,6 +8,7 @@ using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
+using Saxon.Trace;
 using Saxon.Type;
 
 namespace Saxon.Pattern;
@@ -62,5 +63,13 @@ public class NodeTestPattern : MatchPattern
         ExpressionTool.CopyLocationInfo(this, n);
         n.OriginalText = OriginalText;
         return n;
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.nodeTest");
+        output.EmitAttribute("test", AlphaCode.FromItemType(NodeTest.ItemType));
+        output.EndElement();
     }
 }

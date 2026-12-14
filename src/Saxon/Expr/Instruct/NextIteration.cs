@@ -9,6 +9,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 
 namespace Saxon.Expr.Instruct;
 
@@ -16,7 +17,7 @@ namespace Saxon.Expr.Instruct;
 /// The instruction <c>xsl:next-iteration</c>: it sets the parameters of the enclosing
 /// <c>xsl:iterate</c> for the next iteration.
 /// </summary>
-/// <remarks>Export and streaming aren't ported.</remarks>
+/// <remarks>Streaming isn't ported.</remarks>
 public class NextIteration : Instruction, ITailCallInfo
 {
     private IReadOnlyList<WithParam>? _actualParams;
@@ -97,5 +98,16 @@ public class NextIteration : Instruction, ITailCallInfo
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("nextIteration", this);
+        if (_actualParams is { Count: > 0 })
+        {
+            WithParam.ExportParameters(_actualParams, output, false);
+        }
+        output.EndElement();
     }
 }

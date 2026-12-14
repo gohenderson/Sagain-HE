@@ -38,4 +38,7 @@ public sealed class ContextFreeAtomicComparer40 : IAtomicComparer
 
     /// <inheritdoc/>
     public bool ComparesEqual(AtomicValue? a, AtomicValue? b) => CompareAtomicValues(a, b) == 0;
+
+    /// <inheritdoc/>
+    public string Save() => "CFAC40";
 }

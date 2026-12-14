@@ -8,6 +8,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -19,8 +20,7 @@ namespace Saxon.Expr;
 /// <c>xs:untypedAtomic</c> to <c>xs:double</c>).
 /// </summary>
 /// <remarks>
-/// User-defined union types and export aren't ported, so a union required type isn't supported
-/// yet and <c>export</c> is left out. The Java's anonymous run-time converter is the nested
+/// User-defined union types aren't ported, so a union required type isn't supported yet. The Java's anonymous run-time converter is the nested
 /// <c>DynamicConverter</c> class here.
 /// </remarks>
 public class AtomicSequenceConverter : UnaryExpression
@@ -377,5 +377,50 @@ public class AtomicSequenceConverter : UnaryExpression
             var baseEval = expr.BaseExpression.MakeElaborator().ElaborateForItem();
             return context => expr.ConvertItem((AtomicValue?)baseEval(context), context);
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("convert", this);
+        output.EmitAttribute("from", AlphaCode.FromItemType(BaseExpression.ItemType));
+        output.EmitAttribute("to", AlphaCode.FromItemType(RequiredItemType));
+        var flags = "";
+        if (Converter is not null)
+        {
+            if (Converter.IsPromoter)
+            {
+                flags = "p";
+            }
+            if (Converter is Converter.DownCastingConverter)
+            {
+                flags = "d";
+            }
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        if (_roleSupplier is not null)
+        {
+            output.EmitAttribute("diag", _roleSupplier().Save());
+        }
+        if (Converter is not null && Converter.IsPromoter && output.Options.Target == "JS" && output.Options.TargetVersion >= 2)
+        {
+            // Saxon bug 6239: for backwards compatibility, SaxonJS 2 gets a cvUntyped instruction
+            output.StartElement("cvUntyped");
+            output.EmitAttribute("to", AlphaCode.FromItemType(RequiredItemType));
+            if (_roleSupplier is not null)
+            {
+                output.EmitAttribute("diag", _roleSupplier().Save());
+            }
+            BaseExpression.Export(output);
+            output.EndElement();
+        }
+        else
+        {
+            BaseExpression.Export(output);
+        }
+        output.EndElement();
     }
 }

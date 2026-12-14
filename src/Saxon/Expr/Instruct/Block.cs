@@ -8,6 +8,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -23,8 +24,8 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>
 /// Not ported yet: push evaluation, the shared-append lazy evaluator
 /// (<c>SharedAppendEvaluator</c>) and XPath 1.0 compatibility in <see cref="StaticTypeCheck"/>.
-/// Not ported: update evaluation and XQuery Update checks, <c>checkPermittedContents</c>
-/// (schema-aware) and export (SEF files).
+/// Not ported: update evaluation and XQuery Update checks, and <c>checkPermittedContents</c>
+/// (schema-aware).
 /// </remarks>
 public class Block : Instruction
 {
@@ -661,5 +662,16 @@ public class Block : Instruction
 
             public override ISequenceIterator GetNthChildIterator(int n) => _pullers[n](_context);
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("sequence", this);
+        foreach (var o in Operands())
+        {
+            o.ChildExpression.Export(output);
+        }
+        output.EndElement();
     }
 }

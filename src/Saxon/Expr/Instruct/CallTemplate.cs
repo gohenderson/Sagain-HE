@@ -7,13 +7,14 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 
 namespace Saxon.Expr.Instruct;
 
 /// <summary>An <c>xsl:call-template</c> instruction: calls a named template.</summary>
-/// <remarks>Not ported: exporting and streaming. In a tail position the instruction returns a
+/// <remarks>Not ported: streaming. In a tail position the instruction returns a
 /// tail call (<see cref="CallTemplatePackage"/>) for the caller to make. The Java catches a
 /// stack overflow to report deep recursion as SXLM0001; .NET can't catch one.</remarks>
 public class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
@@ -318,5 +319,38 @@ public class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
             c2.Caller = _evaluationContext.MajorContext.Caller;
             return template.Expand(_output, c2);
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("callT", this);
+        var flags = "";
+        if (TargetTemplate?.TemplateName is { } name)
+        {
+            output.EmitAttribute("name", name);
+        }
+        output.EmitAttribute("bSlot", BindingSlot);
+        if (_isWithinDeclaredStreamableConstruct)
+        {
+            flags += "d";
+        }
+        if (UsesTailRecursion)
+        {
+            flags += "t";
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        if (ActualParams is { Count: > 0 })
+        {
+            WithParam.ExportParameters(ActualParams, output, false);
+        }
+        if (TunnelParams is { Count: > 0 })
+        {
+            WithParam.ExportParameters(TunnelParams, output, true);
+        }
+        output.EndElement();
     }
 }

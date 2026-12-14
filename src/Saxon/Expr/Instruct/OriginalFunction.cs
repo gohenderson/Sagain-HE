@@ -8,6 +8,7 @@
 
 using Saxon.Functions;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 
 namespace Saxon.Expr.Instruct;
@@ -16,7 +17,6 @@ namespace Saxon.Expr.Instruct;
 /// The function <c>xsl:original</c> refers to in an overriding function: the overridden
 /// function of the used package, called as its own component.
 /// </summary>
-/// <remarks>Not ported: <c>export</c> (SEF files).</remarks>
 public class OriginalFunction : AbstractFunction, IContextOriginator
 {
     private readonly UserFunction _userFunction;
@@ -54,4 +54,16 @@ public class OriginalFunction : AbstractFunction, IContextOriginator
 
     /// <summary>The name of the package the overridden function is in.</summary>
     public string? ContainingPackageName => Component.ContainingPackage?.PackageName;
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        var options = output.Options;
+        output.StartElement("origF");
+        output.EmitAttribute("name", FunctionName!);
+        output.EmitAttribute("arity", Arity);
+        output.EmitAttribute("pack", options.PackageMap is { } map && Component.ContainingPackage is { } pack &&
+            map.TryGetValue(pack, out var id) ? id.ToString(System.Globalization.CultureInfo.InvariantCulture) : "null");
+        output.EndElement();
+    }
 }

@@ -67,7 +67,8 @@ public enum DecimalProperty
 /// The symbols of a decimal format, used by <c>format-number()</c>: XSLT's
 /// <c>xsl:decimal-format</c> and XQuery's <c>declare decimal-format</c>.
 /// </summary>
-/// <remarks>Java's <c>export</c> (for SEF files) isn't ported, as there's no export yet.</remarks>
+/// <remarks>Java's <c>export</c> (for packages exported as SEF files, which needs Saxon-EE)
+/// isn't ported.</remarks>
 public sealed class DecimalSymbols : IEquatable<DecimalSymbols>
 {
     private const int ErrNotSingleChar = 0;

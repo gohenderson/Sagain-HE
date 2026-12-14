@@ -68,4 +68,7 @@ public sealed class NodeTestStar : INodeTest
 
     /// <inheritdoc/>
     public string ToShortString() => ToString();
+
+    /// <inheritdoc/>
+    public string Export() => AlphaCode.FromItemType(ItemType);
 }

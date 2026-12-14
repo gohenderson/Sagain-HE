@@ -253,6 +253,7 @@ public class Transform
         var useAssociatedStylesheet = false;
         var wholeDirectory = false;
         var explain = false;
+        string? explainOutputFileName = null;
         var export = false;
         string? exportOutputFileName = null;
         string? additionalSchemas = null;
@@ -330,6 +331,10 @@ public class Transform
                 _processor.SetConfigurationProperty(Feature.TraceOptimizerDecisions, true);
                 jit = false;
                 compiler.JustInTimeCompilation = jit;
+                if (value.Length > 0)
+                {
+                    explainOutputFileName = CommandLineOptions.CoerceImplicitOutputUri(value);
+                }
             }
             value = options.GetOptionValue("export");
             if (value is not null)
@@ -847,10 +852,17 @@ public class Transform
                 }
             }
 
-            if (explain)
+            if (explain && sheet is not null)
             {
-                // The Java writes the compiled expression tree (XsltExecutable.explain)
-                Quit("Explaining a compiled stylesheet (-explain) is not available in this port", 2);
+                var output = explainOutputFileName is null
+                    ? _processor.NewSerializer(ErrorOutput)
+                    : _processor.NewSerializer(new FileInfo(explainOutputFileName));
+                output.SetOutputProperty(Serializer.Property.Method, "xml");
+                output.SetOutputProperty(Serializer.Property.Indent, "yes");
+                output.SetOutputProperty(Serializer.Property.OmitXmlDeclaration, "yes");
+                // The Java sets saxon:indent-spaces to 2 only for Saxon-PE and -EE.
+                sheet.Explain(output);
+                ErrorOutput.Flush();
             }
 
             if (Run)

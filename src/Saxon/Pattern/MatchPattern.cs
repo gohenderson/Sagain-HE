@@ -31,7 +31,7 @@ namespace Saxon.Pattern;
 /// pattern method here (<see cref="SimplifyPattern"/>, <see cref="TypeCheckPattern"/>,
 /// <see cref="OptimizePattern"/>, <see cref="CopyPattern"/>), and the expression method calls
 /// it, as .NET Framework has no covariant return types.</para>
-/// <para>Not ported: <c>export</c>, and the streaming methods.</para>
+/// <para>Not ported: the streaming methods.</para>
 /// </remarks>
 public abstract class MatchPattern : PseudoExpression
 {

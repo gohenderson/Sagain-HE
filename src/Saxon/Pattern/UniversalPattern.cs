@@ -7,6 +7,7 @@
 using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 
 namespace Saxon.Pattern;
@@ -37,4 +38,11 @@ public class UniversalPattern : MatchPattern
 
     /// <inheritdoc/>
     public override MatchPattern CopyPattern(RebindingMap rebindings) => this;
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.any");
+        output.EndElement();
+    }
 }

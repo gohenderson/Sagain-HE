@@ -163,4 +163,8 @@ public abstract class SimpleNodeConstructor : Instruction
 
     /// <inheritdoc/>
     public override ISequenceIterator Iterate(IXPathContext context) => SingletonIterator.MakeIterator(EvaluateItem(context));
+
+    /// <summary>Whether the result only goes into the content of another node being
+    /// constructed (see <see cref="ExpressionTool.IsLocalConstructor"/>).</summary>
+    public bool IsLocal => ExpressionTool.IsLocalConstructor(this);
 }

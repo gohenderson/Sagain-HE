@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -45,7 +46,9 @@ public class WindowClause : Clause
     private Operand? _sequenceOp;
     private Operand? _startConditionOp;
     private Operand? _endConditionOp;
-    private SortedDictionary<int, LocalVariableBinding> _windowVars = [];
+    // An IntHashMap(10) in the Java: RangeVariables gives them in its order, which decides the
+    // variables' slots.
+    private Dictionary<int, LocalVariableBinding> _windowVars = [];
 
     /// <inheritdoc/>
     public override ClauseName ClauseKey => ClauseName.Window;
@@ -234,7 +237,8 @@ public class WindowClause : Clause
     }
 
     /// <inheritdoc/>
-    public override LocalVariableBinding[] RangeVariables => [.. _windowVars.Values];
+    public override LocalVariableBinding[] RangeVariables =>
+        [.. Z.IntHashMapOrder.Order(_windowVars, 10).Select(e => e.Value)];
 
     /// <summary>Sets the start variables for an item and tests the start condition.</summary>
     /// <param name="previous">The item before, or null.</param>
@@ -340,5 +344,24 @@ public class WindowClause : Clause
 
         /// <summary>Whether the window has ended.</summary>
         public bool IsFinished => EndPosition > 0;
+    }
+
+    /// <inheritdoc/>
+    public override void Explain(ExpressionPresenter output)
+    {
+        output.StartElement(IsSlidingWindow ? "slidingWindow" : "tumblingWindow");
+        output.StartSubsidiaryElement("select");
+        Sequence.Export(output);
+        output.EndSubsidiaryElement();
+        output.StartSubsidiaryElement("start");
+        StartCondition.Export(output);
+        output.EndSubsidiaryElement();
+        if (EndCondition is not null)
+        {
+            output.StartSubsidiaryElement("end");
+            EndCondition.Export(output);
+            output.EndSubsidiaryElement();
+        }
+        output.EndElement();
     }
 }

@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 
 namespace Saxon.Expr.Flwor;
 
@@ -84,4 +85,12 @@ public class DiagnosticClause : Clause
 
     /// <inheritdoc/>
     public override string ToString() => "trace " + Sequence;
+
+    /// <inheritdoc/>
+    public override void Explain(ExpressionPresenter output)
+    {
+        output.StartElement("trace");
+        Sequence.Export(output);
+        output.EndElement();
+    }
 }

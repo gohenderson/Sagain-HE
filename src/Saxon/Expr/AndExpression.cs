@@ -158,4 +158,7 @@ public class AndExpression : BooleanExpression
             };
         }
     }
+
+    /// <inheritdoc/>
+    protected override string Tag => "and";
 }

@@ -9,6 +9,7 @@ using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -21,7 +22,6 @@ namespace Saxon.Expr;
 /// (rather than an error); two empty sequences are equal; and two NaN values are equal. In 4.0
 /// the second operand may be a sequence, and the test is true if any of its values match.
 /// </summary>
-/// <remarks>Export isn't ported.</remarks>
 public sealed class SwitchCaseComparison : BinaryExpression, IComparisonExpression
 {
     private SwitchCaseComparer? _comparer;
@@ -229,4 +229,7 @@ public sealed class SwitchCaseComparison : BinaryExpression, IComparisonExpressi
             }
         }
     }
+
+    /// <inheritdoc/>
+    protected override void ExplainExtraAttributes(ExpressionPresenter output) => output.EmitAttribute("cardinality", "singleton");
 }

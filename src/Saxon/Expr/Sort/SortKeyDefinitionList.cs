@@ -6,6 +6,7 @@
 
 using System.Collections;
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 
 namespace Saxon.Expr.Sort;
 
@@ -37,4 +38,13 @@ public class SortKeyDefinitionList(SortKeyDefinition[] sortKeyDefinitions) : Pse
     /// <inheritdoc/>
     public override Expression Copy(RebindingMap rebindings) =>
         new SortKeyDefinitionList(_sortKeyDefinitions.Select(s => s.CopyDefinition(rebindings)).ToArray());
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        foreach (var skd in _sortKeyDefinitions)
+        {
+            skd.Export(output);
+        }
+    }
 }

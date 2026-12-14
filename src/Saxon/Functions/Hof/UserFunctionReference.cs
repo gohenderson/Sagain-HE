@@ -9,6 +9,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 
@@ -21,7 +22,7 @@ namespace Saxon.Functions.Hof;
 /// <remarks>
 /// In XSLT, a reference has a binding slot in its component's bindings, by which it finds the
 /// function's component at run time (which may be an overriding function in a package that
-/// uses this one). Not ported: <c>export</c> (SEF files).
+/// uses this one).
 /// </remarks>
 public class UserFunctionReference : Expression, ICallable, IUserFunctionResolvable, IComponentInvocation
 {
@@ -285,5 +286,34 @@ public class UserFunctionReference : Expression, ICallable, IUserFunctionResolva
 
         /// <inheritdoc/>
         public override string UniqueIdentifier => TargetFunction.Description;
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        var options = output.Options;
+        if (NominalTarget.DeclaringComponent is null)
+        {
+            // An inline function declared within a static expression, such as one bound to a static
+            // global variable: it has no component of its own, so it's expanded inline.
+            output.StartElement("inlineFn");
+            NominalTarget.Export(output);
+            output.EndElement();
+        }
+        else
+        {
+            var rootPackage = options.RootPackage;
+            var containingPackage = NominalTarget.DeclaringComponent.ContainingPackage;
+            if (rootPackage is not null && !(rootPackage == containingPackage || (containingPackage is not null && rootPackage.Contains(containingPackage))))
+            {
+                throw new XPathException("Cannot export a package containing a reference to a user-defined function (" +
+                    ToShortString() + ") that is not present in the package being exported");
+            }
+            output.StartElement("ufRef");
+            output.EmitAttribute("name", NominalTarget.FunctionName);
+            output.EmitAttribute("arity", NominalTarget.Arity);
+            output.EmitAttribute("bSlot", BindingSlot);
+            output.EndElement();
+        }
     }
 }

@@ -11,6 +11,7 @@ using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Pattern.QName;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -338,5 +339,31 @@ public class ComputedElement : ElementCreator
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("compElem", this);
+        var flags = InheritanceFlags;
+        if (IsLocal)
+        {
+            flags += "l";
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        ExportValidationAndType(output);
+        output.SetChildRole("name");
+        NameExp.Export(output);
+        if (NamespaceExp is not null)
+        {
+            output.SetChildRole("namespace");
+            NamespaceExp.Export(output);
+        }
+        output.SetChildRole("content");
+        ContentExpression.Export(output);
+        output.EndElement();
     }
 }

@@ -17,7 +17,7 @@ namespace Saxon.Pattern;
 /// the optimizer makes one when it merges <c>child::a | child::b</c> into one step.
 /// </summary>
 /// <remarks>
-/// Export (<c>export</c>, <c>addTypeDetails</c>) isn't ported, nor are the streaming hooks.
+/// <c>addTypeDetails</c> (for schema types) and the streaming hooks aren't ported.
 /// </remarks>
 public sealed class CombinedNodeTest : INodeTest, IEquatable<CombinedNodeTest>
 {
@@ -141,4 +141,12 @@ public sealed class CombinedNodeTest : INodeTest, IEquatable<CombinedNodeTest>
 
     /// <inheritdoc/>
     public string? ExplainMismatch(IItem item) => null;
+
+    /// <inheritdoc/>
+    public string Export()
+    {
+        var s1 = _nodetest1.Export();
+        var s2 = _nodetest2.Export();
+        return "$NT-" + Operator.ToDisplayString() + '(' + s1.Length + '#' + s1 + ',' + s2.Length + "#" + s2 + ')';
+    }
 }

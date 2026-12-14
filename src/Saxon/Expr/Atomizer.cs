@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Ma.Arrays;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -23,8 +24,8 @@ namespace Saxon.Expr;
 /// array by its members' atomized values), as <c>fn:data()</c> does.
 /// </summary>
 /// <remarks>
-/// Not ported: JNodes (XPath 4.0), schema-typed content beyond untyped and simple types
-/// (Saxon-EE), and export (SEF files).
+/// Not ported: JNodes (XPath 4.0) and schema-typed content beyond untyped and simple types
+/// (Saxon-EE).
 /// </remarks>
 public sealed class Atomizer : UnaryExpression
 {
@@ -541,6 +542,15 @@ public sealed class Atomizer : UnaryExpression
                 };
             }
             return context => baseEval(context)!.Atomize().Head();
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override void EmitExtraAttributes(ExpressionPresenter output)
+    {
+        if (_roleSupplier is not null)
+        {
+            output.EmitAttribute("diag", _roleSupplier().Save());
         }
     }
 }

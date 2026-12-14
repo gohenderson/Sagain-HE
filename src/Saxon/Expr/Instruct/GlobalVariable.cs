@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Query;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -25,7 +25,7 @@ namespace Saxon.Expr.Instruct;
 /// XSLT's components (the declaring component, visibility, the current component and the
 /// target component of a reference) come with XSLT: here the target is always the variable
 /// itself. Not ported: indexed variables' index (the optimizer's <c>makeIndexedValue</c>,
-/// Saxon-EE), tracing properties, and <c>export</c> (SEF files). The Java's
+/// Saxon-EE) and tracing properties. The Java's
 /// <c>IndexedStack</c> of the variables and functions being checked for cycles is a
 /// <see cref="List{T}"/>. Where the Java stores a <c>Bindery.FailureValue</c> as the value
 /// of a variable whose evaluation failed, the port records the error with
@@ -511,5 +511,51 @@ public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator,
     public void AddReference(VariableReference reference, bool isLoopingReference)
     {
         // no action
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        var asParam = this is GlobalParam && !IsStatic; // Saxon bug 4035: static parameters are exported as variables
+        output.StartElement(asParam ? "globalParam" : "globalVariable");
+        output.EmitAttribute("name", VariableQName);
+        output.EmitAttribute("as", RequiredType.ToAlphaCode());
+        output.EmitAttribute("line", LineNumber);
+        output.EmitAttribute("module", SystemId);
+        if (StackFrameMap is not null)
+        {
+            output.EmitAttribute("slots", StackFrameMap.NumberOfVariables);
+        }
+        if (DeclaringComponent is not null)
+        {
+            var vis = DeclaringComponent.Visibility;
+            if (vis != Visibility.Undefined)
+            {
+                output.EmitAttribute("visibility", vis.ToString().ToUpperInvariant());
+            }
+        }
+        var flags = "";
+        if (IsAssignable)
+        {
+            flags += "a";
+        }
+        if (IsIndexedVariable)
+        {
+            flags += "x";
+        }
+        if (IsRequiredParam)
+        {
+            flags += "r";
+        }
+        if (IsStatic)
+        {
+            flags += "s";
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        Body?.Export(output);
+        output.EndElement();
     }
 }

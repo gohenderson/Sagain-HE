@@ -6,12 +6,12 @@
 
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 
 namespace Saxon.Expr;
 
 /// <summary>An expression with one operand (its base expression).</summary>
-/// <remarks>Not ported: export (SEF files).</remarks>
 public abstract class UnaryExpression : Expression
 {
     private readonly Operand _operand;
@@ -122,4 +122,19 @@ public abstract class UnaryExpression : Expression
 
     /// <inheritdoc/>
     public override string ToShortString() => ExpressionName + "(" + BaseExpression.ToShortString() + ")";
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement(ExpressionName, this);
+        EmitExtraAttributes(output);
+        BaseExpression.Export(output);
+        output.EndElement();
+    }
+
+    /// <summary>Writes any attributes a subclass adds to the exported element.</summary>
+    /// <param name="output">The presenter.</param>
+    protected virtual void EmitExtraAttributes(ExpressionPresenter output)
+    {
+    }
 }

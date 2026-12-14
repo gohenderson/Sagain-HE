@@ -9,6 +9,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Tree.Iter;
 
 namespace Saxon.Expr.Instruct;
@@ -17,7 +18,6 @@ namespace Saxon.Expr.Instruct;
 /// The instruction <c>xsl:break</c>: it asks the enclosing <c>xsl:iterate</c> to stop, after
 /// the current iteration (its <c>select</c> or content, if any, is compiled into a block before it).
 /// </summary>
-/// <remarks>Export isn't ported.</remarks>
 public class BreakInstr : Instruction, ITailCallInfo
 {
     /// <inheritdoc/>
@@ -86,5 +86,12 @@ public class BreakInstr : Instruction, ITailCallInfo
                 return EmptyIterator.Instance;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("break", this);
+        output.EndElement();
     }
 }

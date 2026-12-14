@@ -6,7 +6,9 @@
 
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
+using Saxon.Value;
 
 namespace Saxon.Expr;
 
@@ -14,7 +16,6 @@ namespace Saxon.Expr;
 /// <remarks>
 /// The Java's <c>simplify</c> rejects types that need XSD 1.1 when the configuration is set to
 /// XSD 1.0; the port has no XSD 1.0 setting (Saxon's default is 1.1), so that check is left out.
-/// Export isn't ported.
 /// </remarks>
 public abstract class CastingExpression : UnaryExpression
 {
@@ -64,4 +65,18 @@ public abstract class CastingExpression : UnaryExpression
 
     /// <inheritdoc/>
     protected override int ComputeSpecialProperties() => base.ComputeSpecialProperties() | StaticProperty.NoNodesNewlyCreated;
+
+    /// <summary>Writes the cast or castable expression, as an element with the given name.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <param name="elemName">The element's name.</param>
+    protected void Export(ExpressionPresenter output, string elemName)
+    {
+        output.StartElement(elemName, this);
+        var card = AllowsEmpty ? StaticProperty.AllowsZeroOrOne : StaticProperty.ExactlyOne;
+        var st = SequenceType.MakeSequenceType(TargetType, card);
+        output.EmitAttribute("flags", "a" + (AllowsEmpty ? "e" : ""));
+        output.EmitAttribute("as", st.ToAlphaCode());
+        BaseExpression.Export(output);
+        output.EndElement();
+    }
 }

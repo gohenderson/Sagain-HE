@@ -168,4 +168,7 @@ public class ComponentTracer : Instruction
             };
         }
     }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) => Child.Export(output);
 }

@@ -10,6 +10,7 @@ using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Tree.Iter;
 using Saxon.Type;
 
@@ -144,4 +145,13 @@ public class BasePatternWithPredicate : MatchPattern, IPatternWithPredicate
 
     /// <inheritdoc/>
     protected override int ComputeHashCode() => BasePattern.GetHashCode() ^ Predicate.GetHashCode();
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.withPredicate");
+        BasePattern.Export(output);
+        Predicate.Export(output);
+        output.EndElement();
+    }
 }

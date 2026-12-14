@@ -8,6 +8,7 @@ using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -260,4 +261,10 @@ public class ArithmeticExpression10 : ArithmeticExpression, ICallable
         var calc = Calculator ?? AssignCalculator(v1.PrimitiveType, v2.PrimitiveType, true);
         return calc.Compute(v1, v2, context);
     }
+
+    /// <inheritdoc/>
+    protected override string Tag => "arith10";
+
+    /// <inheritdoc/>
+    protected override void ExplainExtraAttributes(ExpressionPresenter output) => output.EmitAttribute("calc", Calculator!.Code);
 }

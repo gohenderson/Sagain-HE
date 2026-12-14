@@ -10,7 +10,6 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>Compares numbers for sorting, with NaN equal to NaN and before every other number.</summary>
-/// <remarks>Export isn't ported, so the Java's <c>save()</c> is left out.</remarks>
 public sealed class DoubleSortComparer : IAtomicComparer
 {
     /// <summary>The one instance.</summary>
@@ -56,4 +55,7 @@ public sealed class DoubleSortComparer : IAtomicComparer
     /// <param name="a">The first value.</param>
     /// <param name="b">The second value.</param>
     public bool ComparesEqual(AtomicValue? a, AtomicValue? b) => CompareAtomicValues(a, b) == 0;
+
+    /// <inheritdoc/>
+    public string Save() => "DblSC";
 }

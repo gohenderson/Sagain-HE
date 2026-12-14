@@ -107,4 +107,7 @@ public abstract class GNodeType : IItemTypeWithSequenceTypeCache, INodeTest
 
     /// <inheritdoc/>
     public abstract bool IsNillable { get; }
+
+    /// <inheritdoc/>
+    public virtual string Export() => AlphaCode.FromItemType(ItemType);
 }

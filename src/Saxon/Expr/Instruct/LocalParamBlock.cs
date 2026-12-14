@@ -8,6 +8,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 using Saxon.Type;
 
 namespace Saxon.Expr.Instruct;
@@ -16,7 +17,6 @@ namespace Saxon.Expr.Instruct;
 /// The parameters of <c>xsl:iterate</c>: evaluating the block sets each parameter to its
 /// initial value.
 /// </summary>
-/// <remarks>Export isn't ported.</remarks>
 public class LocalParamBlock : Instruction
 {
     private readonly Operand[] _operanda;
@@ -100,5 +100,16 @@ public class LocalParamBlock : Instruction
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("params", this);
+        foreach (var o in Operands())
+        {
+            o.ChildExpression.Export(output);
+        }
+        output.EndElement();
     }
 }

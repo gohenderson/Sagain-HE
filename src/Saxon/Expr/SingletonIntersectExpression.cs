@@ -15,7 +15,6 @@ namespace Saxon.Expr;
 /// <c>A intersect B</c> where A is at most one node: whether that node is among B, found by
 /// searching B rather than by merging two sorted sequences. The optimizer makes it.
 /// </summary>
-/// <remarks>Export isn't ported.</remarks>
 public sealed class SingletonIntersectExpression : VennExpression
 {
     /// <summary>Creates the expression.</summary>
@@ -120,4 +119,7 @@ public sealed class SingletonIntersectExpression : VennExpression
             };
         }
     }
+
+    /// <inheritdoc/>
+    protected override string Tag => "among";
 }

@@ -15,6 +15,7 @@ using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -28,7 +29,6 @@ namespace Saxon.Expr;
 /// <c>grouping-separator</c>, <c>letter-value</c>, <c>ordinal</c>, <c>start-at</c> and
 /// <c>lang</c> attributes.
 /// </summary>
-/// <remarks>Export isn't ported.</remarks>
 public class NumberSequenceFormatter : Expression
 {
     private static readonly System.Text.RegularExpressions.Regex JavaWhitespace = new("[ \t\n\u000B\f\r]+");
@@ -377,6 +377,33 @@ public class NumberSequenceFormatter : Expression
                 }
                 return nf.Format(vec, gpsize, gpseparator, letterVal, ordinalVal, numb);
             };
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("numSeqFmt", this);
+        if (_backwardsCompatible)
+        {
+            output.EmitAttribute("flags", "1");
+        }
+        ExportOperand(output, "value", _valueOp);
+        ExportOperand(output, "format", _formatOp);
+        ExportOperand(output, "startAt", _startAtOp);
+        ExportOperand(output, "lang", _langOp);
+        ExportOperand(output, "ordinal", _ordinalOp);
+        ExportOperand(output, "gpSep", _groupSeparatorOp);
+        ExportOperand(output, "gpSize", _groupSizeOp);
+        output.EndElement();
+    }
+
+    private static void ExportOperand(ExpressionPresenter output, string role, Operand? op)
+    {
+        if (op is not null)
+        {
+            output.SetChildRole(role);
+            op.ChildExpression.Export(output);
         }
     }
 }

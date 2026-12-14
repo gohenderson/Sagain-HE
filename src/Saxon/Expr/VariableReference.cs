@@ -7,6 +7,7 @@
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -18,7 +19,7 @@ namespace Saxon.Expr;
 /// learns what it can about the variable's value (its type, or the value itself if it's a constant).
 /// </summary>
 /// <remarks>
-/// Not ported yet: push evaluation. Not ported: export (SEF files).
+/// Not ported yet: push evaluation.
 /// </remarks>
 public abstract class VariableReference : Expression, IBindingReference
 {
@@ -417,4 +418,16 @@ public abstract class VariableReference : Expression, IBindingReference
 
     /// <inheritdoc/>
     public override string ExpressionName => "varRef";
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("varRef", this);
+        output.EmitAttribute("name", VariableName);
+        if (_binding is ILocalBinding local)
+        {
+            output.EmitAttribute("slot", local.LocalSlotNumber);
+        }
+        output.EndElement();
+    }
 }

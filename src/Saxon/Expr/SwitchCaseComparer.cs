@@ -14,7 +14,6 @@ namespace Saxon.Expr;
 /// The comparer for the cases of an XQuery <c>switch</c> expression: like
 /// <see cref="GenericAtomicComparer"/>, except that two NaN values are equal.
 /// </summary>
-/// <remarks>Export isn't ported, so <c>save()</c> is left out.</remarks>
 public class SwitchCaseComparer : GenericAtomicComparer
 {
     /// <summary>Creates the comparer.</summary>
@@ -51,4 +50,9 @@ public class SwitchCaseComparer : GenericAtomicComparer
         var bc = b!.GetXPathMatchKey(StringCollator, implicitTimezone, SpecVersion);
         return ac!.Equals(bc);
     }
+
+    /// <inheritdoc/>
+    /// <remarks>SEF loading doesn't recognize this code; it doesn't need to, as this comparer is only
+    /// used in XQuery.</remarks>
+    public override string Save() => "EQUIV|" + base.Save();
 }

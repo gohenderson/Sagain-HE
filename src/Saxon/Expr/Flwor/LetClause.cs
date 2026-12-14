@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 
 namespace Saxon.Expr.Flwor;
 
@@ -122,4 +123,14 @@ public class LetClause : Clause
 
     /// <inheritdoc/>
     public override string ToString() => "let $" + RangeVariable.VariableQName.DisplayName + " := " + Sequence;
+
+    /// <inheritdoc/>
+    public override void Explain(ExpressionPresenter output)
+    {
+        output.StartElement("let");
+        output.EmitAttribute("var", RangeVariable.VariableQName);
+        output.EmitAttribute("slot", RangeVariable.LocalSlotNumber);
+        Sequence.Export(output);
+        output.EndElement();
+    }
 }

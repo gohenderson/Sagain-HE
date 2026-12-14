@@ -8,6 +8,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 
 namespace Saxon.Expr;
@@ -16,7 +17,7 @@ namespace Saxon.Expr;
 /// <remarks>
 /// In XSLT, a reference has a binding slot in its component's bindings, by which it finds the
 /// variable's component at run time (which may be an overriding variable in a package that
-/// uses this one). Not ported: <c>export</c> (SEF files).
+/// uses this one).
 /// </remarks>
 public class GlobalVariableReference : VariableReference, IComponentInvocation
 {
@@ -158,5 +159,14 @@ public class GlobalVariableReference : VariableReference, IComponentInvocation
             var varRef = (GlobalVariableReference)Expression;
             return context => varRef.EvaluateVariable(context).Head();
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("gVarRef", this);
+        output.EmitAttribute("name", VariableName);
+        output.EmitAttribute("bSlot", BindingSlot);
+        output.EndElement();
     }
 }

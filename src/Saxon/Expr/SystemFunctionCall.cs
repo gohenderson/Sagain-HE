@@ -9,6 +9,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Functions.Registry;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 
@@ -16,7 +17,7 @@ namespace Saxon.Expr;
 
 /// <summary>A call on a built-in function (a <see cref="SystemFunction"/>).</summary>
 /// <remarks>
-/// Not ported: export, update evaluation, push evaluation of a <c>PushableFunction</c> (no
+/// Not ported: update evaluation, push evaluation of a <c>PushableFunction</c> (no
 /// function implements it in the port, so a call is pushed by appending what it returns, as
 /// the Java does for every other function), and the Java's special
 /// cases for XSLT's <c>regex-group</c> and <c>current-merge-*</c> functions, XQuery Update's
@@ -405,6 +406,62 @@ public class SystemFunctionCall : StaticFunctionCall, INegatable
                     throw err.MaybeWithLocation(expr.Location).MaybeWithContext(context);
                 }
             };
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        var name = FunctionName!;
+        if (name.HasUri(NamespaceUri.Fn))
+        {
+            output.StartElement("fn", this);
+            var localPart = name.LocalPart;
+            output.EmitAttribute("name", localPart);
+            TargetFunction.ExportAttributes(output);
+            if (localPart == "concat" && output.Options.Target == "JS" && output.Options.TargetVersion >= 2 &&
+                Arity == 1 && GetArg(0) is Instruct.Block block)
+            {
+                // concat has been reduced to one sequence-valued argument: SaxonJS needs it spread out
+                // into separate arguments again (Saxon bug 5383)
+                foreach (var o in block.Operands())
+                {
+                    if (o.ChildExpression is Literal lit)
+                    {
+                        foreach (var it in lit.GroundedValue.Items())
+                        {
+                            Literal.ExportValue(it, output);
+                        }
+                    }
+                    else
+                    {
+                        o.ChildExpression.Export(output);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var o in Operands())
+                {
+                    o.ChildExpression.Export(output);
+                }
+            }
+            TargetFunction.ExportAdditionalArguments(this, output);
+            output.EndElement();
+        }
+        else
+        {
+            // written as an IntegratedFunctionCall was in Saxon 9.7
+            output.StartElement("ifCall", this);
+            output.EmitAttribute("name", name);
+            output.EmitAttribute("type", TargetFunction.FunctionItemType.ResultType.ToAlphaCode());
+            TargetFunction.ExportAttributes(output);
+            foreach (var o in Operands())
+            {
+                o.ChildExpression.Export(output);
+            }
+            TargetFunction.ExportAdditionalArguments(this, output);
+            output.EndElement();
         }
     }
 }

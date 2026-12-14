@@ -8,6 +8,7 @@ using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -16,9 +17,6 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>A call to an integrated extension function (an <see cref="ExtensionFunctionDefinition"/>).</summary>
-/// <remarks>
-/// <c>export</c> isn't ported, as the port doesn't export compiled stylesheets.
-/// </remarks>
 public class IntegratedFunctionCall : FunctionCall, ICallable
 {
     private readonly StructuredQName _name;
@@ -277,5 +275,18 @@ public class IntegratedFunctionCall : FunctionCall, ICallable
             }
             return item;
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("ifCall", this);
+        output.EmitAttribute("name", FunctionName!);
+        output.EmitAttribute("type", _resultType.ToAlphaCode());
+        foreach (var o in Operands())
+        {
+            o.ChildExpression.Export(output);
+        }
+        output.EndElement();
     }
 }

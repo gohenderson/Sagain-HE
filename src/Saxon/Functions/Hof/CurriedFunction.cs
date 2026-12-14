@@ -6,6 +6,7 @@
 
 using Saxon.Expr;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -15,7 +16,6 @@ namespace Saxon.Functions.Hof;
 /// A function made by partial application: a function item with some of its arguments bound to
 /// values.
 /// </summary>
-/// <remarks>Not ported: <c>export</c> (SEF files).</remarks>
 public class CurriedFunction : AbstractFunction
 {
     private readonly IFunctionItem _targetFunction;
@@ -100,5 +100,27 @@ public class CurriedFunction : AbstractFunction
         var c2 = _targetFunction.MakeNewContext(context, null);
         // The Java sets the new context's current component for a user function (XSLT).
         return _targetFunction.Call(c2, newArgs);
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("curriedFunc");
+        _targetFunction.Export(output);
+        output.StartElement("args");
+        foreach (var seq in _boundValues)
+        {
+            if (seq is null)
+            {
+                output.StartElement("x");
+                output.EndElement();
+            }
+            else
+            {
+                Literal.ExportValue(seq, output);
+            }
+        }
+        output.EndElement();
+        output.EndElement();
     }
 }

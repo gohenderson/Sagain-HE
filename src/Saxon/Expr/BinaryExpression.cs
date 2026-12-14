@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 
@@ -13,7 +14,7 @@ namespace Saxon.Expr;
 /// <summary>An expression with two operands and an operator, such as <c>a + b</c>.</summary>
 /// <remarks>
 /// The Java uses an operator's <c>hashCode</c>, which varies from run to run; the port uses the
-/// enum's value. Export isn't ported.
+/// enum's value.
 /// </remarks>
 public abstract class BinaryExpression : Expression
 {
@@ -273,4 +274,24 @@ public abstract class BinaryExpression : Expression
 
     /// <summary>The operator as it's displayed.</summary>
     protected virtual string DisplayOperator => Operator.ToDisplayString();
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement(Tag, this);
+        output.EmitAttribute("op", DisplayOperator);
+        ExplainExtraAttributes(output);
+        LhsExpression.Export(output);
+        RhsExpression.Export(output);
+        output.EndElement();
+    }
+
+    /// <summary>The exported element's name (Java <c>tag()</c>).</summary>
+    protected virtual string Tag => "operator";
+
+    /// <summary>Writes any attributes a subclass adds to the exported element.</summary>
+    /// <param name="output">The presenter.</param>
+    protected virtual void ExplainExtraAttributes(ExpressionPresenter output)
+    {
+    }
 }

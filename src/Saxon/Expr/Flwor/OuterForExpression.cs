@@ -6,6 +6,7 @@
 
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 using Saxon.Tree.Iter;
 using Saxon.Value;
 
@@ -120,4 +121,7 @@ public class OuterForExpression : ForExpression
             };
         }
     }
+
+    /// <inheritdoc/>
+    protected override void ExplainSpecializedAttributes(ExpressionPresenter output) => output.EmitAttribute("outer", "true");
 }

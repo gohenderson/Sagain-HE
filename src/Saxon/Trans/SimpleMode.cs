@@ -10,6 +10,7 @@ using Saxon.Om;
 using Saxon.Pattern;
 using Saxon.Pattern.NodeTest;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans.Rules;
 using Saxon.Tree.Util;
 using Saxon.Type;
@@ -24,9 +25,7 @@ namespace Saxon.Trans;
 /// </summary>
 /// <remarks>
 /// Not ported: streaming (<c>prepareStreamability</c>, <c>computeStreamability</c>,
-/// <c>invertStreamableTemplates</c>), exporting and explaining rules
-/// (<c>exportTemplateRules</c>, <c>explainTemplateRules</c>, <c>RuleGroupAction</c>,
-/// <c>RuleGroupExplainAction</c>, <c>setGroup</c>), the rule optimizer hook
+/// <c>invertStreamableTemplates</c>), the rule optimizer hook
 /// (<c>optimizeRules</c>, which does nothing in Saxon-HE), and the XSLT 4.0
 /// <c>on-no-match="shallow-copy-all"</c> and <c>as</c> properties (<c>ShallowCopyAllRuleSet</c>,
 /// <c>RuleSetWithTypeCheck</c>). <c>findBestRuleForNodeInfo</c> is inlined in
@@ -940,4 +939,123 @@ public class SimpleMode : Mode
     /// <summary>Sets the number of stack frame slots the mode's patterns need.</summary>
     /// <param name="slots">The number of slots.</param>
     public void SetStackFrameSlotsNeeded(int slots) => _stackFrameSlotsNeeded = slots;
+
+    /// <inheritdoc/>
+    public override void ExplainTemplateRules(ExpressionPresenter presenter)
+    {
+        try
+        {
+            ProcessRules(r => r.Export(presenter, IsDeclaredStreamable), new RuleGroupExplainAction(presenter));
+        }
+        catch (XPathException)
+        {
+            // can't happen, and doesn't matter if it does
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void ExportTemplateRules(ExpressionPresenter presenter) =>
+        ProcessRules(r => r.Export(presenter, IsDeclaredStreamable));
+
+    /// <summary>Does something with every rule, telling a group action where each group of rules
+    /// starts and ends.</summary>
+    /// <param name="action">What to do with each rule.</param>
+    /// <param name="group">What to do at the start and end of each group, or null.</param>
+    public void ProcessRules(Action<Rule> action, IRuleGroupAction? group)
+    {
+        ProcessRuleChain(_documentRuleChain, action, SetGroup(group, "document-node()"));
+        ProcessRuleChain(_unnamedElementRuleChain, action, SetGroup(group, "element()"));
+        ProcessRuleChains(_namedElementRuleChains, 32, action, SetGroup(group, "namedElements"));
+        ProcessRuleChain(_unnamedAttributeRuleChain, action, SetGroup(group, "attribute()"));
+        ProcessRuleChains(_namedAttributeRuleChains, 8, action, SetGroup(group, "namedAttributes"));
+        ProcessRuleChain(_textRuleChain, action, SetGroup(group, "text()"));
+        ProcessRuleChain(_commentRuleChain, action, SetGroup(group, "comment()"));
+        ProcessRuleChain(_processingInstructionRuleChain, action, SetGroup(group, "processing-instruction()"));
+        ProcessRuleChain(_namespaceRuleChain, action, SetGroup(group, "namespace()"));
+        ProcessRuleChain(_genericRuleChain, action, SetGroup(group, "node()"));
+        ProcessRuleChain(_atomicValueRuleChain, action, SetGroup(group, "atomicValue"));
+        ProcessRuleChain(_functionItemRuleChain, action, SetGroup(group, "function()"));
+    }
+
+    /// <summary>Sets the label of a group action.</summary>
+    /// <param name="group">The group action, or null.</param>
+    /// <param name="type">The label: the kind of rules in the group.</param>
+    /// <returns>The group action.</returns>
+    protected static IRuleGroupAction? SetGroup(IRuleGroupAction? group, string type)
+    {
+        group?.SetLabel(type);
+        return group;
+    }
+
+    private static void ProcessRuleChains(Dictionary<int, RuleChain> chains, int javaCapacity, Action<Rule> action, IRuleGroupAction? group)
+    {
+        if (chains.Count > 0)
+        {
+            group?.Start();
+            // In the order of the Java's IntHashMap, as explain shows it.
+            foreach (var entry in Z.IntHashMapOrder.Order(chains, javaCapacity))
+            {
+                group?.Start(entry.Key);
+                ProcessRuleChain(entry.Value, action);
+                group?.End();
+            }
+            group?.End();
+        }
+    }
+
+    private static void ProcessRuleChain(RuleChain? chain, Action<Rule> action, IRuleGroupAction? group)
+    {
+        var r = chain?.Head;
+        if (r is not null)
+        {
+            group?.Start();
+            for (; r is not null; r = r.Next)
+            {
+                action(r);
+            }
+            group?.End();
+        }
+    }
+
+    /// <summary>What to do at the start and end of each group of rules, as
+    /// <see cref="ProcessRules(Action{Rule}, IRuleGroupAction?)"/> walks them (Java
+    /// <c>RuleGroupAction</c>).</summary>
+    public interface IRuleGroupAction
+    {
+        /// <summary>Sets the label of the next group.</summary>
+        /// <param name="s">The label.</param>
+        void SetLabel(string s);
+
+        /// <summary>The start of a group.</summary>
+        void Start();
+
+        /// <summary>The start of a group of rules for one name.</summary>
+        /// <param name="i">The name's fingerprint.</param>
+        void Start(int i);
+
+        /// <summary>The end of a group.</summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Justification = "The Java's name, end().")]
+        void End();
+    }
+
+    private sealed class RuleGroupExplainAction(ExpressionPresenter presenter) : IRuleGroupAction
+    {
+        private string? _type;
+
+        public void Start()
+        {
+            presenter.StartElement("ruleSet");
+            presenter.EmitAttribute("type", _type);
+        }
+
+        public void SetLabel(string type) => _type = type;
+
+        public void Start(int i)
+        {
+            presenter.StartElement("ruleChain");
+            presenter.EmitAttribute("key", presenter.NamePool.GetClarkName(i));
+        }
+
+        public void End() => presenter.EndElement();
+    }
 }

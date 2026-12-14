@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -294,5 +295,26 @@ public class ForEach : Instruction, IContextSwitchingExpression
                 return tc;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("forEach", this);
+        if (ContainsTailCall)
+        {
+            output.EmitAttribute("flags", "t");
+        }
+        Select.Export(output);
+        Action.Export(output);
+        ExplainThreads(output);
+        output.EndElement();
+    }
+
+    /// <summary>Writes the threads of a multi-threaded <c>xsl:for-each</c> (Saxon-EE); nothing
+    /// here.</summary>
+    /// <param name="output">The presenter.</param>
+    protected virtual void ExplainThreads(ExpressionPresenter output)
+    {
     }
 }

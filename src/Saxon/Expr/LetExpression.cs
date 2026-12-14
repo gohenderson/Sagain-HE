@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -19,8 +20,8 @@ namespace Saxon.Expr;
 /// this; the parser makes a chain of these for a <c>let</c> with several variables.)
 /// </summary>
 /// <remarks>
-/// <para>Not ported yet: push evaluation. Not ported: update evaluation (XQuery Update),
-/// <c>checkPermittedContents</c> (schema-aware) and export (SEF files).</para>
+/// <para>Not ported yet: push evaluation. Not ported: update evaluation (XQuery Update) and
+/// <c>checkPermittedContents</c> (schema-aware).</para>
 /// <para>Indexed variables (an optimization) use eager evaluation until indexing is ported.</para>
 /// </remarks>
 public class LetExpression : Assignation
@@ -651,5 +652,28 @@ public class LetExpression : Assignation
             context.TemporaryOutputState = savedOutputState;
             return actionEval.Evaluate(context).Materialize();
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("let", this);
+        output.EmitAttribute("var", VariableQName);
+        if (!ReferenceEquals(RequiredType, SequenceType.AnySequence))
+        {
+            output.EmitAttribute("as", RequiredType.ToAlphaCode());
+        }
+        if (IsIndexedVariable)
+        {
+            output.EmitAttribute("indexable", "true");
+        }
+        output.EmitAttribute("slot", LocalSlotNumber);
+        if (_needsEagerEvaluation || _needsLazyEvaluation)
+        {
+            output.EmitAttribute("flags", (_needsEagerEvaluation ? "e" : "") + (_needsLazyEvaluation ? "l" : ""));
+        }
+        Sequence.Export(output);
+        Action.Export(output);
+        output.EndElement();
     }
 }

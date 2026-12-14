@@ -21,7 +21,7 @@ namespace Saxon.Expr.Sort;
 /// </summary>
 /// <remarks>
 /// The Java converts the string while synchronized on the untyped value; the converters here are
-/// safe to share, so the port doesn't lock. Export isn't ported, so <c>save()</c> is left out.
+/// safe to share, so the port doesn't lock.
 /// </remarks>
 public class UntypedNumericComparer : IAtomicComparer
 {
@@ -243,4 +243,7 @@ public class UntypedNumericComparer : IAtomicComparer
 
     /// <inheritdoc/>
     public bool ComparesEqual(AtomicValue? a, AtomicValue? b) => CompareAtomicValues(a, b) == 0;
+
+    /// <inheritdoc/>
+    public string Save() => "QUNC";
 }

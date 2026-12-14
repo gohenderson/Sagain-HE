@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
@@ -23,7 +24,7 @@ namespace Saxon.Expr;
 /// (<c>GNodeSequenceConverter</c>) isn't ported: in 4.0 mode the left operand is type-checked
 /// against <c>gnode()*</c> as in the Java, without the conversion. The warning for an array
 /// constructor after <c>/</c> comes with arrays (PR 5).</para>
-/// <para>The rewrite of <c>copy-of</c> when streaming in <see cref="Optimize"/>, export and streaming aren't ported.</para>
+/// <para>The rewrite of <c>copy-of</c> when streaming in <see cref="Optimize"/>, and streaming, aren't ported.</para>
 /// </remarks>
 public class SlashExpression : BinaryExpression, IContextSwitchingExpression
 {
@@ -782,5 +783,22 @@ public class SlashExpression : BinaryExpression, IContextSwitchingExpression
                 return tc;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("slash", this);
+        if (this is SimpleStepExpression)
+        {
+            output.EmitAttribute("simple", "1");
+        }
+        else if (IsContextFree)
+        {
+            output.EmitAttribute("simple", "2");
+        }
+        Start.Export(output);
+        Step.Export(output);
+        output.EndElement();
     }
 }

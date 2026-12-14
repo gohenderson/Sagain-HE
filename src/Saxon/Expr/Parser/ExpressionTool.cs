@@ -21,7 +21,7 @@ namespace Saxon.Expr.Parser;
 /// <c>getBaseURI</c> and <c>getCurrentDirectory</c>, which only the unported
 /// <c>RetainedStaticContext.getStaticBaseUri</c> uses. Nothing in Saxon-HE calls <c>containsLocalParam</c>,
 /// <c>containsSubexpression</c>, <c>computeEvaluationModesForUserFunctionCalls</c>,
-/// <c>hasTwoOrMoreOperands</c>, <c>isLocalConstructor</c> or <c>indent</c>, and
+/// <c>hasTwoOrMoreOperands</c> or <c>indent</c>, and
 /// <c>validateTree</c> is a debugging aid, so they aren't ported either.
 /// </remarks>
 public static class ExpressionTool
@@ -1341,5 +1341,36 @@ public static class ExpressionTool
             }
         }
         return injector.Inject(exp);
+    }
+
+    /// <summary>
+    /// Whether a node constructor is local: whether its result goes straight into the content of
+    /// another node being constructed, rather than being returned as a node in its own right.
+    /// </summary>
+    /// <param name="child">The expression.</param>
+    /// <returns>True if it's a node constructor whose result is only used inside a parent node
+    /// constructor.</returns>
+    public static bool IsLocalConstructor(Expression child)
+    {
+        if (child is not (Instruct.ParentNodeConstructor or Instruct.SimpleNodeConstructor))
+        {
+            return false;
+        }
+        var parent = child.ParentExpression;
+        while (parent is not null)
+        {
+            if (parent is Instruct.ParentNodeConstructor)
+            {
+                return true;
+            }
+            var o = FindOperand(parent, child);
+            if (o is null || o.Usage != OperandUsage.Transmission)
+            {
+                return false;
+            }
+            child = parent;
+            parent = parent.ParentExpression;
+        }
+        return false;
     }
 }

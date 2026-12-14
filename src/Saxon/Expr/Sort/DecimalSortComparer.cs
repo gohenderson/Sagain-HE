@@ -10,7 +10,6 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>Compares integers and decimals for sorting.</summary>
-/// <remarks>Export isn't ported, so the Java's <c>save()</c> is left out.</remarks>
 public sealed class DecimalSortComparer : IAtomicComparer
 {
     /// <summary>The one instance. (Java <c>getDecimalSortComparerInstance()</c>.)</summary>
@@ -46,4 +45,7 @@ public sealed class DecimalSortComparer : IAtomicComparer
     /// <param name="a">The first value.</param>
     /// <param name="b">The second value.</param>
     public bool ComparesEqual(AtomicValue? a, AtomicValue? b) => a!.Equals(b);
+
+    /// <inheritdoc/>
+    public string Save() => "DecSC";
 }

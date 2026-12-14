@@ -13,10 +13,16 @@ namespace Saxon.Om;
 /// <remarks>
 /// Not ported: <c>deepEquals</c> (Saxon's own deep equality, <c>SaxonDeepEqual</c>, which only
 /// the DOM wrapper uses), <c>getAnnotations</c> (in Saxon-HE the only annotation handler accepts every
-/// assertion in a function test, and <c>fn:function-annotations</c> is XPath 4.0's) and <c>export</c> (SEF files).
+/// assertion in a function test, and <c>fn:function-annotations</c> is XPath 4.0's).
 /// </remarks>
 public interface IFunctionItem : IItem, ICallable
 {
+    /// <summary>Writes the function item to an expression presenter, as part of an exported
+    /// expression tree.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <exception cref="Trans.XPathException">The item can't be exported.</exception>
+    void Export(Trace.ExpressionPresenter output);
+
     /// <summary>Whether this is a map.</summary>
     bool IsMap { get; }
 

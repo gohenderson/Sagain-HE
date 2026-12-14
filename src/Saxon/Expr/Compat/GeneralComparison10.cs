@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
 using Saxon.Functions;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -25,7 +26,7 @@ namespace Saxon.Expr.Compat;
 /// </summary>
 /// <remarks>
 /// Where neither side can be a boolean and the types make the 1.0 and 2.0 rules agree,
-/// <see cref="Optimize"/> rewrites it as a <see cref="GeneralComparison20"/>. Export isn't ported.
+/// <see cref="Optimize"/> rewrites it as a <see cref="GeneralComparison20"/>.
 /// </remarks>
 public class GeneralComparison10 : BinaryExpression, ICallable
 {
@@ -358,4 +359,14 @@ public class GeneralComparison10 : BinaryExpression, ICallable
             return context => expr.EffectiveBooleanValue(eval0(context), eval1(context), context);
         }
     }
+
+    /// <inheritdoc/>
+    protected override void ExplainExtraAttributes(ExpressionPresenter output)
+    {
+        output.EmitAttribute("cardinality", "many-to-many (1.0)");
+        output.EmitAttribute("comp", AtomicComparer!.Save());
+    }
+
+    /// <inheritdoc/>
+    protected override string Tag => "gc10";
 }

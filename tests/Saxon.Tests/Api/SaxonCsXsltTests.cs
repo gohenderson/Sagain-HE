@@ -199,6 +199,8 @@ public sealed class SaxonCsXsltTests : IDisposable
         builder.WhitespacePolicy = policy;
         Assert.Single(builder.Build(new StringReader("<r> <a/> </r>")).Children().First().Children());
         Assert.Empty(exec.GetGlobalParameters());
-        Assert.Throws<NotSupportedException>(() => exec.Explain(new NullDestination()));
+        var explained = new StringWriter();
+        exec.Explain(_proc.NewSerializer(explained));
+        Assert.Contains("<stylesheet", explained.ToString(), StringComparison.Ordinal);
     }
 }

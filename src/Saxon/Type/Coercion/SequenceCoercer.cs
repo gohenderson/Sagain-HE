@@ -17,7 +17,7 @@ namespace Saxon.Type.Coercion;
 /// Applies the coercion rules to a sequence at run time, converting it to a required type.
 /// </summary>
 /// <remarks>
-/// Not ported: <c>export</c> (SEF files) and streaming.
+/// Not ported: streaming.
 /// </remarks>
 public class SequenceCoercer : UnaryExpression
 {
@@ -190,6 +190,21 @@ public class SequenceCoercer : UnaryExpression
 
     /// <inheritdoc/>
     public override string ExpressionName => "coercer{" + _requiredType + "}";
+
+    /// <inheritdoc/>
+    public override void Export(Trace.ExpressionPresenter output)
+    {
+        _ = output ?? throw new ArgumentNullException(nameof(output));
+        output.StartElement("coercer", this);
+        output.EmitAttribute("type", _requiredType.ToAlphaCode());
+        output.EmitAttribute("diag", _roleSupplier().Save());
+        if (_allow40)
+        {
+            output.EmitAttribute("flags", "4");
+        }
+        BaseExpression.Export(output);
+        output.EndElement();
+    }
 
     /// <summary>The plan for coercing values to the required type.</summary>
     public CoercionPlan CoercionPlan =>

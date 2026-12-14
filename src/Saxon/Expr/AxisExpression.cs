@@ -12,6 +12,7 @@ using Saxon.Om;
 using Saxon.Pattern;
 using Saxon.Pattern.NodeTest;
 using Saxon.Pattern.QName;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Tiny;
 using Saxon.Tree.Util;
@@ -659,5 +660,27 @@ public sealed class AxisExpression : Expression
                     return base.ElaborateForItem();
             }
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("axis", this);
+        output.EmitAttribute("name", AxisInfo.AxisName[_axis]);
+        if (_test is null)
+        {
+            output.EmitAttribute("nodeTest", AlphaCode.FromItemType(AnyGNodeType.Instance));
+        }
+        else if (_test is IItemType it)
+        {
+            output.EmitAttribute("nodeTest", AlphaCode.FromItemType(it));
+        }
+        else
+        {
+            output.EmitAttribute("nodeTest", _test.Export());
+        }
+        // The Java's schemaRole attribute is written only for a schema imported under a role, which
+        // needs Saxon-EE.
+        output.EndElement();
     }
 }

@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Functions.Registry;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Value;
 
@@ -20,7 +21,7 @@ namespace Saxon.Expr;
 /// is: <see cref="StaticFunctionCall"/> for a function known statically.
 /// </summary>
 /// <remarks>
-/// Export and the Java's <c>adjustRequiredType</c> (for Java extension functions) aren't ported.
+/// The Java's <c>adjustRequiredType</c> (for Java extension functions) isn't ported.
 /// The target of a call is an <see cref="AbstractFunction"/>, not a function item: function
 /// items come with higher-order functions (ARCHITECTURE.md).
 /// </remarks>
@@ -471,5 +472,21 @@ public abstract class FunctionCall : Expression
             }
             return args;
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("functionCall", this);
+        if (FunctionName is null)
+        {
+            throw new InvalidOperationException("Exporting call to anonymous function");
+        }
+        output.EmitAttribute("name", FunctionName.DisplayName);
+        foreach (var o in Operands())
+        {
+            o.ChildExpression.Export(output);
+        }
+        output.EndElement();
     }
 }

@@ -9,6 +9,7 @@ using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 
@@ -227,5 +228,16 @@ public sealed class AncestorQualifiedPattern : MatchPattern
         n.OriginalText = OriginalText;
         n._testUpperPatternFirst = _testUpperPatternFirst;
         return n;
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.withUpper");
+        output.EmitAttribute("axis", AxisInfo.AxisName[UpwardsAxis]);
+        output.EmitAttribute("upFirst", _testUpperPatternFirst ? "true" : "false");
+        _basePattern.Export(output);
+        _upperPattern.Export(output);
+        output.EndElement();
     }
 }

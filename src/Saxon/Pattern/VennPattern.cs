@@ -7,6 +7,7 @@
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
+using Saxon.Trace;
 
 namespace Saxon.Pattern;
 
@@ -124,4 +125,14 @@ public abstract class VennPattern : MatchPattern
 
     /// <inheritdoc/>
     public override string Reconstruct() => P1 + " " + OperatorName + " " + P2;
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.venn");
+        output.EmitAttribute("op", OperatorName);
+        P1.Export(output);
+        P2.Export(output);
+        output.EndElement();
+    }
 }

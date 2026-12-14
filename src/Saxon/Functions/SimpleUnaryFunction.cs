@@ -6,6 +6,7 @@
 
 using Saxon.Expr;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -15,7 +16,6 @@ namespace Saxon.Functions;
 /// An anonymous function of one argument made from a delegate, such as the <c>permute</c>
 /// function of <c>fn:random-number-generator</c>.
 /// </summary>
-/// <remarks>Not ported: <c>export</c>, which the Java says a transient value can't do.</remarks>
 /// <param name="lambda">What the function does with its argument.</param>
 /// <param name="argumentType">Its argument's type.</param>
 /// <param name="resultType">Its result type.</param>
@@ -41,4 +41,8 @@ public class SimpleUnaryFunction(Func<ISequence, ISequence> lambda, SequenceType
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments) =>
         _lambda((arguments ?? throw new ArgumentNullException(nameof(arguments)))[0]);
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) =>
+        throw new NotSupportedException("A SimpleUnaryFunction is a transient value that cannot be exported");
 }

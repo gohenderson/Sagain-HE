@@ -16,7 +16,6 @@ namespace Saxon.Expr.Sort;
 /// Compares atomic values for sorting or grouping, where NaN is equal to NaN and comes before
 /// every other value; values of types that can't be compared raise XPTY0004.
 /// </summary>
-/// <remarks>Export isn't ported, so the Java's <c>save()</c> is left out.</remarks>
 public class AtomicSortComparer : IAtomicComparer
 {
     private readonly IStringCollator _collator;
@@ -168,4 +167,7 @@ public class AtomicSortComparer : IAtomicComparer
         public AtomicValue AsAtomic() =>
             new QNameValue("saxon", NamespaceUri.Of("http://saxon.sf.net/collation-key"), "NaN");
     }
+
+    /// <inheritdoc/>
+    public string Save() => "AtSC|" + _itemType.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + _collator.CollationUri;
 }

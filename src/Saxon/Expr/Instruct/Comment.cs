@@ -9,6 +9,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -155,5 +156,17 @@ public sealed class Comment : SimpleNodeConstructor
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("comment", this);
+        if (IsLocal)
+        {
+            output.EmitAttribute("flags", "l");
+        }
+        Select.Export(output);
+        output.EndElement();
     }
 }

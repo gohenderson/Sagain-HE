@@ -52,4 +52,7 @@ public sealed class CollatingAtomicComparer : IAtomicComparer, IEquatable<Collat
 
     /// <inheritdoc/>
     public override int GetHashCode() => _collator.GetHashCode();
+
+    /// <inheritdoc/>
+    public string Save() => "CAC|" + _collator.CollationUri;
 }

@@ -13,9 +13,8 @@ namespace Saxon.Api;
 /// A compiled stylesheet, which can be run many times, each run with its own transformer.
 /// (Java <c>XsltExecutable</c>.)
 /// </summary>
-/// <remarks>Saxon-HE has no schemas and can't export stylesheets, and the port has no
-/// expression presenter, so there is no <c>getImportedSchema</c> or <c>export</c>, and
-/// <see cref="Explain"/> throws.</remarks>
+/// <remarks>Saxon-HE has no schemas and can't export stylesheets, so there is no
+/// <c>getImportedSchema</c> or <c>export</c>.</remarks>
 public class XsltExecutable
 {
     private readonly PreparedStylesheet _preparedStylesheet;
@@ -70,17 +69,24 @@ public class XsltExecutable
     }
 
     /// <summary>
-    /// Writes a description of the compiled stylesheet. The port has no expression presenter, so
-    /// this throws <see cref="NotSupportedException"/>, as the command line's <c>-explain</c> does.
+    /// Writes a diagnostic description of the compiled stylesheet, as XML, to the destination.
+    /// It isn't the SEF export format and can't be loaded again.
     /// </summary>
-    /// <param name="destination">Where the description would go.</param>
-    /// <exception cref="NotSupportedException">Always.</exception>
-#pragma warning disable CA1822 // An instance member, as in SaxonCS
+    /// <param name="destination">Where the description goes.</param>
+    /// <exception cref="SaxonApiException">If writing fails.</exception>
     public void Explain(IDestination destination)
-#pragma warning restore CA1822
     {
         _ = destination ?? throw new ArgumentNullException(nameof(destination));
-        throw new NotSupportedException("Explaining a compiled stylesheet is not available in this port");
+        var config = Processor.Implementation;
+        try
+        {
+            var output = destination.GetReceiver(config.MakePipelineConfiguration(), config.ObtainDefaultSerializationProperties());
+            _preparedStylesheet.Explain(new Trace.ExpressionPresenter(config, output));
+        }
+        catch (Trans.XPathException e)
+        {
+            throw new SaxonApiException(e);
+        }
     }
 
     /// <summary>The compiled stylesheet.</summary>

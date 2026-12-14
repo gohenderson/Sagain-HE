@@ -14,9 +14,11 @@ namespace Saxon.Expr.Sort;
 /// Compares atomic values, for sorting, grouping or value comparisons (Java
 /// <c>AtomicComparer</c>).
 /// </summary>
-/// <remarks>Export isn't ported, so the Java's <c>save()</c> is left out.</remarks>
 public interface IAtomicComparer
 {
+    /// <summary>The comparer as a short code, as exported expression trees write it.</summary>
+    string Save();
+
     /// <summary>The collator used for strings, or null if the comparer doesn't use one.</summary>
     IStringCollator? Collator { get; }
 

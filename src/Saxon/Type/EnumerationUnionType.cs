@@ -89,6 +89,9 @@ public sealed class EnumerationUnionType : IItemType
     /// <inheritdoc/>
     public CoercionPlan? GetCoercionPlan(int version) => EnumUnionCoercionPlan.Instance;
 
+    /// <summary>The values, in order (the Java's member types' values).</summary>
+    internal IReadOnlyList<UnicodeString> Values => _values;
+
     /// <summary>The description: <c>enum("a","b")</c>.</summary>
     public string Description => "enum(" + string.Join(",", _values.Select(v => "\"" + v + "\"")) + ")";
 

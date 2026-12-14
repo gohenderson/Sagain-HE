@@ -39,4 +39,7 @@ public sealed class TextComparer(IAtomicComparer baseComparer) : IAtomicComparer
 
     /// <inheritdoc/>
     public bool ComparesEqual(AtomicValue? a, AtomicValue? b) => CompareAtomicValues(a, b) == 0;
+
+    /// <inheritdoc/>
+    public string Save() => "TEXT|" + BaseComparer.Save();
 }

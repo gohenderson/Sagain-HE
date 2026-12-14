@@ -10,6 +10,7 @@ using Saxon.Functions;
 using Saxon.Functions.Hof;
 using Saxon.Om;
 using Saxon.Query;
+using Saxon.Trace;
 using Saxon.Trans;
 
 namespace Saxon.Expr;
@@ -168,4 +169,7 @@ public class DraftFunctionCall : DraftExpression
     }
 
     private bool HasPlaceholders() => _operanda.Any(op => op.ChildExpression is PlaceHolder);
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) => throw CannotExecute();
 }

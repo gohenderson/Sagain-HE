@@ -5,16 +5,18 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr.Elab;
+using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 
 namespace Saxon.Expr;
 
 /// <summary>A call on a function known at compile time.</summary>
 /// <remarks>
-/// Export isn't ported, nor are the Java's calls on union and list constructor functions,
+/// Not ported: the Java's calls on union and list constructor functions,
 /// which come with union and list types.
 /// </remarks>
 public class StaticFunctionCall : FunctionCall, ICallable
@@ -121,6 +123,83 @@ public class StaticFunctionCall : FunctionCall, ICallable
         {
             var expr = (StaticFunctionCall)Expression;
             return context => expr.Call(context, EvaluateArguments(context)).Head();
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        switch (_target)
+        {
+            case OriginalFunction pf:
+                output.StartElement("origFC", this);
+                output.EmitAttribute("name", pf.FunctionName!);
+                output.EmitAttribute("pack", output.Options.PackageMap is { } map && pf.Component.ContainingPackage is { } pack &&
+                    map.TryGetValue(pack, out var id) ? id.ToString(System.Globalization.CultureInfo.InvariantCulture) : "null");
+                ExportArguments(output);
+                output.EndElement();
+                break;
+            case UnionCastableFunction ucf:
+                {
+                    // Saxon bugs 2611 and 3822
+                    var targetType = ucf.TargetType;
+                    output.StartElement("castable", this);
+                    if (targetType is LocalUnionType)
+                    {
+                        output.EmitAttribute("to", AlphaCode.FromItemType(targetType));
+                    }
+                    else
+                    {
+                        output.EmitAttribute("as", targetType.ToExportString());
+                    }
+                    output.EmitAttribute("flags", "u" + (ucf.IsAllowEmpty ? "e" : ""));
+                    ExportArguments(output);
+                    output.EndElement();
+                    break;
+                }
+            case ListCastableFunction lcf:
+                output.StartElement("castable", this);
+                output.EmitAttribute("as", lcf.TargetType.StructuredQName);
+                output.EmitAttribute("flags", "l" + (lcf.IsAllowEmpty ? "e" : ""));
+                ExportArguments(output);
+                output.EndElement();
+                break;
+            case UnionConstructorFunction ucf:
+                {
+                    // Saxon bug 2611
+                    var targetType = ucf.TargetType;
+                    output.StartElement("cast", this);
+                    if (targetType is LocalUnionType)
+                    {
+                        output.EmitAttribute("as", AlphaCode.FromItemType(targetType));
+                    }
+                    else
+                    {
+                        output.EmitAttribute("to", targetType.TypeName.EQName);
+                    }
+                    output.EmitAttribute("flags", "u" + (ucf.IsAllowEmpty ? "e" : ""));
+                    ExportArguments(output);
+                    output.EndElement();
+                    break;
+                }
+            case ListConstructorFunction lcf:
+                output.StartElement("cast", this);
+                output.EmitAttribute("to", lcf.TargetType.StructuredQName);
+                output.EmitAttribute("flags", "l" + (lcf.IsAllowEmpty ? "e" : ""));
+                ExportArguments(output);
+                output.EndElement();
+                break;
+            default:
+                base.Export(output);
+                break;
+        }
+    }
+
+    private void ExportArguments(ExpressionPresenter output)
+    {
+        foreach (var o in Operands())
+        {
+            o.ChildExpression.Export(output);
         }
     }
 }

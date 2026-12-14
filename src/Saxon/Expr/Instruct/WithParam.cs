@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Value;
 
 namespace Saxon.Expr.Instruct;
@@ -15,7 +16,7 @@ namespace Saxon.Expr.Instruct;
 /// An <c>xsl:with-param</c> in <c>xsl:apply-templates</c>, <c>xsl:call-template</c> and the
 /// rest: a parameter name and an expression for its value, an operand of the instruction it's in.
 /// </summary>
-/// <remarks>Not ported: exporting. The Java's static helpers for arrays of parameters take and
+/// <remarks>The Java's static helpers for arrays of parameters take and
 /// return lists here.</remarks>
 public class WithParam
 {
@@ -164,5 +165,46 @@ public class WithParam
         var result = Evaluator.Evaluate(context);
         context.TemporaryOutputState = savedOutputState;
         return result;
+    }
+
+    /// <summary>Writes parameters of a call to an expression presenter.</summary>
+    /// <param name="parameters">The parameters (may be null).</param>
+    /// <param name="output">The presenter.</param>
+    /// <param name="tunnel">Whether they're tunnel parameters.</param>
+    /// <exception cref="Trans.XPathException">The export fails.</exception>
+    public static void ExportParameters(IReadOnlyList<WithParam>? parameters, ExpressionPresenter output, bool tunnel)
+    {
+        if (parameters is null)
+        {
+            return;
+        }
+        foreach (var param in parameters)
+        {
+            output.StartElement("withParam");
+            output.EmitAttribute("name", param.VariableQName);
+            var flags = "";
+            if (tunnel)
+            {
+                flags += "t";
+            }
+            if (param.IsTypeChecked)
+            {
+                flags += "c";
+            }
+            if (flags.Length != 0)
+            {
+                output.EmitAttribute("flags", flags);
+            }
+            if (!ReferenceEquals(param.RequiredType, SequenceType.AnySequence))
+            {
+                output.EmitAttribute("as", param.RequiredType.ToAlphaCode());
+            }
+            if (param.SlotNumber != -1)
+            {
+                output.EmitAttribute("slot", param.SlotNumber);
+            }
+            param.SelectExpression.Export(output);
+            output.EndElement();
+        }
     }
 }

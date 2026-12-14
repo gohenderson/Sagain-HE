@@ -73,4 +73,7 @@ public class NumericComparer : IAtomicComparer
 
     /// <inheritdoc/>
     public bool ComparesEqual(AtomicValue? a, AtomicValue? b) => CompareAtomicValues(a, b) == 0;
+
+    /// <inheritdoc/>
+    public virtual string Save() => "NC";
 }

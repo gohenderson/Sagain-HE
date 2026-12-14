@@ -9,6 +9,7 @@
 using Saxon.Event;
 using Saxon.Pattern;
 using Saxon.Pattern.QName;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Trans.Rules;
 using Saxon.Type;
@@ -50,6 +51,12 @@ public class SelectedElementsSpaceStrippingRule : ISpaceStrippingRule
         public void RegisterRule(Rule rule)
         {
             // Nothing to record.
+        }
+
+        /// <inheritdoc/>
+        public void Export(ExpressionPresenter output)
+        {
+            // no-op
         }
     }
 

@@ -7,14 +7,16 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
+using Saxon.Value;
 
 namespace Saxon.Expr;
 
 /// <summary>The context item expression, <c>.</c>, where the context is a single item.</summary>
-/// <remarks>Not ported: export and streaming.</remarks>
+/// <remarks>Not ported: streaming.</remarks>
 public class ContextItemExpression : Expression
 {
     private ContextItemStaticInfo _staticInfo = ContextItemStaticInfo.Default;
@@ -215,5 +217,21 @@ public class ContextItemExpression : Expression
             }
             return context => SingletonIterator.MakeIterator(context.ContextItem);
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("dot", this);
+        var type = ItemType;
+        if (!ReferenceEquals(type, AnyItemType.Instance))
+        {
+            output.EmitAttribute("type", SequenceType.MakeSequenceType(type, StaticProperty.ExactlyOne).ToAlphaCode());
+        }
+        if (_staticInfo.Optionality != Optionality.Required)
+        {
+            output.EmitAttribute("flags", "a");
+        }
+        output.EndElement();
     }
 }

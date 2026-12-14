@@ -8,6 +8,7 @@ using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -15,7 +16,6 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The functions <c>fn:min()</c> and <c>fn:max()</c>, with the collation bound.</summary>
-/// <remarks>Exporting and importing the "ignore NaN" flag (for SEF files) isn't ported.</remarks>
 public abstract class Minimax : CollatingFunctionFixed
 {
     private IPlainType _argumentType = BuiltInAtomicType.AnyAtomic;
@@ -393,5 +393,15 @@ public abstract class Minimax : CollatingFunctionFixed
     {
         /// <inheritdoc/>
         public override bool IsMaxFunction => true;
+    }
+
+    /// <inheritdoc/>
+    public override void ExportAttributes(ExpressionPresenter output)
+    {
+        base.ExportAttributes(output);
+        if (IgnoreNaN)
+        {
+            output.EmitAttribute("flags", "i");
+        }
     }
 }

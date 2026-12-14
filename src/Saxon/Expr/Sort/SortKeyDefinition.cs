@@ -9,6 +9,7 @@ using Saxon.Functions;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -386,5 +387,39 @@ public class SortKeyDefinition : PseudoExpression
             h ^= CollationNameExpression.GetHashCode();
         }
         return h;
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("sortKey", this);
+        if (FinalComparator is not null)
+        {
+            output.EmitAttribute("comp", FinalComparator.Save());
+        }
+        output.SetChildRole("select");
+        _sortKey!.ChildExpression.Export(output);
+        output.SetChildRole("order");
+        _order.ChildExpression.Export(output);
+        if (_dataTypeExpression is not null)
+        {
+            output.SetChildRole("dataType");
+            _dataTypeExpression.ChildExpression.Export(output);
+        }
+        output.SetChildRole("lang");
+        _language.ChildExpression.Export(output);
+        output.SetChildRole("caseOrder");
+        _caseOrder.ChildExpression.Export(output);
+        if (_stable is not null)
+        {
+            output.SetChildRole("stable");
+            _stable.ChildExpression.Export(output);
+        }
+        if (_collationName is not null)
+        {
+            output.SetChildRole("collation");
+            _collationName.ChildExpression.Export(output);
+        }
+        output.EndElement();
     }
 }

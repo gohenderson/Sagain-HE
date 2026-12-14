@@ -8,6 +8,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -20,7 +21,7 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>The Java reads a tiny-tree element's attribute by fingerprint; the port asks every
 /// element by namespace and local name (<see cref="INodeInfo.GetAttributeValue"/>), which gives
-/// the same value. Not ported: export.</remarks>
+/// the same value.</remarks>
 public sealed class AttributeGetter : Expression
 {
     /// <summary>Creates the expression.</summary>
@@ -120,5 +121,13 @@ public sealed class AttributeGetter : Expression
                 return zeroLengthWhenAbsent ? "" : null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("attVal", this);
+        output.EmitAttribute("name", AttributeName.StructuredQName);
+        output.EndElement();
     }
 }

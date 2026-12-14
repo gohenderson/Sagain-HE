@@ -10,6 +10,7 @@ using Saxon.Expr.Parser;
 using Saxon.Ma.Arrays;
 using Saxon.Ma.Map;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 
@@ -25,7 +26,7 @@ namespace Saxon.Expr;
 /// then takes its value; the port goes straight to the members and values, which gives the same
 /// items in the same order. A literal result is made with <c>Literal.MakeLiteral</c>, which
 /// makes a string a <c>StringLiteral</c> (the Java's <c>new Literal</c> doesn't); they evaluate
-/// the same. Not ported: <c>export</c> (SEF files).
+/// the same.
 /// </remarks>
 public class LookupAllExpression : UnaryExpression
 {
@@ -183,5 +184,13 @@ public class LookupAllExpression : UnaryExpression
 
             public void Dispose() => values.Dispose();
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("lookupAll", this);
+        BaseExpression.Export(output);
+        output.EndElement();
     }
 }

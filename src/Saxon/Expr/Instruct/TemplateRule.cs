@@ -10,6 +10,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Pattern;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Trans.Rules;
 using Saxon.Type;
@@ -23,7 +24,7 @@ namespace Saxon.Expr.Instruct;
 /// invoke it.
 /// </summary>
 /// <remarks>
-/// Not ported: exporting and explaining, tracing, and streaming.
+/// Not ported: tracing and streaming.
 /// </remarks>
 public class TemplateRule : IRuleTarget, ILocation, Trace.ITraceableComponent
 {
@@ -216,4 +217,30 @@ public class TemplateRule : IRuleTarget, ILocation, Trace.ITraceableComponent
 
     /// <summary>Whether the template is declared streamable: never in Saxon-HE.</summary>
     public virtual bool IsDeclaredStreamable => false;
+
+    /// <inheritdoc/>
+    /// <remarks>Not used: template rules are exported by their rules
+    /// (<see cref="Trans.Rules.Rule.Export"/>).</remarks>
+    public void Export(ExpressionPresenter output) => throw new NotSupportedException();
+
+    /// <summary>Writes the template's properties as attributes of the current element.</summary>
+    /// <param name="presenter">The presenter.</param>
+    public void ExplainProperties(ExpressionPresenter presenter)
+    {
+        if (!ReferenceEquals(RequiredContextItemType, AnyItemType.Instance))
+        {
+            presenter.EmitAttribute("cxt", SequenceType.MakeSequenceType(RequiredContextItemType, StaticProperty.ExactlyOne).ToAlphaCode());
+        }
+        presenter.EmitAttribute("flags", IsAbsentFocus ? "" : "s");
+        if (!ReferenceEquals(RequiredType, SequenceType.AnySequence))
+        {
+            presenter.EmitAttribute("as", RequiredType.ToAlphaCode());
+        }
+        presenter.EmitAttribute("line", LineNumber);
+        presenter.EmitAttribute("module", SystemId);
+        if (IsDeclaredStreamable)
+        {
+            presenter.EmitAttribute("streamable", "1");
+        }
+    }
 }

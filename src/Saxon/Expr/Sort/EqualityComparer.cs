@@ -32,4 +32,7 @@ public sealed class EqualityComparer : IAtomicComparer
 
     /// <inheritdoc/>
     public bool ComparesEqual(AtomicValue? a, AtomicValue? b) => a!.Equals(b);
+
+    /// <inheritdoc/>
+    public string Save() => "EQC";
 }

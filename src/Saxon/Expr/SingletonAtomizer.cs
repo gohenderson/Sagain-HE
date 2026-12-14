@@ -9,6 +9,7 @@ using Saxon.Expr.Parser;
 using Saxon.Ma.Map;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Type.GNode;
@@ -17,7 +18,6 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>Atomizes a sequence that must give at most one atomic value (or exactly one, if empty isn't allowed).</summary>
-/// <remarks>Not ported: export (SEF files).</remarks>
 public sealed class SingletonAtomizer : UnaryExpression
 {
     private readonly bool _allowEmpty;
@@ -244,5 +244,18 @@ public sealed class SingletonAtomizer : UnaryExpression
                 return result;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("atomSing", this);
+        if (_allowEmpty)
+        {
+            output.EmitAttribute("card", "?");
+        }
+        output.EmitAttribute("diag", Role.Save());
+        BaseExpression.Export(output);
+        output.EndElement();
     }
 }

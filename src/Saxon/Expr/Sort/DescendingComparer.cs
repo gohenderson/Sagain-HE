@@ -10,7 +10,6 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>A comparer that reverses another's order.</summary>
-/// <remarks><c>save()</c>, for SEF export, isn't ported.</remarks>
 public class DescendingComparer : IAtomicComparer
 {
     /// <summary>Creates the comparer.</summary>
@@ -38,4 +37,7 @@ public class DescendingComparer : IAtomicComparer
 
     /// <inheritdoc/>
     public bool ComparesEqual(AtomicValue? a, AtomicValue? b) => BaseComparer.ComparesEqual(a, b);
+
+    /// <inheritdoc/>
+    public string Save() => "DESC|" + BaseComparer.Save();
 }

@@ -9,6 +9,7 @@ using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -17,7 +18,7 @@ namespace Saxon.Expr;
 
 /// <summary>A value comparison: <c>eq</c>, <c>ne</c>, <c>lt</c>, <c>le</c>, <c>gt</c> or <c>ge</c>.</summary>
 /// <remarks>
-/// Export isn't ported. The Java throws
+/// The Java throws
 /// <c>IllegalStateException</c> for an unknown default collation; the port throws
 /// <see cref="InvalidOperationException"/>.
 /// </remarks>
@@ -398,6 +399,23 @@ public sealed class ValueComparison : BinaryExpression, IComparisonExpression, I
                 }
                 return comparer(v0, v1, context);
             };
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override string Tag => "vc";
+
+    /// <inheritdoc/>
+    protected override void ExplainExtraAttributes(ExpressionPresenter output)
+    {
+        if (ResultWhenEmpty is not null)
+        {
+            output.EmitAttribute("onEmpty", ResultWhenEmpty.EffectiveBooleanValue() ? "1" : "0");
+        }
+        if (output.Options.Target == "JS" && output.Options.TargetVersion >= 2)
+        {
+            // for backwards compatibility, a comp attribute
+            output.EmitAttribute("comp", AtomicComparer.Save());
         }
     }
 }

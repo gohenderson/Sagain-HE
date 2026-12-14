@@ -7,6 +7,7 @@
 using Saxon.Event;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -17,7 +18,7 @@ namespace Saxon.Expr.Instruct;
 /// The compiled form of an <c>xsl:template</c> with a <c>name</c> attribute, called by
 /// <c>xsl:call-template</c>.
 /// </summary>
-/// <remarks>Not ported: exporting and explaining, and tracing.</remarks>
+/// <remarks>Not ported: tracing.</remarks>
 public class NamedTemplate : Actor, Trace.ITraceableComponent
 {
     private SequenceType? _requiredType;
@@ -134,5 +135,45 @@ public class NamedTemplate : Actor, Trace.ITraceableComponent
 
         /// <summary>Whether it's a tunnel parameter.</summary>
         public bool IsTunnel { get; set; }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("template");
+        output.EmitAttribute("name", TemplateName!);
+        ExplainProperties(output);
+        output.EmitAttribute("slots", StackFrameMap!.NumberOfVariables);
+        if (Body is not null)
+        {
+            output.SetChildRole("body");
+            Body.Export(output);
+        }
+        output.EndElement();
+    }
+
+    /// <summary>Writes the template's properties as attributes of the current element.</summary>
+    /// <param name="presenter">The presenter.</param>
+    public void ExplainProperties(ExpressionPresenter presenter)
+    {
+        if (!ReferenceEquals(RequiredContextItemType, AnyItemType.Instance))
+        {
+            presenter.EmitAttribute("cxt", SequenceType.MakeSequenceType(RequiredContextItemType, StaticProperty.ExactlyOne).ToAlphaCode());
+        }
+        // 'o': the context item may be absent; 's': it may be present
+        var flags = ContextItemOptionality switch
+        {
+            Parser.Optionality.Optional => "os",
+            Parser.Optionality.Required => "s",
+            Parser.Optionality.Prohibited => "o",
+            _ => "",
+        };
+        presenter.EmitAttribute("flags", flags);
+        if (!ReferenceEquals(RequiredType, SequenceType.AnySequence))
+        {
+            presenter.EmitAttribute("as", RequiredType.ToAlphaCode());
+        }
+        presenter.EmitAttribute("line", LineNumber);
+        presenter.EmitAttribute("module", SystemId);
     }
 }

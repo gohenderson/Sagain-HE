@@ -10,6 +10,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 
@@ -135,5 +136,12 @@ public class CurrentGroupCall : Expression, ICallable
                 return gi.CurrentGroup().Iterate();
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("currentGroup");
+        output.EndElement();
     }
 }

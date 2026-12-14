@@ -9,6 +9,7 @@ using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -17,8 +18,8 @@ namespace Saxon.Expr;
 
 /// <summary>A literal: an expression whose value is a constant, known at compile time.</summary>
 /// <remarks>
-/// Not ported: <c>process</c> (push evaluation goes through the elaborator) and export (<c>export</c>,
-/// <c>exportValue</c>, <c>exportAtomicValue</c>: SEF files).
+/// Not ported: <c>process</c> (push evaluation goes through the elaborator), and exporting JNode
+/// literals (XPath 4.0, Saxon-PE).
 /// </remarks>
 public class Literal : Expression
 {
@@ -429,6 +430,207 @@ public class Literal : Expression
             {
                 return _ => throw e;
             }
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output) => ExportValue(GroundedValue, output);
+
+    /// <summary>Writes a value to an expression presenter, as exported expression trees show
+    /// literals.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="output">The presenter.</param>
+    /// <exception cref="XPathException">The value can't be exported.</exception>
+    public static void ExportValue(ISequence value, ExpressionPresenter output)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+        if (output is null)
+        {
+            throw new ArgumentNullException(nameof(output));
+        }
+        if (value.Head() is null)
+        {
+            output.StartElement("empty");
+            output.EndElement();
+        }
+        else if (value is AtomicValue av)
+        {
+            ExportAtomicValue(av, output);
+        }
+        else if (value is IntegerRange range)
+        {
+            output.StartElement("range");
+            output.EmitAttribute("from", range.Start);
+            output.EmitAttribute("to", range.End);
+            output.EndElement();
+        }
+        else if (value is INodeInfo node)
+        {
+            output.StartElement("node");
+            var nodeKind = node.NodeKind;
+            output.EmitAttribute("kind", nodeKind);
+            if (output.Options.Explaining)
+            {
+                var name = node.DisplayName;
+                if (name.Length != 0)
+                {
+                    output.EmitAttribute("name", name);
+                }
+            }
+            else
+            {
+                switch (nodeKind)
+                {
+                    case SaxonType.Document:
+                    case SaxonType.Element:
+                        {
+                            var sw = new UnicodeBuilder();
+                            var props = new Serialize.SerializationProperties();
+                            props.SetProperty("method", "xml");
+                            props.SetProperty("indent", "no");
+                            props.SetProperty("omit-xml-declaration", "yes");
+                            Query.QueryResult.Serialize(node, sw, props);
+                            output.EmitAttribute("content", sw.ToString());
+                            output.EmitAttribute("baseUri", node.BaseUri);
+                            break;
+                        }
+                    case SaxonType.Text:
+                    case SaxonType.Comment:
+                        output.EmitAttribute("content", node.StringValue);
+                        break;
+                    case SaxonType.Attribute:
+                    case SaxonType.Namespace:
+                    case SaxonType.ProcessingInstruction:
+                        {
+                            var name = NameOfNode.MakeName(node).StructuredQName;
+                            if (name.LocalPart.Length != 0)
+                            {
+                                output.EmitAttribute("localName", name.LocalPart);
+                            }
+                            if (name.Prefix.Length != 0)
+                            {
+                                output.EmitAttribute("prefix", name.Prefix);
+                            }
+                            if (!name.HasUri(NamespaceUri.Null))
+                            {
+                                output.EmitAttribute("ns", name.NamespaceUri.ToString());
+                            }
+                            output.EmitAttribute("content", node.StringValue);
+                            break;
+                        }
+                }
+            }
+            output.EndElement();
+        }
+        else if (value is Ma.Map.MapItem map)
+        {
+            output.StartElement("map");
+            output.EmitAttribute("size", map.Size);
+            foreach (var kvp in map.KeyValuePairs())
+            {
+                ExportAtomicValue(kvp.Key, output);
+                ExportValue(kvp.Value, output);
+            }
+            output.EndElement();
+        }
+        else if (value is IFunctionItem fi)
+        {
+            fi.Export(output);
+        }
+        else if (value is IAnyExternalObject ext)
+        {
+            if (output.Options.Explaining)
+            {
+                output.StartElement("externalObject");
+                output.EmitAttribute("class", ext.WrappedObject.GetType().FullName);
+                output.EndElement();
+            }
+            else
+            {
+                throw new XPathException("Cannot export a stylesheet containing literal values bound to external Java objects",
+                    SaxonErrorCode.SXST0070);
+            }
+        }
+        else
+        {
+            output.StartElement("literal");
+            if (value is IGroundedValue gv)
+            {
+                output.EmitAttribute("count", gv.Length);
+            }
+            SequenceTool.Supply(value.Iterate(), it => ExportValue(it, output));
+            output.EndElement();
+        }
+    }
+
+    /// <summary>Writes an atomic value to an expression presenter.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="output">The presenter.</param>
+    /// <exception cref="XPathException">The value can't be exported.</exception>
+    public static void ExportAtomicValue(AtomicValue value, ExpressionPresenter output)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+        if (output is null)
+        {
+            throw new ArgumentNullException(nameof(output));
+        }
+        // The Java checks the value can be handled in SaxonJS when the target is "JS"; export for
+        // SaxonJS needs Saxon-EE.
+        var type = value.ItemType;
+        var val = value.StringValue;
+        if (type.Equals(BuiltInAtomicType.String))
+        {
+            output.StartElement("str");
+            output.EmitAttribute("val", val);
+            output.EndElement();
+        }
+        else if (type.Equals(BuiltInAtomicType.Integer))
+        {
+            output.StartElement("int");
+            output.EmitAttribute("val", val);
+            output.EndElement();
+        }
+        else if (type.Equals(BuiltInAtomicType.Decimal))
+        {
+            output.StartElement("dec");
+            output.EmitAttribute("val", val);
+            output.EndElement();
+        }
+        else if (type.Equals(BuiltInAtomicType.Double))
+        {
+            output.StartElement("dbl");
+            output.EmitAttribute("val", val);
+            output.EndElement();
+        }
+        else if (type.Equals(BuiltInAtomicType.Boolean))
+        {
+            output.StartElement(((BooleanValue)value).EffectiveBooleanValue() ? "true" : "false");
+            output.EndElement();
+        }
+        else if (value is QualifiedNameValue qnv)
+        {
+            output.StartElement("qName");
+            output.EmitAttribute("pre", qnv.Prefix);
+            output.EmitAttribute("uri", qnv.NamespaceUri.ToString());
+            output.EmitAttribute("loc", qnv.LocalName);
+            if (!type.Equals(BuiltInAtomicType.QName))
+            {
+                output.EmitAttribute("type", type.EQName);
+            }
+            output.EndElement();
+        }
+        else
+        {
+            output.StartElement("atomic");
+            output.EmitAttribute("val", val);
+            output.EmitAttribute("type", AlphaCode.FromItemType(type));
+            output.EndElement();
         }
     }
 }

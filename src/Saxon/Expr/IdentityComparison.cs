@@ -19,7 +19,7 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>
 /// The Java's elaborator writes out a separate lambda for each operator; the port shares one
-/// test per operator, which behaves the same. Export isn't ported.
+/// test per operator, which behaves the same.
 /// </remarks>
 public sealed class IdentityComparison : BinaryExpression
 {
@@ -228,4 +228,16 @@ public sealed class IdentityComparison : BinaryExpression
             };
         }
     }
+
+    /// <inheritdoc/>
+    protected override string Tag => Operator switch
+    {
+        OperatorSymbol.Is => "is",
+        OperatorSymbol.IsNot => "is-not",
+        OperatorSymbol.Precedes => "precedes",
+        OperatorSymbol.Follows => "follows",
+        OperatorSymbol.PrecedesOrIs => "precedes-or-is",
+        OperatorSymbol.FollowsOrIs => "follows-or-is",
+        _ => "?",
+    };
 }

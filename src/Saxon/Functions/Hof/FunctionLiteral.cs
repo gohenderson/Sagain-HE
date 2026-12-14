@@ -5,14 +5,15 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr;
+using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 
 namespace Saxon.Functions.Hof;
 
 /// <summary>A literal whose value is a function item, such as a named function reference <c>fn:abs#1</c>.</summary>
-/// <remarks>Not ported: <c>export</c> (SEF files).</remarks>
 public class FunctionLiteral : Literal
 {
     /// <summary>Creates the literal.</summary>
@@ -74,4 +75,18 @@ public class FunctionLiteral : Literal
 
     /// <inheritdoc/>
     public override string ExpressionName => "namedFunctionRef";
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        var f = (IFunctionItem)GroundedValue;
+        if (f is UserFunction uf)
+        {
+            new UserFunctionReference(uf).Export(output);
+        }
+        else
+        {
+            f.Export(output);
+        }
+    }
 }

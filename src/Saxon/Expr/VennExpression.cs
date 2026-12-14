@@ -21,9 +21,6 @@ namespace Saxon.Expr;
 /// A node sequence that is the union, intersection or difference of two others: <c>A | B</c>,
 /// <c>A intersect B</c> or <c>A except B</c>.
 /// </summary>
-/// <remarks>
-/// Export isn't ported.
-/// </remarks>
 public class VennExpression : BinaryExpression
 {
     /// <summary>Creates the expression.</summary>
@@ -554,4 +551,7 @@ public class VennExpression : BinaryExpression
             return context => new DifferenceIterator(p1(context), p2(context), GlobalOrderComparer.Instance);
         }
     }
+
+    /// <inheritdoc/>
+    protected override string Tag => Operator == OperatorSymbol.Union ? "union" : Operator.ToDisplayString();
 }

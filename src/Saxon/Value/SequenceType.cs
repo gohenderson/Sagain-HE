@@ -242,6 +242,9 @@ public sealed class SequenceType : IEquatable<SequenceType>
             ? "empty-sequence()"
             : PrimaryType.ToExportString() + Value.Cardinality.GetOccurrenceIndicator(Cardinality);
 
+    /// <summary>The sequence type's alphacode (see <see cref="AlphaCode"/>).</summary>
+    public string ToAlphaCode() => AlphaCode.FromSequenceType(this);
+
     /// <inheritdoc/>
     public override int GetHashCode() => PrimaryType.GetHashCode() ^ Cardinality;
 

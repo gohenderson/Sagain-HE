@@ -8,6 +8,7 @@ using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
+using Saxon.Trace;
 using Saxon.Tree.Util;
 using Saxon.Type;
 
@@ -80,4 +81,13 @@ public sealed class SimplePositionalPattern : MatchPattern
 
     /// <inheritdoc/>
     public override string Reconstruct() => NodeTest + "[" + Position + "]";
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("p.simPos");
+        output.EmitAttribute("test", AlphaCode.FromItemType(ItemType));
+        output.EmitAttribute("pos", Position);
+        output.EndElement();
+    }
 }

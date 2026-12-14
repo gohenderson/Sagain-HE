@@ -9,6 +9,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Type;
@@ -20,8 +21,8 @@ namespace Saxon.Expr;
 /// <remarks>
 /// As the Java does for XQuery, the call goes straight to its function. Not ported: XSLT's
 /// components and binding slots (by which a call is redirected to an overriding function),
-/// streamed and indexed arguments, inlining, update evaluation, <c>process</c> (push evaluation
-/// goes through the elaborator) and <c>export</c> (SEF files). A call in a tail position of a function body (<see cref="MarkTailFunctionCalls"/>)
+/// streamed and indexed arguments, inlining, update evaluation and <c>process</c> (push evaluation
+/// goes through the elaborator). A call in a tail position of a function body (<see cref="MarkTailFunctionCalls"/>)
 /// doesn't call the function: it asks the <see cref="TailCallLoop"/> around the body to make the
 /// call. Where the Java catches a
 /// <c>StackOverflowError</c> to raise SXLM0001, .NET can't catch a stack overflow, so the
@@ -350,5 +351,29 @@ public class UserFunctionCall : FunctionCall, IUserFunctionResolvable, IComponen
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("ufCall", this);
+        if (FunctionName is not null)
+        {
+            output.EmitAttribute("name", FunctionName);
+            output.EmitAttribute("tailCall",
+                _tailCall == NotTailCall ? "false" : _tailCall == SelfTailCall ? "self" : "foreign");
+        }
+        output.EmitAttribute("bSlot", BindingSlot);
+        foreach (var o in Operands())
+        {
+            o.ChildExpression.Export(output);
+        }
+        if (FunctionName is null)
+        {
+            output.SetChildRole("inline");
+            _function!.Body!.Export(output);
+            output.EndElement();
+        }
+        output.EndElement();
     }
 }

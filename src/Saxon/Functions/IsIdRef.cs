@@ -8,6 +8,7 @@
 using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -62,4 +63,14 @@ public sealed class IsIdRef : Expression
 
     /// <inheritdoc/>
     public override string ToString() => "saxon:is-idref()";
+
+    /// <inheritdoc/>
+    /// <remarks>Written as the Java's integrated function call is.</remarks>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("ifCall", this);
+        output.EmitAttribute("name", FunctionQName);
+        output.EmitAttribute("type", SequenceType.SingleBoolean.ToAlphaCode());
+        output.EndElement();
+    }
 }

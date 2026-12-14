@@ -8,6 +8,7 @@ using System.Text;
 using Saxon.Expr;
 using Saxon.Om;
 using Saxon.Str;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -16,7 +17,7 @@ namespace Saxon.Ma.Arrays;
 
 /// <summary>The common implementation of the kinds of array.</summary>
 /// <remarks>
-/// Not ported: <c>deepEquals</c> (see <see cref="IFunctionItem"/>), <c>getAnnotations</c> (XQuery) and <c>export</c> (SEF files).
+/// Not ported: <c>deepEquals</c> (see <see cref="IFunctionItem"/>), and <c>getAnnotations</c> (XQuery).
 /// </remarks>
 public abstract class AbstractArrayItem : ArrayItem
 {
@@ -152,5 +153,17 @@ public abstract class AbstractArrayItem : ArrayItem
             }
         }
         return _memberType;
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("array");
+        output.EmitAttribute("size", ArrayLength);
+        foreach (var mem in Members())
+        {
+            Literal.ExportValue(mem, output);
+        }
+        output.EndElement();
     }
 }

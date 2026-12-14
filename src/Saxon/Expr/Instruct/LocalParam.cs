@@ -8,6 +8,7 @@ using Saxon.Api;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -18,7 +19,7 @@ namespace Saxon.Expr.Instruct;
 /// passed to the template for the parameter, or else evaluates the default, and puts it in the
 /// parameter's slot of the stack frame.
 /// </summary>
-/// <remarks>Not ported: exporting. A parameter used in an indexed filter (a reference count of
+/// <remarks>A parameter used in an indexed filter (a reference count of
 /// <see cref="FilterExpression.Filtered"/>) is evaluated eagerly, as the Java's
 /// <c>IndexedVariableEvaluator</c> (Saxon-EE's indexing) isn't ported.</remarks>
 public sealed class LocalParam : Instruction, ILocalBinding
@@ -302,5 +303,45 @@ public sealed class LocalParam : Instruction, ILocalBinding
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("param", this);
+        output.EmitAttribute("name", VariableQName);
+        output.EmitAttribute("slot", SlotNumber);
+        var flags = "";
+        if (IsTunnelParam)
+        {
+            flags += "t";
+        }
+        if (IsRequiredParam)
+        {
+            flags += "r";
+        }
+        if (IsImplicitlyRequiredParam)
+        {
+            flags += "i";
+        }
+        if (flags.Length != 0)
+        {
+            output.EmitAttribute("flags", flags);
+        }
+        if (!ReferenceEquals(RequiredType, SequenceType.AnySequence))
+        {
+            output.EmitAttribute("as", RequiredType.ToAlphaCode());
+        }
+        if (SelectExpression is not null)
+        {
+            output.SetChildRole("select");
+            SelectExpression.Export(output);
+        }
+        if (Conversion is { } conversion)
+        {
+            output.SetChildRole("conversion");
+            conversion.Export(output);
+        }
+        output.EndElement();
     }
 }

@@ -5,8 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr;
+using Saxon.Expr.Instruct;
 using Saxon.Om;
 using Saxon.Pattern;
+using Saxon.Trace;
+using Saxon.Type;
 
 namespace Saxon.Trans.Rules;
 
@@ -14,7 +17,6 @@ namespace Saxon.Trans.Rules;
 /// A rule in a mode: a pattern, the action to take when it matches (a template rule, or an
 /// accumulator rule), its import precedence and priority, and its place in a chain of rules.
 /// </summary>
-/// <remarks>Not ported: exporting a rule (<c>export</c>, <c>exportOtherProperties</c>).</remarks>
 public class Rule
 {
     /// <summary>Creates a rule with nothing set, for subclasses.</summary>
@@ -98,4 +100,52 @@ public class Rule
     /// <returns>True if the rule's pattern matches the item.</returns>
     public virtual bool Matches(IItem item, XPathContextMajor context) =>
         IsAlwaysMatches || Pattern.MatchesItem(item, context);
+
+    /// <summary>Writes the rule to an expression presenter.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <param name="modeStreamable">Whether the mode is streamable.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void Export(ExpressionPresenter output, bool modeStreamable)
+    {
+        if (Action is TemplateRule template)
+        {
+            var s = output.StartElement("templateRule");
+            output.EmitAttribute("prec", Precedence);
+            output.EmitAttribute("prio", Numerics.JavaNumbers.DoubleToString(Priority));
+            output.EmitAttribute("seq", Sequence);
+            if (PartNumber != 0)
+            {
+                output.EmitAttribute("part", PartNumber);
+            }
+            output.EmitAttribute("rank", Rank);
+            output.EmitAttribute("minImp", MinImportPrecedence);
+            output.EmitAttribute("slots", template.StackFrameMap!.NumberOfVariables);
+            output.EmitAttribute("matches", AlphaCode.FromItemType(Pattern.ItemType));
+            template.ExplainProperties(output);
+            ExportOtherProperties(output);
+            output.SetChildRole("match");
+            Pattern.Export(output);
+            if (template.Body is not null)
+            {
+                output.SetChildRole("action");
+                template.Body.Export(output);
+            }
+            var e = output.EndElement();
+            if (s != e)
+            {
+                throw new InvalidOperationException("exported expression tree unbalanced in template at line " +
+                    template.LineNumber + " of " + template.SystemId);
+            }
+        }
+        else
+        {
+            Action.Export(output);
+        }
+    }
+
+    /// <summary>Writes any further properties of the rule (none here).</summary>
+    /// <param name="output">The presenter.</param>
+    public virtual void ExportOtherProperties(ExpressionPresenter output)
+    {
+    }
 }

@@ -1,0 +1,2167 @@
+== arith.xq
+<query>
+   <globalVariables/>
+   <body>
+      <arith baseUri="file:/explain/arith.xq"
+             ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+             line="1"
+             op="+"
+             calc="i+i">
+         <int val="1"/>
+         <arith op="*" calc="i*i">
+            <int val="2"/>
+            <fn name="year-from-date">
+               <fn name="current-date"/>
+            </fn>
+         </arith>
+      </arith>
+   </body>
+</query>
+== flwor.xq
+<query>
+   <globalVariables/>
+   <body>
+      <FLWOR baseUri="file:/explain/flwor.xq"
+             ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+             line="1">
+         <for var="Q{}i" slot="0" at="Q{}p" at-slot="1">
+            <range from="1" to="10"/>
+         </for>
+         <let var="Q{}j" slot="2">
+            <arith op="*" calc="i*i">
+               <varRef name="Q{}i" slot="0"/>
+               <varRef name="Q{}i" slot="0"/>
+            </arith>
+         </let>
+         <where>
+            <vc op="gt">
+               <varRef name="Q{}j" slot="2"/>
+               <int val="4"/>
+            </vc>
+         </where>
+         <order-by>
+            <key>
+               <coercer type="?A" diag="6|0||">
+                  <varRef name="Q{}j" slot="2"/>
+               </coercer>
+            </key>
+            <key>
+               <varRef name="Q{}p" slot="1"/>
+            </key>
+         </order-by>
+         <return>
+            <sequence>
+               <varRef name="Q{}i" slot="0"/>
+               <varRef name="Q{}j" slot="2"/>
+            </sequence>
+         </return>
+      </FLWOR>
+   </body>
+</query>
+== flwor-group.xq
+<query>
+   <globalVariables/>
+   <body>
+      <FLWOR baseUri="file:/explain/flwor-group.xq"
+             ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+             line="1">
+         <for var="Q{}w" slot="0">
+            <fn name="tokenize">
+               <str val="a b a c b a"/>
+               <str val=" "/>
+               <str val=""/>
+            </fn>
+         </for>
+         <let var="Q{}k" slot="1">
+            <varRef name="Q{}w" slot="0"/>
+         </let>
+         <group-by>
+            <by var="w" slot="0"/>
+         </group-by>
+         <count var="Q{}n"/>
+         <return>
+            <fn name="concat">
+               <coercer type="?A" diag="0|0||fn:concat">
+                  <varRef name="Q{}k" slot="2"/>
+               </coercer>
+               <fn name="count">
+                  <varRef name="Q{}w" slot="3"/>
+               </fn>
+            </fn>
+         </return>
+      </FLWOR>
+   </body>
+</query>
+== flwor-window.xq
+<query>
+   <globalVariables/>
+   <body>
+      <FLWOR baseUri="file:/explain/flwor-window.xq"
+             ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+             line="1">
+         <tumblingWindow>
+            <select>
+               <literal count="5">
+                  <int val="2"/>
+                  <int val="4"/>
+                  <int val="6"/>
+                  <int val="8"/>
+                  <int val="10"/>
+               </literal>
+            </select>
+            <start>
+               <true/>
+            </start>
+            <end>
+               <vc op="eq">
+                  <arith op="-" calc="a-a">
+                     <cvUntyped to="AO">
+                        <coercer type="?A" diag="1|0||-">
+                           <varRef name="Q{}e" slot="1"/>
+                        </coercer>
+                     </cvUntyped>
+                     <cvUntyped to="AO">
+                        <coercer type="?A" diag="1|1||-">
+                           <varRef name="Q{}s" slot="3"/>
+                        </coercer>
+                     </cvUntyped>
+                  </arith>
+                  <int val="4"/>
+               </vc>
+            </end>
+         </tumblingWindow>
+         <return>
+            <fn name="sum">
+               <coercer type="*A" diag="0|0||fn:sum">
+                  <varRef name="Q{}w" slot="0"/>
+               </coercer>
+               <int val="0"/>
+            </fn>
+         </return>
+      </FLWOR>
+   </body>
+</query>
+== quantified.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/quantified.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{http://saxon.sf.net/generated-variable}v0"
+           as="1ADI"
+           slot="0"
+           flags="l">
+         <fn name="hours-from-time">
+            <fn name="current-time"/>
+         </fn>
+         <some var="Q{}x" slot="1">
+            <literal count="3">
+               <int val="1"/>
+               <int val="2"/>
+               <int val="3"/>
+            </literal>
+            <vc op="gt" onEmpty="0">
+               <varRef name="Q{}x" slot="1"/>
+               <varRef name="Q{http://saxon.sf.net/generated-variable}v0" slot="0"/>
+            </vc>
+         </some>
+      </let>
+   </body>
+</query>
+== ifthen.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/ifthen.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{}d"
+           slot="0">
+         <fn name="current-dateTime"/>
+         <choose>
+            <vc op="gt" onEmpty="0">
+               <fn name="seconds-from-dateTime">
+                  <varRef name="Q{}d" slot="0"/>
+               </fn>
+               <int val="30"/>
+            </vc>
+            <str val="late"/>
+            <true/>
+            <choose>
+               <vc op="gt" onEmpty="0">
+                  <fn name="seconds-from-dateTime">
+                     <varRef name="Q{}d" slot="0"/>
+                  </fn>
+                  <int val="10"/>
+               </vc>
+               <str val="mid"/>
+               <true/>
+               <str val="early"/>
+            </choose>
+         </choose>
+      </let>
+   </body>
+</query>
+== switch.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/switch.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{http://saxon.sf.net/}zz_switchVar"
+           as="?A"
+           slot="0">
+         <fn name="substring">
+            <fn name="string">
+               <fn name="current-date"/>
+            </fn>
+            <int val="6"/>
+            <int val="2"/>
+         </fn>
+         <choose>
+            <operator op="eq" cardinality="singleton">
+               <varRef name="Q{http://saxon.sf.net/}zz_switchVar" slot="0"/>
+               <str val="01"/>
+            </operator>
+            <int val="1"/>
+            <or op="or">
+               <operator op="eq" cardinality="singleton">
+                  <varRef name="Q{http://saxon.sf.net/}zz_switchVar" slot="0"/>
+                  <str val="02"/>
+               </operator>
+               <operator op="eq" cardinality="singleton">
+                  <varRef name="Q{http://saxon.sf.net/}zz_switchVar" slot="0"/>
+                  <str val="03"/>
+               </operator>
+            </or>
+            <int val="2"/>
+            <true/>
+            <int val="0"/>
+         </choose>
+      </let>
+   </body>
+</query>
+== typeswitch.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/typeswitch.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{}v"
+           slot="0">
+         <subscript>
+            <literal count="3">
+               <int val="1"/>
+               <str val="a"/>
+               <dec val="2.5"/>
+            </literal>
+            <arith op="+" calc="i+i">
+               <arith op="mod" calc="i%i">
+                  <fn name="minutes-from-time">
+                     <fn name="current-time"/>
+                  </fn>
+                  <int val="3"/>
+               </arith>
+               <int val="1"/>
+            </arith>
+         </subscript>
+         <choose>
+            <instance of="1ADI">
+               <varRef name="Q{}v" slot="0"/>
+            </instance>
+            <str val="int"/>
+            <true/>
+            <choose>
+               <instance of="1AS">
+                  <varRef name="Q{}v" slot="0"/>
+               </instance>
+               <varRef name="Q{}v" slot="0"/>
+               <true/>
+               <str val="other"/>
+            </choose>
+         </choose>
+      </let>
+   </body>
+</query>
+== trycatch.xq
+<query>
+   <globalVariables/>
+   <body>
+      <try baseUri="file:/explain/trycatch.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1">
+         <fn name="error">
+            <qName pre="err" uri="http://www.w3.org/2005/xqt-errors" loc="FOER0000"/>
+            <str val="x"/>
+         </fn>
+         <catch errors="Q{http://www.w3.org/2005/xqt-errors}FOER0000">
+            <ifCall name="Q{http://saxon.sf.net/}dynamic-error-info" type="*">
+               <str val="code"/>
+            </ifCall>
+         </catch>
+         <catch errors="*">
+            <int val="0"/>
+         </catch>
+      </try>
+   </body>
+</query>
+== construct.xq
+<query>
+   <globalVariables/>
+   <body>
+      <elem baseUri="file:/explain/construct.xq"
+            ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+            line="1"
+            name="a"
+            nsuri=""
+            flags="V">
+         <sequence>
+            <att name="x" flags="l">
+               <fn name="concat">
+                  <fn name="string">
+                     <int val="2"/>
+                  </fn>
+               </fn>
+            </att>
+            <att name="y" flags="l">
+               <fn name="concat">
+                  <str val="lit"/>
+               </fn>
+            </att>
+            <valueOf flags="Sl">
+               <str role="select" val="text"/>
+            </valueOf>
+            <int val="2"/>
+            <elem name="b" nsuri="" flags="PVl">
+               <empty/>
+            </elem>
+            <valueOf flags="Sl">
+               <str role="select" val=""/>
+            </valueOf>
+            <att name="z" flags="l">
+               <str val="q"/>
+            </att>
+            <comment flags="l">
+               <str val="c"/>
+            </comment>
+            <procInst flags="l">
+               <str role="name" val="pi"/>
+               <str role="select" val="d"/>
+            </procInst>
+            <valueOf flags="Sel">
+               <str role="select" val="t"/>
+            </valueOf>
+         </sequence>
+      </elem>
+   </body>
+</query>
+== computed.xq
+<query>
+   <globalVariables/>
+   <body>
+      <compElem baseUri="file:/explain/computed.xq"
+                ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+                line="1"
+                flags="V">
+         <fn role="name" name="concat">
+            <str val="e"/>
+            <fn name="string">
+               <fn name="day-from-date">
+                  <fn name="current-date"/>
+               </fn>
+            </fn>
+         </fn>
+         <sequence role="content">
+            <namespace flags="l">
+               <str role="name" val="p"/>
+               <str role="select" val="urn:p"/>
+            </namespace>
+            <doc base="file:/explain/computed.xq" flags="l">
+               <elem name="d" nsuri="" flags="Vl">
+                  <empty/>
+               </elem>
+            </doc>
+         </sequence>
+      </compElem>
+   </body>
+</query>
+== paths.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/paths.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{}doc"
+           slot="0">
+         <doc base="file:/explain/paths.xq">
+            <elem name="r" nsuri="" flags="Vl">
+               <sequence>
+                  <elem name="a" nsuri="" flags="PVl">
+                     <sequence>
+                        <att name="n" flags="l">
+                           <fn name="concat">
+                              <str val="1"/>
+                           </fn>
+                        </att>
+                        <elem name="b" nsuri="" flags="PVl">
+                           <empty/>
+                        </elem>
+                     </sequence>
+                  </elem>
+                  <elem name="a" nsuri="" flags="PVl">
+                     <att name="n" flags="l">
+                        <fn name="concat">
+                           <str val="2"/>
+                        </fn>
+                     </att>
+                  </elem>
+               </sequence>
+            </elem>
+         </doc>
+         <sequence>
+            <slash simple="2">
+               <filter flags="b">
+                  <slash simple="1">
+                     <varRef name="Q{}doc" slot="0"/>
+                     <axis name="descendant" nodeTest="NE nQ{}a"/>
+                  </slash>
+                  <vc op="eq" onEmpty="0">
+                     <attVal name="Q{}n"/>
+                     <str val="2"/>
+                  </vc>
+               </filter>
+               <axis name="attribute" nodeTest="NA nQ{}n"/>
+            </slash>
+            <slash simple="2">
+               <slash>
+                  <slash simple="1">
+                     <varRef name="Q{}doc" slot="0"/>
+                     <axis name="child" nodeTest="NE nQ{}r"/>
+                  </slash>
+                  <first>
+                     <axis name="child" nodeTest="NE nQ{}a"/>
+                  </first>
+               </slash>
+               <axis name="child" nodeTest="NE nQ{}b"/>
+            </slash>
+            <filter flags="b">
+               <slash simple="1">
+                  <varRef name="Q{}doc" slot="0"/>
+                  <axis name="descendant" nodeTest="NE nQ{}a"/>
+               </slash>
+               <fn name="empty">
+                  <axis name="following-sibling" nodeTest="NE nQ{}a"/>
+               </fn>
+            </filter>
+            <fn name="count">
+               <slash simple="1">
+                  <varRef name="Q{}doc" slot="0"/>
+                  <axis name="descendant" nodeTest="N"/>
+               </slash>
+            </fn>
+            <forEach>
+               <slash simple="2">
+                  <slash simple="1">
+                     <varRef name="Q{}doc" slot="0"/>
+                     <axis name="child" nodeTest="NE nQ{}r"/>
+                  </slash>
+                  <axis name="child" nodeTest="NE nQ{}a"/>
+               </slash>
+               <fn name="string">
+                  <axis name="attribute" nodeTest="NA nQ{}n"/>
+               </fn>
+            </forEach>
+            <intersect op="intersect">
+               <slash simple="2">
+                  <slash simple="1">
+                     <varRef name="Q{}doc" slot="0"/>
+                     <axis name="child" nodeTest="NE nQ{}r"/>
+                  </slash>
+                  <axis name="child" nodeTest="$NT-union(8#NE nQ{}a,8#NE nQ{}b)"/>
+               </slash>
+               <slash simple="1">
+                  <varRef name="Q{}doc" slot="0"/>
+                  <axis name="descendant" nodeTest="NE nQ{}a"/>
+               </slash>
+            </intersect>
+            <except op="except">
+               <slash simple="1">
+                  <varRef name="Q{}doc" slot="0"/>
+                  <axis name="descendant" nodeTest="NE nQ{}a"/>
+               </slash>
+               <docOrder intra="1">
+                  <slash>
+                     <slash simple="1">
+                        <varRef name="Q{}doc" slot="0"/>
+                        <axis name="descendant-or-self" nodeTest="N"/>
+                     </slash>
+                     <first>
+                        <axis name="child" nodeTest="NE nQ{}a"/>
+                     </first>
+                  </slash>
+               </docOrder>
+            </except>
+         </sequence>
+      </let>
+   </body>
+</query>
+== functions.xq
+<query>
+   <globalVariables>
+      <globalParam name="Q{}v"
+                   as="1ADI"
+                   line="1"
+                   module="file:/explain/functions.xq">
+         <int val="5"/>
+      </globalParam>
+   </globalVariables>
+   <declareFunction name="local:fact" arity="1" tailRecursive="false">
+      <choose baseUri="file:/explain/functions.xq"
+              ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+              line="1">
+         <vc op="le" onEmpty="0">
+            <varRef name="Q{}n" slot="0"/>
+            <int val="1"/>
+         </vc>
+         <int val="1"/>
+         <true/>
+         <arith op="*" calc="i*i">
+            <varRef name="Q{}n" slot="0"/>
+            <ufCall name="Q{http://www.w3.org/2005/xquery-local-functions}fact"
+                    tailCall="false"
+                    bSlot="-1">
+               <arith op="-" calc="i-i">
+                  <varRef name="Q{}n" slot="0"/>
+                  <int val="1"/>
+               </arith>
+            </ufCall>
+         </arith>
+      </choose>
+   </declareFunction>
+   <body>
+      <ufCall baseUri="file:/explain/functions.xq"
+              ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+              line="1"
+              name="Q{http://www.w3.org/2005/xquery-local-functions}fact"
+              tailCall="false"
+              bSlot="-1">
+         <gVarRef name="Q{}v" bSlot="-1"/>
+      </ufCall>
+   </body>
+</query>
+== hof.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/hof.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{}f"
+           slot="0">
+         <inlineFn>
+            <function name="Q{http://ns.saxonica.com/anonymous-type}f_#"
+                      line="0"
+                      flags="pU"
+                      as="*"
+                      slots="2">
+               <arg name="Q{}a" as="*"/>
+               <arg name="Q{}b" as="*"/>
+               <arith role="body" op="+" calc="a+a">
+                  <cvUntyped to="AO">
+                     <coercer type="?A" diag="1|0||+">
+                        <varRef name="Q{}a" slot="0"/>
+                     </coercer>
+                  </cvUntyped>
+                  <cvUntyped to="AO">
+                     <coercer type="?A" diag="1|1||+">
+                        <varRef name="Q{}b" slot="1"/>
+                     </coercer>
+                  </cvUntyped>
+               </arith>
+            </function>
+         </inlineFn>
+         <sequence>
+            <fn name="fold-left">
+               <range from="1" to="5"/>
+               <int val="0"/>
+               <coercer type="1F a[*,1]" diag="0|2||fn:fold-left">
+                  <varRef name="Q{}f" slot="0"/>
+               </coercer>
+            </fn>
+            <fn name="for-each">
+               <literal count="2">
+                  <int val="1"/>
+                  <int val="2"/>
+               </literal>
+               <coercer type="1F a[1]" diag="0|1||fn:for-each">
+                  <partialApply>
+                     <varRef name="Q{}f" slot="0"/>
+                     <null at="0"/>
+                     <int val="10"/>
+                  </partialApply>
+               </coercer>
+            </fn>
+            <dynCall>
+               <varRef name="Q{}f" slot="0"/>
+               <int val="1"/>
+               <int val="2"/>
+            </dynCall>
+            <dynCall>
+               <fnRef name="local-name" arity="1"/>
+               <elem name="x" nsuri="" flags="V">
+                  <empty/>
+               </elem>
+            </dynCall>
+            <fn name="sort">
+               <literal count="3">
+                  <int val="3"/>
+                  <int val="1"/>
+                  <int val="2"/>
+               </literal>
+               <empty/>
+               <coercer type="1F r[*A] a[1]" diag="0|2||fn:sort">
+                  <inlineFn>
+                     <function name="Q{http://ns.saxonica.com/anonymous-type}f_#"
+                               line="0"
+                               flags="pU"
+                               as="*"
+                               slots="1">
+                        <arg name="Q{}x" as="*"/>
+                        <minus role="body">
+                           <coercer type="?A n~numeric" diag="9|0||-">
+                              <cvUntyped to="AO">
+                                 <coercer type="?A" diag="1|1||-">
+                                    <varRef name="Q{}x" slot="0"/>
+                                 </coercer>
+                              </cvUntyped>
+                           </coercer>
+                        </minus>
+                     </function>
+                  </inlineFn>
+               </coercer>
+            </fn>
+         </sequence>
+      </let>
+   </body>
+</query>
+== maps.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/maps.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{}m"
+           slot="0">
+         <ifCall name="Q{http://www.w3.org/2005/xpath-functions/map}merge" type="1FM">
+            <sequence>
+               <ifCall name="Q{http://www.w3.org/2005/xpath-functions/map}entry" type="1FM">
+                  <str val="a"/>
+                  <int val="1"/>
+               </ifCall>
+               <ifCall name="Q{http://www.w3.org/2005/xpath-functions/map}entry" type="1FM">
+                  <str val="b"/>
+                  <literal count="2">
+                     <int val="2"/>
+                     <int val="3"/>
+                  </literal>
+               </ifCall>
+            </sequence>
+            <map size="0"/>
+         </ifCall>
+         <sequence>
+            <lookup>
+               <varRef name="Q{}m" slot="0"/>
+               <str val="a"/>
+            </lookup>
+            <ifCall name="Q{http://www.w3.org/2005/xpath-functions/map}get" type="*">
+               <varRef name="Q{}m" slot="0"/>
+               <str val="b"/>
+            </ifCall>
+            <ifCall name="Q{http://www.w3.org/2005/xpath-functions/map}keys" type="*A">
+               <varRef name="Q{}m" slot="0"/>
+            </ifCall>
+            <lookup>
+               <array size="3">
+                  <int val="1"/>
+                  <literal count="2">
+                     <int val="2"/>
+                     <int val="3"/>
+                  </literal>
+                  <array size="1">
+                     <int val="4"/>
+                  </array>
+               </array>
+               <int val="2"/>
+            </lookup>
+            <ifCall name="Q{http://www.w3.org/2005/xpath-functions/array}size" type="1ADI">
+               <array size="3">
+                  <int val="1"/>
+                  <literal count="2">
+                     <int val="2"/>
+                     <int val="3"/>
+                  </literal>
+                  <array size="1">
+                     <int val="4"/>
+                  </array>
+               </array>
+            </ifCall>
+            <literal count="4">
+               <int val="1"/>
+               <int val="2"/>
+               <int val="3"/>
+               <array size="1">
+                  <int val="4"/>
+               </array>
+            </literal>
+            <lookup>
+               <ifCall name="Q{http://www.w3.org/2005/xpath-functions/map}merge" type="1FM">
+                  <sequence>
+                     <varRef name="Q{}m" slot="0"/>
+                     <map size="1">
+                        <str val="c"/>
+                        <int val="3"/>
+                     </map>
+                  </sequence>
+                  <map size="1">
+                     <str val="duplicates"/>
+                     <str val="use-first"/>
+                  </map>
+               </ifCall>
+               <str val="c"/>
+            </lookup>
+            <lookup>
+               <varRef name="Q{}m" slot="0"/>
+               <fn name="string">
+                  <fn name="year-from-date">
+                     <fn name="current-date"/>
+                  </fn>
+               </fn>
+            </lookup>
+         </sequence>
+      </let>
+   </body>
+</query>
+== strings.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/strings.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{}s"
+           slot="0">
+         <fn name="string">
+            <fn name="current-dateTime"/>
+         </fn>
+         <sequence>
+            <fn name="upper-case">
+               <varRef name="Q{}s" slot="0"/>
+            </fn>
+            <fn name="matches">
+               <varRef name="Q{}s" slot="0"/>
+               <str val="^\d+"/>
+               <str val=""/>
+            </fn>
+            <fn name="replace">
+               <varRef name="Q{}s" slot="0"/>
+               <str val="[0-9]"/>
+               <str val="#"/>
+               <str val=""/>
+            </fn>
+            <fn name="string-join">
+               <fn name="tokenize">
+                  <varRef name="Q{}s" slot="0"/>
+                  <str val="-"/>
+                  <str val=""/>
+               </fn>
+               <str val="/"/>
+            </fn>
+            <fn name="substring-before">
+               <varRef name="Q{}s" slot="0"/>
+               <str val="T"/>
+            </fn>
+            <castable flags="a" as="1AA">
+               <varRef name="Q{}s" slot="0"/>
+            </castable>
+            <cast flags="a" as="1AZ">
+               <varRef name="Q{}s" slot="0"/>
+            </cast>
+            <true/>
+            <varRef name="Q{}s" slot="0"/>
+            <gc op="=" card="N:1" comp="CCC">
+               <literal count="2">
+                  <str val="a"/>
+                  <str val="b"/>
+               </literal>
+               <varRef name="Q{}s" slot="0"/>
+            </gc>
+            <fn name="compare">
+               <varRef name="Q{}s" slot="0"/>
+               <str val="x"/>
+            </fn>
+            <vc op="lt">
+               <str val="a"/>
+               <varRef name="Q{}s" slot="0"/>
+            </vc>
+            <fn name="normalize-space">
+               <varRef name="Q{}s" slot="0"/>
+            </fn>
+            <fn name="contains">
+               <varRef name="Q{}s" slot="0"/>
+               <str val="1"/>
+            </fn>
+            <fn name="codepoints-to-string">
+               <int val="65"/>
+            </fn>
+         </sequence>
+      </let>
+   </body>
+</query>
+== numbers.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/numbers.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{}n"
+           slot="0">
+         <cast flags="a" as="1AO">
+            <fn name="seconds-from-time">
+               <fn name="current-time"/>
+            </fn>
+         </cast>
+         <sequence>
+            <fn name="round">
+               <varRef name="Q{}n" slot="0"/>
+            </fn>
+            <fn name="floor">
+               <varRef name="Q{}n" slot="0"/>
+            </fn>
+            <arith op="idiv" calc="d~d">
+               <varRef name="Q{}n" slot="0"/>
+               <dbl val="2"/>
+            </arith>
+            <arith op="div" calc="d/d">
+               <varRef name="Q{}n" slot="0"/>
+               <dbl val="3"/>
+            </arith>
+            <minus>
+               <varRef name="Q{}n" slot="0"/>
+            </minus>
+            <fn name="abs">
+               <varRef name="Q{}n" slot="0"/>
+            </fn>
+            <literal count="2">
+               <dec val="3.5"/>
+               <dbl val="1000"/>
+            </literal>
+            <fn name="avg">
+               <sequence>
+                  <literal count="2">
+                     <int val="1"/>
+                     <int val="2"/>
+                  </literal>
+                  <varRef name="Q{}n" slot="0"/>
+               </sequence>
+            </fn>
+            <fn name="max">
+               <sequence>
+                  <varRef name="Q{}n" slot="0"/>
+                  <int val="2"/>
+               </sequence>
+            </fn>
+            <intRangeTest>
+               <varRef name="Q{}n" slot="0"/>
+               <int val="1"/>
+               <int val="3"/>
+            </intRangeTest>
+            <fn name="format-number">
+               <varRef name="Q{}n" slot="0"/>
+               <str val="#.00"/>
+            </fn>
+         </sequence>
+      </let>
+   </body>
+</query>
+== ordered.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/ordered.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{}d"
+           slot="0">
+         <elem name="r" nsuri="" flags="V">
+            <sequence>
+               <elem name="a" nsuri="" flags="PVl">
+                  <empty/>
+               </elem>
+               <elem name="b" nsuri="" flags="PVl">
+                  <empty/>
+               </elem>
+            </sequence>
+         </elem>
+         <sequence>
+            <slash simple="1">
+               <varRef name="Q{}d" slot="0"/>
+               <axis name="child" nodeTest="NE"/>
+            </slash>
+            <slash simple="1">
+               <varRef name="Q{}d" slot="0"/>
+               <axis name="descendant" nodeTest="NE"/>
+            </slash>
+            <slash>
+               <sequence>
+                  <slash simple="1">
+                     <varRef name="Q{}d" slot="0"/>
+                     <axis name="child" nodeTest="NE nQ{}a"/>
+                  </slash>
+                  <slash simple="1">
+                     <varRef name="Q{}d" slot="0"/>
+                     <axis name="child" nodeTest="NE nQ{}b"/>
+                  </slash>
+               </sequence>
+               <fn name="name">
+                  <dot type="1NE"/>
+               </fn>
+            </slash>
+            <fn name="reverse">
+               <slash simple="1">
+                  <varRef name="Q{}d" slot="0"/>
+                  <axis name="child" nodeTest="NE"/>
+               </slash>
+            </fn>
+            <follows op="&gt;&gt;">
+               <slash>
+                  <varRef name="Q{}d" slot="0"/>
+                  <subscript>
+                     <axis name="child" nodeTest="NE"/>
+                     <int val="2"/>
+                  </subscript>
+               </slash>
+               <slash>
+                  <varRef name="Q{}d" slot="0"/>
+                  <first>
+                     <axis name="child" nodeTest="NE"/>
+                  </first>
+               </slash>
+            </follows>
+            <is op="is">
+               <check card="?" diag="1|0||is">
+                  <slash simple="1">
+                     <varRef name="Q{}d" slot="0"/>
+                     <axis name="child" nodeTest="NE nQ{}a"/>
+                  </slash>
+               </check>
+               <check card="?" diag="1|1||is">
+                  <slash simple="1">
+                     <varRef name="Q{}d" slot="0"/>
+                     <axis name="child" nodeTest="NE nQ{}a"/>
+                  </slash>
+               </check>
+            </is>
+            <fn name="exists">
+               <slash simple="1">
+                  <varRef name="Q{}d" slot="0"/>
+                  <axis name="child" nodeTest="NE nQ{}c"/>
+               </slash>
+            </fn>
+            <fn name="empty">
+               <slash simple="1">
+                  <varRef name="Q{}d" slot="0"/>
+                  <axis name="child" nodeTest="NE nQ{}a"/>
+               </slash>
+            </fn>
+            <true/>
+         </sequence>
+      </let>
+   </body>
+</query>
+== validate.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/validate.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ x=urn:x xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{}c"
+           slot="0">
+         <dot flags="a"/>
+         <sequence>
+            <copyOf validation="preserve" flags="cm">
+               <varRef name="Q{}c" slot="0"/>
+            </copyOf>
+            <fn name="snapshot">
+               <varRef name="Q{}c" slot="0"/>
+            </fn>
+            <fn name="deep-equal">
+               <varRef name="Q{}c" slot="0"/>
+               <varRef name="Q{}c" slot="0"/>
+               <empty/>
+               <empty/>
+            </fn>
+            <fn name="path">
+               <treat as="N" diag="0|0||fn:path">
+                  <varRef name="Q{}c" slot="0"/>
+               </treat>
+            </fn>
+            <fn name="root">
+               <treat as="G" diag="0|0||fn:root">
+                  <varRef name="Q{}c" slot="0"/>
+               </treat>
+            </fn>
+            <fn name="base-uri">
+               <treat as="N" diag="0|0||fn:base-uri">
+                  <dot flags="a"/>
+               </treat>
+            </fn>
+            <atomic val="file:/explain/validate.xq" type="AU"/>
+            <fn name="id">
+               <str val="x"/>
+            </fn>
+            <fn name="idref">
+               <str val="y"/>
+            </fn>
+            <slash>
+               <slash simple="1">
+                  <treat as="N" diag="1|0|XPTY0019|/">
+                     <varRef name="Q{}c" slot="0"/>
+                  </treat>
+                  <axis name="child" nodeTest="NE nQ{}q"/>
+               </slash>
+               <fn name="lang">
+                  <str val="en"/>
+                  <dot type="1NE nQ{}q"/>
+               </fn>
+            </slash>
+            <fn name="generate-id">
+               <treat as="N" diag="0|0||fn:generate-id">
+                  <varRef name="Q{}c" slot="0"/>
+               </treat>
+            </fn>
+            <fn name="has-children">
+               <treat as="N" diag="0|0||fn:has-children">
+                  <varRef name="Q{}c" slot="0"/>
+               </treat>
+            </fn>
+         </sequence>
+      </let>
+   </body>
+</query>
+== xquery-misc.xq
+<query>
+   <globalVariables/>
+   <body>
+      <let baseUri="file:/explain/xquery-misc.xq"
+           ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+           line="1"
+           var="Q{}e"
+           slot="0">
+         <elem name="e" nsuri="" flags="V" namespaces="p=urn:p">
+            <sequence ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization p=urn:p saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~">
+               <valueOf flags="l">
+                  <str role="select" val=" "/>
+               </valueOf>
+               <elem name="p:f" nsuri="urn:p" flags="PVl" namespaces="p">
+                  <empty/>
+               </elem>
+               <valueOf flags="l">
+                  <str role="select" val=" "/>
+               </valueOf>
+            </sequence>
+         </elem>
+         <sequence>
+            <slash simple="1">
+               <varRef name="Q{}e" slot="0"/>
+               <axis name="child" nodeTest="N"/>
+            </slash>
+            <fn name="in-scope-prefixes">
+               <varRef name="Q{}e" slot="0"/>
+            </fn>
+            <fn name="namespace-uri-for-prefix">
+               <str val="p"/>
+               <varRef name="Q{}e" slot="0"/>
+            </fn>
+            <fn name="string-length">
+               <fn name="serialize">
+                  <varRef name="Q{}e" slot="0"/>
+               </fn>
+            </fn>
+            <fn name="parse-xml">
+               <str val="&lt;a/&gt;"/>
+            </fn>
+            <fn name="unparsed-text-available">
+               <str val="x"/>
+            </fn>
+            <fn name="doc-available">
+               <str val="y"/>
+            </fn>
+            <fn name="trace">
+               <int val="1"/>
+               <str val="t"/>
+            </fn>
+            <arith op="-" calc="t-u">
+               <fn name="current-dateTime"/>
+               <atomic val="P1D" type="ARD"/>
+            </arith>
+         </sequence>
+      </let>
+   </body>
+</query>
+== error-deferred.xq
+<query>
+   <globalVariables/>
+   <body>
+      <choose baseUri="file:/explain/error-deferred.xq"
+              ns="array=~ err=~ fn=~ local=http://www.w3.org/2005/xquery-local-functions map=~ math=~ output=http://www.w3.org/2010/xslt-xquery-serialization saxon=~ xq=http://www.w3.org/2012/xquery xs=~ xsi=~"
+              line="1">
+         <vc op="gt" onEmpty="0">
+            <fn name="current-date"/>
+            <atomic val="2000-01-01" type="AA"/>
+         </vc>
+         <int val="1"/>
+         <true/>
+         <error message="Cannot convert string &#34;x&#34; to an integer"
+                code="FORG0001"
+                isTypeErr="1"/>
+      </choose>
+   </body>
+</query>
+== error-static.xq
+!XPST0003 Unexpected token <eof> before ...
+== templates.xsl
+<stylesheet xmlns:fn="http://www.w3.org/2005/xpath-functions"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema">
+   <globalVariables/>
+   <mode onNo="TC" flags="dW" patternSlots="0">
+      <ruleSet type="document-node()">
+         <templateRule prec="0"
+                       prio="-0.5"
+                       seq="0"
+                       rank="0"
+                       minImp="0"
+                       slots="0"
+                       matches="ND"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/templates.xsl">
+            <p.nodeTest role="match" test="ND" flags="t"/>
+            <elem role="action"
+                  baseUri="file:/explain/templates.xsl"
+                  ns="array=~ map=~ xs=~ xsl=~"
+                  line="1"
+                  name="out"
+                  nsuri=""
+                  flags="V"
+                  namespaces="array map xs">
+               <sequence>
+                  <applyT bSlot="0">
+                     <axis role="select" name="descendant" nodeTest="NE nQ{}b"/>
+                  </applyT>
+                  <valueOf flags="l">
+                     <convert role="select" from="ADI" to="AS">
+                        <fn name="sum">
+                           <to>
+                              <int val="1"/>
+                              <coercer type="?ADI" diag="1|1||to">
+                                 <gVarRef name="Q{}v" bSlot="1"/>
+                              </coercer>
+                           </to>
+                           <int val="0"/>
+                        </fn>
+                     </convert>
+                  </valueOf>
+               </sequence>
+            </elem>
+         </templateRule>
+      </ruleSet>
+      <ruleSet type="namedElements">
+         <ruleChain key="b">
+            <templateRule prec="0"
+                          prio="2.0"
+                          seq="1"
+                          rank="3"
+                          minImp="0"
+                          slots="0"
+                          matches="NE nQ{}b"
+                          flags="s"
+                          line="1"
+                          module="file:/explain/templates.xsl">
+               <p.withPredicate role="match">
+                  <p.nodeTest test="NE nQ{}b"/>
+                  <axis baseUri="file:/explain/templates.xsl"
+                        ns="array=~ map=~ xs=~ xsl=~"
+                        line="1"
+                        name="attribute"
+                        nodeTest="NA nQ{}x"/>
+               </p.withPredicate>
+               <copyOf role="action"
+                       baseUri="file:/explain/templates.xsl"
+                       ns="array=~ map=~ xs=~ xsl=~"
+                       line="1"
+                       flags="c">
+                  <dot type="1NE nQ{}b" flags="a"/>
+               </copyOf>
+            </templateRule>
+            <templateRule prec="0"
+                          prio="0.0"
+                          seq="2"
+                          rank="1"
+                          minImp="0"
+                          slots="0"
+                          matches="NE nQ{}b"
+                          flags="s"
+                          line="1"
+                          module="file:/explain/templates.xsl">
+               <p.nodeTest role="match" test="NE nQ{}b"/>
+               <copy role="action"
+                     baseUri="file:/explain/templates.xsl"
+                     ns="array=~ map=~ xs=~ xsl=~"
+                     line="1"
+                     flags="cin"
+                     sit="1NE nQ{}b">
+                  <applyT role="content" bSlot="2">
+                     <sequence role="select">
+                        <axis name="attribute" nodeTest="NA"/>
+                        <axis name="child" nodeTest="N"/>
+                     </sequence>
+                  </applyT>
+               </copy>
+            </templateRule>
+         </ruleChain>
+      </ruleSet>
+      <ruleSet type="text()">
+         <templateRule prec="0"
+                       prio="0.5"
+                       seq="3"
+                       rank="2"
+                       minImp="0"
+                       slots="0"
+                       matches="NT"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/templates.xsl">
+            <p.withPredicate role="match">
+               <p.nodeTest test="NT"/>
+               <fn baseUri="file:/explain/templates.xsl"
+                   ns="array=~ map=~ xs=~ xsl=~"
+                   line="1"
+                   name="normalize-space">
+                  <fn name="string">
+                     <dot type="1NT"/>
+                  </fn>
+               </fn>
+            </p.withPredicate>
+            <empty role="action"/>
+         </templateRule>
+      </ruleSet>
+      <ruleSet type="comment()">
+         <templateRule prec="0"
+                       prio="-0.5"
+                       seq="3"
+                       part="1"
+                       rank="0"
+                       minImp="0"
+                       slots="0"
+                       matches="NC"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/templates.xsl">
+            <p.nodeTest role="match" test="NC"/>
+            <empty role="action"/>
+         </templateRule>
+      </ruleSet>
+   </mode>
+   <namedTemplates>
+      <template name="t" line="1" module="file:/explain/templates.xsl">
+         <sequence baseUri="file:/explain/templates.xsl"
+                   ns="array=~ map=~ xs=~ xsl=~"
+                   line="1">
+            <param name="Q{}q" slot="0" flags="r" as="1AS">
+               <coercer role="conversion" type="1AS" diag="8|0|XTTE0590|q">
+                  <supplied slot="0"/>
+               </coercer>
+            </param>
+            <forEach>
+               <range from="1" to="3"/>
+               <elem name="i" nsuri="" flags="V" namespaces="array map xs">
+                  <arith op="+" calc="i+i">
+                     <dot type="1ADI"/>
+                     <int val="1"/>
+                  </arith>
+               </elem>
+            </forEach>
+         </sequence>
+      </template>
+   </namedTemplates>
+   <accumulators/>
+   <functions/>
+</stylesheet>
+== modes.xsl
+<stylesheet xmlns:fn="http://www.w3.org/2005/xpath-functions"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema">
+   <globalVariables/>
+   <mode onNo="DS" flags="dW" patternSlots="0">
+      <ruleSet type="document-node()">
+         <templateRule prec="0"
+                       prio="-0.5"
+                       seq="4"
+                       rank="0"
+                       minImp="0"
+                       slots="0"
+                       matches="ND"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/modes.xsl">
+            <p.nodeTest role="match" test="ND" flags="t"/>
+            <applyT role="action"
+                    baseUri="file:/explain/modes.xsl"
+                    ns="array=~ map=~ xs=~ xsl=~"
+                    line="1"
+                    mode="Q{}m"
+                    flags="i"
+                    bSlot="0">
+               <sort role="select">
+                  <axis role="select" name="child" nodeTest="N"/>
+                  <sortKey comp="DESC|NC11">
+                     <attVal role="select" name="Q{}k"/>
+                     <str role="order" val="descending"/>
+                     <str role="dataType" val="number"/>
+                     <str role="lang" val=""/>
+                     <str role="caseOrder" val="#default"/>
+                     <str role="stable" val="yes"/>
+                     <str role="collation"
+                          val="http://www.w3.org/2005/xpath-functions/collation/codepoint"/>
+                  </sortKey>
+               </sort>
+               <withParam name="Q{}w" flags="t" as="1ADI">
+                  <int val="1"/>
+               </withParam>
+            </applyT>
+         </templateRule>
+      </ruleSet>
+      <ruleSet type="namedElements">
+         <ruleChain key="a">
+            <templateRule prec="0"
+                          prio="0.0"
+                          seq="1"
+                          rank="1"
+                          minImp="0"
+                          slots="0"
+                          matches="NE nQ{}a"
+                          flags="s"
+                          line="1"
+                          module="file:/explain/modes.xsl">
+               <p.nodeTest role="match" test="NE nQ{}a"/>
+               <sequence role="action"
+                         baseUri="file:/explain/modes.xsl"
+                         ns="array=~ map=~ xs=~ xsl=~"
+                         line="1">
+                  <nextMatch flags="i"/>
+                  <applyT flags="cti" bSlot="-1">
+                     <axis role="select" name="child" nodeTest="N"/>
+                  </applyT>
+               </sequence>
+            </templateRule>
+         </ruleChain>
+      </ruleSet>
+   </mode>
+   <mode name="Q{}m" onNo="SC" flags="W" patternSlots="0">
+      <ruleSet type="document-node()">
+         <templateRule prec="0"
+                       prio="0.0"
+                       seq="3"
+                       part="2"
+                       rank="1"
+                       minImp="0"
+                       slots="0"
+                       matches="ND e[NE nQ{}r]"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/modes.xsl">
+            <p.nodeTest role="match" test="ND e[NE nQ{}r]"/>
+            <empty role="action"/>
+         </templateRule>
+      </ruleSet>
+      <ruleSet type="namedElements">
+         <ruleChain key="b">
+            <templateRule prec="0"
+                          prio="0.5"
+                          seq="2"
+                          rank="2"
+                          minImp="0"
+                          slots="0"
+                          matches="NE nQ{}b"
+                          flags="s"
+                          line="1"
+                          module="file:/explain/modes.xsl">
+               <p.withUpper role="match" axis="parent" upFirst="false">
+                  <p.nodeTest test="NE nQ{}b"/>
+                  <p.nodeTest test="NE nQ{}a"/>
+               </p.withUpper>
+               <applyImports role="action"
+                             baseUri="file:/explain/modes.xsl"
+                             ns="array=~ map=~ xs=~ xsl=~"
+                             line="1"
+                             flags="i"/>
+            </templateRule>
+         </ruleChain>
+         <ruleChain key="d">
+            <templateRule prec="0"
+                          prio="0.5"
+                          seq="2"
+                          part="1"
+                          rank="2"
+                          minImp="0"
+                          slots="0"
+                          matches="NE nQ{}d"
+                          flags="s"
+                          line="1"
+                          module="file:/explain/modes.xsl">
+               <p.withUpper role="match" axis="ancestor" upFirst="false">
+                  <p.nodeTest test="NE nQ{}d"/>
+                  <p.nodeTest test="NE nQ{}c"/>
+               </p.withUpper>
+               <applyImports role="action"
+                             baseUri="file:/explain/modes.xsl"
+                             ns="array=~ map=~ xs=~ xsl=~"
+                             line="1"
+                             flags="i"/>
+            </templateRule>
+         </ruleChain>
+         <ruleChain key="a">
+            <templateRule prec="0"
+                          prio="0.0"
+                          seq="0"
+                          rank="1"
+                          minImp="0"
+                          slots="0"
+                          matches="NE nQ{}a"
+                          flags="s"
+                          line="1"
+                          module="file:/explain/modes.xsl">
+               <p.nodeTest role="match" test="NE nQ{}a"/>
+               <sequence role="action"
+                         baseUri="file:/explain/modes.xsl"
+                         ns="array=~ map=~ xs=~ xsl=~"
+                         line="1">
+                  <nextMatch flags="i"/>
+                  <applyT flags="cti" bSlot="-1">
+                     <axis role="select" name="child" nodeTest="N"/>
+                  </applyT>
+               </sequence>
+            </templateRule>
+         </ruleChain>
+         <ruleChain key="e">
+            <templateRule prec="0"
+                          prio="0.0"
+                          seq="3"
+                          rank="1"
+                          minImp="0"
+                          slots="0"
+                          matches="NE nQ{}e"
+                          flags="s"
+                          line="1"
+                          module="file:/explain/modes.xsl">
+               <p.nodeTest role="match" test="NE nQ{}e"/>
+               <empty role="action"/>
+            </templateRule>
+         </ruleChain>
+      </ruleSet>
+      <ruleSet type="attribute()">
+         <templateRule prec="0"
+                       prio="-0.5"
+                       seq="3"
+                       part="1"
+                       rank="0"
+                       minImp="0"
+                       slots="0"
+                       matches="NA"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/modes.xsl">
+            <p.nodeTest role="match" test="NA"/>
+            <empty role="action"/>
+         </templateRule>
+      </ruleSet>
+      <ruleSet type="processing-instruction()">
+         <templateRule prec="0"
+                       prio="0.0"
+                       seq="3"
+                       part="3"
+                       rank="1"
+                       minImp="0"
+                       slots="0"
+                       matches="NP nQ{}p"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/modes.xsl">
+            <p.nodeTest role="match" test="NP nQ{}p"/>
+            <empty role="action"/>
+         </templateRule>
+      </ruleSet>
+      <ruleSet type="node()">
+         <templateRule prec="0"
+                       prio="0.5"
+                       seq="3"
+                       part="4"
+                       rank="2"
+                       minImp="0"
+                       slots="0"
+                       matches="U m[NC,NE,NP,NT]"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/modes.xsl">
+            <p.simPos role="match" test="U m[NC,NE,NP,NT]" pos="2"/>
+            <empty role="action"/>
+         </templateRule>
+      </ruleSet>
+   </mode>
+   <namedTemplates/>
+   <accumulators/>
+   <functions/>
+</stylesheet>
+== instructions.xsl
+<stylesheet xmlns:fn="http://www.w3.org/2005/xpath-functions"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema">
+   <globalVariables/>
+   <mode onNo="TC" flags="dW" patternSlots="0">
+      <ruleSet type="document-node()">
+         <templateRule prec="0"
+                       prio="-0.5"
+                       seq="0"
+                       rank="0"
+                       minImp="0"
+                       slots="0"
+                       matches="ND"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/instructions.xsl">
+            <p.nodeTest role="match" test="ND" flags="t"/>
+            <condSeq role="action"
+                     baseUri="file:/explain/instructions.xsl"
+                     ns="array=~ map=~ xs=~ xsl=~"
+                     line="1">
+               <choose>
+                  <vc op="lt" onEmpty="0">
+                     <fn name="hours-from-dateTime">
+                        <fn name="current-dateTime"/>
+                     </fn>
+                     <int val="12"/>
+                  </vc>
+                  <elem name="am" nsuri="urn:x" flags="Vd">
+                     <sequence>
+                        <att name="a" flags="l">
+                           <str val="1"/>
+                        </att>
+                        <namespace flags="l">
+                           <str role="name" val="p"/>
+                           <str role="select" val="urn:p"/>
+                        </namespace>
+                     </sequence>
+                  </elem>
+                  <true/>
+                  <sequence>
+                     <comment>
+                        <str val="pm"/>
+                     </comment>
+                     <procInst>
+                        <str role="name" val="pi"/>
+                        <str role="select" val="d"/>
+                     </procInst>
+                  </sequence>
+               </choose>
+               <choose>
+                  <fn name="exists">
+                     <axis name="descendant" nodeTest="NE nQ{}a"/>
+                  </fn>
+                  <message>
+                     <str role="select" val="m"/>
+                     <str role="terminate" val="no"/>
+                     <str role="error" val="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/>
+                  </message>
+               </choose>
+               <valueOf>
+                  <str role="select" val="vii"/>
+               </valueOf>
+               <valueOf>
+                  <numSeqFmt role="select">
+                     <nodeNum role="value" level="any">
+                        <dot role="select" type="1ND" flags="a"/>
+                        <p.nodeTest role="count" test="NE nQ{}a"/>
+                        <p.nodeTest role="from" test="NE nQ{}r"/>
+                     </nodeNum>
+                     <str role="startAt" val="1"/>
+                  </numSeqFmt>
+               </valueOf>
+               <valueOf flags="S">
+                  <str role="select" val="t"/>
+               </valueOf>
+               <doc base="file:/explain/instructions.xsl">
+                  <elem name="d" nsuri="" flags="Vl" namespaces="array map xs">
+                     <empty/>
+                  </elem>
+               </doc>
+               <resultDoc global="" local="method=xml&#xA;indent=yes&#xA;" flags="a">
+                  <str role="href" val="out.xml"/>
+                  <elem role="content"
+                        name="r"
+                        nsuri=""
+                        flags="V"
+                        namespaces="array map xs">
+                     <empty/>
+                  </elem>
+               </resultDoc>
+               <try flags="r">
+                  <fn name="error"/>
+                  <catch errors="*">
+                     <ifCall ns="array=~ err=~ map=~ xs=~ xsl=~"
+                             name="Q{http://saxon.sf.net/}dynamic-error-info"
+                             type="*">
+                        <str val="code"/>
+                     </ifCall>
+                  </catch>
+               </try>
+               <onEmpty>
+                  <elem name="e" nsuri="" flags="V" namespaces="array map xs">
+                     <empty/>
+                  </elem>
+               </onEmpty>
+            </condSeq>
+         </templateRule>
+      </ruleSet>
+   </mode>
+   <namedTemplates/>
+   <accumulators/>
+   <functions/>
+</stylesheet>
+== grouping.xsl
+<stylesheet xmlns:fn="http://www.w3.org/2005/xpath-functions"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema">
+   <globalVariables/>
+   <mode onNo="TC" flags="dW" patternSlots="0">
+      <ruleSet type="document-node()">
+         <templateRule prec="0"
+                       prio="-0.5"
+                       seq="0"
+                       rank="0"
+                       minImp="0"
+                       slots="1"
+                       matches="ND"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/grouping.xsl">
+            <p.nodeTest role="match" test="ND" flags="t"/>
+            <sequence role="action"
+                      baseUri="file:/explain/grouping.xsl"
+                      ns="array=~ map=~ xs=~ xsl=~"
+                      line="1">
+               <forEachGroup algorithm="by">
+                  <axis role="select" name="descendant" nodeTest="NE nQ{}a"/>
+                  <attVal role="key" name="Q{}k"/>
+                  <sortKey role="sort"
+                           comp="AtSC|632|http://www.w3.org/2005/xpath-functions/collation/codepoint">
+                     <check role="select" card="?" diag="4|0|XTTE1020|xsl:sort/select">
+                        <currentGroupingKey/>
+                     </check>
+                     <str role="order" val="ascending"/>
+                     <str role="lang" val=""/>
+                     <str role="caseOrder" val="#default"/>
+                     <str role="stable" val="yes"/>
+                     <str role="collation"
+                          val="http://www.w3.org/2005/xpath-functions/collation/codepoint"/>
+                  </sortKey>
+                  <str role="collation"
+                       val="http://www.w3.org/2005/xpath-functions/collation/codepoint"/>
+                  <elem role="content"
+                        name="g"
+                        nsuri=""
+                        flags="V"
+                        namespaces="array map xs">
+                     <sequence>
+                        <att name="k" flags="l">
+                           <fn name="string-join">
+                              <convert from="A" to="AS">
+                                 <currentGroupingKey/>
+                              </convert>
+                              <str val=" "/>
+                           </fn>
+                        </att>
+                        <att name="n" flags="l">
+                           <convert from="ADI" to="AS">
+                              <fn name="count">
+                                 <currentGroup/>
+                              </fn>
+                           </convert>
+                        </att>
+                     </sequence>
+                  </elem>
+               </forEachGroup>
+               <forEachGroup algorithm="adjacent">
+                  <axis role="select" name="descendant" nodeTest="NE nQ{}b"/>
+                  <fn role="key" name="string">
+                     <axis name="attribute" nodeTest="NA nQ{}k"/>
+                  </fn>
+                  <str role="collation"
+                       val="http://www.w3.org/2005/xpath-functions/collation/codepoint"/>
+                  <elem role="content"
+                        name="x"
+                        nsuri=""
+                        flags="V"
+                        namespaces="array map xs">
+                     <empty/>
+                  </elem>
+               </forEachGroup>
+               <forEachGroup algorithm="starting">
+                  <axis role="select" name="descendant" nodeTest="NE nQ{}c"/>
+                  <p.nodeTest role="match" test="NE nQ{}h"/>
+                  <str role="collation"
+                       val="http://www.w3.org/2005/xpath-functions/collation/codepoint"/>
+                  <elem role="content"
+                        name="y"
+                        nsuri=""
+                        flags="V"
+                        namespaces="array map xs">
+                     <empty/>
+                  </elem>
+               </forEachGroup>
+               <forEachGroup algorithm="ending">
+                  <axis role="select" name="descendant" nodeTest="NE nQ{}c"/>
+                  <p.nodeTest role="match" test="NE nQ{}z"/>
+                  <str role="collation"
+                       val="http://www.w3.org/2005/xpath-functions/collation/codepoint"/>
+                  <elem role="content"
+                        name="y"
+                        nsuri=""
+                        flags="V"
+                        namespaces="array map xs">
+                     <empty/>
+                  </elem>
+               </forEachGroup>
+               <iterate>
+                  <range role="select" from="1" to="10"/>
+                  <params role="params">
+                     <param name="Q{}t" slot="0">
+                        <int role="select" val="0"/>
+                        <supplied role="conversion" slot="0"/>
+                     </param>
+                  </params>
+                  <valueOf role="on-completion">
+                     <fn role="select" name="string-join">
+                        <convert from="A" to="AS">
+                           <data>
+                              <mergeAdj>
+                                 <varRef name="Q{}t" slot="0"/>
+                              </mergeAdj>
+                           </data>
+                        </convert>
+                        <str val=" "/>
+                     </fn>
+                  </valueOf>
+                  <choose role="action">
+                     <vc op="gt" onEmpty="0">
+                        <dot type="1ADI"/>
+                        <int val="5"/>
+                     </vc>
+                     <sequence>
+                        <varRef name="Q{}t" slot="0"/>
+                        <break/>
+                     </sequence>
+                     <true/>
+                     <nextIteration>
+                        <withParam name="Q{}t" as="?A" slot="0">
+                           <arith op="+" calc="a+a">
+                              <cvUntyped to="AO">
+                                 <coercer type="?A" diag="1|0||+">
+                                    <varRef name="Q{}t" slot="0"/>
+                                 </coercer>
+                              </cvUntyped>
+                              <dot type="1ADI"/>
+                           </arith>
+                        </withParam>
+                     </nextIteration>
+                  </choose>
+               </iterate>
+               <sort>
+                  <axis role="select" name="descendant" nodeTest="NE nQ{}a"/>
+                  <sortKey comp="CAC|http://saxon.sf.net/collation?lang=en;case-order=upper-first">
+                     <attVal role="select" name="Q{}k"/>
+                     <str role="order" val="ascending"/>
+                     <str role="lang" val="en"/>
+                     <str role="caseOrder" val="upper-first"/>
+                     <str role="stable" val="yes"/>
+                  </sortKey>
+               </sort>
+               <fork>
+                  <int val="1"/>
+                  <int val="2"/>
+               </fork>
+            </sequence>
+         </templateRule>
+      </ruleSet>
+   </mode>
+   <namedTemplates/>
+   <accumulators/>
+   <functions/>
+</stylesheet>
+== functions-keys.xsl
+<stylesheet xmlns:fn="http://www.w3.org/2005/xpath-functions"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema">
+   <globalVariables/>
+   <mode onNo="TC" flags="dW" patternSlots="0">
+      <ruleSet type="document-node()">
+         <templateRule prec="0"
+                       prio="-0.5"
+                       seq="0"
+                       rank="0"
+                       minImp="0"
+                       slots="0"
+                       matches="ND"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/functions-keys.xsl">
+            <p.nodeTest role="match" test="ND" flags="t"/>
+            <sequence role="action"
+                      baseUri="file:/explain/functions-keys.xsl"
+                      ns="array=~ f=urn:f map=~ xs=~ xsl=~"
+                      line="1">
+               <fn name="key">
+                  <str val="k"/>
+                  <str val="x"/>
+               </fn>
+               <ufCall name="Q{urn:f}sq" tailCall="false" bSlot="0">
+                  <int val="3"/>
+               </ufCall>
+               <ufCall name="Q{urn:f}priv" tailCall="false" bSlot="1">
+                  <map size="1">
+                     <str val="a"/>
+                     <int val="1"/>
+                  </map>
+               </ufCall>
+               <fn name="accumulator-before">
+                  <str val="acc"/>
+               </fn>
+               <dot type="1ND" flags="a"/>
+               <literal count="2">
+                  <str val="3.0"/>
+                  <true/>
+               </literal>
+               <fn name="unparsed-entity-uri">
+                  <str val="u"/>
+               </fn>
+               <fn name="document">
+                  <str val="d.xml"/>
+               </fn>
+               <fn name="regex-group">
+                  <int val="1"/>
+               </fn>
+               <fn name="current-output-uri"/>
+               <analyzeString>
+                  <fn role="select" name="string">
+                     <dot type="1ND" flags="a"/>
+                  </fn>
+                  <str role="regex" val="(\d+)"/>
+                  <str role="flags" val="x"/>
+                  <elem role="matching"
+                        name="n"
+                        nsuri=""
+                        flags="V"
+                        namespaces="array f map xs">
+                     <valueOf flags="l">
+                        <fn role="select" name="regex-group">
+                           <int val="1"/>
+                        </fn>
+                     </valueOf>
+                  </elem>
+                  <valueOf role="nonMatching">
+                     <dot role="select" type="1AS"/>
+                  </valueOf>
+               </analyzeString>
+            </sequence>
+         </templateRule>
+      </ruleSet>
+   </mode>
+   <namedTemplates/>
+   <accumulators>
+      <accumulator name="Q{}acc" line="0" as="1ADI" streamable="0" slots="0">
+         <int role="init" val="0"/>
+         <pre slots="0">
+            <accRule slots="2" rank="0">
+               <p.nodeTest test="NE nQ{}a"/>
+               <arith baseUri="file:/explain/functions-keys.xsl"
+                      ns="array=~ map=~ xs=~ xsl=~"
+                      line="1"
+                      op="+"
+                      calc="i+i">
+                  <supplied slot="0" sType="1ADI"/>
+                  <int val="1"/>
+               </arith>
+            </accRule>
+         </pre>
+         <post slots="0">
+            <accRule slots="2" rank="0">
+               <p.nodeTest test="NE nQ{}a"/>
+               <supplied baseUri="file:/explain/functions-keys.xsl"
+                         ns="array=~ map=~ xs=~ xsl=~"
+                         line="1"
+                         slot="0"
+                         sType="1ADI"/>
+            </accRule>
+         </post>
+      </accumulator>
+   </accumulators>
+   <functions>
+      <function name="Q{urn:f}priv"
+                line="1"
+                module="file:/explain/functions-keys.xsl"
+                flags="pmU"
+                as="*"
+                slots="1">
+         <arg name="Q{}m" as="1FM"/>
+         <lookup role="body"
+                 baseUri="file:/explain/functions-keys.xsl"
+                 ns="array=~ f=urn:f map=~ xs=~ xsl=~"
+                 line="1">
+            <varRef name="Q{}m" slot="0"/>
+            <str val="a"/>
+         </lookup>
+      </function>
+      <function name="Q{urn:f}sq"
+                line="1"
+                module="file:/explain/functions-keys.xsl"
+                flags="pU"
+                as="1ADI"
+                slots="1">
+         <arg name="Q{}n" as="1ADI"/>
+         <choose role="body"
+                 baseUri="file:/explain/functions-keys.xsl"
+                 ns="array=~ f=urn:f map=~ xs=~ xsl=~"
+                 line="1">
+            <vc op="le" onEmpty="0">
+               <varRef name="Q{}n" slot="0"/>
+               <int val="0"/>
+            </vc>
+            <int val="0"/>
+            <true/>
+            <arith op="+" calc="i+i">
+               <arith op="*" calc="i*i">
+                  <varRef name="Q{}n" slot="0"/>
+                  <varRef name="Q{}n" slot="0"/>
+               </arith>
+               <ufCall name="Q{urn:f}sq" tailCall="false" bSlot="0">
+                  <arith op="-" calc="i-i">
+                     <varRef name="Q{}n" slot="0"/>
+                     <int val="1"/>
+                  </arith>
+               </ufCall>
+            </arith>
+         </choose>
+      </function>
+   </functions>
+</stylesheet>
+== attribute-sets.xsl
+<stylesheet xmlns:fn="http://www.w3.org/2005/xpath-functions"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema">
+   <globalVariables/>
+   <mode onNo="TC" flags="dW" patternSlots="0">
+      <ruleSet type="document-node()">
+         <templateRule prec="0"
+                       prio="-0.5"
+                       seq="0"
+                       rank="0"
+                       minImp="0"
+                       slots="0"
+                       matches="ND"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/attribute-sets.xsl">
+            <p.nodeTest role="match" test="ND" flags="t"/>
+            <elem role="action"
+                  baseUri="file:/explain/attribute-sets.xsl"
+                  ns="array=~ map=~ xs=~ xsl=~"
+                  line="1"
+                  name="e"
+                  nsuri=""
+                  flags="V"
+                  namespaces="array map xs">
+               <sequence>
+                  <useAS name="Q{}s1" bSlot="0"/>
+                  <copyOf>
+                     <axis name="descendant" nodeTest="NE nQ{}a"/>
+                  </copyOf>
+                  <copy flags="cnl" sit="1ND">
+                     <choose role="content">
+                        <false/>
+                        <useAS name="Q{}s2" bSlot="1"/>
+                     </choose>
+                  </copy>
+                  <valueOf flags="l">
+                     <fn role="select" name="format-number">
+                        <dec val="1.5"/>
+                        <str val="0,0"/>
+                        <str val="d"/>
+                     </fn>
+                  </valueOf>
+                  <elem ns="array=~ map=~ xs=~ xsl=urn:not-xsl"
+                        name="xsl:sequence"
+                        nsuri="urn:not-xsl"
+                        flags="Vl"
+                        namespaces="array map xs xsl">
+                     <att name="select" flags="l">
+                        <str val="copy-of(), snapshot(), xsl:original()"/>
+                     </att>
+                  </elem>
+                  <evaluate>
+                     <str role="xpath" val="1+1"/>
+                     <dot role="cxt" type="1ND" flags="a"/>
+                     <str role="sa" val="no"/>
+                     <map role="options" size="0"/>
+                     <map role="wp" size="0"/>
+                  </evaluate>
+                  <sourceDoc validation="0" flags="sa">
+                     <str role="href" val="x.xml"/>
+                     <dot role="body" type="1ND"/>
+                  </sourceDoc>
+                  <condCont>
+                     <elem name="w" nsuri="" flags="Vl" namespaces="array map xs">
+                        <empty/>
+                     </elem>
+                  </condCont>
+                  <merge>
+                     <mergeSrc name="merge-source 1">
+                        <axis role="selectRows" name="descendant" nodeTest="NE nQ{}a"/>
+                        <sortKey>
+                           <check role="select" card="?" diag="4|0|XTTE1020|xsl:merge-key/select">
+                              <atomSing card="?" diag="4|0|XTTE1020|xsl:merge-key/select">
+                                 <axis name="attribute" nodeTest="NA nQ{}k"/>
+                              </atomSing>
+                           </check>
+                           <str role="order" val="ascending"/>
+                           <str role="lang" val=""/>
+                           <str role="caseOrder" val="#default"/>
+                           <str role="stable" val="yes"/>
+                           <str role="collation"
+                                val="http://www.w3.org/2005/xpath-functions/collation/codepoint"/>
+                        </sortKey>
+                     </mergeSrc>
+                     <fn role="action" name="current-merge-group"/>
+                  </merge>
+               </sequence>
+            </elem>
+         </templateRule>
+      </ruleSet>
+   </mode>
+   <namedTemplates/>
+   <accumulators/>
+   <functions/>
+</stylesheet>
+== xslt2.xsl
+<stylesheet xmlns:fn="http://www.w3.org/2005/xpath-functions"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema">
+   <globalVariables/>
+   <mode onNo="TC" flags="dW" patternSlots="0">
+      <ruleSet type="document-node()">
+         <templateRule prec="0"
+                       prio="-0.5"
+                       seq="0"
+                       rank="0"
+                       minImp="0"
+                       slots="0"
+                       matches="ND"
+                       flags="s"
+                       line="1"
+                       module="file:/explain/xslt2.xsl">
+            <p.nodeTest role="match" test="ND" flags="t"/>
+            <sequence role="action"
+                      baseUri="file:/explain/xslt2.xsl"
+                      ns="array=~ map=~ xs=~ xsl=~"
+                      line="1">
+               <forEach>
+                  <sort>
+                     <axis role="select" name="descendant" nodeTest="NE nQ{}a"/>
+                     <sortKey comp="AtSC|632|http://www.w3.org/2005/xpath-functions/collation/codepoint">
+                        <check role="select" card="?" diag="4|0|XTTE1020|xsl:sort/select">
+                           <coercer type="*A" diag="4|0||xsl:sort/select">
+                              <dot type="1NE nQ{}a"/>
+                           </coercer>
+                        </check>
+                        <str role="order" val="ascending"/>
+                        <str role="lang" val=""/>
+                        <str role="caseOrder" val="#default"/>
+                        <str role="stable" val="yes"/>
+                        <str role="collation"
+                             val="http://www.w3.org/2005/xpath-functions/collation/codepoint"/>
+                     </sortKey>
+                  </sort>
+                  <valueOf>
+                     <convert role="select" from="ADI" to="AS">
+                        <fn name="position"/>
+                     </convert>
+                  </valueOf>
+               </forEach>
+               <callT name="Q{}n" bSlot="0" flags="t">
+                  <withParam name="Q{}z" flags="c" as="1ADI">
+                     <int val="1"/>
+                  </withParam>
+               </callT>
+            </sequence>
+         </templateRule>
+      </ruleSet>
+   </mode>
+   <namedTemplates>
+      <template name="n" line="1" module="file:/explain/xslt2.xsl">
+         <sequence baseUri="file:/explain/xslt2.xsl"
+                   ns="array=~ map=~ xs=~ xsl=~"
+                   line="1">
+            <param name="Q{}z" slot="0">
+               <str role="select" val=""/>
+               <supplied role="conversion" slot="0"/>
+            </param>
+            <valueOf>
+               <fn role="select" name="string-join">
+                  <convert from="A" to="AS">
+                     <data>
+                        <mergeAdj>
+                           <varRef name="Q{}z" slot="0"/>
+                        </mergeAdj>
+                     </data>
+                  </convert>
+                  <str val=" "/>
+               </fn>
+            </valueOf>
+         </sequence>
+      </template>
+      <template name="p:m" line="1" module="file:/explain/xslt2.xsl">
+         <elem baseUri="file:/explain/xslt2.xsl"
+               ns="array=~ map=~ p=urn:p xs=~ xsl=~"
+               line="1"
+               name="m"
+               nsuri=""
+               flags="V"
+               namespaces="array map p xs">
+            <empty/>
+         </elem>
+      </template>
+      <template name="xsl:initial-template"
+                line="1"
+                module="file:/explain/xslt2.xsl">
+         <callT baseUri="file:/explain/xslt2.xsl"
+                ns="array=~ map=~ xs=~ xsl=~"
+                line="1"
+                name="Q{}n"
+                bSlot="0"
+                flags="t"/>
+      </template>
+   </namedTemplates>
+   <accumulators/>
+   <functions/>
+</stylesheet>
+== error-static.xsl
+!null Errors were reported during stylesheet compilation. Unexpected token <eof> before ...

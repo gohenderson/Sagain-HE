@@ -8,12 +8,12 @@
 using Saxon.Api;
 using Saxon.Expr.Instruct;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans.Rules;
 
 namespace Saxon.Expr.Accum;
 
 /// <summary>The action of an accumulator rule: the expression that computes the new value.</summary>
-/// <remarks>Not ported: <c>export</c> (SEF files).</remarks>
 /// <param name="newValueExpression">The expression, with <c>$value</c> in slot 0.</param>
 /// <param name="stackFrameMap">The slots of its local variables.</param>
 /// <param name="postDescent">Whether the rule applies at the end of a node (<c>phase="end"</c>).</param>
@@ -71,4 +71,7 @@ public class AccumulatorRule(Expression newValueExpression, SlotManager stackFra
         }
         consumer("phase", IsPostDescent ? "end" : "start");
     }
+
+    /// <inheritdoc/>
+    public void Export(ExpressionPresenter output) => NewValueExpression.Export(output);
 }

@@ -10,6 +10,7 @@ using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Value;
@@ -30,7 +31,7 @@ namespace Saxon.Query;
 /// Not ported: <c>evaluate</c> and <c>evaluateSingle</c>, which convert the items to Java
 /// objects (<see cref="Iterator"/> gives the items); streaming (<c>runStreamed</c>) and XQuery
 /// Update (<c>runUpdate</c>), which need Saxon-EE; the <c>ErrorReportingIterator</c> (its <c>next</c> and <c>close</c>), which reports
-/// an error in the result to the error reporter before throwing it (errors are thrown); <c>explain</c> and
+/// an error in the result to the error reporter before throwing it (errors are thrown);
 /// <c>explainPathMap</c>; and <c>getExternalVariableNames</c>, which nothing calls:
 /// it lists the slots of the query body's stack frame, which hold its local variables (the
 /// external variables are global variables).
@@ -308,4 +309,24 @@ public class XQueryExpression : ILocation, Trace.ITraceableComponent
 
     /// <summary>The host language.</summary>
     public static HostLanguage HostLanguage => HostLanguage.XQUERY;
+
+    /// <summary>Writes the compiled query to an expression presenter, as XML, and closes it.</summary>
+    /// <param name="output">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void Explain(ExpressionPresenter output)
+    {
+        if (output is null)
+        {
+            throw new ArgumentNullException(nameof(output));
+        }
+        output.StartElement("query");
+        _mainModule.PackageData.KeyManager.ExportKeys(output, null);
+        _executable.ExplainGlobalVariables(output);
+        _mainModule.ExplainGlobalFunctions(output);
+        output.StartElement("body");
+        Expression.Export(output);
+        output.EndElement();
+        output.EndElement();
+        output.Close();
+    }
 }

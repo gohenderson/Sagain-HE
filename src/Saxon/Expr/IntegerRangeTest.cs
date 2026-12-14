@@ -7,6 +7,7 @@
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -17,7 +18,6 @@ namespace Saxon.Expr;
 /// Whether any item of a sequence is a whole number between two integers: what the optimizer
 /// makes of <c>$x = (M to N)</c>.
 /// </summary>
-/// <remarks>Export isn't ported.</remarks>
 public sealed class IntegerRangeTest : Expression
 {
     private readonly Operand _valueOp;
@@ -213,5 +213,15 @@ public sealed class IntegerRangeTest : Expression
             var iv3 = expr.Value.MakeElaborator().ElaborateForPull();
             return context => Eval(iv1, iv2, iv3, context);
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("intRangeTest", this);
+        Value.Export(output);
+        Min.Export(output);
+        Max.Export(output);
+        output.EndElement();
     }
 }

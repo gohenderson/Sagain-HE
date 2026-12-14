@@ -12,6 +12,7 @@ using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Serialize;
 using Saxon.Style;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
@@ -25,8 +26,7 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>
 /// Saxon-HE validates nothing: its schema is the Java's <c>MinimalSchema</c>, whose validator
 /// passes events straight through, so no validation filter is added to the serializer.
-/// Asynchronous output (<c>saxon:asynchronous</c>) is Saxon-EE's. Not ported: the expression
-/// export (SEF files).
+/// Asynchronous output (<c>saxon:asynchronous</c>) is Saxon-EE's.
 /// </remarks>
 public class ResultDocument : Instruction, IContextOriginator
 {
@@ -698,5 +698,66 @@ public class ResultDocument : Instruction, IContextOriginator
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("resultDoc", this);
+        output.EmitAttribute("global", ExportProperties(GlobalProperties));
+        output.EmitAttribute("local", ExportProperties(LocalProperties));
+        if (_validationAction != Validation.Skip && _validationAction != Validation.ByType)
+        {
+            output.EmitAttribute("validation", Validation.Describe(_validationAction));
+        }
+        if (SchemaType is { } schemaType)
+        {
+            output.EmitAttribute("type", schemaType.StructuredQName);
+        }
+        if (IsAsynchronous)
+        {
+            output.EmitAttribute("flags", "a");
+        }
+        if (Href is not null)
+        {
+            output.SetChildRole("href");
+            Href.Export(output);
+        }
+        if (FormatExpression is not null)
+        {
+            output.SetChildRole("format");
+            FormatExpression.Export(output);
+        }
+        foreach (var p in _serializationAttributes)
+        {
+            output.SetChildRole(p.Key.EQName);
+            p.Value.ChildExpression.Export(output);
+        }
+        output.SetChildRole("content");
+        ContentExpression.Export(output);
+        output.EndElement();
+    }
+
+    // The properties as "name=value" lines, in the Java's hash order.
+    private static string ExportProperties(OutputProperties props)
+    {
+        var writer = new System.Text.StringBuilder();
+        var entries = props.PropertyNames.Select(k => new KeyValuePair<string, string>(k, props.GetProperty(k)!));
+        foreach (var entry in Trace.AbstractTraceListener.JavaHashMapOrder(entries))
+        {
+            var key = entry.Key;
+            var val = entry.Value;
+            if (key == SaxonOutputKeys.ItemSeparator || key == SaxonOutputKeys.Newline)
+            {
+                val = ExpressionPresenter.JsEscape(val);
+            }
+            if (key == SaxonOutputKeys.UseCharacterMaps || key == OutputKeys.Method)
+            {
+                val = val.Replace("{", "Q{");
+            }
+            var adjustedKey = key.StartsWith("{", StringComparison.Ordinal) ? "Q" + key : key;
+            writer.Append(adjustedKey).Append('=').Append(val).Append('\n');
+        }
+        return writer.ToString();
     }
 }

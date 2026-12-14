@@ -13,6 +13,7 @@ using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Pattern.NodeTest;
 using Saxon.Pattern.QName;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Tree.Wrapper;
 using Saxon.Type;
@@ -24,8 +25,8 @@ namespace Saxon.Expr.Instruct;
 /// <summary>Deep-copies a sequence of nodes (<c>xsl:copy-of</c>). XQuery uses it for the content of
 /// a constructor under <c>declare copy-namespaces no-preserve</c>, and for <c>validate</c>.</summary>
 /// <remarks>Ported in part: copying without validation. Not ported: validation (strict, lax or by
-/// type, which need a schema), copying line numbers (XSLT), copying for XQuery Update, and
-/// export. The Java pulls copies as virtual copies (<c>VirtualCopy</c>); the port pulls them by
+/// type, which need a schema), copying line numbers (XSLT) and copying for XQuery Update, whose
+/// export flags are never set. The Java pulls copies as virtual copies (<c>VirtualCopy</c>); the port pulls them by
 /// pushing into a sequence, as the Java does when it validates, except that with
 /// <see cref="IsCopyAccumulators"/> it makes virtual copies, as the Java does.</remarks>
 public class CopyOf : Instruction
@@ -526,5 +527,50 @@ public class CopyOf : Instruction
                 return null;
             };
         }
+    }
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("copyOf", this);
+        if (_validation != Validation.Skip)
+        {
+            output.EmitAttribute("validation", Validation.Describe(_validation));
+        }
+        if (_schemaType is not null)
+        {
+            output.EmitAttribute("type", _schemaType.StructuredQName);
+        }
+        var fsb = new System.Text.StringBuilder(16);
+        if (IsDocumentOrElementRequired)
+        {
+            fsb.Append('p');
+        }
+        if (_rejectDuplicateAttributes)
+        {
+            fsb.Append('a');
+        }
+        if (_validating)
+        {
+            fsb.Append('v');
+        }
+        if (_isSchemaAware)
+        {
+            fsb.Append('s');
+        }
+        if (IsCopyNamespaces)
+        {
+            fsb.Append('c');
+        }
+        if (IsCopyAccumulators)
+        {
+            fsb.Append('m');
+        }
+        if (fsb.Length != 0)
+        {
+            output.EmitAttribute("flags", fsb.ToString());
+        }
+        Select.Export(output);
+        output.EndElement();
     }
 }

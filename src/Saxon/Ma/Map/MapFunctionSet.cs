@@ -21,8 +21,8 @@ namespace Saxon.Ma.Map;
 /// <remarks>
 /// <c>map:find</c>, which returns an array, comes with arrays. XPath 4.0's functions
 /// (<c>map:filter</c>, <c>map:build</c>, <c>map:entries</c> and so on) and record types aren't
-/// ported: 4.0 needs Saxon-PE. Export to SEF files (<c>exportAdditionalArguments</c>) and
-/// streaming (<c>getStreamerName</c>) aren't ported.
+/// ported: 4.0 needs Saxon-PE. Streaming
+/// (<c>getStreamerName</c>) isn't ported.
 /// </remarks>
 public sealed class MapFunctionSet : BuiltInFunctionSet
 {
@@ -450,6 +450,23 @@ public sealed class MapFunctionSet : BuiltInFunctionSet
                 }
             }
             return builder.GetCompletedMap(context);
+        }
+
+        /// <summary>With one argument, writes the default options as a second argument.</summary>
+        /// <param name="call">The call.</param>
+        /// <param name="output">Where to write.</param>
+        public override void ExportAdditionalArguments(SystemFunctionCall call, Trace.ExpressionPresenter output)
+        {
+            if (call is null)
+            {
+                throw new ArgumentNullException(nameof(call));
+            }
+            if (call.Arity == 1)
+            {
+                var options = new StringMapBuilder(2);
+                options.Put(new Str.Twine8("duplicates"), new StringValue("use-first"));
+                Literal.ExportValue(options.GetCompletedMap(), output);
+            }
         }
 
         /// <inheritdoc/>

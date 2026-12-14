@@ -7,6 +7,7 @@
 
 using Saxon.Event;
 using Saxon.Om;
+using Saxon.Trace;
 using Saxon.Trans;
 
 namespace Saxon.Expr.Instruct;
@@ -15,7 +16,6 @@ namespace Saxon.Expr.Instruct;
 /// The compiled form of the like-named <c>xsl:attribute-set</c> declarations of a package: a
 /// component whose body is a sequence of attribute instructions.
 /// </summary>
-/// <remarks>Export isn't ported.</remarks>
 public class AttributeSet : Actor
 {
     private StructuredQName? _attributeSetName;
@@ -70,4 +70,17 @@ public class AttributeSet : Actor
 
     /// <summary>The name of the attribute set.</summary>
     public StructuredQName ObjectName => _attributeSetName!;
+
+    /// <inheritdoc/>
+    public override void Export(ExpressionPresenter output)
+    {
+        output.StartElement("attributeSet");
+        output.EmitAttribute("name", ObjectName);
+        output.EmitAttribute("line", LineNumber);
+        output.EmitAttribute("module", SystemId);
+        output.EmitAttribute("slots", StackFrameMap!.NumberOfVariables);
+        output.EmitAttribute("binds", DeclaringComponent!.ComponentBindings.Count);
+        Body!.Export(output);
+        output.EndElement();
+    }
 }

@@ -7,6 +7,7 @@
 using Saxon.Expr.Instruct;
 using Saxon.Om;
 using Saxon.Pattern;
+using Saxon.Trace;
 
 namespace Saxon.Trans.Rules;
 
@@ -18,7 +19,7 @@ namespace Saxon.Trans.Rules;
 /// A rule manager made from a stylesheet package declares its modes in that package; one made
 /// from a configuration (for tests, and XQuery's use) declares them in none. Registering a rule
 /// takes the module's import precedences rather than the module.
-/// Not ported: the compiler information (<c>CompilerInfo</c>), streaming, and explaining.
+/// Not ported: the compiler information (<c>CompilerInfo</c>) and streaming.
 /// </remarks>
 public sealed class RuleManager
 {
@@ -147,6 +148,18 @@ public sealed class RuleManager
         foreach (var mode in _modes.Values)
         {
             mode.ActivePart.ResolveProperties(this);
+        }
+    }
+
+    /// <summary>Writes the template rules of every mode to an expression presenter.</summary>
+    /// <param name="presenter">The presenter.</param>
+    /// <exception cref="XPathException">The export fails.</exception>
+    public void ExplainTemplateRules(ExpressionPresenter presenter)
+    {
+        UnnamedMode.Explain(presenter);
+        foreach (var mode in _modes.Values)
+        {
+            mode.Explain(presenter);
         }
     }
 }

@@ -8,6 +8,7 @@ using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
 using Saxon.Lib;
+using Saxon.Trace;
 using Saxon.Trans;
 using Saxon.Type;
 
@@ -19,7 +20,7 @@ namespace Saxon.Functions;
 /// </summary>
 /// <remarks>
 /// Only the Unicode code point collation is available so far, so any other collation name
-/// gives FOCH0002. Exporting and importing the collation (for SEF files) isn't ported.
+/// gives FOCH0002. Importing the collation (loading SEF files) isn't ported.
 /// </remarks>
 public abstract class CollatingFunctionFixed : SystemFunction, IStatefulSystemFunction
 {
@@ -145,5 +146,14 @@ public abstract class CollatingFunctionFixed : SystemFunction, IStatefulSystemFu
             return fixedCopy;
         }
         throw new InvalidOperationException();
+    }
+
+    /// <inheritdoc/>
+    public override void ExportAttributes(ExpressionPresenter output)
+    {
+        if (_collationName != Lib.NamespaceConstant.CodepointCollationUri)
+        {
+            output.EmitAttribute("collation", _collationName);
+        }
     }
 }

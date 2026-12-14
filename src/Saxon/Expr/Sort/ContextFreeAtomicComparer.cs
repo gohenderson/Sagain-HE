@@ -30,4 +30,7 @@ public sealed class ContextFreeAtomicComparer : IAtomicComparer
 
     /// <inheritdoc/>
     public bool ComparesEqual(AtomicValue? a, AtomicValue? b) => a!.Equals(b);
+
+    /// <inheritdoc/>
+    public string Save() => "CAVC";
 }
