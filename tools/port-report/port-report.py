@@ -206,10 +206,8 @@ JAXP_REASONS = ("JAXP", "SAX", "StAX", "Java DOM")
 # folded into the classes that use them. A key ending "/" is a package.
 # None left: every feature Saxon-HE has is ported.
 MISSING: dict[str, str] = {}
-OPTIMIZATIONS = {
-    "net/sf/saxon/value/TextFragmentValue.java":
-        "A document node holding only text, which DocumentInstr makes for a text-only temporary tree",
-}
+# None left: every optimization Saxon-HE has is ported.
+OPTIMIZATIONS: dict[str, str] = {}
 
 
 # ---------------------------------------------------------------------------------------------

@@ -23,10 +23,9 @@ namespace Saxon.Expr.Instruct;
 
 /// <summary>An instruction that creates a document node: XQuery's <c>document {...}</c>, or
 /// <c>xsl:document</c>.</summary>
-/// <remarks>A text-only document (an XSLT temporary tree holding only text) is built as a tiny
-/// tree with one text node, where the Java uses its lighter <c>TextFragmentValue</c>; the
-/// result is the same (see ARCHITECTURE.md, "Differences"). Not ported: validation, which
-/// needs a schema; export.</remarks>
+/// <remarks>A text-only document (an XSLT temporary tree holding only text) is a
+/// <see cref="TextFragmentValue"/>, as in the Java. Not ported: validation, which needs a
+/// schema; export.</remarks>
 internal class DocumentInstr : ParentNodeConstructor
 {
     private readonly Statistics _treeStatistics = new();
@@ -169,27 +168,6 @@ internal class DocumentInstr : ParentNodeConstructor
 
     private sealed class DocumentInstrElaborator : PushElaborator
     {
-        // Java TextFragmentValue.makeTextFragment: a document node holding the text, if any.
-        private static INodeInfo MakeTextFragment(IXPathContext context, UnicodeString text, string? baseUri)
-        {
-            var controller = context.Controller ?? throw new NoDynamicContextException("No controller available");
-            var builder = new TinyBuilder(controller.MakePipelineConfiguration())
-            {
-                Durability = Durability.Temporary,
-                BaseUri = baseUri,
-            };
-            builder.SystemId = baseUri;
-            builder.Open();
-            builder.StartDocument(ReceiverOption.None);
-            if (text.Length != 0)
-            {
-                builder.Characters(text, Loc.None, ReceiverOption.None);
-            }
-            builder.EndDocument();
-            builder.Close();
-            return builder.CurrentRoot!;
-        }
-
         public override PushEvaluator ElaborateForPush()
         {
             var expr = (DocumentInstr)Expression;
@@ -232,7 +210,7 @@ internal class DocumentInstr : ParentNodeConstructor
             {
                 if (expr.ConstantText is { } text)
                 {
-                    return context => MakeTextFragment(context, text, staticBaseUri);
+                    return context => TextFragmentValue.MakeTextFragment(context.Configuration, text, staticBaseUri);
                 }
                 var textEval = expr.ContentExpression.MakeElaborator().ElaborateForPull();
                 return context =>
@@ -243,7 +221,7 @@ internal class DocumentInstr : ParentNodeConstructor
                     {
                         sb.Accept(item.UnicodeStringValue);
                     }
-                    return MakeTextFragment(context, sb.ToUnicodeString(), staticBaseUri);
+                    return TextFragmentValue.MakeTextFragment(context.Configuration, sb.ToUnicodeString(), staticBaseUri);
                 };
             }
             var contentEval = expr.ContentExpression.MakeElaborator().ElaborateForPush();

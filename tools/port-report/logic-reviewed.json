@@ -7028,11 +7028,11 @@
       "why": "Same logic: the port's names"
     },
     "DocumentInstr.DocumentInstrElaborator.elaborateForItem": {
-      "diff": "600e47ff01",
-      "why": "Same logic: a helper makes the text fragment; the pipe's XPath context is only for schema validation diagnostics (Saxon-EE)"
+      "diff": "10dcbb95e2",
+      "why": "Same logic: a text-only document is a TextFragmentValue, as in the Java; the C# returns from the text-only branch rather than using else; the pipe's XPath context is only for schema validation diagnostics (Saxon-EE)"
     },
     "DocumentInstr.DocumentInstrElaborator.elaborateForPush": {
-      "diff": "bc05fe4d87",
+      "diff": "361a270da8",
       "why": "Same logic: the document node is built and pushed the same way; the C# folds the Java's branches into one lambda"
     },
     "DocumentInstr.checkContentSequence": {
@@ -31604,6 +31604,48 @@
     "StringValue.withMetadata": {
       "diff": "2094cb9925",
       "why": "Same logic: ReferenceEquals for the identity test"
+    }
+  },
+  "net/sf/saxon/value/TextFragmentValue.java": {
+    "TextFragmentValue.TextFragmentTextNode.compareOrder": {
+      "diff": "773255b981",
+      "why": "Same logic: the if as a conditional expression"
+    },
+    "TextFragmentValue.TextFragmentTextNode.generateId": {
+      "diff": "42cd6d444c",
+      "why": "Same logic: the document number written invariantly"
+    },
+    "TextFragmentValue.TextFragmentTextNode.iterateAncestorOrSelfAxis": {
+      "diff": "6d563497d5",
+      "why": "Same logic: ArrayIterator.OfNodes is the generic ArrayIterator"
+    },
+    "TextFragmentValue.TextFragmentTextNode.saveLocation": {
+      "diff": "91fc9e282d",
+      "why": "Same logic: the node is its own location, as an expression-bodied member"
+    },
+    "TextFragmentValue.compareOrder": {
+      "diff": "11be50e99d",
+      "why": "Same logic: the if as a conditional expression"
+    },
+    "TextFragmentValue.generateId": {
+      "diff": "1938652c07",
+      "why": "Same logic: the document number written invariantly"
+    },
+    "TextFragmentValue.getRoot": {
+      "diff": "91fc9e282d",
+      "why": "Same logic: a property returning this node"
+    },
+    "TextFragmentValue.getRootNode": {
+      "diff": "91fc9e282d",
+      "why": "Same logic: a property returning this node"
+    },
+    "TextFragmentValue.getUnparsedEntityNames": {
+      "diff": "e99f8c96be",
+      "why": "Same logic: an empty enumerable for Collections.emptyIterator()"
+    },
+    "TextFragmentValue.saveLocation": {
+      "diff": "91fc9e282d",
+      "why": "Same logic: the node is its own location, as an expression-bodied member"
     }
   },
   "net/sf/saxon/value/TimeValue.java": {
