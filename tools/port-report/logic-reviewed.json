@@ -498,6 +498,132 @@
       "why": "Port gap fixed: a warning given a termination message by the error reporter stops the transformation (PortGapTests.AWarningWithATerminationMessageStopsTheTransformation)"
     }
   },
+  "net/sf/saxon/Gizmo.java": {
+    "Gizmo.Gizmo": {
+      "diff": "e775a8bbb3",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.Gizmo#2": {
+      "diff": "ac6a5d8623",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.addCommand": {
+      "diff": "74f2180e07",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.call": {
+      "diff": "f6e1557c30",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.copyNodes": {
+      "diff": "f50a72dd30",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.delete": {
+      "diff": "9d06e6928e",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.evaluateExpression": {
+      "diff": "b67b712ced",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.evaluateQuery": {
+      "diff": "acd80d5f44",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.executeCommands": {
+      "diff": "9b738805c5",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.executeTestCommand": {
+      "diff": "033ad335e4",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.getExpression": {
+      "diff": "ea888f4ae8",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.getQuery": {
+      "diff": "244ae5c97c",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.help": {
+      "diff": "c8eb6c1929",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.initSubCommands": {
+      "diff": "9dcac1b93b",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.initTalker": {
+      "diff": "083dfdd3a1",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.list": {
+      "diff": "53daba7d59",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.listOfSelectedItems": {
+      "diff": "af80f70b16",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.load": {
+      "diff": "840ebbccfe",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.main": {
+      "diff": "59c9b0bf19",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.namespace": {
+      "diff": "dbf586a300",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.needCurrentDoc": {
+      "diff": "4fbde1567d",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.rename": {
+      "diff": "b0231730b1",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.replace": {
+      "diff": "de1eb966c0",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.save": {
+      "diff": "ead7682c1e",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.saveCurrentDoc": {
+      "diff": "9f64843bd4",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.schema": {
+      "diff": "dc9493d423",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.set": {
+      "diff": "9ea2883023",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.show": {
+      "diff": "1e73a0eb3f",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.undo": {
+      "diff": "df5b543ed1",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.update": {
+      "diff": "bc6c1be126",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    },
+    "Gizmo.validate": {
+      "diff": "927e87273d",
+      "why": "Same steps in .NET idiom: System.exit is CommandExitException, Java I/O and PrintStream are TextReader/TextWriter, Java collections are .NET ones, the namespace declarations both constructors repeat are one method, and the String[] constructor chains to the one with an output writer; schema and validate fail as in Saxon-HE (no schema processor); bugs 153-155 fixed (SAXON-BUGS.md)"
+    }
+  },
   "net/sf/saxon/PreparedStylesheet.java": {
     "PreparedStylesheet.PreparedStylesheet": {
       "diff": "721dbba77b",
@@ -13130,6 +13256,38 @@
       "why": "Same logic: the Java constructor calls init(), whose registrations the C# constructor holds inline"
     }
   },
+  "net/sf/saxon/gizmo/DefaultTalker.java": {
+    "DefaultTalker.DefaultTalker": {
+      "diff": "a95a572374",
+      "why": "Same logic: Scanner and PrintStream become TextReader and TextWriter, String.trim is JavaTrim, and the no-argument constructor chains to the console one where the Java drops the talker it makes (SAXON-BUGS.md 152)"
+    },
+    "DefaultTalker.DefaultTalker#2": {
+      "diff": "0853b4db51",
+      "why": "Same logic: Scanner and PrintStream become TextReader and TextWriter, String.trim is JavaTrim, and the no-argument constructor chains to the console one where the Java drops the talker it makes (SAXON-BUGS.md 152)"
+    },
+    "DefaultTalker.exchange": {
+      "diff": "703e19cb2c",
+      "why": "Same logic: Scanner and PrintStream become TextReader and TextWriter, String.trim is JavaTrim, and the no-argument constructor chains to the console one where the Java drops the talker it makes (SAXON-BUGS.md 152)"
+    }
+  },
+  "net/sf/saxon/gizmo/JLine2Talker.java": {
+    "JLine2Talker.XPathCompleter.XPathCompleter": {
+      "diff": "0628f1aeea",
+      "why": "JLine's ConsoleReader is ConsoleTalker's own line editor on System.Console (prompt, history, completion); System.exit(0) at end of input is CommandExitException(0); the DEBUG logging (a false constant) isn't kept; tailSet over the sorted strings is a walk from the first string not below the word"
+    },
+    "JLine2Talker.XPathCompleter.complete": {
+      "diff": "dd1e12a1db",
+      "why": "JLine's ConsoleReader is ConsoleTalker's own line editor on System.Console (prompt, history, completion); System.exit(0) at end of input is CommandExitException(0); the DEBUG logging (a false constant) isn't kept; tailSet over the sorted strings is a walk from the first string not below the word"
+    },
+    "JLine2Talker.exchange": {
+      "diff": "ab4051328f",
+      "why": "JLine's ConsoleReader is ConsoleTalker's own line editor on System.Console (prompt, history, completion); System.exit(0) at end of input is CommandExitException(0); the DEBUG logging (a false constant) isn't kept; tailSet over the sorted strings is a walk from the first string not below the word"
+    },
+    "JLine2Talker.setAutoCompletion": {
+      "diff": "9c8b4e1866",
+      "why": "JLine's ConsoleReader is ConsoleTalker's own line editor on System.Console (prompt, history, completion); System.exit(0) at end of input is CommandExitException(0); the DEBUG logging (a false constant) isn't kept; tailSet over the sorted strings is a walk from the first string not below the word"
+    }
+  },
   "net/sf/saxon/java/JavaCollationFactory.java": {
     "JavaCollationFactory.makeCollation": {
       "diff": "81e1e8025f",
@@ -17182,12 +17340,16 @@
       "why": "Same logic: SerializerFactory.newSequenceWrapper just makes a SequenceWrapper"
     },
     "QueryResult.serialize": {
-      "diff": "0ecdc470dc",
-      "why": "Pairing: the Java's convenience overload is matched to the C# one holding the body"
+      "diff": "bd2647647a",
+      "why": "Pairing: the Java's three serialize overloads are matched across the C# ones; the C# Serialize(INodeInfo) is the Java's serialize(NodeInfo), with SerializationProperties and a Unicode writer for Properties and a StreamResult, and the other two do the same as the Java's"
     },
     "QueryResult.serialize#2": {
       "diff": "adb9178dae",
       "why": "Same logic: the configuration read inline"
+    },
+    "QueryResult.serialize#3": {
+      "diff": "acf6537435",
+      "why": "Pairing: the Java's three serialize overloads are matched across the C# ones; the C# Serialize(INodeInfo) is the Java's serialize(NodeInfo), with SerializationProperties and a Unicode writer for Properties and a StreamResult, and the other two do the same as the Java's"
     },
     "QueryResult.serializeSequence": {
       "diff": "2e8e15facc",

@@ -1,0 +1,48 @@
+show //b
+list //b
+paths
+show count(//*)
+show map{'a':1}
+set v = //c
+show $v
+set n := 3
+show $n + 1
+rename //c as 'd'
+show /
+undo
+show /
+delete //b[1]
+show /
+strip
+show /
+update //d with 'new'
+update //c with 'new'
+show /
+prefix /r with <first/>
+suffix /r with <last/>
+precede //last with 'x'
+follow //first with <after/>
+show /
+prefix /r with attribute q {'1'}
+show /r/@*!string()
+replace //first with <one/>, <two/>
+show /
+namespace q urn:q
+show namespace-uri-for-prefix('q', /r) 
+help delete
+help
+list //nothing
+copy //c
+show /
+set . = //c
+show /
+transform /tmp/gz/style.xsl
+show /
+undo
+show /
+undo
+show /
+save /tmp/gz/out.xml indent=yes
+show doc("/tmp/gz/out.xml")
+quit
+show 1

@@ -3527,6 +3527,49 @@ Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   message comes again, with a stack trace, as a fatal error (105); the port rethrows it, as
   `Query` does.
 
+### Gizmo (`Gizmo`, `gizmo.Talker`, `gizmo.DefaultTalker`, `gizmo.JLine2Talker`)
+
+Ported: Gizmo, Saxon's interactive tool for looking at and editing a document with XPath, as
+`Saxon.Cmd.Gizmo` (internal, beside `Transform` and `Query`), with every command (`call`,
+`copy`, `delete`, `follow`, `help`, `list`, `load`, `namespace`, `paths`, `precede`, `prefix`,
+`quit`, `rename`, `replace`, `save`, `schema`, `set`, `show`, `strip`, `suffix`, `transform`,
+`undo`, `update`, `validate`), `executeTestCommand`, and the talkers in `Saxon.Gizmo`: `ITalker`,
+`DefaultTalker` and `ConsoleTalker`. `sagain gizmo [-s:source] [-q:script]` runs it.
+
+Differences:
+
+- `ConsoleTalker` takes the place of `JLine2Talker`: JLine is a Java terminal library, and .NET's
+  `Console` does what Gizmo uses it for. It has the same `/>` prompt, history (up and down
+  arrows), and tab completion with the same `XPathCompleter` (XPath's keywords and axes, then the
+  loaded document's element and attribute names, and file names after `load`, `save`, `transform` and `schema`, as
+  JLine's `FileNameCompleter` gives them). When input is redirected it reads plain lines.
+  `initTalker` uses it where the Java uses `JLine2Talker`, and the Java's fallback to
+  `DefaultTalker` when JLine can't be loaded isn't needed.
+- `schema` and `validate` end with "Schema processing is not supported in this Saxon
+  configuration", as the Java's do in Saxon-HE, where loading a schema needs Saxon-EE.
+- `transform` compiles the stylesheet with the port's compiler, as `Transform` does.
+- Where the Java calls `System.exit` (end of input, `quit`, and an error in a script) the port
+  throws `CommandExitException`, which `sagain` turns into the exit code, as for `Transform` and
+  `Query`. New in the port: `Gizmo(string[], TextWriter)`, so a test can read the output.
+- A file name starting `~` starts in the user's home directory, which goes in as it is: the
+  Java's `replaceFirst("^~", home)` reads a backslash or `$` in the home directory as an escape,
+  so a Windows path such as `C:\Users\me` would lose its backslashes.
+- `QueryResult.Serialize(INodeInfo)`, which Gizmo uses for `show`, is ported with it.
+
+Checked against the Java: `GizmoTests.AScriptGivesWhatTheJavaGives` runs the script in
+`tests/Saxon.Tests/Cmd/GizmoReference` and expects what the Java's Gizmo printed for it.
+
+Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
+
+- `DefaultTalker()` makes a talker on the console and drops it, so the first exchange fails
+  with a `NullPointerException` (152).
+- An unknown command in a script is reported as `"Unknown command " + cmd + "`, the code's
+  text, not the command's name (153).
+- Replacing an attribute asks for its parent after removing it, so it fails with a
+  `NullPointerException` (154).
+- The no-argument constructor asks for XPath 4.0 without a licence check, so it always fails in
+  Saxon-HE (155).
+
 ### Stack-trace diagnostics (`lib.StandardDiagnostics`, `value.LazyString`, `trace.ContextStack*`)
 
 Ported: `StandardDiagnostics` (location text, instruction names, the stack trace, word-wrapping

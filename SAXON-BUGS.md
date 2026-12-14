@@ -168,6 +168,10 @@ a test (CLAUDE.md).
 | 149 | `trans/PackageLoaderHE` (`ufCall`) | Ignores the `tailCall` attribute, so a loaded function's tail calls aren't tail calls and deep tail recursion fails with SXLM0001 | [#242] | No |
 | 150 | `trans/PackageLoaderHE` (`curriedFunc`) | Makes the curried function with no map of its placeholders (`null`, marked "TODO: FIXME"), so using it fails with a `NullPointerException` | [#242] | No |
 | 151 | `expr/CompareToIntegerConstant` (elaborator) | Compares a double or float with `Double.compare`, so `-0.0 eq 0` is false (`effectiveBooleanValue` says true) | [#253] | No |
+| 152 | `gizmo/DefaultTalker()` | Makes a talker on the console and drops it, so its own fields stay null and the first `exchange` fails with a `NullPointerException` | [#255] | No |
+| 153 | `Gizmo.executeCommands`, `executeTestCommand` | The message for an unknown command is the literal text `"Unknown command " + cmd + "`, quotes and all, in place of the command's name | [#255] | No |
+| 154 | `Gizmo.replace` | Replacing an attribute removes it and then asks for its parent, which it no longer has, so it fails with a `NullPointerException`; a missing `break` would then fall into "Cannot replace a namespace node" | [#255] | No |
+| 155 | `Gizmo()` | Asks for XPath 4.0 syntax without the licence check the main constructor makes, so in Saxon-HE it always fails with a `LicenseException` | [#255] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -2592,6 +2596,63 @@ changes linked trees through the API.
 - **Test:** `SaxonCsWrapTests.UnparsedEntitiesOfDomsAreNamed`.
 - **Reported to Saxonica:** no.
 
+## Gizmo (`net.sf.saxon.Gizmo`, `net.sf.saxon.gizmo`)
+
+### 152. `DefaultTalker()` drops the talker it makes
+
+- **Java:** `gizmo/DefaultTalker.java`, `DefaultTalker()`, lines 20-22.
+- **What goes wrong:** the no-argument constructor says `new DefaultTalker(System.in, System.out);`
+  where it means `this(System.in, System.out);`, so the new object is thrown away and this one's
+  `in` and `output` stay null. The first `exchange` fails with a `NullPointerException` ("Cannot
+  invoke \"java.io.PrintStream.println(String)\" because \"this.output\" is null"). Gizmo
+  falls back to this talker when JLine can't be loaded, so Gizmo can't be used at all then.
+- **Confirmed:** on the Java reference build, by a throwaway program that called
+  `new DefaultTalker().exchange("Question?")`.
+- **Port:** the constructor chains to `DefaultTalker(Console.In, Console.Out)`.
+- **Test:** `GizmoTests.TheDefaultTalkerTalksOnTheConsole`.
+- **Reported to Saxonica:** no.
+
+### 153. Gizmo names an unknown command `" + cmd + "`
+
+- **Java:** `Gizmo.java`, `executeCommands()` line 378 and `executeTestCommand()` line 305.
+- **What goes wrong:** the message is written as one string literal,
+  `"\"Unknown command \" + cmd + \""`, so a script with an unknown command `frob` reports
+  `no_error_code: "Unknown command " + cmd + "` and never says which command it was. (The
+  interactive message, line 375, is right.)
+- **Confirmed:** on the Java reference build, by running `Gizmo -q:script` with a script whose
+  second line is `frob`.
+- **Port:** the message is `Unknown command frob`.
+- **Test:** `GizmoTests.AnUnknownCommandInAScriptIsNamedAndEndsGizmo`.
+- **Reported to Saxonica:** no.
+
+### 154. `Gizmo.replace` can't replace an attribute
+
+- **Java:** `Gizmo.java`, `replace()`, lines 687-698.
+- **What goes wrong:** for an attribute it calls `target.getParent()` after
+  `removeAttribute(target)`, when the attribute no longer has a parent, so `replace //@a with
+  attribute{'b'}{1}` fails with a `NullPointerException` at line 693. Without that, the case has
+  no `break`, so it would go on to the namespace case and fail with "Cannot replace a namespace
+  node".
+- **Confirmed:** on the Java reference build, by running `Gizmo -q:script` on a document with an
+  attribute and a script that replaces it.
+- **Port:** takes the parent before removing the attribute, adds the new one to it, and breaks.
+- **Test:** `GizmoTests.AnAttributeCanBeReplaced`.
+- **Reported to Saxonica:** no.
+
+### 155. The no-argument `Gizmo()` always fails in Saxon-HE
+
+- **Java:** `Gizmo.java`, `Gizmo()`, lines 245-251.
+- **What goes wrong:** it sets `ALLOW_SYNTAX_EXTENSIONS` (XPath 4.0) unconditionally, which a
+  Saxon-HE configuration refuses with `LicenseException` "Requested feature (XQuery 4.0) requires
+  Saxon-PE". The main constructor, `Gizmo(String[])`, first checks
+  `isLicensedFeature(ENTERPRISE_XQUERY)`; this one, meant for tests, doesn't, so it can't be used
+  in Saxon-HE.
+- **Confirmed:** on the Java reference build, by a throwaway program that called `new Gizmo()`.
+- **Port:** makes the same check as the main constructor, so Saxon-HE gets XPath 3.1.
+- **Test:** `GizmoTests.ACalledScriptRunsItsCommands` (and the other tests that start from a
+  document).
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -2681,3 +2742,4 @@ owner of this repository.
 [#240]: https://github.com/gohenderson/Sagain-HE/pull/240
 [#242]: https://github.com/gohenderson/Sagain-HE/pull/242
 [#253]: https://github.com/gohenderson/Sagain-HE/pull/253
+[#255]: https://github.com/gohenderson/Sagain-HE/pull/255
