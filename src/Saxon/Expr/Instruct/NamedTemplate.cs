@@ -75,8 +75,17 @@ public class NamedTemplate : Actor, Trace.ITraceableComponent
     /// <summary>The details of a parameter, or null if there's no parameter of that name.</summary>
     /// <param name="id">The parameter's name.</param>
     /// <returns>The details, or null.</returns>
-    public LocalParamInfo? GetLocalParamInfo(StructuredQName id) =>
-        LocalParamDetails.FirstOrDefault(lp => lp.Name.Equals(id));
+    public LocalParamInfo? GetLocalParamInfo(StructuredQName id)
+    {
+        foreach (var lp in LocalParamDetails)
+        {
+            if (lp.Name.Equals(id))
+            {
+                return lp;
+            }
+        }
+        return null;
+    }
 
     /// <summary>
     /// Evaluates the template's body, writing its result to an outputter, and may return a tail

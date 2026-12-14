@@ -17,7 +17,22 @@ internal sealed class CompositeAtomicKey : IEquatable<CompositeAtomicKey>
     public CompositeAtomicKey(List<IAtomicMatchKey> keys) => _keys = keys;
 
     /// <inheritdoc/>
-    public bool Equals(CompositeAtomicKey? other) => other is not null && _keys.SequenceEqual(other._keys);
+    public bool Equals(CompositeAtomicKey? other)
+    {
+        // The Java's List.equals: the same size, and equal keys at each position.
+        if (other is null || _keys.Count != other._keys.Count)
+        {
+            return false;
+        }
+        for (var i = 0; i < _keys.Count; i++)
+        {
+            if (!Equals(_keys[i], other._keys[i]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => Equals(obj as CompositeAtomicKey);

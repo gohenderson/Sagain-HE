@@ -155,7 +155,14 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
     public virtual void SetParameterDefinitions(UserFunctionParameter[] parameters)
     {
         _parameterDefinitions = parameters ?? throw new ArgumentNullException(nameof(parameters));
-        MinimumArity = parameters.Count(p => p.IsRequired);
+        MinimumArity = 0;
+        foreach (var param in parameters)
+        {
+            if (param.IsRequired)
+            {
+                MinimumArity++;
+            }
+        }
     }
 
     /// <summary>How far calls of an XSLT function may be merged (its <c>new-each-time</c> attribute) (Java <c>Determinism</c>, the name of the property here).</summary>
@@ -178,7 +185,18 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
     public int MinimumArity { get; private set; }
 
     /// <summary>The parameters' names.</summary>
-    public StructuredQName[] ParameterNames => _parameterDefinitions.Select(p => p.VariableQName).ToArray();
+    public StructuredQName[] ParameterNames
+    {
+        get
+        {
+            var names = new StructuredQName[_parameterDefinitions.Length];
+            for (var i = 0; i < names.Length; i++)
+            {
+                names[i] = _parameterDefinitions[i].VariableQName;
+            }
+            return names;
+        }
+    }
 
     /// <summary>Sets the declared result type.</summary>
     /// <param name="resultType">The type.</param>
@@ -204,8 +222,21 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
         }
     }
 
-    private static bool ContainsUserFunctionCalls(Expression exp) =>
-        exp is UserFunctionCall || exp.Operands().Any(o => ContainsUserFunctionCalls(o.ChildExpression));
+    private static bool ContainsUserFunctionCalls(Expression exp)
+    {
+        if (exp is UserFunctionCall)
+        {
+            return true;
+        }
+        foreach (var o in exp.Operands())
+        {
+            if (ContainsUserFunctionCalls(o.ChildExpression))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <summary>The declared result type.</summary>
     public SequenceType DeclaredResultType => _declaredResultType;

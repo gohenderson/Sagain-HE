@@ -58,7 +58,7 @@ internal sealed class EmptyAttributeMap : IAttributeMap
     public List<AttributeInfo> AsList() => new(0);
 
     /// <summary>Enumerates nothing.</summary>
-    public IEnumerator<AttributeInfo> GetEnumerator() => Enumerable.Empty<AttributeInfo>().GetEnumerator();
+    public IEnumerator<AttributeInfo> GetEnumerator() => ((IEnumerable<AttributeInfo>)Array.Empty<AttributeInfo>()).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

@@ -109,7 +109,19 @@ public abstract class ParentNodeImpl : NodeImpl
         }
         else
         {
-            return ((NodeImpl[])_children).Where(n => filter.Test(n));
+            return Filtered((NodeImpl[])_children, filter);
+        }
+    }
+
+    // The nodes that satisfy the filter, lazily (the Java's IterableUsingIteratorSupplier).
+    private static IEnumerable<INodeInfo> Filtered(NodeImpl[] nodeArray, INodePredicate filter)
+    {
+        foreach (var n in nodeArray)
+        {
+            if (filter.Test(n))
+            {
+                yield return n;
+            }
         }
     }
 

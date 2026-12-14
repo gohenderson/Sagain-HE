@@ -439,7 +439,7 @@ public partial class Configuration
                 else
                 {
                     var s = RequireString(name, value);
-                    if (s.Length > 0 && s.All(c => c is >= '0' and <= '9'))
+                    if (IsAsciiDigits(s, 0))
                     {
                         OptimizerOptions = s == "0" ? new OptimizerOptions(0) : OptimizerOptions.FullEeOptimization.Intersect(PermittedOptimizerOptions);
                     }
@@ -904,6 +904,23 @@ public partial class Configuration
         }
     }
 
+    // Whether s holds one or more ASCII digits from start to its end (the Java's s.matches("[0-9]+")).
+    private static bool IsAsciiDigits(string s, int start)
+    {
+        if (start >= s.Length)
+        {
+            return false;
+        }
+        for (var i = start; i < s.Length; i++)
+        {
+            if (s[i] is < '0' or > '9')
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /// <summary>An integer feature's value: an integer, or a string that is one (Java <c>requireInteger</c>).</summary>
     /// <param name="propertyName">The feature's name, for the message.</param>
     /// <param name="value">The value.</param>
@@ -917,7 +934,7 @@ public partial class Configuration
             case string s:
                 // As Java's Integer.parseInt: an optional sign and ASCII digits.
                 if (int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n)
-                    && s.Length > 0 && s.Skip(s[0] is '+' or '-' ? 1 : 0).All(c => c is >= '0' and <= '9'))
+                    && s.Length > 0 && IsAsciiDigits(s, s[0] is '+' or '-' ? 1 : 0))
                 {
                     return n;
                 }

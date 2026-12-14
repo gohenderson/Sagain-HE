@@ -97,9 +97,9 @@ public class NamespaceMap : INamespaceBindingSet, INamespaceResolver, IEquatable
         {
             throw new ArgumentNullException(nameof(bindings));
         }
-        var bindingArray = bindings.ToArray();
+        var bindingArray = new List<NamespaceBinding>(bindings).ToArray();
         // A stable sort, as Java's Arrays.sort of objects is, so the last binding of a prefix stays last.
-        bindingArray = [.. bindingArray.OrderBy(b => b.Prefix, StringComparer.Ordinal)];
+        bindingArray = Functions.SortBy.StableSort(bindingArray, (a, b) => string.CompareOrdinal(a.Prefix, b.Prefix));
         var prefixes = new List<string>(bindingArray.Length);
         var uris = new List<NamespaceUri>(bindingArray.Length);
         foreach (var binding in bindingArray)

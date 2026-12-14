@@ -44,9 +44,13 @@ internal class GroupByClause(Configuration config) : Clause
         {
             Location = Location,
             PackageData = PackageData,
-            _bindings = _bindings.Select(b => b.Copy()).ToArray(),
-            _stringCollators = _stringCollators,
+            _bindings = new LocalVariableBinding[_bindings.Length],
         };
+        for (var i = 0; i < _bindings.Length; i++)
+        {
+            g2._bindings[i] = _bindings[i].Copy();
+        }
+        g2._stringCollators = _stringCollators;
         g2.InitRetainedTupleExpression(flwor, (TupleExpression)RetainedTupleExpression.Copy(rebindings));
         g2.InitGroupingTupleExpression(flwor, (TupleExpression)GroupingTupleExpression.Copy(rebindings));
         return g2;
@@ -70,7 +74,11 @@ internal class GroupByClause(Configuration config) : Clause
     {
         // Drops the retained variables that nothing after the clause refers to.
         var list = new List<LocalVariableBinding>(_bindings);
-        var retainingExpr = RetainedTupleExpression.Operands().Select(o => (LocalVariableReference)o.ChildExpression).ToList();
+        var retainingExpr = new List<LocalVariableReference>();
+        foreach (var o in RetainedTupleExpression.Operands())
+        {
+            retainingExpr.Add((LocalVariableReference)o.ChildExpression);
+        }
         var groupingSize = GroupingTupleExpression.Size;
         for (var i = list.Count - 1; i >= groupingSize; i--)
         {

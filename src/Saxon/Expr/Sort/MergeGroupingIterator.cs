@@ -85,7 +85,7 @@ public sealed class MergeGroupingIterator : IGroupIterator, ILookaheadIterator, 
                     var keys = nextCandidate.SortKeyValues;
                     throw new XPathException(
                         "Merge input for source " + source + " is not ordered according to merge key, detected at key value: " +
-                        "[" + string.Join(", ", keys.Select(k => k.ToString())) + "]", "XTDE2220");
+                        "[" + string.Join(", ", keys) + "]", "XTDE2220");
                 }
                 else
                 {

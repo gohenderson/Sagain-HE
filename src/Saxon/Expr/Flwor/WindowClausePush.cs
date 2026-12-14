@@ -114,7 +114,7 @@ internal sealed class WindowClausePush(IOutputter outputter, TuplePush destinati
             }
         }
         // now despatch any remaining windows that are finished or that auto-close
-        foreach (var w in _currentWindows.ToList())
+        foreach (var w in new List<WindowClause.Window>(_currentWindows))
         {
             if (w.IsFinished)
             {

@@ -129,13 +129,26 @@ internal abstract class AbstractTraceListener : ITraceListener
         {
             throw new ArgumentNullException(nameof(properties));
         }
-        var list = properties.ToList();
+        var list = new List<KeyValuePair<string, T>>(properties);
         var buckets = 16;
         while (list.Count > buckets * 3 / 4)
         {
             buckets *= 2;
         }
-        return list.OrderBy(e => JavaBucket(e.Key, buckets));
+        var table = new List<KeyValuePair<string, T>>?[buckets];
+        foreach (var e in list)
+        {
+            (table[JavaBucket(e.Key, buckets)] ??= []).Add(e);
+        }
+        var ordered = new List<KeyValuePair<string, T>>(list.Count);
+        foreach (var bucket in table)
+        {
+            if (bucket is not null)
+            {
+                ordered.AddRange(bucket);
+            }
+        }
+        return ordered;
     }
 
     private static int JavaBucket(string key, int buckets)

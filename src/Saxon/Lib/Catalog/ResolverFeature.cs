@@ -86,7 +86,12 @@ internal static class ResolverFeatures
         new("http://xmlresolver.org/feature/fix-windows-system-identifiers", false);
 
     /// <summary>All the features, by name.</summary>
-    public static IReadOnlyDictionary<string, ResolverFeature> ByName { get; } =
-        new ResolverFeature[] { CatalogFiles, PreferPublic, UriForSystem, MergeHttps, FixWindowsSystemIdentifiers }
-            .ToDictionary(f => f.Name, StringComparer.Ordinal);
+    public static IReadOnlyDictionary<string, ResolverFeature> ByName { get; } = new Dictionary<string, ResolverFeature>(StringComparer.Ordinal)
+    {
+        [CatalogFiles.Name] = CatalogFiles,
+        [PreferPublic.Name] = PreferPublic,
+        [UriForSystem.Name] = UriForSystem,
+        [MergeHttps.Name] = MergeHttps,
+        [FixWindowsSystemIdentifiers.Name] = FixWindowsSystemIdentifiers,
+    };
 }

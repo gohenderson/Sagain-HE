@@ -128,12 +128,31 @@ public class Executable
         {
             return topModule;
         }
-        return GetQueryLibraryModules().FirstOrDefault(m => m.SystemId is { } uri && uri == systemId);
+        foreach (var sqc in GetQueryLibraryModules())
+        {
+            var uri = sqc.SystemId;
+            if (uri is not null && uri == systemId)
+            {
+                return sqc;
+            }
+        }
+        return null;
     }
 
     /// <summary>All the library modules.</summary>
-    public IReadOnlyList<QueryModule> GetQueryLibraryModules() =>
-        _queryLibraryModules is null ? [] : _queryLibraryModules.Values.SelectMany(l => l).ToList();
+    public IReadOnlyList<QueryModule> GetQueryLibraryModules()
+    {
+        if (_queryLibraryModules is null)
+        {
+            return [];
+        }
+        var modules = new List<QueryModule>();
+        foreach (var queryModules in _queryLibraryModules.Values)
+        {
+            modules.AddRange(queryModules);
+        }
+        return modules;
+    }
 
     /// <summary>Records that a module location hint has been processed.</summary>
     /// <param name="uri">The location hint.</param>

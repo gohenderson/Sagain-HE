@@ -389,7 +389,21 @@ internal class LetExpression : Assignation
     // Whether every reference to the variable uses its value by atomizing it or taking its string
     // value (not, say, by testing whether a node exists or taking its effective boolean value).
     // False may mean "not known".
-    private bool AllReferencesAreFlattened() => ReferenceList is { } references && references.All(r => r.IsFlattened);
+    private bool AllReferencesAreFlattened()
+    {
+        if (ReferenceList is { } references)
+        {
+            foreach (var r in references)
+            {
+                if (!r.IsFlattened)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
 
     /// <inheritdoc/>
     public override bool IsVacuousExpression => Action.IsVacuousExpression;

@@ -709,7 +709,16 @@ internal class MergeInstr : Instruction
             }
             if (mergeSource.Accumulators is { Count: > 0 })
             {
-                output.EmitAttribute("accum", string.Join(" ", mergeSource.Accumulators.Select(acc => acc.AccumulatorName!.EQName)));
+                var fsb = new System.Text.StringBuilder(256);
+                foreach (var acc in mergeSource.Accumulators)
+                {
+                    if (fsb.Length != 0)
+                    {
+                        fsb.Append(' ');
+                    }
+                    fsb.Append(acc.AccumulatorName!.EQName);
+                }
+                output.EmitAttribute("accum", fsb.ToString());
             }
             if (mergeSource.Streamable)
             {

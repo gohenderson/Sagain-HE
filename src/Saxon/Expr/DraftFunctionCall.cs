@@ -36,8 +36,12 @@ internal class DraftFunctionCall : DraftExpression
     {
         _lexicalName = lexicalName ?? throw new ArgumentNullException(nameof(lexicalName));
         _queryModule = queryModule ?? throw new ArgumentNullException(nameof(queryModule));
-        _operanda = (arguments ?? throw new ArgumentNullException(nameof(arguments)))
-            .Select(arg => new Operand(this, arg, OperandRole.Navigate)).ToArray();
+        _operanda = new Operand[(arguments ?? throw new ArgumentNullException(nameof(arguments))).Length];
+        var i = 0;
+        foreach (var arg in arguments)
+        {
+            _operanda[i++] = new Operand(this, arg, OperandRole.Navigate);
+        }
     }
 
     /// <inheritdoc/>
@@ -50,10 +54,27 @@ internal class DraftFunctionCall : DraftExpression
     public override bool IsUpdatingExpression => false; // we don't actually know yet
 
     /// <inheritdoc/>
-    public override Expression Copy(RebindingMap rebindings) =>
-        new DraftFunctionCall(_lexicalName, _queryModule, _operanda.Select(o => o.ChildExpression.Copy(rebindings)).ToArray());
+    public override Expression Copy(RebindingMap rebindings)
+    {
+        var a2 = new Expression[_operanda.Length];
+        var i = 0;
+        foreach (var operand in _operanda)
+        {
+            a2[i++] = operand.ChildExpression.Copy(rebindings);
+        }
+        return new DraftFunctionCall(_lexicalName, _queryModule, a2);
+    }
 
-    private Expression[] GetArguments() => _operanda.Select(o => o.ChildExpression).ToArray();
+    private Expression[] GetArguments()
+    {
+        var a2 = new Expression[_operanda.Length];
+        var i = 0;
+        foreach (var operand in _operanda)
+        {
+            a2[i++] = operand.ChildExpression;
+        }
+        return a2;
+    }
 
     /// <inheritdoc/>
     protected override int ComputeCardinality() => StaticProperty.AllowsZeroOrMore;
@@ -168,7 +189,17 @@ internal class DraftFunctionCall : DraftExpression
         return exp;
     }
 
-    private bool HasPlaceholders() => _operanda.Any(op => op.ChildExpression is PlaceHolder);
+    private bool HasPlaceholders()
+    {
+        foreach (var op in _operanda)
+        {
+            if (op.ChildExpression is PlaceHolder)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <inheritdoc/>
     public override void Export(ExpressionPresenter output) => throw CannotExecute();

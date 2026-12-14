@@ -237,8 +237,19 @@ internal class WindowClause : Clause
     }
 
     /// <inheritdoc/>
-    public override LocalVariableBinding[] RangeVariables =>
-        [.. Z.IntHashMapOrder.Order(_windowVars, 10).Select(e => e.Value)];
+    public override LocalVariableBinding[] RangeVariables
+    {
+        get
+        {
+            var vars = new LocalVariableBinding[_windowVars.Count];
+            var i = 0;
+            foreach (var binding in Z.IntHashMapOrder.Order(_windowVars, 10))
+            {
+                vars[i++] = binding.Value;
+            }
+            return vars;
+        }
+    }
 
     /// <summary>Sets the start variables for an item and tests the start condition.</summary>
     /// <param name="previous">The item before, or null.</param>

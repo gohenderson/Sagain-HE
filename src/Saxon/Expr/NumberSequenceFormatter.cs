@@ -146,7 +146,17 @@ internal class NumberSequenceFormatter : Expression
 
     private static bool IsFixed(Operand? op) => op is null || op.ChildExpression is Literal;
 
-    private bool HasFixedOperands() => Operands().All(IsFixed);
+    private bool HasFixedOperands()
+    {
+        foreach (var o in Operands())
+        {
+            if (!IsFixed(o))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /// <inheritdoc/>
     public override Expression Optimize(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
@@ -201,7 +211,7 @@ internal class NumberSequenceFormatter : Expression
     public IList<int> ParseStartAtValue(string value)
     {
         var list = new List<int>();
-        var tokens = JavaWhitespace.Split(value ?? throw new ArgumentNullException(nameof(value))).ToList();
+        var tokens = new List<string>(JavaWhitespace.Split(value ?? throw new ArgumentNullException(nameof(value))));
         // Java's split drops trailing empty strings
         while (tokens.Count > 1 && tokens[tokens.Count - 1].Length == 0)
         {

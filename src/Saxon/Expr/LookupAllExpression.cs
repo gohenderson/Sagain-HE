@@ -102,8 +102,12 @@ internal class LookupAllExpression : UnaryExpression
         // to (A, B, C).
         if (BaseExpression is SquareArrayConstructor)
         {
-            var children = BaseExpression.Operands().Select(o => o.ChildExpression.Copy(new RebindingMap())).ToArray();
-            var block = new Block(children);
+            var children = new List<Expression>();
+            foreach (var o in BaseExpression.Operands())
+            {
+                children.Add(o.ChildExpression.Copy(new RebindingMap()));
+            }
+            var block = new Block(children.ToArray());
             ExpressionTool.CopyLocationInfo(this, block);
             return block;
         }
@@ -152,12 +156,21 @@ internal class LookupAllExpression : UnaryExpression
             return context => new MappingIterator(baseEval(context), item => item switch
             {
                 ArrayItem array => MembersIterator(array.Members()),
-                MapItem map => MembersIterator(map.KeyValuePairs().Select(kvp => kvp.Value)),
+                MapItem map => MembersIterator(MapValues(map)),
                 _ => throw new XPathException("Left-hand operand of lookup operator `?` must be a map or array", "XPTY0004").AsTypeError(),
             });
         }
 
         private static ValuesIterator MembersIterator(IEnumerable<IGroundedValue> values) => new(values.GetEnumerator());
+
+        // The values of a map's entries, in order (the Java's MapEntriesIterator, then each entry's value).
+        private static IEnumerable<IGroundedValue> MapValues(MapItem map)
+        {
+            foreach (var kvp in map.KeyValuePairs())
+            {
+                yield return kvp.Value;
+            }
+        }
 
         /// <summary>The items of a series of values, in order.</summary>
         private sealed class ValuesIterator(IEnumerator<IGroundedValue> values) : ISequenceIterator

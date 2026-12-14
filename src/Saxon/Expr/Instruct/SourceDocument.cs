@@ -214,7 +214,16 @@ internal class SourceDocument : Instruction
         output.EmitAttribute("flags", flags);
         if (Accumulators is { Count: > 0 })
         {
-            output.EmitAttribute("accum", string.Join(" ", Accumulators.Select(acc => acc.AccumulatorName!.EQName)));
+            var fsb = new System.Text.StringBuilder(256);
+            foreach (var acc in Accumulators)
+            {
+                if (fsb.Length != 0)
+                {
+                    fsb.Append(' ');
+                }
+                fsb.Append(acc.AccumulatorName!.EQName);
+            }
+            output.EmitAttribute("accum", fsb.ToString());
         }
         output.SetChildRole("href");
         _hrefOp.ChildExpression.Export(output);

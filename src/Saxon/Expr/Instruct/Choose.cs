@@ -104,7 +104,17 @@ public class Choose : Instruction, IConditionalInstruction
 
     /// <summary>Whether an expression is one of the actions.</summary>
     /// <param name="child">The expression.</param>
-    public bool IsActionOperand(Expression child) => _actionOps.Any(a => ReferenceEquals(a.ChildExpression, child));
+    public bool IsActionOperand(Expression child)
+    {
+        foreach (var actionOp in _actionOps)
+        {
+            if (ReferenceEquals(actionOp.ChildExpression, child))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <summary>A condition.</summary>
     /// <param name="i">The branch, from 0.</param>
@@ -135,7 +145,18 @@ public class Choose : Instruction, IConditionalInstruction
     public IEnumerable<Operand> Actions() => _actionOps;
 
     /// <inheritdoc/>
-    public override IEnumerable<Operand> Operands() => _conditionOps.Concat(_actionOps);
+    public override IEnumerable<Operand> Operands()
+    {
+        // The Java's ConcatenatingIterable over the conditions, then the actions.
+        foreach (var o in _conditionOps)
+        {
+            yield return o;
+        }
+        foreach (var o in _actionOps)
+        {
+            yield return o;
+        }
+    }
 
     /// <inheritdoc/>
     public override bool AllowExtractingCommonSubexpressions => false;
@@ -508,10 +529,37 @@ public class Choose : Instruction, IConditionalInstruction
     }
 
     /// <inheritdoc/>
-    public override bool IsUpdatingExpression => _actionOps.Any(o => o.ChildExpression.IsUpdatingExpression);
+    public override bool IsUpdatingExpression
+    {
+        get
+        {
+            foreach (var o in _actionOps)
+            {
+                if (o.ChildExpression.IsUpdatingExpression)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     /// <inheritdoc/>
-    public override bool IsVacuousExpression => _actionOps.All(o => o.ChildExpression.IsVacuousExpression);
+    public override bool IsVacuousExpression
+    {
+        get
+        {
+            // The Choose is vacuous if all branches are vacuous
+            foreach (var action in _actionOps)
+            {
+                if (!action.ChildExpression.IsVacuousExpression)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
 
     /// <inheritdoc/>
     public override int GetImplementationMethod()
@@ -586,8 +634,21 @@ public class Choose : Instruction, IConditionalInstruction
     }
 
     /// <inheritdoc/>
-    public sealed override bool MayCreateNewNodes =>
-        _actionOps.Any(a => (a.ChildExpression.SpecialProperties & StaticProperty.NoNodesNewlyCreated) == 0);
+    public sealed override bool MayCreateNewNodes
+    {
+        get
+        {
+            foreach (var action in _actionOps)
+            {
+                var props = action.ChildExpression.SpecialProperties;
+                if ((props & StaticProperty.NoNodesNewlyCreated) == 0)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     /// <inheritdoc/>
     public override Expression Unordered(bool retainAllNodes, bool forStreaming)

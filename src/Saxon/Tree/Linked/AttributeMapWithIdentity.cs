@@ -172,7 +172,18 @@ internal class AttributeMapWithIdentity : IAttributeMap
     public IAttributeMap Apply(Func<AttributeInfo, AttributeInfo> mapper) => AttributeMapDefaults.Apply(this, mapper);
 
     /// <summary>The attributes, skipping deleted ones.</summary>
-    public List<AttributeInfo> AsList() => _attributes.Where(info => info is not DeletedAttributeInfo).ToList();
+    public List<AttributeInfo> AsList()
+    {
+        var list = new List<AttributeInfo>();
+        foreach (var info in _attributes)
+        {
+            if (info is not DeletedAttributeInfo)
+            {
+                list.Add(info);
+            }
+        }
+        return list;
+    }
 
     /// <summary>The attributes, skipping deleted ones.</summary>
     public IEnumerator<AttributeInfo> GetEnumerator()

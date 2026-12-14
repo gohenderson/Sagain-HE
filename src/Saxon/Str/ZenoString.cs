@@ -86,7 +86,16 @@ internal class ZenoString : UnicodeString
     }
 
     /// <inheritdoc/>
-    public override IEnumerable<int> CodePoints() => _segments.SelectMany(s => s.CodePoints());
+    public override IEnumerable<int> CodePoints()
+    {
+        foreach (var segment in _segments)
+        {
+            foreach (var cp in segment.CodePoints())
+            {
+                yield return cp;
+            }
+        }
+    }
 
     /// <inheritdoc/>
     public override long Length
@@ -410,5 +419,13 @@ internal class ZenoString : UnicodeString
     /// The lengths of the segments, for diagnostics and tests only: an implementation detail
     /// that may change.
     /// </summary>
-    public IReadOnlyList<long> DebugSegmentLengths() => [.. _segments.Select(s => s.Length)];
+    public IReadOnlyList<long> DebugSegmentLengths()
+    {
+        var lengths = new List<long>(_segments.Count);
+        foreach (var s in _segments)
+        {
+            lengths.Add(s.Length);
+        }
+        return lengths;
+    }
 }

@@ -168,7 +168,24 @@ internal class TryCatch : Expression
     /// <inheritdoc/>
     protected override bool EqualsExpression(Expression other) =>
         other is TryCatch t && t._tryOp.ChildExpression.IsEqual(_tryOp.ChildExpression) &&
-        t._catchClauses.SequenceEqual(_catchClauses);
+        CatchClausesEqual(t._catchClauses, _catchClauses);
+
+    // The Java's List.equals: the same size, and equal clauses at each position.
+    private static bool CatchClausesEqual(List<CatchClause> a, List<CatchClause> b)
+    {
+        if (a.Count != b.Count)
+        {
+            return false;
+        }
+        for (var i = 0; i < a.Count; i++)
+        {
+            if (!Equals(a[i], b[i]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /// <inheritdoc/>
     protected override int ComputeHashCode()
