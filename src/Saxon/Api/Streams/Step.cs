@@ -36,7 +36,18 @@ public abstract class Step<T>
         {
             throw new ArgumentNullException(nameof(predicate));
         }
-        return Of(item => Apply(item).Where(predicate));
+        return Of(item => Filter(Apply(item), predicate));
+    }
+
+    private static IEnumerable<T> Filter(IEnumerable<T> items, Func<T, bool> predicate)
+    {
+        foreach (var t in items)
+        {
+            if (predicate(t))
+            {
+                yield return t;
+            }
+        }
     }
 
     /// <summary>The items this step gives followed by those another gives.</summary>
@@ -47,11 +58,23 @@ public abstract class Step<T>
         {
             throw new ArgumentNullException(nameof(other));
         }
-        return Of(item => Apply(item).Concat(other.Apply(item)));
+        return Of(item => Concatenate(Apply(item), other.Apply(item)));
+    }
+
+    private static IEnumerable<T> Concatenate(IEnumerable<T> first, IEnumerable<T> second)
+    {
+        foreach (var t in first)
+        {
+            yield return t;
+        }
+        foreach (var t in second)
+        {
+            yield return t;
+        }
     }
 
     /// <summary>The first item this step gives, if any.</summary>
-    public Step<T> First() => Of(item => Apply(item).Take(1));
+    public Step<T> First() => Of(item => ItemAt(Apply(item), 0));
 
     /// <summary>The last item this step gives, if any.</summary>
     public Step<T> Last() => Of(item =>
@@ -66,7 +89,20 @@ public abstract class Step<T>
 
     /// <summary>The item at a position (counted from 0) of those this step gives, if any.</summary>
     /// <param name="index">The position.</param>
-    public Step<T> At(long index) => Of(item => Apply(item).Skip((int)Math.Min(index, int.MaxValue)).Take(1));
+    public Step<T> At(long index) => Of(item => ItemAt(Apply(item), (int)Math.Min(index, int.MaxValue)));
+
+    // The item at a position, as a sequence of none or one, read lazily.
+    private static IEnumerable<T> ItemAt(IEnumerable<T> items, int index)
+    {
+        foreach (var t in items)
+        {
+            if (index-- <= 0)
+            {
+                yield return t;
+                yield break;
+            }
+        }
+    }
 
     /// <summary>Applies another step to each item this step gives.</summary>
     /// <param name="next">The other step.</param>
@@ -78,7 +114,19 @@ public abstract class Step<T>
         {
             throw new ArgumentNullException(nameof(next));
         }
-        return Step<TU>.Of(item => Apply(item).SelectMany(next.Apply));
+        return Step<TU>.Of(item => FlatMap(Apply(item), next));
+    }
+
+    private static IEnumerable<TU> FlatMap<TU>(IEnumerable<T> items, Step<TU> next)
+        where TU : XdmItem
+    {
+        foreach (var t in items)
+        {
+            foreach (var u in next.Apply(t))
+            {
+                yield return u;
+            }
+        }
     }
 
     private sealed class FunctionStep(Func<XdmItem, IEnumerable<T>> function) : Step<T>

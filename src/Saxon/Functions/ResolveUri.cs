@@ -59,12 +59,12 @@ internal class ResolveUri : SystemFunction
         // space too).
         var escaped = false;
         var original = relative;
-        if (relative.Contains(' '))
+        if (relative.IndexOf(' ') >= 0)
         {
             relative = EscapeSpaces(relative);
             escaped = true;
         }
-        if (@base.Contains(' '))
+        if (@base.IndexOf(' ') >= 0)
         {
             @base = EscapeSpaces(@base);
             escaped = true;
@@ -143,7 +143,7 @@ internal class ResolveUri : SystemFunction
             resolved = resolved.Normalize();
         }
         // Escapes in the input stay escaped in the output (with non-ASCII characters escaped too).
-        var inputIsPercentEncoded = @base.Contains('%') || relative.Contains('%');
+        var inputIsPercentEncoded = @base.IndexOf('%') >= 0 || relative.IndexOf('%') >= 0;
         var resolvedString = inputIsPercentEncoded ? resolved.ToAsciiString() : resolved.ToString();
         var result = escaped ? UnescapeSpaces(resolvedString) : resolvedString;
         // Even normalized, a URI can end with ".." or "../" segments (XSLT 3.0's resolve-uri-022);

@@ -273,8 +273,8 @@ internal class XObjectWrapper : AbstractNodeWrapper, ISiblingCountingNode, IStep
                 {
                     _index = _node switch
                     {
-                        XAttribute a => a.Parent!.Attributes().Where(x => !x.IsNamespaceDeclaration).TakeWhile(x => x != a).Count(),
-                        XNode n and not XDocument => n.NodesBeforeSelf().Count(),
+                        XAttribute a => AttributeIndex(a),
+                        XNode n and not XDocument => SiblingIndex(n),
                         _ => 0,
                     };
                 }
@@ -347,7 +347,17 @@ internal class XObjectWrapper : AbstractNodeWrapper, ISiblingCountingNode, IStep
         {
             lock (_docWrapper.DocNode)
             {
-                return _node is XContainer c && c.Nodes().Any(n => !IsPassedOver(n));
+                if (_node is XContainer c)
+                {
+                    foreach (var n in c.Nodes())
+                    {
+                        if (!IsPassedOver(n))
+                        {
+                            return true;
+                        }
+                    }
+                }
+                return false;
             }
         }
     }
@@ -364,8 +374,50 @@ internal class XObjectWrapper : AbstractNodeWrapper, ISiblingCountingNode, IStep
             {
                 return null;
             }
-            return _localNamespaces ??= [.. e.Attributes().Where(a => a.IsNamespaceDeclaration).Select(Binding)];
+            if (_localNamespaces is null)
+            {
+                var bindings = new List<NamespaceBinding>();
+                foreach (var a in e.Attributes())
+                {
+                    if (a.IsNamespaceDeclaration)
+                    {
+                        bindings.Add(Binding(a));
+                    }
+                }
+                _localNamespaces = bindings.ToArray();
+            }
+            return _localNamespaces;
         }
+    }
+
+    // The position of an attribute among its element's attributes that aren't namespace declarations.
+    private static int AttributeIndex(XAttribute attribute)
+    {
+        var index = 0;
+        foreach (var x in attribute.Parent!.Attributes())
+        {
+            if (x.IsNamespaceDeclaration)
+            {
+                continue;
+            }
+            if (x == attribute)
+            {
+                break;
+            }
+            index++;
+        }
+        return index;
+    }
+
+    // The number of nodes before a node among its parent's children.
+    private static int SiblingIndex(XNode node)
+    {
+        var index = 0;
+        for (var n = node.PreviousNode; n is not null; n = n.PreviousNode)
+        {
+            index++;
+        }
+        return index;
     }
 
     private static NamespaceBinding Binding(XAttribute declaration) =>
@@ -592,7 +644,13 @@ internal class XObjectWrapper : AbstractNodeWrapper, ISiblingCountingNode, IStep
                 _start = start;
                 if (start._node is XElement e)
                 {
-                    _attList.AddRange(e.Attributes().Where(a => !a.IsNamespaceDeclaration));
+                    foreach (var a in e.Attributes())
+                    {
+                        if (!a.IsNamespaceDeclaration)
+                        {
+                            _attList.Add(a);
+                        }
+                    }
                 }
             }
         }

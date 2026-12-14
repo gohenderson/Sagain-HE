@@ -272,7 +272,12 @@ public class ItemTypeFactory
         {
             throw new ArgumentNullException(nameof(returnType));
         }
-        var basicArgTypes = (argumentTypes ?? []).Select(a => a.UnderlyingSequenceType).ToArray();
+        argumentTypes ??= [];
+        var basicArgTypes = new SequenceType[argumentTypes.Length];
+        for (var i = 0; i < basicArgTypes.Length; i++)
+        {
+            basicArgTypes[i] = argumentTypes[i].UnderlyingSequenceType;
+        }
         return new ConstructedItemType(new SpecificFunctionType(basicArgTypes, returnType.UnderlyingSequenceType), _config);
     }
 

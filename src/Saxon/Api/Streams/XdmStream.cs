@@ -60,11 +60,41 @@ public class XdmStream<T> : IEnumerable<T>
 
     /// <summary>The items that satisfy a condition. (Java <c>filter</c>.)</summary>
     /// <param name="predicate">The condition.</param>
-    public XdmStream<T> Where(Func<T, bool> predicate) => new(Enumerable.Where(_base, predicate));
+    public XdmStream<T> Where(Func<T, bool> predicate)
+    {
+        if (predicate is null)
+        {
+            throw new ArgumentNullException(nameof(predicate));
+        }
+        return new(Filter(_base, predicate));
+    }
+
+    private static IEnumerable<T> Filter(IEnumerable<T> items, Func<T, bool> predicate)
+    {
+        foreach (var item in items)
+        {
+            if (predicate(item))
+            {
+                yield return item;
+            }
+        }
+    }
 
     /// <summary>The items without duplicates (by <see cref="object.Equals(object)"/>), in order of
     /// their first appearance. (Java <c>distinct()</c>.)</summary>
-    public XdmStream<T> Distinct() => new(Enumerable.Distinct(_base));
+    public XdmStream<T> Distinct() => new(DistinctItems(_base));
+
+    private static IEnumerable<T> DistinctItems(IEnumerable<T> items)
+    {
+        var seen = new HashSet<T>();
+        foreach (var item in items)
+        {
+            if (seen.Add(item))
+            {
+                yield return item;
+            }
+        }
+    }
 
     /// <summary>The items in their natural order, which they must have
     /// (<see cref="IComparable{T}"/> or <see cref="IComparable"/>). (Java <c>sorted()</c>.)</summary>
@@ -81,7 +111,25 @@ public class XdmStream<T> : IEnumerable<T>
         {
             throw new ArgumentNullException(nameof(comparer));
         }
-        return new(_base.OrderBy(item => item, comparer));
+        return new(SortedItems(_base, comparer));
+    }
+
+    // Sorted when first read, stably, as the Java's Stream.sorted.
+    private static IEnumerable<T> SortedItems(IEnumerable<T> items, IComparer<T> comparer)
+    {
+        var array = new List<T>(items).ToArray();
+        try
+        {
+            array = Functions.SortBy.StableSort(array, comparer.Compare);
+        }
+        catch (Exception e) when (e is not InvalidOperationException)
+        {
+            throw new InvalidOperationException("Failed to compare two elements in the array.", e);
+        }
+        foreach (var item in array)
+        {
+            yield return item;
+        }
     }
 
     /// <summary>The same items, calling an action on each as it is read. (Java <c>peek</c>.)</summary>
@@ -92,11 +140,16 @@ public class XdmStream<T> : IEnumerable<T>
         {
             throw new ArgumentNullException(nameof(action));
         }
-        return new(_base.Select(item =>
+        return new(PeekItems(_base, action));
+    }
+
+    private static IEnumerable<T> PeekItems(IEnumerable<T> items, Action<T> action)
+    {
+        foreach (var item in items)
         {
             action(item);
-            return item;
-        }));
+            yield return item;
+        }
     }
 
     /// <summary>At most the first <paramref name="maxSize"/> items. (Java <c>limit</c>; LINQ's
@@ -165,7 +218,19 @@ public class XdmStream<T> : IEnumerable<T>
         {
             throw new ArgumentNullException(nameof(mapper));
         }
-        return new XdmStream<TU>(_base.SelectMany(mapper.Apply));
+        return new XdmStream<TU>(FlatMap(_base, mapper));
+    }
+
+    private static IEnumerable<TU> FlatMap<TU>(IEnumerable<T> items, Step<TU> mapper)
+        where TU : XdmItem
+    {
+        foreach (var item in items)
+        {
+            foreach (var result in mapper.Apply(item))
+            {
+                yield return result;
+            }
+        }
     }
 
     /// <summary>Same as <see cref="Select{TU}(Step{TU})"/>.</summary>
@@ -188,10 +253,10 @@ public class XdmStream<T> : IEnumerable<T>
     public XdmStream<XdmNode> Select(QName name) => Select(Steps.Child(name));
 
     /// <summary>The items as a value.</summary>
-    public XdmValue AsXdmValue() => new(_base.Cast<XdmItem>());
+    public XdmValue AsXdmValue() => new(_base);
 
     /// <summary>The items as a list.</summary>
-    public IList<T> AsList() => _base.ToList();
+    public IList<T> AsList() => new List<T>(_base);
 
     /// <summary>The items, which must be nodes, as a list.</summary>
     /// <exception cref="InvalidCastException">An item isn't a node.</exception>
@@ -236,20 +301,49 @@ public class XdmStream<T> : IEnumerable<T>
     public XdmStream<T> First() => new(FirstItem());
 
     /// <summary>The first item, or null if there's none.</summary>
-    public T? FirstItem() => _base.FirstOrDefault();
+    public T? FirstItem()
+    {
+        foreach (var item in _base)
+        {
+            return item;
+        }
+        return null;
+    }
 
     /// <summary>Whether there are any items.</summary>
-    public bool Exists() => _base.Any();
+    public bool Exists()
+    {
+        using var e = _base.GetEnumerator();
+        return e.MoveNext();
+    }
 
     /// <summary>A stream of the last item, if any.</summary>
     public XdmStream<T> Last() => new(LastItem());
 
     /// <summary>The last item, or null if there's none.</summary>
-    public T? LastItem() => _base.LastOrDefault();
+    public T? LastItem()
+    {
+        T? last = null;
+        foreach (var item in _base)
+        {
+            last = item;
+        }
+        return last;
+    }
 
     /// <summary>The item at a position (counted from 0), or null if there's none.</summary>
     /// <param name="position">The position.</param>
-    public T? At(int position) => _base.Skip(position).FirstOrDefault();
+    public T? At(int position)
+    {
+        foreach (var item in _base)
+        {
+            if (position-- <= 0)
+            {
+                return item;
+            }
+        }
+        return null;
+    }
 
     /// <summary>The items from position <paramref name="start"/> up to but not including <paramref name="end"/> (counted from 0).</summary>
     /// <param name="start">The first position.</param>
@@ -262,9 +356,9 @@ public class XdmStream<T> : IEnumerable<T>
         }
         if (end <= start)
         {
-            return new XdmStream<T>(Enumerable.Empty<T>());
+            return new XdmStream<T>(Array.Empty<T>());
         }
-        return new XdmStream<T>(_base.Skip(start).Take(end - start));
+        return new XdmStream<T>(TakeLong(SkipLong(_base, start), end - start));
     }
 
     /// <summary>The items up to and including the first that satisfies a condition.</summary>

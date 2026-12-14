@@ -64,7 +64,18 @@ public class XPathExecutable
         Cardinality.GetOccurrenceIndicatorForCardinality(UnderlyingExpression.InternalExpression.Cardinality);
 
     /// <summary>The names of the external variables. (Java <c>iterateExternalVariables</c>.)</summary>
-    public IEnumerable<QName> ExternalVariables => _env.ExternalVariables.Select(v => new QName(v.VariableQName)).ToList();
+    public IEnumerable<QName> ExternalVariables
+    {
+        get
+        {
+            var names = new List<QName>();
+            foreach (var v in _env.ExternalVariables)
+            {
+                names.Add(new QName(v.VariableQName));
+            }
+            return names;
+        }
+    }
 
     /// <summary>The required item type of an external variable, or null if there is no such variable.</summary>
     /// <param name="variableName">The variable's name.</param>

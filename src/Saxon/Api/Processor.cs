@@ -271,7 +271,7 @@ public class Processor : Configuration.IApiProvider
         }
         var uri = collectionUri.ToString();
         RegisterCollection(uri, new Resource.ExplicitCollection(Implementation, uri,
-            collection.Select(ApiResources.AsEngineResource).ToList()));
+            ApiResources.AsEngineResources(collection)));
     }
 
     /// <summary>
@@ -582,8 +582,19 @@ public class Processor : Configuration.IApiProvider
 
         public override int MaximumNumberOfArguments => _function.ArgumentTypes.Length;
 
-        public override SequenceType[] ArgumentTypes =>
-            _function.ArgumentTypes.Select(ToUnderlying).ToArray();
+        public override SequenceType[] ArgumentTypes
+        {
+            get
+            {
+                var declared = _function.ArgumentTypes;
+                var types = new SequenceType[declared.Length];
+                for (var i = 0; i < types.Length; i++)
+                {
+                    types[i] = ToUnderlying(declared[i]);
+                }
+                return types;
+            }
+        }
 
         public override SequenceType GetResultType(SequenceType[] suppliedArgumentTypes) =>
             ToUnderlying(_function.ResultType);

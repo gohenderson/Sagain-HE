@@ -109,7 +109,7 @@ public static class Predicates
         {
             throw new ArgumentNullException(nameof(step));
         }
-        return item => !System.Linq.Enumerable.Any(step.Invoke(item));
+        return item => !HasAny(step.Invoke(item));
     }
 
     /// <summary>Whether a step gives some items from an item.</summary>
@@ -120,7 +120,7 @@ public static class Predicates
         {
             throw new ArgumentNullException(nameof(step));
         }
-        return item => System.Linq.Enumerable.Any(step.Invoke(item));
+        return item => HasAny(step.Invoke(item));
     }
 
     /// <summary>Whether some item a step gives from an item satisfies a condition.</summary>
@@ -138,7 +138,7 @@ public static class Predicates
         {
             throw new ArgumentNullException(nameof(condition));
         }
-        return item => System.Linq.Enumerable.Any(step.Invoke(item), r => condition(r));
+        return item => AnyMatch(step.Invoke(item), condition);
     }
 
     /// <summary>Whether every item a step gives from an item satisfies a condition.</summary>
@@ -156,7 +156,7 @@ public static class Predicates
         {
             throw new ArgumentNullException(nameof(condition));
         }
-        return item => System.Linq.Enumerable.All(step.Invoke(item), r => condition(r));
+        return item => AllMatch(step.Invoke(item), condition);
     }
 
     /// <summary>Whether a condition is false.</summary>
@@ -180,7 +180,7 @@ public static class Predicates
         {
             throw new ArgumentNullException(nameof(conditions));
         }
-        return item => System.Linq.Enumerable.All(conditions, c => c(item));
+        return item => AllTrue(conditions, item);
     }
 
     /// <summary>Whether any of some conditions is true.</summary>
@@ -192,6 +192,60 @@ public static class Predicates
         {
             throw new ArgumentNullException(nameof(conditions));
         }
-        return item => System.Linq.Enumerable.Any(conditions, c => c(item));
+        return item => AnyTrue(conditions, item);
+    }
+
+    private static bool HasAny<T>(IEnumerable<T> items)
+    {
+        using var e = items.GetEnumerator();
+        return e.MoveNext();
+    }
+
+    private static bool AnyMatch<T>(IEnumerable<T> items, Predicate<T> condition)
+    {
+        foreach (var t in items)
+        {
+            if (condition(t))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool AllMatch<T>(IEnumerable<T> items, Predicate<T> condition)
+    {
+        foreach (var t in items)
+        {
+            if (!condition(t))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static bool AllTrue<T>(Predicate<T>[] conditions, T item)
+    {
+        foreach (var c in conditions)
+        {
+            if (!c(item))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static bool AnyTrue<T>(Predicate<T>[] conditions, T item)
+    {
+        foreach (var c in conditions)
+        {
+            if (c(item))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }

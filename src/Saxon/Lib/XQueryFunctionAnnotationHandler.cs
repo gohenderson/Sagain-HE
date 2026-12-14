@@ -63,7 +63,7 @@ internal sealed class XQueryFunctionAnnotationHandler : IFunctionAnnotationHandl
             var ann = annotations[i];
             foreach (var dc in BlackList)
             {
-                if (!dc.One.Equals(ann.AnnotationQName) || !dc.Where.Contains(construct))
+                if (!dc.One.Equals(ann.AnnotationQName) || Array.IndexOf(dc.Where, construct) < 0)
                 {
                     continue;
                 }

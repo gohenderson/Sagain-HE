@@ -42,7 +42,7 @@ internal class Replace : RegexFunction
             if (arguments[3] is StringLiteral flagsLiteral)
             {
                 var flags = flagsLiteral.Stringify();
-                if (flags.Contains('q') || flags.Contains(';'))
+                if (flags.IndexOf('q') >= 0 || flags.IndexOf(';') >= 0)
                 {
                     doEarlyReplacementCheck = false;
                 }
@@ -98,7 +98,7 @@ internal class Replace : RegexFunction
                 return resultItem is null ? EmptyUnicodeString.Instance : resultItem.UnicodeStringValue;
             };
         }
-        if (replacement is not null && !_replacementChecked && !re.Flags.Contains('q') && !re.IsPlatformNative)
+        if (replacement is not null && !_replacementChecked && re.Flags.IndexOf('q') < 0 && !re.IsPlatformNative)
         {
             // if it is a string literal, the check was done at compile time
             var msg = CheckReplacement(replacement);

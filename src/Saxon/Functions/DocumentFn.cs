@@ -386,7 +386,7 @@ internal class DocumentFn : SystemFunction
             throw new ArgumentNullException(nameof(context));
         }
         var config = context.Configuration;
-        if (href.Contains(' '))
+        if (href.IndexOf(' ') >= 0)
         {
             href = ResolveUriFn.EscapeSpaces(href);
         }
