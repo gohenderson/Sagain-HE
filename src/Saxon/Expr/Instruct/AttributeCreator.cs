@@ -21,7 +21,7 @@ namespace Saxon.Expr.Instruct;
 /// Schema validation (a type, or strict or lax validation) needs a schema, which Saxon-HE
 /// hasn't got; those branches throw <see cref="NotSupportedException"/>.
 /// </remarks>
-public abstract class AttributeCreator : SimpleNodeConstructor
+internal abstract class AttributeCreator : SimpleNodeConstructor
 {
     private bool _isInstruction;
 

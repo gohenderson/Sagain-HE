@@ -16,7 +16,7 @@ namespace Saxon.Linq;
 /// <see cref="XObjectWrapper"/>s. The document isn't copied, so changes to it show; it must not
 /// be changed while a query or transformation reads it.
 /// </summary>
-public class XDocumentWrapper : GenericTreeInfo
+internal class XDocumentWrapper : GenericTreeInfo
 {
     private Dictionary<string, INodeInfo>? _idIndex;
 

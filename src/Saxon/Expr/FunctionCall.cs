@@ -439,7 +439,7 @@ public abstract class FunctionCall : Expression
     public override IItem? EvaluateItem(IXPathContext context) => MakeElaborator().ElaborateForItem()(context);
 
     /// <summary>The elaborator of a function call: it evaluates the arguments for the call.</summary>
-    public abstract class FunctionCallElaborator : PullElaborator
+    internal abstract class FunctionCallElaborator : PullElaborator
     {
         /// <summary>An evaluator for each argument.</summary>
         protected ISequenceEvaluator[] ArgumentEvaluators { get; private set; } = [];

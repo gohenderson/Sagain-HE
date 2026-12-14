@@ -10,7 +10,7 @@ namespace Saxon.Type;
 
 /// <summary>An error in a schema.</summary>
 /// <remarks>Not ported yet: the constructor with a location.</remarks>
-public class SchemaException : XPathException
+internal class SchemaException : XPathException
 {
     /// <summary>An error with a message.</summary>
     public SchemaException(string message)

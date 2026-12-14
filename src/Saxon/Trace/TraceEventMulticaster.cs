@@ -21,7 +21,7 @@ namespace Saxon.Trace;
 /// <c>SimpleMode</c>, so it overloads the interface's method rather than overriding it, and the
 /// end of a rule search never reaches the listeners; the port passes it on (SAXON-BUGS.md, 108).
 /// </remarks>
-public class TraceEventMulticaster : ITraceListener
+internal class TraceEventMulticaster : ITraceListener
 {
     /// <summary>The first listener.</summary>
     protected ITraceListener A { get; }

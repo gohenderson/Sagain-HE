@@ -17,7 +17,7 @@ namespace Saxon.Expr.Instruct;
 /// another, as a sequence.
 /// </summary>
 /// <remarks>Streaming isn't ported.</remarks>
-public class Fork : Instruction
+internal class Fork : Instruction
 {
     private readonly Operand[] _operanda;
 

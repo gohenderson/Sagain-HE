@@ -16,7 +16,7 @@ namespace Saxon.Tree.Tiny;
 /// Java's version also has a <c>textValues</c> table meant for sharing equal text nodes, but the
 /// code that used it is commented out in Saxon-HE 13.1, so the table is left out here.
 /// </remarks>
-public class TinyBuilderCondensed : TinyBuilder
+internal class TinyBuilderCondensed : TinyBuilder
 {
     /// <summary>Creates a condensed tiny tree builder.</summary>
     /// <param name="pipe">The pipeline leading up to this builder.</param>

@@ -13,7 +13,7 @@ namespace Saxon.Style;
 
 /// <summary>An <c>xsl:apply-imports</c> instruction.</summary>
 /// <remarks>The check for <c>xsl:override</c> (XTSE3460) is left out: packages aren't ported.</remarks>
-public class XSLApplyImports : StyleElement
+internal class XSLApplyImports : StyleElement
 {
     /// <inheritdoc/>
     public override bool IsInstruction => true;

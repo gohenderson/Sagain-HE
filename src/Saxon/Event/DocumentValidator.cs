@@ -17,7 +17,7 @@ namespace Saxon.Event;
 /// A filter that checks a document is well formed: exactly one element at the top, and no text
 /// outside it but whitespace, which it drops.
 /// </summary>
-public class DocumentValidator : ProxyReceiver
+internal class DocumentValidator : ProxyReceiver
 {
     private readonly string _errorCode;
     private bool _foundElement;

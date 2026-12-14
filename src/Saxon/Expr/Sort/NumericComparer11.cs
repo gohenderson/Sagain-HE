@@ -12,7 +12,7 @@ namespace Saxon.Expr.Sort;
 /// A <see cref="NumericComparer"/> that converts strings to doubles by the rules of XSD 1.1,
 /// where "+INF" is allowed.
 /// </summary>
-public sealed class NumericComparer11 : NumericComparer
+internal sealed class NumericComparer11 : NumericComparer
 {
     private NumericComparer11()
         : base(StringToDouble11.Instance)

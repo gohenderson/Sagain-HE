@@ -11,7 +11,7 @@ namespace Saxon.Tree.Linked;
 /// nodes from the same external entity. Node numbers must be added in increasing order.
 /// (Java <c>SystemIdMap</c>.)
 /// </summary>
-public class SystemIdMap
+internal class SystemIdMap
 {
     private int[] _sequenceNumbers = new int[4];
     private string[] _uris = new string[4];

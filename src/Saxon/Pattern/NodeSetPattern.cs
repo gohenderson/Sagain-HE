@@ -25,7 +25,7 @@ namespace Saxon.Pattern;
 /// <remarks>The Java's <c>GroundedValue.containsNode</c> for a global variable's value is a
 /// search through the value's items here (<see cref="SingletonIntersectExpression.ContainsNode"/>),
 /// which gives the same answer.</remarks>
-public class NodeSetPattern : MatchPattern
+internal class NodeSetPattern : MatchPattern
 {
     private readonly Operand _selectionOp;
     private IItemType? _itemType;

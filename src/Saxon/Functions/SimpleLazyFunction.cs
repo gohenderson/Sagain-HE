@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// </summary>
 /// <param name="lambda">What the function does.</param>
 /// <param name="resultType">Its result type.</param>
-public class SimpleLazyFunction(Func<ISequence> lambda, SequenceType resultType) : AbstractFunction
+internal class SimpleLazyFunction(Func<ISequence> lambda, SequenceType resultType) : AbstractFunction
 {
     private readonly Func<ISequence> _lambda = lambda ?? throw new ArgumentNullException(nameof(lambda));
     private readonly SequenceType _resultType = resultType ?? throw new ArgumentNullException(nameof(resultType));

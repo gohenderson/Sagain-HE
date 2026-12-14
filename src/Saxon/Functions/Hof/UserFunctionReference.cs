@@ -24,7 +24,7 @@ namespace Saxon.Functions.Hof;
 /// function's component at run time (which may be an overriding function in a package that
 /// uses this one).
 /// </remarks>
-public class UserFunctionReference : Expression, ICallable, IUserFunctionResolvable, IComponentInvocation
+internal class UserFunctionReference : Expression, ICallable, IUserFunctionResolvable, IComponentInvocation
 {
     private readonly SymbolicName.F _functionName;
     private int _optimizeCounter;

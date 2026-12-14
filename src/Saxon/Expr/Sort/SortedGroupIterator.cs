@@ -12,7 +12,7 @@ using Saxon.Tree.Iter;
 namespace Saxon.Expr.Sort;
 
 /// <summary>Groups sorted by the <c>xsl:sort</c> keys of an <c>xsl:for-each-group</c>.</summary>
-public class SortedGroupIterator : SortedIterator, IGroupIterator
+internal class SortedGroupIterator : SortedIterator, IGroupIterator
 {
     /// <summary>Creates the iterator.</summary>
     /// <param name="context">The dynamic context.</param>

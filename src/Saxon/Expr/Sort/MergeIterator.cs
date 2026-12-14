@@ -15,7 +15,7 @@ namespace Saxon.Expr.Sort;
 /// order, taking from the first when the keys are equal.
 /// </summary>
 /// <remarks>The Java's is a sequence iterator over wrapped items (see <see cref="IMergeInputIterator"/>).</remarks>
-public sealed class MergeIterator : IMergeInputIterator
+internal sealed class MergeIterator : IMergeInputIterator
 {
     private readonly IMergeInputIterator _e1;
     private readonly IMergeInputIterator _e2;

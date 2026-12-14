@@ -25,7 +25,7 @@ namespace Saxon.Functions;
 /// (<see cref="NotifyListener"/>). Not ported: the streamer name. An external object is shown
 /// with its .NET type's full name, where the Java shows its Java class name.
 /// </remarks>
-public class Trace : SystemFunction, Saxon.Trace.ITraceable
+internal class Trace : SystemFunction, Saxon.Trace.ITraceable
 {
     /// <summary>Where the call is, for trace listeners.</summary>
     public ILocation Location { get; private set; } = Loc.None;

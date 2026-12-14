@@ -18,7 +18,7 @@ namespace Saxon.Value;
 /// A sequence held in memory as a list of items. (Java <c>SequenceExtent</c>; the concrete
 /// class is <see cref="SequenceExtent{T}"/>, Java <c>SequenceExtent.Of</c>.)
 /// </summary>
-public abstract class SequenceExtent : IGroundedValue
+internal abstract class SequenceExtent : IGroundedValue
 {
     /// <summary>A sequence of the items an iterator delivers from where it is, which it reads to the end.</summary>
     /// <exception cref="Trans.XPathException">Reading the iterator failed.</exception>
@@ -121,7 +121,7 @@ public abstract class SequenceExtent : IGroundedValue
 /// <see cref="IGroundedValue.Subsequence"/> says; the Java throws (SAXON-BUGS.md).
 /// </remarks>
 /// <typeparam name="T">The type of the items.</typeparam>
-public class SequenceExtent<T> : SequenceExtent, IEnumerable<T>
+internal class SequenceExtent<T> : SequenceExtent, IEnumerable<T>
     where T : class, IItem
 {
     private readonly IReadOnlyList<T> _items;

@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:string-length()</c> with one argument: the length in code points.</summary>
-public class StringLength_1 : ScalarSystemFunction
+internal class StringLength_1 : ScalarSystemFunction
 {
     /// <inheritdoc/>
     public override ISequence ResultWhenEmpty() => Int64Value.Zero;

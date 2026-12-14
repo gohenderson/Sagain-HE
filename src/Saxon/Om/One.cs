@@ -11,7 +11,7 @@ namespace Saxon.Om;
 
 /// <summary>A sequence of exactly one item of a type. (Java <c>One</c>.)</summary>
 /// <typeparam name="T">The type of the item.</typeparam>
-public class One<T> : ZeroOrOne<T>
+internal class One<T> : ZeroOrOne<T>
     where T : class, IItem
 {
     /// <summary>A sequence of the item.</summary>
@@ -25,7 +25,7 @@ public class One<T> : ZeroOrOne<T>
 /// Makers of one-item sequences. (Java <c>One</c>'s static methods; renamed from
 /// <c>bool</c>, <c>string</c>, <c>integer</c> and <c>dbl</c>, which name types in C#.)
 /// </summary>
-public static class One
+internal static class One
 {
     /// <summary>An xs:boolean (Java <c>bool</c>).</summary>
     public static One<BooleanValue> OfBoolean(bool value) => new(BooleanValue.Get(value));

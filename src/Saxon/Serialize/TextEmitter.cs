@@ -22,7 +22,7 @@ namespace Saxon.Serialize;
 /// of a regular expression, so a backslash is dropped and <c>$1</c> throws there
 /// (SAXON-BUGS.md 60).
 /// </remarks>
-public class TextEmitter : XmlEmitter
+internal class TextEmitter : XmlEmitter
 {
     private string? _newlineRepresentation;
 

@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:codepoints-to-string()</c>.</summary>
-public class CodepointsToString : SystemFunction
+internal class CodepointsToString : SystemFunction
 {
     private static TwineBuilder UnicodeToString(TwineBuilder tb, ISequenceIterator chars, Func<int, bool> checker)
     {

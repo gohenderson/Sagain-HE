@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Elab;
 
 /// <summary>Evaluates an expression lazily, as a sequence that can be read once.</summary>
-public sealed class LazyPullEvaluator(PullEvaluator select) : ISequenceEvaluator
+internal sealed class LazyPullEvaluator(PullEvaluator select) : ISequenceEvaluator
 {
     /// <inheritdoc/>
     public ISequence Evaluate(IXPathContext context) => new LazySequence(select(context));

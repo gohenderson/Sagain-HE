@@ -16,7 +16,7 @@ namespace Saxon.Pattern;
 /// <summary>A pattern that is a node test alone, such as <c>para</c> or <c>text()</c>.</summary>
 /// <remarks>Saxon-HE has no schemas, so <see cref="MatchPattern.ConvertToTypedPattern"/> is the base
 /// class's; the Java's version for a schema-aware mode is left out.</remarks>
-public class NodeTestPattern : MatchPattern
+internal class NodeTestPattern : MatchPattern
 {
     /// <summary>Creates the pattern.</summary>
     /// <param name="test">The node test.</param>

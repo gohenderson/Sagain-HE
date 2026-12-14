@@ -15,7 +15,7 @@ using Saxon.Trans;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:analyze-string</c> instruction.</summary>
-public sealed class XSLAnalyzeString : StyleElement
+internal sealed class XSLAnalyzeString : StyleElement
 {
     private Expression? _select;
     private Expression? _regex;

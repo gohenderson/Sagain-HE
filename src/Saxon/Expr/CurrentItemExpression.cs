@@ -11,7 +11,7 @@ namespace Saxon.Expr;
 /// item: a context item expression whose error, when there is no context item, is XTDE1360.
 /// (Java <c>CurrentItemExpression</c>.)
 /// </summary>
-public class CurrentItemExpression : ContextItemExpression
+internal class CurrentItemExpression : ContextItemExpression
 {
     /// <summary>A new expression.</summary>
     public CurrentItemExpression()

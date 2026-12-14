@@ -22,7 +22,7 @@ public interface IAtomicMatchKey
 }
 
 /// <summary>Helpers for <see cref="IAtomicMatchKey"/>. New in the port, for Java's default method.</summary>
-public static class AtomicMatchKeys
+internal static class AtomicMatchKeys
 {
     /// <summary>
     /// A 64-bit hash code: a Unicode string's own <see cref="Str.UnicodeString.LongHashCode"/>

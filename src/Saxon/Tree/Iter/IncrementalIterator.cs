@@ -13,7 +13,7 @@ namespace Saxon.Tree.Iter;
 /// parent, until the function gives null. The starting node itself isn't returned. (Java
 /// <c>IncrementalIterator</c>.)
 /// </summary>
-public class IncrementalIterator : ISequenceIterator
+internal class IncrementalIterator : ISequenceIterator
 {
     private readonly Func<IGNode, IGNode?> _stepper;
     private IGNode? _nextItem;

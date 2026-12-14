@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:avg()</c>.</summary>
-public class Average : FoldingFunction
+internal class Average : FoldingFunction
 {
     /// <inheritdoc/>
     public override int GetCardinality(Expression[] args)

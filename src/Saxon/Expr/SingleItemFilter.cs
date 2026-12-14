@@ -9,7 +9,7 @@ using Saxon.Expr.Parser;
 namespace Saxon.Expr;
 
 /// <summary>A filter that selects at most one item of its operand, such as <c>E[1]</c>.</summary>
-public abstract class SingleItemFilter : UnaryExpression
+internal abstract class SingleItemFilter : UnaryExpression
 {
     /// <summary>Creates the filter.</summary>
     /// <param name="base">The sequence to select from.</param>

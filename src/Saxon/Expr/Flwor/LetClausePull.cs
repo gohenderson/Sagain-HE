@@ -9,7 +9,7 @@ namespace Saxon.Expr.Flwor;
 /// <summary>The tuple stream of a <c>let</c> clause: each tuple of the base stream, with the variable set.</summary>
 /// <param name="base">The stream of the clauses before it.</param>
 /// <param name="letClause">The clause.</param>
-public sealed class LetClausePull(TuplePull @base, LetClause letClause) : TuplePull
+internal sealed class LetClausePull(TuplePull @base, LetClause letClause) : TuplePull
 {
     /// <inheritdoc/>
     public override bool NextTuple(IXPathContext context)

@@ -13,7 +13,7 @@ namespace Saxon.Expr;
 /// Makes the expression for <c>treat as</c>: a cardinality checker inside an item checker, with
 /// the error code XPDY0050. There is no class for the expression itself.
 /// </summary>
-public static class TreatExpression
+internal static class TreatExpression
 {
     /// <summary>Makes a <c>treat as</c> expression.</summary>
     /// <param name="sequence">The expression whose value is checked.</param>

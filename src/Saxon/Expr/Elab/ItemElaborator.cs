@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Elab;
 
 /// <summary>An elaborator for expressions that return at most one item: the other ways are derived from item evaluation.</summary>
-public abstract class ItemElaborator : Elaborator
+internal abstract class ItemElaborator : Elaborator
 {
     /// <inheritdoc/>
     public override ISequenceEvaluator Eagerly()

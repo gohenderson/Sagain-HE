@@ -14,7 +14,7 @@ namespace Saxon.Expr.Sort;
 /// comparer puts it first: <c>order by ... empty greatest</c>.
 /// </summary>
 /// <param name="baseComparer">The base comparer.</param>
-public sealed class EmptyGreatestComparer(IAtomicComparer baseComparer) : IAtomicComparer
+internal sealed class EmptyGreatestComparer(IAtomicComparer baseComparer) : IAtomicComparer
 {
     /// <summary>The base comparer.</summary>
     public IAtomicComparer BaseComparer { get; } = baseComparer ?? throw new ArgumentNullException(nameof(baseComparer));

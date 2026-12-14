@@ -12,7 +12,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Sort;
 
 /// <summary>The groups of <c>group-ending-with</c>: a group ends at each item that matches the pattern.</summary>
-public class GroupEndingIterator : GroupMatchingIterator
+internal class GroupEndingIterator : GroupMatchingIterator
 {
     /// <summary>Creates the iterator.</summary>
     /// <param name="select">The evaluator of the population.</param>

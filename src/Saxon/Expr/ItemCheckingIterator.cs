@@ -10,7 +10,7 @@ using Saxon.Tree.Iter;
 namespace Saxon.Expr;
 
 /// <summary>Passes each item of a sequence to a check (which throws if the item fails) as it is read.</summary>
-public class ItemCheckingIterator : ILookaheadIterator, ILastPositionFinder
+internal class ItemCheckingIterator : ILookaheadIterator, ILastPositionFinder
 {
     private readonly ISequenceIterator _base;
     private readonly Action<IItem> _action;

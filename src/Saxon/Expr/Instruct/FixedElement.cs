@@ -21,7 +21,7 @@ namespace Saxon.Expr.Instruct;
 /// direct element constructor, or a computed one with a literal name.</summary>
 /// <remarks>Not ported: the schema-aware parts (strict and lax validation, <c>xsi:type</c>,
 /// <c>checkPermittedContents</c>) and export.</remarks>
-public class FixedElement : ElementCreator
+internal class FixedElement : ElementCreator
 {
     private readonly INodeName _elementName;
     private IItemType? _itemType;

@@ -10,7 +10,7 @@ using Saxon.Trace;
 namespace Saxon.Expr.Flwor;
 
 /// <summary>A <c>count</c> clause of a FLWOR expression, which numbers the tuples.</summary>
-public class CountClause : Clause
+internal class CountClause : Clause
 {
     private LocalVariableBinding? _rangeVariable;
 

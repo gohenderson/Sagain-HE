@@ -19,7 +19,7 @@ namespace Saxon.Lib;
 /// which it turns into a <see cref="StreamSource"/>; the port's resolvers give only
 /// <see cref="StreamSource"/>s.
 /// </remarks>
-public class StandardModuleUriResolver : IModuleUriResolver
+internal class StandardModuleUriResolver : IModuleUriResolver
 {
     private Configuration? _config;
 

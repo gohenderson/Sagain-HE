@@ -16,7 +16,7 @@ namespace Saxon.Ma.Zeno;
 /// was. (Java <c>ZenoChain</c>.)
 /// </summary>
 /// <typeparam name="T">The type of the items.</typeparam>
-public class ZenoChain<T> : IEnumerable<T>
+internal class ZenoChain<T> : IEnumerable<T>
 {
     // The segments are never changed once a chain holds them, so chains share them.
     private readonly List<List<T>> _masterList;

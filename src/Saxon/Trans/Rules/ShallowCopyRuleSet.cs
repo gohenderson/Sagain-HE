@@ -19,7 +19,7 @@ namespace Saxon.Trans.Rules;
 /// apply templates to an element's attributes and children and to a document's children, and
 /// copy any other item.
 /// </summary>
-public class ShallowCopyRuleSet : IBuiltInRuleSet
+internal class ShallowCopyRuleSet : IBuiltInRuleSet
 {
     private static readonly ShallowCopyRuleSet InstanceWithCopyNs = new(true);
     private static readonly ShallowCopyRuleSet InstanceWithNoCopyNs = new(false);

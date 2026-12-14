@@ -22,7 +22,7 @@ namespace Saxon.Type;
 /// The Java's member types may include XPath 4.0's enumeration types
 /// (<see cref="EnumerationUnionType"/>), which need Saxon-PE; here they are atomic types.
 /// </remarks>
-public class LocalUnionType : ChoiceItemType, IPlainType, IUnionType
+internal class LocalUnionType : ChoiceItemType, IPlainType, IUnionType
 {
     /// <summary>Creates a union type.</summary>
     /// <param name="memberTypes">The member types: atomic types.</param>

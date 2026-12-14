@@ -13,7 +13,7 @@ namespace Saxon.Tree.Tiny;
 /// <see cref="TinyTree"/>, so that node tests can work on node numbers.
 /// (Java <c>NodeVectorTree</c>.)
 /// </summary>
-public interface INodeVectorTree
+internal interface INodeVectorTree
 {
     /// <summary>The configuration the tree belongs to.</summary>
     Configuration Configuration { get; }

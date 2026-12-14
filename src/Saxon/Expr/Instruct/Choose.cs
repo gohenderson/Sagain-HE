@@ -646,7 +646,7 @@ public class Choose : Instruction, IConditionalInstruction
     /// The Java has unrolled cases for up to four branches; the port uses the general loop, which
     /// behaves the same.
     /// </remarks>
-    public class ChooseExprElaborator : PullElaborator
+    internal class ChooseExprElaborator : PullElaborator
     {
         private readonly object _lock = new();
         private BooleanEvaluator[]? _conditions;

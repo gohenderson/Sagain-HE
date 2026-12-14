@@ -13,7 +13,7 @@ namespace Saxon.Expr;
 /// variable and so on), either directly (a fixed target) or through a binding slot in the
 /// containing component's table of bindings.
 /// </summary>
-public interface IComponentInvocation
+internal interface IComponentInvocation
 {
     /// <summary>The component referred to, if it's fixed when compiling, or null.</summary>
     Component? FixedTarget { get; }

@@ -24,7 +24,7 @@ namespace Saxon.Om;
 /// <see cref="ExcludeSelfAxis"/> and <see cref="GetTargetUType"/> have no entry for it.
 /// </para>
 /// </remarks>
-public static class AxisInfo
+internal static class AxisInfo
 {
     /// <summary>The ancestor axis.</summary>
     public const int Ancestor = 0;

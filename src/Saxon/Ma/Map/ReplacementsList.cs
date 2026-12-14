@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Ma.Map;
 
 /// <summary>An immutable map from positions in a map to the values that replace theirs.</summary>
-public sealed class ReplacementsList
+internal sealed class ReplacementsList
 {
     private readonly ImmutableHashTrieMap<int, IGroundedValue> _replacementValues;
 

@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Functions;
 
 /// <summary>An operation that computes a value by processing the items of a sequence in turn.</summary>
-public interface IFold
+internal interface IFold
 {
     /// <summary>Processes one item.</summary>
     /// <param name="item">The item.</param>

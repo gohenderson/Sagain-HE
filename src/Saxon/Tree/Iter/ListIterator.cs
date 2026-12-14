@@ -21,7 +21,7 @@ namespace Saxon.Tree.Iter;
 /// the last item after the end (SAXON-BUGS.md).
 /// </remarks>
 /// <typeparam name="T">The type of the items.</typeparam>
-public class ListIterator<T> : IFocusIterator, ILastPositionFinder, ILookaheadIterator,
+internal class ListIterator<T> : IFocusIterator, ILastPositionFinder, ILookaheadIterator,
     IGroundedIterator, IReversibleIterator
     where T : class, IItem
 {
@@ -96,7 +96,7 @@ public class ListIterator<T> : IFocusIterator, ILastPositionFinder, ILookaheadIt
 
 /// <summary>An iterator over a list of atomic values. (Java <c>ListIterator.OfAtomic</c>.)</summary>
 /// <typeparam name="T">The type of the values.</typeparam>
-public class AtomicListIterator<T> : ListIterator<T>, IAtomicIterator
+internal class AtomicListIterator<T> : ListIterator<T>, IAtomicIterator
     where T : AtomicValue
 {
     /// <summary>An iterator over the values of a list, which it holds without copying.</summary>

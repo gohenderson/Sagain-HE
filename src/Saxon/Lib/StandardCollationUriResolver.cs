@@ -15,7 +15,7 @@ namespace Saxon.Lib;
 /// The standard collation URI resolver: Saxon's own <c>http://saxon.sf.net/collation?…</c>
 /// URIs and the XPath 3.1 UCA URIs <c>http://www.w3.org/2013/collation/UCA?…</c>.
 /// </summary>
-public class StandardCollationUriResolver : ICollationUriResolver
+internal class StandardCollationUriResolver : ICollationUriResolver
 {
     /// <summary>The single instance (Java: <c>getInstance()</c>).</summary>
     public static StandardCollationUriResolver Instance { get; } = new();

@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:matches()</c>.</summary>
-public class Matches : RegexFunction
+internal class Matches : RegexFunction
 {
     /// <inheritdoc/>
     protected override bool AllowRegexMatchingEmptyString() => true;

@@ -26,7 +26,7 @@ namespace Saxon.Om;
 /// <see cref="StructuredQName"/>, where the Java uses a <c>NodeName</c> made from the
 /// fingerprint: the two have the same equality. SEF export isn't ported.
 /// </remarks>
-public class SelectedElementsSpaceStrippingRule : ISpaceStrippingRule
+internal class SelectedElementsSpaceStrippingRule : ISpaceStrippingRule
 {
     private readonly Dictionary<StructuredQName, Rule> _namedElementRules = new(32);
     private readonly bool _rejectDuplicates;

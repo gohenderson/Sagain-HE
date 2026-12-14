@@ -13,7 +13,7 @@ namespace Saxon.Lib;
 /// catalog files (<see cref="ResolverFeatures.CatalogFiles"/>), which the <c>-catalog</c>
 /// command line option sets.
 /// </summary>
-public interface IConfigurableResourceResolver
+internal interface IConfigurableResourceResolver
 {
     /// <summary>A feature's value.</summary>
     /// <typeparam name="T">The type of the value.</typeparam>

@@ -20,7 +20,7 @@ namespace Saxon.Serialize;
 /// normalization-form serialization parameter), leaving alone what's between zero characters.
 /// </summary>
 /// <remarks>Java's <c>java.text.Normalizer</c> is <see cref="string.Normalize(NormalizationForm)"/>.</remarks>
-public class UnicodeNormalizer : ProxyReceiver
+internal class UnicodeNormalizer : ProxyReceiver
 {
     /// <summary>A normalizer for a form.</summary>
     /// <param name="form">NFC, NFD, NFKC or NFKD.</param>

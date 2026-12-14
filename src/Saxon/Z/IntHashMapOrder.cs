@@ -13,7 +13,7 @@ namespace Saxon.Z;
 /// (ARCHITECTURE.md, z). Where the order shows, in explain output or in the slots given to
 /// variables, this replays the Java's open-addressed table (its hash, probing and growth, for a
 /// map that only has keys added) so that the order is the Java's.</remarks>
-public static class IntHashMapOrder
+internal static class IntHashMapOrder
 {
     private const int NBit = 30;
     private const int NMax = 1 << NBit;

@@ -29,7 +29,7 @@ namespace Saxon.Expr;
 /// <c>grouping-separator</c>, <c>letter-value</c>, <c>ordinal</c>, <c>start-at</c> and
 /// <c>lang</c> attributes.
 /// </summary>
-public class NumberSequenceFormatter : Expression
+internal class NumberSequenceFormatter : Expression
 {
     private static readonly System.Text.RegularExpressions.Regex JavaWhitespace = new("[ \t\n\u000B\f\r]+");
 

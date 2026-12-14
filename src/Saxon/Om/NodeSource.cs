@@ -11,7 +11,7 @@ namespace Saxon.Om;
 /// A source that is a node already in memory: a document or element node, whose subtree is
 /// sent as a document. (Java <c>NodeSource</c>.)
 /// </summary>
-public class NodeSource : Lib.Source
+internal class NodeSource : Lib.Source
 {
     /// <summary>A source for a node.</summary>
     /// <param name="node">The node: a document or element node.</param>

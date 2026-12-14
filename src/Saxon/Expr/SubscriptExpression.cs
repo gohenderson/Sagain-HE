@@ -15,7 +15,7 @@ namespace Saxon.Expr;
 
 /// <summary>The item at a position that doesn't depend on the focus: <c>E[N]</c>.</summary>
 /// <remarks>Streaming isn't ported.</remarks>
-public sealed class SubscriptExpression : SingleItemFilter
+internal sealed class SubscriptExpression : SingleItemFilter
 {
     private readonly Operand _subscriptOp;
 

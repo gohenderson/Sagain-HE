@@ -14,7 +14,7 @@ namespace Saxon.Ma.Zeno;
 /// <c>Iterator</c>.)
 /// </summary>
 /// <typeparam name="T">The type of the items.</typeparam>
-public sealed class ZenoChainIterator<T> : IEnumerator<T>
+internal sealed class ZenoChainIterator<T> : IEnumerator<T>
 {
     private readonly List<List<T>> _masterList;
     private int _majorIndex;

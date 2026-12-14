@@ -15,7 +15,7 @@ namespace Saxon.Om;
 /// <c>xsl:apply-templates</c>, and otherwise removed unless <c>xml:space="preserve"</c>.
 /// (Java <c>StylesheetSpaceStrippingRule</c>.)
 /// </summary>
-public class StylesheetSpaceStrippingRule : ISpaceStrippingRule
+internal class StylesheetSpaceStrippingRule : ISpaceStrippingRule
 {
     private static readonly int[] Specials = MakeSpecials();
 

@@ -98,7 +98,7 @@ public class OrExpression : BooleanExpression
     public override Elaborator GetElaborator() => new OrElaborator();
 
     /// <summary>The elaborator for an <see cref="OrExpression"/>.</summary>
-    public class OrElaborator : BooleanElaborator
+    internal class OrElaborator : BooleanElaborator
     {
         /// <inheritdoc/>
         public override BooleanEvaluator ElaborateForBoolean()

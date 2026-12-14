@@ -17,7 +17,7 @@ namespace Saxon.Value;
 /// <c>asIterable()</c> is <see cref="SequenceTool.Items(IGroundedValue)"/>. Not ported yet:
 /// <c>containsNode</c>.
 /// </remarks>
-public sealed class EmptySequence : IGroundedValue
+internal sealed class EmptySequence : IGroundedValue
 {
     private EmptySequence()
     {

@@ -18,7 +18,7 @@ namespace Saxon.Expr;
 /// the constructor function for a union type.
 /// </summary>
 /// <remarks>Not ported: the Java's unused <c>getOperandRole</c>.</remarks>
-public class UnionConstructorFunction : AbstractFunction
+internal class UnionConstructorFunction : AbstractFunction
 {
     /// <summary>Creates the function.</summary>
     /// <param name="targetType">The union type.</param>

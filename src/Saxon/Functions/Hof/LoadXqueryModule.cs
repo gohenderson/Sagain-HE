@@ -24,7 +24,7 @@ namespace Saxon.Functions.Hof;
 /// <c>StaticQueryContext.compileLibrary</c> and <c>QueryLibrary</c>, which are Saxon-EE only, and
 /// it isn't ported (ARCHITECTURE.md, "Differences").
 /// </remarks>
-public class LoadXqueryModule : SystemFunction, ICallable
+internal class LoadXqueryModule : SystemFunction, ICallable
 {
     /// <summary>Makes the options parameter of the two-argument form.</summary>
     /// <param name="version">The XPath version, such as 31.</param>

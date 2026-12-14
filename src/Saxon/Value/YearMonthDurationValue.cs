@@ -16,7 +16,7 @@ namespace Saxon.Value;
 
 /// <summary>An xs:yearMonthDuration value: a whole number of months.</summary>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
-public sealed class YearMonthDurationValue : DurationValue
+internal sealed class YearMonthDurationValue : DurationValue
 {
     /// <summary>A value of xs:yearMonthDuration or a type derived from it.</summary>
     public YearMonthDurationValue(int months, IAtomicType typeLabel)

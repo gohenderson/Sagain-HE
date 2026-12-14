@@ -18,7 +18,7 @@ namespace Saxon.Tree.Wrapper;
 /// A node of a <see cref="RebasedDocument"/>: the underlying node, with the base URI and
 /// system ID the document's functions give. (Java <c>RebasedNode</c>.)
 /// </summary>
-public class RebasedNode : AbstractVirtualNode, IWrappingFunction
+internal class RebasedNode : AbstractVirtualNode, IWrappingFunction
 {
     /// <summary>A wrapper for a node.</summary>
     /// <param name="node">The node.</param>

@@ -7,7 +7,7 @@
 namespace Saxon.Expr.Parser;
 
 /// <summary>Facts about operators: their precedence, inverse and negation.</summary>
-public static class OperatorInfo
+internal static class OperatorInfo
 {
     /// <summary>The operator's precedence: higher binds tighter; -1 if it isn't a binary operator.</summary>
     /// <param name="symbol">The operator.</param>

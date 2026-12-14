@@ -13,7 +13,7 @@ namespace Saxon.Pattern.QName;
 /// The name test <c>prefix:*</c> (or <c>Q{uri}*</c>): any name in a given namespace. (Java
 /// <c>NamespaceQNameTest</c>.)
 /// </summary>
-public sealed class NamespaceQNameTest : IQNameTest, IEquatable<NamespaceQNameTest>
+internal sealed class NamespaceQNameTest : IQNameTest, IEquatable<NamespaceQNameTest>
 {
     /// <summary>A test for names in <paramref name="namespace"/>.</summary>
     /// <param name="namespace">The namespace (<see cref="NamespaceUri.Null"/> for none).</param>

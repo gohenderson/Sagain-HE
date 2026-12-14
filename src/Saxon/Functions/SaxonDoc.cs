@@ -28,7 +28,7 @@ namespace Saxon.Functions;
 /// which the Java accepts but doesn't read. The port's parser can't validate against a DTD, so
 /// <c>dtd-validation</c> = true fails with SXXP0003 (ARCHITECTURE.md, "Differences").
 /// </remarks>
-public class SaxonDoc : SystemFunction, ICallable
+internal class SaxonDoc : SystemFunction, ICallable
 {
     /// <summary>Makes the options parameter.</summary>
     /// <param name="version">The XPath version, such as 31.</param>

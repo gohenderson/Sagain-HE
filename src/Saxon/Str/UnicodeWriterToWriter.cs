@@ -12,7 +12,7 @@ namespace Saxon.Str;
 /// An <see cref="IUnicodeWriter"/> that writes strings as UTF-16 to a <see cref="TextWriter"/>
 /// (Java: a <c>java.io.Writer</c>).
 /// </summary>
-public class UnicodeWriterToWriter : IUnicodeWriter
+internal class UnicodeWriterToWriter : IUnicodeWriter
 {
     private readonly TextWriter _writer;
 

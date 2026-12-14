@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Instruct;
 
 /// <summary>Iterates over the concatenation of a number of sequences, delivered one after another.</summary>
-public abstract class AbstractBlockIterator : ISequenceIterator
+internal abstract class AbstractBlockIterator : ISequenceIterator
 {
     private int _size;
     private int _currentOperand;

@@ -13,7 +13,7 @@ namespace Saxon.Type.Coercion;
 /// JNodes and parcels (XPath 4.0 features) aren't ported, so the Java's branches for them are
 /// left out.
 /// </remarks>
-public sealed class XNodeCoercionPlan : CoercionPlan
+internal sealed class XNodeCoercionPlan : CoercionPlan
 {
     /// <summary>The shared instance.</summary>
     public static XNodeCoercionPlan Instance { get; } = new();

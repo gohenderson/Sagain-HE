@@ -13,7 +13,7 @@ namespace Saxon.Expr.Flwor;
 /// </summary>
 /// <param name="base">The stream of the clauses before it.</param>
 /// <param name="diagClause">The trace clause.</param>
-public sealed class DiagnosticClausePull(TuplePull @base, DiagnosticClause diagClause) : TuplePull
+internal sealed class DiagnosticClausePull(TuplePull @base, DiagnosticClause diagClause) : TuplePull
 {
     private int _tupleSeq = 1;
 

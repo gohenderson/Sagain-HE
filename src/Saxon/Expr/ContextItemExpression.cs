@@ -17,7 +17,7 @@ namespace Saxon.Expr;
 
 /// <summary>The context item expression, <c>.</c>, where the context is a single item.</summary>
 /// <remarks>Not ported: streaming.</remarks>
-public class ContextItemExpression : Expression
+internal class ContextItemExpression : Expression
 {
     private ContextItemStaticInfo _staticInfo = ContextItemStaticInfo.Default;
     private string _errorCodeForAbsentContext = "XPDY0002";

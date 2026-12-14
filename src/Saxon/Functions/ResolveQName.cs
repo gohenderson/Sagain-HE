@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:resolve-QName()</c>.</summary>
-public class ResolveQName : SystemFunction
+internal class ResolveQName : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

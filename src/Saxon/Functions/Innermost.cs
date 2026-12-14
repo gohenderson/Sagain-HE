@@ -15,7 +15,7 @@ using Saxon.Type;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:innermost()</c>.</summary>
-public class Innermost : SystemFunction
+internal class Innermost : SystemFunction
 {
     private bool _presorted;
 

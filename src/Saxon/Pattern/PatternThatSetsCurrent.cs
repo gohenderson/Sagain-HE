@@ -22,7 +22,7 @@ namespace Saxon.Pattern;
 /// <c>current()</c> in its predicates (which <see cref="MatchPattern.BindCurrent"/> makes
 /// references to the variable).
 /// </summary>
-public class PatternThatSetsCurrent : MatchPattern
+internal class PatternThatSetsCurrent : MatchPattern
 {
     private readonly LocalVariableBinding _binding;
     private MatchPattern _wrappedPattern;

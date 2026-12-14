@@ -15,7 +15,7 @@ namespace Saxon.Functions;
 /// A function that gets a value from the dynamic context, such as <c>fn:current-dateTime()</c>.
 /// </summary>
 /// <remarks>Java's <c>bindContext()</c>, for function items, isn't ported.</remarks>
-public abstract class DynamicContextAccessor : SystemFunction, IArityZeroFunction
+internal abstract class DynamicContextAccessor : SystemFunction, IArityZeroFunction
 {
     /// <summary>Gets the value.</summary>
     /// <param name="context">The dynamic context.</param>

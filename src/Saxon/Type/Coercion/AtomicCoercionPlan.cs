@@ -15,7 +15,7 @@ namespace Saxon.Type.Coercion;
 /// The coercion plan for an atomic required type: atomize, convert untyped values, promote, then
 /// check. Subclasses supply the promotions for particular types.
 /// </summary>
-public class AtomicCoercionPlan : CoercionPlan
+internal class AtomicCoercionPlan : CoercionPlan
 {
     /// <summary>The shared instance.</summary>
     public static AtomicCoercionPlan Instance { get; } = new();

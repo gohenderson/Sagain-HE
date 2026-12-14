@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// base (<c>file:////</c>), which the Java resolves with <c>java.net.URL</c> and its protocol
 /// handlers, isn't supported yet.
 /// </remarks>
-public class ResolveUri : SystemFunction
+internal class ResolveUri : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

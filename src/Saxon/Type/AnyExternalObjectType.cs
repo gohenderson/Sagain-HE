@@ -10,7 +10,7 @@ using Saxon.Type.Coercion;
 namespace Saxon.Type;
 
 /// <summary>The type of all external objects (items wrapping .NET objects).</summary>
-public class AnyExternalObjectType : IItemType
+internal class AnyExternalObjectType : IItemType
 {
     /// <summary>Makes the type; only subclasses make others.</summary>
     protected AnyExternalObjectType()

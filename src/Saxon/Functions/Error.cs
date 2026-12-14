@@ -17,7 +17,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:error()</c>, with zero to three arguments.</summary>
-public class Error : SystemFunction
+internal class Error : SystemFunction
 {
     /// <inheritdoc/>
     public override int GetSpecialProperties(Expression[] arguments) =>

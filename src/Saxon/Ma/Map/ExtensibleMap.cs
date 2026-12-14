@@ -16,7 +16,7 @@ namespace Saxon.Ma.Map;
 /// A map that can be changed cheaply: the keys and values are held in persistent lists (in
 /// order), with a persistent hash trie from keys to positions and a list of removed positions.
 /// </summary>
-public class ExtensibleMap : MapWithTypeCache
+internal class ExtensibleMap : MapWithTypeCache
 {
     private readonly ZenoChain<AtomicValue> _keyList;
     private readonly ZenoChain<IGroundedValue> _valueList;

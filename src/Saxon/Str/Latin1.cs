@@ -10,7 +10,7 @@ namespace Saxon.Str;
 /// A <see cref="Twine8"/> that also keeps the .NET string it was made from, so
 /// <see cref="ToString"/> costs nothing.
 /// </summary>
-public sealed class Latin1 : Twine8
+internal sealed class Latin1 : Twine8
 {
     private readonly string _baseString;
 

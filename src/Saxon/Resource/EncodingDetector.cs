@@ -10,7 +10,7 @@ using Saxon.Lib;
 namespace Saxon.Resource;
 
 /// <summary>Infers the encoding of a text resource from its first bytes.</summary>
-public static class EncodingDetector
+internal static class EncodingDetector
 {
     /// <summary>
     /// Infers the encoding from the first 100 bytes of a stream: a byte order mark, an XML

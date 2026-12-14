@@ -29,7 +29,7 @@ namespace Saxon.Expr.Instruct;
 /// export flags are never set. The Java pulls copies as virtual copies (<c>VirtualCopy</c>); the port pulls them by
 /// pushing into a sequence, as the Java does when it validates, except that with
 /// <see cref="IsCopyAccumulators"/> it makes virtual copies, as the Java does.</remarks>
-public class CopyOf : Instruction
+internal class CopyOf : Instruction
 {
     private readonly Operand _selectOp;
     private readonly int _validation;

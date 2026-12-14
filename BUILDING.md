@@ -15,6 +15,14 @@ dotnet format Saxon.slnx --verify-no-changes   # code style (.editorconfig)
 dotnet pack src/Saxon/Saxon.csproj -c Release -o artifacts
 ```
 
+A change to the public API (a public member added, removed or changed) fails the build with
+RS0016 or RS0017 until `src/Saxon/PublicAPI.Unshipped.txt` says so (ARCHITECTURE.md, "Public
+API"). Check that the change is meant, then let the analyzer write the lines:
+
+```sh
+SaxonLibraryTargets=net11.0 dotnet format analyzers src/Saxon/Saxon.csproj --diagnostics RS0016 RS0017 --severity warn
+```
+
 The net6.0 and net7.0 tests use older xUnit packages (the newest need .NET 8;
 `Directory.Packages.props`), whose Microsoft.Testing.Platform the .NET 10 and 11 SDKs'
 `dotnet test` can't talk to, so `dotnet test` leaves them out and they run as programs, as

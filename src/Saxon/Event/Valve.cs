@@ -16,7 +16,7 @@ namespace Saxon.Event;
 /// to send an exported (SEF) package, rather than XSLT source, to the package loader.
 /// (Java <c>Valve</c>.)
 /// </summary>
-public class Valve : ProxyReceiver
+internal class Valve : ProxyReceiver
 {
     private bool _started;
     private readonly NamespaceUri _testNamespace;

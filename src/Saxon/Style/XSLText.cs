@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:text</c> instruction.</summary>
-public class XSLText : XSLLeafNodeConstructor
+internal class XSLText : XSLLeafNodeConstructor
 {
     private bool _disable;
     private Saxon.Value.StringValue _value = Saxon.Value.StringValue.EmptyString;

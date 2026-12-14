@@ -10,7 +10,7 @@ using Saxon.Trans;
 namespace Saxon.Tree.Iter;
 
 /// <summary>An iterator over the lines of a text resource, for <c>unparsed-text-lines()</c>.</summary>
-public class UnparsedTextIterator : TextLinesIterator
+internal class UnparsedTextIterator : TextLinesIterator
 {
     /// <summary>Opens the resource with the controller's unparsed text resolver.</summary>
     /// <param name="absoluteUri">The resource's absolute URI.</param>

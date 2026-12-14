@@ -19,7 +19,7 @@ namespace Saxon.Resource;
 /// resources supplies an <see cref="Lib.IResourceResolver"/>. Java's <c>classpath:</c> scheme has
 /// no .NET equivalent either.
 /// </remarks>
-public static class ResourceLoader
+internal static class ResourceLoader
 {
     /// <summary>Opens the resource at a URI for reading.</summary>
     /// <param name="config">The configuration, or null.</param>
@@ -176,7 +176,7 @@ public static class ResourceLoader
 }
 
 /// <summary>An encoding that isn't known (Java's <c>UnsupportedEncodingException</c>).</summary>
-public class UnsupportedEncodingException : IOException
+internal class UnsupportedEncodingException : IOException
 {
     /// <summary>Creates the exception.</summary>
     public UnsupportedEncodingException()

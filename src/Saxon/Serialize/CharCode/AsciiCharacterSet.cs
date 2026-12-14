@@ -7,7 +7,7 @@
 namespace Saxon.Serialize.CharCode;
 
 /// <summary>The character set of US-ASCII.</summary>
-public sealed class AsciiCharacterSet : ICharacterSet
+internal sealed class AsciiCharacterSet : ICharacterSet
 {
     private AsciiCharacterSet()
     {

@@ -20,7 +20,7 @@ namespace Saxon.Style;
 /// The Java's <c>method</c> field is always null (the method attribute is handled with the
 /// other serialization attributes), so its separate checks aren't kept.
 /// </remarks>
-public sealed class XSLOutput : StyleElement
+internal sealed class XSLOutput : StyleElement
 {
     /// <summary>
     /// The names of the serialization attributes of <c>xsl:output</c> and

@@ -10,7 +10,7 @@ namespace Saxon.Str;
 /// A <see cref="UnicodeString"/> over an ordinary .NET string. It turns the string into code
 /// points (see <see cref="Tidy()"/>) only when something needs them.
 /// </summary>
-public class StringView : UnicodeString
+internal class StringView : UnicodeString
 {
     private readonly string _baseString;
     private UnicodeString? _baseUnicodeString; // made on demand

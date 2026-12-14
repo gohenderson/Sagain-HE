@@ -17,7 +17,7 @@ using Saxon.Type;
 namespace Saxon.Functions;
 
 /// <summary>A call on <c>current-group()</c>, tied to the <c>xsl:for-each-group</c> it's in.</summary>
-public class CurrentGroupCall : Expression, ICallable
+internal class CurrentGroupCall : Expression, ICallable
 {
     private IItemType _itemType = AnyItemType.Instance;
     private ForEachGroup? _controllingInstruction; // may be unknown, when the current group has dynamic scope

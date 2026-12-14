@@ -113,7 +113,7 @@ public interface IReceiver
 /// <see cref="IReceiver"/> to call. (New in the port: .NET Framework can't run default
 /// interface methods.)
 /// </summary>
-public static class ReceiverDefaults
+internal static class ReceiverDefaults
 {
     /// <summary>Throws: a receiver takes no items unless it says otherwise.</summary>
     /// <param name="receiver">The receiver.</param>

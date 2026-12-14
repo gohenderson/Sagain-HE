@@ -10,7 +10,7 @@ namespace Saxon.Regex;
 /// The flags of a regular expression, and the language whose rules apply to it (XSD 1.0 or
 /// 1.1, XPath 2.0, 3.0, 3.1 or 4.0).
 /// </summary>
-public class REFlags
+internal class REFlags
 {
     /// <summary>
     /// Reads a flags string (such as <c>"im"</c>, with Saxon's own flags after a semicolon) for

@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Ma.Arrays;
 
 /// <summary>An array held in a <see cref="ZenoChain{T}"/>, so that changes share most of their structure with the original.</summary>
-public class ImmutableArrayItem : AbstractArrayItem
+internal class ImmutableArrayItem : AbstractArrayItem
 {
     private readonly ZenoChain<IGroundedValue> _vector;
 

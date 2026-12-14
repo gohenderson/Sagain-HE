@@ -18,7 +18,7 @@ namespace Saxon.Expr.Parser;
 /// value to a variable, so that it's evaluated once.
 /// </summary>
 /// <remarks>Trace messages go to <see cref="Configuration.Logger"/>.</remarks>
-public sealed class LoopLifter
+internal sealed class LoopLifter
 {
     /// <summary>Lifts what can be lifted out of loops in an expression.</summary>
     /// <param name="exp">The expression.</param>

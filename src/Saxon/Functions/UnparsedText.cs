@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// which Saxon-HE 13.1 handles here too, can't be passed, so it isn't ported. Nor is
 /// <c>PushableFunction.process</c>, for XSLT's push mode.
 /// </remarks>
-public class UnparsedText : UnparsedTextFunction
+internal class UnparsedText : UnparsedTextFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

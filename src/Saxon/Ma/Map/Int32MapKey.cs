@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Map;
 
 /// <summary>A map key for a number that is a whole number in the range of an int.</summary>
-public sealed class Int32MapKey : IAtomicMatchKey, IEquatable<Int32MapKey>
+internal sealed class Int32MapKey : IAtomicMatchKey, IEquatable<Int32MapKey>
 {
     private readonly int _key;
 

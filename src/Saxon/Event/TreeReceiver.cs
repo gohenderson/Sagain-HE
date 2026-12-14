@@ -24,7 +24,7 @@ namespace Saxon.Event;
 /// <c>setPipelineConfiguration</c>, <c>open</c> and <c>close</c>, but its constructor has
 /// already used it; here the constructor rejects null.</para>
 /// </remarks>
-public class TreeReceiver : SequenceReceiver
+internal class TreeReceiver : SequenceReceiver
 {
     private int _level;
 

@@ -20,7 +20,7 @@ namespace Saxon.Style;
 /// with the visibilities its <c>xsl:accept</c> children give them, overridden by its
 /// <c>xsl:override</c> children.
 /// </summary>
-public class XSLUsePackage : StyleElement
+internal class XSLUsePackage : StyleElement
 {
     private string? _nameAtt;
     private PackageVersionRanges? _versionRanges;

@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Tree.Iter;
 
 /// <summary>An iterator over a sequence of exactly two items. (Java <c>TwoItemIterator</c>.)</summary>
-public class TwoItemIterator : ILookaheadIterator, IGroundedIterator, ILastPositionFinder
+internal class TwoItemIterator : ILookaheadIterator, IGroundedIterator, ILastPositionFinder
 {
     private readonly IItem _one;
     private readonly IItem _two;

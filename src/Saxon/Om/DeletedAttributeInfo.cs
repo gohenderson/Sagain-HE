@@ -10,7 +10,7 @@ namespace Saxon.Om;
 /// Marks an attribute that has been deleted (in XQuery Update). (Java
 /// <c>AttributeInfo.Deleted</c>, a nested class there.)
 /// </summary>
-public class DeletedAttributeInfo : AttributeInfo
+internal class DeletedAttributeInfo : AttributeInfo
 {
     /// <summary>The information of a deleted attribute.</summary>
     public DeletedAttributeInfo(AttributeInfo att)

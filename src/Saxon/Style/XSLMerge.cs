@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:merge</c> instruction.</summary>
-public class XSLMerge : StyleElement
+internal class XSLMerge : StyleElement
 {
     private int _numberOfMergeSources;
 

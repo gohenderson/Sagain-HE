@@ -17,7 +17,7 @@ namespace Saxon.Trace;
 /// in <see cref="ComponentTracer"/>s, so that a trace listener hears of them; which expressions
 /// are wrapped is up to the subclasses (<see cref="IsApplicable"/>).
 /// </summary>
-public class TraceCodeInjector : ICodeInjector
+internal class TraceCodeInjector : ICodeInjector
 {
     /// <summary>How much detail: a <see cref="Trace.TraceLevel"/> constant, normal by default.</summary>
     protected int TraceLevel { get; private set; } = Trace.TraceLevel.Normal;

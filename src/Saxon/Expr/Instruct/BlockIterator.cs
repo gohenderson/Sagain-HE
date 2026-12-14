@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Instruct;
 
 /// <summary>Iterates over the results of the operands of a <see cref="Block"/>, one after another.</summary>
-public class BlockIterator : AbstractBlockIterator
+internal class BlockIterator : AbstractBlockIterator
 {
     private readonly IReadOnlyList<Operand> _operanda;
     private readonly IXPathContext _context;

@@ -13,7 +13,7 @@ namespace Saxon.Tree.Tiny;
 /// A node of a tiny tree that can have children: a document or element.
 /// (Java <c>TinyParentNodeImpl</c>.)
 /// </summary>
-public abstract class TinyParentNodeImpl : TinyNodeImpl
+internal abstract class TinyParentNodeImpl : TinyNodeImpl
 {
     /// <summary>A document or element node of a tree.</summary>
     /// <param name="tree">The tree.</param>

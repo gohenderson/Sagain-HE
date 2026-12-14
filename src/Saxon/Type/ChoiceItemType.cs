@@ -21,7 +21,7 @@ namespace Saxon.Type;
 /// Saxon-PE). .NET Framework has no default interface methods, so
 /// the Java's <c>ItemType.asChoiceItemType()</c> is the static <see cref="AsChoice"/> here.
 /// </remarks>
-public class ChoiceItemType : IItemType
+internal class ChoiceItemType : IItemType
 {
     private readonly object _lock = new();
     private ChoiceItemType? _expanded;

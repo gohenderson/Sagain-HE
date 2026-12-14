@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:tail()</c>: a call on it is a <see cref="TailExpression"/>.</summary>
-public class TailFn : SystemFunction
+internal class TailFn : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments) =>

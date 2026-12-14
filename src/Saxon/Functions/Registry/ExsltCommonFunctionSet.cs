@@ -16,7 +16,7 @@ namespace Saxon.Functions.Registry;
 /// The EXSLT common function library (<c>http://exslt.org/common</c>):
 /// <c>exsl:node-set()</c> and <c>exsl:object-type()</c>. Available in all Saxon editions.
 /// </summary>
-public sealed class ExsltCommonFunctionSet : BuiltInFunctionSet
+internal sealed class ExsltCommonFunctionSet : BuiltInFunctionSet
 {
     /// <summary>The function set. (Java <c>getInstance()</c>.)</summary>
     public static ExsltCommonFunctionSet Instance { get; } = new();

@@ -24,7 +24,7 @@ namespace Saxon.Expr;
 /// <c>checkPermittedContents</c> (schema-aware).</para>
 /// <para>Indexed variables (an optimization) use eager evaluation until indexing is ported.</para>
 /// </remarks>
-public class LetExpression : Assignation
+internal class LetExpression : Assignation
 {
     private ISequenceEvaluator? _evaluator;
     private bool _needsEagerEvaluation;

@@ -18,7 +18,7 @@ namespace Saxon.Style;
 /// functions, for functions that override them, and one after, for those that don't.
 /// </summary>
 /// <remarks>XSLT 4.0's optional parameters (a call with fewer arguments than the function has) aren't supported.</remarks>
-public class StylesheetFunctionLibrary : IFunctionLibrary
+internal class StylesheetFunctionLibrary : IFunctionLibrary
 {
     private Dictionary<StructuredQName, List<Component>>? _functionIndex;
 

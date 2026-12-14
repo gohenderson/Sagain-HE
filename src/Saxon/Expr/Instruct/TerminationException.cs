@@ -10,7 +10,7 @@ using Saxon.Trans;
 namespace Saxon.Expr.Instruct;
 
 /// <summary>The error thrown when <c>xsl:message terminate="yes"</c> ends a transformation.</summary>
-public class TerminationException : XPathException
+internal class TerminationException : XPathException
 {
     /// <summary>Makes the exception.</summary>
     /// <param name="exceptionText">The message.</param>

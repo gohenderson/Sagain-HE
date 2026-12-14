@@ -14,7 +14,7 @@ namespace Saxon.Serialize.CharCode;
 /// Unlike <see cref="char.ConvertFromUtf32(int)"/>, these methods
 /// don't check their arguments, as in the Java: Saxon's strings can hold any 24-bit value.
 /// </remarks>
-public sealed class Utf16CharacterSet : ICharacterSet
+internal sealed class Utf16CharacterSet : ICharacterSet
 {
     private Utf16CharacterSet()
     {

@@ -22,7 +22,7 @@ namespace Saxon.Expr;
 /// <c>PreEvaluate</c>, so <c>'12' castable as xs:integer</c> is left until run time; only an empty
 /// or longer literal operand is answered when the expression is compiled.
 /// </remarks>
-public sealed class CastableExpression : CastingExpression
+internal sealed class CastableExpression : CastingExpression
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="source">The operand.</param>

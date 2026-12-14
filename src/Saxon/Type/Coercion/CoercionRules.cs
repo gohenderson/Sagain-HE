@@ -14,7 +14,7 @@ namespace Saxon.Type.Coercion;
 
 /// <summary>Applies the coercion rules of an XPath version to a value (for dynamic function calls).</summary>
 /// <remarks>Not ported: Saxon's <c>Parcel</c> (XPath 4.0), which is never coerced item by item.</remarks>
-public sealed class CoercionRules
+internal sealed class CoercionRules
 {
     private readonly int _version;
 

@@ -18,7 +18,7 @@ namespace Saxon.Ma.Map;
 /// Not ported: the coercion plan for XPath 4.0 (<c>MapCoercionPlan</c>; 4.0 needs Saxon-PE)
 /// and <c>makeFunctionSequenceCoercer</c> (not used by XPath in Saxon-HE).
 /// </remarks>
-public class MapType : AnyFunctionType
+internal class MapType : AnyFunctionType
 {
     /// <summary>The type <c>map(*)</c>.</summary>
     public static readonly MapType AnyMapType = new(BuiltInAtomicType.AnyAtomic, SequenceType.AnySequence);

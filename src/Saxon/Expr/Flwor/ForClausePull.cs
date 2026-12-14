@@ -12,7 +12,7 @@ namespace Saxon.Expr.Flwor;
 /// <summary>The tuple stream of a <c>for</c> clause: each tuple of the base stream, once for each item.</summary>
 /// <param name="base">The stream of the clauses before it.</param>
 /// <param name="forClause">The clause.</param>
-public class ForClausePull(TuplePull @base, ForClause forClause) : TuplePull
+internal class ForClausePull(TuplePull @base, ForClause forClause) : TuplePull
 {
     /// <summary>The stream of the clauses before it.</summary>
     protected TuplePull Base { get; } = @base;

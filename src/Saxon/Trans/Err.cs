@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Trans;
 
 /// <summary>Helpers for showing values and names in error messages.</summary>
-public static class Err
+internal static class Err
 {
     /// <summary>The value is an element name: shown as <c>&lt;name&gt;</c>.</summary>
     public const int Element = 1;

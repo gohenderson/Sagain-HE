@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:dateTime()</c>, which combines a date and a time.</summary>
-public class DateTimeConstructor : SystemFunction
+internal class DateTimeConstructor : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

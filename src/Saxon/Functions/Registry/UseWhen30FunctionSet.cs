@@ -12,7 +12,7 @@ namespace Saxon.Functions.Registry;
 /// The functions available in XSLT 3.0 static expressions (<c>use-when</c> and static
 /// variables): XPath 3.1's, with the XSLT functions that make sense at compile time.
 /// </summary>
-public class UseWhen30FunctionSet : BuiltInFunctionSet
+internal class UseWhen30FunctionSet : BuiltInFunctionSet
 {
     private static readonly UseWhen30FunctionSet TheInstance = new(31);
 

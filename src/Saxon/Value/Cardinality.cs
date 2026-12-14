@@ -12,7 +12,7 @@ namespace Saxon.Value;
 /// Operations on cardinalities: the <see cref="StaticProperty"/> bits that say whether a
 /// sequence may be empty, may hold one item, and may hold more.
 /// </summary>
-public static class Cardinality
+internal static class Cardinality
 {
     /// <summary>Whether a cardinality allows more than one item.</summary>
     /// <param name="cardinality">The cardinality.</param>

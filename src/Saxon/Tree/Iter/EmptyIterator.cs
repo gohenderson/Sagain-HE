@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Tree.Iter;
 
 /// <summary>An iterator over the empty sequence. (Java <c>EmptyIterator</c>, an enum with one value.)</summary>
-public sealed class EmptyIterator : IReversibleIterator, ILastPositionFinder, IGroundedIterator,
+internal sealed class EmptyIterator : IReversibleIterator, ILastPositionFinder, IGroundedIterator,
     ILookaheadIterator, IAtomizedValueIterator
 {
     private EmptyIterator()

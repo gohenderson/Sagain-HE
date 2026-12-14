@@ -13,7 +13,7 @@ namespace Saxon.Expr;
 
 /// <summary>The last item of a sequence: <c>E[last()]</c>.</summary>
 /// <remarks>Streaming isn't ported.</remarks>
-public sealed class LastItemExpression : SingleItemFilter
+internal sealed class LastItemExpression : SingleItemFilter
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="base">The sequence.</param>

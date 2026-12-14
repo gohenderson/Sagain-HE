@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>Compares dates and times, which can need the implicit timezone from the dynamic context.</summary>
-public sealed class CalendarValueComparer : IAtomicComparer
+internal sealed class CalendarValueComparer : IAtomicComparer
 {
     private readonly IXPathContext? _context;
 

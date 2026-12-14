@@ -19,7 +19,7 @@ namespace Saxon.Expr;
 /// <remarks>
 /// Not ported: XQuery Update checks (<c>checkForUpdatingSubexpressions</c>: Saxon-EE).
 /// </remarks>
-public abstract class Assignation : Expression, ILocalBinding
+internal abstract class Assignation : Expression, ILocalBinding
 {
     private static readonly OperandRole RepeatedActionRole = new(OperandRole.HigherOrder, OperandUsage.Transmission);
 

@@ -12,7 +12,7 @@ namespace Saxon.Expr.Parser;
 /// An immutable location: of an expression, of an error in a source file, and so on.
 /// </summary>
 /// <remarks>The Java's constructor from a JAXP <c>SourceLocator</c> takes an <see cref="ILocation"/> here.</remarks>
-public class Loc : ILocation
+internal class Loc : ILocation
 {
     /// <summary>The unknown location: no system identifier, line or column. (Java <c>NONE</c>.)</summary>
     public static Loc None { get; } = new(null, -1, -1);

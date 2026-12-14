@@ -10,7 +10,7 @@ namespace Saxon.Str;
 /// A string whose code points are all in the Basic Multilingual Plane (0-65535, no
 /// surrogates), held one <see cref="char"/> per code point. At most 2^31 - 1 code points.
 /// </summary>
-public class Twine16 : UnicodeString
+internal class Twine16 : UnicodeString
 {
     private readonly char[] _chars;
     private int _cachedHash;

@@ -12,7 +12,7 @@ namespace Saxon.Expr.Flwor;
 /// <summary>The tuple stream of a <c>window</c> clause: one tuple for each window, in the order the windows start.</summary>
 /// <param name="source">The stream of the clauses before it.</param>
 /// <param name="windowClause">The clause.</param>
-public sealed class WindowClausePull(TuplePull source, WindowClause windowClause) : TuplePull
+internal sealed class WindowClausePull(TuplePull source, WindowClause windowClause) : TuplePull
 {
     private readonly List<WindowClause.Window> _currentWindows = [];
     private ISequenceIterator? _baseIterator;

@@ -12,7 +12,7 @@ using Saxon.Type;
 namespace Saxon.Event;
 
 /// <summary>An outputter that passes every event on to another; a base for filters.</summary>
-public class ProxyOutputter : AbstractOutputter
+internal class ProxyOutputter : AbstractOutputter
 {
     /// <summary>Makes the outputter.</summary>
     /// <param name="next">The outputter that receives the events.</param>

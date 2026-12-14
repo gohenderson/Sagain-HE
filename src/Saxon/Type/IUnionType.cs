@@ -16,7 +16,7 @@ namespace Saxon.Type;
 /// and <c>xs:error</c>, <see cref="ErrorType"/>), or a <see cref="LocalUnionType"/>.
 /// </summary>
 /// <remarks>The Java's <c>ChoiceType</c> super-interface isn't ported: <see cref="Alternatives"/> is here instead.</remarks>
-public interface IUnionType : IItemType, ICastingTarget
+internal interface IUnionType : IItemType, ICastingTarget
 {
     /// <summary>The type's name; for an unnamed type, an invented name in the anonymous namespace.</summary>
     StructuredQName TypeName { get; }

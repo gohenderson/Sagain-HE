@@ -13,7 +13,7 @@ namespace Saxon.Expr;
 /// A <c>?</c> argument in a partial function application, such as <c>substring(?, 2)</c>: never
 /// evaluated, it only marks where an argument of the new function goes.
 /// </summary>
-public class PlaceHolder : PseudoExpression
+internal class PlaceHolder : PseudoExpression
 {
     /// <summary>Creates the placeholder.</summary>
     /// <param name="placeHolderSequence">Its position among the placeholders of the call, from 0.</param>

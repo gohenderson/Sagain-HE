@@ -19,7 +19,7 @@ namespace Saxon.Trans.Rules;
 /// The built-in rules of <c>on-no-match="shallow-skip"</c>: apply templates to the attributes
 /// and children of an element, and to the children of a document node, and drop anything else.
 /// </summary>
-public class ShallowSkipRuleSet : IBuiltInRuleSet
+internal class ShallowSkipRuleSet : IBuiltInRuleSet
 {
     /// <summary>Creates the rule set.</summary>
     protected ShallowSkipRuleSet()

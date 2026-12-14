@@ -10,7 +10,7 @@ namespace Saxon.Expr.Elab;
 /// The elaborator for expressions that have none of their own: it calls the expression's own
 /// evaluation methods (<see cref="Expression.Iterate"/> and so on).
 /// </summary>
-public class FallbackElaborator : Elaborator
+internal class FallbackElaborator : Elaborator
 {
     /// <inheritdoc/>
     public override ISequenceEvaluator Eagerly() => new EagerPullEvaluator(ElaborateForPull());

@@ -15,7 +15,7 @@ using Saxon.Type;
 namespace Saxon.Value;
 
 /// <summary>An xs:double.</summary>
-public sealed class DoubleValue : NumericValue
+internal sealed class DoubleValue : NumericValue
 {
     /// <summary>0.0e0.</summary>
     public static readonly DoubleValue Zero = new(0.0);

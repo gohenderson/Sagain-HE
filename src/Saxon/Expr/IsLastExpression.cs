@@ -18,7 +18,7 @@ namespace Saxon.Expr;
 /// <c>position() = last()</c> (or <c>position() != last()</c>) becomes.
 /// </summary>
 /// <remarks>Not ported: streaming.</remarks>
-public sealed class IsLastExpression : Expression
+internal sealed class IsLastExpression : Expression
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="condition">True to test that the context item is the last, false that it isn't.</param>

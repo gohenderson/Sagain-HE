@@ -20,7 +20,7 @@ namespace Saxon.Serialize;
 /// start and end tags where that doesn't change mixed content, and drops whitespace-only
 /// text that it replaces.
 /// </summary>
-public class XmlIndenter : ProxyReceiver
+internal class XmlIndenter : ProxyReceiver
 {
     private readonly XmlEmitter _emitter;
     private int _level;

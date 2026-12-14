@@ -20,7 +20,7 @@ namespace Saxon.Type;
 /// <see cref="StandardNames"/>. Not ported yet: <c>XNODE_TYPE</c>, <c>ITEM_TYPE</c>,
 /// <c>isNodeType</c> and <c>unlabelItem</c>.
 /// </remarks>
-public static class SaxonType
+internal static class SaxonType
 {
     /// <summary>An element node: <c>element()</c>.</summary>
     public const short Element = 1;

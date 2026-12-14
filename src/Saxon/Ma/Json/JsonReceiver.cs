@@ -26,7 +26,7 @@ namespace Saxon.Ma.Json;
 /// (the only kind of consumer the port's xml-to-json uses). Not ported: the private
 /// <c>stripLeadingZeros</c> and its regular expression, which nothing calls.
 /// </remarks>
-public class JsonReceiver : IReceiver
+internal class JsonReceiver : IReceiver
 {
     private const string ErrInput = "FOJS0006";
 

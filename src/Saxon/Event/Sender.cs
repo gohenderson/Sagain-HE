@@ -27,7 +27,7 @@ namespace Saxon.Event;
 /// Parsing is as <see cref="Configuration.BuildDocumentTree(Stream, string)"/> parses
 /// (SECURITY.md).
 /// </remarks>
-public static class Sender
+internal static class Sender
 {
     /// <summary>
     /// Parses a source and sends its events to a receiver, applying parse options: the

@@ -16,7 +16,7 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>The Java keeps the validation action in a <c>ParseOptions</c> together with a
 /// <c>Schema</c>; Saxon-HE has no schemas, so the port keeps the mode and the top-level type
 /// only (<see cref="ValidationAction"/>, <see cref="SchemaType"/>).</remarks>
-public abstract class ParentNodeConstructor : Instruction
+internal abstract class ParentNodeConstructor : Instruction
 {
     private static readonly OperandRole SameFocusContent =
         new(0, OperandUsage.Absorption, SequenceType.AnySequence);

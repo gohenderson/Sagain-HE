@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>A local <c>xsl:variable</c>.</summary>
-public class XSLLocalVariable : XSLGeneralVariable
+internal class XSLLocalVariable : XSLGeneralVariable
 {
     private const SourceBinding.BindingProperty PermittedAttributes =
         SourceBinding.BindingProperty.Select | SourceBinding.BindingProperty.As;

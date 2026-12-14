@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:abs()</c>.</summary>
-public sealed class Abs : ScalarSystemFunction
+internal sealed class Abs : ScalarSystemFunction
 {
     /// <inheritdoc/>
     public override AtomicValue? Evaluate(IItem arg, IXPathContext context) => ((NumericValue)arg).Abs();

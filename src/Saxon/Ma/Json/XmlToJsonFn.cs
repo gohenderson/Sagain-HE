@@ -23,7 +23,7 @@ namespace Saxon.Ma.Json;
 /// and the streamer name, which XSLT and streaming need. An input that is not a document or
 /// element node is the error FOJS0006 (SAXON-BUGS.md 55).
 /// </remarks>
-public class XmlToJsonFn : SystemFunction
+internal class XmlToJsonFn : SystemFunction
 {
     /// <summary>The options of xml-to-json.</summary>
     /// <param name="version">The XPath version, such as 31.</param>

@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:head()</c>: a call on it is a <see cref="FirstItemExpression"/>.</summary>
-public class HeadFn : SystemFunction, IArityOneFunction
+internal class HeadFn : SystemFunction, IArityOneFunction
 {
     /// <inheritdoc/>
     public override Expression MakeFunctionCall(params Expression[] arguments) =>

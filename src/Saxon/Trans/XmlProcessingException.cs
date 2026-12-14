@@ -17,7 +17,7 @@ namespace Saxon.Trans;
 /// An <see cref="IXmlProcessingError"/> made from an <see cref="Trans.XPathException"/>.
 /// (Java <c>XmlProcessingException</c>.)
 /// </summary>
-public class XmlProcessingException : IXmlProcessingError
+internal class XmlProcessingException : IXmlProcessingError
 {
     /// <summary>An error made from an exception.</summary>
     public XmlProcessingException(XPathException exception)

@@ -23,7 +23,7 @@ namespace Saxon.Expr;
 /// User-defined union types aren't ported, so a union required type isn't supported yet. The Java's anonymous run-time converter is the nested
 /// <c>DynamicConverter</c> class here.
 /// </remarks>
-public class AtomicSequenceConverter : UnaryExpression
+internal class AtomicSequenceConverter : UnaryExpression
 {
     private Func<RoleDiagnostic>? _roleSupplier;
 

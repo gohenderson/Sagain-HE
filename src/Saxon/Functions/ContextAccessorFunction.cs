@@ -13,7 +13,7 @@ namespace Saxon.Functions;
 /// A built-in function that reads the dynamic context, such as <c>position()</c> or the
 /// zero-argument forms of <c>string()</c> and <c>name()</c>.
 /// </summary>
-public abstract class ContextAccessorFunction : SystemFunction, IContextAccessorFunction
+internal abstract class ContextAccessorFunction : SystemFunction, IContextAccessorFunction
 {
     /// <inheritdoc/>
     public virtual bool DependsOnContext => true;

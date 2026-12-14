@@ -19,7 +19,7 @@ namespace Saxon.Serialize;
 /// A filter that writes the text of the cdata-section-elements as CDATA sections (with any
 /// character the encoding can't hold, or <c>]]&gt;</c>, outside them).
 /// </summary>
-public class CdataFilter(IReceiver next) : ProxyReceiver(next)
+internal class CdataFilter(IReceiver next) : ProxyReceiver(next)
 {
     /// <summary>The start of a CDATA section.</summary>
     public static readonly UnicodeString CdataOpen = Latin1.Of("<![CDATA[");

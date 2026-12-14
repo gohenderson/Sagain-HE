@@ -29,7 +29,7 @@ namespace Saxon.Functions;
 /// Whitespace isn't stripped (the Java's <c>IgnorableSpaceStrippingRule</c> has no DTD to go
 /// by here). XPath 4.0's options map and binary input aren't ported.
 /// </remarks>
-public class ParseXmlFragment : SystemFunction
+internal class ParseXmlFragment : SystemFunction
 {
     // An external parsed entity's text declaration (XML 1.0, 4.3.1): <?xml version? encoding?>,
     // where the encoding is required.

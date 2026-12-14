@@ -17,7 +17,7 @@ namespace Saxon.Ma.Zeno;
 /// A sequence held in a <see cref="ZenoChain{T}"/>, so that adding items at either end and
 /// taking subsequences are cheap. (Java <c>ZenoSequence</c>.)
 /// </summary>
-public class ZenoSequence : IGroundedValue
+internal class ZenoSequence : IGroundedValue
 {
     private readonly ZenoChain<IItem> _chain;
 
@@ -217,7 +217,7 @@ public class ZenoSequence : IGroundedValue
 }
 
 /// <summary>An iterator over a <see cref="ZenoSequence"/>. (Java <c>ZenoSequence.ZenoSequenceIterator</c>.)</summary>
-public sealed class ZenoSequenceIterator : IGroundedIterator, ILastPositionFinder, ILookaheadIterator
+internal sealed class ZenoSequenceIterator : IGroundedIterator, ILastPositionFinder, ILookaheadIterator
 {
     private readonly ZenoSequence _sequence;
     private readonly ZenoChainIterator<IItem> _chainIterator;

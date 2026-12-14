@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Functions;
 
 /// <summary>A function with a quicker entry point for a call with two arguments.</summary>
-public interface IArityTwoFunction
+internal interface IArityTwoFunction
 {
     /// <summary>Calls the function.</summary>
     /// <param name="context">The dynamic context.</param>

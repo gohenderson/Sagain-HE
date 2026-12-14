@@ -16,7 +16,7 @@ namespace Saxon.Expr.Instruct;
 /// exists so that the instruction can be traced and so that its operand is treated as an
 /// instruction.
 /// </summary>
-public class SequenceInstr : UnaryExpression
+internal class SequenceInstr : UnaryExpression
 {
     /// <summary>Makes the instruction.</summary>
     /// <param name="base">The expression in its <c>select</c> attribute or content.</param>

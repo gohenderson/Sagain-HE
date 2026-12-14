@@ -15,7 +15,7 @@ namespace Saxon.Resource;
 /// <summary>
 /// A resource read as text: its item is a string. (Java <c>UnparsedTextResource</c>.)
 /// </summary>
-public class UnparsedTextResource : IResource
+internal class UnparsedTextResource : IResource
 {
     private readonly Configuration? _config;
     private readonly string? _contentType;

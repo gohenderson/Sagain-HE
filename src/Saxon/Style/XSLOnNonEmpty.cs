@@ -12,7 +12,7 @@ using Saxon.Expr.Instruct;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:on-non-empty</c> instruction.</summary>
-public sealed class XSLOnNonEmpty : XSLSequence
+internal sealed class XSLOnNonEmpty : XSLSequence
 {
     /// <inheritdoc/>
     public override Expression? Compile(Compilation compilation, ComponentDeclaration decl) =>

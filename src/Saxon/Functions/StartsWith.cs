@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:starts-with()</c>, with the collation bound.</summary>
-public class StartsWith : CollatingFunctionFixed
+internal class StartsWith : CollatingFunctionFixed
 {
     /// <inheritdoc/>
     public override bool IsSubstringMatchingFunction => true;

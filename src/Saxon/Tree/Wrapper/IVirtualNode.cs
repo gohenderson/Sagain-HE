@@ -12,7 +12,7 @@ namespace Saxon.Tree.Wrapper;
 /// <summary>
 /// A node that wraps another node (which may itself be a wrapper). (Java <c>VirtualNode</c>.)
 /// </summary>
-public interface IVirtualNode : INodeInfo
+internal interface IVirtualNode : INodeInfo
 {
     /// <summary>The node this one wraps.</summary>
     object UnderlyingNode { get; }

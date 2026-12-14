@@ -25,7 +25,7 @@ namespace Saxon.Lib;
 /// <see cref="ConstructFirstLine"/> and <see cref="FormatExtraContext"/> are static, as nothing
 /// in them depends on the reporter.
 /// </remarks>
-public class StandardErrorReporter : StandardDiagnostics, IErrorReporter
+internal class StandardErrorReporter : StandardDiagnostics, IErrorReporter
 {
     private readonly HashSet<string> _warningsIssued = [];
     private HashSet<StructuredQName>? _suppressedWarnings;

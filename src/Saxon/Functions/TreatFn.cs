@@ -15,7 +15,7 @@ namespace Saxon.Functions;
 /// return their argument after checking its cardinality.
 /// </summary>
 /// <remarks>Streaming (<c>getStreamerName</c>) isn't ported.</remarks>
-public abstract class TreatFn : SystemFunction
+internal abstract class TreatFn : SystemFunction
 {
     /// <summary>The cardinality the argument must have.</summary>
     public abstract int RequiredCardinality { get; }

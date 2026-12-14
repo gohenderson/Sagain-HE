@@ -19,7 +19,7 @@ namespace Saxon.Expr.Sort;
 /// which throws <c>ClassCastException</c> for any other comparator (SAXON-BUGS.md). A comparer
 /// can't produce keys, so the port throws an <see cref="XPathException"/> saying so, unless the
 /// comparer is itself an <see cref="IStringCollator"/>.</remarks>
-public sealed class SimpleCollation : IStringCollator
+internal sealed class SimpleCollation : IStringCollator
 {
     /// <summary>A collation from a comparer.</summary>
     /// <param name="uri">The collation URI.</param>

@@ -16,7 +16,7 @@ namespace Saxon.Expr.Flwor;
 /// <param name="outputter">The outputter.</param>
 /// <param name="destination">The next clause's stream.</param>
 /// <param name="diagClause">The clause.</param>
-public sealed class DiagnosticClausePush(IOutputter outputter, TuplePush destination, DiagnosticClause diagClause) : TuplePush(outputter)
+internal sealed class DiagnosticClausePush(IOutputter outputter, TuplePush destination, DiagnosticClause diagClause) : TuplePush(outputter)
 {
     private int _tupleSeq = 1;
 

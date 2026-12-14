@@ -17,7 +17,7 @@ namespace Saxon.Resource;
 /// <summary>
 /// A collection of the entries of a ZIP or JAR file. (Java <c>JarCollection</c>.)
 /// </summary>
-public class JarCollection : AbstractResourceCollection
+internal class JarCollection : AbstractResourceCollection
 {
     private readonly IXPathContext _context;
     private readonly string _collectionUri;

@@ -13,7 +13,7 @@ namespace Saxon.Tree.Linked;
 /// The nodes before this one in document order, ancestors included: Saxon's own
 /// preceding-or-ancestor axis, used by <c>xsl:number</c>. (Java <c>PrecedingOrAncestorEnumeration</c>.)
 /// </summary>
-public class PrecedingOrAncestorEnumeration : TreeEnumeration
+internal class PrecedingOrAncestorEnumeration : TreeEnumeration
 {
     /// <summary>The nodes before a node, ancestors included, that pass a node test.</summary>
     /// <param name="node">The node to start from.</param>

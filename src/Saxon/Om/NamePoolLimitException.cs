@@ -10,7 +10,7 @@ namespace Saxon.Om;
 /// Thrown when a limit of the name pool's design is exceeded, such as more than 2^20 names.
 /// (Java <c>NamePool.NamePoolLimitException</c>, a nested class there.)
 /// </summary>
-public class NamePoolLimitException : Exception
+internal class NamePoolLimitException : Exception
 {
     /// <summary>An exception with a message.</summary>
     public NamePoolLimitException(string message)

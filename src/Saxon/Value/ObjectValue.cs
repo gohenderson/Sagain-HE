@@ -18,7 +18,7 @@ namespace Saxon.Value;
 /// which adds the typed <see cref="ObjectValue{T}.Value"/>: .NET's generic classes of different
 /// type arguments are different classes, and the Java compares any two <c>ObjectValue</c>s.
 /// </remarks>
-public abstract class ObjectValue : IAnyExternalObject
+internal abstract class ObjectValue : IAnyExternalObject
 {
     private readonly object _value;
 
@@ -121,7 +121,7 @@ public abstract class ObjectValue : IAnyExternalObject
 
 /// <summary>An external object wrapping a .NET object of a known type.</summary>
 /// <typeparam name="T">The type of the wrapped object.</typeparam>
-public class ObjectValue<T> : ObjectValue
+internal class ObjectValue<T> : ObjectValue
     where T : notnull
 {
     /// <summary>Wraps an object.</summary>

@@ -14,7 +14,7 @@ namespace Saxon.Tree.Wrapper;
 /// underlying node: <c>fn:transform</c> uses it to give a stylesheet node another base URI.
 /// (Java <c>RebasedDocument</c>.)
 /// </summary>
-public class RebasedDocument : GenericTreeInfo
+internal class RebasedDocument : GenericTreeInfo
 {
     /// <summary>Wraps a tree.</summary>
     /// <param name="doc">The tree.</param>

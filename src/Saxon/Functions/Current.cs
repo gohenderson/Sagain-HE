@@ -15,7 +15,7 @@ namespace Saxon.Functions;
 /// replaces it with a reference to a variable that holds the current item (in a pattern, the
 /// item being matched).
 /// </summary>
-public class Current : SystemFunction
+internal class Current : SystemFunction
 {
     /// <summary>The function's name, which is also the name of the variable that replaces calls on it.</summary>
     public static readonly StructuredQName FnCurrent = NamespaceUri.Fn.QName("current");

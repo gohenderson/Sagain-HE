@@ -44,7 +44,7 @@ using Saxon.Z;
 
 namespace Saxon.Trans;
 
-public partial class PackageLoaderHE
+internal partial class PackageLoaderHE
 {
     // Saxon-HE's schema is the built-in one (Java MinimalSchema).
     private static ISchemaType? GetSchemaType(StructuredQName name) =>

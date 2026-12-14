@@ -19,7 +19,7 @@ namespace Saxon.Expr.Instruct;
 
 /// <summary>An instruction that creates an element node: the common part of
 /// <see cref="FixedElement"/> and <see cref="ComputedElement"/>.</summary>
-public abstract class ElementCreator : ParentNodeConstructor
+internal abstract class ElementCreator : ParentNodeConstructor
 {
     /// <summary>Whether the element's in-scope namespaces are passed on to its children
     /// (copy-namespaces inherit).</summary>

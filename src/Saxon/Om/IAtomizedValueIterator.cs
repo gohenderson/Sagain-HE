@@ -10,7 +10,7 @@ namespace Saxon.Om;
 /// An iterator that can deliver the atomized values of its items without making the items
 /// themselves (nodes of a tiny tree, say). (Java <c>AtomizedValueIterator</c>.)
 /// </summary>
-public interface IAtomizedValueIterator : ISequenceIterator
+internal interface IAtomizedValueIterator : ISequenceIterator
 {
     /// <summary>The atomized value of the next item, or null at the end.</summary>
     /// <exception cref="Trans.XPathException">Reading or atomizing the next item failed.</exception>

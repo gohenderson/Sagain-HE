@@ -17,7 +17,7 @@ namespace Saxon.Z;
 /// end, so they throw <c>ArrayIndexOutOfBoundsException</c>; the port copies the right number
 /// (SAXON-BUGS.md).
 /// </remarks>
-public sealed class IntArraySet : IntSet
+internal sealed class IntArraySet : IntSet
 {
     /// <summary>A shared empty array of ints.</summary>
     public static readonly int[] EmptyIntArray = [];

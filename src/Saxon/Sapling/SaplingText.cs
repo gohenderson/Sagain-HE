@@ -13,7 +13,7 @@ using Saxon.Type;
 namespace Saxon.Sapling;
 
 /// <summary>A text node in a sapling tree. Like all sapling nodes, it is immutable.</summary>
-public class SaplingText : SaplingNode
+internal class SaplingText : SaplingNode
 {
     /// <summary>Creates a text node (usually done with <see cref="Saplings.Text"/>).</summary>
     /// <param name="value">The string value.</param>

@@ -17,7 +17,7 @@ namespace Saxon.Numerics;
 /// Java's conversions between <see cref="double"/>, <see cref="float"/>, decimal strings and
 /// integers, done the same way on every .NET (ARCHITECTURE.md, "Numbers").
 /// </summary>
-public static class JavaNumbers
+internal static class JavaNumbers
 {
     private const long DoubleFractMask = 0xFFFFFFFFFFFFFL;
 

@@ -15,7 +15,7 @@ namespace Saxon.Str;
 /// <c>IntIterator</c>; here over an <see cref="IEnumerable{T}"/> of <see cref="int"/>, such as
 /// <see cref="UnicodeString.CodePoints"/>.)
 /// </summary>
-public sealed class CodepointIterator : IAtomicIterator
+internal sealed class CodepointIterator : IAtomicIterator
 {
     private readonly IEnumerator<int> _codepoints;
 

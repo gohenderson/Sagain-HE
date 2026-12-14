@@ -23,7 +23,7 @@ namespace Saxon.Type;
 /// need Saxon-PE; so this isn't a plain or atomic type here (<see cref="IsPlainType"/> is
 /// false), though the Java's is.
 /// </remarks>
-public sealed class EnumerationUnionType : IItemType
+internal sealed class EnumerationUnionType : IItemType
 {
     private readonly List<UnicodeString> _values;
     private readonly HashSet<UnicodeString> _dictionary;

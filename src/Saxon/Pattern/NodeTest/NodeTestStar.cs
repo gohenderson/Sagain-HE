@@ -20,7 +20,7 @@ namespace Saxon.Pattern.NodeTest;
 /// (<see cref="INodeInfo"/>) as a JNode, and <see cref="ItemType"/> is a choice of the node
 /// kind alone, without <c>jnode()</c>.
 /// </remarks>
-public sealed class NodeTestStar : INodeTest
+internal sealed class NodeTestStar : INodeTest
 {
     /// <summary>Creates the test for an axis whose principal node kind is given.</summary>
     /// <param name="defaultNodeKind">The principal node kind, such as <see cref="SaxonType.Element"/>.</param>

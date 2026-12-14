@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:accumulator-rule</c> element, in an <c>xsl:accumulator</c>.</summary>
-public class XSLAccumulatorRule : StyleElement
+internal class XSLAccumulatorRule : StyleElement
 {
     /// <summary>The rule's match pattern.</summary>
     public MatchPattern? Match { get; set; }

@@ -26,7 +26,7 @@ namespace Saxon.Expr.Instruct;
 /// goes and leaves those before an argument it can't cache (a streamed or mutable node) in
 /// the bucket (ARCHITECTURE.md).
 /// </remarks>
-public class MemoFunction : UserFunction
+internal class MemoFunction : UserFunction
 {
     private readonly object _lock = new();
     private bool _lookForNodes; // true if the function signature allows nodes within argument values

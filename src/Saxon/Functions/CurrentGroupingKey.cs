@@ -16,7 +16,7 @@ namespace Saxon.Functions;
 /// The XSLT function <c>current-grouping-key()</c>. A static call becomes a
 /// <see cref="CurrentGroupingKeyCall"/>; a dynamic call fails before XSLT 4.0.
 /// </summary>
-public class CurrentGroupingKey : ContextAccessorFunction
+internal class CurrentGroupingKey : ContextAccessorFunction
 {
     /// <inheritdoc/>
     public override Expression MakeFunctionCall(params Expression[] arguments) => new CurrentGroupingKeyCall();

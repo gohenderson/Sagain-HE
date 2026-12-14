@@ -26,7 +26,7 @@ namespace Saxon.Type.GNode;
 /// a <c>ClassCastException</c> (SAXON-BUGS.md).
 /// </para>
 /// </remarks>
-public class DocumentNodeType : XNodeType, IEquatable<DocumentNodeType>
+internal class DocumentNodeType : XNodeType, IEquatable<DocumentNodeType>
 {
     /// <summary>A test for documents whose element passes <paramref name="elementTest"/>.</summary>
     /// <param name="elementTest">The element test.</param>

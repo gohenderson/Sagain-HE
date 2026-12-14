@@ -11,7 +11,7 @@ using Saxon.Type;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:insert-before()</c>.</summary>
-public class InsertBefore : SystemFunction
+internal class InsertBefore : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

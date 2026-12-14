@@ -7,7 +7,7 @@
 namespace Saxon.Type;
 
 /// <summary>The open content mode of a complex type (XSD 1.1 <c>xs:openContent</c>).</summary>
-public enum OpenContentVariety
+internal enum OpenContentVariety
 {
     /// <summary>The type has no open content.</summary>
     Absent,

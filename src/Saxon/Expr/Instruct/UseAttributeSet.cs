@@ -21,7 +21,7 @@ namespace Saxon.Expr.Instruct;
 /// literal result element, <c>xsl:element</c>, <c>xsl:copy</c> or <c>xsl:attribute-set</c>.
 /// </summary>
 /// <remarks>Streaming isn't ported.</remarks>
-public class UseAttributeSet : Instruction, IComponentInvocation, IContextOriginator
+internal class UseAttributeSet : Instruction, IComponentInvocation, IContextOriginator
 {
     private readonly StructuredQName _targetName;
 

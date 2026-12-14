@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:sum()</c>; a call always has two arguments, the second defaulting to 0.</summary>
-public class Sum : FoldingFunction
+internal class Sum : FoldingFunction
 {
     /// <inheritdoc/>
     public override Expression MakeFunctionCall(params Expression[] arguments)

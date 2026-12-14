@@ -19,7 +19,7 @@ namespace Saxon.Expr;
 /// The argument is atomized, as for a union type; the Java takes its items as atomic values, so
 /// a node fails with a <c>ClassCastException</c> (SAXON-BUGS.md).
 /// </remarks>
-public class ListCastableFunction : ListConstructorFunction
+internal class ListCastableFunction : ListConstructorFunction
 {
     /// <summary>Creates the function.</summary>
     /// <param name="targetType">The list type.</param>

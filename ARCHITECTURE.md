@@ -120,6 +120,9 @@ get the net48 build, so they need none of net462's extra packages.
   `Lib.Catalog.CatalogUris` and `sagain -t`). Building net48 on Linux or macOS uses Microsoft's
   .NET Framework reference assemblies, which the SDK downloads by itself; they're build-time
   only and not shipped.
+- **One analyzer at build time: `Microsoft.CodeAnalysis.PublicApiAnalyzers`** (Microsoft's),
+  which checks the public API against `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`
+  (see "Public API"). It's `PrivateAssets="all"`, so the package doesn't depend on it.
 - **Other packages only for a big job.** A well-known, maintained, widely used NuGet package
   may be added where the work is large and .NET Framework 4.8 has nothing suitable, especially
   where Saxon itself uses a library for it. Where only a few small functions are needed, the
@@ -148,6 +151,29 @@ get the net48 build, so they need none of net462's extra packages.
   attributes and asserts except `Assert.Skip`, so only the Peppol tests, which use it, are left
   out there. net472 runs the library's net462 build too, on xUnit v3. The tests' source is the
   same for all.
+
+## Public API
+
+The supported API is `Saxon.Api` (`Saxon.Api.Push`, `Saxon.Api.Streams`), the port of the
+Java's s9api, as SaxonCS's is. Everything else is the engine: in the Java it's public, as Java
+has no assembly-level access, but in the port it's `internal`, except for the types the
+signatures of `Saxon.Api` use, which have to be public with it. Those are the extension points
+(`Saxon.Lib`'s resolvers, error reporters, trace listeners and `Source`), the types the
+`Underlying…` and `Implementation` properties give (as in s9api: `Configuration`,
+`XsltController`, `PreparedStylesheet` and so on), and every type their own public members use
+in turn. That's 462 of the 1,499 top-level types that were public before; the other 1,037 (and
+11 nested elaborators whose base is now internal) are `internal`.
+
+- Saxon.Tests, the conformance drivers (Saxon.Qt3, Saxon.Xslt30) and the command line tool
+  (`sagain`) see the internals (`InternalsVisibleTo`). The benchmarks use only the public API.
+- The public API is checked at build time by `Microsoft.CodeAnalysis.PublicApiAnalyzers`: a
+  public member added (RS0016) or removed (RS0017) fails the build until
+  `src/Saxon/PublicAPI.Unshipped.txt` says so (BUILDING.md). A release moves the unshipped
+  lines to `PublicAPI.Shipped.txt` (RELEASING.md). The API is the same on every target.
+- `AbstractDestination`'s constructor is `protected`, as the Java's is public, so that a new
+  kind of destination can derive from it; the port's was `private protected`.
+- Making a type public again, when a user needs it, is an API addition: change `internal` to
+  `public`, and add the lines the analyzer asks for.
 
 ## Strings: code points, not UTF-16
 
@@ -1642,9 +1668,8 @@ Shape (idiomatic .NET, same behaviour):
   sets are mutable.
 - `IntHashMap` and `IntToIntHashMap` are `Dictionary<int, …>`; a missing key in the
   engine's nesting table counts as `int.MaxValue`, as `IntToIntHashMap`'s default does.
-- The engine (compiler, program, matcher, operations) is `internal`; `IRegularExpression`,
-  `ARegularExpression`, `IRegexIterator`, `IRegexMatchHandler`, `REFlags`,
-  `RESyntaxException` and the character classes are public.
+- Only `IRegularExpression`, `IRegexIterator` and `IRegexMatchHandler` are public, as the
+  public API reaches them (see "Public API"); the engine and the rest are `internal`.
 - An error the Java throws as `UncheckedXPathException` (wrapping an `XPathException`)
   throws the `XPathException`.
 - The flags `!` and `;j`, which ask the Java for `java.util.regex`, throw

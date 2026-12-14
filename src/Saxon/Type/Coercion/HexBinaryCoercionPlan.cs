@@ -9,7 +9,7 @@ using Saxon.Value;
 namespace Saxon.Type.Coercion;
 
 /// <summary>The coercion plan for <c>xs:hexBinary</c> in XPath 4.0: <c>xs:base64Binary</c> values are promoted.</summary>
-public sealed class HexBinaryCoercionPlan : AtomicCoercionPlan
+internal sealed class HexBinaryCoercionPlan : AtomicCoercionPlan
 {
     /// <summary>The shared instance.</summary>
     public static new HexBinaryCoercionPlan Instance { get; } = new();

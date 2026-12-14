@@ -15,7 +15,7 @@ namespace Saxon.Tree.Iter;
 /// context item when there's no real sequence. <see cref="Next"/> always returns null. (Java
 /// <c>ManualIterator</c>.)
 /// </summary>
-public class ManualIterator : IFocusIterator, IReversibleIterator, ILastPositionFinder,
+internal class ManualIterator : IFocusIterator, IReversibleIterator, ILastPositionFinder,
     IGroundedIterator, ILookaheadIterator
 {
     private IItem? _item;

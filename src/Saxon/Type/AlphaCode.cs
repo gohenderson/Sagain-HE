@@ -39,7 +39,7 @@ namespace Saxon.Type;
 /// selector or value type) and for schema-aware node tests (<c>SchemaNodeTest</c>), which
 /// Saxon-HE never makes.</para>
 /// </remarks>
-public static class AlphaCode
+internal static class AlphaCode
 {
     private const string SchemaPrefix = "Q{" + NamespaceConstant.Schema + "}";
 

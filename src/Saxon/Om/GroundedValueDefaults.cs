@@ -15,7 +15,7 @@ namespace Saxon.Om;
 /// <see cref="IGroundedValue"/> and have no better way. (.NET Framework has no default interface
 /// methods.)
 /// </summary>
-public static class GroundedValueDefaults
+internal static class GroundedValueDefaults
 {
     /// <summary>The effective boolean value, read from <see cref="ISequence.Iterate"/>.</summary>
     /// <exception cref="XPathException">The sequence has no effective boolean value (FORG0006).</exception>

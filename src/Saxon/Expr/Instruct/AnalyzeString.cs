@@ -24,7 +24,7 @@ namespace Saxon.Expr.Instruct;
 /// <c>xsl:non-matching-substring</c> for each, with the substring as the context item.
 /// </summary>
 /// <remarks>Checking permitted contents against a schema type isn't ported.</remarks>
-public class AnalyzeString : Instruction, IContextOriginator
+internal class AnalyzeString : Instruction, IContextOriginator
 {
     private static readonly OperandRole Action =
         new(OperandRole.UsesNewFocus | OperandRole.HigherOrder, OperandUsage.Navigation, SequenceType.AnySequence);

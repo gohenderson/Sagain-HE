@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Elab;
 
 /// <summary>Evaluates lazily at first, and switches to eager evaluation once the first ten lazy results have all been read to the end.</summary>
-public sealed class LearningEvaluator : ISequenceEvaluator
+internal sealed class LearningEvaluator : ISequenceEvaluator
 {
     private const int EvalLimit = 10;
     private const int LearningLimit = 40;

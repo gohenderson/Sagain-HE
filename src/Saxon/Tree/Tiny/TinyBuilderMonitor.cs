@@ -20,7 +20,7 @@ namespace Saxon.Tree.Tiny;
 /// Java's version also has fields for a marked attribute or namespace that are never set; they
 /// are left out.
 /// </remarks>
-public class TinyBuilderMonitor : BuilderMonitor
+internal class TinyBuilderMonitor : BuilderMonitor
 {
     private readonly TinyBuilder _builder;
     private int _mark = -1;

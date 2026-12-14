@@ -15,7 +15,7 @@ using Saxon.Type;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:outermost()</c>.</summary>
-public class Outermost : SystemFunction
+internal class Outermost : SystemFunction
 {
     private bool _presorted;
 

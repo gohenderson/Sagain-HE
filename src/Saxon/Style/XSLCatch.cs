@@ -12,7 +12,7 @@ using Saxon.Pattern.QName;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:catch</c> element, inside <c>xsl:try</c>.</summary>
-public class XSLCatch : StyleElement
+internal class XSLCatch : StyleElement
 {
     private Expression? _select;
     private IQNameTest _nameTest = AnyQNameTest.Instance;

@@ -17,7 +17,7 @@ using Saxon.Value;
 namespace Saxon.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions of XPath 3.1 (without the higher-order function feature's).</summary>
-public sealed class XPath31FunctionSet : BuiltInFunctionSet
+internal sealed class XPath31FunctionSet : BuiltInFunctionSet
 {
     /// <summary>The function set.</summary>
     public static XPath31FunctionSet Instance { get; } = new();

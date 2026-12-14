@@ -16,7 +16,7 @@ namespace Saxon.Pattern;
 /// A node test that matches nodes of any of several kinds, such as the nodes that can be
 /// children (element, text, comment and processing instruction).
 /// </summary>
-public sealed class MultipleNodeKindTest : INodeTest
+internal sealed class MultipleNodeKindTest : INodeTest
 {
     /// <summary>Nodes that can be parents: documents, elements and JNodes.</summary>
     public static readonly MultipleNodeKindTest ParentNode =

@@ -17,7 +17,7 @@ namespace Saxon.Event;
 /// </summary>
 /// <remarks>The events keep their properties, so a text node can keep its disabled output
 /// escaping ("sticky" disable-output-escaping).</remarks>
-public class OutputterEventBuffer : AbstractOutputter
+internal class OutputterEventBuffer : AbstractOutputter
 {
     private List<OutputterEvent> _buffer = [];
 

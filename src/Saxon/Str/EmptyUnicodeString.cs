@@ -7,7 +7,7 @@
 namespace Saxon.Str;
 
 /// <summary>The zero-length string.</summary>
-public sealed class EmptyUnicodeString : UnicodeString
+internal sealed class EmptyUnicodeString : UnicodeString
 {
     private EmptyUnicodeString()
     {

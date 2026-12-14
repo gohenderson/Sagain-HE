@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Elab;
 
 /// <summary>Evaluates an expression lazily, as a closure that remembers its items, so it can be read more than once.</summary>
-public sealed class MemoClosureEvaluator : ISequenceEvaluator
+internal sealed class MemoClosureEvaluator : ISequenceEvaluator
 {
     private readonly Expression _input;
     private readonly PullEvaluator _inputEvaluator;

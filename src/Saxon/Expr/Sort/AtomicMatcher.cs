@@ -11,4 +11,4 @@ namespace Saxon.Expr.Sort;
 /// <summary>Tests whether two atomic values match (Java's functional interface, a delegate here).</summary>
 /// <param name="av0">The first value.</param>
 /// <param name="av2">The second value.</param>
-public delegate bool AtomicMatcher(AtomicValue av0, AtomicValue av2);
+internal delegate bool AtomicMatcher(AtomicValue av0, AtomicValue av2);

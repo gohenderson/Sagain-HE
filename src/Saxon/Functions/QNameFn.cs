@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:QName()</c>.</summary>
-public class QNameFn : SystemFunction
+internal class QNameFn : SystemFunction
 {
     /// <summary>Makes a QName from a namespace URI and a lexical QName.</summary>
     /// <param name="namespace">The namespace URI, or null for none.</param>

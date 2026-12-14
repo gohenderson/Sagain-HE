@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:element</c> instruction.</summary>
-public class XSLElement : StyleElement
+internal class XSLElement : StyleElement
 {
     private Expression? _elementName;
     private Expression? _namespace;

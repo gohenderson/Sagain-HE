@@ -11,7 +11,7 @@ using Saxon.Tree.Iter;
 namespace Saxon.Expr.Sort;
 
 /// <summary>Delivers the nodes of a sequence in document order, without duplicates.</summary>
-public sealed class DocumentOrderIterator : ISequenceIterator
+internal sealed class DocumentOrderIterator : ISequenceIterator
 {
     private readonly ListIterator<IGNode> _iterator;
     private IGNode? _current;

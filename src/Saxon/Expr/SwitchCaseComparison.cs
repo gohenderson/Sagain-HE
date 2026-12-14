@@ -22,7 +22,7 @@ namespace Saxon.Expr;
 /// (rather than an error); two empty sequences are equal; and two NaN values are equal. In 4.0
 /// the second operand may be a sequence, and the test is true if any of its values match.
 /// </summary>
-public sealed class SwitchCaseComparison : BinaryExpression, IComparisonExpression
+internal sealed class SwitchCaseComparison : BinaryExpression, IComparisonExpression
 {
     private SwitchCaseComparer? _comparer;
     private bool _knownToBeComparable;

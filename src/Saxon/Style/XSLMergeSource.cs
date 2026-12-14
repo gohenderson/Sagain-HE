@@ -17,7 +17,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:merge-source</c> element, in an <c>xsl:merge</c>.</summary>
-public class XSLMergeSource : StyleElement
+internal class XSLMergeSource : StyleElement
 {
     private bool _streamable;
     private ISet<Accumulator> _accumulators = new HashSet<Accumulator>();

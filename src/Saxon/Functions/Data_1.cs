@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:data()</c> with one argument; a call on it is an <see cref="Atomizer"/>.</summary>
-public class Data_1 : SystemFunction
+internal class Data_1 : SystemFunction
 {
     /// <inheritdoc/>
     public override Expression MakeFunctionCall(params Expression[] arguments)

@@ -13,7 +13,7 @@ namespace Saxon.Om;
 /// One step of an <see cref="AbsolutePath"/>: a node kind, a name and a position among
 /// siblings. (Java <c>AbsolutePath.PathElement</c>.)
 /// </summary>
-public class PathElement
+internal class PathElement
 {
     /// <summary>A step.</summary>
     /// <param name="nodeKind">The node kind.</param>

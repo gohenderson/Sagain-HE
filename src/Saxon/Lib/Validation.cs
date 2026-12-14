@@ -8,7 +8,7 @@ namespace Saxon.Lib;
 
 /// <summary>The codes for validation modes, such as XQuery's construction mode.</summary>
 /// <remarks>Not ported: <c>fromValidationMode</c>, for the s9api's <c>ValidationMode</c>.</remarks>
-public static class Validation
+internal static class Validation
 {
     /// <summary>An invalid request.</summary>
     public const int Invalid = -1;

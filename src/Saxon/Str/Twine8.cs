@@ -12,7 +12,7 @@ namespace Saxon.Str;
 /// A string whose code points are all 0-255 (Latin-1), held one byte per code point. At most
 /// 2^31 - 1 code points.
 /// </summary>
-public class Twine8 : UnicodeString
+internal class Twine8 : UnicodeString
 {
     private readonly byte[] _bytes;
     private int _cachedHash;

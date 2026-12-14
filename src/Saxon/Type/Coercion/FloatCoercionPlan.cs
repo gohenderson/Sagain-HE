@@ -11,7 +11,7 @@ namespace Saxon.Type.Coercion;
 /// <summary>
 /// The coercion plan for <c>xs:float</c>: decimals are promoted, and in XPath 4.0 doubles are too.
 /// </summary>
-public sealed class FloatCoercionPlan : AtomicCoercionPlan
+internal sealed class FloatCoercionPlan : AtomicCoercionPlan
 {
     private static readonly FloatCoercionPlan Instance31 = new(31);
     private static readonly FloatCoercionPlan Instance40 = new(40);

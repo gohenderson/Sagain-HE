@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// the <c>clitype</c> namespace, where the Java has Java classes in the <c>java-type</c>
 /// namespace (which are never available here).
 /// </remarks>
-public class TypeAvailable : SystemFunction
+internal class TypeAvailable : SystemFunction
 {
     /// <summary>Whether a type is available (Java <c>typeAvailable</c>, the name of the class here).</summary>
     private bool IsTypeAvailable(string lexicalName, Configuration config)

@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Map;
 
 /// <summary>A map with a single entry.</summary>
-public class SingleEntryMap : MapItem
+internal class SingleEntryMap : MapItem
 {
     /// <summary>Creates the map.</summary>
     /// <param name="key">The key.</param>

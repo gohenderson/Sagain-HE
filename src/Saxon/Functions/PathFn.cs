@@ -25,7 +25,7 @@ namespace Saxon.Functions;
 /// XPath 4.0; nor the XPath 4.0 context value (<c>Parcel</c>). <c>fn:path#0</c> is a
 /// <see cref="ContextItemAccessorFunction"/>, as in the Java.
 /// </remarks>
-public class PathFn : SystemFunction, IContextAccessorFunction
+internal class PathFn : SystemFunction, IContextAccessorFunction
 {
     private IItem? _boundContextItem;
 

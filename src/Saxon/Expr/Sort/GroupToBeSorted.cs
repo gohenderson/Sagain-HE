@@ -11,7 +11,7 @@ namespace Saxon.Expr.Sort;
 
 /// <summary>A group, with its sort key values, while groups are being sorted.</summary>
 /// <param name="numberOfSortKeys">The number of sort keys.</param>
-public class GroupToBeSorted(int numberOfSortKeys) : ObjectToBeSorted(numberOfSortKeys)
+internal class GroupToBeSorted(int numberOfSortKeys) : ObjectToBeSorted(numberOfSortKeys)
 {
     /// <summary>The group's grouping key.</summary>
     public IAtomicSequence? CurrentGroupingKey { get; set; }

@@ -21,7 +21,7 @@ namespace Saxon.Expr.Instruct;
 /// out (then <c>xsl:on-completion</c> is evaluated) or <c>xsl:break</c> stops it.
 /// </summary>
 /// <remarks>Tracing, streaming and bytecode compilation aren't ported.</remarks>
-public sealed class IterateInstr : Instruction, IContextSwitchingExpression
+internal sealed class IterateInstr : Instruction, IContextSwitchingExpression
 {
     private readonly Operand _selectOp;
     private readonly Operand _actionOp;

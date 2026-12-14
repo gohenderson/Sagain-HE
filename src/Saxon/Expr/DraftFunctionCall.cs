@@ -22,7 +22,7 @@ namespace Saxon.Expr;
 /// <remarks>
 /// Not ported: keyword arguments and default values for parameters (XPath 4.0).
 /// </remarks>
-public class DraftFunctionCall : DraftExpression
+internal class DraftFunctionCall : DraftExpression
 {
     private readonly string _lexicalName;
     private readonly QueryModule _queryModule;

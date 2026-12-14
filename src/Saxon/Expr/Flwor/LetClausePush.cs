@@ -12,7 +12,7 @@ namespace Saxon.Expr.Flwor;
 /// <param name="outputter">The outputter.</param>
 /// <param name="destination">The next clause's stream.</param>
 /// <param name="letClause">The clause.</param>
-public sealed class LetClausePush(IOutputter outputter, TuplePush destination, LetClause letClause) : TuplePush(outputter)
+internal sealed class LetClausePush(IOutputter outputter, TuplePush destination, LetClause letClause) : TuplePush(outputter)
 {
     /// <inheritdoc/>
     public override void ProcessTuple(IXPathContext context)

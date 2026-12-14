@@ -32,7 +32,7 @@ public sealed class Feature<T>
 /// (Java <c>Feature</c>, generated, as the Java is, from Saxon's list of features.)
 /// </summary>
 #pragma warning disable CA1724
-public static class Feature
+internal static class Feature
 {
     /// <summary>FeatureKeys defines a set of constants, representing the names of Saxon configuration options which can be supplied to the Saxon implementations of the JAXP interfaces TransformerFactory, SchemaFactory, Validator, and ValidationHandler, and to other interfaces such as the s9api {@link net.sf.saxon.s9api.Processor} / public abstract class FeatureKeys { /** ALLOW_EXTERNAL_FUNCTIONS has rather wider effect than the name might suggest.</summary>
     public static readonly Feature<bool> AllowExternalFunctions = new(1, "http://saxon.sf.net/feature/allow-external-functions");

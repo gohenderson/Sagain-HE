@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Flwor;
 
 /// <summary>An <c>order by</c> clause of a FLWOR expression.</summary>
-public class OrderByClause : Clause
+internal class OrderByClause : Clause
 {
     /// <summary>The role of the operand holding the sort keys.</summary>
     public static readonly OperandRole SortKeysRole = new(OperandRole.HigherOrder | OperandRole.ConstrainedClass,

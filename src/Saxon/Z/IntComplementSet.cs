@@ -7,7 +7,7 @@
 namespace Saxon.Z;
 
 /// <summary>The ints not in a set of exclusions.</summary>
-public sealed class IntComplementSet : IntSet
+internal sealed class IntComplementSet : IntSet
 {
     private readonly IntSet _exclusions;
 

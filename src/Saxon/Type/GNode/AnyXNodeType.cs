@@ -11,7 +11,7 @@ namespace Saxon.Type.GNode;
 
 /// <summary>The type <c>node()</c>, which every XML node matches. (Java <c>AnyXNodeType</c>.)</summary>
 /// <remarks>The Java's <c>asChoiceItemType</c> is <see cref="ChoiceItemType.AsChoice"/>.</remarks>
-public sealed class AnyXNodeType : XNodeType
+internal sealed class AnyXNodeType : XNodeType
 {
     private AnyXNodeType()
     {

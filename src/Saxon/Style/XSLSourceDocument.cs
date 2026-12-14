@@ -24,7 +24,7 @@ namespace Saxon.Style;
 /// <c>saxon:line-numbering</c> are kept; the others, when they ask for something other than
 /// the default, are reported as not ported (SXNP0001).
 /// </remarks>
-public sealed class XSLSourceDocument : StyleElement
+internal sealed class XSLSourceDocument : StyleElement
 {
     private Expression? _href;
     private ISet<Accumulator> _accumulators = new HashSet<Accumulator>();

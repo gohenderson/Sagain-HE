@@ -50,7 +50,7 @@ namespace Saxon.Tree.Tiny;
 /// cached (the Java caches them only when schema validation is licensed).
 /// </para>
 /// </remarks>
-public sealed class TinyTree : GenericTreeInfo, INodeVectorTree
+internal sealed class TinyTree : GenericTreeInfo, INodeVectorTree
 {
     /// <summary>
     /// A bit in a type code that marks it as having the IDREF property (Java

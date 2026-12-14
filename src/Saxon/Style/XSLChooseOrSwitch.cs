@@ -14,7 +14,7 @@ namespace Saxon.Style;
 /// The common part of <c>xsl:choose</c> and (XSLT 4.0) <c>xsl:switch</c>, which isn't ported yet:
 /// so <c>xsl:fallback</c> is never allowed among the branches.
 /// </summary>
-public abstract class XSLChooseOrSwitch : StyleElement
+internal abstract class XSLChooseOrSwitch : StyleElement
 {
     private StyleElement? _otherwise;
     private int _numberOfWhens;

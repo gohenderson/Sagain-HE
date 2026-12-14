@@ -19,7 +19,7 @@ namespace Saxon.Ma.Arrays;
 /// <remarks>
 /// Not ported: <c>deepEquals</c> (see <see cref="IFunctionItem"/>), and <c>getAnnotations</c> (XQuery).
 /// </remarks>
-public abstract class AbstractArrayItem : ArrayItem
+internal abstract class AbstractArrayItem : ArrayItem
 {
     private SequenceType? _memberType; // computed on demand
 

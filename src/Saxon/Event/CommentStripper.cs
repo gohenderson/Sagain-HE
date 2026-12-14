@@ -16,7 +16,7 @@ namespace Saxon.Event;
 /// side of them, and can skip elements (XSLT 4.0's <c>xsl:note</c>). Used when reading
 /// stylesheets. (Java <c>CommentStripper</c>.)
 /// </summary>
-public class CommentStripper : ProxyReceiver
+internal class CommentStripper : ProxyReceiver
 {
     private UnicodeString? _currentTextNode;
     private ILocation? _currentTextLocation;

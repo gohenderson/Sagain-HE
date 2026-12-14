@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions.Hof;
 
 /// <summary>The function <c>fn:sort()</c>, with one, two or three arguments.</summary>
-public class Sort : SystemFunction
+internal class Sort : SystemFunction
 {
     /// <summary>Sorts the sequence by the key function's values (atomized items by default) under the collation.</summary>
     /// <param name="context">The dynamic context.</param>

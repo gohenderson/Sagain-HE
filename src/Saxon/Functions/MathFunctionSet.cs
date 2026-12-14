@@ -17,7 +17,7 @@ namespace Saxon.Functions;
 /// Java's <c>java.lang.Math</c> functions are <see cref="Math"/>'s, which may differ from them
 /// in the last bit for some arguments (Java allows its own <c>Math</c> that much too).
 /// </remarks>
-public sealed class MathFunctionSet : BuiltInFunctionSet
+internal sealed class MathFunctionSet : BuiltInFunctionSet
 {
     private static readonly MathFunctionSet TheInstance31 = new(31);
     private static readonly MathFunctionSet TheInstance40 = new(40);

@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// Not ported: <c>process</c> (push evaluation goes through the elaborator), and exporting JNode
 /// literals (XPath 4.0, Saxon-PE).
 /// </remarks>
-public class Literal : Expression
+internal class Literal : Expression
 {
     /// <summary>Creates a literal (use <see cref="MakeLiteral(IGroundedValue)"/> from outside).</summary>
     /// <param name="value">The value, which is reduced to its simplest form.</param>

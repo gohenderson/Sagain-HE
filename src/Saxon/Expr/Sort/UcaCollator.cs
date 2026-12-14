@@ -21,7 +21,7 @@ namespace Saxon.Expr.Sort;
 /// <c>lang</c>, <c>strength</c> and (through <see cref="CollationFactory"/>'s caller)
 /// <c>numeric</c> have an effect, as in the Java; the other parameters are accepted and ignored.
 /// </summary>
-public sealed class UcaCollator : ISubstringMatcher
+internal sealed class UcaCollator : ISubstringMatcher
 {
     private static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
     {

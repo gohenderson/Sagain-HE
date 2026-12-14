@@ -25,7 +25,7 @@ namespace Saxon.Lib;
 /// Each request has <see cref="ResourceRequest.ExternalEntityNature"/>, for the external DTD as
 /// well as for entities, as in the Java.
 /// </remarks>
-public class EntityResolverWrappingResourceResolver : XmlResolver
+internal class EntityResolverWrappingResourceResolver : XmlResolver
 {
     private readonly Configuration _config;
 

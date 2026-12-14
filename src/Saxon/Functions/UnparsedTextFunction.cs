@@ -20,7 +20,7 @@ namespace Saxon.Functions;
 /// the rest of the transformation, isn't ported: a text is read each time it's asked for, as
 /// in Saxon by default.
 /// </remarks>
-public abstract class UnparsedTextFunction : SystemFunction
+internal abstract class UnparsedTextFunction : SystemFunction
 {
     /// <inheritdoc/>
     public override int GetSpecialProperties(Expression[] arguments) =>

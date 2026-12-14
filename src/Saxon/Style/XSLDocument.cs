@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:document</c> instruction.</summary>
-public class XSLDocument : StyleElement
+internal class XSLDocument : StyleElement
 {
     private int _validationAction = Validation.Strip;
     private ISchemaType? _schemaType;

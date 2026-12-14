@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions.Hof;
 
 /// <summary>The function <c>function-name()</c>, a standard function in XPath 3.0.</summary>
-public class FunctionName : SystemFunction
+internal class FunctionName : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

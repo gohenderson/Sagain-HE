@@ -31,7 +31,7 @@ namespace Saxon.Style;
 /// attributes, evaluates static variables and parameters, loads included and imported
 /// modules (so their static variables are known), and records the names of modes.
 /// </summary>
-public class UseWhenFilter : ProxyReceiver
+internal class UseWhenFilter : ProxyReceiver
 {
     private int _depthOfHole;
     private bool _emptyStylesheetElement;

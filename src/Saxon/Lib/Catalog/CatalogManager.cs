@@ -24,7 +24,7 @@ namespace Saxon.Lib.Catalog;
 /// are read with <see cref="ResourceLoader"/>, so only <c>file:</c> catalogs (SECURITY.md).
 /// The lookups give the URI the catalogs map to, or null; nothing is opened.
 /// </remarks>
-public sealed class CatalogManager
+internal sealed class CatalogManager
 {
     private readonly Dictionary<ResolverFeature, object?> _features = [];
     private readonly Dictionary<string, EntryCatalog> _loaded = new(StringComparer.Ordinal);

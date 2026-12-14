@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:unparsed-text-available()</c>: whether <c>unparsed-text()</c> would succeed.</summary>
-public class UnparsedTextAvailable : UnparsedTextFunction
+internal class UnparsedTextAvailable : UnparsedTextFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

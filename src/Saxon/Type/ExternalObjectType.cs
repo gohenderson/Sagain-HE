@@ -10,7 +10,7 @@ namespace Saxon.Type;
 
 /// <summary>A named external object type: in the port, one for a .NET type
 /// (<see cref="DotNetExternalObjectType"/>).</summary>
-public abstract class ExternalObjectType : AnyExternalObjectType
+internal abstract class ExternalObjectType : AnyExternalObjectType
 {
     /// <summary>The type's local name.</summary>
     public abstract string Name { get; }

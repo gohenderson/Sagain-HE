@@ -30,7 +30,7 @@ namespace Saxon.Sapling;
 /// delivers them in an order that depends on identity hash codes, so changes from one program to
 /// another (ARCHITECTURE.md, "Differences").</para>
 /// </remarks>
-public class SaplingElement : SaplingNode
+internal class SaplingElement : SaplingNode
 {
     private readonly StructuredQName _nodeName;
     private ImmutableList<SaplingNode> _reversedChildren;

@@ -20,7 +20,7 @@ namespace Saxon.Type;
 /// callers ask them only when the context item's type is a schema type, which Saxon-HE never
 /// has.
 /// </remarks>
-public interface IComplexType : ISchemaType
+internal interface IComplexType : ISchemaType
 {
     /// <summary>The variety of the type's content.</summary>
     ComplexVariety Variety { get; }

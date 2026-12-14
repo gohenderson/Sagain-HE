@@ -13,7 +13,7 @@ namespace Saxon.Value;
 /// Whitespace handling: XML's four whitespace characters (space, tab, newline, carriage
 /// return), the XML Schema whitespace facet, and trimming, collapsing and tokenizing.
 /// </summary>
-public static class Whitespace
+internal static class Whitespace
 {
     /// <summary>Whitespace facet: keep whitespace as it is.</summary>
     public const int Preserve = 0;

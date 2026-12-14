@@ -13,7 +13,7 @@ namespace Saxon.Str;
 /// surrogates), so its code points are its <see cref="char"/>s (Java: <c>BMPString</c>, renamed
 /// as .NET names acronyms).
 /// </summary>
-public class BmpString : UnicodeString
+internal class BmpString : UnicodeString
 {
     private readonly string _baseString;
 

@@ -23,7 +23,7 @@ namespace Saxon.Tree.Wrapper;
 /// </summary>
 /// <remarks>.NET has no default interface methods, so the defaults the Java's
 /// <c>NodeInfo</c> supplies are written out here.</remarks>
-public abstract class AbstractVirtualNode : IVirtualNode
+internal abstract class AbstractVirtualNode : IVirtualNode
 {
     /// <summary>The node this one wraps.</summary>
     private protected INodeInfo _node = null!;

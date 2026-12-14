@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Sort;
 
 /// <summary>Compares integers and decimals for sorting.</summary>
-public sealed class DecimalSortComparer : IAtomicComparer
+internal sealed class DecimalSortComparer : IAtomicComparer
 {
     /// <summary>The one instance. (Java <c>getDecimalSortComparerInstance()</c>.)</summary>
     public static DecimalSortComparer Instance { get; } = new();

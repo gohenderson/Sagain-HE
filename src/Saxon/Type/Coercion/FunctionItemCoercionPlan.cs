@@ -14,7 +14,7 @@ namespace Saxon.Type.Coercion;
 /// Not ported: the check of annotations (XPath has none) and unwrapping a JNode's content
 /// (JNodes are XPath 4.0).
 /// </remarks>
-public sealed class FunctionItemCoercionPlan : CoercionPlan
+internal sealed class FunctionItemCoercionPlan : CoercionPlan
 {
     private static readonly FunctionItemCoercionPlan Instance31 = new(31);
     private static readonly FunctionItemCoercionPlan Instance40 = new(40);

@@ -12,7 +12,7 @@ namespace Saxon.Type.Coercion;
 /// The coercion plan for a derived atomic type in XPath 4.0: a value of the primitive type that's
 /// valid for the derived type is relabelled.
 /// </summary>
-public sealed class DerivedAtomicCoercionPlan : AtomicCoercionPlan
+internal sealed class DerivedAtomicCoercionPlan : AtomicCoercionPlan
 {
     /// <summary>The shared instance.</summary>
     public static new DerivedAtomicCoercionPlan Instance { get; } = new();

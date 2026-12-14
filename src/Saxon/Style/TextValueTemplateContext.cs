@@ -15,7 +15,7 @@ namespace Saxon.Style;
 /// The static context of a text value template: that of its parent element, except that
 /// variables declared by preceding sibling instructions are in scope too.
 /// </summary>
-public class TextValueTemplateContext : ExpressionContext
+internal class TextValueTemplateContext : ExpressionContext
 {
     private readonly TextValueTemplateNode _textNode;
 

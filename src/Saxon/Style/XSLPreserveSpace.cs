@@ -11,7 +11,7 @@ using Saxon.Trans;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:preserve-space</c> or <c>xsl:strip-space</c> declaration.</summary>
-public class XSLPreserveSpace : StyleElement
+internal class XSLPreserveSpace : StyleElement
 {
     private string _elements = "*";
 

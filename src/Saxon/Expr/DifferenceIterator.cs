@@ -12,7 +12,7 @@ namespace Saxon.Expr;
 /// The nodes in the first of two sequences but not the second, each in document order (the
 /// <c>except</c> operator).
 /// </summary>
-public class DifferenceIterator : ISequenceIterator
+internal class DifferenceIterator : ISequenceIterator
 {
     private readonly ISequenceIterator _p1;
     private readonly ISequenceIterator _p2;

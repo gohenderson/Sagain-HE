@@ -20,7 +20,7 @@ using Saxon.Value;
 namespace Saxon.Query;
 
 // The node constructors: computed (element {...} {...}) and direct (<a b="{...}">...</a>).
-public partial class XQueryParser
+internal partial class XQueryParser
 {
     private static readonly HashSet<string> ReservedNames =
     [

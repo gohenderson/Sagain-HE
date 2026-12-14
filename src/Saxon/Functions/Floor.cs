@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:floor()</c>.</summary>
-public sealed class Floor : ScalarSystemFunction
+internal sealed class Floor : ScalarSystemFunction
 {
     /// <inheritdoc/>
     public override AtomicValue? Evaluate(IItem arg, IXPathContext context) => ((NumericValue)arg).Floor();

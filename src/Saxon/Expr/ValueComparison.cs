@@ -312,7 +312,7 @@ public sealed class ValueComparison : BinaryExpression, IComparisonExpression, I
     public override Elaborator GetElaborator() => new ValueComparisonElaborator();
 
     /// <summary>The elaborator for a <see cref="ValueComparison"/>.</summary>
-    public class ValueComparisonElaborator : ItemElaborator
+    internal class ValueComparisonElaborator : ItemElaborator
     {
         /// <inheritdoc/>
         public override ItemEvaluator ElaborateForItem()

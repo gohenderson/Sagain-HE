@@ -15,7 +15,7 @@ namespace Saxon.Value;
 /// A closure that remembers the items it has read, so it can be read more than once and the
 /// expression is evaluated at most once.
 /// </summary>
-public class MemoClosure : Closure
+internal class MemoClosure : Closure
 {
     private readonly object _sync = new();
     private ISequence? _sequence;

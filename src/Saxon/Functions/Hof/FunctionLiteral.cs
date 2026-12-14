@@ -14,7 +14,7 @@ using Saxon.Type;
 namespace Saxon.Functions.Hof;
 
 /// <summary>A literal whose value is a function item, such as a named function reference <c>fn:abs#1</c>.</summary>
-public class FunctionLiteral : Literal
+internal class FunctionLiteral : Literal
 {
     /// <summary>Creates the literal.</summary>
     /// <param name="value">The function.</param>

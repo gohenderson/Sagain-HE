@@ -23,7 +23,7 @@ namespace Saxon.Expr;
 /// User-defined union types and package loading aren't ported, so a union required type isn't
 /// supported yet.
 /// </remarks>
-public sealed class UntypedSequenceConverter : AtomicSequenceConverter
+internal sealed class UntypedSequenceConverter : AtomicSequenceConverter
 {
     /// <summary>Creates the converter (use <see cref="MakeUntypedSequenceConverter"/>).</summary>
     /// <param name="sequence">The expression whose values are converted.</param>

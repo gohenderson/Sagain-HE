@@ -13,7 +13,7 @@ namespace Saxon.Om;
 
 /// <summary>A sequence of zero or one items of a type. (Java <c>ZeroOrOne</c>.)</summary>
 /// <typeparam name="T">The type of the item.</typeparam>
-public class ZeroOrOne<T> : IGroundedValue
+internal class ZeroOrOne<T> : IGroundedValue
     where T : class, IItem
 {
     private readonly T? _item;
@@ -74,7 +74,7 @@ public class ZeroOrOne<T> : IGroundedValue
 }
 
 /// <summary>Helpers for <see cref="ZeroOrOne{T}"/>.</summary>
-public static class ZeroOrOne
+internal static class ZeroOrOne
 {
     /// <summary>An empty <see cref="ZeroOrOne{T}"/> (Java <c>ZeroOrOne.empty()</c>).</summary>
     public static ZeroOrOne<T> Empty<T>()

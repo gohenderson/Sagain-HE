@@ -20,7 +20,7 @@ namespace Saxon.Expr;
 /// counts with the step; the Java's residue includes the integer last read (or one before the
 /// start), and its length ignores the step (SAXON-BUGS.md).
 /// </remarks>
-public class AscendingRangeIterator : RangeIterator, IAtomicIterator, IReversibleIterator,
+internal class AscendingRangeIterator : RangeIterator, IAtomicIterator, IReversibleIterator,
     ILastPositionFinder, ILookaheadIterator
 {
     private readonly long _start;

@@ -24,7 +24,7 @@ namespace Saxon.Functions.Hof;
 /// declaring components) and its export agent aren't ported; the configuration's list of
 /// disabled functions isn't ported either.
 /// </remarks>
-public class FunctionLookup : ContextAccessorFunction
+internal class FunctionLookup : ContextAccessorFunction
 {
     private IXPathContext? _boundContext;
 

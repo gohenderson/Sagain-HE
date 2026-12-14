@@ -27,7 +27,7 @@ namespace Saxon.Expr.Instruct;
 /// Not ported: update evaluation and XQuery Update checks, and <c>checkPermittedContents</c>
 /// (schema-aware).
 /// </remarks>
-public class Block : Instruction
+internal class Block : Instruction
 {
     private readonly Operand[] _operanda;
     private bool _allNodesUntyped;

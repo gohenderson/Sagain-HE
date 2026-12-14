@@ -37,7 +37,7 @@ namespace Saxon.Expr;
 /// <para>Not ported: the error reporter that filters out caught errors, thread managers, and
 /// export.</para>
 /// </remarks>
-public class TryCatch : Expression
+internal class TryCatch : Expression
 {
     private readonly Operand _tryOp;
     private Operand? _finallyOp;

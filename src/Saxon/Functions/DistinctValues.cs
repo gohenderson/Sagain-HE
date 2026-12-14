@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:distinct-values()</c>, with the collation bound.</summary>
-public class DistinctValues : CollatingFunctionFixed
+internal class DistinctValues : CollatingFunctionFixed
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

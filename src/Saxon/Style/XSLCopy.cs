@@ -17,7 +17,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:copy</c> instruction.</summary>
-public class XSLCopy : StyleElement
+internal class XSLCopy : StyleElement
 {
     private string? _use;
     private StructuredQName[]? _attributeSets;

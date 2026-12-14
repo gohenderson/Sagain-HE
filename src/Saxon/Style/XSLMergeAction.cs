@@ -10,7 +10,7 @@ using Saxon.Expr;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:merge-action</c> element: what <c>xsl:merge</c> does with each group.</summary>
-public class XSLMergeAction : StyleElement
+internal class XSLMergeAction : StyleElement
 {
     /// <inheritdoc/>
     protected internal override bool MayContainSequenceConstructor() => true;

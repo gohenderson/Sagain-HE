@@ -12,7 +12,7 @@ namespace Saxon.Expr;
 /// Applies a mapping function to each item of a sequence, and concatenates the sequences that
 /// result (a "flat map").
 /// </summary>
-public class MappingIterator : ISequenceIterator
+internal class MappingIterator : ISequenceIterator
 {
     private readonly ISequenceIterator _base;
     private readonly MappingFunction _action;

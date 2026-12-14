@@ -16,7 +16,7 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:not()</c>.</summary>
 /// <remarks>Streaming (<c>getStreamerName</c>) isn't ported.</remarks>
-public class NotFn : SystemFunction, IArityOneFunction
+internal class NotFn : SystemFunction, IArityOneFunction
 {
     /// <inheritdoc/>
     public override void SupplyTypeInformation(ExpressionVisitor visitor, ContextItemStaticInfo contextItemType, Expression[] arguments)

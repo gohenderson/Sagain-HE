@@ -15,7 +15,7 @@ namespace Saxon.Functions;
 /// Packages aren't relocatable (Java <c>PackageData.isRelocatable()</c>) until XSLT packages
 /// are ported, so a call is always the literal base URI.
 /// </remarks>
-public class StaticBaseUri : SystemFunction
+internal class StaticBaseUri : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments) => MakeValue();

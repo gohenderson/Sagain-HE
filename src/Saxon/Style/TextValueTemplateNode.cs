@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>A text node in a stylesheet where <c>expand-text</c> is on: a text value template.</summary>
-public class TextValueTemplateNode : TextImpl
+internal class TextValueTemplateNode : TextImpl
 {
     private TextValueTemplateContext? _staticContext;
 

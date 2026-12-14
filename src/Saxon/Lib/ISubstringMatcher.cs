@@ -9,7 +9,7 @@ using Saxon.Str;
 namespace Saxon.Lib;
 
 /// <summary>A collation that can also find substrings (for <c>contains</c>, <c>starts-with</c> and friends).</summary>
-public interface ISubstringMatcher : IStringCollator
+internal interface ISubstringMatcher : IStringCollator
 {
     /// <summary>Whether <paramref name="s1"/> contains <paramref name="s2"/>.</summary>
     bool Contains(UnicodeString s1, UnicodeString s2);

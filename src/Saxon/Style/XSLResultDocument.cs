@@ -20,7 +20,7 @@ namespace Saxon.Style;
 /// The Java's list of formatting attribute names (<c>fans</c>) is
 /// <see cref="XSLOutput.FormattingAttributeNames"/>.
 /// </remarks>
-public class XSLResultDocument : StyleElement
+internal class XSLResultDocument : StyleElement
 {
     /// <summary>The name of the <c>method</c> serialization property.</summary>
     public static readonly StructuredQName Method = new("", NamespaceUri.Null, "method");

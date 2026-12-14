@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:substring-before()</c>, with the collation bound.</summary>
-public class SubstringBefore : CollatingFunctionFixed
+internal class SubstringBefore : CollatingFunctionFixed
 {
     /// <inheritdoc/>
     public override bool IsSubstringMatchingFunction => true;

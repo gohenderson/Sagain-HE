@@ -17,7 +17,7 @@ namespace Saxon.Expr.Instruct;
 /// The function <c>xsl:original</c> refers to in an overriding function: the overridden
 /// function of the used package, called as its own component.
 /// </summary>
-public class OriginalFunction : AbstractFunction, IContextOriginator
+internal class OriginalFunction : AbstractFunction, IContextOriginator
 {
     private readonly UserFunction _userFunction;
 

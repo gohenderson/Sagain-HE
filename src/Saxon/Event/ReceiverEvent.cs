@@ -16,7 +16,7 @@ namespace Saxon.Event;
 /// is a nested class, and <see cref="Replay"/> sends it to a receiver.
 /// </summary>
 /// <remarks>The Java's class is <c>Event</c>, which here would clash with the namespace.</remarks>
-public abstract class ReceiverEvent
+internal abstract class ReceiverEvent
 {
     /// <summary>Sends the event to a receiver.</summary>
     /// <param name="output">The receiver.</param>

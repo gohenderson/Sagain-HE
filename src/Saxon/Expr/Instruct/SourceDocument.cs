@@ -32,7 +32,7 @@ namespace Saxon.Expr.Instruct;
 /// Not ported: <c>setUsedAccumulators</c> (the <see cref="Accumulators"/> setter, which the SEF
 /// loader uses, does the same). Not ported yet: <c>push</c> (push evaluation).
 /// </remarks>
-public class SourceDocument : Instruction
+internal class SourceDocument : Instruction
 {
     private readonly Operand _hrefOp;
     private readonly Operand _bodyOp;

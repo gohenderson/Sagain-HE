@@ -18,7 +18,7 @@ namespace Saxon.Om;
 /// The other iterator must be at its start, and from then on be read only through this one.
 /// Not ported yet: <c>getSiblingPosition</c>.
 /// </remarks>
-public class FocusTrackingIterator : IFocusIterator, ILookaheadIterator, IGroundedIterator, ILastPositionFinder
+internal class FocusTrackingIterator : IFocusIterator, ILookaheadIterator, IGroundedIterator, ILastPositionFinder
 {
     private int _last = -1;
 

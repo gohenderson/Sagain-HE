@@ -16,7 +16,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:next-iteration</c> instruction.</summary>
-public sealed class XSLNextIteration : XSLBreakOrContinue
+internal sealed class XSLNextIteration : XSLBreakOrContinue
 {
     /// <inheritdoc/>
     public override void Validate(ComponentDeclaration? decl)

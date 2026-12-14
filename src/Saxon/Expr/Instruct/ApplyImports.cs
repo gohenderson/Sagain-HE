@@ -15,7 +15,7 @@ namespace Saxon.Expr.Instruct;
 /// <summary>An <c>xsl:apply-imports</c> instruction: applies the best template rule for the
 /// context item from the modules that the current rule's module imports.</summary>
 /// <remarks>Not ported: tracing and streaming.</remarks>
-public class ApplyImports : ApplyNextMatchingTemplate
+internal class ApplyImports : ApplyNextMatchingTemplate
 {
     /// <summary>Creates the instruction.</summary>
     public ApplyImports()

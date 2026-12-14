@@ -16,7 +16,7 @@ namespace Saxon.Trace;
 /// The trace listener for XSLT (the command line's <c>-T</c>): writes an element for each
 /// template, function, global variable and instruction entered, and each item processed.
 /// </summary>
-public class XsltTraceListener : AbstractTraceListener
+internal class XsltTraceListener : AbstractTraceListener
 {
     /// <inheritdoc/>
     protected override bool IsApplicable(ITraceable info)

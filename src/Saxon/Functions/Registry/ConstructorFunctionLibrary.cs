@@ -22,7 +22,7 @@ namespace Saxon.Functions.Registry;
 /// Not ported: XPath 4.0's zero-argument form; and constructor functions for schema types,
 /// since Saxon-HE imports no schema.
 /// </remarks>
-public sealed class ConstructorFunctionLibrary : IFunctionLibrary
+internal sealed class ConstructorFunctionLibrary : IFunctionLibrary
 {
     /// <summary>Creates the library.</summary>
     /// <param name="config">The configuration.</param>

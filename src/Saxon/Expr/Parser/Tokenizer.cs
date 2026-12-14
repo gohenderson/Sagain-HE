@@ -33,7 +33,7 @@ namespace Saxon.Expr.Parser;
 /// The Java's public fields are properties. Line and column numbers start at zero.
 /// </para>
 /// </remarks>
-public sealed class Tokenizer
+internal sealed class Tokenizer
 {
     /// <summary>The character <see cref="NextChar"/> and <see cref="PeekChar"/> return at the end of the input.</summary>
     public const char Nul = (char)0;

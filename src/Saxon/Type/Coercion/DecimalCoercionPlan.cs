@@ -11,7 +11,7 @@ namespace Saxon.Type.Coercion;
 /// <summary>
 /// The coercion plan for <c>xs:decimal</c>: doubles and floats are converted (an XPath 4.0 rule).
 /// </summary>
-public sealed class DecimalCoercionPlan : AtomicCoercionPlan
+internal sealed class DecimalCoercionPlan : AtomicCoercionPlan
 {
     /// <summary>The shared instance.</summary>
     public static new DecimalCoercionPlan Instance { get; } = new();

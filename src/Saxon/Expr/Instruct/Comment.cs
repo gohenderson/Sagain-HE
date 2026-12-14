@@ -17,7 +17,7 @@ using Saxon.Type.GNode;
 namespace Saxon.Expr.Instruct;
 
 /// <summary>An instruction that constructs a comment node (XQuery's <c>comment {...}</c>, XSLT's <c>xsl:comment</c>).</summary>
-public sealed class Comment : SimpleNodeConstructor
+internal sealed class Comment : SimpleNodeConstructor
 {
     private static readonly UnicodeString TwoHyphensString = new Twine8(StringConstants.TwoHyphens.ToArray());
 

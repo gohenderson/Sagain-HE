@@ -7,7 +7,7 @@
 namespace Saxon.Expr.Elab;
 
 /// <summary>An object that can receive an event with no associated information.</summary>
-public interface IPingable
+internal interface IPingable
 {
     /// <summary>Notifies that an event has occurred; the recipient is expected to know what this means.</summary>
     void Ping();

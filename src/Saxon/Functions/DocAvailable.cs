@@ -17,7 +17,7 @@ namespace Saxon.Functions;
 /// be available stays unavailable.
 /// </summary>
 /// <remarks>XPath 4.0's options map comes with XPath 4.0.</remarks>
-public class DocAvailable : SystemFunction
+internal class DocAvailable : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

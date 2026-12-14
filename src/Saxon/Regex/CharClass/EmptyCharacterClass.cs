@@ -9,7 +9,7 @@ using Saxon.Z;
 namespace Saxon.Regex.CharClass;
 
 /// <summary>The class of no characters.</summary>
-public sealed class EmptyCharacterClass : ICharacterClass
+internal sealed class EmptyCharacterClass : ICharacterClass
 {
     private EmptyCharacterClass()
     {

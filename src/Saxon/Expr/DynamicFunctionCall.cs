@@ -27,7 +27,7 @@ namespace Saxon.Expr;
 /// <c>array:get</c>. The Java resets the current output URI
 /// and regex iterator for an XPath 3.1 call, which XSLT has.
 /// </remarks>
-public class DynamicFunctionCall : Expression
+internal class DynamicFunctionCall : Expression
 {
     private readonly Operand _targetFunction;
     private readonly Operand[] _suppliedArguments;

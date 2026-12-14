@@ -14,7 +14,7 @@ namespace Saxon.Expr;
 
 /// <summary>The items of a sequence from a position on: <c>tail(E)</c>, or <c>E[position() ge N]</c>.</summary>
 /// <remarks>Streaming isn't ported.</remarks>
-public sealed class TailExpression : UnaryExpression
+internal sealed class TailExpression : UnaryExpression
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="base">The sequence.</param>

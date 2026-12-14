@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:collation-key()</c>, with the collation bound.</summary>
-public class CollationKeyFn : CollatingFunctionFixed
+internal class CollationKeyFn : CollatingFunctionFixed
 {
     /// <summary>
     /// A string's collation key as xs:base64Binary: the collation's key, or for a collation

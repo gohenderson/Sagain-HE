@@ -15,7 +15,7 @@ namespace Saxon.Tree.Linked;
 /// entries made, so until <see cref="Condense"/> trims the array (when the tree is finished)
 /// it can miss an entry.
 /// </remarks>
-public class LineNumberMap
+internal class LineNumberMap
 {
     private int[] _sequenceNumbers;
     private int[] _lineNumbers;

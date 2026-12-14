@@ -14,7 +14,7 @@ namespace Saxon.Functions;
 /// A built-in function of one optional argument that gives an atomic value (or nothing) for
 /// each value of the argument, and a fixed result for an empty argument.
 /// </summary>
-public abstract class ScalarSystemFunction : SystemFunction, IArityOneFunction
+internal abstract class ScalarSystemFunction : SystemFunction, IArityOneFunction
 {
     /// <inheritdoc/>
     public ISequence Call1(IXPathContext context, ISequence arg0)

@@ -15,7 +15,7 @@ namespace Saxon.Functions;
 /// <c>tokenize#2</c>, <c>analyze-string#2</c>): it calls the same function with zero-length
 /// flags.
 /// </summary>
-public class RegexFunctionSansFlags : SystemFunction
+internal class RegexFunctionSansFlags : SystemFunction
 {
     private SystemFunction AddFlagsArgument()
     {

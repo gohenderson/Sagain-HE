@@ -21,7 +21,7 @@ namespace Saxon.Pattern;
 /// <see cref="Tests"/>, <see cref="ToString"/> and <see cref="ExportQNameTest"/> list them in
 /// the order they were given instead, so the output is the same on every run.
 /// </remarks>
-public sealed class UnionQNameTest : IQNameTest, IEquatable<UnionQNameTest>
+internal sealed class UnionQNameTest : IQNameTest, IEquatable<UnionQNameTest>
 {
     private readonly HashSet<IQNameTest> _set = [];
     private readonly List<IQNameTest> _ordered = [];

@@ -18,7 +18,7 @@ namespace Saxon.Tree.Linked;
 /// holding the element and the attribute's position in its attribute map. Two objects for the
 /// same attribute are equal. (Java <c>AttributeImpl</c>.)
 /// </summary>
-public class AttributeImpl : NodeImpl
+internal class AttributeImpl : NodeImpl
 {
     /// <summary>The attribute at a position in an element's attribute map.</summary>
     /// <param name="element">The element.</param>

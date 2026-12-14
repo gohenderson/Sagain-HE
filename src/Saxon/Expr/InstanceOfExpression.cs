@@ -16,7 +16,7 @@ namespace Saxon.Expr;
 
 /// <summary>An <c>instance of</c> expression: <c>expr instance of SequenceType</c>.</summary>
 /// <remarks>The streaming hooks aren't ported.</remarks>
-public sealed class InstanceOfExpression : UnaryExpression
+internal sealed class InstanceOfExpression : UnaryExpression
 {
     private readonly IItemType _targetType;
     private readonly int _targetCardinality;

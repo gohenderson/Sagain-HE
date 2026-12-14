@@ -20,7 +20,7 @@ namespace Saxon.Type;
 /// The Java's <c>JavaExternalObjectType</c>, for Java classes in the <c>java-type</c>
 /// namespace; Saxonica's .NET product names .NET types in the <c>clitype</c> namespace.
 /// </remarks>
-public sealed class DotNetExternalObjectType : ExternalObjectType
+internal sealed class DotNetExternalObjectType : ExternalObjectType
 {
     private static readonly ConcurrentDictionary<System.Type, DotNetExternalObjectType> Cache = new();
 

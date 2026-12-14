@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:comment</c> instruction.</summary>
-public sealed class XSLComment : XSLLeafNodeConstructor
+internal sealed class XSLComment : XSLLeafNodeConstructor
 {
     /// <inheritdoc/>
     protected internal override void PrepareAttributes()

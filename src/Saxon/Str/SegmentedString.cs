@@ -13,7 +13,7 @@ namespace Saxon.Str;
 /// <see cref="SegmentLength"/> code points long, so finding a position is simple arithmetic.
 /// Unlike <see cref="ZenoString"/>, it isn't designed to be changed cheaply.
 /// </summary>
-public class SegmentedString : UnicodeString
+internal class SegmentedString : UnicodeString
 {
     private const int LocalBits = 16; // segments of 2^16 = 65536 code points
     private const int InnerMask = SegmentLength - 1;

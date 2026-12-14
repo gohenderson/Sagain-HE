@@ -10,7 +10,7 @@ namespace Saxon.Lib;
 /// The integer codes of the configuration features, which stay the same from one Saxon release
 /// to the next. (Java <c>FeatureCode</c>.)
 /// </summary>
-public static class FeatureCode
+internal static class FeatureCode
 {
     /// <summary>The code of <see cref="Feature.AllowExternalFunctions"/>.</summary>
     public const int AllowExternalFunctions = 1;

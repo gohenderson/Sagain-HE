@@ -15,7 +15,7 @@ namespace Saxon.Expr;
 /// Delivers the items of a sequence that pass a predicate, evaluated with each item as the
 /// context item; a numeric predicate value is compared with the item's position.
 /// </summary>
-public class FilterIterator : ISequenceIterator
+internal class FilterIterator : ISequenceIterator
 {
     private IFocusIterator _base;
     private readonly Expression _filter;

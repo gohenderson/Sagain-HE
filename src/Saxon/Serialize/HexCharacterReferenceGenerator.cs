@@ -10,7 +10,7 @@ using Saxon.Str;
 namespace Saxon.Serialize;
 
 /// <summary>Writes character references in hexadecimal, such as <c>&amp;#xa0;</c>.</summary>
-public sealed class HexCharacterReferenceGenerator : ICharacterReferenceGenerator
+internal sealed class HexCharacterReferenceGenerator : ICharacterReferenceGenerator
 {
     private HexCharacterReferenceGenerator()
     {

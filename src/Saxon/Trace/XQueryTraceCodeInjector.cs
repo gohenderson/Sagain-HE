@@ -11,7 +11,7 @@ using Saxon.Expr.Instruct;
 namespace Saxon.Trace;
 
 /// <summary>The code injector for XQuery: traces instructions (constructors), let expressions and attributes.</summary>
-public class XQueryTraceCodeInjector : TraceCodeInjector
+internal class XQueryTraceCodeInjector : TraceCodeInjector
 {
     /// <inheritdoc/>
     protected override bool IsApplicable(Expression exp) =>

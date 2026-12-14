@@ -555,7 +555,7 @@ public sealed class AxisExpression : Expression
     public override Elaborator GetElaborator() => new AxisExpressionElaborator();
 
     /// <summary>Evaluates an axis step, with a specialized evaluator for each axis.</summary>
-    public class AxisExpressionElaborator : PullElaborator
+    internal class AxisExpressionElaborator : PullElaborator
     {
         /// <summary>The error for an axis step from a node that doesn't exist (Java <c>reportDoesNotExist</c>, which throws it).</summary>
         private static XPathException DoesNotExist(Expression expression, IXPathContext context) =>

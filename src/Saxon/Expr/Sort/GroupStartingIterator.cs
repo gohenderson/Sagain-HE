@@ -12,7 +12,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Sort;
 
 /// <summary>The groups of <c>group-starting-with</c>: a new group starts at each item that matches the pattern.</summary>
-public class GroupStartingIterator : GroupMatchingIterator
+internal class GroupStartingIterator : GroupMatchingIterator
 {
     /// <summary>Creates the iterator.</summary>
     /// <param name="select">The evaluator of the population.</param>

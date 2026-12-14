@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Tree.Wrapper;
 
 /// <summary>The tree of a virtual copy (<see cref="VirtualCopy"/>) or snapshot (<see cref="SnapshotNode"/>).</summary>
-public class VirtualTreeInfo : GenericTreeInfo
+internal class VirtualTreeInfo : GenericTreeInfo
 {
     /// <summary>Creates the tree, with no root yet.</summary>
     /// <param name="config">The configuration.</param>

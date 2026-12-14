@@ -8,7 +8,7 @@ namespace Saxon.Expr.Instruct;
 
 /// <summary>An instruction that calls templates and passes them parameters
 /// (<c>xsl:apply-templates</c>, <c>xsl:call-template</c> and the rest).</summary>
-public interface ITemplateCall : IContextOriginator
+internal interface ITemplateCall : IContextOriginator
 {
     /// <summary>The parameters passed, or null.</summary>
     IReadOnlyList<WithParam>? ActualParams { get; }

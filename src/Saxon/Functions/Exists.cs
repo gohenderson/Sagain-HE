@@ -15,7 +15,7 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:exists()</c>: whether its argument has any items.</summary>
 /// <remarks>Streaming (<c>getStreamerName</c>) isn't ported.</remarks>
-public class Exists : Aggregate, IArityOneFunction
+internal class Exists : Aggregate, IArityOneFunction
 {
     /// <inheritdoc/>
     public override Expression? MakeOptimizedFunctionCall(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo, params Expression[] arguments)

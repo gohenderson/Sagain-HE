@@ -12,7 +12,7 @@ namespace Saxon.Functions.Registry;
 /// separated by "|". (Data only; the Java's is generated from the function catalog, and this is
 /// the Java's, line for line.)
 /// </summary>
-public static class ParamKeywords
+internal static class ParamKeywords
 {
     /// <summary>The functions in the <c>fn:</c> namespace.</summary>
     public static readonly IReadOnlyDictionary<string, string> FnParamNames;

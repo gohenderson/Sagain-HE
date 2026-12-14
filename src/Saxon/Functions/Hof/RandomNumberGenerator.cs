@@ -20,7 +20,7 @@ namespace Saxon.Functions.Hof;
 /// <c>permute</c> function that shuffles a sequence. The numbers are Java's
 /// <c>java.util.Random</c>'s (<see cref="JavaRandom"/>), so a seed gives the Java's answers.
 /// </summary>
-public class RandomNumberGenerator : SystemFunction
+internal class RandomNumberGenerator : SystemFunction
 {
     /// <summary>
     /// The result type: <c>record(number as xs:double, next as function() as map(xs:string, item()),

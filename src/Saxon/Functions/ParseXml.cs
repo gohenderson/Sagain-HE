@@ -22,7 +22,7 @@ namespace Saxon.Functions;
 /// (<c>IgnorableSpaceStrippingRule</c>), and that isn't ported. XPath 4.0's options map and
 /// binary input aren't ported (XPath 3.1 has neither).
 /// </remarks>
-public class ParseXml : SystemFunction
+internal class ParseXml : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

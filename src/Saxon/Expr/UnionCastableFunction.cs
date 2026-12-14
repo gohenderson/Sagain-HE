@@ -15,7 +15,7 @@ namespace Saxon.Expr;
 /// Whether a value can be cast to a union type: the function behind <c>castable as</c> with a
 /// union type, such as <c>$x castable as xs:numeric</c>.
 /// </summary>
-public class UnionCastableFunction : UnionConstructorFunction
+internal class UnionCastableFunction : UnionConstructorFunction
 {
     /// <summary>Creates the function.</summary>
     /// <param name="targetType">The union type.</param>

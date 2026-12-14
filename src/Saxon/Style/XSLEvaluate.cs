@@ -20,7 +20,7 @@ using Saxon.Value;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:evaluate</c> instruction.</summary>
-public sealed class XSLEvaluate : StyleElement
+internal sealed class XSLEvaluate : StyleElement
 {
     private Expression? _xpath;
     private SequenceType _requiredType = SequenceType.AnySequence;

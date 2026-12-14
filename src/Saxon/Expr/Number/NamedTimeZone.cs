@@ -20,7 +20,7 @@ namespace Saxon.Expr.Number;
 /// of the IANA names in <c>WindowsTimeZones</c>). A moment outside the years 1 to 9999 is taken
 /// as the nearest moment inside them.
 /// </remarks>
-public static class NamedTimeZone
+internal static class NamedTimeZone
 {
     private static readonly Dictionary<string, List<string>> IdForCountry = new(StringComparer.Ordinal);
     private static readonly List<string> WorldTimeZones = [];

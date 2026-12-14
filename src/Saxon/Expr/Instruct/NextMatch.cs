@@ -15,7 +15,7 @@ namespace Saxon.Expr.Instruct;
 /// <summary>An <c>xsl:next-match</c> instruction: applies the next template rule, in rank order,
 /// that matches the context item.</summary>
 /// <remarks>Not ported: tracing and streaming.</remarks>
-public class NextMatch : ApplyNextMatchingTemplate
+internal class NextMatch : ApplyNextMatchingTemplate
 {
     /// <summary>Creates the instruction.</summary>
     /// <param name="useTailRecursion">

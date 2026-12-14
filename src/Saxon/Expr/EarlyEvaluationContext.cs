@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// (<see cref="FunctionCall.PreEvaluate"/>) catch to leave the expression unevaluated. The major
 /// context, which the Java gives as null, fails the same way, as it isn't nullable here.
 /// </remarks>
-public class EarlyEvaluationContext : IXPathContext
+internal class EarlyEvaluationContext : IXPathContext
 {
     /// <summary>Creates the context.</summary>
     /// <param name="config">The configuration.</param>

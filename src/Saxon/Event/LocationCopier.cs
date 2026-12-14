@@ -15,7 +15,7 @@ namespace Saxon.Event;
 /// Gives each element copied from a tree its location in that tree, so that a stylesheet
 /// built from a node keeps its line numbers. (Java <c>LocationCopier</c>.)
 /// </summary>
-public class LocationCopier
+internal class LocationCopier
 {
     /// <summary>The name under which the copier is left in the pipeline configuration (Java
     /// <c>CopyInformee.class.getName()</c>).</summary>

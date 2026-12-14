@@ -17,7 +17,7 @@ namespace Saxon.Expr;
 /// Checks that a sequence has the required cardinality as it is read: the first two items are
 /// read ahead when the iterator is created, so a wrong number of items fails at once.
 /// </summary>
-public sealed class CardinalityCheckingIterator : ISequenceIterator
+internal sealed class CardinalityCheckingIterator : ISequenceIterator
 {
     private readonly ISequenceIterator _base;
     private readonly ILocation? _locator;

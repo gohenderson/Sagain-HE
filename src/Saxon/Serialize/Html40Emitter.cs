@@ -13,7 +13,7 @@ using Saxon.Type;
 namespace Saxon.Serialize;
 
 /// <summary>The emitter of the html output method for HTML 4.0 and 4.01.</summary>
-public class Html40Emitter : HtmlEmitter
+internal class Html40Emitter : HtmlEmitter
 {
     private static readonly HtmlTagHashSet EmptyTags = MakeEmptyTags(
         "area", "base", "basefont", "br", "col", "embed", "frame", "hr", "img", "input", "isindex", "link", "meta", "param");

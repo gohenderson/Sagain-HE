@@ -26,7 +26,7 @@ namespace Saxon.Expr.Instruct;
 /// (<c>checkPermittedContents</c>, Saxon-EE); streaming (<c>getStreamerName</c>); and
 /// <c>export</c>.
 /// </remarks>
-public class ForEach : Instruction, IContextSwitchingExpression
+internal class ForEach : Instruction, IContextSwitchingExpression
 {
     private readonly Operand _selectOp;
     private readonly Operand _actionOp;

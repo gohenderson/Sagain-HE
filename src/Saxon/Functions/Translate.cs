@@ -14,7 +14,7 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:translate()</c>.</summary>
 /// <remarks>Java's <c>IntToIntMap</c> is a <see cref="Dictionary{TKey, TValue}"/>.</remarks>
-public class Translate : SystemFunction, IStatefulSystemFunction
+internal class Translate : SystemFunction, IStatefulSystemFunction
 {
     private Dictionary<int, int>? _staticMap;
 

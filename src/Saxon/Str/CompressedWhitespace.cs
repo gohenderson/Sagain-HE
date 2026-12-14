@@ -13,7 +13,7 @@ namespace Saxon.Str;
 /// is the room there is in the tiny tree's arrays.
 /// </summary>
 /// <param name="compressedValue">The compressed form (Java: <c>value</c>).</param>
-public sealed class CompressedWhitespace(long compressedValue) : WhitespaceString
+internal sealed class CompressedWhitespace(long compressedValue) : WhitespaceString
 {
     private static readonly char[] WhiteChars = ['\t', '\n', '\r', ' '];
 

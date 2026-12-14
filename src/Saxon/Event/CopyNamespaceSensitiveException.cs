@@ -13,7 +13,7 @@ namespace Saxon.Event;
 /// without its namespaces: the copy's value would lose its meaning. The caller adds the
 /// error code its language uses. (Java <c>CopyNamespaceSensitiveException</c>.)
 /// </summary>
-public class CopyNamespaceSensitiveException : XPathException
+internal class CopyNamespaceSensitiveException : XPathException
 {
     /// <summary>An exception with a message.</summary>
     /// <param name="message">The message.</param>

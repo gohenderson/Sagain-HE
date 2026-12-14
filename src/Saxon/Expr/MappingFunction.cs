@@ -13,4 +13,4 @@ namespace Saxon.Expr;
 /// <see cref="MappingIterator"/> applies (Java's functional interface, a delegate here).
 /// </summary>
 /// <param name="item">The item.</param>
-public delegate ISequenceIterator? MappingFunction(IItem item);
+internal delegate ISequenceIterator? MappingFunction(IItem item);

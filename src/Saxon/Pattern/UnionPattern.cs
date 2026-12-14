@@ -12,7 +12,7 @@ using Saxon.Type;
 namespace Saxon.Pattern;
 
 /// <summary>The pattern <c>P1 | P2</c>, which matches what either operand matches.</summary>
-public class UnionPattern : VennPattern
+internal class UnionPattern : VennPattern
 {
     /// <summary>Creates the pattern.</summary>
     /// <param name="p1">The first operand.</param>

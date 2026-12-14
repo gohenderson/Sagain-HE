@@ -16,7 +16,7 @@ namespace Saxon.Functions;
 /// <see cref="CollatingFunctionFixed"/> version, without the argument, when the collation is
 /// known statically; otherwise the collation is bound when the function is called.
 /// </summary>
-public class CollatingFunctionFree : SystemFunction
+internal class CollatingFunctionFree : SystemFunction
 {
     /// <summary>The position (from 0) of the collation argument.</summary>
     protected virtual int CollationArgument => Arity - 1;

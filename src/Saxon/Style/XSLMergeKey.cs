@@ -8,7 +8,7 @@
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:merge-key</c> element, in an <c>xsl:merge-source</c>.</summary>
-public class XSLMergeKey : XSLSortOrMergeKey
+internal class XSLMergeKey : XSLSortOrMergeKey
 {
     /// <inheritdoc/>
     protected internal override void PrepareAttributes()

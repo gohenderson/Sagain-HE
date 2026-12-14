@@ -20,7 +20,7 @@ namespace Saxon.Trans.Packages;
 /// The Java sends the file through a receiver that stops at the first element; the port reads
 /// the first element with an <see cref="XmlReader"/>, which does the same.
 /// </remarks>
-public sealed class PackageInspector
+internal sealed class PackageInspector
 {
     private bool _isSefFile;
     private string? _packageName;

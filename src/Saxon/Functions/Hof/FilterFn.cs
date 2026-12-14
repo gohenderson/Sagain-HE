@@ -16,7 +16,7 @@ namespace Saxon.Functions.Hof;
 /// The function <c>fn:filter()</c>, a standard function in XQuery 3.0; it is extended in 4.0 so
 /// that the callback function also has access to the current position in the sequence.
 /// </summary>
-public class FilterFn : SystemFunction
+internal class FilterFn : SystemFunction
 {
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

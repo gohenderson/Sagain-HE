@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Functions;
 
 /// <summary>A function of no arguments that always returns the same value (a context function bound to its context).</summary>
-public class ConstantFunction : AbstractFunction
+internal class ConstantFunction : AbstractFunction
 {
     private readonly StructuredQName? _name;
     private readonly SequenceType _resultType;

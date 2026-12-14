@@ -11,7 +11,7 @@ namespace Saxon.Str;
 /// than <see cref="CompressedWhitespace"/>, and recognized by the UTF-8 writer; unlike it, it
 /// can only hold newlines followed by spaces.
 /// </summary>
-public sealed class IndentWhitespace : WhitespaceString
+internal sealed class IndentWhitespace : WhitespaceString
 {
     private IndentWhitespace(int newlines, int spaces)
     {

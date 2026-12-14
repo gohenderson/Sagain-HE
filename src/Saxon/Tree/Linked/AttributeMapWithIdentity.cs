@@ -21,7 +21,7 @@ namespace Saxon.Tree.Linked;
 /// attributes, while the indexer (Java <c>itemAt</c>) and <see cref="GetByFingerprint"/> see
 /// every slot.
 /// </remarks>
-public class AttributeMapWithIdentity : IAttributeMap
+internal class AttributeMapWithIdentity : IAttributeMap
 {
     private readonly List<AttributeInfo> _attributes;
 

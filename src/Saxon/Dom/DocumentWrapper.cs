@@ -18,7 +18,7 @@ namespace Saxon.Dom;
 /// The Java checks that the configuration knows the DOM's object model and can be set to DOM
 /// level 2; the port has one DOM, and its order of nodes is the Java's level 2 order.
 /// </remarks>
-public class DocumentWrapper : GenericTreeInfo
+internal class DocumentWrapper : GenericTreeInfo
 {
     private Dictionary<string, INodeInfo>? _idIndex;
 

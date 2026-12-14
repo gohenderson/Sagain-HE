@@ -23,7 +23,7 @@ namespace Saxon.Expr.Instruct;
 /// <see cref="NumberSequenceFormatter"/>.
 /// </summary>
 /// <remarks>The Enterprise Edition optimization isn't ported.</remarks>
-public class NumberInstruction : Expression
+internal class NumberInstruction : Expression
 {
     /// <summary>level="single".</summary>
     public const int SingleLevel = 0;

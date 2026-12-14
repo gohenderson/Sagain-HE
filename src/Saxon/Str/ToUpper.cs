@@ -19,7 +19,7 @@ namespace Saxon.Str;
 /// <para>The tables are generated from the Unicode database by Saxonica; this file copies them
 /// from the Java.</para>
 /// </remarks>
-public static class ToUpper
+internal static class ToUpper
 {
     private static readonly IntRangeToIntMap Ranges = new(678);
     private static readonly Dictionary<int, string> Specials = [];

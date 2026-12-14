@@ -20,7 +20,7 @@ namespace Saxon.Functions;
 /// <remarks>
 /// Pushing the result to an outputter (Java <c>PushableFunction.process</c>) isn't ported.
 /// </remarks>
-public class Concat31 : SystemFunction
+internal class Concat31 : SystemFunction
 {
     /// <inheritdoc/>
     protected override ISequence? ResultIfEmpty(int arg) => null;

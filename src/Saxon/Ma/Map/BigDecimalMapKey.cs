@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Ma.Map;
 
 /// <summary>A map key for a number that isn't a whole number in the range of an int: its exact decimal value.</summary>
-public sealed class BigDecimalMapKey : IAtomicMatchKey, IEquatable<BigDecimalMapKey>
+internal sealed class BigDecimalMapKey : IAtomicMatchKey, IEquatable<BigDecimalMapKey>
 {
     private readonly BigDecimal _key;
 
