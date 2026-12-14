@@ -204,10 +204,8 @@ JAXP_REASONS = ("JAXP", "SAX", "StAX", "Java DOM")
 # shown. Any other file that ported code refers to has had its job done another way: Java idioms
 # (functional interfaces, int collections, writers) that .NET has its own of, or interfaces
 # folded into the classes that use them. A key ending "/" is a package.
-MISSING = {
-    "net/sf/saxon/Gizmo.java": "Gizmo, Saxon's interactive command-line tool",
-    "net/sf/saxon/gizmo/": "Gizmo, Saxon's interactive command-line tool",
-}
+# None left: every feature Saxon-HE has is ported.
+MISSING: dict[str, str] = {}
 # None left: every optimization Saxon-HE has is ported.
 OPTIMIZATIONS: dict[str, str] = {}
 

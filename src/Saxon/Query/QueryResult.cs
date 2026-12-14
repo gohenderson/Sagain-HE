@@ -14,7 +14,7 @@ namespace Saxon.Query;
 /// <summary>Serializes query results.</summary>
 /// <remarks>
 /// Ported: serializing a node or a sequence to an <see cref="IUnicodeWriter"/>, which the
-/// json and adaptive methods use for nodes. Not ported: the forms for a JAXP <c>Result</c>
+/// json and adaptive methods use for nodes, and to a string (which Gizmo shows). Not ported: the forms for a JAXP <c>Result</c>
 /// (<c>serialize</c>, <c>serializeSequence</c>) and <c>rewriteToDisk</c> (the command line has
 /// its own).
 /// </remarks>
@@ -52,6 +52,23 @@ internal static class QueryResult
             throw new ArgumentNullException(nameof(iterator));
         }
         Event.SequenceCopier.CopySequence(iterator, new SequenceWrapper(destination));
+    }
+
+    /// <summary>Serializes a node as indented XML without an XML declaration, for display.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The serialized node.</returns>
+    /// <exception cref="Trans.XPathException">Serialization fails.</exception>
+    public static string Serialize(INodeInfo node)
+    {
+        var sw = new StringWriter();
+        var props = new SerializationProperties();
+        props.SetProperty("method", "xml");
+        props.SetProperty("indent", "yes");
+        props.SetProperty("omit-xml-declaration", "yes");
+        var writer = new UnicodeWriterToWriter(sw);
+        Serialize(node, writer, props);
+        writer.Flush();
+        return sw.ToString();
     }
 
     /// <summary>Serializes a node.</summary>

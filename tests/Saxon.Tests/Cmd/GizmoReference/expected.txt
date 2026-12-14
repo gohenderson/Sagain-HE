@@ -1,0 +1,107 @@
+Saxon Gizmo 13.1
+Found 2 items
+<b xmlns:p="urn:p" x="2">t</b>
+
+<b xmlns:p="urn:p"/>
+
+Found 2 items
+Line 1: /r/b[1]
+Line 2: /r/b[2]
+Found 3 items
+/r
+/r/b
+/r/c
+4
+{"a":1}
+<c xmlns:p="urn:p">hello</c>
+
+4
+<r xmlns:p="urn:p" a="1">
+   <b x="2">t</b>
+   <b/>
+   <d>hello</d>
+</r>
+
+<r xmlns:p="urn:p" a="1">
+   <b x="2">t</b>
+   <b/>
+   <c>hello</c>
+</r>
+
+<r xmlns:p="urn:p" a="1">
+   <b/>
+   <c>hello</c>
+</r>
+
+<r xmlns:p="urn:p" a="1">
+   <b/>
+   <c>hello</c>
+</r>
+
+<r xmlns:p="urn:p" a="1">
+   <b/>
+   <c>new</c>
+</r>
+
+<r xmlns:p="urn:p" a="1">
+   <first/>
+   <after/>
+   <b/>
+   <c>new</c>x<last/>
+</r>
+
+Found 2 items
+1
+1
+<r xmlns:p="urn:p" a="1" q="1">
+   <one/>
+   <two/>
+   <after/>
+   <b/>
+   <c>new</c>x<last/>
+</r>
+
+Found 0 items
+delete {expression} -- delete all selected nodes, with their content
+Commands available:
+  
+  call {filename} -- execute script from a file
+  copy {expression} -- make deep copy of all selected nodes
+  delete {expression} -- delete all selected nodes, with their content
+  follow {expression} with {query} -- add result of query after each selected node
+  help {keyword} -- help on a specific command, or '?' for all commands
+  list {expression} -- display paths of selected nodes
+  load {fileName} -- load new source document from file
+  namespace {prefix} {uri} -- bind namespace prefix to URI
+  paths -- display all distinct element paths in the document
+  precede {expression} with {query} -- add result of query before each selected node
+  prefix {expression} with {query} -- add result of query as first child of each selected node
+  quit [now] -- stop Gizmo
+  rename {expression-1} as {expression-2} -- change the name of selected nodes
+  replace {expression} with {query} -- replace selected nodes with result of query
+  save {filename} {output-property=value}... -- save current document to file
+  schema {filename} -- load XSD 1.1 schema for use in validation
+  set {variable} = {expression} -- set variable to value of expression
+  show {expression} -- display value of expression
+  strip -- delete whitespace text nodes
+  suffix {expression} with {query} -- add result of query as last child of each selected node
+  transform {filename} -- transform current document using stylesheet in named file
+  undo -- revert the most recent changes
+  update {expression} with {query} -- replace content of selected nodes with result of query
+  validate -- validate against loaded schema and/or xsi:schemaLocation
+Found 0 items
+<c xmlns:p="urn:p">new</c>
+
+<c xmlns:p="urn:p">new</c>
+
+<out n="0">
+   <c xmlns:p="urn:p">new</c>
+</out>
+
+<c xmlns:p="urn:p">new</c>
+
+<c xmlns:p="urn:p">new</c>
+
+Written to /tmp/gz/out.xml
+<c xmlns:p="urn:p">new</c>
+
