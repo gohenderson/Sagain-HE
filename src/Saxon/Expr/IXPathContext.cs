@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/expr/XPathContext.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/expr/XPathContext.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -22,7 +22,6 @@ namespace Saxon.Expr;
 /// expression.
 /// </para>
 /// <para>
-/// Not ported yet: <c>getErrorReporter</c> (the controller's <c>ErrorReporter</c> is used).
 /// Not ported: thread managers (<c>getThreadManager</c>, <c>waitForChildThreads</c>:
 /// multithreading, Saxon-EE).
 /// </para>
@@ -102,6 +101,12 @@ public interface IXPathContext
     /// there's neither. (Java <c>getResourceResolver()</c>.)
     /// </summary>
     Lib.IResourceResolver? ResourceResolver { get; }
+
+    /// <summary>
+    /// The error reporter: one set on this context, or else the controller's, which in turn
+    /// defaults to the configuration's. (Java <c>getErrorReporter()</c>.)
+    /// </summary>
+    Lib.IErrorReporter ErrorReporter { get; }
 
     /// <summary>
     /// The iterator over the groups of the innermost <c>xsl:for-each-group</c>, for

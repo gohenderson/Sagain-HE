@@ -30,8 +30,7 @@ namespace Saxon.Expr;
 /// makes.
 /// </para>
 /// <para>
-/// Not ported yet: push evaluation (<c>process</c>, which writes to an <c>Outputter</c>). Not
-/// ported: streaming and XQuery Update (Saxon-EE). The Java's <c>getStaticBaseURI()</c> is
+/// Not ported: streaming and XQuery Update (Saxon-EE). The Java's <c>getStaticBaseURI()</c> is
 /// <see cref="StaticBaseUriString"/>.
 /// </para>
 /// <para>
@@ -1005,6 +1004,44 @@ public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITra
                 _elaborator = elab;
             }
             return _elaborator;
+        }
+    }
+
+    /// <summary>
+    /// Evaluates the expression in push mode, writing its result to the outputter: by evaluating
+    /// it as one item when it has an evaluation method and can't give more than one, otherwise by
+    /// iterating over it.
+    /// </summary>
+    /// <param name="output">The outputter.</param>
+    /// <param name="context">The dynamic context.</param>
+    /// <exception cref="XPathException">A dynamic error.</exception>
+    public virtual void Process(Event.IOutputter output, IXPathContext context)
+    {
+        var m = GetImplementationMethod();
+        var hasEvaluateMethod = (m & EvaluateMethod) != 0;
+        var hasIterateMethod = (m & IterateMethod) != 0;
+        try
+        {
+            if (hasEvaluateMethod && (!hasIterateMethod || !Saxon.Value.Cardinality.AllowsMany(Cardinality)))
+            {
+                var item = EvaluateItem(context);
+                if (item is not null)
+                {
+                    output.Append(item, Location, Event.ReceiverOption.AllNamespaces);
+                }
+            }
+            else if (hasIterateMethod)
+            {
+                SequenceTool.Supply(Iterate(context), it => output.Append(it, Location, Event.ReceiverOption.AllNamespaces));
+            }
+            else
+            {
+                throw new InvalidOperationException("process() is not implemented in the subclass " + GetType());
+            }
+        }
+        catch (XPathException e)
+        {
+            throw e.MaybeWithLocation(Location).MaybeWithContext(context);
         }
     }
 

@@ -115,7 +115,7 @@ internal class SquareArrayConstructor : Expression, IPingable
         }
         try
         {
-            return Literal.MakeLiteral((IGroundedValue)EvaluateItem(visitor.StaticContext.MakeEarlyEvaluationContext())!, this);
+            return Literal.MakeLiteral((IGroundedValue)EvaluateItem(visitor.MakeDynamicContext())!, this);
         }
         catch (XPathException)
         {

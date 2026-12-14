@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/tree/util/Navigator.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/tree/util/Navigator.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -27,10 +27,7 @@ namespace Saxon.Tree.Util;
 /// numbering. (Java <c>Navigator</c>.)
 /// </summary>
 /// <remarks>
-/// <para>Not ported yet: <c>copy</c> to an <c>Outputter</c> (the copy to an
-/// <see cref="IReceiver"/> is ported), and the controller's remembered numbers that
-/// <c>getNumberSimple</c> and <c>getPath</c> use when given a dynamic context (here they take
-/// none). Not ported: <c>ChildrenAsIterable</c> and its <c>iterator</c>, which
+/// <para>Not ported: <c>ChildrenAsIterable</c> and its <c>iterator</c>, which
 /// <see cref="NodeInfoDefaults.Children(INodeInfo)"/> replaces, and <c>getNodeTestForPattern</c>,
 /// which nothing in Saxon-HE calls.</para>
 /// <para>
@@ -231,6 +228,99 @@ internal static class Navigator
         }
     }
 
+    /// <summary>
+    /// Copies a node to an outputter, as tree events: the generic copy for tree models that
+    /// have no faster one (Java <c>copy(NodeInfo, Outputter, int, Location)</c>).
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <param name="output">The outputter.</param>
+    /// <param name="copyOptions">What to copy, as <see cref="CopyOptions"/> flags.</param>
+    /// <param name="location">The location of the instruction that asked for the copy.</param>
+    public static void Copy(INodeInfo node, IOutputter output, int copyOptions, Api.ILocation location)
+    {
+        if (node is null)
+        {
+            throw new ArgumentNullException(nameof(node));
+        }
+        if (output is null)
+        {
+            throw new ArgumentNullException(nameof(output));
+        }
+        var keepTypes = (copyOptions & CopyOptions.TypeAnnotations) != 0;
+        switch (node.NodeKind)
+        {
+            case SaxonType.Document:
+                {
+                    output.StartDocument(CopyOptions.GetStartDocumentProperties(copyOptions));
+                    using var children = node.IterateChildAxis(null);
+                    for (INodeInfo? child; (child = (INodeInfo?)children.Next()) is not null;)
+                    {
+                        Copy(child, output, copyOptions, location);
+                    }
+                    output.EndDocument();
+                    break;
+                }
+            case SaxonType.Element:
+                {
+                    var annotation = keepTypes ? node.SchemaType! : Untyped.Instance;
+                    output.StartElement(NameOfNode.MakeName(node), annotation,
+                        location, ReceiverOption.DisinheritNamespaces | ReceiverOption.NamespaceOk);
+                    if ((copyOptions & CopyOptions.AllNamespaces) != 0)
+                    {
+                        foreach (var ns in node.AllNamespaces!)
+                        {
+                            output.DeclareNamespace(ns.Prefix, ns.NamespaceUri, ReceiverOption.None);
+                        }
+                    }
+                    foreach (var attr in node.Attributes())
+                    {
+                        var attType = keepTypes ? attr.Type : BuiltInAtomicType.UntypedAtomic;
+                        output.Attribute(attr.NodeName, attType, attr.Value, attr.Location, attr.Properties);
+                    }
+
+                    // output the children
+                    using (var children = node.IterateChildAxis(null))
+                    {
+                        for (INodeInfo? child; (child = (INodeInfo?)children.Next()) is not null;)
+                        {
+                            Copy(child, output, copyOptions, location);
+                        }
+                    }
+
+                    // finally the end tag
+                    output.EndElement();
+                    return;
+                }
+            case SaxonType.Attribute:
+                {
+                    var attType = keepTypes ? (ISimpleType)node.SchemaType! : BuiltInAtomicType.UntypedAtomic;
+                    output.Attribute(NameOfNode.MakeName(node), attType, node.StringValue, location, ReceiverOption.None);
+                    return;
+                }
+            case SaxonType.Text:
+                {
+                    var value = node.UnicodeStringValue;
+                    if (value.Length != 0)
+                    {
+                        // zero-length text nodes can arise from external model wrappers
+                        output.Characters(value, location, ReceiverOption.None);
+                    }
+                    return;
+                }
+            case SaxonType.Comment:
+                output.Comment(node.UnicodeStringValue, location, ReceiverOption.None);
+                return;
+            case SaxonType.ProcessingInstruction:
+                output.ProcessingInstruction(node.LocalPart, node.UnicodeStringValue, location, ReceiverOption.None);
+                return;
+            case SaxonType.Namespace:
+                output.DeclareNamespace(node.LocalPart, NamespaceUri.Of(node.StringValue), ReceiverOption.None);
+                return;
+            default:
+                break;
+        }
+    }
+
     /// <summary>The value of an attribute of an element, or null (the element's own <see cref="INodeInfo.GetAttributeValue"/>).</summary>
     /// <param name="element">The element.</param>
     /// <param name="uri">The attribute's namespace.</param>
@@ -284,11 +374,19 @@ internal static class Navigator
 
     /// <summary>
     /// A path to the node as an XPath expression, such as <c>/a/b[2]/@c</c>, for messages.
-    /// (Java <c>getPath(node)</c>. Not ported: the overload with a dynamic context, which only
-    /// the Java's own recursion calls.)
     /// </summary>
     /// <param name="node">The node, or null for "".</param>
-    public static string GetPath(INodeInfo? node)
+    public static string GetPath(INodeInfo? node) => GetPath(node, null);
+
+    /// <summary>
+    /// A path to the node as an XPath expression, such as <c>/a/b[2]/@c</c>, for messages: with
+    /// lexical QNames as in the source document, and each element's position among its siblings
+    /// unless the node is streamed.
+    /// </summary>
+    /// <param name="node">The node, or null for "".</param>
+    /// <param name="context">The dynamic context, or null; with one, the controller remembers the
+    /// numbers, as <see cref="GetNumberSimple(INodeInfo, Expr.IXPathContext?)"/> does.</param>
+    public static string GetPath(INodeInfo? node, Expr.IXPathContext? context)
     {
         if (node is null)
         {
@@ -306,23 +404,23 @@ internal static class Navigator
                 {
                     return node.DisplayName;
                 }
-                pre = GetPath(parent);
+                pre = GetPath(parent, context);
                 if (pre == "/")
                 {
                     return '/' + node.DisplayName;
                 }
-                return pre + '/' + node.DisplayName + (streamed ? "" : "[" + Number(node) + "]");
+                return pre + '/' + node.DisplayName + (streamed ? "" : "[" + Number(node, context) + "]");
             case SaxonType.Attribute:
-                return GetPath(parent) + "/@" + node.DisplayName;
+                return GetPath(parent, context) + "/@" + node.DisplayName;
             case SaxonType.Text:
-                pre = GetPath(parent);
-                return (pre == "/" ? "" : pre) + "/text()" + (streamed ? "" : "[" + Number(node) + "]");
+                pre = GetPath(parent, context);
+                return (pre == "/" ? "" : pre) + "/text()" + (streamed ? "" : "[" + Number(node, context) + "]");
             case SaxonType.Comment:
-                pre = GetPath(parent);
-                return (pre == "/" ? "" : pre) + "/comment()" + (streamed ? "" : "[" + Number(node) + "]");
+                pre = GetPath(parent, context);
+                return (pre == "/" ? "" : pre) + "/comment()" + (streamed ? "" : "[" + Number(node, context) + "]");
             case SaxonType.ProcessingInstruction:
-                pre = GetPath(parent);
-                return (pre == "/" ? "" : pre) + "/processing-instruction()" + (streamed ? "" : "[" + Number(node) + "]");
+                pre = GetPath(parent, context);
+                return (pre == "/" ? "" : pre) + "/processing-instruction()" + (streamed ? "" : "[" + Number(node, context) + "]");
             case SaxonType.Namespace:
                 var test = node.LocalPart;
                 if (test.Length == 0)
@@ -331,13 +429,14 @@ internal static class Navigator
                     // Java leaves out a closing parenthesis: SAXON-BUGS.md.)
                     test = "*[not(local-name())]";
                 }
-                return GetPath(parent) + "/namespace::" + test;
+                return GetPath(parent, context) + "/namespace::" + test;
             default:
                 return "";
         }
     }
 
-    private static string Number(INodeInfo node) => GetNumberSimple(node).ToString(CultureInfo.InvariantCulture);
+    private static string Number(INodeInfo node, Expr.IXPathContext? context) =>
+        GetNumberSimple(node, context).ToString(CultureInfo.InvariantCulture);
 
     /// <summary>The path from the root to the node as an <see cref="AbsolutePath"/>.</summary>
     /// <param name="node">The node.</param>

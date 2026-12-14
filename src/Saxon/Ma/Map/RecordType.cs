@@ -1,4 +1,4 @@
-// Ported from net/sf/saxon/ma/map/RecordType.java (in part) (Saxon-HE 13.1).
+// Ported from net/sf/saxon/ma/map/RecordType.java (Saxon-HE 13.1).
 // Copyright (c) 2018-2026 Saxonica Limited; C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -38,8 +38,7 @@ namespace Saxon.Ma.Map;
 /// for two record types, as the Java does.
 /// </para>
 /// <para>
-/// Not ported yet: <c>getArity</c> (1, as for <see cref="MapType.Arity"/>). The Java's
-/// <c>f</c>, a shorthand for making a field, isn't needed here (Java override not needed:
+/// The Java's <c>f</c>, a shorthand for making a field, isn't needed here (Java override not needed:
 /// <c>f</c>, the constructor is called directly).
 /// </para>
 /// </remarks>
@@ -203,6 +202,10 @@ internal class RecordType : IFunctionItemType
 
     /// <summary>Whether keys other than the fields are allowed.</summary>
     public bool IsExtensible { get; private set; }
+
+    /// <summary>The arity of the record as a function: one.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Java's getArity(), an instance method.")]
+    public int Arity => 1;
 
     /// <summary>
     /// The field names in the order a Java <c>HashMap&lt;String, …&gt;</c> holding them iterates:

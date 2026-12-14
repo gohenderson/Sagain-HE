@@ -113,6 +113,9 @@ internal class EarlyEvaluationContext : IXPathContext
     public Lib.IResourceResolver? ResourceResolver => Configuration.ResourceResolver;
 
     /// <inheritdoc/>
+    public Lib.IErrorReporter ErrorReporter => Configuration.MakeErrorReporter();
+
+    /// <inheritdoc/>
     public Sort.IGroupIterator? CurrentGroupIterator => throw NotAllowed();
 
     /// <inheritdoc/>

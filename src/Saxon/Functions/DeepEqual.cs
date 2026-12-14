@@ -34,10 +34,7 @@ namespace Saxon.Functions;
 /// map) are here too, as in the Java, for when XPath 4.0 is ported.
 /// </para>
 /// <para>
-/// Not ported: XPath 4.0's JNodes (<c>JNode</c>), and the unused <c>hashCodeOfNode</c> and <c>hashCodeOfSequence</c>. The Java reports
-/// the <c>debug</c> option's explanations to the configuration's error reporter, which isn't
-/// ported; the port writes them to the standard error stream, as the default warning handler
-/// does (<c>AbstractStaticContext</c>).
+/// Not ported: XPath 4.0's JNodes (<c>JNode</c>), and the unused <c>hashCodeOfNode</c> and <c>hashCodeOfSequence</c>.
 /// </para>
 /// </remarks>
 public class DeepEqual : CollatingFunctionFixed
@@ -647,7 +644,7 @@ public class DeepEqual : CollatingFunctionFixed
 
         if (!result)
         {
-            Explain(reason!, options, null, null);
+            Explain(context.ErrorReporter, reason!, options, null, null);
         }
 
         return result;
@@ -684,7 +681,7 @@ public class DeepEqual : CollatingFunctionFixed
                 const string reason = "Two nodes are deemed not equal by the items-equal callback function";
                 if (!bv.BoolValue)
                 {
-                    Explain(reason, options, n1, n2);
+                    Explain(context.ErrorReporter, reason, options, n1, n2);
                     return reason;
                 }
                 return null;
@@ -700,21 +697,21 @@ public class DeepEqual : CollatingFunctionFixed
         if (n1.NodeKind != n2.NodeKind)
         {
             var reason = "node kinds differ: comparing " + ShowKind(n1) + " to " + ShowKind(n2);
-            Explain(reason, options, n1, n2);
+            Explain(context.ErrorReporter, reason, options, n1, n2);
             return reason;
         }
 
         if (options.BaseUriSignificant && !Equals(n1.BaseUri, n2.BaseUri))
         {
             var reason = "base URIs differ: comparing " + n1.BaseUri + " to " + n2.BaseUri;
-            Explain(reason, options, n1, n2);
+            Explain(context.ErrorReporter, reason, options, n1, n2);
             return reason;
         }
 
         if (options.TypeAnnotationsSignificant && !Equals(n1.SchemaType, n2.SchemaType))
         {
             const string reason = "nodes have different type annotations";
-            Explain(reason, options, n1, n2);
+            Explain(context.ErrorReporter, reason, options, n1, n2);
             return reason;
         }
 
@@ -740,19 +737,19 @@ public class DeepEqual : CollatingFunctionFixed
                         var reason = "attribute names differ: " +
                                      NameOfNode.MakeName(n1).StructuredQName.EQName +
                                      " != " + NameOfNode.MakeName(n2).StructuredQName.EQName;
-                        Explain(reason, options, n1, n2);
+                        Explain(context.ErrorReporter, reason, options, n1, n2);
                         return reason;
                     }
                     if (options.NamespacePrefixesSignificant && n1.Prefix != n2.Prefix)
                     {
                         var reason = "attribute prefixes differ: " + n1.Prefix + " != " + n2.Prefix;
-                        Explain(reason, options, n1, n2);
+                        Explain(context.ErrorReporter, reason, options, n1, n2);
                         return reason;
                     }
                     if (options.TypeAnnotationsSignificant && !Equals(n1.SchemaType, n2.SchemaType))
                     {
                         const string reason = "attributes have different type annotations";
-                        Explain(reason, options, n1, n2);
+                        Explain(context.ErrorReporter, reason, options, n1, n2);
                         return reason;
                     }
                     var ar = options.TypedValuesSignificant
@@ -761,19 +758,19 @@ public class DeepEqual : CollatingFunctionFixed
                     if (!ar)
                     {
                         const string reason = "attribute values differ";
-                        Explain(reason, options, n1, n2);
+                        Explain(context.ErrorReporter, reason, options, n1, n2);
                         return reason;
                     }
                     if (options.IdSignificant && n1.IsId != n2.IsId)
                     {
                         const string reason = "one attribute is an ID, the other is not";
-                        Explain(reason, options, n1, n2);
+                        Explain(context.ErrorReporter, reason, options, n1, n2);
                         return reason;
                     }
                     if (options.IdrefSignificant && n1.IsIdref != n2.IsIdref)
                     {
                         const string reason = "one attribute is an IDREF, the other is not";
-                        Explain(reason, options, n1, n2);
+                        Explain(context.ErrorReporter, reason, options, n1, n2);
                         return reason;
                     }
                     return null;
@@ -784,14 +781,14 @@ public class DeepEqual : CollatingFunctionFixed
                 if (n1.LocalPart != n2.LocalPart)
                 {
                     var reason = SaxonType.DisplayTypeName(n1) + " names differ";
-                    Explain(reason, options, n1, n2);
+                    Explain(context.ErrorReporter, reason, options, n1, n2);
                     return reason;
                 }
-                return CompareTextual(n1, n2, options);
+                return CompareTextual(n1, n2, context, options);
 
             case SaxonType.Text:
             case SaxonType.Comment:
-                return CompareTextual(n1, n2, options);
+                return CompareTextual(n1, n2, context, options);
 
             default:
                 throw new ArgumentException("Unknown node kind");
@@ -806,19 +803,19 @@ public class DeepEqual : CollatingFunctionFixed
         {
             var reason = "element names differ: " + NameOfNode.MakeName(n1).StructuredQName.EQName +
                          " != " + NameOfNode.MakeName(n2).StructuredQName.EQName;
-            Explain(reason, options, n1, n2);
+            Explain(context.ErrorReporter, reason, options, n1, n2);
             return reason;
         }
         if (options.NamespacePrefixesSignificant && n1.Prefix != n2.Prefix)
         {
             var reason = "element prefixes differ: " + n1.Prefix + " != " + n2.Prefix;
-            Explain(reason, options, n1, n2);
+            Explain(context.ErrorReporter, reason, options, n1, n2);
             return reason;
         }
         if (options.InScopeNamespacesSignificant && !Equals(n1.AllNamespaces, n2.AllNamespaces))
         {
             var reason = "in-scope namespaces differ: " + n1.AllNamespaces + " versus " + n2.AllNamespaces;
-            Explain(reason, options, n1, n2);
+            Explain(context.ErrorReporter, reason, options, n1, n2);
             return reason;
         }
         var a1 = n1.IterateAttributeAxis(AnyGNode.Instance);
@@ -826,7 +823,7 @@ public class DeepEqual : CollatingFunctionFixed
         if (!SequenceTool.SameLength(a1, a2))
         {
             const string reason = "elements have different number of attributes";
-            Explain(reason, options, n1, n2);
+            Explain(context.ErrorReporter, reason, options, n1, n2);
             return reason;
         }
         a1 = n1.IterateAttributeAxis(AnyGNode.Instance);
@@ -837,7 +834,7 @@ public class DeepEqual : CollatingFunctionFixed
             {
                 var reason = "one element has an attribute " +
                              NameOfNode.MakeName(att1).StructuredQName.EQName + ", the other does not";
-                Explain(reason, options, n1, n2);
+                Explain(context.ErrorReporter, reason, options, n1, n2);
                 return reason;
             }
             var attReason = DeepEqualNodes(att1, att2, context, options);
@@ -845,7 +842,7 @@ public class DeepEqual : CollatingFunctionFixed
             {
                 var reason = "elements have different values for the attribute " +
                              NameOfNode.MakeName(att1).StructuredQName.EQName + " - " + attReason;
-                Explain(reason, options, n1, n2);
+                Explain(context.ErrorReporter, reason, options, n1, n2);
                 return reason;
             }
         }
@@ -856,7 +853,7 @@ public class DeepEqual : CollatingFunctionFixed
             if (!Equals(nm1, nm2))
             {
                 var reason = "elements have different in-scope namespaces: " + nm1 + " versus " + nm2;
-                Explain(reason, options, n1, n2);
+                Explain(context.ErrorReporter, reason, options, n1, n2);
                 return reason;
             }
         }
@@ -864,7 +861,7 @@ public class DeepEqual : CollatingFunctionFixed
         if (options.TypeAnnotationsSignificant && !Equals(n1.SchemaType, n2.SchemaType))
         {
             const string reason = "elements have different type annotation";
-            Explain(reason, options, n1, n2);
+            Explain(context.ErrorReporter, reason, options, n1, n2);
             return reason;
         }
 
@@ -875,7 +872,7 @@ public class DeepEqual : CollatingFunctionFixed
             if (type1.IsComplexType != type2.IsComplexType)
             {
                 const string reason = "one element has complex type, the other simple";
-                Explain(reason, options, n1, n2);
+                Explain(context.ErrorReporter, reason, options, n1, n2);
                 return reason;
             }
             if (type1.IsComplexType)
@@ -885,7 +882,7 @@ public class DeepEqual : CollatingFunctionFixed
                 if (variety1 != variety2)
                 {
                     const string reason = "both elements have complex type, but a different variety";
-                    Explain(reason, options, n1, n2);
+                    Explain(context.ErrorReporter, reason, options, n1, n2);
                     return reason;
                 }
             }
@@ -898,7 +895,7 @@ public class DeepEqual : CollatingFunctionFixed
             if (options.TypeVarietySignificant && isSimple1 != isSimple2)
             {
                 const string reason = "one element has a simple type, the other does not";
-                Explain(reason, options, n1, n2);
+                Explain(context.ErrorReporter, reason, options, n1, n2);
                 return reason;
             }
             if (isSimple1 && isSimple2)
@@ -911,19 +908,19 @@ public class DeepEqual : CollatingFunctionFixed
         if (options.IdSignificant && n1.IsId != n2.IsId)
         {
             const string reason = "one element is an ID, the other is not";
-            Explain(reason, options, n1, n2);
+            Explain(context.ErrorReporter, reason, options, n1, n2);
             return reason;
         }
         if (options.IdrefSignificant && n1.IsIdref != n2.IsIdref)
         {
             const string reason = "one element is an IDREF, the other is not";
-            Explain(reason, options, n1, n2);
+            Explain(context.ErrorReporter, reason, options, n1, n2);
             return reason;
         }
         if (options.NilledSignificant && n1.IsNilled != n2.IsNilled)
         {
             const string reason = "one element is nilled, the other is not";
-            Explain(reason, options, n1, n2);
+            Explain(context.ErrorReporter, reason, options, n1, n2);
             return reason;
         }
 
@@ -962,7 +959,7 @@ public class DeepEqual : CollatingFunctionFixed
                     {
                         message += " (the first extra child is whitespace text)";
                     }
-                    Explain(message, options, n1, n2);
+                    Explain(context.ErrorReporter, message, options, n1, n2);
                     return message;
                 }
                 return null;
@@ -976,7 +973,7 @@ public class DeepEqual : CollatingFunctionFixed
     }
 
     // Text, comment, processing instruction and namespace nodes: their string values.
-    private static string? CompareTextual(INodeInfo n1, INodeInfo n2, DeepEqualOptions options)
+    private static string? CompareTextual(INodeInfo n1, INodeInfo n2, IXPathContext context, DeepEqualOptions options)
     {
         var vr = CompareStrings(n1.StringValue, n2.StringValue, options);
         if (vr)
@@ -1026,7 +1023,7 @@ public class DeepEqual : CollatingFunctionFixed
                 }
             }
         }
-        Explain(SaxonType.DisplayTypeName(n1) + " values differ (" + Navigator.GetPath(n1) + ", " + Navigator.GetPath(n2) + "): " +
+        Explain(context.ErrorReporter, SaxonType.DisplayTypeName(n1) + " values differ (" + Navigator.GetPath(n1) + ", " + Navigator.GetPath(n2) + "): " +
                 message, options, n1, n2);
         return message;
     }
@@ -1171,15 +1168,15 @@ public class DeepEqual : CollatingFunctionFixed
     }
 
     // The Java reports this to the error reporter as a warning, when the debug option is set.
-    private static void Explain(string message, DeepEqualOptions options, INodeInfo? n1, INodeInfo? n2)
+    private static void Explain(IErrorReporter reporter, string message, DeepEqualOptions options, INodeInfo? n1, INodeInfo? n2)
     {
         if (options.Debug)
         {
-            Console.Error.WriteLine("Warning: deep-equal() " +
-                                    (n1 is not null && n2 is not null
-                                        ? "comparing " + Navigator.GetPath(n1) + " to " + Navigator.GetPath(n2) + ": "
-                                        : ": ") +
-                                    message);
+            reporter.Report(new XmlProcessingIncident("deep-equal() " +
+                                                      (n1 is not null && n2 is not null
+                                                          ? "comparing " + Navigator.GetPath(n1) + " to " + Navigator.GetPath(n2) + ": "
+                                                          : ": ") +
+                                                      message).AsWarning());
         }
     }
 
