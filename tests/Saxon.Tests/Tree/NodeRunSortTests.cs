@@ -38,7 +38,7 @@ public class NodeRunSortTests
     public void NodesInOrderStayAsTheyAre() => Check([.. Nodes]);
 
     [Fact]
-    public void NodesInReverseOrderAreReversed() => Check([.. Nodes.Reverse()]);
+    public void NodesInReverseOrderAreReversed() => Check([.. Enumerable.Reverse(Nodes)]);
 
     [Fact]
     public void OverlappingRunsAreMergedWithoutDuplicates()
