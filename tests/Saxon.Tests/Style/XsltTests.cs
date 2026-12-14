@@ -277,4 +277,28 @@ public class XsltTests
         Assert.Equal("2,5", Run(xsl, out var error));
         Assert.Null(error);
     }
+
+    [Fact]
+    public void AMemoFunctionWhoseResultIsPushedRunsItsBody()
+    {
+        // As in the Java (UserFunction.process doesn't go through MemoFunction.call), the two
+        // pushed calls run the body, and so does the pulled one: the Java reference writes
+        // "called 1" three times.
+        var xsl = Head.Replace("'>", "' xmlns:f='urn:f'>")
+            + "<xsl:function name='f:m' cache='yes' new-each-time='no'><xsl:param name='x'/>"
+            + "<xsl:message>called <xsl:value-of select='$x'/></xsl:message><e><xsl:value-of select='$x'/></e></xsl:function>"
+            + "<xsl:template name='xsl:initial-template'><r><xsl:sequence select='f:m(1)'/><xsl:sequence select='f:m(1)'/>"
+            + "<xsl:value-of select='f:m(1)'/></r></xsl:template></xsl:stylesheet>";
+        var processor = new Saxon.Api.Processor(false);
+        var executable = processor.NewXsltCompiler().Compile(new StringReader(xsl));
+        var transformer = executable.Load30();
+        var messages = new List<string>();
+        transformer.MessageListener = m => messages.Add(m.StringValue);
+        var writer = new StringWriter();
+        var serializer = processor.NewSerializer(writer);
+        serializer.SetOutputProperty(Saxon.Api.Serializer.Property.OmitXmlDeclaration, "yes");
+        transformer.CallTemplate(null, serializer);
+        Assert.Equal(["called 1", "called 1", "called 1"], messages);
+        Assert.Equal("<r xmlns:f=\"urn:f\"><e>1</e><e>1</e>1</r>", writer.ToString());
+    }
 }

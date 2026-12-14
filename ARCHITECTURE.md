@@ -1954,10 +1954,16 @@ Shape (idiomatic .NET, same behaviour):
 
 Differences:
 
-- Push evaluation is ported only where nodes are made, and for `for` and FLWOR expressions
-  (`ForExpression`, `OuterForExpression`, `FLWORExpression`). In the Java every elaborator can
-  push; here `Elaborator.ElaborateForPush` defaults to reading the pull function and appending
-  each item, and the constructors, `Block`, `CopyOf` and those expressions push for real. A constructed child is
+- Push evaluation is ported where nodes are made, for `for` and FLWOR expressions
+  (`ForExpression`, `OuterForExpression`, `FLWORExpression`), user function calls
+  (`UserFunctionCall`, which runs the body in push mode through `UserFunction.Process`), type
+  checks (`ItemChecker` and `CardinalityChecker`, which check the items as they are written,
+  through `TypeCheckingFilter`), paths (`SlashExpression`), variable references and literals.
+  In the Java every elaborator can push; here `Elaborator.ElaborateForPush` defaults to reading
+  the pull function and appending each item, which is what the Java's own push evaluators do
+  for the rest (a `SystemFunctionCall` pushes for real only for a `PushableFunction`, which
+  the port doesn't have: `concat`, `string-join`, `unparsed-text` and `xml-to-json` return
+  their string). The constructors, `Block`, `CopyOf` and those expressions push for real. A constructed child is
   therefore sometimes built as a tree of its own and then copied into its parent, where the
   Java writes it to the parent's tree directly; the result is the same, as the copy inherits
   the parent's namespaces as the Java's tree does. As in the Java, a push function returns
@@ -1999,6 +2005,12 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
   is `ErrorType`, which is the type of an expression that always fails as well as of an empty
   one, so `xsl:for-each select="error(...)"` outputs nothing instead of failing (80); the port
   drops only an empty select.
+- `ItemChecker`'s and `CardinalityChecker`'s push elaborators look through each other (an item
+  check of a cardinality check, or the other way round) to check both in one
+  `TypeCheckingFilter`, but when the expression inside can't be pushed they pull it without
+  the check they looked through, so a function declared `as element()` whose body is a path
+  that gives two elements returns both when its result is pushed (136); the port pulls the
+  whole checked expression.
 
 ### `net.sf.saxon.query` and `expr`: try/catch, typeswitch, switch, string constructors and module imports
 
@@ -2339,12 +2351,10 @@ Shape (idiomatic .NET, same behaviour):
   Java), holding temporary nodes among the arguments as surrogates. Two differences: a cache
   entry is built before it goes into its bucket, where the Java adds each argument as it goes,
   so an argument it can't cache (a streamed or mutable node, which Saxon-HE's stylesheets
-  don't seem to pass) leaves part of an entry behind; and the port evaluates a function call
-  by pulling, never by pushing (`UserFunctionCall` has no push evaluator), so a memo function
-  called where the Java would push its result (`<xsl:sequence select="f:m(1)"/>` in a
-  sequence constructor) still uses the cache, where the Java's `UserFunction.process`
-  bypasses it and runs the body again (seen in its `xsl:message` output; the result written
-  is the same). `saxon:memo-function` is ignored, as in Saxon-HE, and so is the
+  don't seem to pass) leaves part of an entry behind. As in the Java, a memo function called
+  where its result is pushed (`<xsl:sequence select="f:m(1)"/>` in a sequence constructor)
+  doesn't use the cache: `UserFunction.Process` runs the body again (seen in its
+  `xsl:message` output; the result written is the same). `saxon:memo-function` is ignored, as in Saxon-HE, and so is the
   `saxon:memo-function` annotation the Java adds to the function (function annotations of
   `xsl:function` aren't ported).
 - A key's index that can be shared between transformations is held against its document in a
@@ -3345,10 +3355,9 @@ Differences:
 
 - The values of local variables in a stack trace (level 2) come from
   `SlotManager.showStackFrame`, which does nothing in Saxon-HE, so it isn't ported or called.
-- The traces follow the port's evaluation: a user function called where its result is pushed
-  (by `xsl:sequence`, or in an enclosed expression) runs its body in a closure, so the trace has
-  a "During lazy evaluation of ..." line the Java's doesn't (push evaluation is ported only
-  for constructors and `for` and FLWOR expressions: `expr.instruct`).
+- The traces follow the port's evaluation: a user function called inside XQuery's `try`, which
+  the port pushes through its pull evaluator (bug 71), runs its body in a closure, so the trace
+  has a "During lazy evaluation of ..." line the Java's doesn't.
 
 Not ported: `formatListOfOffendingNodes` (schema assertions, Saxon-EE), locations that are a
 DOM node (`DOMLocator`) or a `ValidationException` (not a location in the port),

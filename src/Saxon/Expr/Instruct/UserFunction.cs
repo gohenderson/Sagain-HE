@@ -28,7 +28,7 @@ namespace Saxon.Expr.Instruct;
 /// which the port's optimizer doesn't do; updating functions (<c>setUpdating</c>,
 /// <c>isUpdating</c>, <c>setIxslUpdating</c>, <c>callUpdating</c>), which need XQuery Update or
 /// Saxon-JS; streamability (<c>setDeclaredStreamability</c>, <c>getDeclaredStreamability</c>,
-/// <c>prepareForStreaming</c>), push evaluation (<c>process</c>), <c>export</c> and
+/// <c>prepareForStreaming</c>), <c>export</c> and
 /// <c>isExportable</c> (SEF files), <c>deepEquals</c> (Saxon's own deep equality), and XPath 4.0's
 /// optional parameters (<c>setArityRange</c>, <c>getDefaultValueExpression</c>,
 /// <c>makeExpandedArgumentArray</c>) with the <c>FunctionDefinition</c> interface
@@ -45,6 +45,7 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
     private SequenceType _resultType = SequenceType.AnySequence;
     private SequenceType _declaredResultType = SequenceType.AnySequence;
     private volatile ISequenceEvaluator? _bodyEvaluator;
+    private PushEvaluator? _pushEvaluator;
 
     /// <summary>The function's name (for an inline function, a made-up name in the anonymous namespace).</summary>
     public StructuredQName FunctionName
@@ -357,6 +358,30 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
         {
             throw err.MaybeWithLocation(Location).MaybeWithContext(c2);
         }
+    }
+
+    /// <summary>
+    /// Calls the function in push mode, writing its result to <paramref name="output"/>: the
+    /// body is evaluated in push mode too, so the nodes it constructs go straight to the output.
+    /// </summary>
+    /// <remarks>
+    /// As in the Java, this doesn't go through <see cref="Call"/>: a memo function's cache
+    /// isn't used (<see cref="MemoFunction"/> overrides only <c>call</c>), and an error isn't
+    /// given the function's location.
+    /// </remarks>
+    /// <param name="context">The new context for the call, from <see cref="MakeNewContext"/>.</param>
+    /// <param name="actualArgs">The arguments.</param>
+    /// <param name="output">The destination.</param>
+    public void Process(XPathContextMajor context, ISequence[] actualArgs, Event.IOutputter output)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        context.SetStackFrame(StackFrameMap, actualArgs);
+        PushEvaluator pushEvaluator;
+        lock (_lock)
+        {
+            pushEvaluator = _pushEvaluator ??= (Body ?? throw new InvalidOperationException("No body")).MakeElaborator().ElaborateForPush();
+        }
+        Expression.DispatchTailCall(pushEvaluator(output, context));
     }
 
     /// <inheritdoc/>

@@ -4,18 +4,21 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Event;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type;
+using Saxon.Type.GNode;
 using Saxon.Value;
 
 namespace Saxon.Expr;
 
 /// <summary>Checks at run time that each item of a sequence is of a required item type.</summary>
-/// <remarks>Not ported yet: push evaluation. Not ported: export (SEF files).</remarks>
+/// <remarks>Not ported: <c>process</c> (push evaluation goes through the elaborator) and export
+/// (SEF files).</remarks>
 public sealed class ItemChecker : UnaryExpression
 {
     private readonly IItemType _requiredItemType;
@@ -268,6 +271,47 @@ public sealed class ItemChecker : UnaryExpression
             var expr = (ItemChecker)Expression;
             var argEval = expr.BaseExpression.MakeElaborator().ElaborateForItem();
             return context => expr.CheckItem(argEval(context), context);
+        }
+
+        /// <inheritdoc/>
+        /// <remarks>
+        /// When the argument (inside any cardinality check) can be pushed, checks the items as
+        /// they are written, through a <see cref="TypeCheckingFilter"/>, so nodes the argument
+        /// constructs go straight to the output. Otherwise pulls the whole argument, with its
+        /// cardinality check: the Java pulls it without the check (SAXON-BUGS.md, bug 136).
+        /// </remarks>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var expr = (ItemChecker)Expression;
+            var arg = expr.BaseExpression;
+            var card = StaticProperty.AllowsZeroOrMore;
+            if (arg is CardinalityChecker checker)
+            {
+                card = checker.RequiredCardinality;
+                arg = checker.BaseExpression;
+            }
+            if ((arg.GetImplementationMethod() & ProcessMethod) != 0 && expr._requiredItemType is not DocumentNodeType)
+            {
+                var argPush = arg.MakeElaborator().ElaborateForPush();
+                return (output, context) =>
+                {
+                    var filter = new TypeCheckingFilter(output);
+                    filter.SetRequiredType(expr._requiredItemType, card, expr._roleSupplier(), expr.Location);
+                    DispatchTailCall(argPush(filter, context));
+                    filter.FinalCheck();
+                    return null;
+                };
+            }
+            var argEval = expr.BaseExpression.MakeElaborator().ElaborateForPull();
+            return (output, context) =>
+            {
+                var iter = expr.CheckSequence(argEval(context), context);
+                for (var item = iter.Next(); item is not null; item = iter.Next())
+                {
+                    output.Append(item);
+                }
+                return null;
+            };
         }
     }
 }

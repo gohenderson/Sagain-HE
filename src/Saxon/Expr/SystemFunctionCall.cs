@@ -16,7 +16,9 @@ namespace Saxon.Expr;
 
 /// <summary>A call on a built-in function (a <see cref="SystemFunction"/>).</summary>
 /// <remarks>
-/// Not ported: export, push and update evaluation, and the Java's special
+/// Not ported: export, update evaluation, push evaluation of a <c>PushableFunction</c> (no
+/// function implements it in the port, so a call is pushed by appending what it returns, as
+/// the Java does for every other function), and the Java's special
 /// cases for XSLT's <c>regex-group</c> and <c>current-merge-*</c> functions, XQuery Update's
 /// <c>put</c> and <c>map:entry</c> in streaming, none of which are ported.
 /// </remarks>

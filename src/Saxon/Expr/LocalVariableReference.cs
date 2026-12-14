@@ -132,6 +132,29 @@ public class LocalVariableReference : VariableReference
         }
 
         /// <inheritdoc/>
+        public override PushEvaluator ElaborateForPush()
+        {
+            var slot = Slot;
+            var expr = Expression;
+            return (output, context) =>
+            {
+                try
+                {
+                    var value = context.EvaluateLocalVariable(slot)!.Iterate();
+                    for (var it = value.Next(); it is not null; it = value.Next())
+                    {
+                        output.Append(it);
+                    }
+                    return null;
+                }
+                catch (XPathException e)
+                {
+                    throw e.MaybeWithLocation(expr.Location).MaybeWithContext(context);
+                }
+            };
+        }
+
+        /// <inheritdoc/>
         public override ItemEvaluator ElaborateForItem()
         {
             var slot = Slot;
