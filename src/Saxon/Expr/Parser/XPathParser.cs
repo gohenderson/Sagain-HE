@@ -1207,6 +1207,34 @@ public class XPathParser
         return ParseWholeSequenceType(input);
     }
 
+    /// <summary>
+    /// Parses an ItemType written on its own. (Java <c>parseItemType(String, StaticContext)</c>.)
+    /// </summary>
+    /// <param name="input">The text of the item type.</param>
+    /// <param name="env">The static context.</param>
+    /// <returns>The item type.</returns>
+    /// <exception cref="XPathException">A syntax or static error.</exception>
+    public IItemType ParseItemType(string input, IStaticContext env)
+    {
+        _env = env ?? throw new ArgumentNullException(nameof(env));
+        _t = new Tokenizer();
+        LanguageVersion = _t.LanguageLevel = env.XPathVersion;
+        try
+        {
+            _t.Tokenize(input, 0, -1);
+        }
+        catch (XPathException err)
+        {
+            Grumble(err.Message);
+        }
+        var req = ParseItemType();
+        if (_t.CurrentToken != Token.Eof)
+        {
+            Grumble("Unexpected token " + CurrentTokenDisplay() + " beyond end of ItemType");
+        }
+        return req;
+    }
+
     private SequenceType ParseWholeSequenceType(string input)
     {
         try

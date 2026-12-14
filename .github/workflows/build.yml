@@ -82,15 +82,15 @@ jobs:
         run: |
           # Saxon's dependencies too (from the smoke test): NodeReference builds the tiny tree.
           jar="java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)"
-          for name in Str/StrReference Value/ValueReference Value/CalendarReference Om/OmReference Om/SequenceReference Om/NodeReference Tree/TinyTreeReference Tree/LinkedTreeReference Sxpath/XPathReference Query/QueryReference Regex/RegexReference Pattern/PatternReference Trans/ModeReference Style/XsltReference Api/ApiReference Functions/TransformReference Functions/FunctionReference Api/FeatureReference Api/PushReference Sapling/SaplingReference Api/ExternalReference Cmd/CommandLineReference Trace/TraceReference ConfigurationReference Trans/ConfigurationReaderReference Trace/ExplainReference; do
+          for name in Str/StrReference Value/ValueReference Value/CalendarReference Om/OmReference Om/SequenceReference Om/NodeReference Tree/TinyTreeReference Tree/LinkedTreeReference Sxpath/XPathReference Query/QueryReference Regex/RegexReference Pattern/PatternReference Trans/ModeReference Style/XsltReference Api/ApiReference Functions/TransformReference Functions/FunctionReference Api/FeatureReference Api/PushReference Sapling/SaplingReference Api/ExternalReference Cmd/CommandLineReference Trace/TraceReference ConfigurationReference Trans/ConfigurationReaderReference Trace/ExplainReference Trans/SefReference; do
             program=tools/reference/$(basename "$name").java
             # TraceReference runs commands too.
             [ "$name" = Trace/TraceReference ] && program=tools/reference/CommandLineReference.java
             dir=tests/Saxon.Tests/$(dirname "$name")
             base=$(basename "$name")
             # The second argument is the folder of the files the inputs read; only
-            # CommandLineReference (for Cmd and Trace) uses it. ConfigurationReference reads no
-            # inputs.
+            # CommandLineReference (for Cmd and Trace) uses it, and SefReference writes its SEF
+            # files there. ConfigurationReference reads no inputs.
             java -cp "$jar" "$program" "$dir/$base.inputs.txt" "$dir/$base" > "/tmp/$base.txt"
             if ! diff -u "$dir/$base.expected.txt" "/tmp/$base.txt" > "/tmp/$base.diff"; then
               head -n 40 "/tmp/$base.diff"
@@ -98,6 +98,11 @@ jobs:
               exit 1
             fi
           done
+          # SefReference rewrote its SEF files: they must be what Saxon-HE's export writes.
+          if ! git diff --exit-code --stat -- tests/Saxon.Tests/Trans/SefReference; then
+            echo "::error title=Reference answers::The SEF files in Trans/SefReference aren't what the Java writes. Regenerate them (BUILDING.md)."
+            exit 1
+          fi
 
   dotnet:
     name: .NET build and tests

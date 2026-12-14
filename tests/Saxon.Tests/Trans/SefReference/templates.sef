@@ -1,0 +1,220 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds='0 3 1 0'>
+      <mode onNo='TC' flags='dW' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='0'
+                       rank='0'
+                       minImp='0'
+                       slots='0'
+                       matches='ND'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/templates.xsl'>
+            <p.nodeTest role='match' test='ND' flags='t'/>
+            <elem role='action'
+                  baseUri='file:/sef/templates.xsl'
+                  ns='xs=~ xsl=~'
+                  line='1'
+                  name='out'
+                  nsuri=''
+                  flags='V'
+                  namespaces='xs'>
+               <sequence>
+                  <applyT bSlot='0'>
+                     <axis role='select' name='descendant' nodeTest='NE nQ{}b'/>
+                  </applyT>
+                  <valueOf flags='l'>
+                     <fn role='select' name='string-join'>
+                        <convert from='U m[AS,AD]' to='AS'>
+                           <sequence>
+                              <fn name='sum'>
+                                 <to>
+                                    <int val='1'/>
+                                    <coercer type='?ADI' diag='1|1||to'>
+                                       <gVarRef name='Q{}v' bSlot='1'/>
+                                    </coercer>
+                                 </to>
+                                 <int val='0'/>
+                              </fn>
+                              <str val='x'/>
+                           </sequence>
+                        </convert>
+                        <str val=','/>
+                     </fn>
+                  </valueOf>
+                  <callT name='Q{}t' bSlot='2'>
+                     <withParam name='Q{}q' flags='c' as='1AS'>
+                        <str val='q'/>
+                     </withParam>
+                  </callT>
+               </sequence>
+            </elem>
+         </templateRule>
+         <templateRule prec='0'
+                       prio='2.0'
+                       seq='1'
+                       rank='3'
+                       minImp='0'
+                       slots='0'
+                       matches='NE nQ{}b'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/templates.xsl'>
+            <p.withPredicate role='match'>
+               <p.nodeTest test='NE nQ{}b'/>
+               <axis baseUri='file:/sef/templates.xsl'
+                     ns='xs=~ xsl=~'
+                     line='1'
+                     name='attribute'
+                     nodeTest='NA nQ{}x'/>
+            </p.withPredicate>
+            <copyOf role='action'
+                    baseUri='file:/sef/templates.xsl'
+                    ns='xs=~ xsl=~'
+                    line='1'
+                    flags='c'>
+               <dot type='1NE nQ{}b' flags='a'/>
+            </copyOf>
+         </templateRule>
+         <templateRule prec='0'
+                       prio='0.0'
+                       seq='2'
+                       rank='1'
+                       minImp='0'
+                       slots='0'
+                       matches='NE nQ{}b'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/templates.xsl'>
+            <p.nodeTest role='match' test='NE nQ{}b'/>
+            <copy role='action'
+                  baseUri='file:/sef/templates.xsl'
+                  ns='xs=~ xsl=~'
+                  line='1'
+                  flags='cin'
+                  sit='1NE nQ{}b'>
+               <applyT role='content' bSlot='3'>
+                  <sequence role='select'>
+                     <axis name='attribute' nodeTest='NA'/>
+                     <axis name='child' nodeTest='N'/>
+                  </sequence>
+               </applyT>
+            </copy>
+         </templateRule>
+         <templateRule prec='0'
+                       prio='0.5'
+                       seq='3'
+                       rank='2'
+                       minImp='0'
+                       slots='0'
+                       matches='NT'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/templates.xsl'>
+            <p.withPredicate role='match'>
+               <p.nodeTest test='NT'/>
+               <vc baseUri='file:/sef/templates.xsl'
+                   ns='xs=~ xsl=~'
+                   line='1'
+                   op='eq'
+                   onEmpty='0'>
+                  <fn name='normalize-space'>
+                     <fn name='string'>
+                        <dot type='1NT'/>
+                     </fn>
+                  </fn>
+                  <str val='zzz'/>
+               </vc>
+            </p.withPredicate>
+            <empty role='action'/>
+         </templateRule>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='3'
+                       part='1'
+                       rank='0'
+                       minImp='0'
+                       slots='0'
+                       matches='NC'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/templates.xsl'>
+            <p.nodeTest role='match' test='NC'/>
+            <empty role='action'/>
+         </templateRule>
+      </mode>
+   </co>
+   <co id='1' binds=''>
+      <template name='Q{}t'
+                flags='os'
+                line='1'
+                module='file:/sef/templates.xsl'
+                slots='1'>
+         <sequence role='body'
+                   baseUri='file:/sef/templates.xsl'
+                   ns='xs=~ xsl=~'
+                   line='1'>
+            <param name='Q{}q' slot='0' flags='r' as='1AS'>
+               <coercer role='conversion' type='1AS' diag='8|0|XTTE0590|q'>
+                  <supplied slot='0'/>
+               </coercer>
+            </param>
+            <forEach>
+               <range from='1' to='3'/>
+               <elem name='i' nsuri='' flags='V' namespaces='xs'>
+                  <sequence>
+                     <att name='q' flags='l'>
+                        <varRef name='Q{}q' slot='0'/>
+                     </att>
+                     <arith op='+' calc='i+i'>
+                        <dot type='1ADI'/>
+                        <int val='1'/>
+                     </arith>
+                  </sequence>
+               </elem>
+            </forEach>
+         </sequence>
+      </template>
+   </co>
+   <co id='2' binds=''>
+      <globalParam name='Q{}p'
+                   as='1ADI'
+                   line='1'
+                   module='file:/sef/templates.xsl'
+                   visibility='PUBLIC'>
+         <int val='3'/>
+      </globalParam>
+   </co>
+   <co id='3' binds='2'>
+      <globalVariable name='Q{}v'
+                      as='1A'
+                      line='1'
+                      module='file:/sef/templates.xsl'
+                      visibility='PRIVATE'>
+         <arith baseUri='file:/sef/templates.xsl'
+                ns='xs=~ xsl=~'
+                line='1'
+                op='*'
+                calc='i*i'>
+            <gVarRef name='Q{}p' bSlot='0'/>
+            <int val='2'/>
+         </arith>
+      </globalVariable>
+   </co>
+   <output>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ 450872e2?>
+<?Σ2 a73653e39a9c7f0b18990fab68ba378b312258bbfbecf4624b212ba0a50fa017?>

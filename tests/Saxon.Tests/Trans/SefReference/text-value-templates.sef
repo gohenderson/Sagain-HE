@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds=''>
+      <mode onNo='TC' flags='dW' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='0'
+                       rank='0'
+                       minImp='0'
+                       slots='0'
+                       matches='ND'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/text-value-templates.xsl'>
+            <p.nodeTest role='match' test='ND' flags='t'/>
+            <elem role='action'
+                  baseUri='file:/sef/text-value-templates.xsl'
+                  ns='xsl=~'
+                  line='1'
+                  name='out'
+                  nsuri=''
+                  flags='V'>
+               <sequence>
+                  <att name='a' flags='l'>
+                     <convert from='ADI' to='AS'>
+                        <fn name='count'>
+                           <axis name='descendant' nodeTest='NE nQ{}a'/>
+                        </fn>
+                     </convert>
+                  </att>
+                  <valueOf flags='l'>
+                     <fn role='select' name='concat'>
+                        <str val='n='/>
+                        <convert from='ADI' to='AS'>
+                           <fn name='count'>
+                              <axis name='descendant' nodeTest='NE nQ{}b'/>
+                           </fn>
+                        </convert>
+                        <str val=' first='/>
+                        <fn name='string-join'>
+                           <convert from='AZ' to='AS'>
+                              <data>
+                                 <docOrder intra='1'>
+                                    <slash>
+                                       <axis name='descendant-or-self' nodeTest='N'/>
+                                       <first>
+                                          <axis name='child' nodeTest='NE nQ{}a'/>
+                                       </first>
+                                    </slash>
+                                 </docOrder>
+                              </data>
+                           </convert>
+                           <str val=' '/>
+                        </fn>
+                     </fn>
+                  </valueOf>
+               </sequence>
+            </elem>
+         </templateRule>
+      </mode>
+   </co>
+   <output>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ eb158ed7?>
+<?Σ2 0533305d5a8514257ced1ac62a442a04ea1952994c02b3260961bd3b63c0e16e?>

@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds=''>
+      <mode onNo='TC' flags='dW' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='0.0'
+                       seq='0'
+                       rank='1'
+                       minImp='0'
+                       slots='0'
+                       matches='NE nQ{}a'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/output-text.xsl'>
+            <p.nodeTest role='match' test='NE nQ{}a'/>
+            <sequence role='action'
+                      baseUri='file:/sef/output-text.xsl'
+                      ns='xsl=~'
+                      line='1'>
+               <valueOf>
+                  <convert role='select' from='AZ' to='AS'>
+                     <data>
+                        <axis name='attribute' nodeTest='NA nQ{}k'/>
+                     </data>
+                  </convert>
+               </valueOf>
+               <valueOf flags='S'>
+                  <str role='select' val=':'/>
+               </valueOf>
+               <valueOf>
+                  <convert role='select' from='AZ' to='AS'>
+                     <data>
+                        <dot type='1NE nQ{}a' flags='a'/>
+                     </data>
+                  </convert>
+               </valueOf>
+               <valueOf>
+                  <str role='select' val='&#xA;'/>
+               </valueOf>
+            </sequence>
+         </templateRule>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='1'
+                       rank='0'
+                       minImp='0'
+                       slots='0'
+                       matches='NT'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/output-text.xsl'>
+            <p.nodeTest role='match' test='NT'/>
+            <empty role='action'/>
+         </templateRule>
+      </mode>
+   </co>
+   <output>
+      <property name='method' value='text'/>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ a32126ea?>
+<?Σ2 8d9538029c44eac0071fbb0bf566ffbec9a449f71526e23f9b5df36483a8a0a2?>

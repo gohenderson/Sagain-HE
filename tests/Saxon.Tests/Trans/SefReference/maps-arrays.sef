@@ -1,0 +1,276 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds='1 1 1 1 1 2 3'>
+      <mode onNo='TC' flags='dW' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='0'
+                       rank='0'
+                       minImp='0'
+                       slots='0'
+                       matches='ND'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/maps-arrays.xsl'>
+            <p.nodeTest role='match' test='ND' flags='t'/>
+            <elem role='action'
+                  baseUri='file:/sef/maps-arrays.xsl'
+                  ns='array=~ map=~ xs=~ xsl=~'
+                  line='1'
+                  name='out'
+                  nsuri=''
+                  flags='V'>
+               <valueOf flags='l'>
+                  <fn role='select' name='string-join'>
+                     <convert from='A' to='AS'>
+                        <data>
+                           <mergeAdj>
+                              <sequence>
+                                 <lookup>
+                                    <gVarRef name='Q{}m' bSlot='0'/>
+                                    <str val='a'/>
+                                 </lookup>
+                                 <ifCall name='Q{http://www.w3.org/2005/xpath-functions/map}get' type='*'>
+                                    <gVarRef name='Q{}m' bSlot='1'/>
+                                    <str val='b'/>
+                                 </ifCall>
+                                 <ifCall name='Q{http://www.w3.org/2005/xpath-functions/map}size' type='1ADI'>
+                                    <ifCall name='Q{http://www.w3.org/2005/xpath-functions/map}merge' type='1FM'>
+                                       <sequence>
+                                          <gVarRef name='Q{}m' bSlot='2'/>
+                                          <map size='1'>
+                                             <str val='c'/>
+                                             <int val='4'/>
+                                          </map>
+                                       </sequence>
+                                       <map size='1'>
+                                          <str val='duplicates'/>
+                                          <str val='use-last'/>
+                                       </map>
+                                    </ifCall>
+                                 </ifCall>
+                                 <ifCall name='Q{http://www.w3.org/2005/xpath-functions/map}contains' type='1AB'>
+                                    <gVarRef name='Q{}m' bSlot='3'/>
+                                    <str val='a'/>
+                                 </ifCall>
+                                 <fn name='sort'>
+                                    <ifCall name='Q{http://www.w3.org/2005/xpath-functions/map}keys' type='*A'>
+                                       <gVarRef name='Q{}m' bSlot='4'/>
+                                    </ifCall>
+                                 </fn>
+                                 <ifCall name='Q{http://www.w3.org/2005/xpath-functions/array}flatten' type='*'>
+                                    <array size='2'>
+                                       <int val='1'/>
+                                       <array size='2'>
+                                          <int val='2'/>
+                                          <int val='3'/>
+                                       </array>
+                                    </array>
+                                 </ifCall>
+                                 <lookup>
+                                    <array size='3'>
+                                       <int val='1'/>
+                                       <int val='2'/>
+                                       <int val='3'/>
+                                    </array>
+                                    <int val='2'/>
+                                 </lookup>
+                                 <lookupAll>
+                                    <ifCall name='Q{http://www.w3.org/2005/xpath-functions/array}join' type='1FA'>
+                                       <literal count='2'>
+                                          <array size='1'>
+                                             <int val='1'/>
+                                          </array>
+                                          <array size='1'>
+                                             <int val='2'/>
+                                          </array>
+                                       </literal>
+                                    </ifCall>
+                                 </lookupAll>
+                                 <fn name='serialize'>
+                                    <ifCall name='Q{http://www.w3.org/2005/xpath-functions/map}merge' type='1FM'>
+                                       <ifCall name='Q{http://www.w3.org/2005/xpath-functions/map}entry' type='1FM'>
+                                          <str val='x'/>
+                                          <array size='2'>
+                                             <int val='1'/>
+                                             <true/>
+                                          </array>
+                                       </ifCall>
+                                       <map size='2'>
+                                          <str val='duplicates'/>
+                                          <callable tag='mapConstructorDuplicatesAction'/>
+                                          <qName pre='' uri='http://saxon.sf.net/' loc='allow-streaming'/>
+                                          <false/>
+                                       </map>
+                                    </ifCall>
+                                    <map size='1'>
+                                       <str val='method'/>
+                                       <str val='json'/>
+                                    </map>
+                                 </fn>
+                                 <lookup>
+                                    <coercer type='*U m[FM,FA,X]' diag='1|0||?' flags='4'>
+                                       <coercer type='*U m[FM,FA,X]' diag='1|0||?' flags='4'>
+                                          <lookup>
+                                             <coercer type='*U m[FM,FA,X]' diag='1|0||?' flags='4'>
+                                                <coercer type='*U m[FM,FA,X]' diag='1|0||?' flags='4'>
+                                                   <fn name='parse-json'>
+                                                      <str val='{"k": [1, 2]}'/>
+                                                   </fn>
+                                                </coercer>
+                                             </coercer>
+                                             <str val='k'/>
+                                          </lookup>
+                                       </coercer>
+                                    </coercer>
+                                    <int val='1'/>
+                                 </lookup>
+                                 <fn name='fold-left'>
+                                    <range from='1' to='4'/>
+                                    <int val='0'/>
+                                    <coercer type='1F a[*,1]' diag='0|2||fn:fold-left'>
+                                       <ufRef name='Q{http://ns.saxonica.com/anonymous-type}f_1'
+                                              arity='2'
+                                              bSlot='5'/>
+                                    </coercer>
+                                 </fn>
+                                 <fn name='for-each'>
+                                    <range from='1' to='3'/>
+                                    <coercedFn type='(function(item()) as item()*)'>
+                                       <coercedFn type='(function(item()) as item()*)'>
+                                          <coercedFn type='(function(item()) as item()*)'>
+                                             <fnRef name='string' arity='1'/>
+                                          </coercedFn>
+                                       </coercedFn>
+                                    </coercedFn>
+                                 </fn>
+                                 <fn name='filter'>
+                                    <range from='1' to='6'/>
+                                    <coercer type='1F r[1AB] a[1]' diag='0|1||fn:filter'>
+                                       <ufRef name='Q{http://ns.saxonica.com/anonymous-type}f_2'
+                                              arity='1'
+                                              bSlot='6'/>
+                                    </coercer>
+                                 </fn>
+                                 <fn name='sum'>
+                                    <range from='1' to='3'/>
+                                    <int val='0'/>
+                                 </fn>
+                                 <dynCall>
+                                    <check card='1' diag='21|0||$f'>
+                                       <partialApply>
+                                          <fnRef name='concat' arity='3'/>
+                                          <str val='a'/>
+                                          <null at='0'/>
+                                          <str val='c'/>
+                                       </partialApply>
+                                    </check>
+                                    <str val='b'/>
+                                 </dynCall>
+                              </sequence>
+                           </mergeAdj>
+                        </data>
+                     </convert>
+                     <str val=' '/>
+                  </fn>
+               </valueOf>
+            </elem>
+         </templateRule>
+      </mode>
+   </co>
+   <co id='1' binds=''>
+      <globalVariable name='Q{}m'
+                      as='1FM k[AS] v[*ADI]'
+                      line='1'
+                      module='file:/sef/maps-arrays.xsl'
+                      visibility='PRIVATE'>
+         <ifCall baseUri='file:/sef/maps-arrays.xsl'
+                 ns='array=~ map=~ xs=~ xsl=~'
+                 line='1'
+                 name='Q{http://www.w3.org/2005/xpath-functions/map}merge'
+                 type='1FM'>
+            <sequence>
+               <ifCall name='Q{http://www.w3.org/2005/xpath-functions/map}entry' type='1FM'>
+                  <str val='a'/>
+                  <int val='1'/>
+               </ifCall>
+               <ifCall name='Q{http://www.w3.org/2005/xpath-functions/map}entry' type='1FM'>
+                  <str val='b'/>
+                  <literal count='2'>
+                     <int val='2'/>
+                     <int val='3'/>
+                  </literal>
+               </ifCall>
+            </sequence>
+            <map size='0'/>
+         </ifCall>
+      </globalVariable>
+   </co>
+   <co id='2' binds=''>
+      <function name='Q{http://ns.saxonica.com/anonymous-type}f_1'
+                line='0'
+                flags='pU'
+                as='*'
+                slots='2'>
+         <arg name='Q{}a' as='*'/>
+         <arg name='Q{}b' as='*'/>
+         <arith role='body'
+                baseUri='file:/sef/maps-arrays.xsl'
+                ns='array=~ map=~ xs=~ xsl=~'
+                line='1'
+                op='+'
+                calc='a+a'>
+            <cvUntyped to='AO'>
+               <coercer type='?A' diag='1|0||+'>
+                  <varRef name='Q{}a' slot='0'/>
+               </coercer>
+            </cvUntyped>
+            <cvUntyped to='AO'>
+               <coercer type='?A' diag='1|1||+'>
+                  <varRef name='Q{}b' slot='1'/>
+               </coercer>
+            </cvUntyped>
+         </arith>
+      </function>
+   </co>
+   <co id='3' binds=''>
+      <function name='Q{http://ns.saxonica.com/anonymous-type}f_2'
+                line='0'
+                flags='pU'
+                as='*'
+                slots='1'>
+         <arg name='Q{}x' as='*'/>
+         <gc role='body'
+             baseUri='file:/sef/maps-arrays.xsl'
+             ns='array=~ map=~ xs=~ xsl=~'
+             line='1'
+             op='='
+             card='1:1'
+             comp='GAC|http://www.w3.org/2005/xpath-functions/collation/codepoint'>
+            <arith op='mod' calc='a%a'>
+               <cvUntyped to='AO'>
+                  <coercer type='?A' diag='1|0||mod'>
+                     <varRef name='Q{}x' slot='0'/>
+                  </coercer>
+               </cvUntyped>
+               <int val='3'/>
+            </arith>
+            <int val='0'/>
+         </gc>
+      </function>
+   </co>
+   <output>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ dc438c51?>
+<?Σ2 8d04ceb46c438de2ff9a5a5931b2a9c6095ec747370032bf330f1c60b1c4000c?>

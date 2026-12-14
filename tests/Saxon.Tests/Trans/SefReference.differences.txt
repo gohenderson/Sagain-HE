@@ -1,0 +1,15 @@
+# The port's answers where they differ from the Java's (SefReference.expected.txt), for
+# SefReferenceTests.cs: "NAME<TAB>RESULT", after the comment lines that say why. Each is a Java
+# bug not kept (SAXON-BUGS.md), and the port's answer is what the stylesheet itself gives.
+
+# The Java's loader asks for a Saxon-PE license for every saxon: function but saxon:apply, even
+# Saxon-HE's own (saxon:dynamic-error-info, which $err:description in xsl:catch becomes).
+instructions	<?xml version="1.0" encoding="UTF-8"?><out xmlns:xs="http://www.w3.org/2001/XMLSchema"><e3 xmlns="urn:x" xmlns:p="urn:p" a="1"/><!--c--><?pi d?><yes/>vii(1)1.1(2)1.4(3)1.7t1caught bad<e>empty</e>v</out>
+
+# The Java's loader ignores a user function call's tailCall attribute, so a loaded function's
+# self tail calls aren't tail calls and deep recursion fails (SXLM0001).
+functions-keys	<?xml version="1.0" encoding="UTF-8"?><out>10 2 14 1 5000050000 3.0 true <n>1 1</n><n>22 22</n><n>23 23</n>AB<m>12</m>CD<m>345</m>5 4 3 2 4 2</out>
+
+# The Java's loader asks for a Saxon-PE license ("higher order functions") for a function
+# reference (fnRef), which Saxon-HE supports.
+maps-arrays	<?xml version="1.0" encoding="UTF-8"?><out>1 2 3 3 true a b 1 2 3 2 1 2 {"x":[1,true]} 1 10 1 2 3 3 6 6 abc</out>

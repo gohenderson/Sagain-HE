@@ -47,6 +47,15 @@ public class UserFunctionReference : Expression, ICallable, IUserFunctionResolva
         _functionName = name ?? throw new ArgumentNullException(nameof(name));
     }
 
+    /// <summary>Creates a reference to a function known only by its name and arity, as an SEF
+    /// file has it; the loader binds it (<see cref="SetFunction"/>) before it's used.</summary>
+    /// <param name="name">The name and arity.</param>
+    public UserFunctionReference(SymbolicName.F name)
+    {
+        _functionName = name ?? throw new ArgumentNullException(nameof(name));
+        NominalTarget = null!; // bound by SetFunction, as in the Java
+    }
+
     /// <summary>The function.</summary>
     public UserFunction NominalTarget { get; private set; }
 
@@ -149,7 +158,8 @@ public class UserFunctionReference : Expression, ICallable, IUserFunctionResolva
     public override int GetImplementationMethod() => EvaluateMethod;
 
     /// <inheritdoc/>
-    public override IItemType ItemType => NominalTarget.FunctionItemType;
+    // the target is null while an SEF file is being loaded
+    public override IItemType ItemType => NominalTarget is null ? AnyFunctionType.Instance : NominalTarget.FunctionItemType;
 
     /// <inheritdoc/>
     protected override int ComputeSpecialProperties() => StaticProperty.ComputedFunction;

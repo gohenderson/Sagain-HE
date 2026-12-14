@@ -933,8 +933,9 @@ Shape (idiomatic .NET, same behaviour):
 - A function disabled with `Configuration.DisableFunction` isn't found by `function-lookup()`
   or `function-available()`, and a static call or named reference to it is XPST0017, as in
   the Java.
-- Import from SEF files (`importAttributes`) and streaming (`getStreamerName`) aren't
-  ported. Export (`exportAttributes`) is, for `explain` (see "Explain").
+- Import from SEF files (`importAttributes`) is ported, for loading exported packages (see
+  "Loading exported packages" below); streaming (`getStreamerName`) isn't. Export
+  (`exportAttributes`) is, for `explain` (see "Explain").
 - `math:` uses `System.Math`, which may differ from `java.lang.Math` in the last bit for some
   arguments (Java allows its own `Math` that much latitude too). `normalize-unicode()` uses
   `string.Normalize`, whose Unicode version is the platform's. `encode-for-uri()` and
@@ -2448,7 +2449,8 @@ Not ported yet, each failing with SXNP0001 when a stylesheet uses it:
 `separator` of `xsl:for-each` and `cdata` of `xsl:value-of` (XSLT 4.0), and optional function
 parameters. Also not ported:
 streaming (`streamable="yes"` is checked as a value and ignored), schema-aware processing,
-and exporting a compiled stylesheet (SEF files, Saxon-EE). `saxon:explain="yes"` on
+and exporting a compiled stylesheet (SEF files, Saxon-EE); loading one is ported (see "Loading
+exported packages" below). `saxon:explain="yes"` on
 `xsl:template` and `xsl:function` logs the optimized body, as in the Java. Function and template calls in a tail
 position are tail calls, as in the Java (`TailCallLoop` and `ITailCall`, above), so tail
 recursion doesn't use the .NET stack; other deep recursion does.
@@ -2617,8 +2619,8 @@ Differences:
 
 - `PackageInspector` reads a package's name and version with an `XmlReader`, where the Java
   sends the file through a SAX parser into a receiver that stops at the first element.
-- A package library entry for an exported package (a SEF file, `ExportLocation`) fails with
-  SXNP0001, as loading exported packages isn't ported.
+- A package library entry for an exported package (a SEF file, `ExportLocation`) is loaded
+  with the package loader (see "Loading exported packages" below).
 - `PackageVersionRanges` matches its ranges with .NET regular expressions.
 - An `XsltController` with a rule manager but no compiled stylesheet (in the port's tests)
   sets its initial mode from the rule manager, as before packages.
@@ -2628,6 +2630,61 @@ Java bugs not kept:
 - `XSLAccept.validate` and `XSLExpose.validate` fail with an `ArrayIndexOutOfBoundsException`
   after reporting `component="*"` with a name that isn't a wildcard (SAXON-BUGS.md, 85; see
   `net.sf.saxon.style` above).
+
+### `net.sf.saxon.trans.PackageLoaderHE`: loading exported packages (SEF files)
+
+Ported: `trans/PackageLoaderHE` (with `trans/packages/IPackageLoader`), `event/Valve`,
+`event/CheckSumFilter` and `lib/DigestMaker`, and the pieces they need: `importAttributes` on
+the system functions that export attributes, `ElementCreator.setInheritanceFlags`,
+`TypeChecker.makePromotingConverter`, `UntypedSequenceConverter.makeUntypedSequenceRejector`,
+`XPathParser.parseItemType`, `Mode.getBuiltInRuleSetForCode`, the checksum option of
+`ExpressionPresenter.init`, and `AlphaCode` read back as types. A SEF file is loaded where the
+Java loads one: `XsltCompiler.compile` (through a `Valve` in `StylesheetModule.loadStylesheet`
+that sends a document whose root is in the export namespace to the loader, after checking its
+`Σ`/`Σ2` checksum), `loadLibraryPackage`, `loadExecutablePackage`, a package library's
+`exportLocation`, and the command line's `-xsl:`.
+
+Checked against the Java: `SefReferenceTests` loads the 15 SEF files of
+`tests/Saxon.Tests/Trans/SefReference`, which `tools/reference/SefReference.java` makes with
+Saxon-HE's own export code (`SefReference.inputs.txt`), runs each as the Java's
+`SefReference` does, and compares with `SefReference.expected.txt`, every one the same except
+for bugs 147, 148 and 150 (`SefReference.differences.txt`), where the port's result is the
+result of the stylesheet compiled from source. `SefLoadingTests` (checksums, rejected files,
+library packages, the curried function) and `SefSupportTests` (the pieces above) cover the rest,
+and `CommandLineReference` runs a SEF file and a changed one.
+
+Differences:
+
+- What Saxon-HE can't run is refused as the Java refuses it: a construct that needs Saxon-PE or
+  Saxon-EE asks for its license (`CheckLicensedFeature`, which fails in Saxon-HE), a Saxon
+  extension function reference is `NotSupportedException` (as `bindSaxonExtensionFunction`
+  does in Saxon-HE), and the rule sets `CA` and `+C` (Saxon-EE's) are `NotSupportedException`.
+- XSLT 4.0 and XPath 4.0 constructs (`xsl:record` duplicates, `filterAM`, the `separator` of
+  `xsl:for-each`, `cdata` of `xsl:value-of`, function parameter defaults), streaming and
+  schema validation fail with SXNP0001, as they do when compiled from source. The `threads`
+  attribute of `xsl:for-each` and the streamability flags of functions, modes and templates are
+  ignored, as Saxon-HE ignores them (`prepareForStreaming` does nothing in Saxon-HE). The type
+  alphacodes for Saxon-EE's record and union types aren't read.
+- `compareToInt` and `compareToString` (Saxon's `CompareToIntegerConstant` and
+  `CompareToStringConstant`, which the port's optimizer doesn't make) load as the value
+  comparisons they stand for, which give the same results.
+- `xsl:source-document` with `validation` or a `type` asks for a Saxon-EE license; otherwise it
+  keeps only the space stripping, as in the Java.
+- A `DocumentInstr` (a temporary tree) is run with validation `skip` or `strip`; only other
+  validation throws, as it needs schemas.
+- `analyzeString` gives the instruction the retained static context the loader is about to
+  set before precomputing its regular expression, where the Java precomputes it before the
+  loader sets one; the result is the same.
+
+Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md); each has a test in
+`SefReferenceTests` or `SefLoadingTests`, checked against the Java reference build):
+
+- `PackageLoaderHE`'s `ifCall` asks for a Saxon-PE license for every `saxon:` function but
+  `saxon:apply`, so a package using Saxon-HE's own vendor functions can't be loaded (147).
+- `fnRef` asks for a Saxon-PE license for every function reference (148).
+- `ufCall` ignores the `tailCall` attribute, so deep tail recursion overflows (149).
+- `curriedFunc` makes the curried function with no map of its placeholders, so using it fails
+  with a `NullPointerException` (150).
 
 ### `net.sf.saxon.dom` and `tree.wrapper.AbstractNodeWrapper`: DOM and LINQ to XML wrappers
 
@@ -2918,8 +2975,9 @@ Differences:
   (`Element.text` returning an `Element`) are `new` members of `IDocument` and `IElement`.
   `RegularSequenceChecker` throws `InvalidOperationException` where the Java throws
   `IllegalStateException`.
-- The XSLT API has no `export`, `save` or loading of exported (SEF) packages
-  (`LoadLibraryPackage` and `LoadExecutablePackage` fail, as they do in the Java's Saxon-HE),
+- The XSLT API has no `export` or `save` (Saxon-EE). `LoadLibraryPackage` and
+  `LoadExecutablePackage` load exported (SEF) packages, as do `Compile` and the command line's
+  `-xsl:` given a SEF file (see "Loading exported packages" below). No
   streaming, just-in-time compilation
   or schemas, no `MessageListener2`, and no JAXP `URIResolver` (the resource resolver is
   above). A source is a `StreamSource` or
@@ -3232,7 +3290,7 @@ in the Java), and the Saxon-HE answers `IsStreamabilityEnabled` and
 
 What isn't ported is listed on the type, as `Not ported:` and `Not ported yet:` notes. In short:
 
-- Not ported yet: loading SEF packages (`makePackageLoader`).
+- `MakePackageLoader` gives Saxon-HE's `PackageLoaderHE`, as in the Java.
 - Saxon-PE and Saxon-EE: license files, schemas and validation, XQuery Update, streaming,
   multithreading, bytecode, SEF export, Saxon-PE's extension functions, and XPath 4.0's record
   and union types.

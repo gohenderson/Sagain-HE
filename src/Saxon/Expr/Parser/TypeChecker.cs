@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type;
@@ -18,8 +19,7 @@ namespace Saxon.Expr.Parser;
 /// the expression can never succeed.
 /// </summary>
 /// <remarks>
-/// Not ported: <c>makePromotingConverter</c>, which only the SEF loader uses, and the branch for
-/// Java external object types (Java extension functions). XPath 1.0 compatibility mode uses the
+/// Not ported: the branch for Java external object types (Java extension functions). XPath 1.0 compatibility mode uses the
 /// subclass <see cref="Compat.TypeChecker10"/>.
 /// </remarks>
 public class TypeChecker
@@ -202,6 +202,29 @@ public class TypeChecker
     /// <param name="selectExpression">The select expression.</param>
     /// <param name="config">The configuration.</param>
     public virtual Expression ProcessValueOf(Expression selectExpression, Configuration config) => selectExpression;
+
+    /// <summary>Makes the converter for type promotion to a primitive type, as an exported
+    /// expression tree records it.</summary>
+    /// <param name="suppliedItemType">The supplied type (unused, as in the Java).</param>
+    /// <param name="requiredType">The fingerprint of the required primitive type.</param>
+    /// <param name="rules">The conversion rules.</param>
+    /// <param name="allow40">Whether XPath 4.0's promotions (to <c>xs:anyURI</c> and the
+    /// binary types) are allowed.</param>
+    /// <returns>The converter, or null if there's no promotion to the type.</returns>
+    public static Converter? MakePromotingConverter(IItemType suppliedItemType, int requiredType, ConversionRules rules, bool allow40)
+    {
+        _ = suppliedItemType;
+        return requiredType switch
+        {
+            StandardNames.XsDouble => new Converter.PromoterToDouble(rules),
+            StandardNames.XsFloat => new Converter.PromoterToFloat(rules),
+            StandardNames.XsString => new Converter.PromoterToString(),
+            StandardNames.XsAnyUri when allow40 => new Converter.PromoterToAnyUri(),
+            StandardNames.XsHexBinary when allow40 => new Converter.PromoterToHexBinary(),
+            StandardNames.XsBase64Binary when allow40 => new Converter.PromoterToBase64Binary(),
+            _ => null,
+        };
+    }
 
     /// <summary>
     /// Checks an expression against a required type without applying the coercion rules: a

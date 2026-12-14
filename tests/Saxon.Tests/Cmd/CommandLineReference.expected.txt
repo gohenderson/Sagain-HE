@@ -15,6 +15,8 @@ t.out: exit=0|out=|err=|file=<?xml version="1.0" encoding="UTF-8"?><out p="none"
 t.json: exit=0|out=one,1,2,3|err=|file=
 t.sAndJson: exit=2|out=|err=-s and -json options cannot be used together\nSaxonJ-HE 13.1 from Saxonica\nUsage: see https://www.saxonica.com/documentation/index.html#!using-xsl/commandline\nFormat: net.sf.saxon.Transform options params\nOptions available: -? -a -catalog -config -dtd -ea -expand -explain -export -ext -im -init -it -jit -json -l -lib -license -nogo -now -ns -o -opt -or -outval -p -quit -r -relocate -repeat -s -sa -scmin -strip -stublib -t -T -target -TC -threads -TJ -Tlevel -Tout -TP -TPxsl -traceout -tree -u -val -versionmsg -warnings -x -xi -xmlversion -xsd -xsdversion -xsiloc -xsl -xsltversion -y --?\nUse -XYZ:? for details of option XYZ\nParams: \n  param=value           Set stylesheet string parameter\n  +param=filename       Set stylesheet document parameter\n  ?param=expression     Set stylesheet parameter using XPath\n  !param=value          Set serialization parameter\n|file=
 t.nogo: exit=0|out=|err=Warning: -jit:on is ignored when -nogo is set\n|file=
+t.sef: exit=0|out=<?xml version="1.0" encoding="UTF-8"?><out>cli hello 3<q>x</q></out>|err=|file=
+t.sefChanged: exit=2|out=|err=Error \n  Compiled package cannot be loaded: incorrect checksum\nCompiled package cannot be loaded: incorrect checksum\n|file=
 t.tree: exit=0|out=<?xml version="1.0" encoding="UTF-8"?><out p="none" n="2"><doc><x>1</x><x>2</x></doc></out>|err=|file=
 t.strip: exit=0|out=<?xml version="1.0" encoding="UTF-8"?><out p="none" n="2"><doc><x>1</x><x>2</x></doc></out>|err=|file=
 t.ns: exit=0|out=<?xml version="1.0" encoding="UTF-8"?><out p="none" n="2"><doc><x>1</x><x>2</x></doc></out>|err=|file=

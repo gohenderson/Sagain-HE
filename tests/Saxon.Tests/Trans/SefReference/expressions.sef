@@ -1,0 +1,297 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds=''>
+      <mode onNo='TC' flags='dW' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='0'
+                       rank='0'
+                       minImp='0'
+                       slots='3'
+                       matches='ND'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/expressions.xsl'>
+            <p.nodeTest role='match' test='ND' flags='t'/>
+            <elem role='action'
+                  baseUri='file:/sef/expressions.xsl'
+                  ns='xs=~ xsl=~'
+                  line='1'
+                  name='out'
+                  nsuri=''
+                  flags='V'>
+               <valueOf flags='l'>
+                  <fn role='select' name='string-join'>
+                     <convert from='A' to='AS'>
+                        <data>
+                           <mergeAdj>
+                              <sequence>
+                                 <for var='Q{}i' as='ADI' slot='0'>
+                                    <range role='in' from='1' to='3'/>
+                                    <arith role='return' op='*' calc='i*i'>
+                                       <varRef name='Q{}i' slot='0'/>
+                                       <int val='2'/>
+                                    </arith>
+                                 </for>
+                                 <some var='Q{}x' slot='1'>
+                                    <axis name='descendant' nodeTest='NE nQ{}a'/>
+                                    <vc op='eq' onEmpty='0'>
+                                       <slash>
+                                          <varRef name='Q{}x' slot='1'/>
+                                          <attVal name='Q{}k'/>
+                                       </slash>
+                                       <str val='1'/>
+                                    </vc>
+                                 </some>
+                                 <every var='Q{}x' slot='2'>
+                                    <axis name='descendant' nodeTest='NE nQ{}a'/>
+                                    <fn name='exists'>
+                                       <slash simple='1'>
+                                          <varRef name='Q{}x' slot='2'/>
+                                          <axis name='attribute' nodeTest='NA nQ{}k'/>
+                                       </slash>
+                                    </fn>
+                                 </every>
+                                 <is op='is'>
+                                    <check card='?' diag='1|0||is'>
+                                       <docOrder intra='1'>
+                                          <slash>
+                                             <axis name='descendant-or-self' nodeTest='N'/>
+                                             <first>
+                                                <axis name='child' nodeTest='NE nQ{}a'/>
+                                             </first>
+                                          </slash>
+                                       </docOrder>
+                                    </check>
+                                    <check card='?' diag='1|1||is'>
+                                       <docOrder intra='1'>
+                                          <slash>
+                                             <axis name='descendant-or-self' nodeTest='N'/>
+                                             <first>
+                                                <axis name='child' nodeTest='NE nQ{}a'/>
+                                             </first>
+                                          </slash>
+                                       </docOrder>
+                                    </check>
+                                 </is>
+                                 <precedes op='&lt;&lt;'>
+                                    <check card='?' diag='1|0||&lt;&lt;'>
+                                       <docOrder intra='1'>
+                                          <slash>
+                                             <axis name='descendant-or-self' nodeTest='N'/>
+                                             <first>
+                                                <axis name='child' nodeTest='NE nQ{}a'/>
+                                             </first>
+                                          </slash>
+                                       </docOrder>
+                                    </check>
+                                    <check card='?' diag='1|1||&lt;&lt;'>
+                                       <docOrder intra='1'>
+                                          <slash>
+                                             <axis name='descendant-or-self' nodeTest='N'/>
+                                             <first>
+                                                <axis name='child' nodeTest='NE nQ{}b'/>
+                                             </first>
+                                          </slash>
+                                       </docOrder>
+                                    </check>
+                                 </precedes>
+                                 <follows op='&gt;&gt;'>
+                                    <check card='?' diag='1|0||&gt;&gt;'>
+                                       <docOrder intra='1'>
+                                          <slash>
+                                             <axis name='descendant-or-self' nodeTest='N'/>
+                                             <first>
+                                                <axis name='child' nodeTest='NE nQ{}a'/>
+                                             </first>
+                                          </slash>
+                                       </docOrder>
+                                    </check>
+                                    <check card='?' diag='1|1||&gt;&gt;'>
+                                       <docOrder intra='1'>
+                                          <slash>
+                                             <axis name='descendant-or-self' nodeTest='N'/>
+                                             <first>
+                                                <axis name='child' nodeTest='NE nQ{}b'/>
+                                             </first>
+                                          </slash>
+                                       </docOrder>
+                                    </check>
+                                 </follows>
+                                 <fn name='count'>
+                                    <axis name='descendant' nodeTest='$NT-union(8#NE nQ{}a,8#NE nQ{}b)'/>
+                                 </fn>
+                                 <fn name='count'>
+                                    <axis name='descendant' nodeTest='$NT-except(2#NE,8#NE nQ{}a)'/>
+                                 </fn>
+                                 <fn name='count'>
+                                    <intersect op='intersect'>
+                                       <axis name='descendant' nodeTest='NE nQ{}a'/>
+                                       <filter flags='b'>
+                                          <axis name='descendant' nodeTest='NE'/>
+                                          <fn name='exists'>
+                                             <axis name='attribute' nodeTest='NA nQ{}k'/>
+                                          </fn>
+                                       </filter>
+                                    </intersect>
+                                 </fn>
+                                 <literal count='5'>
+                                    <int val='2'/>
+                                    <int val='1'/>
+                                    <int val='-3'/>
+                                    <dec val='3.5'/>
+                                    <dbl val='0.3333333333333333'/>
+                                 </literal>
+                                 <castable flags='a' as='1ADI'>
+                                    <str val='1'/>
+                                 </castable>
+                                 <literal count='4'>
+                                    <atomic val='2020-01-03' type='AA'/>
+                                    <true/>
+                                    <int val='1'/>
+                                    <str val='a'/>
+                                 </literal>
+                                 <fn name='string-join'>
+                                    <literal count='2'>
+                                       <str val='a'/>
+                                       <str val='b'/>
+                                    </literal>
+                                    <str val='-'/>
+                                 </fn>
+                                 <fn name='concat'>
+                                    <str val='a'/>
+                                    <int val='1'/>
+                                 </fn>
+                                 <fn name='concat'>
+                                    <str val='a'/>
+                                    <str val='b'/>
+                                 </fn>
+                                 <subscript>
+                                    <literal count='3'>
+                                       <int val='3'/>
+                                       <int val='1'/>
+                                       <int val='2'/>
+                                    </literal>
+                                    <int val='3'/>
+                                 </subscript>
+                                 <fn name='count'>
+                                    <docOrder intra='1'>
+                                       <slash simple='2'>
+                                          <axis name='descendant' nodeTest='NE nQ{}a'/>
+                                          <axis name='following-sibling' nodeTest='NE'/>
+                                       </slash>
+                                    </docOrder>
+                                 </fn>
+                                 <fn name='name'>
+                                    <check card='?' diag='0|0||fn:name'>
+                                       <docOrder intra='1'>
+                                          <slash simple='2'>
+                                             <docOrder intra='1'>
+                                                <slash>
+                                                   <axis name='descendant-or-self' nodeTest='N'/>
+                                                   <first>
+                                                      <axis name='child' nodeTest='NE nQ{}d'/>
+                                                   </first>
+                                                </slash>
+                                             </docOrder>
+                                             <axis name='parent' nodeTest='U m[NE,ND]'/>
+                                          </slash>
+                                       </docOrder>
+                                    </check>
+                                 </fn>
+                                 <forEach>
+                                    <axis name='descendant' nodeTest='NE nQ{}a'/>
+                                    <axis name='attribute' nodeTest='NA nQ{}k'/>
+                                 </forEach>
+                                 <fn name='sort'>
+                                    <literal count='3'>
+                                       <int val='3'/>
+                                       <int val='1'/>
+                                       <int val='2'/>
+                                    </literal>
+                                 </fn>
+                                 <range from='2' to='4'/>
+                                 <choose>
+                                    <fn name='exists'>
+                                       <axis name='descendant' nodeTest='NE nQ{}a'/>
+                                    </fn>
+                                    <int val='1'/>
+                                    <true/>
+                                    <int val='2'/>
+                                 </choose>
+                                 <true/>
+                                 <vc op='lt'>
+                                    <int val='1'/>
+                                    <int val='2'/>
+                                 </vc>
+                                 <vc op='gt' onEmpty='0'>
+                                    <str val='b'/>
+                                    <str val='a'/>
+                                 </vc>
+                                 <int val='13'/>
+                                 <fn name='avg'>
+                                    <literal count='3'>
+                                       <int val='1'/>
+                                       <int val='2'/>
+                                       <int val='3'/>
+                                    </literal>
+                                 </fn>
+                                 <fn name='translate'>
+                                    <str val='abc'/>
+                                    <str val='b'/>
+                                    <str val='x'/>
+                                 </fn>
+                                 <fn name='tokenize'>
+                                    <str val='a b c'/>
+                                 </fn>
+                                 <fn name='number'>
+                                    <str val='1.5'/>
+                                 </fn>
+                                 <dbl val='4'/>
+                                 <fn name='round'>
+                                    <dec val='2.5'/>
+                                 </fn>
+                                 <false/>
+                                 <fn name='not'>
+                                    <int val='1'/>
+                                 </fn>
+                                 <instance of='1ND'>
+                                    <fn name='root'>
+                                       <check card='?' diag='0|0||fn:root'>
+                                          <docOrder intra='1'>
+                                             <slash>
+                                                <axis name='descendant-or-self' nodeTest='N'/>
+                                                <first>
+                                                   <axis name='child' nodeTest='NE nQ{}a'/>
+                                                </first>
+                                             </slash>
+                                          </docOrder>
+                                       </check>
+                                    </fn>
+                                 </instance>
+                              </sequence>
+                           </mergeAdj>
+                        </data>
+                     </convert>
+                     <str val=' '/>
+                  </fn>
+               </valueOf>
+            </elem>
+         </templateRule>
+      </mode>
+   </co>
+   <output>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ 2e36be86?>
+<?Σ2 a90ff062094976f0c6403961583fee4ec9ef5093156dda0fff81f18e205a08d5?>

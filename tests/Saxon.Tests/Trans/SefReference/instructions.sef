@@ -1,0 +1,168 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds=''>
+      <mode onNo='TC' flags='dW' patternSlots='0'>
+         <templateRule prec='0'
+                       prio='-0.5'
+                       seq='0'
+                       rank='0'
+                       minImp='0'
+                       slots='1'
+                       matches='ND'
+                       flags='s'
+                       line='1'
+                       module='file:/sef/instructions.xsl'>
+            <p.nodeTest role='match' test='ND' flags='t'/>
+            <elem role='action'
+                  baseUri='file:/sef/instructions.xsl'
+                  ns='xs=~ xsl=~'
+                  line='1'
+                  name='out'
+                  nsuri=''
+                  flags='V'
+                  namespaces='xs'>
+               <let var='Q{}x' as='1ADI' slot='0'>
+                  <fn name='count'>
+                     <axis name='descendant' nodeTest='NE nQ{}a'/>
+                  </fn>
+                  <sequence>
+                     <choose>
+                        <vc op='lt' onEmpty='0'>
+                           <varRef name='Q{}x' slot='0'/>
+                           <int val='2'/>
+                        </vc>
+                        <elem name='no' nsuri='' flags='Vl' namespaces='xs'>
+                           <empty/>
+                        </elem>
+                        <vc op='eq' onEmpty='0'>
+                           <varRef name='Q{}x' slot='0'/>
+                           <int val='3'/>
+                        </vc>
+                        <elem name='e3' nsuri='urn:x' flags='Vdl'>
+                           <sequence>
+                              <att name='a' flags='l'>
+                                 <str val='1'/>
+                              </att>
+                              <namespace flags='l'>
+                                 <str role='name' val='p'/>
+                                 <str role='select' val='urn:p'/>
+                              </namespace>
+                           </sequence>
+                        </elem>
+                        <true/>
+                        <comment flags='l'>
+                           <str val='other'/>
+                        </comment>
+                     </choose>
+                     <comment flags='l'>
+                        <str val='c'/>
+                     </comment>
+                     <procInst flags='l'>
+                        <str role='name' val='pi'/>
+                        <str role='select' val='d'/>
+                     </procInst>
+                     <choose>
+                        <fn name='exists'>
+                           <axis name='descendant' nodeTest='NE nQ{}a'/>
+                        </fn>
+                        <elem name='yes' nsuri='' flags='Vl' namespaces='xs'>
+                           <empty/>
+                        </elem>
+                     </choose>
+                     <valueOf flags='l'>
+                        <str role='select' val='vii'/>
+                     </valueOf>
+                     <forEach>
+                        <axis name='descendant' nodeTest='NE nQ{}a'/>
+                        <sequence>
+                           <valueOf flags='l'>
+                              <numSeqFmt role='select'>
+                                 <nodeNum role='value' level='any'>
+                                    <dot role='select' type='1NE nQ{}a'/>
+                                    <p.nodeTest role='count' test='NE nQ{}a'/>
+                                    <p.nodeTest role='from' test='NE nQ{}r'/>
+                                 </nodeNum>
+                                 <str role='format' val='(1)'/>
+                                 <str role='startAt' val='1'/>
+                              </numSeqFmt>
+                           </valueOf>
+                           <valueOf flags='l'>
+                              <numSeqFmt role='select'>
+                                 <nodeNum role='value' level='multi'>
+                                    <dot role='select' type='1NE nQ{}a'/>
+                                    <p.nodeTest role='count' test='NE'/>
+                                 </nodeNum>
+                                 <str role='startAt' val='1'/>
+                              </numSeqFmt>
+                           </valueOf>
+                        </sequence>
+                     </forEach>
+                     <valueOf flags='Sl'>
+                        <str role='select' val='t'/>
+                     </valueOf>
+                     <valueOf flags='l'>
+                        <convert role='select' from='ADI' to='AS'>
+                           <fn name='count'>
+                              <slash simple='1'>
+                                 <doc base='file:/sef/instructions.xsl'>
+                                    <doc base='file:/sef/instructions.xsl' flags='l'>
+                                       <elem name='d' nsuri='' flags='Vl' namespaces='xs'>
+                                          <empty/>
+                                       </elem>
+                                    </doc>
+                                 </doc>
+                                 <axis name='child' nodeTest='NE nQ{}d'/>
+                              </slash>
+                           </fn>
+                        </convert>
+                     </valueOf>
+                     <try flags='r'>
+                        <fn name='error'>
+                           <qName pre='' uri='' loc='Q'/>
+                           <str val='bad'/>
+                        </fn>
+                        <catch errors='*'>
+                           <fn ns='err=~ xs=~ xsl=~' name='concat'>
+                              <str val='caught '/>
+                              <coercer type='?A' diag='0|1||fn:concat'>
+                                 <ifCall name='Q{http://saxon.sf.net/}dynamic-error-info' type='*'>
+                                    <str val='description'/>
+                                 </ifCall>
+                              </coercer>
+                           </fn>
+                        </catch>
+                     </try>
+                     <elem name='e' nsuri='' flags='Vl' namespaces='xs'>
+                        <valueOf flags='Sl'>
+                           <str role='select' val='empty'/>
+                        </valueOf>
+                     </elem>
+                     <condCont>
+                        <elem name='w' nsuri='' flags='Vl' namespaces='xs'>
+                           <empty/>
+                        </elem>
+                     </condCont>
+                     <valueOf flags='l'>
+                        <str role='select' val='v'/>
+                     </valueOf>
+                  </sequence>
+               </let>
+            </elem>
+         </templateRule>
+      </mode>
+   </co>
+   <output>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ b6b4b549?>
+<?Σ2 c6e40896bb4174c105825bb2ab3a6454050ee5d4a73e1007e9e2a4fdde4714bf?>

@@ -30,9 +30,9 @@ namespace Saxon.Trace;
 /// <para>The output goes to a <see cref="TextWriter"/> or a <see cref="Logger"/> (serialized as
 /// indented XML with single quotes, as the Java's default properties say), or to a receiver.
 /// The Java's <c>StreamResult</c> is a <see cref="TextWriter"/> here.</para>
-/// <para>Not ported yet: the checksum (<c>CheckSumFilter</c>, the <c>checksum</c> argument of
-/// <c>init</c>), which only SEF export writes and SEF loading reads (a missing feature in
-/// ARCHITECTURE.md).</para>
+/// <para>With a checksum (the <c>checksum</c> argument of <see cref="Init(Configuration, TextWriter, bool)"/>),
+/// the output ends with the checksum and digest that SEF loading checks
+/// (<see cref="CheckSumFilter"/>).</para>
 /// </remarks>
 public class ExpressionPresenter
 {
@@ -100,7 +100,14 @@ public class ExpressionPresenter
     /// <summary>Starts writing serialized XML to a writer (Java <c>init</c> with a <c>StreamResult</c>).</summary>
     /// <param name="config">The configuration.</param>
     /// <param name="output">Where the XML goes.</param>
-    public void Init(Configuration config, TextWriter output)
+    public void Init(Configuration config, TextWriter output) => Init(config, output, false);
+
+    /// <summary>Starts writing serialized XML to a writer, with or without a checksum at the end
+    /// (Java <c>init</c> with a <c>StreamResult</c>).</summary>
+    /// <param name="config">The configuration.</param>
+    /// <param name="output">Where the XML goes.</param>
+    /// <param name="checksum">Whether to end the output with a checksum.</param>
+    public void Init(Configuration config, TextWriter output, bool checksum)
     {
         _config = config ?? throw new ArgumentNullException(nameof(config));
         if (output is null)
@@ -114,20 +121,31 @@ public class ExpressionPresenter
         }
         var receiver = config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(output), props,
             config.MakePipelineConfiguration());
-        Start(new NamespaceReducer(receiver));
+        Start(new NamespaceReducer(receiver), checksum);
     }
 
     /// <summary>Starts sending events to a receiver, through a namespace reducer (Java <c>init</c>).</summary>
     /// <param name="config">The configuration.</param>
     /// <param name="output">The receiver.</param>
-    public void Init(Configuration config, IReceiver output)
+    public void Init(Configuration config, IReceiver output) => Init(config, output, false);
+
+    /// <summary>Starts sending events to a receiver, through a namespace reducer, with or without
+    /// a checksum at the end (Java <c>init</c>).</summary>
+    /// <param name="config">The configuration.</param>
+    /// <param name="output">The receiver.</param>
+    /// <param name="checksum">Whether to end the output with a checksum.</param>
+    public void Init(Configuration config, IReceiver output, bool checksum)
     {
         _config = config ?? throw new ArgumentNullException(nameof(config));
-        Start(new NamespaceReducer(output ?? throw new ArgumentNullException(nameof(output))));
+        Start(new NamespaceReducer(output ?? throw new ArgumentNullException(nameof(output))), checksum);
     }
 
-    private void Start(IReceiver receiver)
+    private void Start(IReceiver receiver, bool checksum = false)
     {
+        if (checksum)
+        {
+            receiver = new CheckSumFilter(receiver);
+        }
         _receiver = receiver;
         _cco = new ComplexContentOutputter(receiver);
         _cco.Open();
@@ -412,6 +430,12 @@ public class ExpressionPresenter
     /// <summary>Ends the document and closes the output.</summary>
     public void Close()
     {
+        if (_receiver is CheckSumFilter filter)
+        {
+            _cco.ProcessingInstruction(CheckSumFilter.Sigma,
+                BmpString.Of(filter.Checksum.ToString("x", CultureInfo.InvariantCulture)), Loc.None, ReceiverOption.None);
+            _cco.ProcessingInstruction(CheckSumFilter.Sigma2, BmpString.Of(filter.Digest), Loc.None, ReceiverOption.None);
+        }
         _cco.EndDocument();
         _cco.Close();
     }

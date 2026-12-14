@@ -110,6 +110,9 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
     tests/Saxon.Tests/Sapling/SaplingReference.inputs.txt > tests/Saxon.Tests/Sapling/SaplingReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/ExternalReference.java \
     tests/Saxon.Tests/Api/ExternalReference.inputs.txt > tests/Saxon.Tests/Api/ExternalReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/SefReference.java \
+    tests/Saxon.Tests/Trans/SefReference.inputs.txt tests/Saxon.Tests/Trans/SefReference \
+    > tests/Saxon.Tests/Trans/SefReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/CommandLineReference.java \
     tests/Saxon.Tests/Cmd/CommandLineReference.inputs.txt tests/Saxon.Tests/Cmd/CommandLineReference \
     > tests/Saxon.Tests/Cmd/CommandLineReference.expected.txt
@@ -119,7 +122,9 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
 ```
 
 CommandLineReference runs each command in a new JVM, in the folder given as its second
-argument, so it takes a minute or so. The trace commands use it too.
+argument, so it takes a minute or so. The trace commands use it too. SefReference writes the SEF
+files (exported packages) that the port's loader is tested on into the folder given as its
+second argument, with Saxon-HE's own export code.
 
 ## The command line
 

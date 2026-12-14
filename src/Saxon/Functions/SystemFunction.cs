@@ -24,7 +24,7 @@ namespace Saxon.Functions;
 /// static context of the call.
 /// </summary>
 /// <remarks>
-/// Not ported: <c>importAttributes</c> (loading SEF files), streaming (<c>getStreamerName</c>), <c>dynamicCall</c> and the
+/// Not ported: streaming (<c>getStreamerName</c>), <c>dynamicCall</c> and the
 /// parameter names of function items (<c>IFunctionWithRetainedParameterNames</c>), which come
 /// with function items; nor <c>equals</c>, which compares function items.
 /// </remarks>
@@ -440,6 +440,14 @@ public abstract class SystemFunction : AbstractFunction
     /// <summary>Writes any attributes of a call on this function that the export needs.</summary>
     /// <param name="output">The presenter.</param>
     public virtual void ExportAttributes(ExpressionPresenter output)
+    {
+    }
+
+    /// <summary>Reads back the attributes that <see cref="ExportAttributes"/> wrote, when an
+    /// SEF file is loaded.</summary>
+    /// <param name="attributes">The attributes of the call's element, by local name.</param>
+    /// <exception cref="Trans.XPathException">The attributes are wrong.</exception>
+    public virtual void ImportAttributes(IReadOnlyDictionary<string, string> attributes)
     {
     }
 

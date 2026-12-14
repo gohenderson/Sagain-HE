@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns='http://ns.saxonica.com/xslt/export'
+         version='30'
+         packageVersion='1'
+         saxonVersion='13.1'
+         target='HE'
+         targetVersion='1'
+         id='0'
+         relocatable='false'
+         implicit='true'>
+   <co id='0' binds=''>
+      <mode onNo='TC' flags='dWe' patternSlots='0'/>
+   </co>
+   <co id='1' binds='2'>
+      <template name='Q{http://www.w3.org/1999/XSL/Transform}initial-template'
+                flags='os'
+                line='1'
+                module='file:/sef/initial-template.xsl'
+                slots='0'>
+         <elem role='body'
+               baseUri='file:/sef/initial-template.xsl'
+               ns='xsl=~'
+               line='1'
+               name='out'
+               nsuri=''
+               flags='V'>
+            <sequence>
+               <valueOf flags='l'>
+                  <fn role='select' name='string-join'>
+                     <convert from='A' to='AS'>
+                        <data>
+                           <mergeAdj>
+                              <sequence>
+                                 <gVarRef name='Q{}g' bSlot='0'/>
+                                 <literal count='2'>
+                                    <str val='changed'/>
+                                    <int val='3'/>
+                                 </literal>
+                              </sequence>
+                           </mergeAdj>
+                        </data>
+                     </convert>
+                     <str val=' '/>
+                  </fn>
+               </valueOf>
+               <slash simple='1'>
+                  <fn name='parse-xml'>
+                     <str val='&lt;q&gt;x&lt;/q&gt;'/>
+                  </fn>
+                  <axis name='child' nodeTest='NE nQ{}q'/>
+               </slash>
+            </sequence>
+         </elem>
+      </template>
+   </co>
+   <co id='2' binds=''>
+      <globalParam name='Q{}g'
+                   as='*'
+                   line='1'
+                   module='file:/sef/initial-template.xsl'
+                   visibility='PUBLIC'>
+         <str val='global'/>
+      </globalParam>
+   </co>
+   <output>
+      <property name='Q{http://saxon.sf.net/}spec-version' value='30'/>
+   </output>
+   <decimalFormat/>
+</package>
+<?Σ d7e58bd8?>
+<?Σ2 633e35c051091d8b92cbe5d6eb83accabef615194c98f3bfbebe8a6a1062d8d5?>

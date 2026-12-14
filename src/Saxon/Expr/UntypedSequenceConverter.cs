@@ -21,8 +21,7 @@ namespace Saxon.Expr;
 /// </summary>
 /// <remarks>
 /// User-defined union types and package loading aren't ported, so a union required type isn't
-/// supported yet, and <c>makeUntypedSequenceRejector</c> (used only when loading packages) is
-/// left out.
+/// supported yet.
 /// </remarks>
 public sealed class UntypedSequenceConverter : AtomicSequenceConverter
 {
@@ -74,6 +73,43 @@ public sealed class UntypedSequenceConverter : AtomicSequenceConverter
         // source type not known statically; create a converter that decides at run-time
         atomicSeqConverter.Converter = new UntypedConverter(rules, untypedConverter);
         return atomicSeqConverter;
+    }
+
+    /// <summary>Makes an expression that rejects untyped values in a sequence (a type error),
+    /// leaving other values as they are; SEF files use it for a namespace-sensitive required
+    /// type.</summary>
+    /// <param name="config">The configuration.</param>
+    /// <param name="operand">The expression whose values are checked.</param>
+    /// <param name="requiredItemType">The required type.</param>
+    public static UntypedSequenceConverter MakeUntypedSequenceRejector(Configuration config, Expression operand,
+                                                                       IPlainType requiredItemType)
+    {
+        if (config is null)
+        {
+            throw new ArgumentNullException(nameof(config));
+        }
+        if (operand is null)
+        {
+            throw new ArgumentNullException(nameof(operand));
+        }
+        var atomicSeqConverter = new UntypedSequenceConverter(operand, requiredItemType);
+        var rules = config.ConversionRules;
+        // source type not known statically; create a converter that decides at run-time
+        atomicSeqConverter.Converter = new UntypedConverter(rules, new UntypedRejector(operand, requiredItemType));
+        return atomicSeqConverter;
+    }
+
+    // Called for an untyped atomic value, which isn't allowed.
+    private sealed class UntypedRejector(Expression operand, IPlainType requiredItemType) : Converter
+    {
+        public override IConversionResult Convert(AtomicValue input)
+        {
+            var vf = new ValidationFailure(
+                "Implicit conversion of untypedAtomic value to " + requiredItemType + " is not allowed");
+            vf.SetErrorCode(requiredItemType.IsNamespaceSensitive ? "XPTY0117" : "XPTY0004");
+            vf.SetLocator(operand.Location);
+            return vf;
+        }
     }
 
     /// <summary>A converter that converts untyped values and leaves others as they are.</summary>

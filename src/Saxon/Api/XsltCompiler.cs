@@ -20,9 +20,7 @@ namespace Saxon.Api;
 /// its settings apply to every stylesheet it compiles. (Java <c>s9api.XsltCompiler</c>.)
 /// </summary>
 /// <remarks>
-/// Saxon-HE has no schemas, so <c>useSchema</c> isn't ported, and it can't load exported
-/// (SEF) packages, so <see cref="LoadLibraryPackage(Source)"/> always fails, as it does in the
-/// Java's Saxon-HE. Tracing and just-in-time compilation aren't available
+/// Saxon-HE has no schemas, so <c>useSchema</c> isn't ported. Tracing and just-in-time compilation aren't available
 /// (ARCHITECTURE.md, "Differences"). Not ported: <c>useSchema</c>,
 /// <c>clearRegisteredSchemas</c> and <c>getUsedSchema</c> (schemas), <c>setURIResolver</c> and
 /// <c>getURIResolver</c> (JAXP; <see cref="ResourceResolver"/> and
@@ -356,34 +354,53 @@ public class XsltCompiler
     /// <exception cref="SaxonApiException">The package has static errors.</exception>
     public XsltPackage CompilePackage(XdmNode node) => CompilePackage(NodeSourceOf(node));
 
-    /// <summary>Loads an exported (SEF) package. Saxon-HE can't, so this always fails.</summary>
+    /// <summary>Loads an exported (SEF) package from a file or a remote location: one written
+    /// by <c>XsltPackage.save</c>, or by the <c>-export</c> option of Saxon's command line. The
+    /// package isn't imported to this compiler; to use it in later compilations, import it.</summary>
     /// <param name="location">The package's location.</param>
-    /// <returns>Never returns.</returns>
-    /// <exception cref="SaxonApiException">Always.</exception>
-    public XsltPackage LoadLibraryPackage(Uri location) =>
-        LoadLibraryPackage(new StreamSource((Stream?)null, location?.ToString()));
+    /// <returns>The package.</returns>
+    /// <exception cref="SaxonApiException">The package can't be read, isn't an exported
+    /// package, or uses features this edition doesn't have.</exception>
+    public XsltPackage LoadLibraryPackage(Uri location)
+    {
+        if (location is null)
+        {
+            throw new ArgumentNullException(nameof(location));
+        }
+        return LoadLibraryPackage(new StreamSource { SystemId = location.ToString() });
+    }
 
-    /// <summary>Loads an exported (SEF) package. Saxon-HE can't, so this always fails.</summary>
+    /// <summary>Loads an exported (SEF) package from a source.</summary>
     /// <param name="input">The package's source.</param>
-    /// <returns>Never returns.</returns>
-    /// <exception cref="SaxonApiException">Always.</exception>
-#pragma warning disable CA1822 // An instance member, as in the Java
-    public XsltPackage LoadLibraryPackage(Source input) =>
-#pragma warning restore CA1822
-        throw new SaxonApiException("Loading library package requires Saxon PE or higher");
+    /// <returns>The package.</returns>
+    /// <exception cref="SaxonApiException">The package can't be read, isn't an exported
+    /// package, or uses features this edition doesn't have.</exception>
+    public XsltPackage LoadLibraryPackage(Source input)
+    {
+        try
+        {
+            var loader = Processor.Implementation.MakePackageLoader();
+            var pack = loader.LoadPackage(input);
+            return new XsltPackage(this, pack);
+        }
+        catch (XPathException e)
+        {
+            throw new SaxonApiException(e);
+        }
+    }
 
-    /// <summary>Loads an exported (SEF) package and links it. Saxon-HE can't, so this always
-    /// fails.</summary>
+    /// <summary>Loads an exported (SEF) package and links it, to run as a complete stylesheet
+    /// rather than as a library package.</summary>
     /// <param name="location">The package's location.</param>
-    /// <returns>Never returns.</returns>
-    /// <exception cref="SaxonApiException">Always.</exception>
+    /// <returns>The executable stylesheet.</returns>
+    /// <exception cref="SaxonApiException">The package can't be loaded or linked.</exception>
     public XsltExecutable LoadExecutablePackage(Uri location) => LoadLibraryPackage(location).Link();
 
-    /// <summary>Loads an exported (SEF) package from a source and links it. Saxon-HE can't, so
-    /// this always fails.</summary>
+    /// <summary>Loads an exported (SEF) package from a source and links it, to run as a
+    /// complete stylesheet.</summary>
     /// <param name="source">The package's source.</param>
-    /// <returns>Never returns.</returns>
-    /// <exception cref="SaxonApiException">Always.</exception>
+    /// <returns>The executable stylesheet.</returns>
+    /// <exception cref="SaxonApiException">The package can't be loaded or linked.</exception>
     public XsltExecutable LoadExecutablePackage(Source source) => LoadLibraryPackage(source).Link();
 
     /// <summary>Makes a compiled package available to <c>xsl:use-package</c> in stylesheets
