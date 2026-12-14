@@ -170,7 +170,11 @@ internal partial class PackageLoaderHE
 
         EMap["array"] = (loader, element) =>
         {
-            var values = GetChildExpressionList(loader, element).Select(c => ((Literal)c).GroundedValue).ToList();
+            var values = new List<IGroundedValue>();
+            foreach (var c in GetChildExpressionList(loader, element))
+            {
+                values.Add(((Literal)c).GroundedValue);
+            }
             return Literal.MakeLiteral(new SimpleArrayItem(values));
         };
 
@@ -520,13 +524,24 @@ internal partial class PackageLoaderHE
             var target = loader.GetFirstChildExpression(element)!;
             var targetFn = (IFunctionItem)((Literal)target).GroundedValue;
             var args = loader.GetChild(element, 1)!;
-            var argValues = Children(args)
-                .Select(child => child.LocalPart == "x" ? null : (ISequence?)((Literal)loader.LoadExpression(child)!).GroundedValue)
-                .ToArray();
+            var argList = new List<ISequence?>();
+            foreach (var child in Children(args))
+            {
+                argList.Add(child.LocalPart == "x" ? null : ((Literal)loader.LoadExpression(child)!).GroundedValue);
+            }
+            var argValues = argList.ToArray();
             // The Java passes no map of the placeholders (null), so the function fails when it's
             // used: a Java bug not kept (SAXON-BUGS.md). The placeholders are the arguments
             // exported as "x", in order.
-            var unboundArgMap = Enumerable.Range(0, argValues.Length).Where(i => argValues[i] is null).ToArray();
+            var unbound = new List<int>();
+            for (var i = 0; i < argValues.Length; i++)
+            {
+                if (argValues[i] is null)
+                {
+                    unbound.Add(i);
+                }
+            }
+            var unboundArgMap = unbound.ToArray();
             return Literal.MakeLiteral(new CurriedFunction(targetFn, argValues, unboundArgMap));
         };
 
@@ -603,7 +618,7 @@ internal partial class PackageLoaderHE
         EMap["dynCall"] = (loader, element) =>
         {
             var children = GetChildExpressionList(loader, element);
-            return new DynamicFunctionCall(children[0], children.Skip(1).ToList());
+            return new DynamicFunctionCall(children[0], children.GetRange(1, children.Count - 1));
         };
 
         EMap["elem"] = (loader, element) =>
@@ -685,8 +700,12 @@ internal partial class PackageLoaderHE
             // schNS (imported schema namespaces) is ignored, as in the Java
             var nonTunnelParams = new List<WithParam>();
             var slotNumber = 0;
-            foreach (var wp in Children(element).Where(n => n.LocalPart == "withParam"))
+            foreach (var wp in Children(element))
             {
+                if (wp.LocalPart != "withParam")
+                {
+                    continue;
+                }
                 var withParam = new WithParam
                 {
                     VariableQName = loader.GetQNameAttribute(wp, "name")!,
@@ -1087,9 +1106,11 @@ internal partial class PackageLoaderHE
 
         EMap["literal"] = (loader, element) =>
         {
-            var children = Children(element)
-                .Select(child => ((Literal)loader.LoadExpression(child)!).GroundedValue.Head()!)
-                .ToList();
+            var children = new List<IItem>();
+            foreach (var child in Children(element))
+            {
+                children.Add(((Literal)loader.LoadExpression(child)!).GroundedValue.Head()!);
+            }
             return Literal.MakeLiteral(SequenceExtent.MakeSequenceExtent(children));
         };
 
@@ -1148,7 +1169,11 @@ internal partial class PackageLoaderHE
                 // Java prepareForStreaming does nothing in Saxon-HE
                 ms.SetStreamable(Att(msElem, "flags") == "s");
                 ms.BaseUri = loader.MakeRetainedStaticContext(element).StaticBaseUriString;
-                var accNameList = Tokens(Att(msElem, "accum") ?? "").Select(StructuredQName.FromEQName40).ToList();
+                var accNameList = new List<StructuredQName>();
+                foreach (var token in Tokens(Att(msElem, "accum") ?? ""))
+                {
+                    accNameList.Add(StructuredQName.FromEQName40(token));
+                }
                 var pack = loader.PackStack.Peek();
                 loader.AddCompletionAction(() =>
                 {
@@ -1250,7 +1275,8 @@ internal partial class PackageLoaderHE
                         node = loader._config.BuildDocumentTree(new StringReader(content), baseUri).RootNode;
                         if (kind == SaxonType.Element)
                         {
-                            node = VirtualCopy.MakeVirtualCopy(Children(node).First());
+                            node = VirtualCopy.MakeVirtualCopy((INodeInfo?)node.IterateChildAxis(NodeKindType.Element).Next()
+                                ?? throw new InvalidOperationException("Sequence contains no elements"));
                         }
                         break;
                     }
@@ -1361,12 +1387,19 @@ internal partial class PackageLoaderHE
             return param;
         };
 
-        EMap["params"] = (loader, element) => new LocalParamBlock(
-            Children(element).Select(child => (LocalParam)loader.LoadExpression(child)!).ToArray());
+        EMap["params"] = (loader, element) =>
+        {
+            var parameters = new List<LocalParam>();
+            foreach (var child in Children(element))
+            {
+                parameters.Add((LocalParam)loader.LoadExpression(child)!);
+            }
+            return new LocalParamBlock(parameters.ToArray());
+        };
 
         EMap["partialApply"] = (loader, element) =>
         {
-            var children = Children(element).ToList();
+            var children = new List<INodeInfo>(Children(element));
             var baseExp = loader.LoadExpression(children[0])!;
             var args = new Expression?[children.Count - 1];
             for (var i = 1; i < children.Count; i++)

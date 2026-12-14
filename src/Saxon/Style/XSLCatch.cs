@@ -53,15 +53,24 @@ internal class XSLCatch : StyleElement
         }
         else
         {
-            var tests = errorAtt.Split([' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)
-                .Select(t => MakeQNameTest(t, false, "errors"))
-                .ToList();
+            var tests = ParseNameTests(errorAtt);
             if (tests.Count == 0)
             {
                 CompileError("xsl:catch/@errors must not be empty");
             }
             _nameTest = tests.Count == 1 ? tests[0] : new UnionQNameTest(tests);
         }
+    }
+
+    // The Java's StringTokenizer over " \t\n\r", each token made a name test.
+    private List<IQNameTest> ParseNameTests(string elements)
+    {
+        var result = new List<IQNameTest>();
+        foreach (var token in elements.Split([' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            result.Add(MakeQNameTest(token, false, "errors"));
+        }
+        return result;
     }
 
     /// <inheritdoc/>

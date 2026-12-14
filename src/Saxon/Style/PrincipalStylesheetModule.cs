@@ -1151,7 +1151,7 @@ public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManage
             }
 
             // Allocate binding slots in component references
-            foreach (var decl in StylesheetPackage.ComponentIndex.Values.ToList())
+            foreach (var decl in new List<Component>(StylesheetPackage.ComponentIndex.Values))
             {
                 decl.Actor?.AllocateAllBindingSlots(StylesheetPackage);
             }

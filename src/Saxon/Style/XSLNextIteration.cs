@@ -57,8 +57,12 @@ internal sealed class XSLNextIteration : XSLBreakOrContinue
         {
             return; // previous error already reported
         }
-        foreach (var withParam in Children().OfType<XSLWithParam>())
+        foreach (var childNode in Children())
         {
+            if (childNode is not XSLWithParam withParam)
+            {
+                continue;
+            }
             var ok = false;
             foreach (var param in XslIterate.Children())
             {
@@ -81,8 +85,12 @@ internal sealed class XSLNextIteration : XSLBreakOrContinue
     /// <param name="name">The parameter's name.</param>
     public SequenceType? GetDeclaredParamType(StructuredQName name)
     {
-        foreach (var param in XslIterate!.Children().OfType<XSLLocalParam>())
+        foreach (var childNode in XslIterate!.Children())
         {
+            if (childNode is not XSLLocalParam param)
+            {
+                continue;
+            }
             if (param.VariableQName.Equals(name))
             {
                 return param.RequiredType;
@@ -106,8 +114,12 @@ internal sealed class XSLNextIteration : XSLBreakOrContinue
         call.SetLocation(SaveLocation());
         if (XslIterate is not null)
         {
-            foreach (var param in XslIterate.Children().OfType<XSLLocalParam>())
+            foreach (var childNode in XslIterate.Children())
             {
+                if (childNode is not XSLLocalParam param)
+                {
+                    continue;
+                }
                 var paramName = param.VariableQName;
                 var lp = param.CompiledParam!;
                 foreach (var actualParam in actualParams)

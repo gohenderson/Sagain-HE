@@ -167,7 +167,7 @@ internal class XSLResultDocument : StyleElement
         {
             _select = TypeCheck("select", _select);
         }
-        foreach (var prop in _serializationAttributes.Keys.ToList())
+        foreach (var prop in new List<StructuredQName>(_serializationAttributes.Keys))
         {
             var exp1 = _serializationAttributes[prop];
             var exp2 = TypeCheck(prop.DisplayName, exp1)!;
@@ -217,7 +217,8 @@ internal class XSLResultDocument : StyleElement
         if (_formatExpression is null && globalProps.GetProperty("method") is null &&
             !_serializationAttributes.ContainsKey(Method))
         {
-            if (Children().FirstOrDefault() is LiteralResultElement first)
+            var kids = IterateChildAxis(null);
+            if (kids.Next() is LiteralResultElement first)
             {
                 string method;
                 if (first.NamespaceUri.Equals(NamespaceUri.Xhtml) && first.LocalPart == "html")

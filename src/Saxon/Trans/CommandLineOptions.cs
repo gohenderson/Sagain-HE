@@ -121,22 +121,50 @@ internal sealed class CommandLineOptions
     // lists permitted values in that order.
     private static List<string> JavaHashSetOrder(string[] values)
     {
-        var distinct = values.Distinct().ToList();
+        var seen = new HashSet<string>();
+        var distinct = new List<string>(values.Length);
+        foreach (var v in values)
+        {
+            if (seen.Add(v))
+            {
+                distinct.Add(v);
+            }
+        }
         var capacity = 16;
         while (capacity < (int)(distinct.Count / .75f) + 1)
         {
             capacity <<= 1;
         }
-        return distinct
-            .Select((v, i) => (Value: v, Index: i, Hash: Str.StringTool.JavaHashCode(v)))
-            .OrderBy(e => (e.Hash ^ (int)((uint)e.Hash >> 16)) & (capacity - 1))
-            .ThenBy(e => e.Index)
-            .Select(e => e.Value)
-            .ToList();
+        var table = new List<string>?[capacity];
+        foreach (var v in distinct)
+        {
+            var hash = Str.StringTool.JavaHashCode(v);
+            (table[(hash ^ (int)((uint)hash >> 16)) & (capacity - 1)] ??= []).Add(v);
+        }
+        var ordered = new List<string>(distinct.Count);
+        foreach (var bucket in table)
+        {
+            if (bucket is not null)
+            {
+                ordered.AddRange(bucket);
+            }
+        }
+        return ordered;
     }
 
-    private static string DisplayPermittedValues(List<string> permittedValues) =>
-        string.Join("|", permittedValues.Select(v => v.Length == 0 ? "\"\"" : v));
+    private static string DisplayPermittedValues(List<string> permittedValues)
+    {
+        var sb = new StringBuilder();
+        foreach (var v in permittedValues)
+        {
+            if (sb.Length != 0)
+            {
+                sb.Append('|');
+            }
+            sb.Append(v.Length == 0 ? "\"\"" : v);
+        }
+        return sb.ToString();
+    }
 
     /// <summary>Reads the options given on the command line.</summary>
     /// <param name="args">The command line's arguments.</param>
@@ -576,7 +604,8 @@ internal sealed class CommandLineOptions
     /// <summary>The recognized options, sorted, as a list for a message.</summary>
     public string DisplayPermittedOptions()
     {
-        var options = _recognizedOptions.Keys.ToArray();
+        var options = new string[_recognizedOptions.Count];
+        _recognizedOptions.Keys.CopyTo(options, 0);
         Array.Sort(options, CompareAsCollator);
         var sb = new StringBuilder(100);
         foreach (var opt in options)
@@ -715,7 +744,11 @@ internal sealed class CommandLineOptions
             if (sourceList.Count > 0)
             {
                 var builder = processor.NewDocumentBuilder();
-                var nodeList = sourceList.Select(builder.Build).ToList();
+                var nodeList = new List<XdmNode>(sourceList.Count);
+                foreach (var source in sourceList)
+                {
+                    nodeList.Add(builder.Build(source));
+                }
                 paramSetter(QName.FromClarkName(entry.Key), new XdmValue(nodeList));
             }
             else
@@ -857,8 +890,8 @@ internal sealed class CommandLineOptions
         else if (Directory.Exists(sourceFileName))
         {
             // The Java lists the directory in the file system's order; the port sorts the names
-            var files = Directory.GetFileSystemEntries(sourceFileName)
-                .OrderBy(f => f, StringComparer.Ordinal);
+            var files = Directory.GetFileSystemEntries(sourceFileName);
+            Array.Sort(files, StringComparer.Ordinal);
             foreach (var file in files)
             {
                 if (File.Exists(file) && !IsHidden(file))

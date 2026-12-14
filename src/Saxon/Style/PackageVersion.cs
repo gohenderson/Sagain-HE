@@ -114,7 +114,24 @@ public sealed class PackageVersion : IComparable<PackageVersion>, IEquatable<Pac
 
     /// <inheritdoc/>
     public bool Equals(PackageVersion? other) =>
-        other is not null && _parts.SequenceEqual(other._parts) && string.Equals(Suffix, other.Suffix, StringComparison.Ordinal);
+        other is not null && EqualParts(_parts, other._parts) && string.Equals(Suffix, other.Suffix, StringComparison.Ordinal);
+
+    // The Java's List.equals.
+    private static bool EqualParts(List<int> a, List<int> b)
+    {
+        if (a.Count != b.Count)
+        {
+            return false;
+        }
+        for (var i = 0; i < a.Count; i++)
+        {
+            if (a[i] != b[i])
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => Equals(obj as PackageVersion);
@@ -137,7 +154,7 @@ public sealed class PackageVersion : IComparable<PackageVersion>, IEquatable<Pac
     /// <summary>Whether the numbers are the same, whatever the suffixes.</summary>
     /// <param name="other">The other version.</param>
     public bool EqualsIgnoringSuffix(PackageVersion other) =>
-        _parts.SequenceEqual((other ?? throw new ArgumentNullException(nameof(other)))._parts);
+        EqualParts(_parts, (other ?? throw new ArgumentNullException(nameof(other)))._parts);
 
     /// <inheritdoc/>
     /// <remarks>A version with a suffix comes before the same version without one.</remarks>

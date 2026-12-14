@@ -191,8 +191,12 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
             }
             overriddenParams.Add(lp0.Name);
         }
-        foreach (var param in Children().OfType<XSLLocalParam>())
+        foreach (var childNode in Children())
         {
+            if (childNode is not XSLLocalParam param)
+            {
+                continue;
+            }
             if (!overriddenParams.Contains(param.ObjectName!) && param.IsRequiredParam)
             {
                 param.CompileError(
@@ -203,8 +207,17 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
 
     /// <summary>The template's parameter with a given name, or null.</summary>
     /// <param name="name">The parameter's name.</param>
-    public XSLLocalParam? GetParam(StructuredQName name) =>
-        Children().OfType<XSLLocalParam>().FirstOrDefault(p => name.Equals(p.ObjectName));
+    public XSLLocalParam? GetParam(StructuredQName name)
+    {
+        foreach (var param in Children())
+        {
+            if (param is XSLLocalParam p && name.Equals(p.ObjectName))
+            {
+                return p;
+            }
+        }
+        return null;
+    }
 
     /// <inheritdoc/>
     protected internal override void PrepareAttributes()
@@ -448,7 +461,17 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
 
     /// <summary>Whether the template rule has <c>mode="#all"</c>.</summary>
     /// <exception cref="XPathException">A mode name is invalid.</exception>
-    public bool AppliesToAllModes() => GetModeNames().Any(name => name.Equals(Mode.OmniModeName));
+    public bool AppliesToAllModes()
+    {
+        foreach (var name in GetModeNames())
+        {
+            if (name.Equals(Mode.OmniModeName))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <inheritdoc/>
     public override void Validate(ComponentDeclaration? decl)
@@ -506,8 +529,16 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
                 CompileError("An abstract template must have no match attribute");
             }
         }
-        var hasContent = Children().OfType<StyleElement>().Any(child =>
-            !(child.Fingerprint == StandardNames.XslContextItem || child.Fingerprint == StandardNames.XslParam));
+        var hasContent = false;
+        foreach (var child in Children())
+        {
+            if (child is StyleElement &&
+                !(child.Fingerprint == StandardNames.XslContextItem || child.Fingerprint == StandardNames.XslParam))
+            {
+                hasContent = true;
+                break;
+            }
+        }
         if (_visibility == Visibility.Abstract && hasContent)
         {
             CompileError("A template with visibility='abstract' must have no body");
@@ -773,7 +804,7 @@ public sealed class XSLTemplate : StyleElement, IStylesheetComponent
         {
             modeNames = Compilation.AllKnownModeNames;
         }
-        foreach (var modeName in modeNames.ToList())
+        foreach (var modeName in new List<StructuredQName>(modeNames))
         {
             var mode = mgr.ObtainMode(modeName, true)!;
             if (allModes && mode.IsEnclosingMode)

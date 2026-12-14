@@ -173,7 +173,24 @@ internal class XSLUsePackage : StyleElement
     }
 
     /// <summary>The <c>xsl:accept</c> children.</summary>
-    internal IList<XSLAccept> Acceptors => _acceptors ??= Children().OfType<XSLAccept>().ToList();
+    internal IList<XSLAccept> Acceptors
+    {
+        get
+        {
+            if (_acceptors is null)
+            {
+                _acceptors = new List<XSLAccept>();
+                foreach (var decl in Children())
+                {
+                    if (decl is XSLAccept accept)
+                    {
+                        _acceptors.Add(accept);
+                    }
+                }
+            }
+            return _acceptors;
+        }
+    }
 
     /// <summary>
     /// Adds the overriding declarations to the package's top-level declarations, and records
@@ -185,10 +202,18 @@ internal class XSLUsePackage : StyleElement
         {
             return; // error already reported
         }
-        foreach (var o in Children().OfType<XSLOverride>())
+        foreach (var childNode in Children())
         {
-            foreach (var overridingDeclaration in o.Children().OfType<IStylesheetComponent>())
+            if (childNode is not XSLOverride o)
             {
+                continue;
+            }
+            foreach (var grandchild in o.Children())
+            {
+                if (grandchild is not IStylesheetComponent overridingDeclaration)
+                {
+                    continue;
+                }
                 var decl = new ComponentDeclaration(module, (StyleElement)overridingDeclaration);
                 topLevel.Add(decl);
                 var name = overridingDeclaration.SymbolicName;
@@ -211,10 +236,18 @@ internal class XSLUsePackage : StyleElement
     private HashSet<SymbolicName> GetNamedOverrides()
     {
         var overrides = new HashSet<SymbolicName>();
-        foreach (var o in Children().OfType<XSLOverride>())
+        foreach (var childNode in Children())
         {
-            foreach (var overridingDeclaration in o.Children().OfType<IStylesheetComponent>())
+            if (childNode is not XSLOverride o)
             {
+                continue;
+            }
+            foreach (var grandchild in o.Children())
+            {
+                if (grandchild is not IStylesheetComponent overridingDeclaration)
+                {
+                    continue;
+                }
                 if (overridingDeclaration.SymbolicName is { } name)
                 {
                     overrides.Add(name);
@@ -233,10 +266,18 @@ internal class XSLUsePackage : StyleElement
         var thisPackage = module.StylesheetPackage;
         var ruleManager = module.RuleManager;
         var overriddenModes = new HashSet<SymbolicName>();
-        foreach (var o in Children().OfType<XSLOverride>())
+        foreach (var childNode in Children())
         {
-            foreach (var overridingDeclaration in o.Children().OfType<XSLTemplate>())
+            if (childNode is not XSLOverride o)
             {
+                continue;
+            }
+            foreach (var grandchild in o.Children())
+            {
+                if (grandchild is not XSLTemplate overridingDeclaration)
+                {
+                    continue;
+                }
                 if (overridingDeclaration.GetAttributeValue(NamespaceUri.Null, "match") is null)
                 {
                     continue;
@@ -291,7 +332,7 @@ internal class XSLUsePackage : StyleElement
         var usedPackageRuleManager = UsedPackage!.RuleManager;
         if (usedPackageRuleManager is not null)
         {
-            foreach (var m in usedPackageRuleManager.AllNamedModes.ToList())
+            foreach (var m in new List<Mode>(usedPackageRuleManager.AllNamedModes))
             {
                 var sn = m.SymbolicName;
                 if (!overriddenModes.Contains(sn))

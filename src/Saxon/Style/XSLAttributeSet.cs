@@ -241,8 +241,12 @@ internal sealed class XSLAttributeSet : StyleElement, IStylesheetComponent
             }
         }
 
-        foreach (var node in Children().OfType<XSLAttribute>())
+        foreach (var childNode in Children())
         {
+            if (childNode is not XSLAttribute node)
+            {
+                continue;
+            }
             var inst = node.Compile(compilation, decl)!;
             inst.SetRetainedStaticContext(MakeRetainedStaticContext());
             inst = inst.Simplify();

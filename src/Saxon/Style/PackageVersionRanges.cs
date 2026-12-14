@@ -117,7 +117,7 @@ public sealed class PackageVersionRanges
     // Java's String.split: trailing empty strings are dropped.
     private static List<string> JavaSplit(NetRegex separator, string s)
     {
-        var parts = separator.Split(s).ToList();
+        var parts = new List<string>(separator.Split(s));
         while (parts.Count > 1 && parts[parts.Count - 1].Length == 0)
         {
             parts.RemoveAt(parts.Count - 1);
@@ -146,7 +146,17 @@ public sealed class PackageVersionRanges
 
     /// <summary>Whether a version is in one of the ranges.</summary>
     /// <param name="version">The version.</param>
-    public bool Contains(PackageVersion version) => _ranges.Any(r => r.Contains(version));
+    public bool Contains(PackageVersion version)
+    {
+        foreach (var r in _ranges)
+        {
+            if (r.Contains(version))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <inheritdoc/>
     public override string ToString()
