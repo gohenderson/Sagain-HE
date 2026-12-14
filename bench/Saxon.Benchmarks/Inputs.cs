@@ -4,14 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-
 namespace Saxon.Benchmarks;
 
 /// <summary>
 /// The input documents, made by <c>gen-auction.xq</c> and <c>gen-book.xq</c> and kept in
 /// <c>bench/.data</c>, which the Java harness shares, so both read the same bytes (and both
-/// engines generate the same bytes anyway: the harnesses print their SHA-256).
+/// engines generate the same bytes anyway: the harnesses print their SHA-256). Shared by the
+/// harnesses of the other .NET engines (bench/engines), each with its own WorkloadRunner.
 /// </summary>
 public static class Inputs
 {
@@ -31,13 +30,10 @@ public static class Inputs
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(dataFolder);
-                var processor = new Processor(false);
-                var query = processor.NewXQueryCompiler()
-                    .Compile(File.ReadAllText(Path.Combine(Workload.Folder, $"gen-{name}.xq")));
                 var temp = path + ".tmp";
                 using (var output = File.Create(temp))
                 {
-                    query.Load().Run(processor.NewSerializer(output));
+                    WorkloadRunner.RunQuery(File.ReadAllText(Path.Combine(Workload.Folder, $"gen-{name}.xq")), output);
                 }
                 File.Move(temp, path, overwrite: true);
             }

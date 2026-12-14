@@ -5,11 +5,20 @@ same workloads through the same API calls (SaxonCS's `Saxon.Api` here, s9api in 
 
 - `Saxon.Benchmarks/`: a BenchmarkDotNet project (timings, GC counts, allocations per run), with
   a `compare` mode that times the workloads exactly the way the Java harness does;
-- `java/SaxonBench.java`: the Java harness, a single source file run by `java`.
+- `java/SaxonBench.java`: the Java harness, a single source file run by `java`;
+- `engines/`: the same `compare` harness on two other .NET engines, for comparison and as a
+  check of the port's output: `SaxonCS/` runs Saxonica's
+  [SaxonCS-HE 13.1.0](https://www.nuget.org/packages/SaxonCS-HE/) (the Java translated to C# by
+  Saxonica, through the same `WorkloadRunner`, as its API is the port's), and `DAXon/` runs
+  Outbridge's [OutSmart.DAXon 1.5.0](https://www.nuget.org/packages/OutSmart.DAXon/) (another
+  C# port, of Saxon-HE 12.9, with an s9api-like API and its own `WorkloadRunner`). Both are
+  MPL-2.0 packages from NuGet. They aren't in `Saxon.slnx`, so building and testing the port
+  doesn't download them.
 
 Results, and what profiling found, are in `results/`. The first baseline is
 [results/2026-12-14.md](results/2026-12-14.md); after push evaluation of `for` and FLWOR
-expressions, [results/2026-12-14-push.md](results/2026-12-14-push.md).
+expressions, [results/2026-12-14-push.md](results/2026-12-14-push.md); and the port against the
+Java, SaxonCS-HE and DAXon, [results/2026-12-14-engines.md](results/2026-12-14-engines.md).
 
 ## The workloads
 
@@ -20,7 +29,7 @@ expressions, [results/2026-12-14-push.md](results/2026-12-14-push.md).
 | `parse` | | build a tiny tree from the input's bytes |
 | `xpath` | compile; build the input | `XPathSelector.Evaluate`, serialized |
 | `xquery` | compile; build the input | `XQueryEvaluator.Run` to a `Serializer` |
-| `xslt` | compile; build the input | `Xslt30Transformer.ApplyTemplates` to the stylesheet's serializer |
+| `xslt` | compile; build the input | `Xslt30Transformer.ApplyTemplates` to a `Serializer` (with the stylesheet's `xsl:output`) |
 | `compile-xquery`, `compile-xslt` | read the file | compile it |
 
 Serialized output goes nowhere (`Stream.Null`, `OutputStream.nullOutputStream()`), except on the
@@ -53,6 +62,11 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" bench/java
 dotnet run -c Release --project bench/Saxon.Benchmarks -- compare > dotnet.tsv
 
 python3 bench/compare.py java.tsv dotnet.tsv
+
+# Other engines (about 5 minutes each), then all four side by side
+dotnet run -c Release --project bench/engines/SaxonCS > saxoncs.tsv
+dotnet run -c Release --project bench/engines/DAXon > daxon.tsv
+python3 bench/compare.py java.tsv dotnet.tsv saxoncs.tsv daxon.tsv
 ```
 
 Both take `--warmup <seconds>` (default 3), `--measure <seconds>` (default 5) and workload names

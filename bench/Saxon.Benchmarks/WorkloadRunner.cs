@@ -11,7 +11,8 @@ namespace Saxon.Benchmarks;
 /// <summary>
 /// Runs one workload through <c>Saxon.Api</c>, doing what bench/java/SaxonBench.java does
 /// through s9api: <see cref="Setup"/> compiles and builds the input (not timed), and
-/// <see cref="Run"/> is the timed part.
+/// <see cref="Run"/> is the timed part. It keeps to the API that SaxonCS-HE shares with the port
+/// (property setters, <c>Processor.NewSerializer</c>), so bench/engines/SaxonCS uses it as it is.
 /// </summary>
 public sealed class WorkloadRunner(Workload workload)
 {
@@ -22,6 +23,25 @@ public sealed class WorkloadRunner(Workload workload)
     private XPathExecutable? _xpath;
     private XQueryExecutable? _xquery;
     private XsltExecutable? _xslt;
+
+    /// <summary>The engine, for the results: the API's assembly and its version.</summary>
+    public static string Engine
+    {
+        get
+        {
+            var name = typeof(Processor).Assembly.GetName();
+            return name.Name + " " + name.Version;
+        }
+    }
+
+    /// <summary>Runs a query with no context item, serializing its result to a stream.</summary>
+    /// <param name="query">The query.</param>
+    /// <param name="output">The stream.</param>
+    public static void RunQuery(string query, Stream output)
+    {
+        var processor = new Processor(false);
+        processor.NewXQueryCompiler().Compile(query).Load().Run(processor.NewSerializer(output));
+    }
 
     /// <summary>The workload.</summary>
     public Workload Workload => workload;
@@ -72,14 +92,14 @@ public sealed class WorkloadRunner(Workload workload)
                 var evaluator = _xquery!.Load();
                 if (_document != null)
                 {
-                    evaluator.SetContextItem(_document);
+                    evaluator.ContextItem = _document;
                 }
                 evaluator.Run(_processor.NewSerializer(output));
                 break;
             case "xslt":
                 var transformer = _xslt!.Load30();
-                transformer.SetGlobalContextItem(_document);
-                transformer.ApplyTemplates(_document!, transformer.NewSerializer(output));
+                transformer.GlobalContextItem = _document;
+                transformer.ApplyTemplates(_document!, _processor.NewSerializer(output));
                 break;
             case "compile-xquery":
                 _processor.NewXQueryCompiler().Compile(_source);
