@@ -177,7 +177,7 @@ public class OptimizationTests
     public void AStringComparisonShowsAndExportsAsTheJavaDoes()
     {
         var c = Rsc(new CompareToStringConstant(Lit(new StringValue("b")), OperatorSymbol.FEQ, StringView.Tidy("x")));
-        Assert.Equal("\"b\" eq \"x\"", c.ToShortString().Replace("b eq", "\"b\" eq", StringComparison.Ordinal));
+        Assert.Equal("\"b\" eq \"x\"", c.ToShortString().Replace("b eq", "\"b\" eq"));
         Assert.Contains(" op=\"eq\" val=\"x\"", Export(c).Replace('\'', '"'), StringComparison.Ordinal);
         Assert.Equal(c, new CompareToStringConstant(Lit(new StringValue("b")), OperatorSymbol.FEQ, StringView.Tidy("x")));
         Assert.Same(CodepointCollatingComparer.Instance, c.AtomicComparer);
