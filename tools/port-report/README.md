@@ -33,7 +33,7 @@ Every file gets one status. The page shows them as tiles in four groups.
 | The port | Ported | A C# header names the Java file. Several C# files can name one Java file: they're listed together and their lines summed. |
 | | Ported in part | Every C# file that names it says `(in part)` or similar. |
 | Not ported yet | Missing feature | A feature the port doesn't have yet (`MISSING`), each one in ARCHITECTURE.md: Gizmo. |
-| | Optimization | An optimization the port leaves out (`OPTIMIZATIONS`): `PushableFunction`, the push evaluation of a few string functions. |
+| | Optimization | An optimization the port leaves out (`OPTIMIZATIONS`). None is left. |
 | Not needed in an HE port on .NET | Needs Saxon-PE/EE | Only Saxon-PE or Saxon-EE uses it (`NEEDS_PE_EE`): XPath, XSLT and XQuery 4.0 (which need PE), XQuery Update, streaming, schema validation, the EE optimizer, SEF export and PE's extensions. |
 | | JAXP (Java XML API) | Saxon's implementation of JAXP, the Java API for XML Processing (`JAXP_REASONS`): its transformer and XPath APIs, SAX, StAX, DOM and datatypes. .NET has no such API to implement. |
 | | Java platform code | Java's own platform APIs that .NET has its own of (`JAVA_PLATFORM`): Java iterables, `java.util.regex`, Java double formatting, Java extension-function values and the like. |

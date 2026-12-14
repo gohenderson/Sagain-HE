@@ -20,7 +20,7 @@ namespace Saxon.Value;
 /// </summary>
 /// <remarks>
 /// Not ported: <c>CharacterIterator</c>, which nothing uses (<see cref="IterateCharacters"/>
-/// does its job). Not ported yet: <c>Builder</c>.
+/// does its job).
 /// </remarks>
 public class StringValue : AtomicValue
 {
@@ -257,4 +257,20 @@ public class StringValue : AtomicValue
         && (this is AnyUriValue) == (v is AnyUriValue)
         && IsUntypedAtomic == v.IsUntypedAtomic
         && Equals(v);
+
+    /// <summary>A string consumer that collects a string value.</summary>
+    public sealed class Builder : AbstractUniStringConsumer
+    {
+        private readonly UnicodeBuilder _buffer = new();
+
+        /// <inheritdoc/>
+        public override IUniStringConsumer Accept(UnicodeString chars)
+        {
+            _buffer.Accept(chars);
+            return this;
+        }
+
+        /// <summary>The string collected so far.</summary>
+        public UnicodeString StringValue => _buffer.ToUnicodeString();
+    }
 }

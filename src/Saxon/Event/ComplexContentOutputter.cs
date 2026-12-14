@@ -473,6 +473,43 @@ public sealed class ComplexContentOutputter : AbstractOutputter
     }
 
     /// <inheritdoc/>
+    public override IUniStringConsumer GetStringReceiver(bool asTextNode, ILocation loc)
+    {
+        if (_level >= 0)
+        {
+            return new UnicodeStringReceiver(this, _previousAtomic, asTextNode, loc,
+                prev => _previousAtomic = prev);
+        }
+        return base.GetStringReceiver(asTextNode, loc);
+    }
+
+    // Inside a node, the string is written as characters as it comes, with a space before it if
+    // it follows an atomic value.
+    private sealed class UnicodeStringReceiver(
+        ComplexContentOutputter cco,
+        bool previousAtomic,
+        bool asTextNode,
+        ILocation location,
+        Action<bool> resetPreviousAtomic) : IUniStringConsumer
+    {
+        public void Open()
+        {
+            if (previousAtomic && !asTextNode)
+            {
+                cco.Characters(StringConstants.SingleSpace, location, ReceiverOption.None);
+            }
+        }
+
+        public IUniStringConsumer Accept(UnicodeString chars)
+        {
+            cco.Characters(chars, location, ReceiverOption.None);
+            return this;
+        }
+
+        public void Close() => resetPreviousAtomic(!asTextNode);
+    }
+
+    /// <inheritdoc/>
     public override void Close()
     {
         _nextReceiver.Close();

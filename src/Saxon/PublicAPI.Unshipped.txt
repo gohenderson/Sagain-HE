@@ -1371,6 +1371,7 @@ Saxon.Event.IAbortable.Abort() -> void
 Saxon.Event.IOutputter
 Saxon.Event.IOutputter.Attribute(Saxon.Om.INodeName! attName, Saxon.Type.ISimpleType! typeCode, string! value, Saxon.Api.ILocation! location, int properties) -> void
 Saxon.Event.IOutputter.DeclareNamespace(string! prefix, Saxon.Om.NamespaceUri! namespaceUri, int properties) -> void
+Saxon.Event.IOutputter.GetStringReceiver(bool asTextNode, Saxon.Api.ILocation! loc) -> Saxon.Str.IUniStringConsumer!
 Saxon.Event.IOutputter.Namespaces(Saxon.Om.INamespaceBindingSet! bindings, int properties) -> void
 Saxon.Event.IOutputter.StartContent() -> void
 Saxon.Event.IOutputter.StartElement(Saxon.Om.INodeName! elemName, Saxon.Type.ISchemaType! typeCode, Saxon.Api.ILocation! location, int properties) -> void
@@ -3850,6 +3851,12 @@ Saxon.Serialize.XmlEmitter.Unfailing.get -> bool
 Saxon.Serialize.XmlEmitter.Unfailing.set -> void
 Saxon.Serialize.XmlEmitter.WriteAttributeIndentString() -> void
 Saxon.Serialize.XmlEmitter.XmlEmitter() -> void
+Saxon.Str.AbstractUniStringConsumer
+Saxon.Str.AbstractUniStringConsumer.AbstractUniStringConsumer() -> void
+Saxon.Str.IUniStringConsumer
+Saxon.Str.IUniStringConsumer.Accept(Saxon.Str.UnicodeString! chars) -> Saxon.Str.IUniStringConsumer!
+Saxon.Str.IUniStringConsumer.Close() -> void
+Saxon.Str.IUniStringConsumer.Open() -> void
 Saxon.Str.IUnicodeWriter
 Saxon.Str.IUnicodeWriter.Close() -> void
 Saxon.Str.IUnicodeWriter.Flush() -> void
@@ -5740,6 +5747,9 @@ Saxon.Value.SequenceType.SequenceType(Saxon.Type.IItemType! primaryType, int car
 Saxon.Value.SequenceType.ToAlphaCode() -> string!
 Saxon.Value.SequenceType.ToExportString() -> string!
 Saxon.Value.StringValue
+Saxon.Value.StringValue.Builder
+Saxon.Value.StringValue.Builder.Builder() -> void
+Saxon.Value.StringValue.Builder.StringValue.get -> Saxon.Str.UnicodeString!
 Saxon.Value.StringValue.CodePoints() -> System.Collections.Generic.IEnumerable<int>!
 Saxon.Value.StringValue.CodepointCollationKey.get -> Saxon.Value.Base64BinaryValue!
 Saxon.Value.StringValue.Content.get -> Saxon.Str.UnicodeString!
@@ -5890,6 +5900,7 @@ abstract Saxon.Pattern.MatchPattern.Matches(Saxon.Om.IItem! item, Saxon.Expr.IXP
 abstract Saxon.Pattern.MatchPattern.UType.get -> Saxon.Type.UType!
 abstract Saxon.Resource.AbstractResourceCollection.GetResourceUris(Saxon.Expr.IXPathContext! context) -> System.Collections.Generic.IEnumerable<string!>!
 abstract Saxon.Resource.AbstractResourceCollection.GetResources(Saxon.Expr.IXPathContext! context) -> System.Collections.Generic.IEnumerable<Saxon.Lib.IResource?>!
+abstract Saxon.Str.AbstractUniStringConsumer.Accept(Saxon.Str.UnicodeString! chars) -> Saxon.Str.IUniStringConsumer!
 abstract Saxon.Str.TwineBuilder.Append(int codePoint) -> Saxon.Str.TwineBuilder!
 abstract Saxon.Str.TwineBuilder.Length.get -> int
 abstract Saxon.Str.TwineBuilder.ToUnicodeString() -> Saxon.Str.UnicodeString!
@@ -6338,6 +6349,7 @@ override Saxon.Event.ComplexContentOutputter.Comment(Saxon.Str.UnicodeString! co
 override Saxon.Event.ComplexContentOutputter.DeclareNamespace(string! prefix, Saxon.Om.NamespaceUri! namespaceUri, int properties) -> void
 override Saxon.Event.ComplexContentOutputter.EndDocument() -> void
 override Saxon.Event.ComplexContentOutputter.EndElement() -> void
+override Saxon.Event.ComplexContentOutputter.GetStringReceiver(bool asTextNode, Saxon.Api.ILocation! loc) -> Saxon.Str.IUniStringConsumer!
 override Saxon.Event.ComplexContentOutputter.Namespaces(Saxon.Om.INamespaceBindingSet! bindings, int properties) -> void
 override Saxon.Event.ComplexContentOutputter.Open() -> void
 override Saxon.Event.ComplexContentOutputter.PipelineConfiguration.get -> Saxon.Event.PipelineConfiguration!
@@ -7223,6 +7235,7 @@ override Saxon.Value.SequenceType.Equals(object? obj) -> bool
 override Saxon.Value.SequenceType.GetHashCode() -> int
 override Saxon.Value.SequenceType.ToString() -> string!
 override Saxon.Value.StringValue.AsMapKey(int specVersion) -> Saxon.Expr.Sort.IAtomicMatchKey?
+override Saxon.Value.StringValue.Builder.Accept(Saxon.Str.UnicodeString! chars) -> Saxon.Str.IUniStringConsumer!
 override Saxon.Value.StringValue.EffectiveBooleanValue() -> bool
 override Saxon.Value.StringValue.Equals(object? obj) -> bool
 override Saxon.Value.StringValue.GetHashCode() -> int
@@ -8517,6 +8530,7 @@ virtual Saxon.Controller.RuleManager.get -> Saxon.Trans.Rules.RuleManager?
 virtual Saxon.Event.AbstractOutputter.Append(Saxon.Om.IItem! item) -> void
 virtual Saxon.Event.AbstractOutputter.Append(Saxon.Om.IItem! item, Saxon.Api.ILocation! location, int properties) -> void
 virtual Saxon.Event.AbstractOutputter.Close() -> void
+virtual Saxon.Event.AbstractOutputter.GetStringReceiver(bool asTextNode, Saxon.Api.ILocation! loc) -> Saxon.Str.IUniStringConsumer!
 virtual Saxon.Event.AbstractOutputter.HandlesAppend.get -> bool
 virtual Saxon.Event.AbstractOutputter.Namespaces(Saxon.Om.INamespaceBindingSet! bindings, int properties) -> void
 virtual Saxon.Event.AbstractOutputter.Open() -> void
@@ -8823,6 +8837,8 @@ virtual Saxon.Serialize.XmlEmitter.WriteDocType(Saxon.Om.INodeName? name, string
 virtual Saxon.Serialize.XmlEmitter.WriteDocTypeWithNullSystemId() -> bool
 virtual Saxon.Serialize.XmlEmitter.WriteEmptyElementTagCloser(string! displayName, Saxon.Om.INodeName? nameCode) -> void
 virtual Saxon.Serialize.XmlEmitter.WriteEscape(Saxon.Str.UnicodeString! chars, bool inAttribute) -> void
+virtual Saxon.Str.AbstractUniStringConsumer.Close() -> void
+virtual Saxon.Str.AbstractUniStringConsumer.Open() -> void
 virtual Saxon.Str.TwineBuilder.Append(Saxon.Str.UnicodeString! chars) -> Saxon.Str.TwineBuilder!
 virtual Saxon.Str.UnicodeString.CompareToCore(Saxon.Str.UnicodeString! other) -> int
 virtual Saxon.Str.UnicodeString.Concat(Saxon.Str.UnicodeString! other) -> Saxon.Str.UnicodeString!

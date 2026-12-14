@@ -133,6 +133,40 @@ public abstract class AbstractOutputter : IOutputter
     public virtual void Append(IItem item) => Append(item, Loc.None, ReceiverOption.AllNamespaces);
 
     /// <inheritdoc/>
+    public virtual IUniStringConsumer GetStringReceiver(bool asTextNode, ILocation loc) =>
+        asTextNode
+            ? new TextStringReceiver(this, loc)
+            : new StringItemReceiver(this);
+
+    // The Java's anonymous consumer for asTextNode: the string is written as characters.
+    private sealed class TextStringReceiver(AbstractOutputter outputter, ILocation loc) : AbstractUniStringConsumer
+    {
+        private readonly UnicodeBuilder _buffer = new();
+
+        public override IUniStringConsumer Accept(UnicodeString chars)
+        {
+            _buffer.Accept(chars);
+            return this;
+        }
+
+        public override void Close() => outputter.Characters(_buffer.ToUnicodeString(), loc, ReceiverOption.None);
+    }
+
+    // The Java's anonymous consumer otherwise: the string is appended as an xs:string item.
+    private sealed class StringItemReceiver(AbstractOutputter outputter) : AbstractUniStringConsumer
+    {
+        private readonly UnicodeBuilder _buffer = new();
+
+        public override IUniStringConsumer Accept(UnicodeString chars)
+        {
+            _buffer.Accept(chars);
+            return this;
+        }
+
+        public override void Close() => outputter.Append(new Value.StringValue(_buffer.ToUnicodeString()));
+    }
+
+    /// <inheritdoc/>
     public virtual void Close()
     {
     }

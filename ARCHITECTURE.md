@@ -366,9 +366,13 @@ Shape (idiomatic .NET, same behaviour):
 - `UnicodeString` implements `IAtomicMatchKey` (Java: `AtomicMatchKey`); its `AsAtomic()` is
   the codepoint collation key, as in the Java.
 
+`UniStringConsumer` is the interface `IUniStringConsumer`, which `UnicodeBuilder`,
+`StringValue.Builder` and the outputters' string receivers implement. .NET Framework has no
+default interface methods, so its do-nothing `open` and `close` are in
+`AbstractUniStringConsumer`, as in Saxonica's own C#.
+
 Not ported: `UnicodeBuilder` as a `java.io.Writer` (.NET hasn't got one); `TwineConsumer`,
-which nothing in Saxon-HE uses, and `AbstractUniStringConsumer`, a place for Saxonica's
-transpiler; and `ZenoString`'s unused private `consolidate`/`consolidate1` and its
+which nothing in Saxon-HE uses; and `ZenoString`'s unused private `consolidate`/`consolidate1` and its
 `System.err` diagnostics. Not ported yet: `UnicodeBuilder.toStringItem`.
 
 Java bugs not kept (each has a test in `UnicodeStringTests`, and each was checked against the
@@ -1156,9 +1160,10 @@ Shape (idiomatic .NET, same behaviour):
   (Java's `MalformedInputException`), and an unknown encoding throws
   `Resource.UnsupportedEncodingException`. Error messages name the Java exception classes, as
   Saxon's do.
-- Java's `Feature.STABLE_UNPARSED_TEXT` (false by default), which caches each text, isn't
-  ported; nor are XPath 4.0's options maps for the second argument (XPath 3.1 passes a string),
-  nor `UnparsedText`'s push to an outputter (`PushableFunction`), for XSLT.
+- Java's `Feature.STABLE_UNPARSED_TEXT` (false by default) doesn't cache each text; it only
+  chooses, as in the Java, whether `UnparsedText`'s push to an outputter (`PushableFunction`)
+  reads the whole text first or passes it on a piece at a time. XPath 4.0's options maps for
+  the second argument (XPath 3.1 passes a string) aren't ported.
 - `TextLinesIterator` closes its reader at the end, on an error, or when it's disposed, where
   the Java registers a cleanup action with the configuration.
 
@@ -1647,8 +1652,8 @@ as `JsonHandlerXml` (the XML representation, for `json-to-xml`), `ParseJsonFn` a
 `JsonDoc` (`json-doc`) reads the text as `unparsed-text()` does (below) and parses it as
 `parse-json` does.
 
-Not yet: `JsonToXMLFn.decodeBinary`, and `XMLToJsonFn`'s push to an outputter
-(`PushableFunction`), for XSLT.
+Not yet: `JsonToXMLFn.decodeBinary`. `XMLToJsonFn` pushes its result to an outputter's string
+receiver (`PushableFunction`), as in the Java.
 
 Shape (idiomatic .NET, same behaviour):
 
@@ -1662,8 +1667,7 @@ Shape (idiomatic .NET, same behaviour):
   outputter adds it.
 - Saxon-HE isn't schema-aware, so `validate: true` is always FOJS0004 before a handler is
   made; `JsonHandlerXml` leaves out the Java's schema types and `setType`.
-- `JsonReceiver` writes to a `UnicodeBuilder` for the Java's `UniStringConsumer`, and its
-  `EscapeOptions` record is a `readonly struct` (records need `init`, which .NET Framework 4.8
+- `JsonReceiver`'s `EscapeOptions` record is a `readonly struct` (records need `init`, which .NET Framework 4.8
   lacks) taking a `Func<int, bool>`. Its unused
   private `stripLeadingZeros` isn't ported. Where the Java's `unescape` reads four hex digits
   with `Integer.parseInt`, a sign is allowed as in Java (`\u-001` is U+FFFF).
@@ -2026,8 +2030,7 @@ start tag are known.
 Shape (idiomatic .NET, same behaviour):
 
 - The Java's `Outputter` is the interface `IOutputter` (over `IReceiver`) with the base class
-  `AbstractOutputter`; its `namespace` method is `DeclareNamespace` (CA1716), and
-  `getStringReceiver` isn't ported.
+  `AbstractOutputter`; its `namespace` method is `DeclareNamespace` (CA1716).
 - `ParentNodeConstructor` keeps the validation mode and type rather than a `ParseOptions`,
   as Saxon-HE has no schemas.
 - `StandardUriChecker` caches up to 50 valid URIs per thread in a set it clears when full,
@@ -2044,9 +2047,10 @@ Differences:
   through `TypeCheckingFilter`), paths (`SlashExpression`), variable references and literals.
   In the Java every elaborator can push; here `Elaborator.ElaborateForPush` defaults to reading
   the pull function and appending each item, which is what the Java's own push evaluators do
-  for the rest (a `SystemFunctionCall` pushes for real only for a `PushableFunction`, which
-  the port doesn't have: `concat`, `string-join`, `unparsed-text` and `xml-to-json` return
-  their string). The constructors, `Block`, `CopyOf` and those expressions push for real. A constructed child is
+  for the rest (a `SystemFunctionCall` pushes for real only for a `PushableFunction`:
+  `concat`, `string-join`, `unparsed-text` and `xml-to-json` write their string to the
+  outputter's string receiver, and `xsl:value-of` streams such a string into its text node,
+  as in the Java). The constructors, `Block`, `CopyOf` and those expressions push for real. A constructed child is
   therefore sometimes built as a tree of its own and then copied into its parent, where the
   Java writes it to the parent's tree directly; the result is the same, as the copy inherits
   the parent's namespaces as the Java's tree does. As in the Java, a push function returns

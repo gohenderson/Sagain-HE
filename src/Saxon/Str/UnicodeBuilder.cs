@@ -19,7 +19,7 @@ namespace Saxon.Str;
 /// <para>The Java class is also a <c>java.io.Writer</c>, which .NET hasn't got. Not ported
 /// yet: <c>toStringItem</c>.</para>
 /// </remarks>
-public sealed class UnicodeBuilder : IUnicodeWriter
+public sealed class UnicodeBuilder : IUnicodeWriter, IUniStringConsumer
 {
     private const int SegmentLength = SegmentedString.SegmentLength;
 
@@ -240,6 +240,13 @@ public sealed class UnicodeBuilder : IUnicodeWriter
 
     /// <summary>Appends a string (Java: <c>UniStringConsumer.accept</c>).</summary>
     public UnicodeBuilder Accept(UnicodeString chars) => Append(chars);
+
+    IUniStringConsumer IUniStringConsumer.Accept(UnicodeString chars) => Append(chars);
+
+    void IUniStringConsumer.Open()
+    {
+        // no action
+    }
 
     /// <inheritdoc/>
     public void Write(UnicodeString chars) => Append(chars);

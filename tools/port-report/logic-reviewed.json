@@ -817,6 +817,10 @@
       "diff": "37a134d1e3",
       "why": "Same logic: the C# property is non-nullable and throws if the value was never set, where the Java returns null"
     },
+    "AbstractOutputter.getStringReceiver": {
+      "diff": "f03b839fff",
+      "why": "Same logic: the Java's two anonymous consumers are the private TextStringReceiver and StringItemReceiver"
+    },
     "AbstractOutputter.namespaces": {
       "diff": "cdb5ec2489",
       "why": "Same logic: DeclareNamespace is the port's Receiver.namespace"
@@ -872,6 +876,10 @@
     "ComplexContentOutputter.ComplexContentOutputter": {
       "diff": "1659485d5a",
       "why": "Same logic: a receiver without a pipeline configuration fails clearly"
+    },
+    "ComplexContentOutputter.UnicodeStringReceiver.accept": {
+      "diff": "9c2d0dcd32",
+      "why": "Same logic: returns this"
     },
     "ComplexContentOutputter.attribute": {
       "diff": "f45c163f12",
@@ -8277,6 +8285,10 @@
     }
   },
   "net/sf/saxon/expr/instruct/ValueOf.java": {
+    "ValueOf.TextNodeOutputStreamer.append#2": {
+      "diff": "ef8a108c9f",
+      "why": "Same logic: a local for the location the Java reassigns"
+    },
     "ValueOf.ValueOf": {
       "diff": "e3c6f2f692",
       "why": "Same logic: the Java's setSelect(null) changes nothing (the operand starts empty), so the C# skips it; the port's names; inline"
@@ -8286,7 +8298,7 @@
       "why": "Same logic: the port's names"
     },
     "ValueOf.ValueOfElaborator.elaborateForPush": {
-      "diff": "82fd9b082d",
+      "diff": "42eab2c3f4",
       "why": "Same logic: the same cases, with XSLT 4.0's cdata option not ported (see the class remarks)"
     },
     "ValueOf.computeCardinality": {
@@ -10620,7 +10632,7 @@
       "why": "Same logic: an array of the same argument types"
     },
     "Concat31.makeOptimizedFunctionCall": {
-      "diff": "e5dc33988a",
+      "diff": "db086908bb",
       "why": "Same logic: All for every"
     }
   },
@@ -12106,6 +12118,10 @@
     "StringJoin.makeOptimizedFunctionCall": {
       "diff": "7f070f1d27",
       "why": "Same logic: ReferenceEquals for the identity test; BuiltInAtomicType.String; MakeCall is inherited; the else is redundant after the return"
+    },
+    "StringJoin.process": {
+      "diff": "6d83a70ee7",
+      "why": "Same logic: the port has no UncheckedXPathException; an iterator's error passes as it is"
     }
   },
   "net/sf/saxon/functions/StringLength_1.java": {
@@ -12554,6 +12570,10 @@
     "UnparsedText.evalUnparsedText": {
       "diff": "2efe4620d7",
       "why": "Same logic: the text is read the same way; Feature.STABLE_UNPARSED_TEXT (caching) is documented as not ported (ARCHITECTURE.md)"
+    },
+    "UnparsedText.process": {
+      "diff": "ba6a8edef4",
+      "why": "Same logic for XPath 3.1: XPath 4.0's options map for the second argument isn't ported (see the class remarks)"
     }
   },
   "net/sf/saxon/functions/UnparsedTextAvailable.java": {
@@ -12588,11 +12608,11 @@
       "why": "Same logic: a rethrow; an object initializer; the port's Uri; the decoder's exception is caught with the I/O ones"
     },
     "UnparsedTextFunction.readFile#2": {
-      "diff": "31e40179fd",
+      "diff": "dacdc127fb",
       "why": "Same logic: the Java's consumer callback is inlined into the read loop"
     },
     "UnparsedTextFunction.readFile#3": {
-      "diff": "a472a5af8d",
+      "diff": "53549ea321",
       "why": "Same logic: the Java's mask only chooses the string's internal representation; the reader is disposed"
     }
   },
@@ -14187,13 +14207,9 @@
       "diff": "e705dc5099",
       "why": "Same logic: a type pattern"
     },
-    "JsonReceiver.close": {
-      "diff": "fe16b73fca",
-      "why": "Same logic: the output is a builder, which has nothing to close"
-    },
     "JsonReceiver.endElement": {
-      "diff": "7c95edb966",
-      "why": "Same logic: CheckNumber holds the Java's repeated number checks; Append for accept"
+      "diff": "93bdee6e00",
+      "why": "Same logic: CheckNumber holds the Java's repeated number checks"
     },
     "JsonReceiver.escape": {
       "diff": "e7ac55034f",
@@ -14211,13 +14227,9 @@
       "diff": "577f01411f",
       "why": "Same logic: the port's append delegate is a StringBuilder"
     },
-    "JsonReceiver.open": {
-      "diff": "629064e708",
-      "why": "Same logic: output.open() on the UniStringConsumer is a no-op for the UnicodeBuilder the port writes to"
-    },
     "JsonReceiver.startElement": {
-      "diff": "4e713fbd5e",
-      "why": "Same logic: the port's output is a UnicodeBuilder; a collection expression for the key set; the boolean shown as true or false as Java's string concatenation does"
+      "diff": "9815c1880d",
+      "why": "Same logic: a collection expression for the key set; the boolean shown as true or false as Java's string concatenation does"
     },
     "JsonReceiver.unescape": {
       "diff": "ea9559e17c",
@@ -14256,6 +14268,10 @@
     "XMLToJsonFn.getOptions": {
       "diff": "7b68d3d917",
       "why": "Same logic: an object initializer; null-coalescing"
+    },
+    "XMLToJsonFn.process": {
+      "diff": "8792d647b0",
+      "why": "Same logic: the Java's pipeline configuration is made and never used"
     }
   },
   "net/sf/saxon/ma/map/AbstractFixedMap.java": {
@@ -31351,6 +31367,10 @@
     }
   },
   "net/sf/saxon/value/StringValue.java": {
+    "StringValue.Builder.accept": {
+      "diff": "cd9663fa14",
+      "why": "Same logic: returns this"
+    },
     "StringValue.StringValue": {
       "diff": "478268fdb0",
       "why": "Same logic: the other constructor with the empty string"

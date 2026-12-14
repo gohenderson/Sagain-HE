@@ -25,8 +25,7 @@ namespace Saxon.Expr.Instruct;
 /// </summary>
 /// <remarks>
 /// Not ported yet: XSLT 4.0's <c>cdata</c> option. Not ported: <c>checkPermittedContents</c>
-/// (schema-aware), and the push function's streaming of string content
-/// (<c>TextNodeOutputStreamer</c>), which gives the same result as the general case.
+/// (schema-aware).
 /// </remarks>
 internal sealed class ValueOf : SimpleNodeConstructor
 {
@@ -202,6 +201,27 @@ internal sealed class ValueOf : SimpleNodeConstructor
                     return null;
                 };
             }
+            if (ReferenceEquals(expr.Select.ItemType, BuiltInAtomicType.String)
+                && !expr.IsDisableOutputEscaping
+                && !Saxon.Value.Cardinality.AllowsZero(expr.Cardinality))
+            {
+                // Try to stream the value direct to the serializer where possible
+                // Note: see bug 4944, which is why we don't use this path if the select
+                //       expression might return an empty sequence.
+                var pushEval = expr.Select.MakeElaborator().ElaborateForPush();
+                return (output, context) =>
+                {
+                    try
+                    {
+                        IOutputter streamer = new TextNodeOutputStreamer(output, loc, options);
+                        return pushEval(streamer, context);
+                    }
+                    catch (XPathException e)
+                    {
+                        throw e.MaybeWithLocation(expr.Select.Location);
+                    }
+                };
+            }
             var contentEval = expr.Select.MakeElaborator().ElaborateForUnicodeString(true);
             return (output, context) =>
             {
@@ -265,5 +285,26 @@ internal sealed class ValueOf : SimpleNodeConstructor
         output.SetChildRole("select");
         Select.Export(output);
         output.EndElement();
+    }
+
+    // An outputter that streams the text node to the destination as it comes, rather than
+    // evaluating it first as a string in memory.
+    private sealed class TextNodeOutputStreamer(IOutputter output, ILocation instructionLoc, int options)
+        : ProxyOutputter(output)
+    {
+        public override void Append(IItem item) =>
+            NextOutputter.Characters(item.UnicodeStringValue, instructionLoc, options);
+
+        public override void Append(IItem item, ILocation location, int properties)
+        {
+            var loc = location.LineNumber == -1 ? instructionLoc : location;
+            NextOutputter.Characters(item.UnicodeStringValue, loc, properties | options);
+        }
+
+        public override IUniStringConsumer GetStringReceiver(bool asTextNode, ILocation loc)
+        {
+            var location = loc.LineNumber == -1 ? instructionLoc : loc;
+            return NextOutputter.GetStringReceiver(true, location);
+        }
     }
 }
