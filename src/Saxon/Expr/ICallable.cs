@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Expr;
 
 /// <summary>Something that can be called with arguments: a function, or a function call.</summary>
-public interface ICallable
+internal interface ICallable
 {
     /// <summary>Calls it.</summary>
     /// <param name="context">The dynamic context.</param>

@@ -8,7 +8,7 @@ namespace Saxon.Type;
 
 /// <summary>A type that can be the target of a cast: an atomic type, a list type or a union type.</summary>
 #pragma warning disable CA1040 // A marker interface, as in the Java.
-public interface ICastingTarget
+internal interface ICastingTarget
 #pragma warning restore CA1040
 {
 }

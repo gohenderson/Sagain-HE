@@ -15,7 +15,7 @@ namespace Saxon.Expr.Instruct;
 /// <c>ObjectValue</c> wrapping the error) as its value; the port keeps the error beside the
 /// values (<see cref="SetFailure"/> and <see cref="GetFailure"/>).
 /// </remarks>
-public sealed class Bindery
+internal sealed class Bindery
 {
     private readonly IGroundedValue?[] _globals;
     private readonly XPathException?[] _failures;

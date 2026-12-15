@@ -23,7 +23,7 @@ namespace Saxon.Tree.Linked;
 /// An element of the linked tree, with its name, type, attributes and in-scope namespaces.
 /// The stylesheet compiler's element classes derive from it. (Java <c>ElementImpl</c>.)
 /// </summary>
-public class ElementImpl : ParentNodeImpl, INamespaceResolver
+internal class ElementImpl : ParentNodeImpl, INamespaceResolver
 {
     private INodeName? _nodeName;
     private ISchemaType _type = Untyped.Instance;

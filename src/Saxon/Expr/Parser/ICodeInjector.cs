@@ -18,7 +18,7 @@ namespace Saxon.Expr.Parser;
 /// .NET Framework has no default interface methods, so each injector implements every member
 /// (the Java's defaults change nothing).
 /// </remarks>
-public interface ICodeInjector
+internal interface ICodeInjector
 {
     /// <summary>Wraps an expression (or not).</summary>
     /// <param name="exp">The expression.</param>

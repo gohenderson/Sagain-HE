@@ -18,7 +18,7 @@ namespace Saxon.Om;
 /// <c>asIterable()</c> and <c>containsNode()</c> are the extension methods
 /// <see cref="SequenceTool.Items(IGroundedValue)"/> and <see cref="GroundedValueDefaults.ContainsNode"/>.
 /// </remarks>
-public interface IGroundedValue : ISequence
+internal interface IGroundedValue : ISequence
 {
     /// <summary>The item at a position counted from 0, or null if there is none.</summary>
     IItem? ItemAt(int n);

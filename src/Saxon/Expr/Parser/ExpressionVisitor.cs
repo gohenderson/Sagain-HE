@@ -17,7 +17,7 @@ namespace Saxon.Expr.Parser;
 /// target edition (<c>getTargetEdition</c>) and the schema for type checking
 /// (<c>setSchemaForTypeChecking</c>, <c>getSchemaForTypeChecking</c>): Saxon-EE.
 /// </remarks>
-public class ExpressionVisitor
+internal class ExpressionVisitor
 {
     private const int MaxDepth = 500;
     private IStaticContext? _staticContext;

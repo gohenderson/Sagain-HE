@@ -74,7 +74,7 @@ namespace Saxon;
 /// <c>internalSetBooleanProperty</c> (the field initializers and <c>SetFeature</c> do their
 /// work).</para>
 /// </remarks>
-public partial class Configuration
+internal partial class Configuration
 {
     /// <summary>
     /// A marker for the API object (in the port, <c>Saxon.Api.Processor</c>) that made a

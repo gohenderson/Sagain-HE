@@ -17,7 +17,7 @@ namespace Saxon.Event;
 /// of serialization), turning a sequence of items into a single document, with the next
 /// receiver seeing one <c>startDocument</c> and one <c>endDocument</c>.
 /// </summary>
-public abstract class SequenceNormalizer : ProxyReceiver
+internal abstract class SequenceNormalizer : ProxyReceiver
 {
     private List<Action>? _actionList;
     private bool _failed;

@@ -9,7 +9,7 @@ using Saxon.Om;
 namespace Saxon.Type;
 
 /// <summary>A plain type: an atomic type, or a union of atomic types that isn't namespace-sensitive.</summary>
-public interface IPlainType : IItemType, IHyperType
+internal interface IPlainType : IItemType, IHyperType
 {
     /// <summary>The name of the type.</summary>
     StructuredQName TypeName { get; }

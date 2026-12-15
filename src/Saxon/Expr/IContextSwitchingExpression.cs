@@ -10,7 +10,7 @@ namespace Saxon.Expr;
 /// An expression that evaluates its action once for each item its select expression delivers,
 /// with that item as the context, such as <c>/</c> and filters.
 /// </summary>
-public interface IContextSwitchingExpression : IContextOriginator
+internal interface IContextSwitchingExpression : IContextOriginator
 {
     /// <summary>The expression that supplies the context items.</summary>
     Expression SelectExpression { get; }

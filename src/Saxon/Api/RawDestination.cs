@@ -29,7 +29,7 @@ public class RawDestination : AbstractDestination
     }
 
     /// <inheritdoc/>
-    public override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
+    internal override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
     {
         _sequenceOutputter = new SequenceCollector(pipe);
         _closed = false;

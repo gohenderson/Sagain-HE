@@ -24,7 +24,7 @@ namespace Saxon.Type;
 /// interface (schema validation reports them: Saxon-EE). The failure is its own location, as in the Java, so an
 /// exception made from it has the failure's location.
 /// </remarks>
-public class ValidationFailure : IConversionResult, ILocation
+internal class ValidationFailure : IConversionResult, ILocation
 {
     private ValidationException? _exception;
     private bool _errorHasBeenReported;

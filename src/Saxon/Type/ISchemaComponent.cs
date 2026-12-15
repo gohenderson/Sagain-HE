@@ -7,7 +7,7 @@
 namespace Saxon.Type;
 
 /// <summary>A component of a schema: a type, element or attribute declaration and so on.</summary>
-public interface ISchemaComponent
+internal interface ISchemaComponent
 {
     /// <summary>How far the component has got through validation.</summary>
     SchemaValidationStatus ValidationStatus { get; }

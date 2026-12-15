@@ -15,7 +15,7 @@ namespace Saxon.Om;
 /// Immutable information about an attribute: its name, type annotation, value, location and
 /// properties. It isn't a node: it has no identity, and no way to reach its parent element.
 /// </summary>
-public class AttributeInfo
+internal class AttributeInfo
 {
     /// <summary>An attribute's information.</summary>
     /// <param name="nodeName">The attribute's name.</param>

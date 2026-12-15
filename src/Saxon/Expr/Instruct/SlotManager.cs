@@ -13,7 +13,7 @@ namespace Saxon.Expr.Instruct;
 /// Allocates the slots of a stack frame to local variables, and remembers their names.
 /// </summary>
 /// <remarks><c>showStackFrame</c>, which does nothing, isn't ported.</remarks>
-public class SlotManager
+internal class SlotManager
 {
     private readonly List<StructuredQName> _variableMap;
 

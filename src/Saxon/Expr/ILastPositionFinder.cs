@@ -10,7 +10,7 @@ namespace Saxon.Expr;
 /// An iterator that can say how many items its sequence has (XPath's <c>last()</c>) without
 /// being read. (Java <c>LastPositionFinder</c>.)
 /// </summary>
-public interface ILastPositionFinder
+internal interface ILastPositionFinder
 {
     /// <summary>
     /// Whether <see cref="GetLength"/> can be called. Ask first: some iterators can answer only

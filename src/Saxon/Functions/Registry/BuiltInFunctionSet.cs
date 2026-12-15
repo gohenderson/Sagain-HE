@@ -26,7 +26,7 @@ namespace Saxon.Functions.Registry;
 /// Not ported: record types (<c>field</c>), an XPath 4.0 feature.
 /// </para>
 /// </remarks>
-public abstract class BuiltInFunctionSet : IFunctionLibrary
+internal abstract class BuiltInFunctionSet : IFunctionLibrary
 {
     /// <summary>The empty sequence, as a function's result when an argument is empty.</summary>
     public static readonly ISequence Empty = EmptySequence.Instance;

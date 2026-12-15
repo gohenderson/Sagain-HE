@@ -12,7 +12,7 @@ namespace Saxon.Lib;
 /// Finds the library modules for an XQuery <c>import module</c> declaration, from the module
 /// namespace and the location hints. (Java <c>ModuleURIResolver</c>.)
 /// </summary>
-public interface IModuleUriResolver
+internal interface IModuleUriResolver
 {
     /// <summary>Finds the library modules for a module namespace.</summary>
     /// <param name="moduleUri">The module namespace.</param>

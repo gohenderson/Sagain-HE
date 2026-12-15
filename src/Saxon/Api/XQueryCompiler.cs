@@ -41,7 +41,7 @@ public class XQueryCompiler
     public Processor Processor { get; }
 
     /// <summary>The static context the queries are compiled with.</summary>
-    public StaticQueryContext UnderlyingStaticContext { get; }
+    internal StaticQueryContext UnderlyingStaticContext { get; }
 
     /// <summary>The static base URI of the queries, or null.</summary>
     /// <exception cref="ArgumentException">The URI isn't absolute.</exception>
@@ -103,7 +103,7 @@ public class XQueryCompiler
     /// <summary>Collects the static errors and warnings in a list, in place of the error
     /// reporter.</summary>
     /// <param name="errorList">The list to add them to.</param>
-    public void SetErrorList(IList<IXmlProcessingError> errorList)
+    internal void SetErrorList(IList<IXmlProcessingError> errorList)
     {
         if (errorList is null)
         {
@@ -165,7 +165,7 @@ public class XQueryCompiler
 #pragma warning restore CA1822
 
     /// <summary>Finds the modules named in <c>import module</c>, or null for the default.</summary>
-    public IModuleUriResolver? ModuleUriResolver
+    internal IModuleUriResolver? ModuleUriResolver
     {
         get => UnderlyingStaticContext.ModuleUriResolver;
         set => UnderlyingStaticContext.ModuleUriResolver = value;

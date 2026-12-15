@@ -26,7 +26,7 @@ namespace Saxon.Value;
 /// </remarks>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
 #pragma warning disable CA1034 // Nested type keeps Java's structure: DurationValue.DurationComparable.
-public class DurationValue : AtomicValue, IXPathComparable, IAtomicMatchKey
+internal class DurationValue : AtomicValue, IXPathComparable, IAtomicMatchKey
 {
     private static readonly UnicodeString ZeroDuration = Latin1.Of("PT0S");
 

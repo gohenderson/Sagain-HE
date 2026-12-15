@@ -24,7 +24,7 @@ namespace Saxon.Value;
 /// Not ported: the <c>div</c>, <c>mod</c> and <c>idiv</c> overloads that take a location
 /// for diagnostics, which nothing in Saxon-HE calls.
 /// </remarks>
-public abstract class IntegerValue : DecimalValue
+internal abstract class IntegerValue : DecimalValue
 {
     private const long NoLimit = -9999;
     private const long MaxUnsignedLong = -9998;

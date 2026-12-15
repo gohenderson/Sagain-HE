@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-
 using Saxon.Api;
 using Saxon.Event;
+using Saxon.JavaText;
 using Saxon.Om;
 using Saxon.Str;
 using Saxon.Type;
@@ -145,7 +145,7 @@ internal class HtmlUriEscaper(IReceiver nextReceiver) : ProxyReceiver(nextReceiv
         {
             if (ch < 32 || ch > 126)
             {
-                return ReallyEscapeUrl(normalize ? url.Normalize(NormalizationForm.FormC) : url);
+                return ReallyEscapeUrl(normalize ? JavaNormalizer.Normalize(url, NormalizationForm.FormC) : url);
             }
         }
         return url;

@@ -12,7 +12,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Instruct;
 
 /// <summary>The values supplied for the global parameters of a query or stylesheet, by name.</summary>
-public class GlobalParameterSet
+internal class GlobalParameterSet
 {
     private readonly Dictionary<StructuredQName, IGroundedValue> _params;
 

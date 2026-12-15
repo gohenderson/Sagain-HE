@@ -23,7 +23,7 @@ namespace Saxon.Ma;
 /// holds the item and sequence plumbing that every item has (as <c>AbstractFunction</c> does
 /// for other function items), which Java gets from the interfaces' default methods.
 /// </remarks>
-public abstract class MapOrArray : IFunctionItem
+internal abstract class MapOrArray : IFunctionItem
 {
     /// <inheritdoc/>
     public abstract bool IsMap { get; }

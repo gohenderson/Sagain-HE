@@ -16,7 +16,7 @@ namespace Saxon.Expr;
 /// variable or an attribute set): the code (its <see cref="Actor"/>) together with its
 /// visibility and the bindings of the references it makes to other components.
 /// </summary>
-public class Component
+internal class Component
 {
     private Actor _actor = null!;
 

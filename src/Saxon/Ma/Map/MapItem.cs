@@ -28,7 +28,7 @@ namespace Saxon.Ma.Map;
 /// <remarks>
 /// Not ported: <c>deepEquals</c> (see <see cref="IFunctionItem"/>), <c>getWithPlan</c> (unused in the Java), and <c>getAnnotations</c> (XQuery).
 /// </remarks>
-public abstract class MapItem : MapOrArray
+internal abstract class MapItem : MapOrArray
 {
     /// <summary>The XPath version whose rules decide whether keys are the same (31 or 40).</summary>
     public int SpecVersion { get; protected set; } = 31;

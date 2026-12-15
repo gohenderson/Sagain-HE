@@ -9,4 +9,4 @@ namespace Saxon.Event;
 /// <summary>Makes a filter on a push pipeline (usually a <see cref="ProxyReceiver"/>).</summary>
 /// <param name="next">The next receiver in the pipeline.</param>
 /// <returns>A receiver that sends its events on to <paramref name="next"/>.</returns>
-public delegate IReceiver FilterFactory(IReceiver next);
+internal delegate IReceiver FilterFactory(IReceiver next);

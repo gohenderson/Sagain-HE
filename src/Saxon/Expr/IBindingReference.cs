@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>A reference to a binding (a variable reference), which is fixed up once the binding is known.</summary>
-public interface IBindingReference
+internal interface IBindingReference
 {
     /// <summary>Tells the reference what is known about the variable's value.</summary>
     /// <param name="type">The static type, or null for any.</param>

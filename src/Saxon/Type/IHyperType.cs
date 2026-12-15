@@ -7,7 +7,7 @@
 namespace Saxon.Type;
 
 /// <summary>A type that is both an item type and a schema type, or a union of either.</summary>
-public interface IHyperType
+internal interface IHyperType
 {
     /// <summary>Whether values of the type depend on in-scope namespaces (xs:QName and xs:NOTATION do).</summary>
     bool IsNamespaceSensitive { get; }

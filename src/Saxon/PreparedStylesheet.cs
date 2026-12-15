@@ -25,7 +25,7 @@ namespace Saxon;
 /// <remarks>
 /// Not ported: the output URI resolver.
 /// </remarks>
-public class PreparedStylesheet : Executable
+internal class PreparedStylesheet : Executable
 {
     private Dictionary<string, PreparedStylesheet>? _nextStylesheetCache;
     private Dictionary<StructuredQName, NamedTemplate>? _namedTemplateTable;

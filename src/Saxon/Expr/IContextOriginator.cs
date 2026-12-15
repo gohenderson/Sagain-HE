@@ -11,7 +11,7 @@ namespace Saxon.Expr;
 /// context remembers it as its origin, for diagnostics. A marker interface.
 /// </summary>
 #pragma warning disable CA1040 // A marker interface, as in the Java.
-public interface IContextOriginator
+internal interface IContextOriginator
 {
 }
 #pragma warning restore CA1040

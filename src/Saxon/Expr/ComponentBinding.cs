@@ -12,7 +12,7 @@ namespace Saxon.Expr;
 /// A binding from a reference to a component (such as a call of a named template) to the
 /// component it refers to, held in the referring component's table of bindings.
 /// </summary>
-public class ComponentBinding
+internal class ComponentBinding
 {
     /// <summary>Creates a binding.</summary>
     /// <param name="name">The name of the component referred to.</param>

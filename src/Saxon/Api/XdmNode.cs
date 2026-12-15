@@ -32,7 +32,7 @@ public class XdmNode : XdmItem
 {
     /// <summary>Wraps a node.</summary>
     /// <param name="node">The node.</param>
-    public XdmNode(INodeInfo node)
+    internal XdmNode(INodeInfo node)
         : base(node)
     {
     }
@@ -64,10 +64,10 @@ public class XdmNode : XdmItem
     }
 
     /// <summary>The underlying node.</summary>
-    public new INodeInfo UnderlyingValue => (INodeInfo)base.UnderlyingValue;
+    internal new INodeInfo UnderlyingValue => (INodeInfo)base.UnderlyingValue;
 
     /// <summary>The underlying node.</summary>
-    public INodeInfo UnderlyingNode => UnderlyingValue;
+    internal INodeInfo UnderlyingNode => UnderlyingValue;
 
     /// <summary>
     /// The node's name, or null for a document, text or comment node, or a namespace node for
@@ -236,7 +236,7 @@ public class XdmNode : XdmItem
     public string OuterXml => ToString();
 
     /// <summary>The underlying node: <see cref="UnderlyingNode"/>.</summary>
-    public INodeInfo Implementation => UnderlyingNode;
+    internal INodeInfo Implementation => UnderlyingNode;
 
     /// <summary>The node's base URI, or null.</summary>
     /// <exception cref="InvalidOperationException">The base URI isn't a valid URI.</exception>

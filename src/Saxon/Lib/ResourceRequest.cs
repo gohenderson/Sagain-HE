@@ -10,7 +10,7 @@ using Saxon.Trans;
 namespace Saxon.Lib;
 
 /// <summary>A request for a resource, passed to an <see cref="IResourceResolver"/>.</summary>
-public class ResourceRequest
+internal class ResourceRequest
 {
     /// <summary>The nature of a text file read by <c>unparsed-text()</c>.</summary>
     public const string TextNature = "https://www.iana.org/assignments/media-types/text/plain";

@@ -16,7 +16,7 @@ namespace Saxon.Om;
 /// do better themselves. <c>size()</c> is <see cref="IReadOnlyCollection{T}.Count"/>, and
 /// <c>itemAt(index)</c> the indexer.
 /// </remarks>
-public interface IAttributeMap : IReadOnlyList<AttributeInfo>
+internal interface IAttributeMap : IReadOnlyList<AttributeInfo>
 {
     /// <summary>The attribute with a name, or null if there is none.</summary>
     AttributeInfo? Get(INodeName name);

@@ -23,7 +23,7 @@ namespace Saxon.Expr;
 /// The Java's constructor from an item and an executable makes an <c>XsltController</c> for a
 /// stylesheet; here it always makes a <see cref="Saxon.Controller"/>.
 /// </remarks>
-public class XPathContextMajor : XPathContextMinor
+internal class XPathContextMajor : XPathContextMinor
 {
     /// <summary>A major context for a controller, with an empty stack frame.</summary>
     /// <param name="controller">The controller.</param>

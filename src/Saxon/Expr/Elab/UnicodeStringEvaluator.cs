@@ -11,4 +11,4 @@ namespace Saxon.Expr.Elab;
 /// <summary>Evaluates an expression as a string, or null (Java's functional interface, a delegate here).</summary>
 /// <param name="context">The dynamic context.</param>
 /// <exception cref="Trans.XPathException">A dynamic error.</exception>
-public delegate UnicodeString? UnicodeStringEvaluator(IXPathContext context);
+internal delegate UnicodeString? UnicodeStringEvaluator(IXPathContext context);

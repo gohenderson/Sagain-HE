@@ -35,7 +35,7 @@ namespace Saxon.Trans;
 /// precedence rather than the stylesheet module they come from: the caller reads them from the
 /// module.
 /// </remarks>
-public class SimpleMode : Mode
+internal class SimpleMode : Mode
 {
     private readonly RuleChain _genericRuleChain = new();
     private readonly RuleChain _atomicValueRuleChain = new();

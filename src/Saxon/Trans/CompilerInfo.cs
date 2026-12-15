@@ -27,7 +27,7 @@ namespace Saxon.Trans;
 /// <c>getPreLoadedSchemata</c>), which need Saxon-EE; and <c>importStubFunctionLibrary</c>, which
 /// Saxon-HE's configuration can't do. Just-in-time compilation is Saxon-EE's, so it is off.
 /// </remarks>
-public class CompilerInfo
+internal class CompilerInfo
 {
     /// <summary>Options for a configuration, with its error reporter.</summary>
     public CompilerInfo(Configuration config)

@@ -90,5 +90,5 @@ public class XsltExecutable
     }
 
     /// <summary>The compiled stylesheet.</summary>
-    public PreparedStylesheet UnderlyingCompiledStylesheet => _preparedStylesheet;
+    internal PreparedStylesheet UnderlyingCompiledStylesheet => _preparedStylesheet;
 }

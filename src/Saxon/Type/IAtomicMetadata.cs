@@ -7,7 +7,7 @@
 namespace Saxon.Type;
 
 /// <summary>What an atomic value carries besides its value: its type.</summary>
-public interface IAtomicMetadata
+internal interface IAtomicMetadata
 {
     /// <summary>The atomic type.</summary>
     IAtomicType Type { get; }

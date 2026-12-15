@@ -12,7 +12,7 @@ namespace Saxon.Tree.Iter;
 /// An iterator that can provide another iterator over the same items in reverse order. (Java
 /// <c>ReversibleIterator</c>.)
 /// </summary>
-public interface IReversibleIterator : ISequenceIterator
+internal interface IReversibleIterator : ISequenceIterator
 {
     /// <summary>
     /// A new iterator over the same items, last first. For an axis iterator, it's an axis

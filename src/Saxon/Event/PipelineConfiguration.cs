@@ -18,7 +18,7 @@ namespace Saxon.Event;
 /// Not ported: <c>setUseXsiSchemaLocation</c>, <c>setRecoverFromValidationErrors</c> and
 /// <c>isRecoverFromValidationErrors</c> (schema validation: Saxon-EE).
 /// </remarks>
-public class PipelineConfiguration
+internal class PipelineConfiguration
 {
     private Dictionary<string, object?>? _components;
 

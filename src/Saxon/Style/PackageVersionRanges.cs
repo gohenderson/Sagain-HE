@@ -20,7 +20,7 @@ namespace Saxon.Style;
 /// list of versions, version prefixes (<c>1.*</c>), open ranges (<c>1.2+</c>, <c>to 2</c>) and
 /// ranges (<c>1 to 2.*</c>).
 /// </summary>
-public sealed class PackageVersionRanges
+internal sealed class PackageVersionRanges
 {
     private static readonly NetRegex ToStart = new("^to\\s.*$", RegexOptions.CultureInvariant);
     private static readonly NetRegex ToMiddle = new("^.*\\s?to\\s+.*$", RegexOptions.CultureInvariant);

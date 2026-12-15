@@ -12,7 +12,7 @@ using Saxon.Style;
 namespace Saxon.Trans.Packages;
 
 /// <summary>What an <c>xsl:use-package</c> asks for: a package name and the versions it accepts.</summary>
-public sealed class UsePack
+internal sealed class UsePack
 {
     /// <summary>Makes the request.</summary>
     /// <param name="name">The package's name.</param>

@@ -9,7 +9,7 @@ using Saxon.Trans;
 namespace Saxon.Lib;
 
 /// <summary>Reads the text resources of <c>unparsed-text()</c> and its relatives.</summary>
-public interface IUnparsedTextUriResolver
+internal interface IUnparsedTextUriResolver
 {
     /// <summary>Opens a text resource.</summary>
     /// <param name="absoluteUri">The resource's absolute URI (a string here: the Java passes a <c>java.net.URI</c>).</param>

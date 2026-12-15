@@ -43,7 +43,7 @@ public class DynamicContext
     }
 
     /// <summary>The engine's dynamic context.</summary>
-    public IXPathContext Implementation { get; }
+    internal IXPathContext Implementation { get; }
 
     /// <summary>The processor.</summary>
     public Processor Processor { get; }

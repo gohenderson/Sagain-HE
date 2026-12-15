@@ -31,7 +31,7 @@ namespace Saxon.Expr.Instruct;
 /// of a variable whose evaluation failed, the port records the error with
 /// <see cref="Bindery.SetFailure"/>, and both ways of evaluating the variable rethrow it.
 /// </remarks>
-public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator, Trace.ITraceableComponent
+internal class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator, Trace.ITraceableComponent
 {
     private const int UnusedSlot = -9234;
 

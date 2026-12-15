@@ -14,7 +14,7 @@ namespace Saxon.Functions;
 /// <remarks>
 /// Not ported: <c>setConfiguration</c>. <see cref="IsAvailable"/> takes no schema: Saxon-HE imports none.
 /// </remarks>
-public interface IFunctionLibrary
+internal interface IFunctionLibrary
 {
     /// <summary>Whether the library has a function with this name and arity.</summary>
     /// <param name="symbolicName">The name and arity.</param>

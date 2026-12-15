@@ -25,7 +25,7 @@ namespace Saxon.Serialize;
 /// The destination is an <see cref="IUnicodeWriter"/>, as for <see cref="SerializerFactory"/>
 /// (the Java's <c>Result</c>).
 /// </remarks>
-public class UncommittedSerializer : ProxyReceiver, IAbortable
+internal class UncommittedSerializer : ProxyReceiver, IAbortable
 {
     private readonly IUnicodeWriter _finalResult;
     private readonly SerializationProperties _properties;

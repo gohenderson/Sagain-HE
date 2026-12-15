@@ -188,26 +188,59 @@ get the net48 build, so they need none of net462's extra packages.
 
 ## Public API
 
-The supported API is `Saxon.Api` (`Saxon.Api.Push`, `Saxon.Api.Streams`), the port of the
-Java's s9api, as SaxonCS's is. Everything else is the engine: in the Java it's public, as Java
-has no assembly-level access, but in the port it's `internal`, except for the types the
-signatures of `Saxon.Api` use, which have to be public with it. Those are the extension points
-(`Saxon.Lib`'s resolvers, error reporters, trace listeners and `Source`), the types the
-`Underlying…` and `Implementation` properties give (as in s9api: `Configuration`,
-`XsltController`, `PreparedStylesheet` and so on), and every type their own public members use
-in turn. That's 462 of the 1,499 top-level types that were public before; the other 1,037 (and
-11 nested elaborators whose base is now internal) are `internal`.
+The public API is `Saxon.Api` (`Saxon.Api.Push`, `Saxon.Api.Streams`), the port of the Java's
+s9api in SaxonCS's shape, and five types its signatures use: `Saxon.Lib.Source` and
+`StreamSource` (an input to parse or transform), `Saxon.Lib.Logger` (where `trace()` output
+goes), and `Saxon.Numerics.BigDecimal` with its `RoundingMode` (an `xs:decimal` of any size).
+That's 101 types and 1,873 members. Everything else is the engine: in the Java it's public, as
+Java has no assembly-level access, but in the port it's `internal`, so that a later version of
+Saxon can be ported, whatever it does to the engine's classes, without breaking a user's build.
+
+The engine's types hang together (a receiver has a pipeline configuration, which has a
+`Configuration`, which has everything), so a single public member that gives or takes one of
+them makes some 390 of them public, which is what the first version of this rule did (462
+top-level types). So no public member does:
+
+- The ways into the engine that s9api and SaxonCS have are `internal`: the `Underlying…` and
+  `Implementation` properties, `XdmValue.Wrap` and `Unwrap`, `XdmItem.WrapItem`, the
+  constructors that take the engine's values (`XdmNode(INodeInfo)`, `Processor(Configuration)`
+  and the like), `QName`'s `StructuredQName` and `NamespaceUri` (its `Uri` is a string), and
+  `XdmItem.UnicodeStringValue`.
+- `IDestination` hasn't the Java's `getReceiver`: that's `IReceiverDestination`, internal, which
+  every destination of the library implements, and `AbstractDestination`'s constructor is
+  `private protected`. So an application can't write a destination of its own kind over the
+  engine's receivers, and one that implements `IDestination` itself is refused
+  (`ArgumentException`); `XmlWriterDestination` sends a result to any `XmlWriter` instead. The
+  destinations themselves (`Serializer`, `XdmDestination` and so on) can still be derived from.
+- Where a member has an s9api shape over `Saxon.Lib` and a SaxonCS shape over `Saxon.Api`, the
+  SaxonCS one is the public one: the `ResourceResolver`, `XQueryResolver`, `CollectionFinder`,
+  `ErrorReporter` and `ResultDocumentHandler` delegates, `Saxon.Api.ExtensionFunctionDefinition`
+  and `IExtensionFunction`, `Saxon.Api.Feature` and `FeatureKeys`, `Error` and `Location`, and
+  `Serializer`'s properties and character maps by `QName`. Their s9api twins are `internal`:
+  the `ResourceResolver` (`IResourceResolver`), `UnparsedTextResolver` and `ModuleUriResolver`
+  properties, `SetErrorList` and `SetWarningHandler(IErrorReporter)`,
+  `RegisterExtensionFunction(Lib.ExtensionFunctionDefinition)`,
+  `RegisterCollection(string, IResourceCollection)`, `Feature<T>`, `OutputProperties`,
+  `Serializer.SetCharacterMap(CharacterMapIndex)`, `XsltPackage.PackageVersion` (`Version` is
+  the string), and `IXmlProcessingError` and `ILocation` themselves.
+- Two things have no public form at all: a trace listener (`TraceListener` on a transformer or
+  query evaluator; `sagain`'s `-T` and `-TP` still trace), and a configuration feature whose
+  value is an object of the engine's (or the name of a class to load that implements one of
+  its interfaces).
 
 - Saxon.Tests, the conformance drivers (Saxon.Qt3, Saxon.Xslt30) and the command line tool
   (`sagain`) see the internals (`InternalsVisibleTo`). The benchmarks use only the public API.
 - The public API is checked at build time by `Microsoft.CodeAnalysis.PublicApiAnalyzers`: a
   public member added (RS0016) or removed (RS0017) fails the build until
   `src/Saxon/PublicAPI.Unshipped.txt` says so (BUILDING.md). A release moves the unshipped
-  lines to `PublicAPI.Shipped.txt` (RELEASING.md). The API is the same on every target.
-- `AbstractDestination`'s constructor is `protected`, as the Java's is public, so that a new
-  kind of destination can derive from it; the port's was `private protected`.
-- Making a type public again, when a user needs it, is an API addition: change `internal` to
-  `public`, and add the lines the analyzer asks for.
+  lines to `PublicAPI.Shipped.txt` (RELEASING.md). 13.1.0-alpha.1 shipped the first version of
+  the rule, engine types and all, so until the next release the unshipped file is mostly
+  `*REMOVED*` lines: what that alpha had and this API hasn't. The API is the same on every
+  target. `PublicApiTests` checks the rule itself: every public type is in `Saxon.Api` or is one
+  of the five above.
+- Making a member or a type public again, when a user needs it, is an API addition: change
+  `internal` to `public`, and add the lines the analyzer asks for. If its signature uses an
+  engine type, give it a `Saxon.Api` shape first, or that type and all it leads to come with it.
 
 ## Strings: code points, not UTF-16
 
@@ -1121,7 +1154,8 @@ Shape (idiomatic .NET, same behaviour):
   (`exportAttributes`) is, for `explain` (see "Explain").
 - `math:` uses `System.Math`, which may differ from `java.lang.Math` in the last bit for some
   arguments (Java allows its own `Math` that much latitude too). `normalize-unicode()` uses
-  `string.Normalize`, whose Unicode version is the platform's. `encode-for-uri()` and
+  `JavaNormalizer`, which has the JDK's Unicode data (see "`java.text`: Java's collator and
+  normalizer"). `encode-for-uri()` and
   `iri-to-uri()` encode with `Encoding.UTF8`.
 - `upper-case()` and `lower-case()` don't port the Java's `elaborateForString`, which uses
   Java's locale-sensitive `String.toUpperCase()`; as in Saxonica's .NET build, it goes through
@@ -1582,31 +1616,37 @@ point, HTML ASCII case-insensitive and Unicode case-insensitive collations, Saxo
 
 Differences:
 
-- The Java builds Saxon's and the UCA collations on `java.text.RuleBasedCollator`; .NET has
-  no such class, so they use a culture's `CompareInfo` (`CompareInfoCollator`, standing for
-  `SimpleCollation` and `RuleBasedSubstringMatcher`; `UcaCollator` for
-  `UcaCollatorUsingJava`). That is ICU's ordering on .NET 5 and later and Windows NLS on .NET
-  Framework, so strings can sort differently from the Java's in places (punctuation,
-  ignorable characters, some scripts), and collation keys have different bytes. The
-  strengths map to `CompareOptions`: primary ignores case, accents, kana type and width;
-  secondary ignores case, kana type and width; tertiary is `None`; identical is `None` with
-  ties broken by code point. With no `lang`, the ordering is the invariant culture's, where
-  the Java takes the JVM's default locale; an unknown language also falls back to it, as
-  Java's falls back to the root locale.
-- Substring matching (`contains` and the rest) uses `CompareInfo.IndexOf`, `IsPrefix` and
-  `IsSuffix` instead of walking collation elements; at identical strength it is ordinal.
-  Offsets are converted to code points, which the Java doesn't do (it uses a `String`'s
-  offsets as code point offsets).
-- Saxon's collation URIs: `class` (a Java class) and `rules` (`RuleBasedCollator` rules) are
-  errors, and `decomposition` is checked but has no effect (.NET's orderings normalize).
-  The UCA URIs take `fallback`, `lang`, `strength` and `numeric`, and accept and ignore the
-  other parameters, as the Java does.
+- The Java builds Saxon's and the UCA collations on `java.text.RuleBasedCollator`, which .NET
+  doesn't have, and a culture's `CompareInfo` orders differently (it is ICU's ordering on .NET
+  5 and later, Windows NLS on .NET Framework, and plain code points in invariant-globalization
+  mode). So the port supplies Java's: `Saxon.JavaText` (see "`java.text`: Java's collator and
+  normalizer" below) holds `RuleBasedCollator` with the JDK's rules for each locale, and
+  `SimpleCollation`, `RuleBasedSubstringMatcher`, `UcaCollator` (for `UcaCollatorUsingJava`)
+  and `CollationFactory` (for `JavaCollationFactory`) are ported over it as written. Strings
+  compare, sort and match as they do in Saxon on Java 21, on every .NET target, operating
+  system and globalization mode, and collation keys have Java's bytes.
+- With no `lang`, the Java takes the JVM's default locale; the port takes the JDK's root
+  rules, which is what a JVM in a locale with no rules of its own (en-US, say) uses.
+- Saxon's collation URIs: `class` (a Java class to load) is an error. `rules` is ported.
+- Rules that crash the JDK are invalid rules in the port: a rule string that ends inside a
+  quotation (`StringIndexOutOfBoundsException` from `PatternEntry.Parser`), and rules where a
+  character outside the BMP is followed by an odd number of characters below U+00C0 when the
+  collator decomposes (`ArrayIndexOutOfBoundsException` from
+  `NormalizerImpl.canonicalDecomposeWithSingleQuotation`, which steps through the rules by
+  the width of the character before). Saxon doesn't catch either, so the Java fails with the raw exception; the port
+  reports "Invalid collation rules". Everything else about such rules (the same stepping,
+  where it doesn't crash) is kept, because it changes the order the rules give.
+- `CollationElementMatcher` holds the element-by-element matching that
+  `RuleBasedSubstringMatcher` and `UcaCollatorUsingJava` each have a copy of.
 - `CollationMatchKey` holds a sort key's bytes rather than a `java.text.CollationKey`.
+- `AlphanumericCollator` reads a run of any Unicode decimal digits as a number, as the Java's
+  `BigInteger` does (the port once took ASCII digits only and failed on the others).
 
 Checked against the Java: the "Collations" section of `XPathReference.inputs.txt`, which
 calls each string function with the HTML and Unicode case-insensitive collations, the
 alphanumeric collations, and UCA and Saxon collation URIs with each parameter and wrong
-values; `CollationTests` checks what the reference answers can't (the cultures' orderings).
+values; and `JavaTextReference` (below), which compares and takes keys of some 700 strings
+under each locale, strength, decomposition, rule set and collation URI.
 
 Java bugs not kept (each has a test in `CollationTests`, and each was checked against the Java
 reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
@@ -1620,6 +1660,61 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `Configuration.getCollation` makes an alphanumeric collation over an unknown base collation
   as a collation over null, which throws `NullPointerException` when used; the port treats the
   URI as unknown (FOCH0002).
+- `RuleBasedSubstringMatcher.substringBefore` and `substringAfter`, and the same two in
+  `UcaCollatorUsingJava`, use offsets in a Java `String` (UTF-16) as code point offsets, so
+  after a character outside the BMP they cut in the wrong place or throw
+  `IndexOutOfBoundsException`; the port converts the offsets.
+- `RuleBasedSubstringMatcher.collationContains` (and `UcaCollatorUsingJava`'s copy) never ends
+  with a collator that decomposes, when a partial match is followed by a character with a
+  decomposition: it goes back to an offset that isn't past the last one. The port goes back as
+  the Java does while the offsets grow, and otherwise steps on by one element, so it always
+  ends.
+
+### `java.text`: Java's collator and normalizer
+
+`Saxon.JavaText` (`src/Saxon/JavaText/`, all internal) is the part of Java's own library that
+Saxon's answers depend on and .NET has no equal of. It is not Saxon code, so the files say
+"New in the port" and name the OpenJDK 21 file each is ported from.
+
+- **The collator.** `RuleBasedCollator` (with `Collator` and `RuleBasedCollationKey`),
+  `RBCollationTables` and its builder, `MergeCollation`, `PatternEntry`, `EntryPair`,
+  `CollationElementIterator`, `UCompactIntArray` and `CollatorProvider` are ported from OpenJDK
+  21's `java.text`, `sun.text` and `sun.util.locale.provider`, class for class. The JDK's
+  rules (the root rules and those of each locale that has some, from
+  `sun.text.resources.CollationData` and its bundles) are the embedded resource
+  `Data/collation-rules.txt`.
+- **The normalizer.** `JavaNormalizer` is NFC, NFD, NFKC and NFKD over the JDK's own Unicode
+  data (Unicode 15.0 in Java 21), the embedded resource `Data/normalization.txt`. It is written
+  for the port from the Unicode standard's algorithm (UAX #15), not ported from the JDK's
+  ICU4J-derived code, and checked against `java.text.Normalizer` for every code point.
+  `normalize-unicode()`, the serializer's `normalization-form`, the URI escaping of HTML and
+  XHTML output and `JavaUri` use it instead of `string.Normalize`, whose Unicode version is the
+  platform's and which doesn't normalize at all in invariant-globalization mode.
+  `NormalizerBase` and `RuleDecomposer` are the two pieces of the JDK's code the collator
+  needs with it.
+- **The data is generated, not written.** `tools/reference/JavaTextData.java` reads both
+  resources out of a JDK 21 (BUILDING.md, "Java's collation and normalization data"); CI runs
+  it and fails if the committed files differ.
+- **Licence.** The OpenJDK-derived files and the two data files are under the GNU General
+  Public License version 2 with the Classpath exception, not the MPL; each keeps Oracle's
+  header, and `src/Saxon/JavaText/LICENSE-OpenJDK.txt` is the licence. The Classpath exception
+  lets the library be used from code under any licence. README.md ("License") says so.
+- **What isn't ported.** `CollationElementIterator.previous()` and `getMaxExpansion()`, which
+  Saxon doesn't call; `Collator`'s other subclasses and its service providers; locale
+  extensions. Locales are looked up as the JDK's provider does for Saxon's `new
+  Locale(language, country)`: the language and country, then the language, then the root, with
+  Java's old codes (`iw`, `in`, `ji`) for `he`, `id` and `yi`.
+- **Java's quirks are kept**, since they decide the order: `UCompactIntArray`'s plane mask,
+  the reversal of surrogate pairs in French secondary ordering, the collator made from rules
+  decomposing by default where one made for a locale doesn't.
+
+Checked against the Java: `JavaTextReference` (`tools/reference/JavaTextReference.java`,
+`tests/Saxon.Tests/JavaText/`) has some 11,000 answers from Java 21: all four normalization
+forms of every code point in planes 0 to 2 and 14 (hashed by block) and of test strings;
+comparisons and collation keys of some 700 strings under 63 locales at each strength and
+decomposition; 31 rule sets, with the messages of the invalid ones; 81 Saxon and UCA collation
+URIs; and `contains`, `starts-with`, `ends-with`, `substring-before` and `substring-after`
+under them. The .NET tests are also run in invariant-globalization mode in CI.
 
 ### `net.sf.saxon.ma.map` and `ma.trie`: maps
 
@@ -2992,7 +3087,9 @@ Differences:
     `IEnumerable` and `Predicate<T>`; s9api's own (`Step<T>`, `XdmStream`) stay in
     `Saxon.Api.Streams`, and code that imports both namespaces names one of them in full.
   - SaxonCS's `Implementation` and `Unwrap()` give the port's own engine objects (`INodeInfo`,
-    `IGroundedValue`), as the `Underlying...` properties do.
+    `IGroundedValue`), as the `Underlying...` properties do. They're `internal`, with every
+    other member below that gives or takes an engine type ("Public API", above): the library's
+    own code, its tests and `sagain` use them.
 - Java types become .NET ones: `java.time` values are `DateTimeOffset` and `DateTime`,
   `java.net.URI` is `System.Uri`, `File` is `FileInfo`, `Writer` and `OutputStream` are
   `TextWriter` and `Stream`, `Properties` are `OutputProperties`, `Comparator<String>` is

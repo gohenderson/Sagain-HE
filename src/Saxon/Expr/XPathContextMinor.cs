@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// multithreading, Saxon-EE). The Java's cached <c>last()</c>, a <c>LastValue</c>, is an
 /// <c>int?</c> here (Java override not needed: <c>LastValue</c>, a nullable int does it).
 /// </remarks>
-public class XPathContextMinor : IXPathContext
+internal class XPathContextMinor : IXPathContext
 {
     private Controller? _controller;
     private IFocusIterator? _currentIterator;

@@ -19,7 +19,7 @@ namespace Saxon.Pattern.NodeTest;
 /// <see cref="ExplainMismatch"/> takes no <c>TypeHierarchy</c> (none of the node tests here use
 /// it) and returns null where the Java returns an empty <c>Optional</c>.
 /// </remarks>
-public interface INodeTest : INodePredicate
+internal interface INodeTest : INodePredicate
 {
     /// <summary>The default priority of a template rule whose pattern is this test alone.</summary>
     double DefaultPriority { get; }

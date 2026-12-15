@@ -26,7 +26,7 @@ namespace Saxon.Value;
 /// the classes of those names.
 /// </remarks>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java; operators would suggest an ordering that NaN and mixed types don't have.")]
-public abstract class NumericValue : AtomicValue, IXPathComparable, IAtomicMatchKey
+internal abstract class NumericValue : AtomicValue, IXPathComparable, IAtomicMatchKey
 {
     /// <summary>Creates a numeric value with the given type.</summary>
     protected NumericValue(IAtomicMetadata typeLabel)

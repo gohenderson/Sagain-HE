@@ -10,7 +10,7 @@ namespace Saxon.Serialize.CharCode;
 /// The characters an output encoding can represent; the serializer writes any other character
 /// as a character reference.
 /// </summary>
-public interface ICharacterSet
+internal interface ICharacterSet
 {
     /// <summary>Whether the encoding can represent a character.</summary>
     /// <param name="ch">The code point.</param>

@@ -14,7 +14,7 @@ namespace Saxon.Om;
 /// A namespace URI, interned: there's only one <see cref="NamespaceUri"/> for each URI, so they
 /// can be compared with <c>==</c>.
 /// </summary>
-public sealed class NamespaceUri
+internal sealed class NamespaceUri
 {
     // Declared before the constants below, which use it while the class initializes.
     private static readonly ConcurrentDictionary<string, NamespaceUri> StringToNamespaceUri = new();

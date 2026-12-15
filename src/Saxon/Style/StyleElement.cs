@@ -39,7 +39,7 @@ namespace Saxon.Style;
 /// processing (no schema can be imported, so a type name outside the XML Schema namespace is an
 /// error).
 /// </remarks>
-public abstract class StyleElement : ElementImpl
+internal abstract class StyleElement : ElementImpl
 {
     /// <summary>The namespaces of extension instructions declared on this element, or null.</summary>
     protected NamespaceUri[]? ExtensionNamespaces { get; set; }

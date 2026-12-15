@@ -15,7 +15,7 @@ namespace Saxon.Om;
 /// the DOM wrapper uses), <c>getAnnotations</c> (in Saxon-HE the only annotation handler accepts every
 /// assertion in a function test, and <c>fn:function-annotations</c> is XPath 4.0's).
 /// </remarks>
-public interface IFunctionItem : IItem, ICallable
+internal interface IFunctionItem : IItem, ICallable
 {
     /// <summary>Writes the function item to an expression presenter, as part of an exported
     /// expression tree.</summary>

@@ -16,7 +16,7 @@ namespace Saxon.Om;
 /// the base class's methods (which return one too, typed as <see cref="NamespaceMap"/>) because
 /// .NET Framework has no covariant return types.
 /// </remarks>
-public class NamespaceDeltaMap : NamespaceMap
+internal class NamespaceDeltaMap : NamespaceMap
 {
     /// <summary>The delta map with no bindings. (Java <c>emptyMap()</c>.)</summary>
     public static new NamespaceDeltaMap Empty { get; } = new();

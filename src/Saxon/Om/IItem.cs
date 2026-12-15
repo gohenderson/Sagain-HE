@@ -15,7 +15,7 @@ namespace Saxon.Om;
 /// the item itself, its length is 1, and so on) are implemented by each class. Not ported:
 /// <c>isStreamed()</c> (streaming isn't in Saxon-HE).
 /// </remarks>
-public interface IItem : IGroundedValue
+internal interface IItem : IGroundedValue
 {
     /// <summary>The genre of the item: atomic value, node, function and so on.</summary>
     Genre Genre { get; }

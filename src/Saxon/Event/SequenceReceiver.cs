@@ -19,7 +19,7 @@ namespace Saxon.Event;
 /// JNodes (XPath 4.0's nodes in JSON trees) aren't ported, so <see cref="Decompose"/> passes
 /// over one, where the Java appends its content.
 /// </remarks>
-public abstract class SequenceReceiver : IReceiver
+internal abstract class SequenceReceiver : IReceiver
 {
     /// <summary>A receiver for a pipeline.</summary>
     /// <param name="pipe">The pipeline.</param>

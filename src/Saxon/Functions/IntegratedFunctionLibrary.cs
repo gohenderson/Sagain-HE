@@ -12,7 +12,7 @@ using Saxon.Trans;
 namespace Saxon.Functions;
 
 /// <summary>The library of integrated extension functions registered with a configuration.</summary>
-public class IntegratedFunctionLibrary : IFunctionLibrary
+internal class IntegratedFunctionLibrary : IFunctionLibrary
 {
     private Dictionary<StructuredQName, ExtensionFunctionDefinition> _functions = [];
 

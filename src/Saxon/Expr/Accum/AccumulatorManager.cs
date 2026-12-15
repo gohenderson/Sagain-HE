@@ -21,7 +21,7 @@ namespace Saxon.Expr.Accum;
 /// The Java's weak hash maps are <see cref="ConditionalWeakTable{TKey, TValue}"/>s, which keep
 /// an entry while its document lives.
 /// </remarks>
-public class AccumulatorManager
+internal class AccumulatorManager
 {
     private readonly ConditionalWeakTable<ITreeInfo, Dictionary<Accumulator, IAccumulatorData>> _accumulatorDataIndex = new();
     private readonly ConditionalWeakTable<ITreeInfo, ApplicableSet> _applicableAccumulators = new();

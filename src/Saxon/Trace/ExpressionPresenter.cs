@@ -34,7 +34,7 @@ namespace Saxon.Trace;
 /// the output ends with the checksum and digest that SEF loading checks
 /// (<see cref="CheckSumFilter"/>).</para>
 /// </remarks>
-public class ExpressionPresenter
+internal class ExpressionPresenter
 {
     private Configuration _config = null!;
     private IReceiver _receiver = null!;

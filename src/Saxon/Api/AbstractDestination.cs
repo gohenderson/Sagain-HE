@@ -10,10 +10,10 @@ using Saxon.Serialize;
 namespace Saxon.Api;
 
 /// <summary>The base of the destinations: it keeps the base URI and the close listeners.</summary>
-public abstract class AbstractDestination : IDestination
+public abstract class AbstractDestination : IReceiverDestination
 {
-    /// <summary>Makes a destination, as the base of a new kind of destination.</summary>
-    protected AbstractDestination()
+    /// <summary>Makes a destination.</summary>
+    private protected AbstractDestination()
     {
         Helper = new DestinationHelper(this);
     }
@@ -29,8 +29,11 @@ public abstract class AbstractDestination : IDestination
     /// <inheritdoc/>
     public virtual void CloseAndNotify() => Helper.CloseAndNotify();
 
-    /// <inheritdoc/>
-    public abstract IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties);
+    /// <inheritdoc cref="IReceiverDestination.GetReceiver"/>
+    internal abstract IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties);
+
+    IReceiver IReceiverDestination.GetReceiver(PipelineConfiguration pipe, SerializationProperties properties) =>
+        GetReceiver(pipe, properties);
 
     /// <inheritdoc/>
     public abstract void Close();

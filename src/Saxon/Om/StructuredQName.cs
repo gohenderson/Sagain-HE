@@ -14,7 +14,7 @@ namespace Saxon.Om;
 /// if their namespace URIs and local parts are; the prefix only matters to
 /// <see cref="IsIdentical"/>.
 /// </summary>
-public class StructuredQName : IIdentityComparable, IEquatable<StructuredQName>
+internal class StructuredQName : IIdentityComparable, IEquatable<StructuredQName>
 {
     private readonly string _local;
     private int _cachedHashCode = -1;

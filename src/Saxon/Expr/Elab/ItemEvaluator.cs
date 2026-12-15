@@ -11,4 +11,4 @@ namespace Saxon.Expr.Elab;
 /// <summary>Evaluates an expression as one item, or null for an empty sequence (Java's functional interface, a delegate here).</summary>
 /// <param name="context">The dynamic context.</param>
 /// <exception cref="Trans.XPathException">A dynamic error.</exception>
-public delegate IItem? ItemEvaluator(IXPathContext context);
+internal delegate IItem? ItemEvaluator(IXPathContext context);

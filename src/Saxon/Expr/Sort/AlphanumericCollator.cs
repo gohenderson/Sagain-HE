@@ -60,8 +60,8 @@ internal sealed class AlphanumericCollator : IStringCollator
             var numeric2 = iter2.IsMatching;
             if (numeric1 && numeric2)
             {
-                var n1 = BigInteger.Parse(sv1.StringValue, CultureInfo.InvariantCulture);
-                var n2 = BigInteger.Parse(sv2.StringValue, CultureInfo.InvariantCulture);
+                var n1 = ParseDigits(sv1.StringValue);
+                var n2 = ParseDigits(sv2.StringValue);
                 var c = n1.CompareTo(n2);
                 if (c != 0)
                 {
@@ -80,6 +80,23 @@ internal sealed class AlphanumericCollator : IStringCollator
             }
             // otherwise, the substrings are equal: move on to the next part of the string
         }
+    }
+
+    // Java's new BigInteger(String), which reads any Unicode decimal digits of the Basic
+    // Multilingual Plane (as the pattern \d+ matches them), not only ASCII ones.
+    private static BigInteger ParseDigits(string digits)
+    {
+        var ascii = new char[digits.Length];
+        for (var i = 0; i < digits.Length; i++)
+        {
+            var value = CharUnicodeInfo.GetDecimalDigitValue(digits[i]);
+            if (value < 0)
+            {
+                throw new FormatException("For input string: \"" + digits + "\"");
+            }
+            ascii[i] = (char)('0' + value);
+        }
+        return BigInteger.Parse(new string(ascii), CultureInfo.InvariantCulture);
     }
 
     /// <inheritdoc/>
@@ -103,7 +120,7 @@ internal sealed class AlphanumericCollator : IStringCollator
             if (iter.IsMatching)
             {
                 // numeric part
-                var n = BigInteger.Parse(sv.StringValue, CultureInfo.InvariantCulture);
+                var n = ParseDigits(sv.StringValue);
                 var bin = JavaNumbers.ToByteArray(n);
                 // Assume max length of numeric part 255
                 baos.WriteByte(0); // separator from previous alpha part

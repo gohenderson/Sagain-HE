@@ -16,7 +16,7 @@ namespace Saxon.Om;
 /// <remarks>
 /// The Java's <c>discardIndexes</c> comes with XSLT keys.
 /// </remarks>
-public sealed class DocumentPool
+internal sealed class DocumentPool
 {
     private readonly object _lock = new();
     private readonly Dictionary<DocumentKey, ITreeInfo> _documentNameMap = new(10);

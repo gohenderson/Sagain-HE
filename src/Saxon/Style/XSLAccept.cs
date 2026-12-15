@@ -13,7 +13,7 @@ using Saxon.Trans;
 namespace Saxon.Style;
 
 /// <summary>An <c>xsl:accept</c> element, in an <c>xsl:use-package</c>.</summary>
-public class XSLAccept : XSLAcceptExpose
+internal class XSLAccept : XSLAcceptExpose
 {
     /// <inheritdoc/>
     public override void Validate(ComponentDeclaration? decl)

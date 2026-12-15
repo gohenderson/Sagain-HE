@@ -15,7 +15,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Accum;
 
 /// <summary>An XSLT 3.0 accumulator (<c>xsl:accumulator</c>): its initial value and its rules.</summary>
-public class Accumulator : Actor
+internal class Accumulator : Actor
 {
     /// <summary>An accumulator with no rules yet.</summary>
     public Accumulator()

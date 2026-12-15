@@ -7,7 +7,7 @@
 namespace Saxon.Trans.Rules;
 
 /// <summary>A linked list of the rules for one kind of item, in descending order of rank.</summary>
-public class RuleChain
+internal class RuleChain
 {
     /// <summary>Creates an empty chain.</summary>
     public RuleChain()

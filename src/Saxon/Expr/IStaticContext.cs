@@ -23,7 +23,7 @@ namespace Saxon.Expr;
 /// prolog (<see cref="Sxpath.AbstractStaticContext"/> and the query module) rather than here
 /// (Java override not needed: <c>declarePrologNamespace</c>, on the implementations).
 /// </remarks>
-public interface IStaticContext
+internal interface IStaticContext
 {
     /// <summary>The configuration.</summary>
     Configuration Configuration { get; }

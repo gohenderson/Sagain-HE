@@ -65,7 +65,7 @@ public class SaxonApiException : Exception
     public string InnerMessage => InnerException!.Message;
 
     /// <summary>The underlying error, if it's an <see cref="XPathException"/>.</summary>
-    public XPathException? UnderlyingException => InnerException as XPathException;
+    internal XPathException? UnderlyingException => InnerException as XPathException;
 
     /// <summary>Whether the error is a type error.</summary>
     public bool IsTypeError => InnerException is XPathException { IsTypeError: true };

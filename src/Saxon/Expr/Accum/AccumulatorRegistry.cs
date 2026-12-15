@@ -14,7 +14,7 @@ using Saxon.Value;
 namespace Saxon.Expr.Accum;
 
 /// <summary>The accumulators declared in a package, by name.</summary>
-public class AccumulatorRegistry
+internal class AccumulatorRegistry
 {
     /// <summary>The accumulators, by name.</summary>
     protected ConcurrentDictionary<StructuredQName, Accumulator> AccumulatorsByName { get; } = new();

@@ -20,7 +20,7 @@ namespace Saxon.Lib;
 /// <see cref="UriChecker"/> (Java <c>setURIChecker</c>, which has no getter) and
 /// <see cref="AllowYearZero"/> (Java <c>isAllowYearZero</c>).</para>
 /// </remarks>
-public class ConversionRules
+internal class ConversionRules
 {
     /// <summary>
     /// The default rules, which since Saxon 9.9 are XSD 1.1's (year zero allowed in dates, "+INF"

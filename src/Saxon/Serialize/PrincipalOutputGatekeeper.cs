@@ -19,7 +19,7 @@ namespace Saxon.Serialize;
 /// write secondary results, to make sure it's written either by the principal result or by
 /// one <c>xsl:result-document</c> with the base output URI, but not both (XTDE1490).
 /// </summary>
-public class PrincipalOutputGatekeeper : ProxyReceiver
+internal class PrincipalOutputGatekeeper : ProxyReceiver
 {
     private readonly XsltController _controller;
     private bool _usedAsPrimaryResult;

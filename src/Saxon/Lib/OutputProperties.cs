@@ -14,7 +14,7 @@ namespace Saxon.Lib;
 /// Names are Saxon's: a standard parameter by its local name, and others in Clark notation,
 /// such as <c>{http://saxon.sf.net/}indent-spaces</c> (see <see cref="SaxonOutputKeys"/>).
 /// </remarks>
-public sealed class OutputProperties
+internal sealed class OutputProperties
 {
     private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
     private readonly OutputProperties? _defaults;

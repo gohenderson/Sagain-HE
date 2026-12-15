@@ -14,7 +14,7 @@ namespace Saxon.Functions;
 
 /// <summary>A function item whose implementation is a delegate (Java's <c>CallableDelegate.Lambda</c>).</summary>
 /// <remarks>Not ported: annotations and tags.</remarks>
-public class CallableFunction : AbstractFunction
+internal class CallableFunction : AbstractFunction
 {
     private readonly Func<IXPathContext, ISequence[], ISequence> _callable;
     private readonly SymbolicName.F _name;

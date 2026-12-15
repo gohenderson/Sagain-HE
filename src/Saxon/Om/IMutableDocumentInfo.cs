@@ -10,7 +10,7 @@ namespace Saxon.Om;
 /// The document of a tree that can be changed: its indexes can be dropped after a change.
 /// (Java <c>MutableDocumentInfo</c>.)
 /// </summary>
-public interface IMutableDocumentInfo
+internal interface IMutableDocumentInfo
 {
     /// <summary>Drops the indexes (of IDs and of elements by name), to be rebuilt when next needed.</summary>
     void ResetIndexes();

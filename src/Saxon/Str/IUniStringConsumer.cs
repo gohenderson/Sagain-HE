@@ -17,7 +17,7 @@ namespace Saxon.Str;
 /// has no default interface methods, so <see cref="AbstractUniStringConsumer"/> has them, as in
 /// Saxonica's own C#.
 /// </remarks>
-public interface IUniStringConsumer
+internal interface IUniStringConsumer
 {
     /// <summary>Starts the string; called before the first <see cref="Accept"/>.</summary>
     void Open();

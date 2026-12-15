@@ -31,7 +31,7 @@ namespace Saxon.Trans;
 /// document pool's) user data, to the same effect. An index that can't be shared (the key uses
 /// global variables or other components) is held by the <see cref="Controller"/>.</para>
 /// </remarks>
-public class KeyManager
+internal class KeyManager
 {
     private readonly PackageData _packageData;
     private readonly Dictionary<StructuredQName, KeyDefinitionSet> _keyDefinitions = new(10);

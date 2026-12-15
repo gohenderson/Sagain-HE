@@ -12,7 +12,7 @@ namespace Saxon.Type;
 /// Answers how item types relate (whether one is a subtype of another), and caches the
 /// answers. There is one for each <see cref="Configuration"/>.
 /// </summary>
-public class TypeHierarchy
+internal class TypeHierarchy
 {
     private readonly ConcurrentDictionary<(IItemType, IItemType), Affinity> map = new();
 

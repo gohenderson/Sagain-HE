@@ -16,7 +16,7 @@ namespace Saxon.Lib;
 /// <see cref="Trans.XsltController.ResultDocumentResolver"/>; the default is
 /// <see cref="StandardResultDocumentResolver"/>.
 /// </summary>
-public interface IResultDocumentResolver
+internal interface IResultDocumentResolver
 {
     /// <summary>A receiver for a secondary result, to be opened, written and closed by the caller.</summary>
     /// <param name="context">The dynamic context.</param>

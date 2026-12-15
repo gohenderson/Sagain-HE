@@ -10,7 +10,7 @@ namespace Saxon.Trace;
 
 /// <summary>A component whose body can be wrapped for tracing: a template, function, global
 /// variable, accumulator rule or query.</summary>
-public interface ITraceableComponent : ITraceable
+internal interface ITraceableComponent : ITraceable
 {
     /// <summary>The component's body.</summary>
     Expression? Body { get; set; }

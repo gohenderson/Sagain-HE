@@ -21,7 +21,7 @@ namespace Saxon.Serialize;
 /// The Java's <c>setEscapeNonAscii</c>, which does nothing, isn't ported. The configuration's XML version is always 1.0 here (XML 1.1 isn't supported), so a
 /// <c>version</c> parameter left out is 1.0.
 /// </remarks>
-public class XmlEmitter : Emitter
+internal class XmlEmitter : Emitter
 {
     // lookup tables for special characters in text, in attributes, and in attributes
     // delimited by single quotes

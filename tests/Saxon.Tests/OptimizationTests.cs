@@ -53,14 +53,15 @@ public class OptimizationTests
     }
 
     [Theory]
-    [InlineData(OperatorSymbol.FEQ, 3, true)]
-    [InlineData(OperatorSymbol.FNE, 3, false)]
-    [InlineData(OperatorSymbol.FLT, 4, true)]
-    [InlineData(OperatorSymbol.FGE, 4, false)]
-    [InlineData(OperatorSymbol.FGT, 2, true)]
-    [InlineData(OperatorSymbol.FLE, 2, false)]
-    public void AnIntegerComparisonGivesTheValueComparisonsAnswer(OperatorSymbol op, long comparand, bool expected)
+    [InlineData((int)OperatorSymbol.FEQ, 3, true)]
+    [InlineData((int)OperatorSymbol.FNE, 3, false)]
+    [InlineData((int)OperatorSymbol.FLT, 4, true)]
+    [InlineData((int)OperatorSymbol.FGE, 4, false)]
+    [InlineData((int)OperatorSymbol.FGT, 2, true)]
+    [InlineData((int)OperatorSymbol.FLE, 2, false)]
+    public void AnIntegerComparisonGivesTheValueComparisonsAnswer(int symbol, long comparand, bool expected)
     {
+        var op = (OperatorSymbol)symbol; // an int, as the enum is internal and the test is public
         // Java CompareToIntegerConstant.effectiveBooleanValue and each branch of its elaborator.
         var context = Context();
         foreach (var operand in new IGroundedValue[]
@@ -158,14 +159,15 @@ public class OptimizationTests
     }
 
     [Theory]
-    [InlineData(OperatorSymbol.FEQ, "b", true)]
-    [InlineData(OperatorSymbol.FNE, "b", false)]
-    [InlineData(OperatorSymbol.FLT, "c", true)]
-    [InlineData(OperatorSymbol.FGT, "a", true)]
-    [InlineData(OperatorSymbol.FLE, "a", false)]
-    [InlineData(OperatorSymbol.FGE, "c", false)]
-    public void AStringComparisonUsesCodepoints(OperatorSymbol op, string comparand, bool expected)
+    [InlineData((int)OperatorSymbol.FEQ, "b", true)]
+    [InlineData((int)OperatorSymbol.FNE, "b", false)]
+    [InlineData((int)OperatorSymbol.FLT, "c", true)]
+    [InlineData((int)OperatorSymbol.FGT, "a", true)]
+    [InlineData((int)OperatorSymbol.FLE, "a", false)]
+    [InlineData((int)OperatorSymbol.FGE, "c", false)]
+    public void AStringComparisonUsesCodepoints(int symbol, string comparand, bool expected)
     {
+        var op = (OperatorSymbol)symbol;
         // Java CompareToStringConstant.effectiveBooleanValue and its elaborator.
         var context = Context();
         var c = Rsc(new CompareToStringConstant(Lit(new StringValue("b")), op, StringView.Tidy(comparand)));

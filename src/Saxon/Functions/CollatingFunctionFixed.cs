@@ -22,7 +22,7 @@ namespace Saxon.Functions;
 /// Only the Unicode code point collation is available so far, so any other collation name
 /// gives FOCH0002, also when a loaded SEF file names one (<see cref="ImportAttributes"/>).
 /// </remarks>
-public abstract class CollatingFunctionFixed : SystemFunction, IStatefulSystemFunction
+internal abstract class CollatingFunctionFixed : SystemFunction, IStatefulSystemFunction
 {
     private string? _collationName;
     private IAtomicComparer? _atomicComparer;
@@ -78,9 +78,16 @@ public abstract class CollatingFunctionFixed : SystemFunction, IStatefulSystemFu
         {
             throw new XPathException("Unknown collation " + _collationName, "FOCH0002");
         }
-        if (IsSubstringMatchingFunction && StringCollator is not ISubstringMatcher)
+        if (IsSubstringMatchingFunction)
         {
-            // (Java first takes a SimpleCollation's substring matcher; there are no such collations yet.)
+            if (StringCollator is SimpleCollation simple)
+            {
+                StringCollator = simple.SubstringMatcher;
+            }
+            if (StringCollator is ISubstringMatcher)
+            {
+                return;
+            }
             throw new XPathException("The collation requested for " + FunctionName.DisplayName +
                                      " does not support substring matching", "FOCH0004");
         }

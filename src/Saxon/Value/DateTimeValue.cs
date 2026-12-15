@@ -35,7 +35,7 @@ namespace Saxon.Value;
 /// </remarks>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
 #pragma warning disable CA1034 // Nested type keeps Java's structure: DateTimeValue.DateTimeComparable.
-public sealed class DateTimeValue : CalendarValue, IXPathComparable
+internal sealed class DateTimeValue : CalendarValue, IXPathComparable
 {
     /// <summary>The start of 1970 in UTC, the epoch of Unix time.</summary>
     public static readonly DateTimeValue Epoch = new(1970, 1, 1, 0, 0, BigDecimal.Zero, 0);

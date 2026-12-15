@@ -18,7 +18,7 @@ namespace Saxon.Style;
 /// What <c>xsl:accept</c> and <c>xsl:expose</c> share: a kind of component, a list of names
 /// (perhaps wildcards), and a visibility.
 /// </summary>
-public abstract class XSLAcceptExpose : StyleElement
+internal abstract class XSLAcceptExpose : StyleElement
 {
     private readonly HashSet<ComponentTest> _explicitComponentTests = [];
     private readonly HashSet<ComponentTest> _wildcardComponentTests = [];

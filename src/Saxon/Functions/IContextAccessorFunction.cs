@@ -14,7 +14,7 @@ namespace Saxon.Functions;
 /// A function that reads the dynamic context (such as <c>position()</c> or <c>lang#1</c>):
 /// as a function item, it is bound to the context where it is made.
 /// </summary>
-public interface IContextAccessorFunction
+internal interface IContextAccessorFunction
 {
     /// <summary>Whether the function depends on the context.</summary>
     bool DependsOnContext { get; }

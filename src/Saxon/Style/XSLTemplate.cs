@@ -24,7 +24,7 @@ namespace Saxon.Style;
 /// template is never deferred), tail calls, strict
 /// streamability checks, and the code injector used for tracing.
 /// </remarks>
-public sealed class XSLTemplate : StyleElement, IStylesheetComponent
+internal sealed class XSLTemplate : StyleElement, IStylesheetComponent
 {
     private string? _matchAtt;
     private string? _modeAtt;

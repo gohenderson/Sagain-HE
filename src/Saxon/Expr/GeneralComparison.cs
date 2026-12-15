@@ -29,7 +29,7 @@ namespace Saxon.Expr;
 /// <c>X &lt; Y</c> as <c>min(X) lt max(Y)</c> where one side is numeric. Export and streaming
 /// aren't ported.
 /// </remarks>
-public abstract class GeneralComparison : BinaryExpression, IComparisonExpression
+internal abstract class GeneralComparison : BinaryExpression, IComparisonExpression
 {
     /// <summary>How many items each side of the comparison can have.</summary>
     public enum ComparisonCardinality

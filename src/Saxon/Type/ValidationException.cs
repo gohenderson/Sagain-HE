@@ -10,7 +10,7 @@ namespace Saxon.Type;
 
 /// <summary>A value is invalid for its type, or a conversion failed.</summary>
 /// <remarks>Not ported yet: the invalid node and its path.</remarks>
-public class ValidationException : XPathException
+internal class ValidationException : XPathException
 {
     private readonly ValidationFailure? _failure;
 

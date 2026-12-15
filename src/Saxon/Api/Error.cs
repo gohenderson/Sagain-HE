@@ -22,7 +22,7 @@ public class Error
     }
 
     /// <summary>The underlying error.</summary>
-    public IXmlProcessingError Implementation { get; }
+    internal IXmlProcessingError Implementation { get; }
 
     /// <summary>The exception that caused the error, or null.</summary>
     public Exception? Cause => Implementation.Cause;

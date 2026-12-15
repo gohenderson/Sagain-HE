@@ -17,7 +17,7 @@ using Saxon.Trans;
 
 namespace Saxon;
 
-public partial class Configuration
+internal partial class Configuration
 {
     // The boolean features the port keeps in a set, as the Java keeps all of them; those with a
     // property of their own (AllowExternalFunctions and the like) are read and set through it.

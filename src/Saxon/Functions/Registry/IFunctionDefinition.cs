@@ -13,7 +13,7 @@ namespace Saxon.Functions.Registry;
 /// What a function call needs to know about a function's parameters to match the arguments
 /// to them: their names, how many must be supplied, and their default values.
 /// </summary>
-public interface IFunctionDefinition
+internal interface IFunctionDefinition
 {
     /// <summary>The function's name.</summary>
     StructuredQName FunctionName { get; }

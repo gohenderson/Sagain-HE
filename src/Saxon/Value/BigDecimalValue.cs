@@ -24,7 +24,7 @@ namespace Saxon.Value;
 /// The value is held as a <see cref="BigDecimal"/> (the port's own, with Java's semantics) with
 /// trailing zeros stripped.
 /// </remarks>
-public sealed class BigDecimalValue : DecimalValue
+internal sealed class BigDecimalValue : DecimalValue
 {
     /// <summary>The minimum number of decimal places in the result of a decimal division.</summary>
     public const int DividePrecision = 18;

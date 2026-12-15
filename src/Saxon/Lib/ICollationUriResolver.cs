@@ -10,7 +10,7 @@ namespace Saxon.Lib;
 /// Turns a collation URI into a collation, for URIs that aren't built in or registered with
 /// <see cref="Configuration.RegisterCollation"/>.
 /// </summary>
-public interface ICollationUriResolver
+internal interface ICollationUriResolver
 {
     /// <summary>The collation for an absolute URI, or null if the URI isn't recognized.</summary>
     /// <param name="collationUri">The absolute collation URI.</param>

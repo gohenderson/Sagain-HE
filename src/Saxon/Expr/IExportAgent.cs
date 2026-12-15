@@ -9,7 +9,7 @@ using Saxon.Trace;
 namespace Saxon.Expr;
 
 /// <summary>Something that can write itself as an expression tree (Java <c>ExportAgent</c>).</summary>
-public interface IExportAgent
+internal interface IExportAgent
 {
     /// <summary>Writes this object's structure to an expression presenter.</summary>
     /// <param name="output">The presenter.</param>

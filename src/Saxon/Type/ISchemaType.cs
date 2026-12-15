@@ -14,7 +14,7 @@ namespace Saxon.Type;
 /// against a schema type calls it, and it works through <c>checkPermittedContents</c>, which is
 /// Saxon-EE's too.
 /// </remarks>
-public interface ISchemaType : ISchemaComponent
+internal interface ISchemaType : ISchemaComponent
 {
     /// <summary>The local name of the type, or null if it's anonymous.</summary>
     string? Name { get; }

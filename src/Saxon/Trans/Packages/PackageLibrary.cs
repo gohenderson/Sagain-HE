@@ -15,7 +15,7 @@ namespace Saxon.Trans.Packages;
 /// The packages that <c>xsl:use-package</c> can find, by name and version: compiled packages,
 /// and packages whose source is compiled the first time they are used.
 /// </summary>
-public class PackageLibrary
+internal class PackageLibrary
 {
     private readonly object _lock = new();
     private readonly Configuration _config;

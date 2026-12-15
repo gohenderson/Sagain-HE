@@ -19,7 +19,7 @@ namespace Saxon.Lib;
 /// Register it with <see cref="Configuration.RegisterExtensionFunction"/> or
 /// <c>Processor.RegisterExtensionFunction</c>.
 /// </summary>
-public abstract class ExtensionFunctionDefinition
+internal abstract class ExtensionFunctionDefinition
 {
     /// <summary>The function's name, which must be in a namespace.</summary>
     public abstract StructuredQName FunctionQName { get; }

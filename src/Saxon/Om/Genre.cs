@@ -10,7 +10,7 @@ namespace Saxon.Om;
 /// The genre of an item: the top-level classification of its item type (atomic value, node,
 /// function, map, array or external object).
 /// </summary>
-public enum Genre
+internal enum Genre
 {
     /// <summary>Any item.</summary>
     Any,

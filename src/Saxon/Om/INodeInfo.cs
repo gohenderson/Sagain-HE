@@ -35,7 +35,7 @@ namespace Saxon.Om;
 /// <see cref="SystemId"/>.
 /// </para>
 /// </remarks>
-public interface INodeInfo : IGNode, ILocation
+internal interface INodeInfo : IGNode, ILocation
 {
     /// <summary>The tree this node is in, which knows things about the whole document.</summary>
     ITreeInfo TreeInfo { get; }

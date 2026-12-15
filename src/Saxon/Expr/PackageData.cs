@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// <c>setRelocatable</c>), which matter only for exported SEF files; and type aliases
 /// (<c>setTypeAliasManager</c>, <c>obtainTypeAliasManager</c>: XPath 4.0).
 /// </remarks>
-public class PackageData
+internal class PackageData
 {
     /// <summary>
     /// Package data for a configuration: XPath 3.1 by default (4.0 if the configuration allows

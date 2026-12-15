@@ -11,7 +11,7 @@ using Saxon.Trace;
 namespace Saxon.Expr.Flwor;
 
 /// <summary>A clause of a FLWOR expression: <c>for</c>, <c>let</c>, <c>where</c>, <c>order by</c> and so on.</summary>
-public abstract class Clause
+internal abstract class Clause
 {
     /// <summary>The kinds of clause.</summary>
     public enum ClauseName

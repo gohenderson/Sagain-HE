@@ -19,7 +19,7 @@ namespace Saxon.Sxpath;
 /// The dynamic context for evaluating a free-standing XPath expression: the context item and
 /// the values of the external variables. Made by <see cref="XPathExpression.CreateDynamicContext()"/>.
 /// </summary>
-public class XPathDynamicContext
+internal class XPathDynamicContext
 {
     private readonly IItemType _contextItemType;
     private readonly XPathContextMajor _contextObject;

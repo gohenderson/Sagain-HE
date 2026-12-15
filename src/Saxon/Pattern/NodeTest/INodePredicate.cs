@@ -17,7 +17,7 @@ namespace Saxon.Pattern.NodeTest;
 /// a predicate what else it is (a <see cref="INodeTest"/>, an <see cref="INamedXNodePredicate"/>)
 /// to choose faster ways of navigating.
 /// </remarks>
-public interface INodePredicate
+internal interface INodePredicate
 {
     /// <summary>Whether a node satisfies the condition.</summary>
     /// <param name="node">The node.</param>

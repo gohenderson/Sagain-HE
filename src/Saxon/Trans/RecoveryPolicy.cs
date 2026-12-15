@@ -8,7 +8,7 @@ namespace Saxon.Trans;
 
 /// <summary>What to do when more than one template rule matches an item with the same
 /// precedence and priority (<c>xsl:mode/@on-multiple-match</c>).</summary>
-public enum RecoveryPolicy
+internal enum RecoveryPolicy
 {
     /// <summary>Choose the last matching rule, without a warning.</summary>
     RecoverSilently,

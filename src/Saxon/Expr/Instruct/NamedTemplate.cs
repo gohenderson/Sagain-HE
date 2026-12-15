@@ -19,7 +19,7 @@ namespace Saxon.Expr.Instruct;
 /// <c>xsl:call-template</c>.
 /// </summary>
 /// <remarks>Not ported: tracing.</remarks>
-public class NamedTemplate : Actor, Trace.ITraceableComponent
+internal class NamedTemplate : Actor, Trace.ITraceableComponent
 {
     private SequenceType? _requiredType;
 

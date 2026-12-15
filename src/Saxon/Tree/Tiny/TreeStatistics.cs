@@ -10,7 +10,7 @@ namespace Saxon.Tree.Tiny;
 /// The <see cref="Statistics"/> a configuration keeps for each family of tiny trees.
 /// (Java <c>TreeStatistics</c>; its fields are properties here.)
 /// </summary>
-public class TreeStatistics
+internal class TreeStatistics
 {
     /// <summary>For source documents (Java <c>SOURCE_DOCUMENT_STATISTICS</c>).</summary>
     public Statistics SourceDocumentStatistics { get; } = new();

@@ -10,7 +10,7 @@ namespace Saxon.Tree.Util;
 /// Hands out document numbers, which identify the trees a configuration builds and order
 /// nodes in different trees. Thread-safe. (Java <c>DocumentNumberAllocator</c>.)
 /// </summary>
-public class DocumentNumberAllocator
+internal class DocumentNumberAllocator
 {
     private readonly object _lock = new();
     private long _nextDocumentNumber;

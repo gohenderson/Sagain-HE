@@ -9,6 +9,6 @@ using Saxon.Api;
 namespace Saxon.Query;
 
 /// <summary>A declaration in a query's prolog, such as a variable or function: it has a location.</summary>
-public interface IDeclaration : ILocation
+internal interface IDeclaration : ILocation
 {
 }

@@ -27,7 +27,7 @@ namespace Saxon.Event;
 /// <see cref="State"/>; schema validation (<c>makeComplexContentReceiver</c> with validation)
 /// isn't ported, as Saxon-HE has no schemas.
 /// </remarks>
-public sealed class ComplexContentOutputter : AbstractOutputter
+internal sealed class ComplexContentOutputter : AbstractOutputter
 {
     private enum State
     {

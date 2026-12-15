@@ -27,7 +27,7 @@ namespace Saxon.Tree.Linked;
 /// A missing public
 /// identifier of an unparsed entity is kept as "", as <see cref="ITreeInfo.GetUnparsedEntity"/> says.
 /// </remarks>
-public sealed class DocumentImpl : ParentNodeImpl, ITreeInfo, IMutableDocumentInfo
+internal sealed class DocumentImpl : ParentNodeImpl, ITreeInfo, IMutableDocumentInfo
 {
     private ElementImpl? _documentElement;
     private Dictionary<string, INodeInfo>? _idTable;

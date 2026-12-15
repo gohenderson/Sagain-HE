@@ -22,7 +22,7 @@ namespace Saxon.Expr.Parser;
 /// Not ported: the branch for Java external object types (Java extension functions). XPath 1.0 compatibility mode uses the
 /// subclass <see cref="Compat.TypeChecker10"/>.
 /// </remarks>
-public class TypeChecker
+internal class TypeChecker
 {
     private static readonly UType EbvItemTypes = UType.Boolean
         .Union(UType.String)

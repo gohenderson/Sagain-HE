@@ -18,7 +18,7 @@ namespace Saxon.Style;
 /// A package version: dot-separated non-negative integers (trailing zeros dropped), with an
 /// optional suffix after a hyphen, which must be an NCName.
 /// </summary>
-public sealed class PackageVersion : IComparable<PackageVersion>, IEquatable<PackageVersion>
+internal sealed class PackageVersion : IComparable<PackageVersion>, IEquatable<PackageVersion>
 {
     private readonly List<int> _parts;
 

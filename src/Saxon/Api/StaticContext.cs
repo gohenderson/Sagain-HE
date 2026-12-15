@@ -24,7 +24,7 @@ public class StaticContext
     public Uri? ModuleUri => ToUri(Implementation.SystemId);
 
     /// <summary>The engine's static context.</summary>
-    public IStaticContext Implementation { get; }
+    internal IStaticContext Implementation { get; }
 
     /// <summary>The processor.</summary>
     public Processor Processor { get; }

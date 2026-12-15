@@ -19,7 +19,7 @@ namespace Saxon.Serialize;
 /// Puts a <c>meta</c> element giving the content type (or, for HTML 5, the charset) first in
 /// the <c>head</c> element, and drops any <c>meta</c> elements there that give one.
 /// </summary>
-public class MetaTagAdjuster(IReceiver nextReceiver) : ProxyReceiver(nextReceiver)
+internal class MetaTagAdjuster(IReceiver nextReceiver) : ProxyReceiver(nextReceiver)
 {
     private bool _seekingHead = true;
     private int _droppingMetaTags = -1;

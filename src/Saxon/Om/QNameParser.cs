@@ -20,7 +20,7 @@ namespace Saxon.Om;
 /// The Java's <c>XQueryParser.Unescaper</c> callback is a <see cref="Func{T, TResult}"/> here
 /// (the XQuery parser's unescaper).
 /// </remarks>
-public class QNameParser
+internal class QNameParser
 {
     private INamespaceResolver _resolver;
     private bool _acceptEQName;

@@ -44,7 +44,7 @@ namespace Saxon.Lib;
 /// <c>merge</c> drops the other options' tree model (121); and <c>merge</c> sets
 /// <c>useXsiSchemaLocation</c> where it means <c>addCommentsAfterValidationErrors</c> (122).</para>
 /// </remarks>
-public sealed class ParseOptions
+internal sealed class ParseOptions
 {
     // The keys of the options that can be set. (Java ParseOptions.Key; the keys of the options
     // that aren't ported are left out.)

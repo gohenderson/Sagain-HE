@@ -95,7 +95,7 @@ public sealed class WhitespacePolicy
     /// The engine's rule for which whitespace text nodes to strip, or null for
     /// <see cref="Unspecified"/>.
     /// </summary>
-    public ISpaceStrippingRule? Implementation => _stripperRules;
+    internal ISpaceStrippingRule? Implementation => _stripperRules;
 
     internal ISpaceStrippingRule? SpaceStrippingRule => _stripperRules;
 

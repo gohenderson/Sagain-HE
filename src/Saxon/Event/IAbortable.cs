@@ -8,7 +8,7 @@
 namespace Saxon.Event;
 
 /// <summary>A receiver whose output can be abandoned, such as a serializer.</summary>
-public interface IAbortable
+internal interface IAbortable
 {
     /// <summary>Abandons the output.</summary>
     void Abort();

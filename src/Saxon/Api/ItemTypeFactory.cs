@@ -354,7 +354,7 @@ public class ItemTypeFactory
 
     /// <summary>Wraps an underlying item type.</summary>
     /// <param name="it">The underlying type.</param>
-    public XdmItemType ExposeItemType(IItemType it) => new ConstructedItemType(it, _config);
+    internal XdmItemType ExposeItemType(IItemType it) => new ConstructedItemType(it, _config);
 
     /// <summary>
     /// An item type as the most specific API class: the shared instance for a built-in atomic

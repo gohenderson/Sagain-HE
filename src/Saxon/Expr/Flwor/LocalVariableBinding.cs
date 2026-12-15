@@ -13,7 +13,7 @@ namespace Saxon.Expr.Flwor;
 /// A local variable bound by something other than its own expression: here, the position
 /// variable of a <c>for</c> expression (<c>for $x at $p in ...</c>).
 /// </summary>
-public class LocalVariableBinding : ILocalBinding
+internal class LocalVariableBinding : ILocalBinding
 {
     private int _refCount;
 

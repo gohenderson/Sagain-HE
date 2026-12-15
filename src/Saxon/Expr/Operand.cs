@@ -22,7 +22,7 @@ namespace Saxon.Expr;
 /// <c>detachChild()</c>, a debugging aid that does nothing unless a flag is compiled in, isn't
 /// ported. The Java's <c>ExpressionOwner</c> interface isn't either (nothing else implements it yet).
 /// </remarks>
-public sealed class Operand : IEnumerable<Operand>
+internal sealed class Operand : IEnumerable<Operand>
 {
     private Expression? _childExpression;
 

@@ -12,7 +12,7 @@ using Saxon.Type;
 namespace Saxon.Value;
 
 /// <summary>An xs:base64Binary value.</summary>
-public class Base64BinaryValue : BinaryValue
+internal class Base64BinaryValue : BinaryValue
 {
     private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     private static readonly int[] Decoding = BuildDecoding();

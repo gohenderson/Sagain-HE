@@ -9,7 +9,7 @@ using Saxon.Type;
 namespace Saxon.Expr;
 
 /// <summary>An expression that can be negated, giving the opposite boolean result (Java <c>Negatable</c>).</summary>
-public interface INegatable
+internal interface INegatable
 {
     /// <summary>Whether the expression can be negated (a comparison that might involve NaN can't).</summary>
     /// <param name="th">The type hierarchy.</param>

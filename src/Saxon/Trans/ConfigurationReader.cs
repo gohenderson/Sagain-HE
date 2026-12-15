@@ -54,7 +54,7 @@ namespace Saxon.Trans;
 /// (<c>licenseFileLocation</c>, read only for Saxon-PE and Saxon-EE) and
 /// <c>importLicenseDetails</c> aren't ported, as for <see cref="Configuration"/>.</para>
 /// </remarks>
-public class ConfigurationReader : IReceiver
+internal class ConfigurationReader : IReceiver
 {
     private const int ObsoleteProperty = -9999;
 

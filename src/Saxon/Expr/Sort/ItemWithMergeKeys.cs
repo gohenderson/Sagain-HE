@@ -11,7 +11,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Sort;
 
 /// <summary>An item from a source of <c>xsl:merge</c>, with the values of its merge keys.</summary>
-public sealed class ItemWithMergeKeys
+internal sealed class ItemWithMergeKeys
 {
     /// <summary>Evaluates the merge keys of an item.</summary>
     /// <param name="baseItem">The item.</param>

@@ -21,7 +21,7 @@ namespace Saxon.Expr.Instruct;
 /// A compiled query, stylesheet or XPath expression as a whole: the run-time information
 /// shared by all its parts.
 /// </summary>
-public class Executable
+internal class Executable
 {
     private readonly List<PackageData> _packages = [];
 

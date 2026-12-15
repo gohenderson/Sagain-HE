@@ -14,7 +14,7 @@ namespace Saxon.Expr;
 /// The values of the local variables of a function, template or query: an array of slots,
 /// with the slot manager that names them, and a stack of dynamic values.
 /// </summary>
-public class StackFrame
+internal class StackFrame
 {
     private Stack<ISequence>? _dynamicStack;
 
