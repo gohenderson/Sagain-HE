@@ -128,6 +128,36 @@ public class ValueTests
     }
 
     [Fact]
+    public void BigDecimalHandlesScalesAnIntDifferenceCannotHold()
+    {
+        // The answers are java.math.BigDecimal's (JDK 21).
+        var huge = BigDecimal.Parse("1E+2147483647");
+        var tiny = BigDecimal.Parse("1E-2147483647");
+        var zeroHuge = BigDecimal.Parse("0E+2147483647");
+        var zeroTiny = BigDecimal.Parse("0E-2147483647");
+        Assert.Equal(1, huge.CompareTo(tiny));
+        Assert.Equal(-1, tiny.CompareTo(huge));
+        Assert.Equal(-1, huge.Negate().CompareTo(tiny));
+        Assert.Equal(1, tiny.CompareTo(huge.Negate()));
+        Assert.Equal(1, BigDecimal.Parse("1E+1000000000").CompareTo(BigDecimal.One));
+        Assert.Equal(0, zeroHuge.CompareTo(zeroTiny));
+        Assert.Equal(-1, zeroHuge.CompareTo(tiny));
+        Assert.True(huge > tiny);
+        Assert.False(huge.Equals(tiny));
+        Assert.Equal("1E-2147483647", zeroHuge.Add(tiny).ToString());
+        Assert.Equal("Underflow", Assert.Throws<ArithmeticException>(() => huge.Add(tiny)).Message);
+        Assert.Equal("Underflow", Assert.Throws<ArithmeticException>(() => huge.Subtract(tiny)).Message);
+        Assert.Equal("Underflow", Assert.Throws<ArithmeticException>(() => huge.Add(zeroTiny)).Message);
+        Assert.Throws<ArithmeticException>(() => huge.DivideToIntegralValue(tiny));
+        Assert.Throws<ArithmeticException>(() => huge.Remainder(tiny));
+
+        // Equal leading exponents still compare digit by digit.
+        Assert.Equal(-1, BigDecimal.Parse("1.23").CompareTo(BigDecimal.Parse("1.2300001")));
+        Assert.Equal(0, BigDecimal.Parse("-1.5").CompareTo(BigDecimal.Parse("-1.500")));
+        Assert.Equal(1, BigDecimal.Parse("-0.001").CompareTo(BigDecimal.Parse("-0.01")));
+    }
+
+    [Fact]
     public void JavaNumbersMatchJavasRules()
     {
         Assert.Equal("1.0E10", JavaNumbers.DoubleToString(1e10));
