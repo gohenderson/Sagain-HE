@@ -120,7 +120,6 @@ public class DeepNestingTests
     public static TheoryData<string, string, string> Expressions => new()
     {
         { "(", "1", ")" },
-        { "-", "1", "" },
         { "", "1", " + 1" }, // parsed in a loop, and a deep tree all the same
         { "", "1", " ! 1" },
         { "", "'a'", " || 'a'" },
@@ -166,6 +165,24 @@ public class DeepNestingTests
     {
         AssertTooDeep(errors => Query("1 instance of " + Nest(before, middle, after, Deep), errors));
         Assert.EndsWith("false", Query("1 instance of " + Nest(before, middle, after, Moderate), []));
+    }
+
+    [Fact]
+    public void UnaryMinusNestedDeeplyIsAnErrorOrFits()
+    {
+        // .NET Framework's 64-bit compiler makes the parser's recursion for a unary operator a
+        // tail call, and the rest fits a megabyte there; elsewhere it is too deep to compile
+        var expression = Nest("-", "1", "", Deep);
+        try
+        {
+            Assert.EndsWith("1", Query(expression, []));
+        }
+        catch (SaxonApiException e)
+        {
+            Assert.Equal("SXLM0001", e.ErrorCode?.LocalName);
+            Assert.Contains(TooDeep, e.Message);
+        }
+        Assert.EndsWith("-1", Query(Nest("-", "1", "", Moderate), []));
     }
 
     [Fact]
@@ -261,20 +278,27 @@ public class DeepNestingTests
     [InlineData("<a>{", "$v", "}</a>")]
     [InlineData("[", "$v", "]")]
     [InlineData("string(", "$v", ") => string-length()")]
-    public void AQueryCompiledOnALargeStackAndRunOnASmallOneIsAnError(string before, string middle, string after)
+    public void AQueryCompiledOnALargeStackAndRunOnASmallOneIsAnErrorOrFits(string before, string middle, string after)
     {
-        // Nothing here is too deep to compile with 64 MB; with a quarter of a megabyte it is too
-        // deep to evaluate, which is found when the expression is first prepared for evaluation
+        // Nothing here is too deep to compile with 64 MB. With a quarter of a megabyte it is too
+        // deep to evaluate on .NET, which is found when the expression is first prepared for
+        // evaluation; .NET Framework's frames are smaller, and some of these fit.
         var executable = OnThread(64 * OneMegabyte, () => _proc.NewXQueryCompiler().Compile(
             "declare variable $v external := 1; " + Nest(before, middle, after, 1000)));
-        var e = Assert.Throws<SaxonApiException>(() => OnThread(256 * 1024, () =>
+        try
         {
-            var writer = new StringWriter();
-            executable.Load().Run(_proc.NewSerializer(writer));
-            return writer.ToString();
-        }));
-        Assert.Equal("SXLM0001", e.ErrorCode?.LocalName);
-        Assert.Contains("too deeply nested", e.Message);
+            Assert.NotEqual("", OnThread(256 * 1024, () =>
+            {
+                var writer = new StringWriter();
+                executable.Load().Run(_proc.NewSerializer(writer));
+                return writer.ToString();
+            }));
+        }
+        catch (SaxonApiException e)
+        {
+            Assert.Equal("SXLM0001", e.ErrorCode?.LocalName);
+            Assert.Contains("too deeply nested", e.Message);
+        }
     }
 
     [Fact]
