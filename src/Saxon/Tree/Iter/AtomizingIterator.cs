@@ -4,7 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon.Expr.Parser;
 using Saxon.Om;
+using Saxon.Trans;
 using Saxon.Value;
 
 namespace Saxon.Tree.Iter;
@@ -13,22 +15,25 @@ namespace Saxon.Tree.Iter;
 /// An iterator over the atomized values of another iterator's items: each item's typed value,
 /// which may be several atomic values or none. (Java <c>AtomizingIterator</c>.)
 /// </summary>
-/// <remarks>
-/// Not ported yet: <c>setRoleDiagnostic</c>, which adds what was being atomized to an error
-/// message.
-/// </remarks>
 internal class AtomizingIterator : IAtomicIterator
 {
     private readonly ISequenceIterator _base;
     private IAtomicSequence? _currentValue;
     private int _currentValuePosition = 1;
     private int _currentValueSize = 1;
+    private RoleDiagnostic? _roleDiagnostic;
 
     /// <summary>An iterator over the atomized values of <paramref name="base"/>'s items.</summary>
     public AtomizingIterator(ISequenceIterator @base)
     {
         _base = @base ?? throw new ArgumentNullException(nameof(@base));
     }
+
+    /// <summary>
+    /// What is being atomized, for error messages: when an item can't be atomized, the error's
+    /// message says what was being atomized. (Java <c>setRoleDiagnostic</c>.)
+    /// </summary>
+    public void SetRoleDiagnostic(RoleDiagnostic role) => _roleDiagnostic = role;
 
     /// <summary>The next atomic value, or null at the end.</summary>
     /// <exception cref="Trans.XPathException">An item can't be atomized (a function item, say).</exception>
@@ -50,7 +55,15 @@ internal class AtomizingIterator : IAtomicIterator
                 _currentValue = null;
                 return null;
             }
-            var v = nextSource.Atomize();
+            IAtomicSequence v;
+            try
+            {
+                v = nextSource.Atomize();
+            }
+            catch (XPathException e) when (_roleDiagnostic is not null)
+            {
+                throw e.WithMessage(e.Message + ". Failed while atomizing the " + _roleDiagnostic.Message);
+            }
             if (v is AtomicValue av)
             {
                 return av;

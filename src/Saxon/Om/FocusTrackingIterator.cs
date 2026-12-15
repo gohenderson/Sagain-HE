@@ -5,7 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Saxon.Expr;
+using Saxon.Pattern.NodeTest;
 using Saxon.Tree.Iter;
+using Saxon.Tree.Wrapper;
+using Saxon.Type.GNode;
 using Saxon.Value;
 
 namespace Saxon.Om;
@@ -16,7 +19,6 @@ namespace Saxon.Om;
 /// </summary>
 /// <remarks>
 /// The other iterator must be at its start, and from then on be read only through this one.
-/// Not ported yet: <c>getSiblingPosition</c>.
 /// </remarks>
 internal class FocusTrackingIterator : IFocusIterator, ILookaheadIterator, IGroundedIterator, ILastPositionFinder
 {
@@ -111,4 +113,76 @@ internal class FocusTrackingIterator : IFocusIterator, ILookaheadIterator, IGrou
 
     /// <summary>Whether the iterator underneath is grounded.</summary>
     public bool IsActuallyGrounded => UnderlyingIterator is IGroundedIterator gi && gi.IsActuallyGrounded;
+
+    private SiblingMemory? _siblingMemory;
+
+    /// <summary>The last sibling position worked out, for <see cref="GetSiblingPosition"/>.</summary>
+    private sealed class SiblingMemory
+    {
+        public INodeTest? MostRecentNodeTest;
+        public INodeInfo? MostRecentNode;
+        public int MostRecentPosition = -1;
+    }
+
+    /// <summary>
+    /// The number of preceding siblings of <paramref name="node"/> that satisfy
+    /// <paramref name="nodeTest"/>, plus one; or some number at least <paramref name="max"/>
+    /// if it's more than that.
+    /// </summary>
+    /// <remarks>
+    /// It's here because it remembers the last answer: when <c>xsl:apply-templates select="*"</c>
+    /// meets a pattern such as <c>*[position() mod 2 = 1]</c>, the position of a node follows
+    /// from that of the sibling before it. (The Java dedicates this optimization to Sebastian
+    /// Rahtz, who suggested it.)
+    /// </remarks>
+    /// <param name="node">The node, which satisfies the node test.</param>
+    /// <param name="nodeTest">The node test.</param>
+    /// <param name="max">The most nodes to count.</param>
+    /// <returns>The sibling position.</returns>
+    public int GetSiblingPosition(INodeInfo node, INodeTest nodeTest, int max)
+    {
+        if (node is null)
+        {
+            throw new ArgumentNullException(nameof(node));
+        }
+        if (nodeTest is null)
+        {
+            throw new ArgumentNullException(nameof(nodeTest));
+        }
+        if (node is ISiblingCountingNode scn && ReferenceEquals(nodeTest, AnyGNodeType.Instance))
+        {
+            return scn.SiblingPosition;
+        }
+        if (_siblingMemory is null)
+        {
+            _siblingMemory = new SiblingMemory();
+        }
+        else if (nodeTest.Equals(_siblingMemory.MostRecentNodeTest) && node.Equals(_siblingMemory.MostRecentNode))
+        {
+            // The Java asks the remembered node test, which is null if the first count went
+            // past max, and fails (SAXON-BUGS.md, 157).
+            return _siblingMemory.MostRecentPosition;
+        }
+        var s = _siblingMemory;
+        using var prev = node.IteratePrecedingSiblingAxis(nodeTest);
+        var count = 1;
+        for (var prior = prev.Next(); prior is not null; prior = prev.Next())
+        {
+            if (prior.Equals(s.MostRecentNode) && nodeTest.Equals(s.MostRecentNodeTest))
+            {
+                var result = count + s.MostRecentPosition;
+                s.MostRecentNode = node;
+                s.MostRecentPosition = result;
+                return result;
+            }
+            if (++count > max)
+            {
+                return count;
+            }
+        }
+        s.MostRecentNode = node;
+        s.MostRecentPosition = count;
+        s.MostRecentNodeTest = nodeTest;
+        return count;
+    }
 }

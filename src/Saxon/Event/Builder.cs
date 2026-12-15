@@ -16,8 +16,7 @@ namespace Saxon.Event;
 /// After the events, <see cref="CurrentRoot"/> is the root of the tree. (Java <c>Builder</c>.)
 /// </summary>
 /// <remarks>
-/// Not ported yet: the timing messages (<c>setTiming</c>). The
-/// Java's constants for tree models are here for the code that chooses a model, with "Model"
+/// The Java's constants for tree models are here for the code that chooses a model, with "Model"
 /// added to their names (<c>TINY_TREE</c> is <see cref="TinyTreeModel"/>) so that they don't hide
 /// the classes of those names in subclasses.
 /// </remarks>
@@ -92,6 +91,14 @@ public abstract class Builder : IReceiver
     /// <summary>Whether <see cref="Open"/> has been called.</summary>
     protected bool Opened { get; set; }
 
+    /// <summary>
+    /// Whether to log what tree is built, how long it took and (for a tiny tree) its size, as
+    /// the command line's <c>-t</c> option asks. (Java <c>setTiming</c> and <c>isTiming</c>.)
+    /// </summary>
+    public bool IsTiming { get; set; }
+
+    private long _startTime;
+
     /// <summary>The pipeline; setting it takes the configuration and name pool from it.</summary>
     public PipelineConfiguration PipelineConfiguration
     {
@@ -121,10 +128,33 @@ public abstract class Builder : IReceiver
     protected virtual string TreeKind => GetType().Name;
 
     /// <summary>Starts building.</summary>
-    public virtual void Open() => Opened = true;
+    public virtual void Open()
+    {
+        if (IsTiming && !Opened)
+        {
+            var sysId = SystemId ?? "(unknown systemId)";
+            Configuration.Logger.LogInfo("Building " + TreeKind + " tree for " + sysId);
+            _startTime = Trans.Timer.NanoTime();
+        }
+        Opened = true;
+    }
 
     /// <summary>Ends building.</summary>
-    public virtual void Close() => Opened = false;
+    public virtual void Close()
+    {
+        if (IsTiming && Opened)
+        {
+            var endTime = Trans.Timer.NanoTime();
+            var logger = Configuration.Logger;
+            logger.LogInfo("Tree built in " + Trans.Timer.ShowExecutionTimeNano(endTime - _startTime));
+            if (CurrentRoot is Tree.Tiny.TinyDocumentImpl tinyDoc)
+            {
+                tinyDoc.ShowSize(logger);
+            }
+            _startTime = endTime;
+        }
+        Opened = false;
+    }
 
     /// <summary>True: a builder keeps type annotations.</summary>
     public virtual bool UsesTypeAnnotations => true;
@@ -140,6 +170,7 @@ public abstract class Builder : IReceiver
         CurrentRoot = null;
         LineNumbering = false;
         Started = false;
+        IsTiming = false;
         Opened = false;
     }
 

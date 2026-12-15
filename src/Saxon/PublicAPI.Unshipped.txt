@@ -1344,6 +1344,8 @@ Saxon.Event.Builder.BaseUri.set -> void
 Saxon.Event.Builder.Builder(Saxon.Event.PipelineConfiguration! pipe) -> void
 Saxon.Event.Builder.Config.get -> Saxon.Configuration!
 Saxon.Event.Builder.Configuration.get -> Saxon.Configuration!
+Saxon.Event.Builder.IsTiming.get -> bool
+Saxon.Event.Builder.IsTiming.set -> void
 Saxon.Event.Builder.LineNumbering.get -> bool
 Saxon.Event.Builder.LineNumbering.set -> void
 Saxon.Event.Builder.NamePool.get -> Saxon.Om.NamePool!
@@ -3888,6 +3890,7 @@ Saxon.Str.UnicodeBuilder.Close() -> void
 Saxon.Str.UnicodeBuilder.Flush() -> void
 Saxon.Str.UnicodeBuilder.IsEmpty.get -> bool
 Saxon.Str.UnicodeBuilder.Length.get -> long
+Saxon.Str.UnicodeBuilder.ToStringItem(Saxon.Type.IAtomicType! type) -> Saxon.Value.StringValue!
 Saxon.Str.UnicodeBuilder.ToUnicodeString() -> Saxon.Str.UnicodeString!
 Saxon.Str.UnicodeBuilder.UnicodeBuilder() -> void
 Saxon.Str.UnicodeBuilder.UnicodeBuilder(int allocate) -> void
@@ -4378,6 +4381,8 @@ Saxon.Sxpath.IndependentContext.SetRequiredContextValueType(Saxon.Value.Sequence
 Saxon.Sxpath.WarningHandler
 Saxon.Sxpath.XPathDynamicContext
 Saxon.Sxpath.XPathDynamicContext.CheckExternalVariables(Saxon.Expr.Instruct.SlotManager! stackFrameMap, int numberOfExternals) -> void
+Saxon.Sxpath.XPathDynamicContext.CollectionFinder.get -> Saxon.Lib.CollectionFinder?
+Saxon.Sxpath.XPathDynamicContext.CollectionFinder.set -> void
 Saxon.Sxpath.XPathDynamicContext.ContextItem.get -> Saxon.Om.IItem?
 Saxon.Sxpath.XPathDynamicContext.ErrorReporter.get -> Saxon.Lib.IErrorReporter!
 Saxon.Sxpath.XPathDynamicContext.ErrorReporter.set -> void
@@ -4385,6 +4390,8 @@ Saxon.Sxpath.XPathDynamicContext.ResourceResolver.get -> Saxon.Lib.IResourceReso
 Saxon.Sxpath.XPathDynamicContext.ResourceResolver.set -> void
 Saxon.Sxpath.XPathDynamicContext.SetContextItem(Saxon.Om.IItem! item) -> void
 Saxon.Sxpath.XPathDynamicContext.SetVariable(Saxon.Sxpath.XPathVariable! variable, Saxon.Om.ISequence! value) -> void
+Saxon.Sxpath.XPathDynamicContext.UnparsedTextUriResolver.get -> Saxon.Lib.IUnparsedTextUriResolver!
+Saxon.Sxpath.XPathDynamicContext.UnparsedTextUriResolver.set -> void
 Saxon.Sxpath.XPathDynamicContext.XPathContextObject.get -> Saxon.Expr.IXPathContext!
 Saxon.Sxpath.XPathDynamicContext.XPathDynamicContext(Saxon.Type.IItemType! contextItemType, Saxon.Expr.XPathContextMajor! contextObject, Saxon.Expr.Instruct.SlotManager! stackFrameMap) -> void
 Saxon.Sxpath.XPathExpression
@@ -7807,6 +7814,7 @@ static Saxon.Trans.SimpleMode.ForceAllocateAllBindingSlots(Saxon.Style.Styleshee
 static Saxon.Trans.SimpleMode.ProcessRuleChain(Saxon.Trans.Rules.RuleChain? chain, System.Action<Saxon.Trans.Rules.Rule!>! action) -> void
 static Saxon.Trans.SimpleMode.SetGroup(Saxon.Trans.SimpleMode.IRuleGroupAction? group, string! type) -> Saxon.Trans.SimpleMode.IRuleGroupAction?
 static Saxon.Trans.XPathException.FromXmlProcessingError(Saxon.Api.IXmlProcessingError! error) -> Saxon.Trans.XPathException!
+static Saxon.Trans.XPathException.MakeXPathException(System.Exception! err) -> Saxon.Trans.XPathException!
 static Saxon.Tree.Iter.SingleAtomicIterator.MakeIterator(Saxon.Value.AtomicValue! item) -> Saxon.Tree.Iter.IAtomicIterator!
 static Saxon.Tree.Iter.SingletonIterator.MakeIterator(Saxon.Om.IItem? item) -> Saxon.Om.ISequenceIterator!
 static Saxon.Tree.Linked.ElementImpl.IsIdRefNode(Saxon.Tree.Linked.NodeImpl! node) -> bool

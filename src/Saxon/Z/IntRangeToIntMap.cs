@@ -14,10 +14,9 @@ namespace Saxon.Z;
 /// in ascending order.
 /// </summary>
 /// <remarks>
-/// Not ported yet: Java's <c>IntToIntMap</c> interface (this is its only implementation),
-/// the constructor from arrays of start and end points (which leaves the values unset), and
-/// <c>keyIterator()</c>. Java's <c>put</c> and <c>remove</c>,
-/// which only throw, are left out.
+/// Not ported yet: Java's <c>IntToIntMap</c> interface (this is its only implementation) and
+/// the constructor from arrays of start and end points (which leaves the values unset). Java's
+/// <c>put</c> and <c>remove</c>, which only throw, are left out.
 /// </remarks>
 internal class IntRangeToIntMap
 {
@@ -126,6 +125,19 @@ internal class IntRangeToIntMap
                 .Append(_values[i].ToString(CultureInfo.InvariantCulture)).Append(',');
         }
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// The keys: every int in the ranges, in ascending order. (Java <c>keyIterator()</c>, which
+    /// also gives 0 for each unused slot in its arrays: SAXON-BUGS.md, 156.)
+    /// </summary>
+    public IEnumerable<int> Keys()
+    {
+        var starts = new int[_used];
+        var ends = new int[_used];
+        Array.Copy(_startPoints, starts, _used);
+        Array.Copy(_endPoints, ends, _used);
+        return new IntRangeSet(starts, ends).Members();
     }
 
     /// <summary>The start points of the ranges in use.</summary>

@@ -1337,6 +1337,7 @@ public partial class Configuration
         }
         var pipe = MakePipelineConfiguration();
         var builder = model.MakeBuilder(pipe);
+        builder.IsTiming = IsTiming;
         builder.LineNumbering = LineNumbering;
         builder.SystemId = systemId;
         IReceiver receiver = builder;
@@ -1471,6 +1472,7 @@ public partial class Configuration
             options = options.ApplyDefaults(this);
             var pipe = MakePipelineConfiguration();
             var builder = options.Model.MakeBuilder(pipe);
+            builder.IsTiming = IsTiming;
             builder.LineNumbering = LineNumbering || options.IsLineNumbering;
             builder.SystemId = source.SystemId;
             Sender.Send(source, builder, options);

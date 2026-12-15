@@ -19,11 +19,6 @@ using Saxon.Value;
 namespace Saxon.Ma.Json;
 
 /// <summary>The function <c>fn:json-to-xml()</c>.</summary>
-/// <remarks>
-/// Not ported yet: <c>decodeBinary</c>, which reads JSON from binary data with the resource
-/// machinery (<c>EncodingDetector</c>, <c>ResourceLoader</c>, <c>UnparsedTextFunction</c>);
-/// nothing in Saxon-HE's XPath calls it.
-/// </remarks>
 internal class JsonToXmlFn : SystemFunction
 {
     /// <summary>The options of json-to-xml.</summary>
@@ -47,6 +42,30 @@ internal class JsonToXmlFn : SystemFunction
     /// <summary>The type of the result (the Java's <c>RESULT_TYPE</c>): a document node holding an element in the <c>fn:</c> namespace.</summary>
     public static IItemType JsonResultType { get; } = new DocumentNodeType(
         new PortableNamedXNodeType(SaxonType.Element, new NamespaceQNameTest(NamespaceUri.Fn)));
+
+    /// <summary>
+    /// Decodes JSON held as bytes into a string: the encoding is worked out from the bytes
+    /// (UTF-8 if nothing says otherwise), and each character must be allowed in XML.
+    /// </summary>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="binaryValue">The bytes.</param>
+    /// <returns>The text.</returns>
+    /// <exception cref="XPathException">A character isn't allowed in XML (FOUT1190).</exception>
+    /// <exception cref="IOException">The bytes can't be read.</exception>
+    public static StringValue DecodeBinary(IXPathContext context, byte[] binaryValue)
+    {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        Stream inputStream = new MemoryStream(binaryValue ?? throw new ArgumentNullException(nameof(binaryValue)));
+        var encoding = Resource.EncodingDetector.InferStreamEncoding(inputStream, "UTF-8", null, out inputStream);
+        var uBuilder = new UnicodeBuilder();
+        var reader = Resource.ResourceLoader.GetReaderFromStream(inputStream, encoding, false);
+        var checker = context.Configuration.ValidCharacterChecker;
+        UnparsedTextFunction.ReadFile(checker, reader, false, uBuilder);
+        return new StringValue(uBuilder.ToUnicodeString());
+    }
 
     /// <inheritdoc/>
     public override ISequence Call(IXPathContext context, ISequence[] arguments)

@@ -172,6 +172,8 @@ a test (CLAUDE.md).
 | 153 | `Gizmo.executeCommands`, `executeTestCommand` | The message for an unknown command is the literal text `"Unknown command " + cmd + "`, quotes and all, in place of the command's name | [#255] | No |
 | 154 | `Gizmo.replace` | Replacing an attribute removes it and then asks for its parent, which it no longer has, so it fails with a `NullPointerException`; a missing `break` would then fall into "Cannot replace a namespace node" | [#255] | No |
 | 155 | `Gizmo()` | Asks for XPath 4.0 syntax without the licence check the main constructor makes, so in Saxon-HE it always fails with a `LicenseException` | [#255] | No |
+| 156 | `z/IntRangeToIntMap.keyIterator` | Makes an `IntRangeSet` from the whole of its arrays, unused slots and all, so the spare slots read as ranges 0-0 and the iterator stops after the first key | [#261] | No |
+| 157 | `om/FocusTrackingIterator.getSiblingPosition` | Compares with the remembered node test, which is still null when the first count went past `max`, so a pattern such as `a[$n]` fails with a `NullPointerException` | [#261] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -355,6 +357,25 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Confirmed:** on the Java reference build, while porting sequences and iterators.
 - **Port:** follows `GroundedValue.subsequence`'s contract (an empty array for nothing).
 - **Test:** `SequenceTests.AtomicArraySubsequenceFollowsTheContract`.
+- **Reported to Saxonica:** no.
+
+### 157. `FocusTrackingIterator.getSiblingPosition` fails after a count past the maximum
+
+- **Java:** `om/FocusTrackingIterator.java`, `getSiblingPosition()`, lines 256-284.
+- **What goes wrong:** the first call makes the memory of the last answer with a null node
+  test, and fills it in only when the count ends below `max`. If the first count goes past
+  `max` it returns early, and the next call does `siblingMemory.mostRecentNodeTest.equals(...)`
+  on the null and fails with a `NullPointerException`. `GeneralPositionalPattern` passes the
+  required position as `max` when the predicate doesn't use `position()`, so with
+  `<xsl:param name="n" select="1"/>`, `match="a[$n]"` and
+  `<xsl:apply-templates select="a[position() ge 2]"/>` over four `a` children, the
+  transformation fails at the second `a`.
+- **Confirmed:** on the Java reference build, by a throwaway program that called the method
+  twice, and by running that stylesheet with `net.sf.saxon.Transform`.
+- **Port:** asks `nodeTest.Equals(remembered test)`, which is false for null, so the second
+  call counts; the stylesheet gives `otherotherother`.
+- **Test:** `NotPortedYetMembersTests.ASiblingPositionPastTheMaximumIsNotRemembered` and
+  `NotPortedYetMembersTests.APositionalPatternWithAVariablePositionMatchesLaterSiblings`.
 - **Reported to Saxonica:** no.
 
 ## `net.sf.saxon.value`
@@ -1144,6 +1165,20 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Confirmed:** on the Java reference build, by calling the method.
 - **Port:** gives `Exclusions.IsEmpty`.
 - **Test:** `IntSetTests.IntComplementSetOfNothingContainsEverything`.
+- **Reported to Saxonica:** no.
+
+### 156. `IntRangeToIntMap.keyIterator` reads the unused slots as ranges
+
+- **Java:** `z/IntRangeToIntMap.java`, `keyIterator()`, lines 290-293.
+- **What goes wrong:** it makes `new IntRangeSet(startPoints, endPoints)` from the whole arrays,
+  whose length is the capacity, not the number of ranges in use. `IntRangeSet` takes every slot
+  as a range, so each unused one is a range 0-0 after the real ones, and its iterator, which
+  runs up to the last range's end (0), stops after the first key. A map of capacity 4 holding
+  5-7 and 10-11 gives only 5.
+- **Confirmed:** on the Java reference build, by a throwaway program that called `keyIterator()`
+  on that map.
+- **Port:** `Keys()` makes the set from the ranges in use, so it gives 5, 6, 7, 10 and 11.
+- **Test:** `NotPortedYetMembersTests.TheKeysOfAnIntRangeToIntMapAreTheIntsInItsRanges`.
 - **Reported to Saxonica:** no.
 
 ## `net.sf.saxon.regex`
@@ -2743,3 +2778,4 @@ owner of this repository.
 [#242]: https://github.com/gohenderson/Sagain-HE/pull/242
 [#253]: https://github.com/gohenderson/Sagain-HE/pull/253
 [#255]: https://github.com/gohenderson/Sagain-HE/pull/255
+[#261]: https://github.com/gohenderson/Sagain-HE/pull/261

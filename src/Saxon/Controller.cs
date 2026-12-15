@@ -170,6 +170,7 @@ public class Controller : IContextOriginator
     public Builder MakeBuilder()
     {
         var b = Model.MakeBuilder(MakePipelineConfiguration());
+        b.IsTiming = Configuration.IsTiming;
         b.LineNumbering = Configuration.LineNumbering;
         return b;
     }
