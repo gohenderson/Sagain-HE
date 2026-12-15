@@ -142,6 +142,30 @@ internal static class JavaCharsets
         }
     }
 
+    /// <summary>
+    /// Makes the Windows and ISO code pages (windows-1252, ISO-8859-2, Shift_JIS, ...) known to
+    /// <see cref="Encoding.GetEncoding(string)"/>, so that <see cref="System.Xml.XmlReader"/>
+    /// reads a document whose XML declaration names one, as Java's XML parser does.
+    /// </summary>
+    /// <remarks>
+    /// .NET Framework has them already. On .NET 6 and later this registers
+    /// <c>CodePagesEncodingProvider</c> for the whole process, once; registering it again would
+    /// do nothing.
+    /// </remarks>
+    public static void RegisterCodePages()
+    {
+#if NET
+        if (Interlocked.Exchange(ref _codePagesRegistered, 1) == 0)
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        }
+#endif
+    }
+
+#if NET
+    private static int _codePagesRegistered;
+#endif
+
     private static Encoding GetOtherEncoding(string name, DecoderFallback decoder)
     {
 #if NET
