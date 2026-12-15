@@ -16,7 +16,7 @@ namespace Saxon.Type;
 /// The built-in list types: <c>xs:NMTOKENS</c>, <c>xs:IDREFS</c>, <c>xs:ENTITIES</c>, and the
 /// type of <c>xsi:schemaLocation</c> (a list of <c>xs:anyURI</c>).
 /// </summary>
-/// <remarks>Not ported: <c>analyzeContentExpression</c> (schema-aware content checks).</remarks>
+/// <remarks>Not ported: <c>analyzeContentExpression</c> (schema validation: Saxon-EE).</remarks>
 internal sealed class BuiltInListType : IListType
 {
     private readonly BuiltInAtomicType _itemType;

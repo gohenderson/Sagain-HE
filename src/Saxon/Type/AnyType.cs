@@ -15,8 +15,8 @@ namespace Saxon.Type;
 /// </summary>
 /// <remarks>
 /// Not ported: <c>getKnownBaseType</c> (<see cref="BaseType"/> gives the same, as the port has
-/// no schema whose references could be unresolved), <c>analyzeContentExpression</c> (which
-/// does nothing for this type, and takes a schema), and the content-model questions that take a
+/// no schema whose references could be unresolved), <c>analyzeContentExpression</c> (schema
+/// validation: Saxon-EE; it does nothing for this type), and the content-model questions that take a
 /// schema (<c>getElementParticleType</c> and the rest: see <see cref="IComplexType"/>).
 /// </remarks>
 internal sealed class AnyType : IComplexType

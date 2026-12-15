@@ -7,9 +7,11 @@
 namespace Saxon.Type;
 
 /// <summary>What an atomic value carries besides its value: its type.</summary>
-/// <remarks>Not ported yet: <c>getLabel()</c>, a map of extra properties.</remarks>
 public interface IAtomicMetadata
 {
     /// <summary>The atomic type.</summary>
     IAtomicType Type { get; }
+
+    /// <summary>The label: a map of extra properties, or null for none. (Java <c>getLabel()</c>.)</summary>
+    Ma.Map.MapItem? Label { get; }
 }

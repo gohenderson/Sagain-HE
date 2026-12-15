@@ -259,6 +259,8 @@ internal sealed class TestNode : INodeInfo, ISiblingCountingNode
 
     public Genre Genre => Genre.XNode;
 
+    public Saxon.Ma.Map.MapItem? Label => null;
+
     public int SiblingPosition => _siblingPosition;
 
     public void GenerateId(StringBuilder buffer) => buffer.Append('N').Append(_order);

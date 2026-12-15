@@ -122,7 +122,7 @@ public class AdaptiveEmitter : SequenceWriter
 
     private void SerializeItem(IItem item)
     {
-        switch (item)
+        switch (SaxonType.UnlabelItem(item))
         {
             case AtomicValue atomic:
                 Emit(SerializeAtomicValue(atomic));

@@ -107,6 +107,9 @@ public abstract class AbstractFunction : IFunctionItem
     /// <inheritdoc/>
     public virtual Genre Genre => Genre.Function;
 
+    /// <summary>Null: the item has no label. (Java <c>Item.getLabel()</c>'s default.)</summary>
+    public Ma.Map.MapItem? Label => null;
+
     /// <inheritdoc/>
     public virtual UnicodeString UnicodeStringValue =>
         throw new XPathException("The string value of a function is not defined", "FOTY0014");

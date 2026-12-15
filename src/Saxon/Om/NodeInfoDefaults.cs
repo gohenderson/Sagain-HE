@@ -113,5 +113,23 @@ internal static class NodeInfoDefaults
         }
     }
 
+    /// <summary>
+    /// Sends the node to a receiver as a document: a document node's content, or an element
+    /// wrapped in a document. (Java <c>deliver</c>: a Java node is an <c>ActiveSource</c>.)
+    /// </summary>
+    /// <param name="node">The node: a document or element node.</param>
+    /// <param name="receiver">The receiver.</param>
+    /// <param name="options">The parse options, which aren't used.</param>
+    /// <exception cref="XPathException">The receiver fails.</exception>
+    public static void Deliver(INodeInfo node, IReceiver receiver, Lib.ParseOptions? options) =>
+        Sender.SendDocumentInfo(Check(node), receiver, new Loc(node.SystemId, -1, -1));
+
+    /// <summary>
+    /// A source for the node, for any method that takes a <see cref="Lib.Source"/>. (Java
+    /// <c>asActiveSource</c>.)
+    /// </summary>
+    /// <param name="node">The node: a document or element node.</param>
+    public static Lib.Source AsActiveSource(INodeInfo node) => new NodeSource(Check(node));
+
     private static INodeInfo Check(INodeInfo node) => node ?? throw new ArgumentNullException(nameof(node));
 }

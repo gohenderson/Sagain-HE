@@ -673,8 +673,10 @@ Shape (idiomatic .NET, same behaviour):
 - CA1716 (`Next` and `Step` are VB keywords) and CA1711 (`LookaheadIteratorImpl`'s suffix)
   are suppressed for these names, to keep the Java's.
 
-Not ported yet: `GroundedValue.containsNode`, `Item.getLabel`, and `SequenceTool`'s
-`getSequenceType`, `getUType` and `joinSequences`. Not ported: `Item.isStreamed` (streaming
+`GroundedValue.containsNode`, like `asIterable`, is an extension method on `IGroundedValue`
+(`GroundedValueDefaults.ContainsNode`). Item labels (XDM 4.0, `Item.getLabel` and `Type.unlabelItem`)
+are ported as the Java has them: Saxon-HE never makes a labelled item, so every `Label` is null.
+Not ported: `Item.isStreamed` (streaming
 isn't in Saxon-HE), `NodeWrappingAxisIterator` (the Java XML library adapters) and
 `SequenceIteratorOverJavaIterator`.
 
@@ -761,7 +763,9 @@ Shape (idiomatic .NET, same behaviour):
   it has a name but isn't in the tables of principal node kinds and isn't found by
   `GetAxisNumber`.
 
-Not ported yet: `NodeInfo.deliver` and `asActiveSource`. Not ported: the
+The Java's `NodeInfo` is also an `ActiveSource`. `INodeInfo` is public and `IActiveSource`
+internal, so `deliver` and `asActiveSource` are `NodeInfoDefaults.Deliver` and
+`AsActiveSource` (a `NodeSource`), which `Sender` sends. Not ported: the
 schema-aware parts of `NamedXNodeType` (list types, simple content, anonymous types: Saxon-HE
 has no schema processor, so only built-in types reach them).
 

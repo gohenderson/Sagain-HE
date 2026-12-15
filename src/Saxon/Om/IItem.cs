@@ -13,7 +13,7 @@ namespace Saxon.Om;
 /// <remarks>
 /// .NET Framework has no default interface methods, so the Java's defaults (<c>head()</c> is
 /// the item itself, its length is 1, and so on) are implemented by each class. Not ported:
-/// <c>isStreamed()</c> (streaming isn't in Saxon-HE). Not ported yet: <c>getLabel()</c>.
+/// <c>isStreamed()</c> (streaming isn't in Saxon-HE).
 /// </remarks>
 public interface IItem : IGroundedValue
 {
@@ -23,4 +23,10 @@ public interface IItem : IGroundedValue
     /// <summary>The typed value of the item.</summary>
     /// <exception cref="Trans.XPathException">The item can't be atomized (a function item, say).</exception>
     IAtomicSequence Atomize();
+
+    /// <summary>
+    /// The item's label (XDM 4.0), a map, or null if it has none. (Java <c>getLabel()</c>,
+    /// which by default is null.)
+    /// </summary>
+    Ma.Map.MapItem? Label { get; }
 }

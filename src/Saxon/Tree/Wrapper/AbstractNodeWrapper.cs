@@ -313,6 +313,9 @@ internal abstract class AbstractNodeWrapper : IVirtualNode
     /// <inheritdoc/>
     public Genre Genre => Genre.XNode;
 
+    /// <summary>Null: the item has no label. (Java <c>Item.getLabel()</c>'s default.)</summary>
+    public Ma.Map.MapItem? Label => null;
+
     /// <inheritdoc/>
     public string ToShortString() => NodeInfoDefaults.ToShortString(this);
 

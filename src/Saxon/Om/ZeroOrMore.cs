@@ -18,7 +18,7 @@ namespace Saxon.Om;
 /// <remarks>
 /// <see cref="Subsequence"/> follows <see cref="IGroundedValue.Subsequence"/>: the Java throws
 /// when the length goes past the end (even <see cref="int.MaxValue"/>, for "the rest") or is
-/// negative (SAXON-BUGS.md). Not ported yet: <c>getCardinality()</c>.
+/// negative (SAXON-BUGS.md).
 /// </remarks>
 /// <typeparam name="T">The type of the items.</typeparam>
 internal class ZeroOrMore<T> : IGroundedValue, IEnumerable<T>
@@ -48,6 +48,17 @@ internal class ZeroOrMore<T> : IGroundedValue, IEnumerable<T>
 
     /// <summary>The number of items.</summary>
     public int Length => Value.Count;
+
+    /// <summary>
+    /// The cardinality, as a <see cref="Expr.StaticProperty"/> code: empty, exactly one, or one
+    /// or more. (Java <c>getCardinality()</c>.)
+    /// </summary>
+    public int Cardinality => Value.Count switch
+    {
+        0 => Expr.StaticProperty.Empty,
+        1 => Expr.StaticProperty.ExactlyOne,
+        _ => Expr.StaticProperty.AllowsOneOrMore,
+    };
 
     /// <summary>The item at a position counted from 0, or null if there is none.</summary>
     public T? ItemAt(int n) => n < 0 || n >= Length ? null : Value[n];

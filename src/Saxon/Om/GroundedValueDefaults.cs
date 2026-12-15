@@ -22,6 +22,16 @@ internal static class GroundedValueDefaults
     public static bool EffectiveBooleanValue(IGroundedValue value) =>
         ExpressionTool.EffectiveBooleanValue((value ?? throw new ArgumentNullException(nameof(value))).Iterate());
 
+    /// <summary>
+    /// Whether a node is one of a grounded value's items: an extension method, so any grounded
+    /// value has it, as the Java's default method gives it to every <c>GroundedValue</c>.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <param name="sought">The node.</param>
+    public static bool ContainsNode(this IGroundedValue value, INodeInfo sought) =>
+        Expr.SingletonIntersectExpression.ContainsNode(
+            (value ?? throw new ArgumentNullException(nameof(value))).Iterate(), sought);
+
     /// <summary>A short description of the value, for diagnostics: <see cref="Err.DepictSequence"/>.</summary>
     public static string ToShortString(IGroundedValue value) => Err.DepictSequence(value);
 

@@ -15,8 +15,6 @@ namespace Saxon.Type.GNode;
 /// (Java <c>GNodeType</c>.)
 /// </summary>
 /// <remarks>
-/// Not ported yet:
-/// <c>getCoercionPlan</c> (<c>type.coercion</c>) and <c>asChoiceItemType</c>.
 /// <c>isAtomizable(TypeHierarchy)</c> is the property <see cref="IsAtomizable"/>, and
 /// <see cref="ExplainMismatch"/> takes no <c>TypeHierarchy</c> (see <see cref="INodeTest"/>).
 /// </remarks>

@@ -43,6 +43,9 @@ public abstract class NodeImpl : IMutableNodeInfo, ISteppingNode, ISiblingCounti
     /// <summary><see cref="Om.Genre.XNode"/>.</summary>
     public Genre Genre => Genre.XNode;
 
+    /// <summary>Null: the item has no label. (Java <c>Item.getLabel()</c>'s default.)</summary>
+    public Ma.Map.MapItem? Label => null;
+
     /// <summary>The tree: its document node.</summary>
     public ITreeInfo TreeInfo => PhysicalRoot!;
 

@@ -28,8 +28,10 @@ namespace Saxon.Om;
 /// <see cref="ItemDefaults"/>), which implementations call.
 /// </para>
 /// <para>
-/// Not ported yet: <c>deliver</c> (it needs <c>Sender</c>) and <c>asActiveSource</c>
-/// (<c>lib</c>). <c>setSystemId</c> is the setter of
+/// The Java's <c>NodeInfo</c> is also an <c>ActiveSource</c>; here <c>deliver</c> and
+/// <c>asActiveSource</c> are <see cref="NodeInfoDefaults.Deliver"/> and
+/// <see cref="NodeInfoDefaults.AsActiveSource"/>, and <see cref="Event.Sender"/> sends a node
+/// given as a <see cref="NodeSource"/>. <c>setSystemId</c> is the setter of
 /// <see cref="SystemId"/>.
 /// </para>
 /// </remarks>
