@@ -121,6 +121,8 @@ java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/refe
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/SefReference.java \
     tests/Saxon.Tests/Trans/SefReference.inputs.txt tests/Saxon.Tests/Trans/SefReference \
     > tests/Saxon.Tests/Trans/SefReference.expected.txt
+java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/JavaTextReference.java \
+    tests/Saxon.Tests/JavaText/JavaTextReference.inputs.txt > tests/Saxon.Tests/JavaText/JavaTextReference.expected.txt
 java -cp "java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)" tools/reference/CommandLineReference.java \
     tests/Saxon.Tests/Cmd/CommandLineReference.inputs.txt tests/Saxon.Tests/Cmd/CommandLineReference \
     > tests/Saxon.Tests/Cmd/CommandLineReference.expected.txt
@@ -133,6 +135,23 @@ CommandLineReference runs each command in a new JVM, in the folder given as its 
 argument, so it takes a minute or so. The trace commands use it too. SefReference writes the SEF
 files (exported packages) that the port's loader is tested on into the folder given as its
 second argument, with Saxon-HE's own export code.
+
+### Java's collation and normalization data
+
+The library carries the JDK's collation rules and Unicode normalization data
+(`src/Saxon/JavaText/Data/`; ARCHITECTURE.md, "`java.text`"). They are read out of a JDK 21 by
+`tools/reference/JavaTextData.java`, and CI checks the committed files are what it writes. To
+write them again (only a different Java version would change them):
+
+```bash
+java --add-exports java.base/jdk.internal.icu.lang=ALL-UNNAMED \
+     --add-exports java.base/jdk.internal.icu.impl=ALL-UNNAMED \
+     --add-exports java.base/jdk.internal.icu.text=ALL-UNNAMED \
+     --add-exports java.base/sun.text=ALL-UNNAMED \
+     tools/reference/JavaTextData.java src/Saxon/JavaText/Data
+```
+
+Then regenerate `JavaTextReference.expected.txt` (above) with the same JDK.
 
 ## The command line
 

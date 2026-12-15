@@ -78,9 +78,16 @@ internal abstract class CollatingFunctionFixed : SystemFunction, IStatefulSystem
         {
             throw new XPathException("Unknown collation " + _collationName, "FOCH0002");
         }
-        if (IsSubstringMatchingFunction && StringCollator is not ISubstringMatcher)
+        if (IsSubstringMatchingFunction)
         {
-            // (Java first takes a SimpleCollation's substring matcher; there are no such collations yet.)
+            if (StringCollator is SimpleCollation simple)
+            {
+                StringCollator = simple.SubstringMatcher;
+            }
+            if (StringCollator is ISubstringMatcher)
+            {
+                return;
+            }
             throw new XPathException("The collation requested for " + FunctionName.DisplayName +
                                      " does not support substring matching", "FOCH0004");
         }

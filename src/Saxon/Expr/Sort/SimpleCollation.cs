@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-
+using Saxon.JavaText;
 using Saxon.Lib;
 using Saxon.Str;
 using Saxon.Trans;
@@ -12,14 +12,15 @@ using Saxon.Trans;
 namespace Saxon.Expr.Sort;
 
 /// <summary>
-/// A collation made from a .NET <see cref="IComparer{T}"/> of strings, as registered with
-/// <c>Processor.DeclareCollation</c>. (Java <c>SimpleCollation</c>.)
+/// A collation made from a .NET <see cref="IComparer{T}"/> of strings: one registered with
+/// <c>Processor.DeclareCollation</c>, or the port's <see cref="RuleBasedCollator"/>, which stands
+/// for Java's <c>java.text.RuleBasedCollator</c>. (Java <c>SimpleCollation</c>.)
 /// </summary>
 /// <remarks>The Java casts the comparator to <c>java.text.Collator</c> to get a collation key,
 /// which throws <c>ClassCastException</c> for any other comparator (SAXON-BUGS.md). A comparer
 /// can't produce keys, so the port throws an <see cref="XPathException"/> saying so, unless the
-/// comparer is itself an <see cref="IStringCollator"/>.</remarks>
-internal sealed class SimpleCollation : IStringCollator
+/// comparer is a <see cref="RuleBasedCollator"/> or is itself an <see cref="IStringCollator"/>.</remarks>
+internal class SimpleCollation : IStringCollator
 {
     /// <summary>A collation from a comparer.</summary>
     /// <param name="uri">The collation URI.</param>
@@ -48,15 +49,20 @@ internal sealed class SimpleCollation : IStringCollator
     public bool IsEqualToEmpty(UnicodeString s1) => ComparesEqual(s1, EmptyUnicodeString.Instance);
 
     /// <summary>
-    /// Whether the collation can produce collation keys, which only a comparer that is itself an
-    /// <see cref="IStringCollator"/> can (Java <c>JavaPlatform.canReturnCollationKeys</c>, which asks
-    /// whether the comparator is a <c>java.text.Collator</c>).
+    /// Whether the collation can produce collation keys, which only a <see cref="RuleBasedCollator"/>
+    /// or a comparer that is itself an <see cref="IStringCollator"/> can (Java
+    /// <c>JavaPlatform.canReturnCollationKeys</c>, which asks whether the comparator is a
+    /// <c>java.text.Collator</c>).
     /// </summary>
-    public bool CanReturnCollationKeys => Comparator is IStringCollator;
+    public bool CanReturnCollationKeys => Comparator is RuleBasedCollator or IStringCollator;
 
     /// <inheritdoc/>
-    public IAtomicMatchKey GetCollationKey(UnicodeString s)
+    public virtual IAtomicMatchKey GetCollationKey(UnicodeString s)
     {
+        if (Comparator is RuleBasedCollator ruleBased)
+        {
+            return new CollationMatchKey(ruleBased.GetCollationKey(s.ToString()));
+        }
         if (Comparator is IStringCollator collator)
         {
             return collator.GetCollationKey(s);
@@ -65,6 +71,14 @@ internal sealed class SimpleCollation : IStringCollator
                                  " is a comparer only, so it cannot produce collation keys");
     }
 
-    /// <summary>The comparer as a substring matcher, if it is one; otherwise null.</summary>
-    public ISubstringMatcher? SubstringMatcher => Comparator as ISubstringMatcher;
+    /// <summary>
+    /// A substring matcher for the collation: the comparer if it is one, or one that walks a
+    /// <see cref="RuleBasedCollator"/>'s collation elements; otherwise null.
+    /// </summary>
+    public ISubstringMatcher? SubstringMatcher => Comparator switch
+    {
+        ISubstringMatcher matcher => matcher,
+        RuleBasedCollator ruleBased => new RuleBasedSubstringMatcher(CollationUri, ruleBased),
+        _ => null,
+    };
 }

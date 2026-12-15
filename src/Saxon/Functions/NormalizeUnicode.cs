@@ -6,6 +6,7 @@
 
 using System.Text;
 using Saxon.Expr;
+using Saxon.JavaText;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Value;
@@ -14,8 +15,8 @@ namespace Saxon.Functions;
 
 /// <summary>The function <c>fn:normalize-unicode()</c>, with one or two arguments.</summary>
 /// <remarks>
-/// Java's <c>java.text.Normalizer</c> is <see cref="string.Normalize(NormalizationForm)"/>, whose
-/// Unicode version is the platform's (on .NET Framework, Windows').
+/// Java's <c>java.text.Normalizer</c> is the port's <see cref="JavaNormalizer"/>, with the Unicode
+/// data of the JDK the Java reference runs on, whatever the host's is.
 /// </remarks>
 internal class NormalizeUnicode : SystemFunction
 {
@@ -82,6 +83,6 @@ internal class NormalizeUnicode : SystemFunction
         {
             throw new XPathException("Normalization form " + form + " is not supported", "FOCH0003");
         }
-        return sv.Normalize(fb);
+        return JavaNormalizer.Normalize(sv, fb);
     }
 }

@@ -4,8 +4,8 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using System.Globalization;
 using Saxon.Functions;
+using Saxon.JavaText;
 using Saxon.Lib;
 using Saxon.Str;
 using Saxon.Trans;
@@ -16,10 +16,11 @@ namespace Saxon.Expr.Sort;
 
 /// <summary>
 /// The collations of the XPath 3.1 Unicode Collation Algorithm URIs
-/// (<c>http://www.w3.org/2013/collation/UCA?lang=…;strength=…</c>), from a .NET culture's
-/// ordering in place of Java's <c>java.text.RuleBasedCollator</c>. Only <c>fallback</c>,
-/// <c>lang</c>, <c>strength</c> and (through <see cref="CollationFactory"/>'s caller)
-/// <c>numeric</c> have an effect, as in the Java; the other parameters are accepted and ignored.
+/// (<c>http://www.w3.org/2013/collation/UCA?lang=…;strength=…</c>): as in Saxon-HE on Java, an
+/// approximation to the UCA from <see cref="RuleBasedCollator"/>, which stands for Java's
+/// <c>java.text.RuleBasedCollator</c>. Only <c>fallback</c>, <c>lang</c>, <c>strength</c>,
+/// <c>normalization</c> and (through <c>StandardCollationUriResolver</c>) <c>numeric</c> have an
+/// effect, as in the Java; the other parameters are accepted and ignored.
 /// </summary>
 internal sealed class UcaCollator : ISubstringMatcher
 {
@@ -29,7 +30,8 @@ internal sealed class UcaCollator : ISubstringMatcher
         "maxVariable", "caseLevel", "caseFirst", "numeric", "reorder",
     };
 
-    private readonly CompareInfoCollator _collator;
+    private readonly CollationElementMatcher _matcher;
+    private RuleBasedCollator _uca;
 
     /// <summary>The collation for a UCA collation URI.</summary>
     /// <param name="uri">The URI.</param>
@@ -37,8 +39,13 @@ internal sealed class UcaCollator : ISubstringMatcher
     public UcaCollator(string uri)
     {
         CollationUri = uri ?? throw new ArgumentNullException(nameof(uri));
+
+        // Java's Collator.getInstance(): the JVM's default locale, which is taken to be one
+        // with no rules of its own, such as en-US (ARCHITECTURE.md).
+        _uca = CollatorProvider.GetInstance("", "");
         Properties = ParseProps(uri);
-        _collator = MakeCollator();
+        SetProps();
+        _matcher = new CollationElementMatcher(false, (e0, e1) => CompareElements(e0, e1) == 0);
     }
 
     /// <inheritdoc/>
@@ -47,8 +54,11 @@ internal sealed class UcaCollator : ISubstringMatcher
     /// <summary>The URI's parameters.</summary>
     public IReadOnlyDictionary<string, string> Properties { get; }
 
-    /// <summary>The strength.</summary>
-    public CollationStrength Strength => _collator.Strength;
+    /// <summary>The underlying collator.</summary>
+    public RuleBasedCollator RuleBasedCollator => _uca;
+
+    /// <summary>The strength: one of <see cref="Collator"/>'s.</summary>
+    public int Strength => _uca.Strength;
 
     private XPathException Error(string field, string allowed) =>
         Error("value of " + field + " must be " + allowed);
@@ -56,7 +66,7 @@ internal sealed class UcaCollator : ISubstringMatcher
     private XPathException Error(string message) =>
         new("Error in UCA Collation URI " + CollationUri + ": " + message, "FOCH0002");
 
-    private CompareInfoCollator MakeCollator()
+    private void SetProps()
     {
         var props = Properties;
         string? Get(string key) => props.TryGetValue(key, out var v) ? v : null;
@@ -74,7 +84,6 @@ internal sealed class UcaCollator : ISubstringMatcher
             }
         }
 
-        var compareInfo = CultureInfo.InvariantCulture.CompareInfo;
         var lang = Get("lang");
         if (!string.IsNullOrEmpty(lang))
         {
@@ -82,18 +91,47 @@ internal sealed class UcaCollator : ISubstringMatcher
             {
                 throw Error("lang", "a valid language code");
             }
-            compareInfo = CollationFactory.GetCompareInfo(lang!);
+
+            // new Locale(language, country, variant): the variant doesn't change the rules.
+            var parts = JavaSplit(lang!, '-');
+            _uca = CollatorProvider.GetInstance(parts[0], parts.Count > 1 ? parts[1] : "");
         }
 
-        var strength = Get("strength") switch
+        switch (Get("strength"))
         {
-            "primary" or "1" => CollationStrength.Primary,
-            "secondary" or "2" => CollationStrength.Secondary,
-            "quaternary" or "4" or "identical" or "5" => CollationStrength.Identical, // nearest supported
-            _ => CollationStrength.Tertiary,
-        };
-        // normalization=yes|no has no effect: .NET's orderings always normalize.
-        return new CompareInfoCollator(CollationUri, compareInfo, strength);
+            case "primary":
+            case "1":
+                _uca.Strength = Collator.Primary;
+                break;
+            case "secondary":
+            case "2":
+                _uca.Strength = Collator.Secondary;
+                break;
+            case "tertiary":
+            case "3":
+                _uca.Strength = Collator.Tertiary;
+                break;
+            case "quaternary":
+            case "4": // fallback to nearest supported option
+            case "identical":
+            case "5":
+                _uca.Strength = Collator.Identical;
+                break;
+            default:
+                break;
+        }
+
+        switch (Get("normalization"))
+        {
+            case "yes":
+                _uca.Decomposition = Collator.CanonicalDecomposition;
+                break;
+            case "no":
+                _uca.Decomposition = Collator.NoDecomposition;
+                break;
+            default:
+                break;
+        }
     }
 
     private Dictionary<string, string> ParseProps(string uri)
@@ -151,29 +189,84 @@ internal sealed class UcaCollator : ISubstringMatcher
     }
 
     /// <inheritdoc/>
-    public bool ComparesEqual(UnicodeString s1, UnicodeString s2) => _collator.ComparesEqual(s1, s2);
+    public bool ComparesEqual(UnicodeString s1, UnicodeString s2) =>
+        _uca.Compare(s1.ToString(), s2.ToString()) == 0;
 
     /// <inheritdoc/>
-    public int CompareStrings(UnicodeString o1, UnicodeString o2) => _collator.CompareStrings(o1, o2);
+    public int CompareStrings(UnicodeString o1, UnicodeString o2) => _uca.Compare(o1.ToString(), o2.ToString());
 
     /// <inheritdoc/>
-    public bool IsEqualToEmpty(UnicodeString s1) => _collator.IsEqualToEmpty(s1);
+    public bool IsEqualToEmpty(UnicodeString s1) => ComparesEqual(s1, EmptyUnicodeString.Instance);
 
     /// <inheritdoc/>
-    public IAtomicMatchKey GetCollationKey(UnicodeString s) => _collator.GetCollationKey(s);
+    public IAtomicMatchKey GetCollationKey(UnicodeString s) =>
+        new CollationMatchKey(_uca.GetCollationKey(s.ToString()));
 
     /// <inheritdoc/>
-    public bool Contains(UnicodeString s1, UnicodeString s2) => _collator.Contains(s1, s2);
+    public bool Contains(UnicodeString s1, UnicodeString s2)
+    {
+        var iter1 = _uca.GetCollationElementIterator(s1.ToString());
+        var iter2 = _uca.GetCollationElementIterator(s2.ToString());
+        return _matcher.Contains(iter1, iter2, null, false);
+    }
 
     /// <inheritdoc/>
-    public bool EndsWith(UnicodeString s1, UnicodeString s2) => _collator.EndsWith(s1, s2);
+    public bool EndsWith(UnicodeString s1, UnicodeString s2)
+    {
+        var iter1 = _uca.GetCollationElementIterator(s1.ToString());
+        var iter2 = _uca.GetCollationElementIterator(s2.ToString());
+        return _matcher.Contains(iter1, iter2, null, true);
+    }
 
     /// <inheritdoc/>
-    public bool StartsWith(UnicodeString s1, UnicodeString s2) => _collator.StartsWith(s1, s2);
+    public bool StartsWith(UnicodeString s1, UnicodeString s2)
+    {
+        var iter1 = _uca.GetCollationElementIterator(s1.ToString());
+        var iter2 = _uca.GetCollationElementIterator(s2.ToString());
+        return _matcher.StartsWith(iter1, iter2);
+    }
 
     /// <inheritdoc/>
-    public UnicodeString SubstringAfter(UnicodeString s1, UnicodeString s2) => _collator.SubstringAfter(s1, s2);
+    public UnicodeString SubstringAfter(UnicodeString s1, UnicodeString s2)
+    {
+        var g1 = s1.ToString();
+        var iter1 = _uca.GetCollationElementIterator(g1);
+        var iter2 = _uca.GetCollationElementIterator(s2.ToString());
+        var ia = new int[2];
+        return _matcher.Contains(iter1, iter2, ia, false)
+            ? s1.Substring(RuleBasedSubstringMatcher.CodePointOffset(g1, ia[1]))
+            : EmptyUnicodeString.Instance;
+    }
 
     /// <inheritdoc/>
-    public UnicodeString SubstringBefore(UnicodeString s1, UnicodeString s2) => _collator.SubstringBefore(s1, s2);
+    public UnicodeString SubstringBefore(UnicodeString s1, UnicodeString s2)
+    {
+        var g1 = s1.ToString();
+        var iter1 = _uca.GetCollationElementIterator(g1);
+        var iter2 = _uca.GetCollationElementIterator(s2.ToString());
+        var ib = new int[2];
+        return _matcher.Contains(iter1, iter2, ib, false)
+            ? s1.Prefix(RuleBasedSubstringMatcher.CodePointOffset(g1, ib[0]))
+            : EmptyUnicodeString.Instance;
+    }
+
+    // Java's Strength objects: two collation elements compared at the collation's strength.
+    private int CompareElements(int ce1, int ce2)
+    {
+        var strength = _uca.Strength;
+        if (strength is not (Collator.Primary or Collator.Secondary or Collator.Tertiary))
+        {
+            return ce1.CompareTo(ce2);
+        }
+        var c = CollationElementIterator.PrimaryOrder(ce1).CompareTo(CollationElementIterator.PrimaryOrder(ce2));
+        if (c == 0 && strength >= Collator.Secondary)
+        {
+            c = CollationElementIterator.SecondaryOrder(ce1).CompareTo(CollationElementIterator.SecondaryOrder(ce2));
+            if (c == 0 && strength >= Collator.Tertiary)
+            {
+                c = CollationElementIterator.TertiaryOrder(ce1).CompareTo(CollationElementIterator.TertiaryOrder(ce2));
+            }
+        }
+        return c;
+    }
 }

@@ -756,8 +756,7 @@ internal sealed class TestEnvironment
         var uri = (string)collation.Attribute("uri")!;
         if (uri == CaseBlind)
         {
-            _config.RegisterCollation(uri, new CompareInfoCollator(
-                uri, CultureInfo.InvariantCulture.CompareInfo, CollationStrength.Secondary));
+            _config.RegisterCollation(uri, _config.GetCollation("http://saxon.sf.net/collation?strength=secondary")!);
         }
         if (_config.GetCollation(uri) is null)
         {

@@ -1124,7 +1124,8 @@ Shape (idiomatic .NET, same behaviour):
   (`exportAttributes`) is, for `explain` (see "Explain").
 - `math:` uses `System.Math`, which may differ from `java.lang.Math` in the last bit for some
   arguments (Java allows its own `Math` that much latitude too). `normalize-unicode()` uses
-  `string.Normalize`, whose Unicode version is the platform's. `encode-for-uri()` and
+  `JavaNormalizer`, which has the JDK's Unicode data (see "`java.text`: Java's collator and
+  normalizer"). `encode-for-uri()` and
   `iri-to-uri()` encode with `Encoding.UTF8`.
 - `upper-case()` and `lower-case()` don't port the Java's `elaborateForString`, which uses
   Java's locale-sensitive `String.toUpperCase()`; as in Saxonica's .NET build, it goes through
@@ -1585,31 +1586,37 @@ point, HTML ASCII case-insensitive and Unicode case-insensitive collations, Saxo
 
 Differences:
 
-- The Java builds Saxon's and the UCA collations on `java.text.RuleBasedCollator`; .NET has
-  no such class, so they use a culture's `CompareInfo` (`CompareInfoCollator`, standing for
-  `SimpleCollation` and `RuleBasedSubstringMatcher`; `UcaCollator` for
-  `UcaCollatorUsingJava`). That is ICU's ordering on .NET 5 and later and Windows NLS on .NET
-  Framework, so strings can sort differently from the Java's in places (punctuation,
-  ignorable characters, some scripts), and collation keys have different bytes. The
-  strengths map to `CompareOptions`: primary ignores case, accents, kana type and width;
-  secondary ignores case, kana type and width; tertiary is `None`; identical is `None` with
-  ties broken by code point. With no `lang`, the ordering is the invariant culture's, where
-  the Java takes the JVM's default locale; an unknown language also falls back to it, as
-  Java's falls back to the root locale.
-- Substring matching (`contains` and the rest) uses `CompareInfo.IndexOf`, `IsPrefix` and
-  `IsSuffix` instead of walking collation elements; at identical strength it is ordinal.
-  Offsets are converted to code points, which the Java doesn't do (it uses a `String`'s
-  offsets as code point offsets).
-- Saxon's collation URIs: `class` (a Java class) and `rules` (`RuleBasedCollator` rules) are
-  errors, and `decomposition` is checked but has no effect (.NET's orderings normalize).
-  The UCA URIs take `fallback`, `lang`, `strength` and `numeric`, and accept and ignore the
-  other parameters, as the Java does.
+- The Java builds Saxon's and the UCA collations on `java.text.RuleBasedCollator`, which .NET
+  doesn't have, and a culture's `CompareInfo` orders differently (it is ICU's ordering on .NET
+  5 and later, Windows NLS on .NET Framework, and plain code points in invariant-globalization
+  mode). So the port supplies Java's: `Saxon.JavaText` (see "`java.text`: Java's collator and
+  normalizer" below) holds `RuleBasedCollator` with the JDK's rules for each locale, and
+  `SimpleCollation`, `RuleBasedSubstringMatcher`, `UcaCollator` (for `UcaCollatorUsingJava`)
+  and `CollationFactory` (for `JavaCollationFactory`) are ported over it as written. Strings
+  compare, sort and match as they do in Saxon on Java 21, on every .NET target, operating
+  system and globalization mode, and collation keys have Java's bytes.
+- With no `lang`, the Java takes the JVM's default locale; the port takes the JDK's root
+  rules, which is what a JVM in a locale with no rules of its own (en-US, say) uses.
+- Saxon's collation URIs: `class` (a Java class to load) is an error. `rules` is ported.
+- Rules that crash the JDK are invalid rules in the port: a rule string that ends inside a
+  quotation (`StringIndexOutOfBoundsException` from `PatternEntry.Parser`), and rules where a
+  character outside the BMP is followed by an odd number of characters below U+00C0 when the
+  collator decomposes (`ArrayIndexOutOfBoundsException` from
+  `NormalizerImpl.canonicalDecomposeWithSingleQuotation`, which steps through the rules by
+  the width of the character before). Saxon doesn't catch either, so the Java fails with the raw exception; the port
+  reports "Invalid collation rules". Everything else about such rules (the same stepping,
+  where it doesn't crash) is kept, because it changes the order the rules give.
+- `CollationElementMatcher` holds the element-by-element matching that
+  `RuleBasedSubstringMatcher` and `UcaCollatorUsingJava` each have a copy of.
 - `CollationMatchKey` holds a sort key's bytes rather than a `java.text.CollationKey`.
+- `AlphanumericCollator` reads a run of any Unicode decimal digits as a number, as the Java's
+  `BigInteger` does (the port once took ASCII digits only and failed on the others).
 
 Checked against the Java: the "Collations" section of `XPathReference.inputs.txt`, which
 calls each string function with the HTML and Unicode case-insensitive collations, the
 alphanumeric collations, and UCA and Saxon collation URIs with each parameter and wrong
-values; `CollationTests` checks what the reference answers can't (the cultures' orderings).
+values; and `JavaTextReference` (below), which compares and takes keys of some 700 strings
+under each locale, strength, decomposition, rule set and collation URI.
 
 Java bugs not kept (each has a test in `CollationTests`, and each was checked against the Java
 reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
@@ -1623,6 +1630,61 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `Configuration.getCollation` makes an alphanumeric collation over an unknown base collation
   as a collation over null, which throws `NullPointerException` when used; the port treats the
   URI as unknown (FOCH0002).
+- `RuleBasedSubstringMatcher.substringBefore` and `substringAfter`, and the same two in
+  `UcaCollatorUsingJava`, use offsets in a Java `String` (UTF-16) as code point offsets, so
+  after a character outside the BMP they cut in the wrong place or throw
+  `IndexOutOfBoundsException`; the port converts the offsets.
+- `RuleBasedSubstringMatcher.collationContains` (and `UcaCollatorUsingJava`'s copy) never ends
+  with a collator that decomposes, when a partial match is followed by a character with a
+  decomposition: it goes back to an offset that isn't past the last one. The port goes back as
+  the Java does while the offsets grow, and otherwise steps on by one element, so it always
+  ends.
+
+### `java.text`: Java's collator and normalizer
+
+`Saxon.JavaText` (`src/Saxon/JavaText/`, all internal) is the part of Java's own library that
+Saxon's answers depend on and .NET has no equal of. It is not Saxon code, so the files say
+"New in the port" and name the OpenJDK 21 file each is ported from.
+
+- **The collator.** `RuleBasedCollator` (with `Collator` and `RuleBasedCollationKey`),
+  `RBCollationTables` and its builder, `MergeCollation`, `PatternEntry`, `EntryPair`,
+  `CollationElementIterator`, `UCompactIntArray` and `CollatorProvider` are ported from OpenJDK
+  21's `java.text`, `sun.text` and `sun.util.locale.provider`, class for class. The JDK's
+  rules (the root rules and those of each locale that has some, from
+  `sun.text.resources.CollationData` and its bundles) are the embedded resource
+  `Data/collation-rules.txt`.
+- **The normalizer.** `JavaNormalizer` is NFC, NFD, NFKC and NFKD over the JDK's own Unicode
+  data (Unicode 15.0 in Java 21), the embedded resource `Data/normalization.txt`. It is written
+  for the port from the Unicode standard's algorithm (UAX #15), not ported from the JDK's
+  ICU4J-derived code, and checked against `java.text.Normalizer` for every code point.
+  `normalize-unicode()`, the serializer's `normalization-form`, the URI escaping of HTML and
+  XHTML output and `JavaUri` use it instead of `string.Normalize`, whose Unicode version is the
+  platform's and which doesn't normalize at all in invariant-globalization mode.
+  `NormalizerBase` and `RuleDecomposer` are the two pieces of the JDK's code the collator
+  needs with it.
+- **The data is generated, not written.** `tools/reference/JavaTextData.java` reads both
+  resources out of a JDK 21 (BUILDING.md, "Java's collation and normalization data"); CI runs
+  it and fails if the committed files differ.
+- **Licence.** The OpenJDK-derived files and the two data files are under the GNU General
+  Public License version 2 with the Classpath exception, not the MPL; each keeps Oracle's
+  header, and `src/Saxon/JavaText/LICENSE-OpenJDK.txt` is the licence. The Classpath exception
+  lets the library be used from code under any licence. README.md ("License") says so.
+- **What isn't ported.** `CollationElementIterator.previous()` and `getMaxExpansion()`, which
+  Saxon doesn't call; `Collator`'s other subclasses and its service providers; locale
+  extensions. Locales are looked up as the JDK's provider does for Saxon's `new
+  Locale(language, country)`: the language and country, then the language, then the root, with
+  Java's old codes (`iw`, `in`, `ji`) for `he`, `id` and `yi`.
+- **Java's quirks are kept**, since they decide the order: `UCompactIntArray`'s plane mask,
+  the reversal of surrogate pairs in French secondary ordering, the collator made from rules
+  decomposing by default where one made for a locale doesn't.
+
+Checked against the Java: `JavaTextReference` (`tools/reference/JavaTextReference.java`,
+`tests/Saxon.Tests/JavaText/`) has some 11,000 answers from Java 21: all four normalization
+forms of every code point in planes 0 to 2 and 14 (hashed by block) and of test strings;
+comparisons and collation keys of some 700 strings under 63 locales at each strength and
+decomposition; 31 rule sets, with the messages of the invalid ones; 81 Saxon and UCA collation
+URIs; and `contains`, `starts-with`, `ends-with`, `substring-before` and `substring-after`
+under them. The .NET tests are also run in invariant-globalization mode in CI.
 
 ### `net.sf.saxon.ma.map` and `ma.trie`: maps
 
