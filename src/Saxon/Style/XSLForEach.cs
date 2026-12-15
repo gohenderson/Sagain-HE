@@ -37,6 +37,7 @@ internal class XSLForEach : StyleElement
     /// <remarks>Only where the <c>select</c> gives at most one item.</remarks>
     protected internal override bool MarkTailCalls()
     {
+        StackGuard.CheckStatic(StackGuard.StylesheetTooDeep, this);
         if (Cardinality.AllowsMany(_select!.Cardinality))
         {
             return false;

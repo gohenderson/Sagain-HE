@@ -131,6 +131,7 @@ public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITra
     /// <exception cref="InvalidOperationException">A parent pointer is wrong.</exception>
     public Expression VerifyParentPointers()
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         foreach (var o in Operands())
         {
             var parent = o.ChildExpression.ParentExpression;
@@ -152,6 +153,7 @@ public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITra
     /// <summary>Sets every child's parent pointer, all the way down.</summary>
     public void RestoreParentPointers()
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         foreach (var o in Operands())
         {
             var child = o.ChildExpression;
@@ -231,6 +233,7 @@ public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITra
     /// <summary>Simplifies each child, replacing it with the result.</summary>
     protected void SimplifyChildren()
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, Location);
         foreach (var o in Operands())
         {
             if (o is not null)
@@ -267,6 +270,7 @@ public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITra
     /// <param name="rsc">The retained static context.</param>
     public void SetRetainedStaticContextThoroughly(RetainedStaticContext? rsc)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, Location);
         if (rsc is not null)
         {
             _retainedStaticContext = rsc;
@@ -654,8 +658,11 @@ public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITra
     public virtual bool IsInstruction => false;
 
     /// <summary>Computes the static properties: dependencies, cardinality and special properties.</summary>
-    public void ComputeStaticProperties() =>
+    public void ComputeStaticProperties()
+    {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         _staticProperties = ComputeDependencies() | ComputeCardinality() | ComputeSpecialProperties();
+    }
 
     /// <summary>Forgets the static properties (and hash code), so they are computed again.</summary>
     public virtual void ResetLocalStaticProperties()
@@ -786,6 +793,7 @@ public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITra
 
     private static void GatherSlotsUsed(Expression exp, SortedSet<int> slots)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is LocalVariableReference lvr)
         {
             slots.Add(lvr.SlotNumber);
@@ -898,6 +906,7 @@ public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITra
     /// <summary>The hash code, computed once by <see cref="ComputeHashCode"/>.</summary>
     public sealed override int GetHashCode()
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (_cachedHashCode == -1)
         {
             _cachedHashCode = ComputeHashCode();
@@ -995,6 +1004,7 @@ public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITra
     /// </summary>
     public Elaborator MakeElaborator()
     {
+        StackGuard.Check(StackGuard.EvaluationTooDeep, SaxonErrorCode.SXLM0001, Location, null);
         lock (_elaboratorLock)
         {
             if (_elaborator is null)

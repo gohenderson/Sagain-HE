@@ -136,23 +136,19 @@ public sealed class Operand : IEnumerable<Operand>
         {
             throw new ArgumentNullException(nameof(visitor));
         }
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, ChildExpression.Location);
         try
         {
             ChildExpression = ChildExpression.TypeCheck(visitor, contextInfo);
         }
-        catch (XPathException e)
+        catch (XPathException e) when (!e.MaybeWithLocation(ChildExpression.Location).IsReportableStatically)
         {
-            e.MaybeSetLocation(ChildExpression.Location);
-            if (!e.IsReportableStatically)
-            {
-                visitor.StaticContext.IssueWarning(
-                    "Evaluation will always throw a dynamic error: " + e.Message, "SXWN9027", ChildExpression.Location);
-                ChildExpression = new ErrorExpression(e);
-            }
-            else
-            {
-                throw;
-            }
+            // An error that is reportable statically passes, with its location added by the
+            // filter: catching it and throwing it again here would use stack for every level
+            // of a deeply nested expression (StackGuard)
+            visitor.StaticContext.IssueWarning(
+                "Evaluation will always throw a dynamic error: " + e.Message, "SXWN9027", ChildExpression.Location);
+            ChildExpression = new ErrorExpression(e);
         }
     }
 
@@ -165,23 +161,19 @@ public sealed class Operand : IEnumerable<Operand>
         {
             throw new ArgumentNullException(nameof(visitor));
         }
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, ChildExpression.Location);
         try
         {
             ChildExpression = ChildExpression.Optimize(visitor, contextInfo);
         }
-        catch (XPathException e)
+        catch (XPathException e) when (!e.MaybeWithLocation(ChildExpression.Location).IsReportableStatically)
         {
-            e.MaybeSetLocation(ChildExpression.Location);
-            if (!e.IsReportableStatically)
-            {
-                visitor.StaticContext.IssueWarning(
-                    "Evaluation will always throw a dynamic error: " + e.Message, "SXWN9027", ChildExpression.Location);
-                ChildExpression = new ErrorExpression(e);
-            }
-            else
-            {
-                throw;
-            }
+            // An error that is reportable statically passes, with its location added by the
+            // filter: catching it and throwing it again here would use stack for every level
+            // of a deeply nested expression (StackGuard)
+            visitor.StaticContext.IssueWarning(
+                "Evaluation will always throw a dynamic error: " + e.Message, "SXWN9027", ChildExpression.Location);
+            ChildExpression = new ErrorExpression(e);
         }
     }
 

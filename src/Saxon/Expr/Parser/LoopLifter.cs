@@ -8,6 +8,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using Saxon.Expr.Instruct;
 using Saxon.Om;
+using Saxon.Trans;
 using Saxon.Type;
 using Saxon.Value;
 
@@ -92,6 +93,7 @@ internal sealed class LoopLifter
 
     private void GatherInfo(Expression exp, int level, int loopLevel, bool multiThreaded)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, exp.Location);
         var info = new ExpInfo { LoopLevel = loopLevel, MultiThreaded = multiThreaded };
         _expInfoMap[exp] = info;
         var scope = exp.ScopingExpression;
@@ -162,6 +164,7 @@ internal sealed class LoopLifter
 
     private void LoopLift(Expression exp)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, exp.Location);
         var info = _expInfoMap[exp];
         if (!info.MultiThreaded)
         {

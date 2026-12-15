@@ -446,6 +446,7 @@ public abstract class StyleElement : ElementImpl
     /// <exception cref="XPathException">A static error.</exception>
     public virtual void ProcessAllAttributes()
     {
+        StackGuard.CheckStatic(StackGuard.StylesheetTooDeep, this);
         ProcessDefaultCollationAttribute();
         ProcessDefaultMode();
         _staticContext = new ExpressionContext(this, null);
@@ -1313,6 +1314,7 @@ public abstract class StyleElement : ElementImpl
     /// <exception cref="XPathException">A static error.</exception>
     public virtual void FixupReferences()
     {
+        StackGuard.CheckStatic(StackGuard.StylesheetTooDeep, this);
         foreach (var child in Children())
         {
             if (child is StyleElement se)
@@ -1362,6 +1364,7 @@ public abstract class StyleElement : ElementImpl
     /// <exception cref="XPathException">A static error.</exception>
     public virtual void ValidateSubtree(ComponentDeclaration? decl, bool excludeStylesheet)
     {
+        StackGuard.CheckStatic(StackGuard.StylesheetTooDeep, this);
         if (IsActionCompleted(ActionValidate))
         {
             return;
@@ -1562,6 +1565,7 @@ public abstract class StyleElement : ElementImpl
     /// <summary>Whether this element is within a construct declared streamable (always false: streaming isn't ported).</summary>
     protected internal virtual bool IsWithinDeclaredStreamableConstruct()
     {
+        StackGuard.CheckStatic(StackGuard.StylesheetTooDeep, this);
         if (IsInXsltNamespace)
         {
             var streamableAtt = GetAttributeValue("streamable");
@@ -1634,6 +1638,7 @@ public abstract class StyleElement : ElementImpl
     public Expression CompileSequenceConstructor(Compilation compilation, ComponentDeclaration decl,
         IEnumerator<INodeInfo> iter, bool includeParams)
     {
+        StackGuard.CheckStatic(StackGuard.StylesheetTooDeep, this);
         var locationId = AllocateLocation();
         var contents = new List<Expression>(10);
         var containsSpecials = false;

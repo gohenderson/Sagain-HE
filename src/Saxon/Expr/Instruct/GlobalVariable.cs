@@ -257,6 +257,7 @@ public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator,
     /// <exception cref="XPathException">There's a cycle.</exception>
     public void LookForCycles(List<object> referees, XQueryFunctionLibrary globalFunctionLibrary)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, this);
         if (referees is null)
         {
             throw new ArgumentNullException(nameof(referees));
@@ -440,6 +441,7 @@ public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator,
     /// <exception cref="XPathException">A dynamic error, or a circularity (XQDY0054 or XTDE0640).</exception>
     protected IGroundedValue ActuallyEvaluate(IXPathContext context, Component? target)
     {
+        StackGuard.Check("Too many nested global variable evaluations: the stack is nearly full", SaxonErrorCode.SXLM0001, this, context);
         var controller = (context ?? throw new ArgumentNullException(nameof(context))).Controller!;
         var b = controller.GetBindery(PackageData!);
         try

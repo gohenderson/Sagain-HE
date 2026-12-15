@@ -481,6 +481,7 @@ internal class XPathParser
     /// <exception cref="XPathException">A static error.</exception>
     public Expression ParseExprSingle()
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, MakeLocation());
         var peek = T.PeekAhead();
         if (peek == Token.Eof || peek == Token.Comma || peek == Token.RParen || peek == Token.RSqB)
         {
@@ -1290,6 +1291,7 @@ internal class XPathParser
     /// </remarks>
     public IItemType ParseItemType()
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, MakeLocation());
         if (T.CurrentToken == Token.LParen)
         {
             return ParseParenthesizedItemType();
@@ -1537,6 +1539,7 @@ internal class XPathParser
 
     private Expression ParseUnaryExpression()
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, MakeLocation());
         Expression? exp = null;
         if (T.CurrentToken == Token.Minus)
         {

@@ -344,6 +344,7 @@ public class ExpressionPresenter
     /// <returns>The depth before the element.</returns>
     public int StartElement(string name)
     {
+        Trans.StackGuard.CheckStatic(Trans.StackGuard.ExpressionTooDeep);
         _nameStack.Push(name);
         return StartElementInternal(name);
     }

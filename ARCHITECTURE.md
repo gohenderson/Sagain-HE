@@ -268,9 +268,10 @@ decimal strings as well as chosen hard cases (TESTING.md).
 
 Java turns a stack overflow into a `StackOverflowError`, which Saxon catches in places (to
 raise SXLM0001, "too many nested calls") and which an application can catch anywhere. In .NET
-a stack overflow ends the process, and nothing can catch it. So that no document, and no
-recursion in a stylesheet or query, can end the process of the application that runs it, the
-port does two things the Java doesn't need (`Trans/StackGuard.cs`).
+a stack overflow ends the process, and nothing can catch it. So that no document, no
+recursion in a stylesheet or query, and no stylesheet, query or expression that is itself deeply
+nested can end the process of the application that runs it, the port does two things the Java
+doesn't need (`Trans/StackGuard.cs`).
 
 **It checks for stack before recursing.** Every recursion whose depth follows the input calls
 `StackGuard.Check` first (`RuntimeHelpers.TryEnsureSufficientExecutionStack`), and throws
@@ -285,9 +286,17 @@ port does two things the Java doesn't need (`Trans/StackGuard.cs`).
 | Copying a tree node by node (the `deep-copy` rules, and trees with no faster copy), and `deep-equal` on nodes | `Navigator.Copy`, `DeepEqual.DeepEqualNodes` | SXLM0001, "The tree of nodes is too deeply nested" |
 | Atomizing nested arrays, and the adaptive serialization of nested arrays and maps | `AbstractArrayItem.Atomize`, `AdaptiveEmitter` | SXLM0001, "The arrays or maps are too deeply nested" |
 
+| Compiling an expression: the parser (nested expressions, sequence types, XQuery's direct constructors), and each pass over the expression tree (simplifying, the static context, type-checking, optimizing, loop-lifting, static properties, hash codes, slots, the tree walks of `ExpressionTool`, export) | `XPathParser.ParseExprSingle`, `ParseUnaryExpression` and `ParseItemType`, `XQueryParser.ParseDirectElementConstructor`, `Operand.TypeCheck` and `Optimize`, `TypeChecker.StaticTypeCheck`, `Expression.SimplifyChildren`, `ComputeStaticProperties`, `GetHashCode` and others, `ExpressionTool`, `LoopLifter`, `ExpressionPresenter.StartElement` | SXLM0001 (a static error), "The expression is too deeply nested to compile" |
+| Compiling a stylesheet: each pass down its tree of elements | `StyleElement.ProcessAllAttributes`, `ValidateSubtree`, `FixupReferences`, `CompileSequenceConstructor`, `MarkTailCalls` | SXLM0001 (a static error), "The stylesheet is too deeply nested to compile" |
+| The base URI of a node, which asks its parent | `Navigator.GetBaseUri` | SXLM0001, "The tree of nodes is too deeply nested" |
+| Preparing a compiled expression for evaluation | `Expression.MakeElaborator` | SXLM0001, "The expression is too deeply nested to evaluate" |
+| Compiling a regular expression | `RECompiler.ParseExpr` | SXRE0001, "The regular expression is too deeply nested to compile" |
+| Global variables that each need the next | `GlobalVariable.ActuallyEvaluate`, `LookForCycles` | SXLM0001, "Too many nested global variable evaluations" |
+
 The messages and codes of the first four are the Java's. Where the Java has no `catch` (the
-built-in rules, dynamic calls, copying, `deep-equal`, arrays) it ends in a bare
-`StackOverflowError`; the port raises SXLM0001. As in the Java, `xsl:try` and XQuery's `try`
+built-in rules, dynamic calls, copying, `deep-equal`, arrays, and everything the compiler
+does) it ends in a bare `StackOverflowError`; the port raises SXLM0001 (SXRE0001, the Java's
+code for a stack overflow in a regular expression, from the regular expression compiler). As in the Java, `xsl:try` and XQuery's `try`
 don't catch `XPathException.StackOverflow`. The check is in `Mode.ApplyTemplates` and not in the
 `xsl:apply-templates` instruction, where the Java's `catch` is, because the built-in rules
 recurse through the mode without an instruction.
@@ -315,11 +324,23 @@ every path that evaluates expressions:
 - A `catch` block that sets a flag sets it in the filter (`MemoSequence`) or in a `finally`
   (`xsl:result-document`).
 
-A `catch` block that throws is left as it is where the `try` holds no evaluation that can
-recurse: names being parsed, resources being read, serializers and receivers, and static
-analysis. **New code that catches `XPathException` around the evaluation of an expression
-follows the same rule**; `DeepRecursionTests` runs recursion through each kind of evaluator on
-a one-megabyte stack.
+The compiler's passes follow the same rule where they catch an error at each level of an
+expression: `Operand.TypeCheck` and `Optimize` (which turn an error that can't be reported
+statically into an expression that fails if it's evaluated) and `Choose` (which does the same
+for a branch) decide in the filter, and the parser of XQuery's direct attribute constructors,
+which nest, raises its error after the block. Two places that catch any error from a nested
+compilation and carry on let `XPathException.StackOverflow` pass instead, as the Java's
+`catch (XPathException)` lets `StackOverflowError` pass: `XSLIf.Compile`, which would otherwise
+compile the body a second time at every level of nested `xsl:if` (two to the power of the
+depth compilations), and that attribute constructor parser, which would report it as XPST0003.
+
+A `catch` block that throws is left as it is where the `try` holds nothing that can recurse:
+names being parsed, resources being read, serializers and receivers. **New code that catches
+`XPathException` around the evaluation or the compilation of an expression follows the same
+rule, and a new recursion over an expression tree or a stylesheet tree checks the stack**;
+`DeepRecursionTests` runs recursion through each kind of evaluator on a one-megabyte stack, and
+`DeepNestingTests` compiles deeply nested expressions, patterns, types, instructions and
+queries on one.
 
 What that leaves:
 
@@ -330,11 +351,20 @@ What that leaves:
   1 MB. An application that transforms deeper documents runs the transformation on a thread
   it creates with a larger stack (`new Thread(work, maxStackSize)`), as the conformance
   drivers do.
-- The compiler isn't covered. An expression, a stylesheet or a query that is *itself* nested
-  tens of thousands deep (20,000 nested parentheses, 30,000 operands of `+`, 20,000 nested
-  `xsl:if` instructions) overflows the stack in the parser, the type checker or the
-  optimizer, where the Java gives `StackOverflowError`. An application that compiles
-  expressions it doesn't trust (with `xsl:evaluate`, say) should limit their length.
+- How deeply a stylesheet or an expression can be nested depends on the stack too: at least
+  300 nested parentheses or literal result elements, and 600 nested `xsl:if` instructions or
+  operands of `+`, compile with a 1 MB stack, and 3,000 and 6,000 with 8 MB (a Release build;
+  a Debug build manages less). Compiling some deeply nested constructs takes time that grows
+  with the square or the cube of the depth, as it does in the Java.
+- The checks are where the compiler recurses, not at one gate, so a recursion over an
+  expression tree that has none is safe only because a heavier pass over the same tree came
+  first on the same stack. `Copy`, `ToString` and the evaluation of an expression (after it
+  has been prepared, which is checked) have no check of their own. An expression compiled on
+  a thread with a large stack and evaluated on one with a small stack is refused when it's
+  prepared for evaluation; one that is prepared on a large stack and then evaluated on a much
+  smaller one isn't covered.
+- An error for a nearly full stack is raised while the runtime still has stack in reserve,
+  which reporting the error needs: it isn't raised with the last byte.
 - A tiny tree holds a node's depth in 16 bits, so a document nested more than 32,767 deep is
   refused when it's built (a Java bug not kept: see the tiny tree, below).
 

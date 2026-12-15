@@ -43,6 +43,18 @@ internal static class StackGuard
     /// <summary>The message for recursion over nested arrays and maps that is too deep.</summary>
     public const string ValueTooDeep = "The arrays or maps are too deeply nested to process: the stack is nearly full";
 
+    /// <summary>The message for an expression that is too deeply nested for the compiler.</summary>
+    public const string ExpressionTooDeep = "The expression is too deeply nested to compile: the stack is nearly full";
+
+    /// <summary>The message for a stylesheet whose instructions are too deeply nested for the compiler.</summary>
+    public const string StylesheetTooDeep = "The stylesheet is too deeply nested to compile: the stack is nearly full";
+
+    /// <summary>The message for an expression that is too deeply nested to evaluate.</summary>
+    public const string EvaluationTooDeep = "The expression is too deeply nested to evaluate: the stack is nearly full";
+
+    /// <summary>The message for a regular expression that is too deeply nested for its compiler.</summary>
+    public const string RegexTooDeep = "The regular expression is too deeply nested to compile: the stack is nearly full";
+
     /// <summary>Raises an error if the thread's stack is nearly full.</summary>
     /// <param name="message">The error's message.</param>
     /// <param name="errorCode">The error's code.</param>
@@ -64,6 +76,33 @@ internal static class StackGuard
         if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
         {
             throw Overflow(message, errorCode, location, context);
+        }
+#endif
+    }
+
+    /// <summary>
+    /// Raises SXLM0001, as a static error, if the thread's stack is nearly full: for the
+    /// compiler's passes over an expression or a stylesheet, which recurse once (or more) for
+    /// each level of nesting in the source.
+    /// </summary>
+    /// <param name="message">The error's message.</param>
+    /// <param name="location">Where in the source the compiler is, if known.</param>
+    /// <exception cref="XPathException.StackOverflow">The stack is nearly full.</exception>
+    public static void CheckStatic(string message, ILocation? location = null)
+    {
+#if NETFRAMEWORK
+        try
+        {
+            RuntimeHelpers.EnsureSufficientExecutionStack();
+        }
+        catch (InsufficientExecutionStackException)
+        {
+            throw Overflow(message, SaxonErrorCode.SXLM0001, location, null).AsStaticError();
+        }
+#else
+        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+        {
+            throw Overflow(message, SaxonErrorCode.SXLM0001, location, null).AsStaticError();
         }
 #endif
     }
