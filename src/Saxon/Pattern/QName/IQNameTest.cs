@@ -18,7 +18,7 @@ namespace Saxon.Pattern.QName;
 /// <see cref="UnionQNameTest"/>; given any other, it throws <see cref="ArgumentException"/>
 /// (Java <c>IllegalArgumentException</c>).
 /// </remarks>
-public interface IQNameTest
+internal interface IQNameTest
 {
     /// <summary>Whether a name passes the test.</summary>
     /// <param name="qname">The name.</param>

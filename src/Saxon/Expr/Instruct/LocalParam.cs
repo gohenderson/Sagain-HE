@@ -22,7 +22,7 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>A parameter used in an indexed filter (a reference count of
 /// <see cref="FilterExpression.Filtered"/>) is evaluated eagerly, as the Java's
 /// <c>IndexedVariableEvaluator</c> (Saxon-EE's indexing) isn't ported.</remarks>
-public sealed class LocalParam : Instruction, ILocalBinding
+internal sealed class LocalParam : Instruction, ILocalBinding
 {
     private const int Required = 4;
     private const int Tunnel = 8;

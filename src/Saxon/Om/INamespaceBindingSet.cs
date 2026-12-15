@@ -7,7 +7,7 @@
 namespace Saxon.Om;
 
 /// <summary>A set of namespace bindings. (Java <c>NamespaceBindingSet</c>.)</summary>
-public interface INamespaceBindingSet : IEnumerable<NamespaceBinding>
+internal interface INamespaceBindingSet : IEnumerable<NamespaceBinding>
 {
     /// <summary>The namespace URI bound to a prefix in this set, or null if there is none.</summary>
     NamespaceUri? GetNamespaceUri(string prefix);

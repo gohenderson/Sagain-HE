@@ -11,7 +11,7 @@ using Saxon.Type;
 namespace Saxon.Lib;
 
 /// <summary>Checks the function annotations in one namespace, and the assertions they make in function tests.</summary>
-public interface IFunctionAnnotationHandler
+internal interface IFunctionAnnotationHandler
 {
     /// <summary>The namespace of the annotations handled.</summary>
     NamespaceUri AssertionNamespace { get; }

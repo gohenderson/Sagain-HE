@@ -20,7 +20,7 @@ namespace Saxon.Event;
 /// added to their names (<c>TINY_TREE</c> is <see cref="TinyTreeModel"/>) so that they don't hide
 /// the classes of those names in subclasses.
 /// </remarks>
-public abstract class Builder : IReceiver
+internal abstract class Builder : IReceiver
 {
     /// <summary>No tree model chosen.</summary>
     public const int UnspecifiedTreeModel = -1;

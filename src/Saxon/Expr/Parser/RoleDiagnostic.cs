@@ -18,7 +18,7 @@ namespace Saxon.Expr.Parser;
 /// Describes the role of an expression whose type is being checked (for example "the first
 /// argument of f()"), so that a type error can say where it happened, and gives the error code.
 /// </summary>
-public sealed class RoleDiagnostic
+internal sealed class RoleDiagnostic
 {
     /// <summary>A function argument.</summary>
     public const int Function = 0;

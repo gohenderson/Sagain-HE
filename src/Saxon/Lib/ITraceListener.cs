@@ -20,7 +20,7 @@ namespace Saxon.Lib;
 /// .NET Framework has no default interface methods, so each listener implements every member
 /// (the Java's defaults do nothing, and <c>checkpoint</c> returns null).
 /// </remarks>
-public interface ITraceListener
+internal interface ITraceListener
 {
     /// <summary>Sets where the listener writes its output.</summary>
     /// <param name="stream">The logger.</param>

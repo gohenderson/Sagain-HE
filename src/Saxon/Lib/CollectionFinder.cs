@@ -17,4 +17,4 @@ namespace Saxon.Lib;
 /// <returns>The collection, or null if there is none (an empty collection for
 /// <c>fn:collection</c>, an error for <c>fn:uri-collection</c>).</returns>
 /// <exception cref="Trans.XPathException">The collection can't be found.</exception>
-public delegate IResourceCollection? CollectionFinder(IXPathContext context, string collectionUri);
+internal delegate IResourceCollection? CollectionFinder(IXPathContext context, string collectionUri);

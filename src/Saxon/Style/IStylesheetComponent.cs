@@ -14,7 +14,7 @@ namespace Saxon.Style;
 /// A stylesheet element that declares a component: a template, function, global variable,
 /// attribute set and so on. (Java <c>StylesheetComponent</c>.)
 /// </summary>
-public interface IStylesheetComponent
+internal interface IStylesheetComponent
 {
     /// <summary>The slot manager for the component's local variables.</summary>
     SlotManager? SlotManager { get; }

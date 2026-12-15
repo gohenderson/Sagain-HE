@@ -13,7 +13,7 @@ namespace Saxon.Value;
 
 /// <summary>A binary value: xs:hexBinary or xs:base64Binary.</summary>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java; operators would suggest an ordering that NaN and mixed types don't have.")]
-public abstract class BinaryValue : AtomicValue, IAtomicMatchKey, IXPathComparable
+internal abstract class BinaryValue : AtomicValue, IAtomicMatchKey, IXPathComparable
 {
     private readonly byte[] _binaryValue;
 

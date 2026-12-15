@@ -28,7 +28,7 @@ namespace Saxon.Style;
 /// <remarks>
 /// Not ported yet: <c>saxon:import-query</c>, XSLT 4.0 type aliases, and timing.
 /// </remarks>
-public class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManager
+internal class PrincipalStylesheetModule : StylesheetModule, IGlobalVariableManager
 {
     private readonly HashSet<(DocumentKey Key, int Precedence)> _modulePrecedenceIndex = [];
     private readonly Dictionary<StructuredQName, ComponentDeclaration> _globalVariableIndex = new(20);

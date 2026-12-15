@@ -21,7 +21,7 @@ public class XdmArray : XdmFunctionItem
 
     /// <summary>Wraps an array.</summary>
     /// <param name="array">The array.</param>
-    public XdmArray(ArrayItem array)
+    internal XdmArray(ArrayItem array)
         : base(array)
     {
     }
@@ -122,7 +122,7 @@ public class XdmArray : XdmFunctionItem
     }
 
     /// <summary>The underlying array.</summary>
-    public new ArrayItem UnderlyingValue => (ArrayItem)base.UnderlyingValue;
+    internal new ArrayItem UnderlyingValue => (ArrayItem)base.UnderlyingValue;
 
     /// <summary>An array whose members are .NET objects converted by <see cref="XdmValue.MakeValue"/>.</summary>
     /// <param name="input">The objects.</param>

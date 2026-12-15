@@ -14,7 +14,7 @@ namespace Saxon.Regex;
 /// An iterator over the matching and non-matching substrings of a string, which can say which
 /// each is and what groups a match captured.
 /// </summary>
-public interface IRegexIterator : ISequenceIterator
+internal interface IRegexIterator : ISequenceIterator
 {
     /// <summary>The next substring, or null at the end.</summary>
     new StringValue? Next();
@@ -33,7 +33,7 @@ public interface IRegexIterator : ISequenceIterator
 }
 
 /// <summary>Receives a match with its captured groups, from <see cref="IRegexIterator.ProcessMatchingSubstring"/>.</summary>
-public interface IRegexMatchHandler
+internal interface IRegexMatchHandler
 {
     /// <summary>Characters of the match.</summary>
     void Characters(UnicodeString s);

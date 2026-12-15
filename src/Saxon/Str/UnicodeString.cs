@@ -28,7 +28,7 @@ namespace Saxon.Str;
 /// <c>iterate()</c> a <c>PositiveIntIterator</c>; here <see cref="CodePoints"/> returns an
 /// <see cref="IEnumerable{T}"/> and there's no <c>iterate()</c>. See ARCHITECTURE.md.</para>
 /// </remarks>
-public abstract class UnicodeString : IAtomicMatchKey, IEquatable<UnicodeString>, IComparable<UnicodeString>
+internal abstract class UnicodeString : IAtomicMatchKey, IEquatable<UnicodeString>, IComparable<UnicodeString>
 {
     /// <summary>
     /// Makes sure the string can count its code points. Usually returns this string; it may

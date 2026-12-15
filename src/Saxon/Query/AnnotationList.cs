@@ -12,7 +12,7 @@ using Saxon.Trans;
 namespace Saxon.Query;
 
 /// <summary>The annotations on a declaration or inline function, in order.</summary>
-public sealed class AnnotationList : IReadOnlyList<Annotation>
+internal sealed class AnnotationList : IReadOnlyList<Annotation>
 {
     private readonly List<Annotation> _list;
 

@@ -166,7 +166,7 @@ public class XPathCompiler
 
     /// <summary>Where compile-time warnings are reported.</summary>
     /// <param name="reporter">The reporter.</param>
-    public void SetWarningHandler(Lib.IErrorReporter reporter)
+    internal void SetWarningHandler(Lib.IErrorReporter reporter)
     {
         if (reporter is null)
         {
@@ -499,5 +499,5 @@ public class XPathCompiler
     }
 
     /// <summary>The underlying static context.</summary>
-    public IStaticContext UnderlyingStaticContext => _env;
+    internal IStaticContext UnderlyingStaticContext => _env;
 }

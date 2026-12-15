@@ -24,7 +24,7 @@ namespace Saxon.Functions;
 /// XInclude. A <c>select</c> glob becomes a .NET regular expression where the Java makes a
 /// <c>java.util.regex</c> one; the two agree on what a glob can contain.
 /// </remarks>
-public class URIQueryParameters
+internal class URIQueryParameters
 {
     /// <summary>On error, fail.</summary>
     public const int OnErrorFail = 1;

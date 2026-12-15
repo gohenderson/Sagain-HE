@@ -29,7 +29,7 @@ public class XdmAtomicValue : XdmItem
 {
     /// <summary>Wraps an atomic value.</summary>
     /// <param name="value">The value.</param>
-    public XdmAtomicValue(AtomicValue value)
+    internal XdmAtomicValue(AtomicValue value)
         : base(value)
     {
     }
@@ -209,7 +209,7 @@ public class XdmAtomicValue : XdmItem
     };
 
     /// <summary>The underlying atomic value.</summary>
-    public new AtomicValue UnderlyingValue => (AtomicValue)base.UnderlyingValue;
+    internal new AtomicValue UnderlyingValue => (AtomicValue)base.UnderlyingValue;
 
     /// <summary>The value's string value.</summary>
     public override string ToString() => StringValue;

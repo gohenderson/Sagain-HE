@@ -63,7 +63,7 @@ public class XQueryExecutable
     }
 
     /// <summary>The compiled query.</summary>
-    public XQueryExpression UnderlyingCompiledQuery { get; }
+    internal XQueryExpression UnderlyingCompiledQuery { get; }
 
     /// <summary>The processor that compiled the query.</summary>
     public Processor Processor => _processor;

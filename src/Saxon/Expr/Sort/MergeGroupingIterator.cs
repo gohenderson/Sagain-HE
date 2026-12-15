@@ -17,7 +17,7 @@ namespace Saxon.Expr.Sort;
 /// Groups the merged input of <c>xsl:merge</c> by merge key: iterates over the first item of
 /// each group, and gives the group (as a whole and for each named source) and its key.
 /// </summary>
-public sealed class MergeGroupingIterator : IGroupIterator, ILookaheadIterator, ILastPositionFinder
+internal sealed class MergeGroupingIterator : IGroupIterator, ILookaheadIterator, ILastPositionFinder
 {
     private readonly IMergeInputIterator _baseItr;
     private ItemWithMergeKeys? _currenti;

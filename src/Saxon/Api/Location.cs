@@ -20,7 +20,7 @@ public class Location
     internal static Location? Of(ILocation? location) => location is null ? null : new Location(location);
 
     /// <summary>The underlying location.</summary>
-    public ILocation Implementation { get; }
+    internal ILocation Implementation { get; }
 
     /// <summary>The URI of the resource, or null if it isn't known or isn't a valid URI.</summary>
     public Uri? SystemId =>

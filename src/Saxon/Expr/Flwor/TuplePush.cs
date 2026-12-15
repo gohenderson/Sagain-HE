@@ -14,7 +14,7 @@ namespace Saxon.Expr.Flwor;
 /// its result to the outputter. The counterpart of <see cref="TuplePull"/>.
 /// </summary>
 /// <param name="outputter">The destination of the FLWOR expression's result.</param>
-public abstract class TuplePush(IOutputter outputter)
+internal abstract class TuplePush(IOutputter outputter)
 {
     /// <summary>The destination of the FLWOR expression's result.</summary>
     protected IOutputter Outputter { get; } = outputter;

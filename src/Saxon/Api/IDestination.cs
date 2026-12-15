@@ -16,17 +16,14 @@ namespace Saxon.Api;
 /// <remarks>
 /// The Java's <c>setDestinationBaseURI</c> and <c>getDestinationBaseURI</c> are the property
 /// <see cref="DestinationBaseUri"/>, and its <c>Action</c> listeners are <see cref="Action"/>s.
+/// The Java's <c>getReceiver</c>, which gives the engine's receiver, isn't public: the
+/// destinations are the ones this namespace has (<see cref="XmlWriterDestination"/> takes any
+/// <see cref="System.Xml.XmlWriter"/>), and another implementation of this interface is refused.
 /// </remarks>
 public interface IDestination
 {
     /// <summary>The base URI of the result (for an XSLT result, the base output URI), or null.</summary>
     Uri? DestinationBaseUri { get; set; }
-
-    /// <summary>A receiver for the result's events.</summary>
-    /// <param name="pipe">The pipeline configuration.</param>
-    /// <param name="properties">The serialization parameters, which a destination that serializes uses.</param>
-    /// <exception cref="SaxonApiException">The receiver can't be made.</exception>
-    IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties);
 
     /// <summary>Adds an action to run when the destination is closed.</summary>
     /// <param name="listener">The action.</param>
@@ -39,4 +36,31 @@ public interface IDestination
     /// <summary>Closes the destination, releasing its resources.</summary>
     /// <exception cref="SaxonApiException">Closing fails.</exception>
     void Close();
+}
+
+/// <summary>The engine's side of a destination: the receiver its result is sent to.</summary>
+internal interface IReceiverDestination : IDestination
+{
+    /// <summary>A receiver for the result's events.</summary>
+    /// <param name="pipe">The pipeline configuration.</param>
+    /// <param name="properties">The serialization parameters, which a destination that serializes uses.</param>
+    /// <exception cref="SaxonApiException">The receiver can't be made.</exception>
+    IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties);
+}
+
+/// <summary>The receiver of any <see cref="IDestination"/>.</summary>
+internal static class DestinationReceiver
+{
+    /// <summary>A receiver for the result's events.</summary>
+    /// <param name="destination">The destination.</param>
+    /// <param name="pipe">The pipeline configuration.</param>
+    /// <param name="properties">The serialization parameters, which a destination that serializes uses.</param>
+    /// <exception cref="ArgumentException">The destination isn't one of this library's.</exception>
+    /// <exception cref="SaxonApiException">The receiver can't be made.</exception>
+    public static IReceiver GetReceiver(this IDestination destination, PipelineConfiguration pipe, SerializationProperties properties) =>
+        destination is IReceiverDestination d
+            ? d.GetReceiver(pipe, properties)
+            : throw new ArgumentException(
+                $"{(destination ?? throw new ArgumentNullException(nameof(destination))).GetType()} isn't a destination of this library: use one of the destinations in Saxon.Api",
+                nameof(destination));
 }

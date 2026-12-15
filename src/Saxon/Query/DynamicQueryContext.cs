@@ -24,7 +24,7 @@ namespace Saxon.Query;
 /// Saxon-EE), and a
 /// context value that isn't a single item (XQuery 4.0, which needs Java's <c>Parcel</c>).
 /// </remarks>
-public class DynamicQueryContext
+internal class DynamicQueryContext
 {
     private IGroundedValue? _contextValue;
     private GlobalParameterSet _parameters = new();

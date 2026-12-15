@@ -41,7 +41,7 @@ public class ParameterDetails
         Cardinality.GetOccurrenceIndicatorForCardinality(UnderlyingDeclaredType.Cardinality);
 
     /// <summary>The declared type, as the engine has it.</summary>
-    public SequenceType UnderlyingDeclaredType { get; }
+    internal SequenceType UnderlyingDeclaredType { get; }
 
     /// <summary>Whether the parameter is required.</summary>
     public bool Required { get; }

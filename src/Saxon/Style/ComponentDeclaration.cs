@@ -10,7 +10,7 @@ namespace Saxon.Style;
 /// A top-level declaration in a stylesheet module, with the module it appears in (which gives
 /// its import precedence). (Java <c>ComponentDeclaration</c>.)
 /// </summary>
-public class ComponentDeclaration
+internal class ComponentDeclaration
 {
     /// <summary>A declaration of an element in a module.</summary>
     public ComponentDeclaration(StylesheetModule module, StyleElement source)

@@ -24,7 +24,7 @@ namespace Saxon.Sxpath;
 /// <remarks>
 /// Not ported: imported schemas (Saxon-HE has none).
 /// </remarks>
-public class IndependentContext : AbstractStaticContext, INamespaceResolver
+internal class IndependentContext : AbstractStaticContext, INamespaceResolver
 {
     private readonly Dictionary<string, NamespaceUri> _namespaces = new(10);
     private readonly Dictionary<StructuredQName, XPathVariable> _variables = new(20);

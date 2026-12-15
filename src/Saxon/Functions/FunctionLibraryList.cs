@@ -15,7 +15,7 @@ namespace Saxon.Functions;
 /// Not ported: XQuery's <c>getDeclaration</c> and the tracing of external function lookups
 /// (<c>Feature.TRACE_EXTERNAL_FUNCTIONS</c>), which come with XQuery and extension functions.
 /// </remarks>
-public class FunctionLibraryList : IFunctionLibrary
+internal class FunctionLibraryList : IFunctionLibrary
 {
     private readonly List<IFunctionLibrary> _libraryList = new(8);
 

@@ -112,8 +112,8 @@ public class XPathExecutable
     public System.Collections.IEnumerator EnumerateExternalVariables() => ExternalVariables.GetEnumerator();
 
     /// <summary>The underlying compiled expression.</summary>
-    public XPathExpression UnderlyingExpression { get; }
+    internal XPathExpression UnderlyingExpression { get; }
 
     /// <summary>The underlying static context.</summary>
-    public IStaticContext UnderlyingStaticContext => _env;
+    internal IStaticContext UnderlyingStaticContext => _env;
 }

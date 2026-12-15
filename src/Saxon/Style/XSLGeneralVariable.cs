@@ -12,7 +12,7 @@ namespace Saxon.Style;
 /// The common part of the elements that bind a variable: <c>xsl:variable</c>, <c>xsl:param</c>
 /// and <c>xsl:with-param</c>, global or local.
 /// </summary>
-public abstract class XSLGeneralVariable : StyleElement
+internal abstract class XSLGeneralVariable : StyleElement
 {
     /// <summary>Makes the element.</summary>
     protected XSLGeneralVariable()

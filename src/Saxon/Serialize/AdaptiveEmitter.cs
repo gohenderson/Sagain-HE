@@ -29,7 +29,7 @@ namespace Saxon.Serialize;
 /// <c>setNormalizationForm</c>, which does nothing (normalization-form has no effect on the
 /// adaptive method), isn't ported.
 /// </remarks>
-public class AdaptiveEmitter : SequenceWriter
+internal class AdaptiveEmitter : SequenceWriter
 {
     private readonly IUnicodeWriter _writer;
     private CharacterMap? _characterMap;

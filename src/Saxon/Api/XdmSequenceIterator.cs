@@ -27,7 +27,7 @@ public sealed class XdmSequenceIterator<T> : IEnumerator<T>
 
     /// <summary>Wraps an iterator.</summary>
     /// <param name="base">The iterator.</param>
-    public XdmSequenceIterator(ISequenceIterator @base)
+    internal XdmSequenceIterator(ISequenceIterator @base)
     {
         try
         {
@@ -41,11 +41,11 @@ public sealed class XdmSequenceIterator<T> : IEnumerator<T>
 
     /// <summary>An enumerator over nodes.</summary>
     /// <param name="base">The iterator over the nodes.</param>
-    public static XdmSequenceIterator<XdmNode> OfNodes(ISequenceIterator @base) => new(@base);
+    internal static XdmSequenceIterator<XdmNode> OfNodes(ISequenceIterator @base) => new(@base);
 
     /// <summary>An enumerator over atomic values.</summary>
     /// <param name="base">The iterator over the values.</param>
-    public static XdmSequenceIterator<XdmAtomicValue> OfAtomicValues(ISequenceIterator @base) => new(@base);
+    internal static XdmSequenceIterator<XdmAtomicValue> OfAtomicValues(ISequenceIterator @base) => new(@base);
 
     /// <summary>Whether there's another item.</summary>
     public bool HasNext => !_closed && _base.HasNext;

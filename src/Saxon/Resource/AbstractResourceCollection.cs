@@ -24,7 +24,7 @@ namespace Saxon.Resource;
 /// network connections in the port, so a resource in another scheme fails as one that can't be
 /// opened, where the Java would ask the server for its content type.
 /// </remarks>
-public abstract class AbstractResourceCollection : IResourceCollection
+internal abstract class AbstractResourceCollection : IResourceCollection
 {
     /// <summary>The configuration.</summary>
     protected Configuration Config { get; }

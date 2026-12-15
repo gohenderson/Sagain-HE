@@ -26,7 +26,7 @@ namespace Saxon.Om;
 /// <c>XPathException</c>; .NET has no checked exceptions, so here it throws the
 /// <see cref="Trans.XPathException"/> itself.</para>
 /// </remarks>
-public interface ISequenceIterator : IDisposable
+internal interface ISequenceIterator : IDisposable
 {
     /// <summary>
     /// The next item, or null at the end. Once it has returned null, don't call it again;

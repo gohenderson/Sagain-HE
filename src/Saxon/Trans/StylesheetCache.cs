@@ -16,7 +16,7 @@ namespace Saxon.Trans;
 /// their text, location or node, so a stylesheet used again isn't compiled again.
 /// (Java <c>StylesheetCache</c>.)
 /// </summary>
-public class StylesheetCache
+internal class StylesheetCache
 {
     private readonly ConcurrentDictionary<string, XsltExecutable> _cacheByText = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, XsltExecutable> _cacheByLocation = new(StringComparer.Ordinal);

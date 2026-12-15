@@ -19,7 +19,7 @@ namespace Saxon.Style;
 /// XSLT 4.0's optional function parameters, with default values, aren't ported: under XSLT 4.0
 /// a function parameter that isn't required is a static error (<c>SXNP0001</c>).
 /// </remarks>
-public class XSLLocalParam : XSLGeneralVariable
+internal class XSLLocalParam : XSLGeneralVariable
 {
     private SourceBinding.BindingProperty _permittedAttributes =
         SourceBinding.BindingProperty.Tunnel | SourceBinding.BindingProperty.Required |

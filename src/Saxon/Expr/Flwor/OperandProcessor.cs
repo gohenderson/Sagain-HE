@@ -8,4 +8,4 @@ namespace Saxon.Expr.Flwor;
 
 /// <summary>Does something with an operand of a clause (Java's functional interface, a delegate here).</summary>
 /// <param name="expr">The operand.</param>
-public delegate void OperandProcessor(Operand expr);
+internal delegate void OperandProcessor(Operand expr);

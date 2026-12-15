@@ -7,7 +7,7 @@
 namespace Saxon.Trans;
 
 /// <summary>The visibility of a component in a package (XSLT 3.0's <c>visibility</c> attribute).</summary>
-public enum Visibility
+internal enum Visibility
 {
     /// <summary><c>public</c>.</summary>
     Public,

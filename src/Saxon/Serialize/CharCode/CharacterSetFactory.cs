@@ -15,7 +15,7 @@ namespace Saxon.Serialize.CharCode;
 /// Saxon's own classes, others by the .NET encoding of that name.
 /// </summary>
 /// <remarks>The Java's <c>main</c>, which lists Java's character sets, isn't ported.</remarks>
-public class CharacterSetFactory
+internal class CharacterSetFactory
 {
     private readonly Dictionary<string, ICharacterSet> _characterSets = new(10);
 

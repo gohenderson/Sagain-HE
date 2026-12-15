@@ -18,7 +18,7 @@ namespace Saxon.Expr.Sort;
 /// <remarks>
 /// Not ported: export and streaming.
 /// </remarks>
-public class DocumentSorter : UnaryExpression
+internal class DocumentSorter : UnaryExpression
 {
     /// <summary>Creates a sorter, choosing the comparer from the operand's static properties.</summary>
     /// <param name="base">The expression whose result is sorted.</param>

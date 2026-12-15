@@ -39,7 +39,7 @@ namespace Saxon.Expr;
 /// <see cref="ComputeHashCode"/>.
 /// </para>
 /// </remarks>
-public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITraceable
+internal abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITraceable
 {
 #pragma warning disable CS1591 // The bits of GetImplementationMethod(), as their names say.
     public const int EvaluateMethod = 1;

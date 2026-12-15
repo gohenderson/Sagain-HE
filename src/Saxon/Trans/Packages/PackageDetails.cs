@@ -16,7 +16,7 @@ namespace Saxon.Trans.Packages;
 /// What a package library knows of a package: its name and version, and where to get it (a
 /// compiled package, or its source).
 /// </summary>
-public sealed class PackageDetails
+internal sealed class PackageDetails
 {
     /// <summary>Makes the details of a package.</summary>
     /// <param name="nameAndVersion">The package's name and version.</param>

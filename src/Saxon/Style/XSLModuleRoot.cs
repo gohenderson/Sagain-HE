@@ -13,7 +13,7 @@ namespace Saxon.Style;
 /// The outermost element of a stylesheet module: <c>xsl:stylesheet</c>, <c>xsl:transform</c>
 /// or <c>xsl:package</c>. (Java <c>XSLModuleRoot</c>.)
 /// </summary>
-public abstract class XSLModuleRoot : StyleElement
+internal abstract class XSLModuleRoot : StyleElement
 {
     /// <summary><c>input-type-annotations</c> is unspecified.</summary>
     public const int AnnotationUnspecified = 0;

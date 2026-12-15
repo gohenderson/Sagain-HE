@@ -7,7 +7,7 @@
 namespace Saxon.Expr;
 
 /// <summary>How an expression uses an operand's value (the streamability analysis's categories).</summary>
-public enum OperandUsage
+internal enum OperandUsage
 {
     /// <summary>The value is atomized or otherwise consumed.</summary>
     Absorption,

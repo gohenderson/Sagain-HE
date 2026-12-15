@@ -22,7 +22,7 @@ public class XdmFunctionItem : XdmItem
 {
     /// <summary>Wraps a function item.</summary>
     /// <param name="fi">The function item.</param>
-    public XdmFunctionItem(IFunctionItem fi)
+    internal XdmFunctionItem(IFunctionItem fi)
         : base(fi)
     {
     }

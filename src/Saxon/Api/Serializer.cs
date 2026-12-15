@@ -282,7 +282,7 @@ public class Serializer : AbstractDestination
 
     /// <summary>Sets several serialization parameters, keeping any others.</summary>
     /// <param name="suppliedProperties">The parameters, by Clark name.</param>
-    public void SetOutputProperties(OutputProperties suppliedProperties)
+    internal void SetOutputProperties(OutputProperties suppliedProperties)
     {
         if (suppliedProperties is null)
         {
@@ -296,7 +296,7 @@ public class Serializer : AbstractDestination
 
     /// <summary>Sets several serialization parameters and character maps.</summary>
     /// <param name="suppliedProperties">The parameters.</param>
-    public void SetOutputProperties(SerializationProperties suppliedProperties)
+    internal void SetOutputProperties(SerializationProperties suppliedProperties)
     {
         if (suppliedProperties is null)
         {
@@ -312,7 +312,7 @@ public class Serializer : AbstractDestination
 
     /// <summary>Adds character maps, which <c>use-character-maps</c> can name.</summary>
     /// <param name="characterMap">The character maps.</param>
-    public void SetCharacterMap(CharacterMapIndex? characterMap)
+    internal void SetCharacterMap(CharacterMapIndex? characterMap)
     {
         var existingIndex = _characterMapIndex;
         if (existingIndex is null || existingIndex.IsEmpty)
@@ -331,7 +331,7 @@ public class Serializer : AbstractDestination
     }
 
     /// <summary>The character maps.</summary>
-    public CharacterMapIndex CharacterMapIndex => _characterMapIndex ??= new CharacterMapIndex();
+    internal CharacterMapIndex CharacterMapIndex => _characterMapIndex ??= new CharacterMapIndex();
 
     /// <summary>Sets a serialization parameter, or removes it if the value is null.</summary>
     /// <param name="property">The parameter.</param>
@@ -701,7 +701,7 @@ public class Serializer : AbstractDestination
     }
 
     /// <inheritdoc/>
-    public override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
+    internal override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
     {
         if (pipe is null)
         {
@@ -788,7 +788,7 @@ public class Serializer : AbstractDestination
 
     /// <summary>The serialization parameters set here, over defaults.</summary>
     /// <param name="defaultOutputProperties">The defaults, or null.</param>
-    public OutputProperties GetCombinedOutputProperties(OutputProperties? defaultOutputProperties)
+    internal OutputProperties GetCombinedOutputProperties(OutputProperties? defaultOutputProperties)
     {
         var props = defaultOutputProperties is null ? new OutputProperties() : new OutputProperties(defaultOutputProperties);
         foreach (var entry in _properties)
@@ -799,7 +799,7 @@ public class Serializer : AbstractDestination
     }
 
     /// <summary>The serialization parameters set here.</summary>
-    protected internal OutputProperties LocallyDefinedProperties()
+    internal OutputProperties LocallyDefinedProperties()
     {
         var props = new OutputProperties();
         foreach (var entry in _properties)
@@ -810,7 +810,7 @@ public class Serializer : AbstractDestination
     }
 
     /// <summary>The serialization parameters and character maps set here.</summary>
-    public SerializationProperties SerializationProperties => new(LocallyDefinedProperties(), _characterMapIndex);
+    internal SerializationProperties SerializationProperties => new(LocallyDefinedProperties(), _characterMapIndex);
 
     /// <summary>Closes the output stream or writer, if it must be closed.</summary>
     /// <exception cref="SaxonApiException">Closing fails.</exception>

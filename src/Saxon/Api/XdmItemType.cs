@@ -105,7 +105,7 @@ public abstract class XdmItemType : IEquatable<XdmItemType>
             .GetItemType(item ?? throw new ArgumentNullException(nameof(item)));
 
     /// <summary>The rules for converting strings to values of this type.</summary>
-    public virtual ConversionRules ConversionRules => DefaultConversionRules;
+    internal virtual ConversionRules ConversionRules => DefaultConversionRules;
 
     /// <summary>Whether an item matches this type.</summary>
     /// <param name="item">The item.</param>
@@ -140,7 +140,7 @@ public abstract class XdmItemType : IEquatable<XdmItemType>
     public abstract bool Subsumes(XdmItemType other);
 
     /// <summary>The underlying item type.</summary>
-    public virtual IItemType UnderlyingItemType => underlyingType;
+    internal virtual IItemType UnderlyingItemType => underlyingType;
 
     /// <summary>The type's name, if it's a named schema type; otherwise null.</summary>
     public Api.QName? TypeName =>

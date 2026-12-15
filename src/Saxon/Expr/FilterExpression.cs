@@ -36,7 +36,7 @@ namespace Saxon.Expr;
 /// <para>The Java's <see cref="Cost"/> takes the larger of the cost and
 /// <see cref="Expression.MaxCost"/>; the port takes the smaller (SAXON-BUGS.md, 23).</para>
 /// </remarks>
-public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpression
+internal sealed class FilterExpression : BinaryExpression, IContextSwitchingExpression
 {
     private bool _filterIsPositional;
     private bool _filterIsSingletonBoolean;

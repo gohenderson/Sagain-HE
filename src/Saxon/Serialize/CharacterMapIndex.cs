@@ -13,7 +13,7 @@ using Saxon.Trans;
 namespace Saxon.Serialize;
 
 /// <summary>The character maps known to a serialization, by name.</summary>
-public class CharacterMapIndex : IEnumerable<CharacterMap>
+internal class CharacterMapIndex : IEnumerable<CharacterMap>
 {
     private Dictionary<StructuredQName, CharacterMap> _index = new(10);
 

@@ -25,7 +25,7 @@ namespace Saxon.Style;
 /// <c>ExpressionContext</c>.)
 /// </summary>
 /// <remarks>The Java's <c>StaticContextOverlay</c> and type aliases (XSLT 4.0) aren't ported.</remarks>
-public class ExpressionContext : IStaticContext
+internal class ExpressionContext : IStaticContext
 {
     private ILocation? _containingLocation;
     private RetainedStaticContext? _retainedStaticContext;

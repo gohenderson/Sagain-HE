@@ -14,7 +14,7 @@ namespace Saxon.Expr.Instruct;
 /// and the rest): a small map from parameter names to values, which records for each value
 /// whether it has already been checked against the parameter's declared type.
 /// </summary>
-public class ParameterSet
+internal class ParameterSet
 {
     /// <summary>A parameter wasn't supplied.</summary>
     public const int NotSupplied = 0;

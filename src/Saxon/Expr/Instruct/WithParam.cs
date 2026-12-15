@@ -18,7 +18,7 @@ namespace Saxon.Expr.Instruct;
 /// </summary>
 /// <remarks>The Java's static helpers for arrays of parameters take and
 /// return lists here.</remarks>
-public class WithParam
+internal class WithParam
 {
     private Operand _selectOp = null!;
     private ISequenceEvaluator? _evaluator;

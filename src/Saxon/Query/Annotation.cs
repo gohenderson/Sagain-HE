@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Query;
 
 /// <summary>An annotation on a function or variable declaration, or an inline function: <c>%private</c>.</summary>
-public sealed class Annotation : IEquatable<Annotation>
+internal sealed class Annotation : IEquatable<Annotation>
 {
     /// <summary>The <c>%updating</c> annotation.</summary>
     public static readonly StructuredQName Updating = NamespaceUri.Xquery.QName("updating");

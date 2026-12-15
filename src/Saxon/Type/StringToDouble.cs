@@ -15,7 +15,7 @@ namespace Saxon.Type;
 /// Converts a string to an xs:double by the rules of XML Schema 1.0, where "+INF" isn't allowed.
 /// <see cref="StringToDouble11"/> has the XSD 1.1 rules.
 /// </summary>
-public class StringToDouble : StringConverter
+internal class StringToDouble : StringConverter
 {
     private static readonly double[] Powers = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000];
 

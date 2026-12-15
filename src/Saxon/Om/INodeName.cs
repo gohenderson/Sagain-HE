@@ -28,7 +28,7 @@ namespace Saxon.Om;
 /// written out in each implementation as <see cref="Uri"/>.
 /// </para>
 /// </remarks>
-public interface INodeName : IIdentityComparable
+internal interface INodeName : IIdentityComparable
 {
     /// <summary>The prefix, or "" if the name has none.</summary>
     string Prefix { get; }

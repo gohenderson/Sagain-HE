@@ -17,7 +17,7 @@ namespace Saxon.Om;
 /// A key can also carry the name and version of the XSLT package whose space-stripping rules
 /// applied, so that a document stripped by a used package's rules is kept apart.
 /// </remarks>
-public sealed class DocumentKey : IEquatable<DocumentKey>
+internal sealed class DocumentKey : IEquatable<DocumentKey>
 {
     /// <summary>
     /// Whether file names are compared case-blind, as on Windows (Java: whether

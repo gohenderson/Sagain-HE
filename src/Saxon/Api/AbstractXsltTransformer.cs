@@ -70,14 +70,14 @@ public abstract class AbstractXsltTransformer
     /// <c>doc()</c>, <c>document()</c>, <c>xsl:source-document</c> and their relatives),
     /// asked before the configuration's; null (the default) for the configuration's alone.
     /// </summary>
-    public IResourceResolver? ResourceResolver
+    internal IResourceResolver? ResourceResolver
     {
         get => _controller.ResourceResolver;
         set => _controller.ResourceResolver = value;
     }
 
     /// <summary>What reads the text for <c>unparsed-text()</c> and its relatives. (Java <c>getUnparsedTextURIResolver()</c> and <c>setUnparsedTextURIResolver</c>.)</summary>
-    public IUnparsedTextUriResolver UnparsedTextResolver
+    internal IUnparsedTextUriResolver UnparsedTextResolver
     {
         get => _controller.UnparsedTextUriResolver;
         set => _controller.UnparsedTextUriResolver = value;
@@ -203,7 +203,7 @@ public abstract class AbstractXsltTransformer
 
     /// <summary>The trace listener told of the execution, or null for none: the stylesheet or
     /// query must have been compiled with tracing for it to hear much.</summary>
-    public Lib.ITraceListener? TraceListener
+    internal Lib.ITraceListener? TraceListener
     {
         get => _controller.TraceListener;
         set => _controller.TraceListener = value;
@@ -266,13 +266,13 @@ public abstract class AbstractXsltTransformer
     }
 
     /// <summary>The controller of the transformation.</summary>
-    public XsltController UnderlyingController => _controller;
+    internal XsltController UnderlyingController => _controller;
 
     /// <summary>Makes the receiver for the principal result: the destination's, with the
     /// stylesheet's serialization parameters.</summary>
     /// <param name="controller">The controller.</param>
     /// <param name="destination">The destination.</param>
-    public IReceiver GetDestinationReceiver(XsltController controller, IDestination destination)
+    internal IReceiver GetDestinationReceiver(XsltController controller, IDestination destination)
     {
         if (controller is null)
         {

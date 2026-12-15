@@ -11,7 +11,7 @@ namespace Saxon.Type;
 /// functions, the primitive atomic types and external objects. The value of each is its bit
 /// in a <see cref="UType"/>.
 /// </summary>
-public enum PrimitiveUType
+internal enum PrimitiveUType
 {
     /// <summary>Document nodes.</summary>
     Document = 0,

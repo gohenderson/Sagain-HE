@@ -7,7 +7,7 @@
 namespace Saxon.Functions;
 
 /// <summary>A built-in function that keeps state, so each copy of a call needs its own copy of the function.</summary>
-public interface IStatefulSystemFunction
+internal interface IStatefulSystemFunction
 {
     /// <summary>A copy of the function.</summary>
     SystemFunction Copy();

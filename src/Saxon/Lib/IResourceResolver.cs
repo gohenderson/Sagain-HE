@@ -12,7 +12,7 @@ namespace Saxon.Lib;
 /// Finds a resource (a document, a text file, a stylesheet module, a schema, …) from a
 /// <see cref="ResourceRequest"/>.
 /// </summary>
-public interface IResourceResolver
+internal interface IResourceResolver
 {
     /// <summary>Finds the resource.</summary>
     /// <param name="request">What is wanted, and what for.</param>

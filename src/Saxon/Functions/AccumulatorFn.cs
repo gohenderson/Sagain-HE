@@ -18,7 +18,7 @@ namespace Saxon.Functions;
 /// The XSLT functions <c>accumulator-before()</c> and <c>accumulator-after()</c>, which get an
 /// accumulator's value at the context node.
 /// </summary>
-public abstract class AccumulatorFn : SystemFunction, IContextAccessorFunction
+internal abstract class AccumulatorFn : SystemFunction, IContextAccessorFunction
 {
     /// <summary>When the value is taken: after the node's descendants, before them, or not said.</summary>
     public enum Phase

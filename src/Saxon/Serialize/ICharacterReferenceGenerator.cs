@@ -9,7 +9,7 @@ using Saxon.Str;
 namespace Saxon.Serialize;
 
 /// <summary>Writes a character reference, for a character the output can't hold as it is.</summary>
-public interface ICharacterReferenceGenerator
+internal interface ICharacterReferenceGenerator
 {
     /// <summary>Writes the reference.</summary>
     /// <param name="charval">The code point.</param>

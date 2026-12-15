@@ -20,7 +20,7 @@ namespace Saxon.Expr.Parser;
 /// <c>getImportedSchemaRoleName</c>: Saxon-EE). The Java's <c>java.net.URI</c> is the internal
 /// <c>JavaUri</c>, so <see cref="GetStaticBaseUri"/> is internal.
 /// </remarks>
-public class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStaticContext>
+internal class RetainedStaticContext : INamespaceResolver, IEquatable<RetainedStaticContext>
 {
     private JavaUri? _staticBaseUri;
     private INamespaceResolver _namespaces;

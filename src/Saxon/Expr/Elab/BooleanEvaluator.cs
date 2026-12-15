@@ -9,4 +9,4 @@ namespace Saxon.Expr.Elab;
 /// <summary>Evaluates an expression's effective boolean value (Java's functional interface, a delegate here).</summary>
 /// <param name="context">The dynamic context.</param>
 /// <exception cref="Trans.XPathException">A dynamic error.</exception>
-public delegate bool BooleanEvaluator(IXPathContext context);
+internal delegate bool BooleanEvaluator(IXPathContext context);

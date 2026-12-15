@@ -27,7 +27,7 @@ namespace Saxon.Om;
 /// lookups are binary searches and enumeration is in that order.
 /// </para>
 /// </remarks>
-public class NamespaceMap : INamespaceBindingSet, INamespaceResolver, IEquatable<NamespaceMap>
+internal class NamespaceMap : INamespaceBindingSet, INamespaceResolver, IEquatable<NamespaceMap>
 {
     // Always sorted by ordinal comparison, for binary search; uris[i] is bound to prefixes[i].
     private protected string[] _prefixes;

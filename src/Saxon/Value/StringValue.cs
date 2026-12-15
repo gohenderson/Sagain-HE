@@ -22,7 +22,7 @@ namespace Saxon.Value;
 /// Not ported: <c>CharacterIterator</c>, which nothing uses (<see cref="IterateCharacters"/>
 /// does its job).
 /// </remarks>
-public class StringValue : AtomicValue
+internal class StringValue : AtomicValue
 {
     /// <summary>The zero-length string.</summary>
     public static readonly StringValue EmptyString = new(EmptyUnicodeString.Instance);

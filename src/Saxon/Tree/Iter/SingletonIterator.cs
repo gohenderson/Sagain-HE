@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Tree.Iter;
 
 /// <summary>An iterator over a sequence of exactly one item. (Java <c>SingletonIterator</c>.)</summary>
-public class SingletonIterator : IFocusIterator, IReversibleIterator, ILastPositionFinder,
+internal class SingletonIterator : IFocusIterator, IReversibleIterator, ILastPositionFinder,
     IGroundedIterator, ILookaheadIterator
 {
     private readonly IItem _item;

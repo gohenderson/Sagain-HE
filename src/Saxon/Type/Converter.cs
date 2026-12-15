@@ -27,7 +27,7 @@ namespace Saxon.Type;
 /// <see cref="Convert(AtomicValue)"/> calls it.</para>
 /// </remarks>
 #pragma warning disable CA1034 // Nested types keep Java's structure: Converter.NumericToFloat and so on.
-public abstract class Converter
+internal abstract class Converter
 {
     /// <summary>
     /// Converts a value to a type. It's quicker to get a converter once and reuse it.

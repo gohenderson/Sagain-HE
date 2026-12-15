@@ -14,7 +14,7 @@ namespace Saxon.Event;
 /// A receiver that also takes an element's start tag, namespaces and attributes as separate
 /// events, as instructions that construct nodes write them.
 /// </summary>
-public interface IOutputter : IReceiver
+internal interface IOutputter : IReceiver
 {
     /// <summary>Notifies the start of an element; its namespaces and attributes follow, then <see cref="StartContent"/>.</summary>
     /// <param name="elemName">The element's name.</param>

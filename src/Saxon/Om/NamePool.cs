@@ -25,7 +25,7 @@ namespace Saxon.Om;
 /// <c>synchronized</c>), lookups aren't.
 /// </para>
 /// </remarks>
-public sealed class NamePool
+internal sealed class NamePool
 {
     /// <summary>
     /// The mask that takes the fingerprint (low 20 bits) from a name code. Note that the "null"

@@ -26,7 +26,7 @@ namespace Saxon.Serialize;
 /// <c>class net.sf.saxon.functions.Abs</c>, from the port's namespace and class name; where the
 /// port renamed a class, the name is the port's.
 /// </remarks>
-public class JsonSerializer : SequenceWriter
+internal class JsonSerializer : SequenceWriter
 {
     private bool _allowDuplicateKeys;
     private string _nodeOutputMethod = "xml";

@@ -21,7 +21,7 @@ namespace Saxon.Trans;
 /// the Java's <c>OutputURIResolver</c> (superseded by <see cref="Lib.IResultDocumentResolver"/>),
 /// streaming and multithreading.
 /// </remarks>
-public class XsltController : Controller
+internal class XsltController : Controller
 {
     private Component.M? _initialMode;
     private RuleManager? _ruleManager;

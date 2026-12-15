@@ -17,7 +17,7 @@ namespace Saxon.Trace;
 /// .NET Framework has no default interface methods, so <see cref="GatherProperties"/> is
 /// written out in each class (the Java's default does nothing).
 /// </remarks>
-public interface ITraceable
+internal interface ITraceable
 {
     /// <summary>Where it is.</summary>
     ILocation Location { get; }

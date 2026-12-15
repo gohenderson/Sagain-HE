@@ -15,7 +15,7 @@ namespace Saxon.Sxpath;
 /// <see cref="IndependentContext.DeclareVariable(StructuredQName)"/>. Its value is set in the
 /// <see cref="XPathDynamicContext"/>.
 /// </summary>
-public sealed class XPathVariable : ILocalBinding
+internal sealed class XPathVariable : ILocalBinding
 {
     private XPathVariable(StructuredQName name)
     {

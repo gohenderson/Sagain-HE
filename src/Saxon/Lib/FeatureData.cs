@@ -13,7 +13,7 @@ namespace Saxon.Lib;
 /// <c>FeatureData</c>, generated, as the Java is, from Saxon's list of features; a type the port
 /// hasn't got is <c>object</c>.)
 /// </summary>
-public sealed class FeatureData
+internal sealed class FeatureData
 {
     /// <summary>Makes the data of a feature.</summary>
     /// <param name="uri">The feature's name.</param>

@@ -33,7 +33,7 @@ public class LinqDestination : AbstractDestination
     public IDestination UnderlyingDestination => this;
 
     /// <inheritdoc/>
-    public override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
+    internal override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
     {
         if (pipe is null)
         {

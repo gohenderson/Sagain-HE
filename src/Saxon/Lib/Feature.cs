@@ -9,7 +9,7 @@ namespace Saxon.Lib;
 /// <summary>A configuration feature: its code, its name (a URI), and by its type parameter the type of its value.</summary>
 /// <typeparam name="T">The type of the feature's value.</typeparam>
 #pragma warning disable CA1716 // Feature is the Java's name
-public sealed class Feature<T>
+internal sealed class Feature<T>
 {
     internal Feature(int code, string name)
     {

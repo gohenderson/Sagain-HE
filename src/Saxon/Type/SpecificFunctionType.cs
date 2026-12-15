@@ -21,7 +21,7 @@ namespace Saxon.Type;
 /// Not ported: annotation assertions (XPath has none) and <c>makeFunctionSequenceCoercer</c>
 /// (<see cref="IFunctionItemType"/>). A map matches the type as a function of one argument.
 /// </remarks>
-public class SpecificFunctionType : AnyFunctionType
+internal class SpecificFunctionType : AnyFunctionType
 {
     private readonly SequenceType[] _argTypes;
     private readonly SequenceType _resultType;

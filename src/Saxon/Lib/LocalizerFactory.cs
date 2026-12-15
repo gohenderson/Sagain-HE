@@ -7,7 +7,7 @@
 namespace Saxon.Lib;
 
 /// <summary>Makes numberers for languages other than English (none are built in to Saxon-HE).</summary>
-public abstract class LocalizerFactory
+internal abstract class LocalizerFactory
 {
     /// <summary>Sets properties for a language (no action by default).</summary>
     /// <param name="lang">The language.</param>

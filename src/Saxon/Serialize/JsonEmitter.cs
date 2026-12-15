@@ -23,7 +23,7 @@ namespace Saxon.Serialize;
 /// Writes JSON text: the last stage of the json output method, called by
 /// <see cref="JsonSerializer"/> (it isn't a receiver).
 /// </summary>
-public class JsonEmitter
+internal class JsonEmitter
 {
     private readonly Configuration _config;
     private readonly IUnicodeWriter _writer;

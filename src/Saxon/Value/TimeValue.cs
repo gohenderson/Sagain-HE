@@ -19,7 +19,7 @@ namespace Saxon.Value;
 /// <remarks>Left out: <c>TimeValue(GregorianCalendar, int)</c> and <c>getCalendar()</c>.</remarks>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
 #pragma warning disable CA1034 // Nested type keeps Java's structure: TimeValue.TimeComparable.
-public sealed class TimeValue : CalendarValue, IXPathComparable
+internal sealed class TimeValue : CalendarValue, IXPathComparable
 {
     private readonly int _hour;
     private readonly int _minute;

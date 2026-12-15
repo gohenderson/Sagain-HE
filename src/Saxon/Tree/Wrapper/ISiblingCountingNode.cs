@@ -13,7 +13,7 @@ namespace Saxon.Tree.Wrapper;
 /// <see cref="Util.Navigator.CompareOrder"/> put nodes in document order. (Java
 /// <c>SiblingCountingNode</c>.)
 /// </summary>
-public interface ISiblingCountingNode : IGNode
+internal interface ISiblingCountingNode : IGNode
 {
     /// <summary>
     /// The node's position among its siblings: any numbers that increase in document order

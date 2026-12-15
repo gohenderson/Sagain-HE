@@ -13,7 +13,7 @@ namespace Saxon.Om;
 /// <see cref="NamespaceUri.Null"/>, an undeclaration of the prefix. It's also a set holding
 /// just itself.
 /// </summary>
-public sealed class NamespaceBinding : INamespaceBindingSet, IEquatable<NamespaceBinding>
+internal sealed class NamespaceBinding : INamespaceBindingSet, IEquatable<NamespaceBinding>
 {
     /// <summary>The binding of "xml" to the XML namespace.</summary>
     public static readonly NamespaceBinding Xml = new("xml", NamespaceUri.Xml);

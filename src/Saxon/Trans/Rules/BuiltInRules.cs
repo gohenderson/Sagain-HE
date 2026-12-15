@@ -7,7 +7,7 @@
 namespace Saxon.Trans.Rules;
 
 /// <summary>The actions a built-in template rule can take for an item.</summary>
-public enum BuiltInRules
+internal enum BuiltInRules
 {
     /// <summary>Copy the item and its descendants.</summary>
     DeepCopy,

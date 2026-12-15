@@ -16,7 +16,7 @@ namespace Saxon.Query;
 /// The functions a module can call from the modules it imports: those of the query's global
 /// library in the imported namespaces.
 /// </summary>
-public class ImportedFunctionLibrary : IXQueryFunctionBinder
+internal class ImportedFunctionLibrary : IXQueryFunctionBinder
 {
     private readonly XQueryFunctionLibrary _baseLibrary;
     private readonly HashSet<NamespaceUri> _namespaces = new();

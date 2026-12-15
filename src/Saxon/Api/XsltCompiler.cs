@@ -48,11 +48,11 @@ public class XsltCompiler
     public Processor Processor { get; }
 
     /// <summary>The compiler's settings, shared with the stylesheets it compiles.</summary>
-    public CompilerInfo UnderlyingCompilerInfo { get; }
+    internal CompilerInfo UnderlyingCompilerInfo { get; }
 
     /// <summary>The compiler's settings: <see cref="UnderlyingCompilerInfo"/>.</summary>
 #pragma warning disable CA1024 // A method, as in SaxonCS
-    public CompilerInfo GetUnderlyingCompilerInfo() => UnderlyingCompilerInfo;
+    internal CompilerInfo GetUnderlyingCompilerInfo() => UnderlyingCompilerInfo;
 #pragma warning restore CA1024
 
     /// <summary>
@@ -85,7 +85,7 @@ public class XsltCompiler
 
     /// <summary>Resolves the URIs of <c>xsl:include</c>, <c>xsl:import</c> and
     /// <c>xsl:use-package</c>, and of compile-time <c>doc()</c> calls.</summary>
-    public IResourceResolver? ResourceResolver
+    internal IResourceResolver? ResourceResolver
     {
         get => UnderlyingCompilerInfo.ResourceResolver;
         set => UnderlyingCompilerInfo.ResourceResolver = value;
@@ -123,7 +123,7 @@ public class XsltCompiler
     /// <summary>Collects the compile-time errors and warnings in a list, in place of the
     /// error reporter.</summary>
     /// <param name="errorList">The list to add them to.</param>
-    public void SetErrorList(IList<IXmlProcessingError> errorList)
+    internal void SetErrorList(IList<IXmlProcessingError> errorList)
     {
         if (errorList is null)
         {

@@ -12,7 +12,7 @@ namespace Saxon.Expr;
 /// A call or reference to a user function that may be parsed before the function is declared,
 /// and is bound to it later.
 /// </summary>
-public interface IUserFunctionResolvable
+internal interface IUserFunctionResolvable
 {
     /// <summary>Binds the call or reference to its function.</summary>
     /// <param name="target">The function.</param>

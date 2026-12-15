@@ -37,7 +37,7 @@ namespace Saxon.Expr.Instruct;
 /// isn't ported, as nothing calls it. The Java's <c>Determinism</c> is
 /// <see cref="FunctionDeterminism"/>.
 /// </remarks>
-public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITraceableComponent
+internal class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITraceableComponent
 {
     private static readonly string SaxonDotEqName = "Q{" + NamespaceUri.Saxon + "}dot";
     private readonly object _lock = new();

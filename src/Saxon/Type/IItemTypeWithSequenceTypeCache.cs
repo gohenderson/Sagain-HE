@@ -12,7 +12,7 @@ namespace Saxon.Type;
 /// An item type that keeps the four sequence types made from it with the common occurrence
 /// indicators, so they aren't made again each time. (Java <c>ItemTypeWithSequenceTypeCache</c>.)
 /// </summary>
-public interface IItemTypeWithSequenceTypeCache : IItemType
+internal interface IItemTypeWithSequenceTypeCache : IItemType
 {
     /// <summary>The sequence type of exactly one item of this type.</summary>
     SequenceType One();

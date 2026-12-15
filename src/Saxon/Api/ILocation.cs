@@ -11,7 +11,7 @@ namespace Saxon.Api;
 /// document. (Java <c>Location</c>, which also extends JAXP's <c>SourceLocator</c> and SAX's
 /// <c>Locator</c>; .NET has neither, so their members are declared here.)
 /// </summary>
-public interface ILocation
+internal interface ILocation
 {
     /// <summary>
     /// The system identifier of the containing resource (an external entity, for XML), or null

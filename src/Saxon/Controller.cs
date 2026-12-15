@@ -32,7 +32,7 @@ namespace Saxon;
 /// <see cref="Api.Xslt30Transformer"/>). Not ported: <c>handleXPathException</c>, which unwraps
 /// errors from a Java SAX parser.</para>
 /// </remarks>
-public class Controller : IContextOriginator
+internal class Controller : IContextOriginator
 {
     private DateTimeValue? _currentDateTime;
     private bool _dateTimePreset;

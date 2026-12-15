@@ -14,7 +14,7 @@ namespace Saxon.Trans.Packages;
 /// <summary>Loads a compiled package (a SEF file).</summary>
 /// <remarks>Java's <c>loadPackage</c> also takes the schemas the package may use, which Saxon-HE
 /// never has.</remarks>
-public interface IPackageLoader
+internal interface IPackageLoader
 {
     /// <summary>Loads a package from its exported form, already parsed.</summary>
     /// <param name="doc">The document node.</param>

@@ -20,7 +20,7 @@ namespace Saxon.Sxpath;
 /// <param name="message">The message.</param>
 /// <param name="errorCode">The warning code, or null.</param>
 /// <param name="location">Where, or null.</param>
-public delegate void WarningHandler(string message, string? errorCode, ILocation? location);
+internal delegate void WarningHandler(string message, string? errorCode, ILocation? location);
 
 /// <summary>
 /// The parts of a static context that most implementations share. Keys are found through
@@ -33,7 +33,7 @@ public delegate void WarningHandler(string message, string? errorCode, ILocation
 /// Java's does. A warning without a code or location is reported without them, where the Java's
 /// incident would refuse the null.
 /// </remarks>
-public abstract class AbstractStaticContext : IStaticContext
+internal abstract class AbstractStaticContext : IStaticContext
 {
     private Configuration? _config;
     private PackageData? _packageData;

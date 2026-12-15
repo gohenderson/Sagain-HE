@@ -13,7 +13,7 @@ namespace Saxon.Expr;
 /// Something a variable reference refers to: a range variable (<c>for</c>, <c>let</c>,
 /// <c>some</c>, <c>every</c>), a global variable, a parameter, and so on.
 /// </summary>
-public interface IBinding
+internal interface IBinding
 {
     /// <summary>The variable's declared type.</summary>
     SequenceType RequiredType { get; }

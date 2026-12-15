@@ -96,7 +96,7 @@ public class XPathSelector : IEnumerable<XdmItem>
     /// relatives), asked before the configuration's; null (the default) for the
     /// configuration's alone.
     /// </summary>
-    public Lib.IResourceResolver? ResourceResolver
+    internal Lib.IResourceResolver? ResourceResolver
     {
         get => _dynamicContext.ResourceResolver;
         set => _dynamicContext.ResourceResolver = value;
@@ -128,7 +128,7 @@ public class XPathSelector : IEnumerable<XdmItem>
     }
 
     /// <summary>What reads the text for <c>unparsed-text()</c> and its relatives (Java <c>getUnparsedTextURIResolver</c>, <c>setUnparsedTextResolver</c>).</summary>
-    public Lib.IUnparsedTextUriResolver UnparsedTextUriResolver
+    internal Lib.IUnparsedTextUriResolver UnparsedTextUriResolver
     {
         get => Controller.UnparsedTextUriResolver;
         set => Controller.UnparsedTextUriResolver = value;
@@ -236,8 +236,8 @@ public class XPathSelector : IEnumerable<XdmItem>
     }
 
     /// <summary>The underlying dynamic context.</summary>
-    public XPathDynamicContext UnderlyingXPathContext => _dynamicContext;
+    internal XPathDynamicContext UnderlyingXPathContext => _dynamicContext;
 
     /// <summary>The underlying dynamic context: <see cref="UnderlyingXPathContext"/>.</summary>
-    public XPathDynamicContext Implementation => _dynamicContext;
+    internal XPathDynamicContext Implementation => _dynamicContext;
 }

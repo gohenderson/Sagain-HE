@@ -9,4 +9,4 @@ namespace Saxon.Expr.Elab;
 /// <summary>Evaluates an expression as a .NET string, or null (Java's functional interface, a delegate here).</summary>
 /// <param name="context">The dynamic context.</param>
 /// <exception cref="Trans.XPathException">A dynamic error.</exception>
-public delegate string? StringEvaluator(IXPathContext context);
+internal delegate string? StringEvaluator(IXPathContext context);

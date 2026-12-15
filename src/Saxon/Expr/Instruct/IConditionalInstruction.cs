@@ -11,7 +11,7 @@ namespace Saxon.Expr.Instruct;
 /// <see cref="Choose"/>), so that the optimizer doesn't lift expressions out of them.
 /// </summary>
 #pragma warning disable CA1040 // A marker interface, as in the Java.
-public interface IConditionalInstruction
+internal interface IConditionalInstruction
 #pragma warning restore CA1040
 {
 }

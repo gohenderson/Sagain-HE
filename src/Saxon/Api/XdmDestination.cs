@@ -47,7 +47,7 @@ public class XdmDestination : AbstractDestination
     internal Om.TreeModel? UnderlyingTreeModel { get; set; } = Om.TreeModel.TinyTree;
 
     /// <inheritdoc/>
-    public override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
+    internal override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
     {
         if (pipe is null)
         {

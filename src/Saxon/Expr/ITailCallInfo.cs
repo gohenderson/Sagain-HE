@@ -15,7 +15,7 @@ namespace Saxon.Expr;
 /// <c>xsl:next-iteration</c> or <c>xsl:break</c>.
 /// </summary>
 #pragma warning disable CA1040 // A marker interface, as in the Java.
-public interface ITailCallInfo
+internal interface ITailCallInfo
 {
 }
 #pragma warning restore CA1040

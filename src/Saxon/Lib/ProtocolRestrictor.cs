@@ -22,7 +22,7 @@ namespace Saxon.Lib;
 /// Not ported: <c>scheme</c> and <c>schemeSpecificPart</c>, helpers for Saxonica's C#
 /// transpiler; the URI's properties are read directly.
 /// </remarks>
-public sealed class ProtocolRestrictor
+internal sealed class ProtocolRestrictor
 {
     private static readonly System.Text.RegularExpressions.Regex Separator = new(",\\s*", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 

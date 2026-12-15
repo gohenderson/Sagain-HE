@@ -34,7 +34,7 @@ public class XdmValue : IEnumerable<XdmItem>
 
     /// <summary>Wraps an underlying value.</summary>
     /// <param name="value">The value.</param>
-    public XdmValue(IGroundedValue value)
+    internal XdmValue(IGroundedValue value)
     {
         _value = value ?? throw new ArgumentNullException(nameof(value));
     }
@@ -85,7 +85,7 @@ public class XdmValue : IEnumerable<XdmItem>
     /// </summary>
     /// <param name="value">The sequence, or null for the empty sequence.</param>
     /// <exception cref="SaxonApiUncheckedException">Reading the sequence fails.</exception>
-    public static XdmValue Wrap(ISequence? value)
+    internal static XdmValue Wrap(ISequence? value)
     {
         if (value is null)
         {
@@ -122,7 +122,7 @@ public class XdmValue : IEnumerable<XdmItem>
 
     /// <summary>Wraps a sequence of atomic values.</summary>
     /// <param name="value">The atomic values.</param>
-    public static XdmValue Wrap(IAtomicSequence value)
+    internal static XdmValue Wrap(IAtomicSequence value)
     {
         if (value is null)
         {
@@ -213,7 +213,7 @@ public class XdmValue : IEnumerable<XdmItem>
     };
 
     /// <summary>The underlying value: <see cref="UnderlyingValue"/>.</summary>
-    public IGroundedValue Unwrap() => _value;
+    internal IGroundedValue Unwrap() => _value;
 
     /// <summary>Whether every item is a <typeparamref name="T"/> that satisfies a condition.</summary>
     /// <param name="predicate">The condition.</param>
@@ -330,7 +330,7 @@ public class XdmValue : IEnumerable<XdmItem>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <summary>The underlying value.</summary>
-    public IGroundedValue UnderlyingValue => _value;
+    internal IGroundedValue UnderlyingValue => _value;
 
     /// <summary>
     /// The value serialized with the adaptive output method, indented, with any trailing

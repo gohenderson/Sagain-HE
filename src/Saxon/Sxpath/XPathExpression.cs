@@ -15,7 +15,7 @@ namespace Saxon.Sxpath;
 /// A compiled free-standing XPath expression, made by <see cref="XPathEvaluator.CreateExpression"/>.
 /// It can be evaluated many times, each with its own <see cref="XPathDynamicContext"/>.
 /// </summary>
-public class XPathExpression
+internal class XPathExpression
 {
     private readonly IStaticContext _env;
     private readonly Expression _expression;

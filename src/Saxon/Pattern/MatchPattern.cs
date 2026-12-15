@@ -34,7 +34,7 @@ namespace Saxon.Pattern;
 /// <para>Not ported: the streaming methods. (Java override not needed: <c>export</c>, the
 /// abstract <see cref="Expression.Export"/> declares it.)</para>
 /// </remarks>
-public abstract class MatchPattern : PseudoExpression
+internal abstract class MatchPattern : PseudoExpression
 {
     private double _priority = 0.5;
 

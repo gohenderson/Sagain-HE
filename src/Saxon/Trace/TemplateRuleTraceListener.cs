@@ -20,7 +20,7 @@ namespace Saxon.Trace;
 /// <c>xsl:apply-imports</c> or <c>xsl:next-match</c>, indented by depth.
 /// </summary>
 /// <param name="logger">Where the lines go.</param>
-public class TemplateRuleTraceListener(Logger logger)
+internal class TemplateRuleTraceListener(Logger logger)
 {
     private int _depth;
 

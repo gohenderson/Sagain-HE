@@ -12,7 +12,7 @@ namespace Saxon.Expr.Instruct;
 /// by a push evaluator (<see cref="Elab.PushEvaluator"/>) so that the caller makes it from lower
 /// down the stack. A chain of recursive calls so becomes a loop.
 /// </summary>
-public interface ITailCall
+internal interface ITailCall
 {
     /// <summary>
     /// Makes the call. It may return another tail call, which must be processed too: that is

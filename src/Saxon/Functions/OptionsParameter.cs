@@ -21,7 +21,7 @@ namespace Saxon.Functions;
 /// The options a function's options map may have: their names, required types, defaults and
 /// permitted values, and the checking of a supplied options map against them.
 /// </summary>
-public class OptionsParameter
+internal class OptionsParameter
 {
     private readonly Dictionary<string, SequenceType> _allowedOptions = new(8);
     private readonly Dictionary<string, IGroundedValue> _defaultValues = new(8);

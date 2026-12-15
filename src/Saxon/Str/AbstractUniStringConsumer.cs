@@ -10,7 +10,7 @@ namespace Saxon.Str;
 /// The base of string consumers that need only <see cref="Accept"/>: <see cref="Open"/> and
 /// <see cref="Close"/> do nothing, as the Java interface's default methods do.
 /// </summary>
-public abstract class AbstractUniStringConsumer : IUniStringConsumer
+internal abstract class AbstractUniStringConsumer : IUniStringConsumer
 {
     /// <inheritdoc/>
     public virtual void Open()

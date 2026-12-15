@@ -17,4 +17,4 @@ namespace Saxon.Lib;
 /// <param name="details">The input: its URI, content, media type and encoding.</param>
 /// <returns>The resource.</returns>
 /// <exception cref="Trans.XPathException">The resource can't be made.</exception>
-public delegate IResource ResourceFactory(IXPathContext? context, AbstractResourceCollection.InputDetails details);
+internal delegate IResource ResourceFactory(IXPathContext? context, AbstractResourceCollection.InputDetails details);

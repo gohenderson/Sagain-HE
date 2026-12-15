@@ -24,7 +24,7 @@ namespace Saxon.Query;
 /// has its own dictionaries and lists. Not ported: functions with optional parameters (XQuery
 /// 4.0) and keyword arguments.
 /// </remarks>
-public class XQueryFunctionLibrary : IXQueryFunctionBinder
+internal class XQueryFunctionLibrary : IXQueryFunctionBinder
 {
     private Dictionary<NamespaceUri, Dictionary<string, List<XQueryFunction>>> _functionsByNamespace = new(20);
 

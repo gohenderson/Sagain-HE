@@ -19,7 +19,7 @@ namespace Saxon.Tree.Iter;
 /// implement <see cref="Materialize"/> as the Java's default does,
 /// <c>SequenceExtent.From(this).Reduce()</c>.
 /// </remarks>
-public interface IGroundedIterator : ISequenceIterator
+internal interface IGroundedIterator : ISequenceIterator
 {
     /// <summary>
     /// Whether the iterator really is grounded. Ask before calling <see cref="Materialize"/> or

@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Query;
 
 /// <summary>A function library that holds the declarations of XQuery functions.</summary>
-public interface IXQueryFunctionBinder : IFunctionLibrary
+internal interface IXQueryFunctionBinder : IFunctionLibrary
 {
     /// <summary>The declaration of the function with a name that accepts a number of arguments, or null.</summary>
     /// <param name="functionName">The name.</param>

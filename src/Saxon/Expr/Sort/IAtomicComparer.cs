@@ -14,7 +14,7 @@ namespace Saxon.Expr.Sort;
 /// Compares atomic values, for sorting, grouping or value comparisons (Java
 /// <c>AtomicComparer</c>).
 /// </summary>
-public interface IAtomicComparer
+internal interface IAtomicComparer
 {
     /// <summary>The comparer as a short code, as exported expression trees write it.</summary>
     string Save();

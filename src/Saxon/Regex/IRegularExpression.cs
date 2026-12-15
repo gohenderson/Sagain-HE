@@ -10,7 +10,7 @@ using Saxon.Tree.Iter;
 namespace Saxon.Regex;
 
 /// <summary>A compiled regular expression, as the XPath functions use it.</summary>
-public interface IRegularExpression
+internal interface IRegularExpression
 {
     /// <summary>Whether the regular expression matches the whole of a string.</summary>
     bool Matches(UnicodeString input);

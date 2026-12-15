@@ -25,7 +25,7 @@ namespace Saxon.Expr.Flwor;
 /// expression in the port), <c>returnPushEvaluator</c> and <c>getReturnPushEvaluator</c> (kept
 /// for Saxon-EE's bytecode; the push elaborator holds the return clause's evaluator).
 /// </remarks>
-public class FlworExpression : Expression
+internal class FlworExpression : Expression
 {
     private static readonly OperandRole SingleReturn = new(0, OperandUsage.Transmission, SequenceType.AnySequence);
     private static readonly OperandRole RepeatedReturn = new(OperandRole.HigherOrder, OperandUsage.Transmission, SequenceType.AnySequence);

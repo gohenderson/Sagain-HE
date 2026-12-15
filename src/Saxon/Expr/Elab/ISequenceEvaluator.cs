@@ -12,7 +12,7 @@ namespace Saxon.Expr.Elab;
 /// Evaluates an expression as a sequence, eagerly or lazily (Java <c>SequenceEvaluator</c>).
 /// A grounded result can safely be cast to <see cref="IGroundedValue"/>.
 /// </summary>
-public interface ISequenceEvaluator
+internal interface ISequenceEvaluator
 {
     /// <summary>Evaluates the expression.</summary>
     /// <param name="context">The dynamic context.</param>

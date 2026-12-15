@@ -7,7 +7,7 @@
 namespace Saxon.Lib;
 
 /// <summary>Checks whether a string is a valid URI, for casts to xs:anyURI. (Java <c>URIChecker</c>.)</summary>
-public interface IUriChecker
+internal interface IUriChecker
 {
     /// <summary>Whether the string is a valid URI.</summary>
     bool IsValidUri(string value);

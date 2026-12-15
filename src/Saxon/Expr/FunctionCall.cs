@@ -25,7 +25,7 @@ namespace Saxon.Expr;
 /// The target of a call is an <see cref="AbstractFunction"/>, not a function item: function
 /// items come with higher-order functions (ARCHITECTURE.md).
 /// </remarks>
-public abstract class FunctionCall : Expression
+internal abstract class FunctionCall : Expression
 {
     private Operand[] _operanda = [];
 

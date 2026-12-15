@@ -14,7 +14,7 @@ namespace Saxon.Om;
 /// A kind of tree to build documents as: the tiny tree (the default), the condensed tiny tree,
 /// or the linked tree (mutable or not). (Java <c>TreeModel</c>.)
 /// </summary>
-public abstract class TreeModel
+internal abstract class TreeModel
 {
     /// <summary>The tiny tree (Java <c>TINY_TREE</c>).</summary>
     public static TreeModel TinyTree { get; } = new TinyTreeModel();

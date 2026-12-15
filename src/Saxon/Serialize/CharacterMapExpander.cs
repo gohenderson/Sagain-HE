@@ -16,7 +16,7 @@ namespace Saxon.Serialize;
 /// A filter that applies a character map to text and attribute values, marking each
 /// replacement with zero characters (unless told not to) so that the emitter doesn't escape it.
 /// </summary>
-public class CharacterMapExpander(IReceiver next) : ProxyReceiver(next)
+internal class CharacterMapExpander(IReceiver next) : ProxyReceiver(next)
 {
     /// <summary>The character map.</summary>
     public CharacterMap? CharacterMap { get; set; }

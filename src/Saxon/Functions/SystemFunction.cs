@@ -28,7 +28,7 @@ namespace Saxon.Functions;
 /// parameter names of function items (<c>IFunctionWithRetainedParameterNames</c>), which come
 /// with function items; nor <c>equals</c>, which compares function items.
 /// </remarks>
-public abstract class SystemFunction : AbstractFunction
+internal abstract class SystemFunction : AbstractFunction
 {
     private int _arity;
     private BuiltInFunctionSet.Entry? _details;

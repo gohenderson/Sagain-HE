@@ -12,7 +12,7 @@ namespace Saxon.Expr.Parser;
 /// Which optimizations are enabled: a set of flags, each also written as a letter (for
 /// example "lvmt", the full set in Saxon-HE).
 /// </summary>
-public sealed class OptimizerOptions
+internal sealed class OptimizerOptions
 {
     /// <summary>Loop lifting (letter l).</summary>
     public const int LoopLifting = 1;

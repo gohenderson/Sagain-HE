@@ -16,7 +16,7 @@ namespace Saxon.Type.Coercion;
 /// atomization, conversion of untyped values and numeric promotion).
 /// </summary>
 /// <remarks>Parcels (an XPath 4.0 feature) aren't ported, so the Java's branch for them is left out.</remarks>
-public abstract class CoercionPlan
+internal abstract class CoercionPlan
 {
     /// <summary>Coerces a sequence lazily to the required type.</summary>
     /// <param name="value">The supplied sequence.</param>

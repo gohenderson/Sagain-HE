@@ -24,7 +24,7 @@ namespace Saxon.Functions;
 /// <see cref="ResultType"/> are the signature, which <see cref="FunctionItemType"/> describes
 /// as a type.
 /// </remarks>
-public abstract class AbstractFunction : IFunctionItem
+internal abstract class AbstractFunction : IFunctionItem
 {
     private readonly object _lock = new();
     private string? _uuid;

@@ -12,7 +12,7 @@ namespace Saxon.Type.Coercion;
 
 /// <summary>The details of a request to coerce a value to a required type.</summary>
 /// <remarks>The Java has public fields; the port has read-only properties.</remarks>
-public sealed class CoercionRequest
+internal sealed class CoercionRequest
 {
     /// <summary>Creates the request.</summary>
     /// <param name="knownType">What's known statically about the supplied value.</param>

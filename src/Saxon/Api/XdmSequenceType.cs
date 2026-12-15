@@ -117,14 +117,14 @@ public sealed class XdmSequenceType : IEquatable<XdmSequenceType>
         Occurrence == Api.OccurrenceIndicator.Zero ? "empty-sequence()" : ItemType + Occurrence.ToDisplayString();
 
     /// <summary>The underlying sequence type.</summary>
-    public SequenceType UnderlyingSequenceType =>
+    internal SequenceType UnderlyingSequenceType =>
         SequenceType.MakeSequenceType(ItemType.UnderlyingItemType,
             Cardinality.StaticPropertyFromOccurrenceIndicator(Occurrence));
 
     /// <summary>A sequence type from an underlying one.</summary>
     /// <param name="processor">The processor.</param>
     /// <param name="st">The underlying sequence type.</param>
-    public static XdmSequenceType FromUnderlyingSequenceType(Processor processor, SequenceType st)
+    internal static XdmSequenceType FromUnderlyingSequenceType(Processor processor, SequenceType st)
     {
         if (st is null)
         {

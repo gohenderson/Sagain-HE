@@ -13,7 +13,7 @@ namespace Saxon.Event;
 /// <summary>A receiver that collects the items it is given into a list.</summary>
 /// <param name="pipe">The pipeline configuration.</param>
 /// <param name="estimatedSize">The expected number of items.</param>
-public sealed class SequenceCollector(PipelineConfiguration pipe, int estimatedSize) : SequenceWriter(pipe)
+internal sealed class SequenceCollector(PipelineConfiguration pipe, int estimatedSize) : SequenceWriter(pipe)
 {
     private List<IItem> _list = new(estimatedSize);
 

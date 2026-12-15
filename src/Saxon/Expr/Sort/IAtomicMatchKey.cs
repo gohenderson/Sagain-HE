@@ -15,7 +15,7 @@ namespace Saxon.Expr.Sort;
 /// </summary>
 /// <remarks>.NET Framework has no default interface methods: Java's default
 /// <c>longHashCode()</c> is <see cref="AtomicMatchKeys.LongHashCode"/>.</remarks>
-public interface IAtomicMatchKey
+internal interface IAtomicMatchKey
 {
     /// <summary>An atomic value the key was made from (or one equal to it).</summary>
     AtomicValue AsAtomic();

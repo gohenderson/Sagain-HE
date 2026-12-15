@@ -47,7 +47,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
     }
 
     /// <summary>The dynamic context the query runs with.</summary>
-    public DynamicQueryContext UnderlyingQueryContext { get; }
+    internal DynamicQueryContext UnderlyingQueryContext { get; }
 
     /// <summary>Makes a document the context item: a node is used as it is, and anything
     /// else is parsed.</summary>
@@ -189,7 +189,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
     /// relatives), asked before the configuration's; null (the default) for the
     /// configuration's alone.
     /// </summary>
-    public IResourceResolver? ResourceResolver
+    internal IResourceResolver? ResourceResolver
     {
         get => UnderlyingQueryContext.ResourceResolver;
         set => UnderlyingQueryContext.ResourceResolver = value;
@@ -220,7 +220,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
     }
 
     /// <summary>The resolver for <c>unparsed-text()</c>, or null for the configuration's. (Java <c>getUnparsedTextURIResolver()</c> and <c>setUnparsedTextURIResolver</c>.)</summary>
-    public IUnparsedTextUriResolver? UnparsedTextResolver
+    internal IUnparsedTextUriResolver? UnparsedTextResolver
     {
         get => UnderlyingQueryContext.UnparsedTextUriResolver;
         set => UnderlyingQueryContext.UnparsedTextUriResolver = value;
@@ -243,7 +243,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
 
     /// <summary>The trace listener told of the execution, or null for none: the stylesheet or
     /// query must have been compiled with tracing for it to hear much.</summary>
-    public Lib.ITraceListener? TraceListener
+    internal Lib.ITraceListener? TraceListener
     {
         get => UnderlyingQueryContext.TraceListener;
         set => UnderlyingQueryContext.TraceListener = value;
@@ -398,7 +398,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
     /// </summary>
     /// <exception cref="InvalidOperationException">No destination was set.</exception>
     /// <exception cref="SaxonApiException">The dynamic context's values are wrong.</exception>
-    public override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
+    internal override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
     {
         if (properties is null)
         {
