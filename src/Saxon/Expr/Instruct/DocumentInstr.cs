@@ -251,9 +251,9 @@ internal class DocumentInstr : ParentNodeConstructor
                     output.Close();
                     return builder.CurrentRoot;
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(expr.Location).MaybeWithContext(context)))
                 {
-                    throw e.MaybeWithLocation(expr.Location).MaybeWithContext(context);
+                    throw;
                 }
             };
         }

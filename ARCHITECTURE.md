@@ -264,6 +264,80 @@ none: only a few of its functions are needed (see "Targets").
 `ValueReferenceTests` checks all of this against the Java on random doubles, floats and
 decimal strings as well as chosen hard cases (TESTING.md).
 
+## Deep recursion
+
+Java turns a stack overflow into a `StackOverflowError`, which Saxon catches in places (to
+raise SXLM0001, "too many nested calls") and which an application can catch anywhere. In .NET
+a stack overflow ends the process, and nothing can catch it. So that no document, and no
+recursion in a stylesheet or query, can end the process of the application that runs it, the
+port does two things the Java doesn't need (`Trans/StackGuard.cs`).
+
+**It checks for stack before recursing.** Every recursion whose depth follows the input calls
+`StackGuard.Check` first (`RuntimeHelpers.TryEnsureSufficientExecutionStack`), and throws
+`XPathException.StackOverflow` when the stack is nearly full:
+
+| Recursion | Where | Error |
+|-----------|-------|-------|
+| Template rules, and the built-in rules (`shallow-copy` and the rest) down a document | `Mode.ApplyTemplates` | SXLM0001, "Too many nested apply-templates calls" |
+| `xsl:call-template` that isn't a tail call | `CallTemplate` | SXLM0001, "Too many nested template or function calls" |
+| Function calls, static (`UserFunctionCall`) and dynamic (an inline function calling itself, a call from a higher-order function: `UserFunction.Call`) | both | SXLM0001, "Too many nested function calls" |
+| Accumulators down a document | `AccumulatorData` | XTDE3400 |
+| Copying a tree node by node (the `deep-copy` rules, and trees with no faster copy), and `deep-equal` on nodes | `Navigator.Copy`, `DeepEqual.DeepEqualNodes` | SXLM0001, "The tree of nodes is too deeply nested" |
+| Atomizing nested arrays, and the adaptive serialization of nested arrays and maps | `AbstractArrayItem.Atomize`, `AdaptiveEmitter` | SXLM0001, "The arrays or maps are too deeply nested" |
+
+The messages and codes of the first four are the Java's. Where the Java has no `catch` (the
+built-in rules, dynamic calls, copying, `deep-equal`, arrays) it ends in a bare
+`StackOverflowError`; the port raises SXLM0001. As in the Java, `xsl:try` and XQuery's `try`
+don't catch `XPathException.StackOverflow`. The check is in `Mode.ApplyTemplates` and not in the
+`xsl:apply-templates` instruction, where the Java's `catch` is, because the built-in rules
+recurse through the mode without an instruction.
+
+**An error doesn't use stack on its way out.** .NET doesn't unwind the stack until a `catch`
+block completes, so a `catch` block that throws (the same exception again, or a new one) keeps
+its own frames, and the exception machinery's, on top of the frame that threw until the new
+exception is handled. Saxon's evaluators catch an error at each level to add its location and
+context and throw it again, which costs nothing in Java; in .NET each such block on the stack
+used about four kilobytes more, so *any* error raised a few thousand calls deep (an
+`error()` call, a type error, SXLM0001 itself) overflowed the stack on its way out. So, on
+every path that evaluates expressions:
+
+- A `catch` block that only adds to the error is an exception filter that adds to it and
+  declines it: `catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(loc)))
+  { throw; }`. The filter runs as the error passes the frame, innermost first, as the `catch`
+  blocks did; nothing is caught, so no stack is used, and the error keeps its .NET stack
+  trace. A `catch (Exception)` clause after it must leave `XPathException` out, since a
+  declined exception is offered to the clauses that follow.
+- A `catch` block that must throw a different error, or decide whether to throw, records the
+  error and does so after the block (`Atomizer`, `xsl:evaluate`, `AncestorQualifiedPattern`).
+  `TryCatch` finds its catch clause in the filter, so an error it doesn't catch passes, and
+  evaluates the clause after the block, so an error raised by a catch clause doesn't use
+  stack either.
+- A `catch` block that sets a flag sets it in the filter (`MemoSequence`) or in a `finally`
+  (`xsl:result-document`).
+
+A `catch` block that throws is left as it is where the `try` holds no evaluation that can
+recurse: names being parsed, resources being read, serializers and receivers, and static
+analysis. **New code that catches `XPathException` around the evaluation of an expression
+follows the same rule**; `DeepRecursionTests` runs recursion through each kind of evaluator on
+a one-megabyte stack.
+
+What that leaves:
+
+- How deep is too deep depends on the thread's stack, as in the Java. The identity
+  transformation of a document nested about 4,600 deep fits Linux's 8 MB main thread, and
+  about 490 deep fits a 1 MB stack (Windows' default, and .NET's for a new thread on most
+  platforms); the Java's frames are smaller, and it manages 2,000 or so with its default
+  1 MB. An application that transforms deeper documents runs the transformation on a thread
+  it creates with a larger stack (`new Thread(work, maxStackSize)`), as the conformance
+  drivers do.
+- The compiler isn't covered. An expression, a stylesheet or a query that is *itself* nested
+  tens of thousands deep (20,000 nested parentheses, 30,000 operands of `+`, 20,000 nested
+  `xsl:if` instructions) overflows the stack in the parser, the type checker or the
+  optimizer, where the Java gives `StackOverflowError`. An application that compiles
+  expressions it doesn't trust (with `xsl:evaluate`, say) should limit their length.
+- A tiny tree holds a node's depth in 16 bits, so a document nested more than 32,767 deep is
+  refused when it's built (a Java bug not kept: see the tiny tree, below).
+
 ## Order of the port
 
 Bottom-up, so each step can be tested on its own against the Java:
@@ -1870,6 +1944,10 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `event/ReceivingContentHandler.makeAttributeMap` throws `IllegalStateException` for a
   NOTATION attribute when `RETAIN_DTD_ATTRIBUTE_TYPES` is on; the port gives it no type
   (untyped atomic), as for CDATA. (SAXON-BUGS.md 116)
+- `tree/tiny/TinyTree.addNode` holds a node's depth in a `short` and lets it wrap round, so a
+  document nested more than 32,767 deep builds into a tree that is silently wrong (`count(//*)`
+  stops at 32,767, and copying the document writes start tags with no end tags); the port
+  refuses the document with an error. The test is `DeepRecursionTests`'. (SAXON-BUGS.md 156)
 
 ### `net.sf.saxon.query`, and global variables and user functions: XQuery's front end
 
@@ -1907,9 +1985,12 @@ Shape (idiomatic .NET, same behaviour):
   annotations with equal parameters hash alike.
 - The context value is a single item, as in XQuery 3.1; XQuery 4.0's sequences as the context
   value (the Java's `Parcel`) aren't ported.
-- `UserFunctionCall` checks the stack before each call (`RuntimeHelpers.EnsureSufficientExecutionStack`)
+- `UserFunctionCall` checks the stack before each call (`StackGuard.Check`: see "Deep recursion")
   and raises `XPathException.StackOverflow` (SXLM0001), because .NET can't catch a stack
-  overflow the way the Java catches `StackOverflowError`. Calls in a tail position don't use
+  overflow the way the Java catches `StackOverflowError`. `UserFunction.Call` checks too, for
+  the calls that don't come through `UserFunctionCall` (an inline function that calls itself,
+  a call from a higher-order function), which the Java leaves to end in a
+  `StackOverflowError`. Calls in a tail position don't use
   the stack (`TailCallLoop`, below), so a tail-recursive function can recurse as deep as it
   likes; other calls recurse as deep as the thread's stack allows: thousands of calls with a
   1 MB stack, about ten thousand with Linux's 8 MB.
@@ -2268,7 +2349,11 @@ Shape (idiomatic .NET, same behaviour):
   moving to the next item, and returns the last item's (it looks ahead to see which is last).
   While a trace listener is on, `Mode.ApplyTemplates` makes the tail calls at once, as in the
   Java. Recursion that isn't in a tail position uses the .NET stack, and .NET can't catch a
-  stack overflow, so the Java's SXLM0001 for one isn't reported.
+  stack overflow, so `Mode.ApplyTemplates` and `CallTemplate` check the stack before going
+  deeper and raise the Java's SXLM0001 ("Deep recursion", above). The check in
+  `Mode.ApplyTemplates` also covers the built-in rules, so the identity transformation
+  (`on-no-match="shallow-copy"`) of a document too deep for the stack fails with SXLM0001
+  where the Java ends in a `StackOverflowError`.
 - Warnings (an ambiguous rule match, XTDE0540, and `warning-on-no-match`, XTDE0555) go to the
   configuration's logger, where the Java sends them to the controller's error reporter.
 - `Mode.RuleAction` is an `Action<Rule>`, and a rule filter a `Func<Rule, bool>`. The built-in
@@ -2590,8 +2675,8 @@ Differences:
 
 - The manager's indexes of trees are `ConditionalWeakTable`s, for the Java's `WeakHashMap`s,
   so a tree's data goes with the tree.
-- A walk too deep for the .NET stack throws XTDE3400 from
-  `RuntimeHelpers.EnsureSufficientExecutionStack`, where the Java catches `StackOverflowError`.
+- A walk too deep for the .NET stack throws XTDE3400 from `StackGuard.Check` ("Deep
+  recursion"), where the Java catches `StackOverflowError`.
 - `saxon:trace` on `xsl:accumulator` logs each change through the configuration's `Logger`.
 - `AccumulatorFn.bindContext` keeps the context item, not a `ManualIterator` (an iterator is
   disposable in .NET); the function makes the iterator when called.

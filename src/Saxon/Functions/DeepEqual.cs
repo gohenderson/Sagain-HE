@@ -673,6 +673,8 @@ public class DeepEqual : CollatingFunctionFixed
         {
             throw new ArgumentNullException(nameof(options));
         }
+        // The comparison recurses once for each level of the trees
+        StackGuard.Check(StackGuard.TreeTooDeep);
         if (options.ItemsEqualFn is not null)
         {
             var comparison = options.ItemsEqualFn.Call(context, [n1, n2]);

@@ -486,9 +486,8 @@ internal class CopyOf : Instruction
                     Expression.DispatchTailCall(push(new ComplexContentOutputter(output), context));
                 }
                 catch (XPathException err)
+                    when (StackGuard.PassOn(err.MaybeWithLocation(expr.Location).MaybeWithContext(context)))
                 {
-                    err.MaybeSetLocation(expr.Location);
-                    err.MaybeSetContext(context);
                     throw;
                 }
                 return output.Sequence.Iterate();

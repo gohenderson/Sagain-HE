@@ -122,6 +122,8 @@ public class AdaptiveEmitter : SequenceWriter
 
     private void SerializeItem(IItem item)
     {
+        // Serializing recurses once for each level of nested arrays and maps
+        StackGuard.Check(StackGuard.ValueTooDeep);
         switch (SaxonType.UnlabelItem(item))
         {
             case AtomicValue atomic:

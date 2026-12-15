@@ -167,9 +167,9 @@ internal class IntegratedFunctionCall : FunctionCall, ICallable
         {
             result = Function.Call(context, argValues).Iterate();
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(Location)))
         {
-            throw e.MaybeWithLocation(Location);
+            throw;
         }
         if (!definition.TrustResultType)
         {
@@ -216,9 +216,9 @@ internal class IntegratedFunctionCall : FunctionCall, ICallable
         {
             result = Function.Call(context, argValues).Head();
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(Location)))
         {
-            throw e.MaybeWithLocation(Location);
+            throw;
         }
         if (!definition.TrustResultType)
         {
@@ -245,9 +245,9 @@ internal class IntegratedFunctionCall : FunctionCall, ICallable
         {
             return Function.EffectiveBooleanValue(context, argValues);
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(Location)))
         {
-            throw e.MaybeWithLocation(Location);
+            throw;
         }
     }
 

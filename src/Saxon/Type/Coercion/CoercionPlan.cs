@@ -80,9 +80,9 @@ public abstract class CoercionPlan
                 ? new CardinalityCheckingIterator(uncheckedResult, cardinality, request.RoleSupplier, request.Locator)
                 : uncheckedResult;
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithErrorCode("XPTY0004").MaybeWithLocation(request.Locator)))
         {
-            throw e.MaybeWithErrorCode("XPTY0004").MaybeWithLocation(request.Locator);
+            throw;
         }
     }
 

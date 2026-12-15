@@ -200,9 +200,9 @@ internal class NamespaceConstructor : SimpleNodeConstructor
                 {
                     output.DeclareNamespace(prefix, NamespaceUri.Of(uri), ReceiverOption.RejectDuplicates);
                 }
-                catch (XPathException err)
+                catch (XPathException err) when (StackGuard.PassOn(DynamicError(loc, err, context)))
                 {
-                    throw DynamicError(loc, err, context);
+                    throw;
                 }
                 return null;
             };

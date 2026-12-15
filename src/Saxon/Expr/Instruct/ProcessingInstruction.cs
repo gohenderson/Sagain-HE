@@ -111,9 +111,9 @@ internal class ProcessingInstruction : SimpleNodeConstructor
         {
             return CheckContentXQuery(data);
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.WithLocation(Location).WithXPathContext(context)))
         {
-            throw err.WithLocation(Location).WithXPathContext(context);
+            throw;
         }
     }
 

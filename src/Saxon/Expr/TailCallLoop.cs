@@ -91,9 +91,9 @@ internal sealed class TailCallLoop : UnaryExpression
         {
             return userFunction.BodyEvaluator.Evaluate(cm);
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(Location).MaybeWithContext(cm)))
         {
-            throw err.MaybeWithLocation(Location).MaybeWithContext(cm);
+            throw;
         }
     }
 

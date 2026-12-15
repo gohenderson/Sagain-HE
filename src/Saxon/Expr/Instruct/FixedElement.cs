@@ -167,9 +167,9 @@ internal class FixedElement : ElementCreator
                     Expression.DispatchTailCall(contentPusher(output, context));
                     output.EndElement();
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(loc).MaybeWithContext(context)))
                 {
-                    throw e.MaybeWithLocation(loc).MaybeWithContext(context);
+                    throw;
                 }
                 return null;
             };

@@ -144,6 +144,8 @@ internal static class Navigator
         {
             throw new ArgumentNullException(nameof(receiver));
         }
+        // The copy recurses once for each level of the tree
+        Trans.StackGuard.Check(Trans.StackGuard.TreeTooDeep);
         switch (node.NodeKind)
         {
             case SaxonType.Document:
@@ -246,6 +248,8 @@ internal static class Navigator
         {
             throw new ArgumentNullException(nameof(output));
         }
+        // The copy recurses once for each level of the tree
+        Trans.StackGuard.Check(Trans.StackGuard.TreeTooDeep);
         var keepTypes = (copyOptions & CopyOptions.TypeAnnotations) != 0;
         switch (node.NodeKind)
         {

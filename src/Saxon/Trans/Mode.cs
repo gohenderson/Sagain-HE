@@ -26,7 +26,10 @@ namespace Saxon.Trans;
 /// <see cref="IsDeclaredStreamable"/>; <c>RuleFilter</c> and <c>RuleAction</c> are delegates;
 /// <c>handleRuleNotNull</c> and its <c>RuleInfo</c> result are inlined in
 /// <see cref="ApplyTemplates"/>; and the Java's <c>checkMustByUntyped</c> is
-/// <c>CheckMustBeUntyped</c>.
+/// <c>CheckMustBeUntyped</c>. Where the Java catches a <c>StackOverflowError</c> in
+/// <c>ApplyTemplates</c> to raise SXLM0001, <see cref="ApplyTemplates"/> checks there is stack
+/// left before applying templates, and raises SXLM0001 when there isn't (.NET can't catch a
+/// stack overflow).
 /// </remarks>
 public abstract class Mode : Actor
 {
@@ -244,6 +247,13 @@ public abstract class Mode : Actor
         {
             throw new ArgumentNullException(nameof(context));
         }
+        // The Java catches a StackOverflowError around this call (ApplyTemplates) and raises
+        // SXLM0001. .NET can't catch a stack overflow (it ends the process), so check there is
+        // stack left before going deeper. The check is here rather than in the instruction so
+        // that it also covers the built-in rules (shallow-copy and the rest), which recurse
+        // through this method without an xsl:apply-templates instruction.
+        StackGuard.Check("Too many nested apply-templates calls. Possible infinite recursion.",
+            SaxonErrorCode.SXLM0001, locationId, context);
         var controller = context.Controller!;
         var iterator = context.CurrentIterator ?? throw new InvalidOperationException("No current iterator");
         var traceListener = controller.IsTracing ? controller.TraceListener : null;

@@ -101,15 +101,7 @@ internal class NodeSetPattern : MatchPattern
             }
             return SingletonIntersectExpression.ContainsNode(exp.Iterate(context), node);
         }
-        catch (XPathException.Circularity)
-        {
-            throw;
-        }
-        catch (XPathException.StackOverflow)
-        {
-            throw;
-        }
-        catch (XPathException)
+        catch (XPathException e) when (e is not (XPathException.Circularity or XPathException.StackOverflow))
         {
             return false;
         }

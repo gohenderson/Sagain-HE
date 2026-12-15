@@ -29,6 +29,8 @@ internal abstract class AbstractArrayItem : ArrayItem
     /// <summary>The atomized values of all the members, in order.</summary>
     public override IAtomicSequence Atomize()
     {
+        // Atomizing recurses once for each level of nested arrays
+        StackGuard.Check(StackGuard.ValueTooDeep);
         var list = new List<AtomicValue>(ArrayLength);
         foreach (var seq in Members())
         {

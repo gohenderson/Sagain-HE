@@ -121,9 +121,9 @@ internal sealed class IntegerRangeTest : Expression
         {
             return Eval(c => Min.EvaluateItem(c), c => Max.EvaluateItem(c), c => Value.Iterate(c), context);
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(Location).MaybeWithContext(context)))
         {
-            throw e.MaybeWithLocation(Location).MaybeWithContext(context);
+            throw;
         }
     }
 

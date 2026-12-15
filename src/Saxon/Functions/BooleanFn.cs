@@ -150,9 +150,9 @@ internal class BooleanFn : SystemFunction, IArityOneFunction
             {
                 return GetArg(0).EffectiveBooleanValue(context);
             }
-            catch (XPathException e)
+            catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(Location).MaybeWithContext(context)))
             {
-                throw e.MaybeWithLocation(Location).MaybeWithContext(context);
+                throw;
             }
         }
 

@@ -78,9 +78,9 @@ internal abstract class AttributeCreator : SimpleNodeConstructor
         {
             output.Attribute(attName, ann, value.ToString(), Location, Options);
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(DynamicError(Location, err, context)))
         {
-            throw DynamicError(Location, err, context);
+            throw;
         }
     }
 

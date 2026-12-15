@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using System.Runtime.ExceptionServices;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
@@ -114,6 +115,7 @@ internal sealed class AncestorQualifiedPattern : MatchPattern
     /// <inheritdoc/>
     public override bool MatchesBeneathAnchor(INodeInfo node, INodeInfo? anchor, IXPathContext context)
     {
+        XPathException? error = null;
         if (_testUpperPatternFirst)
         {
             bool ok;
@@ -121,11 +123,17 @@ internal sealed class AncestorQualifiedPattern : MatchPattern
             {
                 ok = MatchesUpperPattern(node, anchor, context);
             }
-            catch (XPathException)
+            catch (XPathException e) when (e is not XPathException.StackOverflow)
+            {
+                // The error is thrown again after the catch block, not in it (StackGuard)
+                error = e;
+                ok = false;
+            }
+            if (error is not null)
             {
                 if (_basePattern.Matches(node, context))
                 {
-                    throw;
+                    ExceptionDispatchInfo.Capture(error).Throw();
                 }
                 return false;
             }
@@ -138,12 +146,18 @@ internal sealed class AncestorQualifiedPattern : MatchPattern
             {
                 ok = _basePattern.MatchesBeneathAnchor(node, anchor, context);
             }
-            catch (XPathException)
+            catch (XPathException e) when (e is not XPathException.StackOverflow)
+            {
+                // The error is thrown again after the catch block, not in it (StackGuard)
+                error = e;
+                ok = false;
+            }
+            if (error is not null)
             {
                 _testUpperPatternFirst = true;
                 if (_upperPattern.Matches(node, context))
                 {
-                    throw;
+                    ExceptionDispatchInfo.Capture(error).Throw();
                 }
                 return false;
             }

@@ -197,15 +197,7 @@ public abstract class MatchPattern : PseudoExpression
         {
             return Matches(item, context);
         }
-        catch (XPathException.Circularity)
-        {
-            throw;
-        }
-        catch (XPathException.StackOverflow)
-        {
-            throw;
-        }
-        catch (XPathException ex)
+        catch (XPathException ex) when (ex is not (XPathException.Circularity or XPathException.StackOverflow))
         {
             HandleDynamicError(ex, context);
             return false;

@@ -952,9 +952,9 @@ internal class FormatNumber : SystemFunction, IStatefulSystemFunction
         {
             baseFormat.CheckConsistency(null);
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.WithErrorCode("FODF1290")))
         {
-            throw e.WithErrorCode("FODF1290");
+            throw;
         }
         return baseFormat;
     }

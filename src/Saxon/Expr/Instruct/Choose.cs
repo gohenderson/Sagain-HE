@@ -446,9 +446,9 @@ public class Choose : Instruction, IConditionalInstruction
                 {
                     b = lit.GroundedValue.EffectiveBooleanValue();
                 }
-                catch (XPathException err)
+                catch (XPathException err) when (StackGuard.PassOn(err.WithLocation(Location)))
                 {
-                    throw err.WithLocation(Location);
+                    throw;
                 }
                 SetCondition(i, Literal.MakeLiteral(BooleanValue.Get(b), this));
             }

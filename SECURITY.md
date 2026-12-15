@@ -30,7 +30,17 @@ port keeps Saxon's defaults and makes the risky features opt-in:
 - No reflexive calls into .NET (Saxon-HE has no Java extension functions either). A
   serialization method named by a class (`method="Q{…}my.Class"`), which the Java loads by
   name, isn't loaded: it fails with SXCH0004 as an unknown class does in the Java.
-- Limits on recursion, regular expression backtracking and output size, as Saxon has.
+- Limits on regular expression backtracking and output size, as Saxon has.
+- Recursion too deep for the thread's stack is an error (SXLM0001), not a stack overflow, which
+  in .NET would end the process: applying templates down a deeply nested document (the
+  identity transformation included), runaway recursion in templates and functions, and
+  copying or comparing deep trees all check for stack first, and an error raised deep in a
+  recursion uses no stack on its way out (ARCHITECTURE.md, "Deep recursion"). How deep a
+  document can be depends on the stack: about 490 levels for an identity transformation on a
+  1 MB stack. Not covered: a stylesheet, query or XPath expression that is itself nested tens
+  of thousands deep can still overflow the stack while it is compiled, so don't compile
+  expressions of unlimited length from a source you don't trust.
+- A document nested more than 32,767 deep is refused (the tiny tree can't hold it).
 
 ## What CodeQL found in the Java original
 

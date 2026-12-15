@@ -656,9 +656,9 @@ public abstract class GeneralComparison : BinaryExpression, IComparisonExpressio
                 }
                 return false;
             }
-            catch (XPathException e)
+            catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(loc).MaybeWithContext(context)))
             {
-                throw e.MaybeWithLocation(loc).MaybeWithContext(context);
+                throw;
             }
         }
 
@@ -758,9 +758,9 @@ public abstract class GeneralComparison : BinaryExpression, IComparisonExpressio
                     }
                 }
             }
-            catch (XPathException e)
+            catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(loc).MaybeWithContext(context)))
             {
-                throw e.MaybeWithLocation(loc).MaybeWithContext(context);
+                throw;
             }
         }
     }

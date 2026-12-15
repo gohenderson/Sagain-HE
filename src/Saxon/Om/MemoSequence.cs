@@ -118,6 +118,15 @@ internal class MemoSequence : ISequence
         }
     }
 
+    // For an exception filter: marks the sequence as failed, and declines the error, which
+    // passes without being caught (a catch block that throws the error again would use stack
+    // for every level of a deep recursion that the error passes: StackGuard).
+    internal bool NoteError()
+    {
+        State = MemoState.Error;
+        return false;
+    }
+
     /// <summary>The items, read now and held in memory.</summary>
     /// <exception cref="XPathException">Evaluating the sequence failed.</exception>
     public IGroundedValue Materialize() => SequenceTool.ToGroundedValue(Iterate());
@@ -179,9 +188,8 @@ internal class MemoSequence : ISequence
                     State = MemoState.MaybeMore;
                 }
             }
-            catch (XPathException)
+            catch (XPathException) when (NoteError())
             {
-                State = MemoState.Error;
                 throw;
             }
             return Reservoir![n];
@@ -263,9 +271,8 @@ internal sealed class ProgressiveIterator : ILastPositionFinder, IGroundedIterat
                     return null;
                 }
             }
-            catch (XPathException)
+            catch (XPathException) when (container.NoteError())
             {
-                container.State = MemoSequence.MemoState.Error;
                 throw;
             }
             _position = container.Used;

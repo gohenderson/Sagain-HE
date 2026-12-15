@@ -39,9 +39,9 @@ internal abstract class PullElaborator : Elaborator
                 {
                     return ExpressionTool.EffectiveBooleanValue(pull(context));
                 }
-                catch (XPathException err)
+                catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(expr.Location)))
                 {
-                    throw err.MaybeWithLocation(expr.Location);
+                    throw;
                 }
             };
         }
@@ -52,9 +52,9 @@ internal abstract class PullElaborator : Elaborator
             {
                 return ExpressionTool.EffectiveBooleanValue(item(context));
             }
-            catch (XPathException err)
+            catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(expr.Location)))
             {
-                throw err.MaybeWithLocation(expr.Location);
+                throw;
             }
         };
     }

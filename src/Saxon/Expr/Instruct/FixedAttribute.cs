@@ -140,9 +140,9 @@ internal sealed class FixedAttribute : AttributeCreator
                     {
                         output.Attribute(name, ann, content.ToString(), loc, options);
                     }
-                    catch (XPathException err)
+                    catch (XPathException err) when (StackGuard.PassOn(DynamicError(loc, err, context)))
                     {
-                        throw DynamicError(loc, err, context);
+                        throw;
                     }
                     return null;
                 };
@@ -155,9 +155,9 @@ internal sealed class FixedAttribute : AttributeCreator
                 {
                     output.Attribute(name, BuiltInAtomicType.UntypedAtomic, content, loc, options);
                 }
-                catch (XPathException err)
+                catch (XPathException err) when (StackGuard.PassOn(DynamicError(loc, err, context)))
                 {
-                    throw DynamicError(loc, err, context);
+                    throw;
                 }
                 return null;
             };

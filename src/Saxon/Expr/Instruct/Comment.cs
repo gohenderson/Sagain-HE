@@ -75,9 +75,9 @@ internal sealed class Comment : SimpleNodeConstructor
         {
             return CheckContentXQuery(data);
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.WithXPathContext(context).WithLocation(Location)))
         {
-            throw err.WithXPathContext(context).WithLocation(Location);
+            throw;
         }
     }
 

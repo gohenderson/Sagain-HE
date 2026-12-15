@@ -74,9 +74,9 @@ internal class TypeChecker10 : TypeChecker
         {
             return fn.TypeCheck(visitor, config.DefaultContextItemStaticInfo);
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(supplied.Location).AsStaticError()))
         {
-            throw err.MaybeWithLocation(supplied.Location).AsStaticError();
+            throw;
         }
     }
 

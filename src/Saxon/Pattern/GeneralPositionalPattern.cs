@@ -146,15 +146,7 @@ internal class GeneralPositionalPattern : MatchPattern
             }
             return ExpressionTool.EffectiveBooleanValue(predicate);
         }
-        catch (XPathException.Circularity)
-        {
-            throw;
-        }
-        catch (XPathException.StackOverflow)
-        {
-            throw;
-        }
-        catch (XPathException e)
+        catch (XPathException e) when (e is not (XPathException.Circularity or XPathException.StackOverflow))
         {
             HandleDynamicError(e, c2);
             return false;

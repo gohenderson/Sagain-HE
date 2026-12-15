@@ -297,6 +297,13 @@ internal sealed class TinyTree : GenericTreeInfo, INodeVectorTree
     /// </summary>
     internal int AddNode(short kind, int depth, int alpha, int beta, int nameCode)
     {
+        if (depth > short.MaxValue)
+        {
+            // The depth is held in 16 bits. The Java lets it wrap round, and the tree is then
+            // silently wrong (SAXON-BUGS.md 156).
+            throw new Trans.XPathException(
+                "The document is nested more than 32,767 levels deep, which is more than a tiny tree can hold");
+        }
         EnsureNodeCapacity(kind, 1);
         nodeKind[numberOfNodes] = (byte)kind;
         this.depth[numberOfNodes] = (short)depth;

@@ -147,9 +147,9 @@ internal class LocalVariableReference : VariableReference
                     }
                     return null;
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(expr.Location).MaybeWithContext(context)))
                 {
-                    throw e.MaybeWithLocation(expr.Location).MaybeWithContext(context);
+                    throw;
                 }
             };
         }
@@ -165,9 +165,9 @@ internal class LocalVariableReference : VariableReference
                 {
                     return context.EvaluateLocalVariable(slot)!.Head();
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(expr.Location).MaybeWithContext(context)))
                 {
-                    throw e.MaybeWithLocation(expr.Location).MaybeWithContext(context);
+                    throw;
                 }
             };
         }

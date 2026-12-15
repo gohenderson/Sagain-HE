@@ -56,9 +56,8 @@ internal class FoldRightFn : SystemFunction
             {
                 zero = DynamicCall(function, context, args);
             }
-            catch (XPathException e)
+            catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithContext(context)))
             {
-                e.MaybeSetContext(context);
                 throw;
             }
         }

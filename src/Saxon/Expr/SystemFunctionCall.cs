@@ -360,8 +360,9 @@ public class SystemFunctionCall : StaticFunctionCall, INegatable
                     return call(context).Iterate();
                 }
                 catch (XPathException err)
+                    when (StackGuard.PassOn(err.MaybeWithLocation(expr.Location).MaybeWithContext(context)))
                 {
-                    throw err.MaybeWithLocation(expr.Location).MaybeWithContext(context);
+                    throw;
                 }
             };
         }
@@ -400,8 +401,9 @@ public class SystemFunctionCall : StaticFunctionCall, INegatable
                     return call(context).Head();
                 }
                 catch (XPathException err)
+                    when (StackGuard.PassOn(err.MaybeWithLocation(expr.Location).MaybeWithContext(context)))
                 {
-                    throw err.MaybeWithLocation(expr.Location).MaybeWithContext(context);
+                    throw;
                 }
             };
         }
@@ -421,10 +423,9 @@ public class SystemFunctionCall : StaticFunctionCall, INegatable
                         pushable.Process(output, context, actualArgs);
                     }
                     catch (XPathException e)
+                        when (StackGuard.PassOn(e.MaybeWithLocation(expr.Location).MaybeWithFailingExpression(expr).MaybeWithContext(context)))
                     {
-                        throw e.MaybeWithLocation(expr.Location)
-                            .MaybeWithFailingExpression(expr)
-                            .MaybeWithContext(context);
+                        throw;
                     }
                     return null;
                 };

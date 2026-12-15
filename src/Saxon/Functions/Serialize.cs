@@ -357,9 +357,8 @@ internal class Serialize : SystemFunction
             output.Close();
             return new StringValue(builder.ToUnicodeString());
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithErrorCode("SENR0001")))
         {
-            e.MaybeSetErrorCode("SENR0001");
             throw;
         }
     }

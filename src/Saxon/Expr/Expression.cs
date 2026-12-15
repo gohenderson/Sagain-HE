@@ -517,9 +517,9 @@ public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITra
         {
             return ExpressionTool.EffectiveBooleanValue(Iterate(context));
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithFailingExpression(this).MaybeWithContext(context)))
         {
-            throw e.MaybeWithFailingExpression(this).MaybeWithContext(context);
+            throw;
         }
     }
 
@@ -1039,9 +1039,9 @@ public abstract class Expression : IIdentityComparable, IExportAgent, Trace.ITra
                 throw new InvalidOperationException("process() is not implemented in the subclass " + GetType());
             }
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(Location).MaybeWithContext(context)))
         {
-            throw e.MaybeWithLocation(Location).MaybeWithContext(context);
+            throw;
         }
     }
 

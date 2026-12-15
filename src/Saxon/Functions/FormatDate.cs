@@ -606,9 +606,9 @@ internal class FormatDate : SystemFunction
         {
             picGroupFormat = FormatInteger.GetPicSeparators(primary, false);
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.ReplacingErrorCode("FODF1310", "FOFD1340")))
         {
-            throw e.ReplacingErrorCode("FODF1310", "FOFD1340");
+            throw;
         }
         var adjustedPicture = picGroupFormat.AdjustedPicture;
 

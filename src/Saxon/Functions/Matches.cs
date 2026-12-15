@@ -61,10 +61,8 @@ internal class Matches : RegexFunction
             }
             re = context.Configuration.CompileRegularExpression(regex, flags.ToString(), lang, null);
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithErrorCode("FORX0002").MaybeWithContext(context)))
         {
-            err.MaybeSetErrorCode("FORX0002");
-            err.MaybeSetContext(context);
             throw;
         }
         return re.ContainsMatch(input);
@@ -109,8 +107,9 @@ internal class Matches : RegexFunction
                         return fn.EvalMatches(arg0Eval(context)!, arg1Eval(context), arg2Eval(context)!, context);
                     }
                     catch (XPathException err)
+                        when (StackGuard.PassOn(err.MaybeWithLocation(fnc.Location).MaybeWithContext(context)))
                     {
-                        throw err.MaybeWithLocation(fnc.Location).MaybeWithContext(context);
+                        throw;
                     }
                 };
             }

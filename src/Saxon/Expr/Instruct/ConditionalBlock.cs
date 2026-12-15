@@ -367,8 +367,9 @@ internal class ConditionalBlock : Instruction
                         }
                     }
                     catch (XPathException e)
+                        when (StackGuard.PassOn(e.MaybeWithLocation(expr._operanda[i].ChildExpression.Location).MaybeWithContext(context)))
                     {
-                        throw e.MaybeWithLocation(expr._operanda[i].ChildExpression.Location).MaybeWithContext(context);
+                        throw;
                     }
                 }
                 if (significantItemDetector.IsEmpty)
