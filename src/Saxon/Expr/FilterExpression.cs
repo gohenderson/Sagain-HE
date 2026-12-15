@@ -143,9 +143,9 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
                 {
                     return val.EffectiveBooleanValue() ? Base : Literal.MakeEmptySequence();
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(Location)))
                 {
-                    throw e.MaybeWithLocation(Location);
+                    throw;
                 }
             }
         }
@@ -893,9 +893,9 @@ public sealed class FilterExpression : BinaryExpression, IContextSwitchingExpres
                     return ebv ? Base.Iterate(context) : EmptyIterator.Instance;
                 }
             }
-            catch (XPathException e)
+            catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(Location)))
             {
-                throw e.MaybeWithLocation(Location);
+                throw;
             }
         }
         return MakeElaborator().ElaborateForPull()(context);

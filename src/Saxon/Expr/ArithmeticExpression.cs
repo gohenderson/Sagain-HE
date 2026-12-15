@@ -314,9 +314,9 @@ internal class ArithmeticExpression : BinaryExpression
                     {
                         return calc.Compute(v0, v1, context);
                     }
-                    catch (XPathException e)
+                    catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(exp.Location).MaybeWithContext(context)))
                     {
-                        throw e.MaybeWithLocation(exp.Location).MaybeWithContext(context);
+                        throw;
                     }
                 };
             }
@@ -334,9 +334,9 @@ internal class ArithmeticExpression : BinaryExpression
                 {
                     return calc.Compute(v0, v1, context);
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(exp.Location).MaybeWithContext(context)))
                 {
-                    throw e.MaybeWithLocation(exp.Location).MaybeWithContext(context);
+                    throw;
                 }
             };
         }

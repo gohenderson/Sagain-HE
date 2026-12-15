@@ -209,9 +209,9 @@ public class TemplateRule : IRuleTarget, ILocation, Trace.ITraceableComponent
             }
             return _bodyEvaluator!(output, context);
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(this).MaybeWithContext(context)))
         {
-            throw e.MaybeWithLocation(this).MaybeWithContext(context);
+            throw;
         }
     }
 

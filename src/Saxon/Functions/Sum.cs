@@ -105,9 +105,9 @@ internal class Sum : FoldingFunction
             }
             return (AtomicValue?)fold.Result().Head();
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(locator).MaybeWithContext(context)))
         {
-            throw e.MaybeWithLocation(locator).MaybeWithContext(context);
+            throw;
         }
     }
 

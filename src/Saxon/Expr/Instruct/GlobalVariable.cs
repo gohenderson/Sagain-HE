@@ -391,14 +391,21 @@ public class GlobalVariable : Actor, IBinding, IDeclaration, IContextOriginator,
             c2.TemporaryOutputState = savedOutputState;
             return result;
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(MarkGlobalError(e)))
         {
-            if (!VariableQName.HasUri(NamespaceUri.SaxonGeneratedVariable))
-            {
-                e.IsGlobalError = true;
-            }
             throw;
         }
+    }
+
+    // An error in evaluating a global variable isn't caught by a try expression around a
+    // reference to the variable.
+    private XPathException MarkGlobalError(XPathException e)
+    {
+        if (!VariableQName.HasUri(NamespaceUri.SaxonGeneratedVariable))
+        {
+            e.IsGlobalError = true;
+        }
+        return e;
     }
 
     /// <inheritdoc/>

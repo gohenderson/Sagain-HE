@@ -355,9 +355,9 @@ public abstract class VariableReference : Expression, IBindingReference
         {
             return EvaluateVariable(context).Iterate();
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(Location)))
         {
-            throw err.MaybeWithLocation(Location);
+            throw;
         }
     }
 
@@ -368,9 +368,9 @@ public abstract class VariableReference : Expression, IBindingReference
         {
             return EvaluateVariable(context).Head();
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(Location).MaybeWithContext(context)))
         {
-            throw err.MaybeWithLocation(Location).MaybeWithContext(context);
+            throw;
         }
     }
 

@@ -71,9 +71,9 @@ internal class NextMatch : ApplyNextMatchingTemplate
                 {
                     rule = mode.GetNextMatchRule(currentItem, currentRule, c1);
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.WithLocation(loc)))
                 {
-                    throw e.WithLocation(loc);
+                    throw;
                 }
                 if (rule is null)
                 {

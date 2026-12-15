@@ -239,6 +239,22 @@ internal class TryCatch : Expression
             System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(CatchOp) * 31 + NameTest.GetHashCode();
     }
 
+    // For the exception filter of the catch block around a try expression: the catch clause
+    // for an error, or null if it isn't caught, when the error passes without being caught.
+    // The matching clause is evaluated after the catch block completes, not in it, and an
+    // error that isn't caught is never caught and thrown again, because a catch block that
+    // throws keeps its frames on the stack: nested or recursive try expressions would use
+    // stack for every level the error passes (StackGuard).
+    private static CatchClause? FindCatchClauseOrPass(TryCatch expr, XPathException err)
+    {
+        var clause = FindCatchClause(expr, err);
+        if (clause is null)
+        {
+            err.HasBeenReported = false;
+        }
+        return clause;
+    }
+
     // Finds the catch clause for an error, or null if it isn't caught. A global error (one in
     // evaluating a global variable) is never caught, and stops being global.
     private static CatchClause? FindCatchClause(TryCatch expr, XPathException err)
@@ -303,6 +319,8 @@ internal class TryCatch : Expression
                 }
                 try
                 {
+                    XPathException? err = null;
+                    CatchClause? clause = null;
                     try
                     {
                         Expression.DispatchTailCall(tryPush(o2, c1));
@@ -316,14 +334,12 @@ internal class TryCatch : Expression
                             buffer.Replay(output);
                         }
                     }
-                    catch (XPathException err)
+                    catch (XPathException e) when ((clause = FindCatchClauseOrPass(expr, e)) is not null)
                     {
-                        var clause = FindCatchClause(expr, err);
-                        if (clause is null)
-                        {
-                            err.HasBeenReported = false;
-                            throw;
-                        }
+                        err = e;
+                    }
+                    if (err is not null)
+                    {
                         if (o2 is EventMonitor { HasBeenWrittenTo: true })
                         {
                             // rollback-output="no", and output has been written, so we cannot recover
@@ -340,7 +356,7 @@ internal class TryCatch : Expression
                         var c2 = context.NewContext();
                         c2.SetCurrentException(err);
                         // check for xsl:break within xsl:catch - test iterate-036
-                        var v = ExpressionTool.EagerEvaluate(clause.CatchOp.ChildExpression, c2);
+                        var v = ExpressionTool.EagerEvaluate(clause!.CatchOp.ChildExpression, c2);
                         if (c2.GetTailCallInfo() is Instruct.BreakInstr breakInCatch)
                         {
                             breakInCatch.MarkContext(context);
@@ -368,7 +384,7 @@ internal class TryCatch : Expression
             return context =>
             {
                 var c1 = context.NewContext();
-                ISequence result;
+                ISequence? result = null;
                 object? checkpoint = null;
                 if (c1.Controller!.IsTracing)
                 {
@@ -376,6 +392,8 @@ internal class TryCatch : Expression
                 }
                 try
                 {
+                    XPathException? err = null;
+                    CatchClause? clause = null;
                     try
                     {
                         // Evaluate the try expression eagerly, to flush out any errors. Materialized,
@@ -388,21 +406,19 @@ internal class TryCatch : Expression
                             breakInTry.MarkContext(context);
                         }
                     }
-                    catch (XPathException err)
+                    catch (XPathException e) when ((clause = FindCatchClauseOrPass(expr, e)) is not null)
                     {
-                        var clause = FindCatchClause(expr, err);
-                        if (clause is null)
-                        {
-                            err.HasBeenReported = false;
-                            throw;
-                        }
+                        err = e;
+                    }
+                    if (err is not null)
+                    {
                         if (checkpoint is not null)
                         {
                             context.Controller!.TraceListener!.Recover(checkpoint, err);
                         }
                         var c2 = context.NewContext();
                         c2.SetCurrentException(err);
-                        var v = ExpressionTool.EagerEvaluate(clause.CatchOp.ChildExpression, c2);
+                        var v = ExpressionTool.EagerEvaluate(clause!.CatchOp.ChildExpression, c2);
                         // check for xsl:break within xsl:catch - test iterate-036
                         if (c2.GetTailCallInfo() is Instruct.BreakInstr breakInCatch)
                         {
@@ -417,7 +433,7 @@ internal class TryCatch : Expression
                 {
                     EvaluateFinally(finallyEval, context);
                 }
-                return result.Iterate();
+                return result!.Iterate();
             };
         }
 
@@ -429,24 +445,24 @@ internal class TryCatch : Expression
             return context =>
             {
                 var c1 = context.NewMinorContext();
-                IItem? result;
+                IItem? result = null;
                 try
                 {
+                    XPathException? err = null;
+                    CatchClause? clause = null;
                     try
                     {
                         result = tryEval.Evaluate(c1).Head();
                     }
-                    catch (XPathException err)
+                    catch (XPathException e) when ((clause = FindCatchClauseOrPass(expr, e)) is not null)
                     {
-                        var clause = FindCatchClause(expr, err);
-                        if (clause is null)
-                        {
-                            err.HasBeenReported = false;
-                            throw;
-                        }
+                        err = e;
+                    }
+                    if (err is not null)
+                    {
                         var c2 = context.NewContext();
                         c2.SetCurrentException(err);
-                        var resultItem = clause.CatchOp.ChildExpression.EvaluateItem(c2);
+                        var resultItem = clause!.CatchOp.ChildExpression.EvaluateItem(c2);
                         // As in the Java, the finally expression is evaluated here and again below.
                         finallyEval?.Evaluate(context);
                         return resultItem;

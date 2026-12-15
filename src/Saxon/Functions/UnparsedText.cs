@@ -135,9 +135,8 @@ internal class UnparsedText : UnparsedTextFunction, IPushableFunction
             }
             return new StringValue(content);
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithErrorCode("FOUT1170")))
         {
-            err.MaybeSetErrorCode("FOUT1170");
             throw;
         }
     }

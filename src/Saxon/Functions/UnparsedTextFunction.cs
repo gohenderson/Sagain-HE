@@ -50,9 +50,8 @@ internal abstract class UnparsedTextFunction : SystemFunction
         {
             reader = context.Controller!.UnparsedTextUriResolver.Resolve(absoluteUri, encoding, config, fallback);
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithErrorCode("FOUT1170")))
         {
-            err.MaybeSetErrorCode("FOUT1170");
             throw;
         }
         if (reader is null)

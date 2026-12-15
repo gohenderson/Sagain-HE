@@ -172,6 +172,7 @@ a test (CLAUDE.md).
 | 153 | `Gizmo.executeCommands`, `executeTestCommand` | The message for an unknown command is the literal text `"Unknown command " + cmd + "`, quotes and all, in place of the command's name | [#255] | No |
 | 154 | `Gizmo.replace` | Replacing an attribute removes it and then asks for its parent, which it no longer has, so it fails with a `NullPointerException`; a missing `break` would then fall into "Cannot replace a namespace node" | [#255] | No |
 | 155 | `Gizmo()` | Asks for XPath 4.0 syntax without the licence check the main constructor makes, so in Saxon-HE it always fails with a `LicenseException` | [#255] | No |
+| 156 | `tree/tiny/TinyTree.addNode` | Holds a node's depth in a `short` without a check, so a document nested more than 32,767 deep builds into a tree that is silently wrong (elements missing from `//*`, an empty string value, a copy with no end tags) | [#266] | No |
 | 156 | `z/IntRangeToIntMap.keyIterator` | Makes an `IntRangeSet` from the whole of its arrays, unused slots and all, so the spare slots read as ranges 0-0 and the iterator stops after the first key | [#261] | No |
 | 157 | `om/FocusTrackingIterator.getSiblingPosition` | Compares with the remembered node test, which is still null when the first count went past `max`, so a pattern such as `a[$n]` fails with a `NullPointerException` | [#261] | No |
 
@@ -2688,6 +2689,24 @@ changes linked trees through the API.
   document).
 - **Reported to Saxonica:** no.
 
+## The tiny tree (`net.sf.saxon.tree.tiny.TinyTree`)
+
+### 156. `TinyTree.addNode` lets the depth of a node wrap round at 32,767
+
+- **Java:** `tree/tiny/TinyTree.java`, `addNode()`, line 367 (`depth` is a `short[]`, line 81).
+- **What goes wrong:** `this.depth[numberOfNodes] = (short) depth;` narrows the depth without
+  a check, so a node more than 32,767 levels down gets a negative depth, and everything that
+  navigates by depth is wrong from there on, with no error. For `<a>` nested 50,000 deep
+  around the text `x` (350 KB), `count(//*)` is 32767, `string(/)` is empty, and
+  `<xsl:copy-of select="."/>` writes 32,766 start tags and no end tags, with exit code 0.
+- **Confirmed:** on the Java reference build, by running `net.sf.saxon.Transform` on that
+  document with stylesheets that count the elements and copy the document; the port gave the
+  same wrong answers, byte for byte, before the fix.
+- **Port:** `TinyTree.AddNode` throws an `XPathException`, "The document is nested more than
+  32,767 levels deep, which is more than a tiny tree can hold", so building the document fails.
+- **Test:** `DeepRecursionTests.ADocumentNestedDeeperThanATinyTreeHoldsIsAnError`.
+- **Reported to Saxonica:** no.
+
 ## Adding a bug
 
 Add a row to the summary and a section under the bug's package, numbered on from the last one:
@@ -2779,3 +2798,4 @@ owner of this repository.
 [#253]: https://github.com/gohenderson/Sagain-HE/pull/253
 [#255]: https://github.com/gohenderson/Sagain-HE/pull/255
 [#261]: https://github.com/gohenderson/Sagain-HE/pull/261
+[#266]: https://github.com/gohenderson/Sagain-HE/pull/266

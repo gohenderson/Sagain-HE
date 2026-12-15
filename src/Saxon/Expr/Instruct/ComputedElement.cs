@@ -159,12 +159,9 @@ internal class ComputedElement : ElementCreator
                 }
             }
             catch (XPathException e)
+                when (StackGuard.PassOn(e.MaybeWithErrorCode(IsXslt ? "XTDE0820" : "XQDY0074").ReplacingErrorCode("FORG0001", IsXslt ? "XTDE0820" : "XQDY0074").ReplacingErrorCode("XPST0081", IsXslt ? "XTDE0830" : "XQDY0074").MaybeWithLocation(Location).AsStaticError()))
             {
-                throw e.MaybeWithErrorCode(IsXslt ? "XTDE0820" : "XQDY0074")
-                    .ReplacingErrorCode("FORG0001", IsXslt ? "XTDE0820" : "XQDY0074")
-                    .ReplacingErrorCode("XPST0081", IsXslt ? "XTDE0830" : "XQDY0074")
-                    .MaybeWithLocation(Location)
-                    .AsStaticError();
+                throw;
             }
         }
         return base.TypeCheck(visitor, contextInfo);
@@ -332,9 +329,9 @@ internal class ComputedElement : ElementCreator
                     Expression.DispatchTailCall(contentPusher(output, context));
                     output.EndElement();
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(loc).MaybeWithContext(context)))
                 {
-                    throw e.MaybeWithLocation(loc).MaybeWithContext(context);
+                    throw;
                 }
                 return null;
             };

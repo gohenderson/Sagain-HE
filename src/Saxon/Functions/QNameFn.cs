@@ -40,9 +40,9 @@ internal class QNameFn : SystemFunction
         {
             throw new XPathException(e.Message, "FOCA0002");
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.ReplacingErrorCode("FORG0001", "FOCA0002")))
         {
-            throw err.ReplacingErrorCode("FORG0001", "FOCA0002");
+            throw;
         }
     }
 

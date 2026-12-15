@@ -36,9 +36,9 @@ internal class TypeAvailable : SystemFunction
                 qName = StructuredQName.FromLexicalQName(lexicalName, false, StructuredQName.Qupl, RetainedStaticContext);
             }
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.WithErrorCode("XTDE1428")))
         {
-            throw e.WithErrorCode("XTDE1428");
+            throw;
         }
         if (qName.HasUri(NamespaceUri.DotNetType))
         {

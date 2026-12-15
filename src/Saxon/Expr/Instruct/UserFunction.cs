@@ -347,9 +347,9 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
                 exp2 = visitor.Configuration.GetTypeChecker(false).StaticTypeCheck(exp2, _declaredResultType, Role, visitor);
             }
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(Location)))
         {
-            throw err.MaybeWithLocation(Location);
+            throw;
         }
         if (exp2 != exp)
         {
@@ -388,15 +388,21 @@ public class UserFunction : Actor, IFunctionItem, IContextOriginator, Trace.ITra
                 }
             }
         }
+        // UserFunctionCall checks the stack too, but a function called dynamically (an inline
+        // function calling itself through a variable, or one called by a higher-order
+        // function) doesn't come through there. In the Java such a recursion ends in a
+        // StackOverflowError, which a caller can catch; in .NET it would end the process.
+        StackGuard.Check("Too many nested function calls. May be due to infinite recursion",
+            SaxonErrorCode.SXLM0001, Location, context);
         var c2 = (XPathContextMajor)context;
         c2.SetStackFrame(StackFrameMap, arguments);
         try
         {
             return _bodyEvaluator!.Evaluate(c2);
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(Location).MaybeWithContext(c2)))
         {
-            throw err.MaybeWithLocation(Location).MaybeWithContext(c2);
+            throw;
         }
     }
 

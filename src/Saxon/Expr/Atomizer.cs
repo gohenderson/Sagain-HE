@@ -337,8 +337,9 @@ internal sealed class Atomizer : UnaryExpression
     }
 
     // xsl:message's termination and fn:error's error pass through unchanged, as in the Java.
+    // So does a stack overflow, which must stay the kind of error that a try expression doesn't catch.
     private static bool KeepsItsOwnMessage(XPathException e) =>
-        e is Instruct.TerminationException or Functions.Error.UserDefinedXPathException;
+        e is Instruct.TerminationException or Functions.Error.UserDefinedXPathException or XPathException.StackOverflow;
 
     private XPathException AddRole(XPathException e, IXPathContext context) =>
         new XPathException(ExpandMessage(e.Message))
@@ -350,6 +351,8 @@ internal sealed class Atomizer : UnaryExpression
     /// <inheritdoc/>
     public override ISequenceIterator Iterate(IXPathContext context)
     {
+        // The new error is thrown after the catch block, not in it (StackGuard)
+        XPathException error;
         try
         {
             var @base = BaseExpression.Iterate(context);
@@ -357,8 +360,9 @@ internal sealed class Atomizer : UnaryExpression
         }
         catch (XPathException e) when (_roleSupplier is not null && !KeepsItsOwnMessage(e))
         {
-            throw AddRole(e, context);
+            error = e;
         }
+        throw AddRole(error, context);
     }
 
     /// <inheritdoc/>
@@ -515,6 +519,8 @@ internal sealed class Atomizer : UnaryExpression
             var oneToOne = expr.IsUntyped && expr.BaseExpression.ItemType is INodeTest;
             return context =>
             {
+                // The new error is thrown after the catch block, not in it (StackGuard)
+                XPathException error;
                 try
                 {
                     var @base = baseEval(context);
@@ -522,8 +528,9 @@ internal sealed class Atomizer : UnaryExpression
                 }
                 catch (XPathException e) when (expr._roleSupplier is not null && !KeepsItsOwnMessage(e))
                 {
-                    throw expr.AddRole(e, context);
+                    error = e;
                 }
+                throw expr.AddRole(error, context);
             };
         }
 

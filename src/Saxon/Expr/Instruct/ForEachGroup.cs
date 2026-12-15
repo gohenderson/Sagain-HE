@@ -385,9 +385,9 @@ internal class ForEachGroup : Instruction, ISortKeyEvaluator, IContextSwitchingE
         {
             return context.Configuration.GetCollation(cname, StaticBaseUriString, "FOCH0002");
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.WithLocation(Location)))
         {
-            throw e.WithLocation(Location);
+            throw;
         }
     }
 

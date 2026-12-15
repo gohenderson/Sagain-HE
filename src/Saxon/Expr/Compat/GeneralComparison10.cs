@@ -276,9 +276,9 @@ internal class GeneralComparison10 : BinaryExpression, ICallable
                         seq1 ??= new List<AtomicValue>(40);
                         seq1.Add(item1);
                     }
-                    catch (XPathException e)
+                    catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(Location).MaybeWithContext(context)))
                     {
-                        throw e.MaybeWithLocation(Location).MaybeWithContext(context);
+                        throw;
                     }
                 }
             }

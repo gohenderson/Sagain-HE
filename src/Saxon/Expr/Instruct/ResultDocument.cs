@@ -129,9 +129,9 @@ public class ResultDocument : Instruction, IContextOriginator
             {
                 DocumentInstr.CheckContentSequence(_contentOp!, _validationAction, SchemaType);
             }
-            catch (XPathException err)
+            catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(Location)))
             {
-                throw err.MaybeWithLocation(Location);
+                throw;
             }
         }
         return this;
@@ -216,15 +216,15 @@ public class ResultDocument : Instruction, IContextOriginator
         }
         var savedOutputUri = context.CurrentOutputUri;
         var output = ProcessLeft(context);
-        var failed = false;
+        var failed = true;
         try
         {
             Expression.DispatchTailCall(content(output, context));
+            failed = false;
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(Location).MaybeWithContext(context)))
         {
-            failed = true;
-            throw err.MaybeWithLocation(Location).MaybeWithContext(context);
+            throw;
         }
         finally
         {
@@ -310,9 +310,9 @@ public class ResultDocument : Instruction, IContextOriginator
                 output = MakeReceiver(hrefValue, StaticBaseUriString, context, resolver, serParams, IsResolveAgainstStaticBase);
                 TraceDestination(context, output);
             }
-            catch (XPathException e)
+            catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(Location).MaybeWithContext(context)))
             {
-                throw e.MaybeWithLocation(Location).MaybeWithContext(context);
+                throw;
             }
         }
         var systemId = output.SystemId;
@@ -376,11 +376,7 @@ public class ResultDocument : Instruction, IContextOriginator
             CheckAcceptableUri(context, systemId);
             return output;
         }
-        catch (XPathException)
-        {
-            throw;
-        }
-        catch (Exception err) when (err is not OutOfMemoryException)
+        catch (Exception err) when (err is not (OutOfMemoryException or XPathException))
         {
             throw new XPathException("Exception thrown by output resolver", err);
         }
@@ -483,9 +479,9 @@ public class ResultDocument : Instruction, IContextOriginator
                 SetSerializationProperty(computedLocalProps, qName.NamespaceUri, qName.LocalPart,
                     LocalProperties.GetProperty(key)!, nsResolver, true, config);
             }
-            catch (XPathException e)
+            catch (XPathException e) when (StackGuard.PassOn(e.WithErrorCode("XTDE0030").MaybeWithLocation(Location)))
             {
-                throw e.WithErrorCode("XTDE0030").MaybeWithLocation(Location);
+                throw;
             }
         }
         foreach (var entry in _serializationAttributes)
@@ -664,9 +660,8 @@ public class ResultDocument : Instruction, IContextOriginator
                         }
                         value = sf.CheckOutputProperty(clarkName, value)!;
                     }
-                    catch (XPathException err)
+                    catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithErrorCode("SEPM0016")))
                     {
-                        err.MaybeSetErrorCode("SEPM0016");
                         throw;
                     }
                 }

@@ -507,16 +507,20 @@ internal sealed class EvaluateInstr : Expression
                         throw new XPathException("No value has been supplied for variable " + name.DisplayName, "XPST0008");
                     }
                 }
+                // The new error is thrown after the catch block, not in it (StackGuard). A stack
+                // overflow keeps its own message, and stays the kind of error that xsl:try doesn't catch.
+                XPathException error;
                 try
                 {
                     return expr.Iterate(c2);
                 }
-                catch (XPathException err)
+                catch (XPathException err) when (err is not XPathException.StackOverflow)
                 {
-                    var e2 = err.WithMessage("Dynamic error in expression {" + exprText + "} called using xsl:evaluate");
-                    e2.SetLocation(instr.Location);
-                    throw e2;
+                    error = err;
                 }
+                var e2 = error.WithMessage("Dynamic error in expression {" + exprText + "} called using xsl:evaluate");
+                e2.SetLocation(instr.Location);
+                throw e2;
             };
         }
 

@@ -98,9 +98,9 @@ internal class FunctionAvailable : SystemFunction
                 ? new StructuredQName("", NamespaceUri.Fn, lexicalName)
                 : StructuredQName.FromLexicalQName(lexicalName, false, StructuredQName.Qupl, RetainedStaticContext);
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.WithErrorCode("XTDE1400").WithXPathContext(context)))
         {
-            throw e.WithErrorCode("XTDE1400").WithXPathContext(context);
+            throw;
         }
         if (context.Configuration.IsDisabledFunction(qName))
         {

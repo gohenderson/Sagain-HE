@@ -229,9 +229,9 @@ internal class CopyInstr : ElementCreator
                             Expression.DispatchTailCall(contentPush(output, context));
                             output.EndElement();
                         }
-                        catch (XPathException e)
+                        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(loc).MaybeWithContext(context)))
                         {
-                            throw e.MaybeWithLocation(loc).MaybeWithContext(context);
+                            throw;
                         }
                         break;
                     case SaxonType.Attribute:

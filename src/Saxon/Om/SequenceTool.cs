@@ -80,9 +80,9 @@ internal static class SequenceTool
                 output.Append(item, locationId, Event.ReceiverOption.AllNamespaces);
             }
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(locationId)))
         {
-            throw e.MaybeWithLocation(locationId);
+            throw;
         }
     }
 

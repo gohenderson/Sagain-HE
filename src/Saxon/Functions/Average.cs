@@ -86,9 +86,9 @@ internal class Average : FoldingFunction
                 {
                     _data = dv.Add(nextDuration);
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.ReplacingErrorCode("XPTY0004", "FORG0006")))
                 {
-                    throw e.ReplacingErrorCode("XPTY0004", "FORG0006");
+                    throw;
                 }
             }
             else

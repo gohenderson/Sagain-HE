@@ -658,9 +658,9 @@ internal class MergeInstr : Instruction
                     c3.TrackFocus(groups);
                     return new ContextMappingIterator(cxt => actionPull(cxt), c3);
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(expr.Location)))
                 {
-                    throw e.MaybeWithLocation(expr.Location);
+                    throw;
                 }
             };
         }
@@ -680,8 +680,9 @@ internal class MergeInstr : Instruction
                     }
                 }
                 catch (XPathException err)
+                    when (StackGuard.PassOn(err.MaybeWithLocation(expr.Location).MaybeWithContext(context)))
                 {
-                    throw err.MaybeWithLocation(expr.Location).MaybeWithContext(context);
+                    throw;
                 }
                 return null;
             };

@@ -15,8 +15,10 @@ namespace Saxon.Expr.Instruct;
 
 /// <summary>An <c>xsl:call-template</c> instruction: calls a named template.</summary>
 /// <remarks>Not ported: streaming. In a tail position the instruction returns a
-/// tail call (<see cref="CallTemplatePackage"/>) for the caller to make. The Java catches a
-/// stack overflow to report deep recursion as SXLM0001; .NET can't catch one.</remarks>
+/// tail call (<see cref="CallTemplatePackage"/>) for the caller to make. Where the Java catches a
+/// <c>StackOverflowError</c> to raise SXLM0001, .NET can't catch a stack overflow, so a call that
+/// isn't a tail call checks there is stack left before calling, and raises SXLM0001 when there
+/// isn't.</remarks>
 internal class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
 {
     private IReadOnlyList<WithParam> _actualParams = WithParam.EmptyArray;
@@ -254,6 +256,10 @@ internal class CallTemplate : Instruction, ITemplateCall, IComponentInvocation
                     throw new XPathException("Internal Saxon error: No binding available for call-template instruction",
                         "SXPK0001", expr.Location);
                 }
+                // The Java catches a StackOverflowError around the call; .NET can't, so check
+                // there is stack left before calling.
+                StackGuard.Check("Too many nested template or function calls. The stylesheet may be looping.",
+                    SaxonErrorCode.SXLM0001, expr.Location, context);
                 var t = (NamedTemplate)target.Actor;
                 var c2 = context.NewContext();
                 c2.SetCurrentComponent(target);

@@ -4,7 +4,6 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using System.Runtime.CompilerServices;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
@@ -305,16 +304,8 @@ internal class UserFunctionCall : FunctionCall, IUserFunctionResolvable, ICompon
         private static (UserFunction Target, IXPathContext Context, ISequence[] Arguments) Prepare(
             UserFunctionCall expr, UserFunction? fixedTarget, ISequenceEvaluator[] argEvaluators, IXPathContext context)
         {
-            try
-            {
-                RuntimeHelpers.EnsureSufficientExecutionStack();
-            }
-            catch (InsufficientExecutionStackException)
-            {
-                throw new XPathException.StackOverflow(
-                    "Too many nested function calls. May be due to infinite recursion",
-                    "SXLM0001", expr.Location);
-            }
+            StackGuard.Check("Too many nested function calls. May be due to infinite recursion",
+                SaxonErrorCode.SXLM0001, expr.Location, null);
             Component? component = null;
             if (expr.BindingSlot >= 0)
             {

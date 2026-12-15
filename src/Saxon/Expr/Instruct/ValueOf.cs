@@ -140,9 +140,9 @@ internal sealed class ValueOf : SimpleNodeConstructor
             var content = Select.MakeElaborator().ElaborateForItem()(context);
             return MakeTextNode(content, IsNoNodeIfEmpty, IsDisableOutputEscaping, context);
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(Location).MaybeWithContext(context)))
         {
-            throw err.MaybeWithLocation(Location).MaybeWithContext(context);
+            throw;
         }
     }
 
@@ -194,9 +194,9 @@ internal sealed class ValueOf : SimpleNodeConstructor
                             output.Characters(value.UnicodeStringValue, loc, options);
                         }
                     }
-                    catch (XPathException e)
+                    catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(expr.Select.Location)))
                     {
-                        throw e.MaybeWithLocation(expr.Select.Location);
+                        throw;
                     }
                     return null;
                 };
@@ -216,9 +216,9 @@ internal sealed class ValueOf : SimpleNodeConstructor
                         IOutputter streamer = new TextNodeOutputStreamer(output, loc, options);
                         return pushEval(streamer, context);
                     }
-                    catch (XPathException e)
+                    catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(expr.Select.Location)))
                     {
-                        throw e.MaybeWithLocation(expr.Select.Location);
+                        throw;
                     }
                 };
             }
@@ -229,9 +229,9 @@ internal sealed class ValueOf : SimpleNodeConstructor
                 {
                     output.Characters(contentEval(context)!, loc, options);
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(expr.Select.Location)))
                 {
-                    throw e.MaybeWithLocation(expr.Select.Location);
+                    throw;
                 }
                 return null;
             };
@@ -249,9 +249,9 @@ internal sealed class ValueOf : SimpleNodeConstructor
                 {
                     return MakeTextNode(contentEval(context), noNodeIfEmpty, doe, context);
                 }
-                catch (XPathException e)
+                catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(expr.Select.Location)))
                 {
-                    throw e.MaybeWithLocation(expr.Select.Location);
+                    throw;
                 }
             };
         }

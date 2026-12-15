@@ -5,7 +5,6 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using System.Runtime.CompilerServices;
 using Saxon.Expr.Parser;
 using Saxon.Om;
 using Saxon.Trans;
@@ -74,17 +73,9 @@ internal class AccumulatorData(Accumulator? acc) : IAccumulatorData
     /// <summary>Applies the accumulator's rules to a node and its descendants (Java <c>visit</c>).</summary>
     private ISequence VisitNode(INodeInfo node, ISequence value, IXPathContext context, Lib.ITraceListener? listener)
     {
-        try
-        {
-            RuntimeHelpers.EnsureSufficientExecutionStack();
-        }
-        catch (InsufficientExecutionStackException)
-        {
-            throw new XPathException.StackOverflow(
-                    "Too many nested accumulator evaluations. The accumulator definition may have cyclic dependencies",
-                    "XTDE3400", Accumulator)
-                .WithXPathContext(context);
-        }
+        StackGuard.Check(
+            "Too many nested accumulator evaluations. The accumulator definition may have cyclic dependencies",
+            "XTDE3400", Accumulator, context);
         var accumulator = Accumulator!;
         listener?.StartCurrentItem(node);
         ((ManualIterator)context.CurrentIterator!).SetContextItem(node);

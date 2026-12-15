@@ -128,8 +128,9 @@ public abstract class Instruction : Expression
             DispatchTailCall(MakeElaborator().ElaborateForPush()(output, context));
         }
         catch (Trans.XPathException err)
+            when (Trans.StackGuard.PassOn(err.MaybeWithFailingExpression(this).MaybeWithContext(context)))
         {
-            throw err.MaybeWithFailingExpression(this).MaybeWithContext(context);
+            throw;
         }
     }
 

@@ -132,7 +132,7 @@ internal class KeyFn : SystemFunction, IStatefulSystemFunction
         {
             return argument2.Head()!;
         }
-        catch (XPathException e)
+        catch (XPathException e) when (e.HasErrorCode("XPDY0050", "XPTY0020", "XPTY0019"))
         {
             if (e.HasErrorCode("XPDY0050"))
             {
@@ -140,12 +140,8 @@ internal class KeyFn : SystemFunction, IStatefulSystemFunction
                                          " the node supplied in the third argument (or the context node if absent)" +
                                          " must be in a tree whose root is a document node", "XTDE1270", context);
             }
-            if (e.HasErrorCode("XPTY0020", "XPTY0019"))
-            {
-                throw new XPathException("Cannot call the key() function when the context item is an atomic value",
-                                         "XTDE1270", context);
-            }
-            throw;
+            throw new XPathException("Cannot call the key() function when the context item is an atomic value",
+                                     "XTDE1270", context);
         }
     }
 

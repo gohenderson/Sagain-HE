@@ -101,9 +101,8 @@ internal class DocumentFn : SystemFunction
             {
                 return MakeDoc(item.StringValue, b, true, context, false, rule, packageData);
             }
-            catch (XPathException err)
+            catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(locator)))
             {
-                err.MaybeSetLocation(locator);
                 throw;
             }
         }
@@ -455,13 +454,11 @@ internal class DocumentFn : SystemFunction
                 ?? throw new XPathException("Resource resolver failed to resolve `"
                     + href + (string.IsNullOrEmpty(baseUri) ? "" : "` with base URI `" + baseUri) + "`");
         }
-        catch (XPathException err)
+        catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithErrorCode("FODC0005").MaybeWithContext(context)))
         {
-            err.MaybeSetErrorCode("FODC0005");
-            err.MaybeSetContext(context);
             throw;
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
+        catch (Exception ex) when (ex is not (OutOfMemoryException or XPathException))
         {
             throw new XPathException("Exception thrown by resource resolver resolving `"
                 + href + (string.IsNullOrEmpty(baseUri) ? "" : "` with base URI `" + baseUri) + "`", ex);
@@ -533,10 +530,8 @@ internal class DocumentFn : SystemFunction
             {
                 source = ResolveUri(href, baseUri, documentKey.ToString(), context);
             }
-            catch (XPathException err)
+            catch (XPathException err) when (StackGuard.PassOn(err.MaybeWithLocation(locator).MaybeWithErrorCode("FODC0005")))
             {
-                err.MaybeSetLocation(locator);
-                err.MaybeSetErrorCode("FODC0005");
                 throw;
             }
             if (source is NodeSource ns)

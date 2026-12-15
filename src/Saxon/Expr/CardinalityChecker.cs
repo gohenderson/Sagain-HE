@@ -173,9 +173,9 @@ internal sealed class CardinalityChecker : UnaryExpression
         {
             return new CardinalityCheckingIterator(@base, _requiredCardinality, _roleSupplier, Location);
         }
-        catch (XPathException e)
+        catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithContext(context)))
         {
-            throw e.MaybeWithContext(context);
+            throw;
         }
     }
 
@@ -327,9 +327,9 @@ internal sealed class CardinalityChecker : UnaryExpression
                     {
                         filter.FinalCheck();
                     }
-                    catch (XPathException e)
+                    catch (XPathException e) when (StackGuard.PassOn(e.MaybeWithLocation(expr.Location)))
                     {
-                        throw e.MaybeWithLocation(expr.Location);
+                        throw;
                     }
                     return null;
                 };
