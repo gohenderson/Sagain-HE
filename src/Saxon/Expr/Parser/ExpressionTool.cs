@@ -235,6 +235,7 @@ internal static class ExpressionTool
     /// <param name="rsc">The retained static context.</param>
     public static void SetDeepRetainedStaticContext(Expression exp, RetainedStaticContext? rsc)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
@@ -304,6 +305,7 @@ internal static class ExpressionTool
     /// <param name="predicate">The condition.</param>
     public static bool Contains(Expression exp, bool sameFocusOnly, Func<Expression, bool> predicate)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
@@ -438,6 +440,7 @@ internal static class ExpressionTool
     /// <param name="exp">The expression.</param>
     public static Expression? GetContextDocumentSettingContainer(Expression exp)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
@@ -475,6 +478,7 @@ internal static class ExpressionTool
     /// <returns>Whether anything was replaced.</returns>
     public static bool ReplaceSelectedSubexpressions(Expression exp, Func<Expression, bool> selector, Expression replacement, bool mustCopy)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
@@ -522,6 +526,7 @@ internal static class ExpressionTool
     /// <param name="exp">The root of the subtree.</param>
     public static void ResetPropertiesWithinSubtree(Expression exp)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
@@ -591,6 +596,7 @@ internal static class ExpressionTool
 
     private static Expression AvoidDocumentSort(Expression exp)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is Sort.DocumentSorter sorter)
         {
             var @base = sorter.BaseExpression;
@@ -643,6 +649,7 @@ internal static class ExpressionTool
     /// <param name="exp">The expression.</param>
     public static bool ChangesXsltContext(Expression exp)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
@@ -674,6 +681,7 @@ internal static class ExpressionTool
     /// </remarks>
     public static bool InlineVariableReferences(Expression expr, IBinding binding, Expression replacement)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (expr is null)
         {
             throw new ArgumentNullException(nameof(expr));
@@ -748,6 +756,7 @@ internal static class ExpressionTool
     /// <param name="newBinding">The binding they're to point to.</param>
     public static void RebindVariableReferences(Expression exp, IBinding oldBinding, IBinding newBinding)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
@@ -801,6 +810,7 @@ internal static class ExpressionTool
     /// <exception cref="InvalidOperationException">A variable reference's binding has been deleted.</exception>
     public static int AllocateSlots(Expression exp, int nextFree, Instruct.SlotManager? frame)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
@@ -907,6 +917,7 @@ internal static class ExpressionTool
     /// <param name="list">The list.</param>
     public static void GatherReferencedVariables(Expression e, IList<IBinding> list)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (e is null)
         {
             throw new ArgumentNullException(nameof(e));
@@ -940,6 +951,7 @@ internal static class ExpressionTool
     /// <param name="list">The list.</param>
     public static void GatherCalledFunctions(Expression e, IList<Instruct.UserFunction> list)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (e is null)
         {
             throw new ArgumentNullException(nameof(e));
@@ -978,6 +990,7 @@ internal static class ExpressionTool
     /// <param name="list">The list.</param>
     public static void GatherCalledFunctionNames(Expression e, IList<SymbolicName.F> list)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (e is null)
         {
             throw new ArgumentNullException(nameof(e));
@@ -1005,6 +1018,7 @@ internal static class ExpressionTool
     /// <param name="list">The list.</param>
     public static void GatherVariableReferences(Expression exp, IBinding binding, IList<VariableReference> list)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
@@ -1035,6 +1049,7 @@ internal static class ExpressionTool
     /// <returns>As the Java: false, even when the action stopped the walk below the root.</returns>
     public static bool ProcessExpressionTree(Expression root, object? result, Func<Expression, object?, bool> action)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (root is null)
         {
             throw new ArgumentNullException(nameof(root));
@@ -1067,6 +1082,7 @@ internal static class ExpressionTool
     /// <param name="inLoop">Whether the expression is in a loop.</param>
     public static int GetReferenceCount(Expression exp, IBinding binding, bool inLoop)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is null)
         {
             throw new ArgumentNullException(nameof(exp));
@@ -1103,6 +1119,7 @@ internal static class ExpressionTool
     /// <param name="exp">The expression.</param>
     public static int ExpressionSize(Expression exp)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         var total = 1;
         foreach (var o in (exp ?? throw new ArgumentNullException(nameof(exp))).Operands())
         {
@@ -1139,6 +1156,7 @@ internal static class ExpressionTool
     /// </remarks>
     public static Expression MakePathExpression(Expression start, Expression step)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (start is RootExpression && step is AxisExpression { Axis: AxisInfo.Parent })
         {
             return Literal.MakeEmptySequence();
@@ -1160,6 +1178,7 @@ internal static class ExpressionTool
     /// <param name="allowPositional">Whether to take off positional filters too.</param>
     public static Expression UnfilteredExpression(Expression exp, bool allowPositional)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is FilterExpression filter && (allowPositional || !filter.IsFilterIsPositional))
         {
             return UnfilteredExpression(filter.SelectExpression, allowPositional);
@@ -1182,6 +1201,7 @@ internal static class ExpressionTool
     /// <param name="exp">The expression.</param>
     public static int GetAxisNavigation(Expression exp)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         var unfiltered = UnfilteredExpression(exp, true);
         if (unfiltered is AxisExpression ae)
         {
@@ -1246,6 +1266,7 @@ internal static class ExpressionTool
     /// <returns>Whether any call was replaced.</returns>
     public static bool ReplaceTrivialCallsToCurrent(Expression expr)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         var found = false;
         foreach (var o in expr.Operands())
         {
@@ -1278,6 +1299,7 @@ internal static class ExpressionTool
     /// <returns>Whether any call was replaced.</returns>
     public static bool ReplaceCallsToCurrent(Expression expr, ILocalBinding binding)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         var found = false;
         foreach (var o in expr.Operands())
         {
@@ -1399,6 +1421,7 @@ internal static class ExpressionTool
     /// <returns>The expression to use in its place.</returns>
     public static Expression InjectCode(Expression exp, ICodeInjector injector)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep);
         if (exp is Flwor.FlworExpression flwor)
         {
             flwor.InjectCode(injector);

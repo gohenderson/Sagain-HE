@@ -39,6 +39,7 @@ internal class XSLOtherwise : StyleElement
     /// <inheritdoc/>
     protected internal override bool MarkTailCalls()
     {
+        Trans.StackGuard.CheckStatic(Trans.StackGuard.StylesheetTooDeep, this);
         var last = GetLastChildInstruction();
         return last is not null && last.MarkTailCalls();
     }

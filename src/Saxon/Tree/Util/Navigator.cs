@@ -13,6 +13,7 @@ using Saxon.Om;
 using Saxon.Pattern;
 using Saxon.Pattern.NodeTest;
 using Saxon.Str;
+using Saxon.Trans;
 using Saxon.Tree.Iter;
 using Saxon.Tree.Tiny;
 using Saxon.Tree.Wrapper;
@@ -59,6 +60,7 @@ internal static class Navigator
     /// <param name="isTopElementWithinEntity">The test for the outermost element of an entity.</param>
     public static string? GetBaseUri(INodeInfo node, Predicate<INodeInfo> isTopElementWithinEntity)
     {
+        StackGuard.Check(StackGuard.TreeTooDeep);
         if (node is null)
         {
             throw new ArgumentNullException(nameof(node));

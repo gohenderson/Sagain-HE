@@ -58,6 +58,7 @@ internal class TypeChecker
         {
             throw new ArgumentNullException(nameof(roleSupplier));
         }
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, supplied.Location);
         if (visitor is null)
         {
             throw new ArgumentNullException(nameof(visitor));

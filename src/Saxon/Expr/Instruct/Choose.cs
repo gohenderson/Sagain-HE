@@ -173,13 +173,10 @@ internal class Choose : Instruction, IConditionalInstruction
             {
                 SetAction(i, GetAction(i).Simplify());
             }
-            catch (XPathException err)
+            catch (XPathException err) when (!err.IsTypeError)
             {
-                // mustn't throw the error unless the branch is actually selected, unless it's a type error
-                if (err.IsTypeError)
-                {
-                    throw;
-                }
+                // mustn't throw the error unless the branch is actually selected, unless it's a type
+                // error (which the filter lets pass: see "Deep recursion" in ARCHITECTURE.md)
                 SetAction(i, new ErrorExpression(err));
             }
         }
@@ -301,6 +298,17 @@ internal class Choose : Instruction, IConditionalInstruction
         return this;
     }
 
+    /// <summary>
+    /// Whether an error in type-checking a branch is thrown: a static error is, and a type error
+    /// unless the branch is an "empty" else branch or one that will never be executed (as with a
+    /// typeswitch whose condition tests the type). Any other error is thrown only if the branch
+    /// is selected.
+    /// </summary>
+    private bool IsThrownByTypeCheck(XPathException error, int branch) =>
+        error.IsStaticError ||
+        (error.IsTypeError &&
+         !(Literal.IsEmptySequence(GetAction(branch)) || Literal.HasEffectiveBooleanValue(GetCondition(branch), false)));
+
     /// <inheritdoc/>
     public override Expression TypeCheck(ExpressionVisitor visitor, ContextItemStaticInfo contextInfo)
     {
@@ -327,30 +335,11 @@ internal class Choose : Instruction, IConditionalInstruction
                 _actionOps[i].TypeCheck(visitor, contextInfo);
             }
             catch (XPathException err)
+                when (!IsThrownByTypeCheck(err.MaybeWithLocation(Location).MaybeWithFailingExpression(GetAction(i)), i))
             {
-                var e2 = err.MaybeWithLocation(Location).MaybeWithFailingExpression(GetAction(i));
-                // mustn't throw the error unless the branch is selected, unless it's a static or type error
-                if (e2.IsStaticError)
-                {
-                    throw e2;
-                }
-                if (e2.IsTypeError)
-                {
-                    // Be lenient with an "empty" else branch, or one that will never be executed
-                    // (as with a typeswitch whose condition tests the type).
-                    if (Literal.IsEmptySequence(GetAction(i)) || Literal.HasEffectiveBooleanValue(GetCondition(i), false))
-                    {
-                        SetAction(i, new ErrorExpression(e2));
-                    }
-                    else
-                    {
-                        throw e2;
-                    }
-                }
-                else
-                {
-                    SetAction(i, new ErrorExpression(e2));
-                }
+                // mustn't throw the error unless the branch is selected, unless it's a static or type
+                // error (which the filter lets pass: see "Deep recursion" in ARCHITECTURE.md)
+                SetAction(i, new ErrorExpression(err));
             }
             if (Literal.HasEffectiveBooleanValue(GetCondition(i), true))
             {
@@ -388,12 +377,8 @@ internal class Choose : Instruction, IConditionalInstruction
             {
                 SetAction(i, tc.StaticTypeCheck(GetAction(i), req, roleSupplier, visitor));
             }
-            catch (XPathException err)
+            catch (XPathException err) when (!err.IsStaticError)
             {
-                if (err.IsStaticError)
-                {
-                    throw;
-                }
                 var ee = new ErrorExpression(err);
                 ExpressionTool.CopyLocationInfo(GetAction(i), ee);
                 SetAction(i, ee);
@@ -464,13 +449,9 @@ internal class Choose : Instruction, IConditionalInstruction
             {
                 _actionOps[i].Optimize(visitor, contextInfo);
             }
-            catch (XPathException err)
+            catch (XPathException err) when (!(err.IsTypeError && !visitor.IsInliningFunctions))
             {
                 // mustn't throw the error unless the branch is selected, unless it's a type error
-                if (err.IsTypeError && !visitor.IsInliningFunctions)
-                {
-                    throw;
-                }
                 var ee = new ErrorExpression(err);
                 ExpressionTool.CopyLocationInfo(_actionOps[i].ChildExpression, ee);
                 SetAction(i, ee);

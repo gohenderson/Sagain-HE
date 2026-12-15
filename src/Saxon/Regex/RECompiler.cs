@@ -1020,6 +1020,7 @@ internal sealed class RECompiler
     /// <summary>Reads an expression, in parentheses unless it's the top level.</summary>
     private Operation ParseExpr(int[] compilerFlags)
     {
+        Trans.StackGuard.Check(Trans.StackGuard.RegexTooDeep, "SXRE0001", null, null);
         var paren = -1;
         var group = 0;
         var branches = new List<Operation>();

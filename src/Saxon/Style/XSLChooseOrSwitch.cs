@@ -70,6 +70,7 @@ internal abstract class XSLChooseOrSwitch : StyleElement
     /// <inheritdoc/>
     protected internal override bool MarkTailCalls()
     {
+        StackGuard.CheckStatic(StackGuard.StylesheetTooDeep, this);
         var found = false;
         foreach (var curr in Children())
         {

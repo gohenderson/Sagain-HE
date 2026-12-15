@@ -57,6 +57,7 @@ internal sealed class XSLTemplate : StyleElement, IStylesheetComponent
     /// <inheritdoc/>
     protected internal override bool MarkTailCalls()
     {
+        StackGuard.CheckStatic(StackGuard.StylesheetTooDeep, this);
         var last = GetLastChildInstruction();
         return last is not null && last.MarkTailCalls();
     }

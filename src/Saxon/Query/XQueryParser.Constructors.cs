@@ -654,6 +654,7 @@ internal partial class XQueryParser
     /// <inheritdoc/>
     protected override Expression ParseDirectElementConstructor(bool isNested)
     {
+        StackGuard.CheckStatic(StackGuard.ExpressionTooDeep, MakeLocation());
         var t = Tokenizer;
         var pool = StaticContext.Configuration.NamePool;
         var changesContext = false;
@@ -731,14 +732,21 @@ internal partial class XQueryParser
             }
             else
             {
+                // The error is raised after the catch block, not in it, and a nearly full stack
+                // passes untouched: attribute values nest (ARCHITECTURE.md, "Deep recursion")
+                XPathException? scanError = null;
                 try
                 {
                     end = ScanAttributeContent(delim);
                 }
-                catch (XPathException err) when (!err.HasBeenReported)
+                catch (XPathException err) when (!err.HasBeenReported && err is not XPathException.StackOverflow)
                 {
-                    Grumble(err.Message);
-                    throw;
+                    scanError = err;
+                    end = 0;
+                }
+                if (scanError is not null)
+                {
+                    Grumble(scanError.Message);
                 }
             }
             if (end >= t.Input.Length)
@@ -931,9 +939,8 @@ internal partial class XQueryParser
             {
                 select = MakeAttributeContent(attValue, attOffset);
             }
-            catch (XPathException err)
+            catch (XPathException err) when (StackGuard.PassOn(err.AsStaticError()))
             {
-                err.IsStaticError = true;
                 throw;
             }
             attInst.SetRetainedStaticContext(StaticContext.MakeRetainedStaticContext());

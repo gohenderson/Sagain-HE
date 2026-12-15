@@ -28,6 +28,7 @@ internal class XSLIf : StyleElement
     /// <inheritdoc/>
     protected internal override bool MarkTailCalls()
     {
+        StackGuard.CheckStatic(StackGuard.StylesheetTooDeep, this);
         var last = GetLastChildInstruction();
         return last is not null && last.MarkTailCalls();
     }
@@ -112,9 +113,10 @@ internal class XSLIf : StyleElement
             {
                 return lit.GroundedValue.EffectiveBooleanValue() ? CompileSequenceConstructor(compilation, decl, true) : null;
             }
-            catch (XPathException)
+            catch (XPathException e) when (e is not XPathException.StackOverflow)
             {
-                // fall through to a run-time error
+                // fall through to a run-time error. (Not for a nearly full stack: compiling
+                // the body again at every level of nested xsl:if takes exponential time.)
             }
         }
         var action = CompileSequenceConstructor(compilation, decl, true);
