@@ -469,6 +469,12 @@ Bottom-up, so each step can be tested on its own against the Java:
 
 - `SaxonVersion.ReleaseDate` and `MajorReleaseDate` are `DateTime`s (midnight), not
   `DateOnly`, which .NET Framework lacks.
+- The port names itself Sagain-HE, not Saxonica's product: `ProductTitle` is "Sagain-HE 13.1 (a
+  C# port of Saxon-HE 13.1)", where the Java's is "SaxonJ-HE 13.1 from Saxonica", and the
+  new `PortName` ("Sagain-HE") replaces `SOFTWARE_PLATFORM` in messages. The assembly is
+  `Sagain.HE.dll`, with AssemblyProduct "Sagain-HE". `xsl:product-name` ("SAXON"),
+  `xsl:vendor` ("Saxonica") and `xsl:vendor-url` keep the Java's values, so stylesheets that
+  test them behave as they do on Saxon-HE. The namespaces stay `Saxon.*`.
 
 ### `net.sf.saxon.str`
 
@@ -3602,7 +3608,8 @@ Differences:
 - `XmlVersion` is always `Xml10`: setting `Xml11` (or `XML_VERSION` to "1.1") throws
   `NotSupportedException`, as the port reads and writes XML 1.0 only. In the same way,
   `IsValidation` (DTD validation) and `IsXIncludeAware` can only be set false.
-- `ProductTitle` says "SaxonCS-HE", where the Java says "SaxonJ-HE": the platform's letter.
+- `ProductTitle` is "Sagain-HE 13.1 (a C# port of Saxon-HE 13.1)", where the Java's is
+  "SaxonJ-HE 13.1 from Saxonica" (`net.sf.saxon.Version`, above).
 - `SetModuleUriResolver(string)` and `MakeResourceResolver` take an assembly-qualified .NET
   class name, and throw `ArgumentException` where the Java throws `XPathException`.
   `MakeResourceResolver` doesn't accept a JAXP `URIResolver`.
@@ -3641,7 +3648,7 @@ Differences:
   `CatalogResourceResolver`, so the reader makes one for the files.
 - `ConfigurationReader.Logger` is new: the command line sets it so the file's warnings go to its
   error output.
-- `extensionElement`'s error names the platform as "SaxonCS-HE" (the Java: "SaxonJ-HE").
+- `extensionElement`'s error names the port, "Sagain-HE" (the Java: "SaxonJ-HE").
 - Unrecognized attributes are reported in name order; the Java's order is a hash set's.
 
 Checked against the Java: `ConfigurationReaderReferenceTests` reads the 55 files of
@@ -3714,7 +3721,8 @@ Differences:
 
 - The commands are `sagain transform` and `sagain query` (the Java's are classes, and
   SaxonCS's `saxoncs transform`), and the usage message names them so. The port calls itself
-  "SaxonCS-HE 13.1", as SaxonCS does, and `-t` shows the .NET version.
+  "Sagain-HE 13.1 (a C# port of Saxon-HE 13.1)", where the Java says "SaxonJ-HE 13.1 from
+  Saxonica", and `-t` shows the .NET version.
 - New in the port: `Transform.Output`, `Query.Output` (where the result goes without `-o`) and
   `ErrorOutput` (where messages go), so a program can run a command in its own process, as the
   tests do. A usage message and a static error in a query end the command by throwing

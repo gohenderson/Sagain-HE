@@ -35,8 +35,12 @@ internal static class SaxonVersion
     /// <summary>The edition: "HE" (Home Edition).</summary>
     public const string SoftwareEdition = "HE";
 
-    /// <summary>The platform: "CS" for C#, as Saxonica's own .NET product says.</summary>
-    public const string SoftwarePlatform = "CS";
+    /// <summary>
+    /// The name this port goes by, in its product title and its messages: "Sagain-HE". The Java
+    /// names itself "SaxonJ-HE" (and Saxonica's own .NET product "SaxonCS-HE"); this port is
+    /// neither, so it doesn't use their names.
+    /// </summary>
+    public const string PortName = "Sagain-HE";
 
     /// <summary>The version as people see it: "13.1".</summary>
     public static string ProductVersion { get; } = $"{MajorVersion}.{MinorVersion}";
@@ -53,7 +57,11 @@ internal static class SaxonVersion
     /// <summary>The release date of the major release (13.0), as for <see cref="ReleaseDate"/>.</summary>
     public static DateTime MajorReleaseDate { get; } = new(2026, 5, 28);
 
-    /// <summary>How the product names itself when run with <c>-t</c>: "SaxonCS-HE 13.1 from Saxonica".</summary>
+    /// <summary>
+    /// How the product names itself, for example when run with <c>-t</c>: "Sagain-HE 13.1 (a C#
+    /// port of Saxon-HE 13.1)". The Java's is "SaxonJ-HE 13.1 from Saxonica"; this port isn't
+    /// Saxonica's, so it names itself and the Saxon it ports.
+    /// </summary>
     public static string ProductTitle { get; } =
-        $"{ProductNameTitleCase}{SoftwarePlatform}-{SoftwareEdition} {ProductVersion} from Saxonica";
+        $"{PortName} {ProductVersion} (a C# port of {ProductNameTitleCase}-{SoftwareEdition} {ProductVersion})";
 }

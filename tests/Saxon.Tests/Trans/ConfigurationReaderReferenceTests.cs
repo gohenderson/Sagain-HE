@@ -155,8 +155,9 @@ public class ConfigurationReaderReferenceTests
             {
                 continue;
             }
-            // .NET names: the platform, and the class an extension function must extend.
-            line = line.Replace("SaxonJ-HE", "SaxonCS-HE")
+            // The port's name (not Saxonica's "SaxonJ-HE"), and the .NET class an extension
+            // function must extend.
+            line = line.Replace("SaxonJ-HE", "Sagain-HE")
                 .Replace("'net.sf.saxon.lib.ExtensionFunctionDefinition'", "'Saxon.Lib.ExtensionFunctionDefinition'");
             expected.Add(line);
         }

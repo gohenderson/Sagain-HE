@@ -1,6 +1,6 @@
 namespace Saxon.Tests;
 
-/// <summary>The port names itself as the Java original's 13.1 does (on the C# platform).</summary>
+/// <summary>The port is the Java original's 13.1, and names itself Sagain-HE, not Saxonica's product.</summary>
 public class SaxonVersionTests
 {
     [Fact]
@@ -9,7 +9,7 @@ public class SaxonVersionTests
         Assert.Equal("13.1", SaxonVersion.ProductVersion);
         Assert.Equal("HE 13.1", SaxonVersion.ProductVariantAndVersion("HE"));
         Assert.Equal(new[] { 13, 1, 0x9d0b60c }, SaxonVersion.StructuredVersionNumber);
-        Assert.Equal("SaxonCS-HE 13.1 from Saxonica", SaxonVersion.ProductTitle);
+        Assert.Equal("Sagain-HE 13.1 (a C# port of Saxon-HE 13.1)", SaxonVersion.ProductTitle);
         Assert.Equal(new DateTime(2026, 10, 15), SaxonVersion.ReleaseDate);
         Assert.Equal(new DateTime(2026, 5, 28), SaxonVersion.MajorReleaseDate);
     }

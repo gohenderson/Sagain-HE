@@ -68,9 +68,10 @@ def geomean(values):
 
 def short(engine):
     """The engine's name, from its harness's "# engine" line."""
-    for name in ("SaxonCS-HE", "OutSmart.DAXon", "Saxon "):
+    # The port's assembly is "Sagain.HE" ("Saxon" in results from before it was renamed).
+    for name in ("SaxonCS-HE", "OutSmart.DAXon", "Sagain.HE ", "Saxon "):
         if name in engine:
-            return {"Saxon ": "port"}.get(name, name)
+            return {"Sagain.HE ": "port", "Saxon ": "port"}.get(name, name)
     return "Java" if "Java" in engine or "java" in engine.lower() else engine.split(";")[0]
 
 
