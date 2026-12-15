@@ -471,7 +471,7 @@ Bottom-up, so each step can be tested on its own against the Java:
   `DateOnly`, which .NET Framework lacks.
 - The port names itself Sagain-HE, not Saxonica's product: `ProductTitle` is "Sagain-HE 13.1 (a
   C# port of Saxon-HE 13.1)", where the Java's is "SaxonJ-HE 13.1 from Saxonica", and the
-  new `PortName` ("Sagain-HE") replaces `SOFTWARE_PLATFORM` in messages. The assembly is
+  new `PortName` ("Sagain-HE") takes the place of `SOFTWARE_PLATFORM` in messages. The assembly is
   `Sagain.HE.dll`, with AssemblyProduct "Sagain-HE". `xsl:product-name` ("SAXON"),
   `xsl:vendor` ("Saxonica") and `xsl:vendor-url` keep the Java's values, so stylesheets that
   test them behave as they do on Saxon-HE. The namespaces stay `Saxon.*`.

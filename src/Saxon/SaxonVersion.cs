@@ -36,6 +36,13 @@ internal static class SaxonVersion
     public const string SoftwareEdition = "HE";
 
     /// <summary>
+    /// The platform's letters, as Saxonica's own .NET product has them: "CS" (the Java: "J"). The
+    /// port doesn't put them in its name, as "SaxonCS-HE" is Saxonica's product: see
+    /// <see cref="PortName"/>.
+    /// </summary>
+    public const string SoftwarePlatform = "CS";
+
+    /// <summary>
     /// The name this port goes by, in its product title and its messages: "Sagain-HE". The Java
     /// names itself "SaxonJ-HE" (and Saxonica's own .NET product "SaxonCS-HE"); this port is
     /// neither, so it doesn't use their names.
