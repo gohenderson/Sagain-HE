@@ -40,7 +40,9 @@ port keeps Saxon's defaults and makes the risky features opt-in:
   1 MB stack. A stylesheet, query, XPath expression or regular expression that is itself
   nested too deeply to compile is an error too (a static error, SXLM0001; SXRE0001 for a
   regular expression), including one compiled by `xsl:evaluate`: a few hundred levels of
-  nesting compile with a 1 MB stack, a few thousand with 8 MB. Compiling a very deeply nested
+  nesting compile with a 1 MB stack, a few thousand with 8 MB. Run a stylesheet or query on
+  a stack no smaller than the one it was compiled on: evaluating a deeply nested expression
+  that compiled on a larger stack isn't checked at every level. Compiling a very deeply nested
   expression can still take a long time, so limit the length of expressions that come from a
   source you don't trust.
 - A document nested more than 32,767 deep is refused (the tiny tree can't hold it).

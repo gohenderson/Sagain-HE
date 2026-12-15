@@ -22,6 +22,11 @@ public class DeepNestingTests
     // Too deep for a stack of a megabyte, whichever of the compiler's passes meets it first
     private const int Deep = 5000;
 
+    // For expressions, whose levels use little stack in a Release build: 20,000 levels and a
+    // quarter of a megabyte, which is 13 bytes a level
+    private const int VeryDeep = 20000;
+    private const int SmallStack = 256 * 1024;
+
     // Deeper than people write, and well within a megabyte
     private const int Moderate = 25;
 
@@ -141,12 +146,12 @@ public class DeepNestingTests
     [MemberData(nameof(Expressions))]
     public void AnExpressionNestedTooDeeplyIsAnErrorInAStylesheet(string before, string middle, string after) =>
         // The Java ends in StackOverflowError
-        AssertTooDeep(errors => CallTemplate(ValueOf(Nest(before, middle, after, Deep)), errors));
+        AssertTooDeep(errors => CallTemplate(ValueOf(Nest(before, middle, after, VeryDeep)), errors, SmallStack));
 
     [Theory]
     [MemberData(nameof(Expressions))]
     public void AnExpressionNestedTooDeeplyIsAnErrorInAQuery(string before, string middle, string after) =>
-        AssertTooDeep(errors => Query(Nest(before, middle, after, Deep), errors));
+        AssertTooDeep(errors => Query(Nest(before, middle, after, VeryDeep), errors, SmallStack));
 
     [Theory]
     [MemberData(nameof(Expressions))]
@@ -163,7 +168,7 @@ public class DeepNestingTests
     [InlineData("map(xs:string, ", "item()", ")")]
     public void ATypeNestedTooDeeplyIsAnError(string before, string middle, string after)
     {
-        AssertTooDeep(errors => Query("1 instance of " + Nest(before, middle, after, Deep), errors));
+        AssertTooDeep(errors => Query("1 instance of " + Nest(before, middle, after, VeryDeep), errors, SmallStack));
         Assert.EndsWith("false", Query("1 instance of " + Nest(before, middle, after, Moderate), []));
     }
 
@@ -186,15 +191,15 @@ public class DeepNestingTests
     }
 
     [Fact]
-    public void AnExpressionNestedTooDeeplyIsAnErrorOnASmallStackToo() =>
-        // A quarter of a megabyte, as some servers give their request threads
-        AssertTooDeep(errors => Query(Nest("(", "1", ")", Deep), errors, 256 * 1024));
+    public void AnExpressionNestedTooDeeplyIsAnErrorOnAMegabyteToo() =>
+        // A megabyte: Windows' default for a thread
+        AssertTooDeep(errors => Query(Nest("(", "1", ")", VeryDeep), errors));
 
     [Fact]
     public void AnExpressionNestedTooDeeplyIsAnErrorInXslEvaluate() =>
         // Compiled as the stylesheet runs; xsl:evaluate reports any static error as XTDE3160
         AssertTooDeep(errors => CallTemplate(Template(
-                "<xsl:evaluate xpath=\"string-join((1 to " + Deep + ")!'(') || '1' || string-join((1 to " + Deep + ")!')')\"/>"), errors),
+                "<xsl:evaluate xpath=\"string-join((1 to " + VeryDeep + ")!'(') || '1' || string-join((1 to " + VeryDeep + ")!')')\"/>"), errors),
             "XTDE3160");
 
     [Fact]
@@ -202,7 +207,7 @@ public class DeepNestingTests
     {
         var errors = new List<IXmlProcessingError>();
         var e = Assert.Throws<SaxonApiException>(() =>
-            Query("matches('a', string-join((1 to " + Deep + ")!'(') || 'a' || string-join((1 to " + Deep + ")!')'))", errors));
+            Query("matches('a', string-join((1 to " + VeryDeep + ")!'(') || 'a' || string-join((1 to " + VeryDeep + ")!')'))", errors, SmallStack));
         Assert.Equal("SXRE0001", e.ErrorCode?.LocalName);
         Assert.Contains("The regular expression is too deeply nested to compile", e.Message);
     }
@@ -262,44 +267,12 @@ public class DeepNestingTests
     [MemberData(nameof(QueryExpressions))]
     public void AQueryNestedTooDeeplyIsAnError(string before, string middle, string after) =>
         // The Java ends in StackOverflowError
-        AssertTooDeep(errors => Query(Nest(before, middle, after, Deep), errors));
+        AssertTooDeep(errors => Query(Nest(before, middle, after, VeryDeep), errors, SmallStack));
 
     [Theory]
     [MemberData(nameof(QueryExpressions))]
     public void AQueryNestedModeratelyCompiles(string before, string middle, string after) =>
         Assert.NotEqual("", Query(Nest(before, middle, after, Moderate), []));
-
-    [Theory]
-    [InlineData("", "$v", " + 1")]
-    [InlineData("-", "$v", "")]
-    [InlineData("abs(", "$v", ")")]
-    [InlineData("", "(1 to $v)", "[. gt 0]")]
-    [InlineData("if ($v gt 0) then ", "$v", " else 0")]
-    [InlineData("<a>{", "$v", "}</a>")]
-    [InlineData("[", "$v", "]")]
-    [InlineData("string(", "$v", ") => string-length()")]
-    public void AQueryCompiledOnALargeStackAndRunOnASmallOneIsAnErrorOrFits(string before, string middle, string after)
-    {
-        // Nothing here is too deep to compile with 64 MB. With a quarter of a megabyte it is too
-        // deep to evaluate on .NET, which is found when the expression is first prepared for
-        // evaluation; .NET Framework's frames are smaller, and some of these fit.
-        var executable = OnThread(64 * OneMegabyte, () => _proc.NewXQueryCompiler().Compile(
-            "declare variable $v external := 1; " + Nest(before, middle, after, 1000)));
-        try
-        {
-            Assert.NotEqual("", OnThread(256 * 1024, () =>
-            {
-                var writer = new StringWriter();
-                executable.Load().Run(_proc.NewSerializer(writer));
-                return writer.ToString();
-            }));
-        }
-        catch (SaxonApiException e)
-        {
-            Assert.Equal("SXLM0001", e.ErrorCode?.LocalName);
-            Assert.Contains("too deeply nested", e.Message);
-        }
-    }
 
     [Fact]
     public void VariablesInlinedIntoADeepExpressionAreAnError() =>

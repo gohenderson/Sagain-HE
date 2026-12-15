@@ -391,11 +391,15 @@ What that leaves:
   with the square or the cube of the depth, as it does in the Java.
 - The checks are where the compiler recurses, not at one gate, so a recursion over an
   expression tree that has none is safe only because a heavier pass over the same tree came
-  first on the same stack. `Copy`, `ToString` and the evaluation of an expression (after it
-  has been prepared, which is checked) have no check of their own. An expression compiled on
-  a thread with a large stack and evaluated on one with a small stack is refused when it's
-  prepared for evaluation; one that is prepared on a large stack and then evaluated on a much
-  smaller one isn't covered.
+  first on the same stack. `Copy` and `ToString` have no check of their own.
+- Evaluating a deeply nested expression is checked when it's prepared for evaluation
+  (`Expression.MakeElaborator`), not at every level as it's evaluated, and evaluating can use
+  more stack for each level than preparing does. Whatever compiles on a thread also runs on
+  it, or on one with as much stack. A stylesheet or query compiled on a thread with a large
+  stack and run on one with a much smaller stack isn't covered: a thousand nested literal
+  result elements compiled with 64 MB overflow a 256 KB stack when they're evaluated on
+  .NET 11. An application that compiles what it doesn't trust should run it on a stack no
+  smaller than the one it compiled it on.
 - An error for a nearly full stack is raised while the runtime still has stack in reserve,
   which reporting the error needs: it isn't raised with the last byte.
 - A tiny tree holds a node's depth in 16 bits, so a document nested more than 32,767 deep is
