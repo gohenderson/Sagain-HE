@@ -100,13 +100,13 @@ public class DeepNestingTests
         });
 
     // The error is the one the compiler reported or the one that came out, whichever says more
-    private static void AssertTooDeep(Func<IList<IXmlProcessingError>, string> work, string errorCode = "SXLM0001")
+    private static void AssertTooDeep(Func<IList<IXmlProcessingError>, string> work, string errorCode = "SXLM0001", string text = TooDeep)
     {
         var errors = new List<IXmlProcessingError>();
         var e = Assert.Throws<SaxonApiException>(() => work(errors));
         var messages = errors.Select(error => error.ErrorCode?.LocalPart + ": " + error.Message).ToList();
         messages.Add(e.ErrorCode?.LocalName + ": " + e.Message);
-        Assert.Contains(messages, message => message.StartsWith(errorCode + ": ", StringComparison.Ordinal) && message.Contains(TooDeep));
+        Assert.Contains(messages, message => message.StartsWith(errorCode + ": ", StringComparison.Ordinal) && message.Contains(text));
     }
 
     private static void AssertCompiles(Func<IList<IXmlProcessingError>, string> work)
@@ -312,9 +312,11 @@ public class DeepNestingTests
 
     [Fact]
     public void GlobalVariablesThatEachNeedTheNextAreAnError() =>
+        // Which check meets the nearly full stack first (the compiler's, on inlining the
+        // variables, or the evaluator's) depends on the platform's frames
         AssertTooDeep(errors => CallTemplate(
             "<xsl:param name='p' select='1'/><xsl:variable name='v0' select='$p'/>" +
             string.Concat(Enumerable.Range(1, Deep).Select(i =>
                 "<xsl:variable name='v" + i + "' select='$v" + (i - 1) + " + 1'/>")) +
-            ValueOf("$v" + Deep), errors));
+            ValueOf("$v" + Deep), errors), text: "the stack is nearly full");
 }
