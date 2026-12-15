@@ -3,8 +3,9 @@ name: Release
 # Run by hand (Actions → Release → Run workflow) with a version, e.g. 13.1.0-alpha.1. It runs
 # the whole Build first; then, in the protected "release" environment (which asks for your
 # approval), packs the library, tags the commit vVERSION, and makes a GitHub release with the
-# .nupkg and .snupkg attached. If a NUGET_API_KEY secret is set on the environment, it also
-# pushes the package to nuget.org.
+# .nupkg and .snupkg attached. If the NUGET_USER variable is set, it also pushes the package to
+# nuget.org by trusted publishing (RELEASING.md). Run again for a version that is already
+# released, it pushes that release's own packages to nuget.org.
 
 on:
   workflow_dispatch:
@@ -33,12 +34,28 @@ jobs:
     environment: release
     permissions:
       contents: write
+      id-token: write # NuGet trusted publishing (OIDC)
     steps:
       - name: Check the version
         env:
           VERSION: ${{ inputs.version }}
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::Not a SemVer version: $VERSION"; exit 1; }
+
+      # A version already released on GitHub isn't packed again: its own .nupkg is downloaded and
+      # pushed, so a re-run (e.g. once nuget.org publishing is set up) ships the released bytes.
+      - name: Look for an existing GitHub release
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "v$VERSION is already released: pushing its assets."
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -51,11 +68,13 @@ jobs:
           global-json-file: global.json
 
       - name: Pack
+        if: steps.existing.outputs.found == 'false'
         env:
           VERSION: ${{ inputs.version }}
         run: dotnet pack src/Saxon/Saxon.csproj -c Release -o artifacts "-p:Version=$VERSION"
 
       - name: GitHub release
+        if: steps.existing.outputs.found == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
@@ -66,9 +85,29 @@ jobs:
           gh release create "v$VERSION" artifacts/*.nupkg artifacts/*.snupkg -R "$GITHUB_REPOSITORY" --target "$SHA" \
             --title "Sagain-HE $VERSION" --generate-notes $pre
 
-      - name: Push to nuget.org (when a key is set)
+      - name: Download the released packages
+        if: steps.existing.outputs.found == 'true'
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: |
-          if [ -z "$NUGET_API_KEY" ]; then echo "No NUGET_API_KEY: not pushed to nuget.org."; exit 0; fi
-          dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p '*.nupkg' -p '*.snupkg' -D artifacts
+
+      # Trusted publishing: nuget.org trusts this repository, workflow file (release.yml) and
+      # environment (release) through a policy on the NuGet account named by the NUGET_USER
+      # variable, and swaps the job's OIDC token for a short-lived API key. No long-lived key.
+      - name: NuGet login (trusted publishing)
+        id: nuget
+        if: vars.NUGET_USER != ''
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push to nuget.org
+        if: vars.NUGET_USER != ''
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Not pushed to nuget.org
+        if: vars.NUGET_USER == ''
+        run: echo "No NUGET_USER variable, so not pushed to nuget.org."
