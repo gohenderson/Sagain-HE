@@ -11,6 +11,7 @@
 
 using System.Globalization;
 using System.Text;
+using Saxon.JavaText;
 
 namespace Saxon.Functions;
 
@@ -268,7 +269,7 @@ internal sealed class JavaUri
         {
             return s;
         }
-        var bytes = Encoding.UTF8.GetBytes(s.Normalize(NormalizationForm.FormC));
+        var bytes = Encoding.UTF8.GetBytes(JavaNormalizer.Normalize(s, NormalizationForm.FormC));
         var sb = new StringBuilder(bytes.Length);
         foreach (var b in bytes)
         {

@@ -4,20 +4,19 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using System.Globalization;
+using Saxon.JavaText;
 using Saxon.Lib;
 using Saxon.Trans;
 
 namespace Saxon.Expr.Sort;
 
 /// <summary>
-/// Makes the collations named by Saxon's own collation URIs
-/// (<c>http://saxon.sf.net/collation?lang=…;strength=…</c>), from a .NET culture's ordering.
+/// Makes the collations of Saxon's own collation URIs
+/// (<c>http://saxon.sf.net/collation?lang=…;strength=…</c>) from <see cref="RuleBasedCollator"/>,
+/// which stands for Java's <c>java.text.RuleBasedCollator</c>.
 /// </summary>
 /// <remarks>
-/// Java's <c>class</c> and <c>rules</c> parameters name a Java class and give
-/// <c>java.text.RuleBasedCollator</c> rules; .NET has neither, so both are errors.
-/// <c>decomposition</c> is checked but has no effect: .NET's orderings always normalize.
+/// Java's <c>class</c> parameter names a Java class to load, which .NET can't, so it's an error.
 /// </remarks>
 internal static class CollationFactory
 {
@@ -40,26 +39,39 @@ internal static class CollationFactory
             throw new XPathException("Failed to load collation class " + classAtt +
                                      " (collation classes are not supported on .NET)");
         }
-        if (Get("rules") is not null)
+        RuleBasedCollator collator;
+        var rulesAtt = Get("rules");
+        if (rulesAtt is not null)
         {
-            throw new XPathException("Invalid collation rules: collation rules are not supported on .NET");
+            try
+            {
+                collator = new RuleBasedCollator(rulesAtt);
+            }
+            catch (CollationRuleException e)
+            {
+                throw new XPathException("Invalid collation rules: " + e.Message);
+            }
         }
+        else
+        {
+            // Start with the lang attribute
+            var langAtt = Get("lang");
 
-        // Start with the lang attribute
-        var langAtt = Get("lang");
-        var compareInfo = langAtt is null ? CultureInfo.InvariantCulture.CompareInfo : GetCompareInfo(langAtt);
-        var strength = CollationStrength.Tertiary;
+            // With no lang, Java's Collator.getInstance(): the JVM's default locale, which is
+            // taken to be one with no rules of its own, such as en-US (ARCHITECTURE.md).
+            collator = langAtt is null ? CollatorProvider.GetInstance("", "") : GetCollator(langAtt);
+        }
 
         // See if there is a strength attribute
         var strengthAtt = Get("strength");
         if (strengthAtt is not null)
         {
-            strength = strengthAtt switch
+            collator.Strength = strengthAtt switch
             {
-                "primary" => CollationStrength.Primary,
-                "secondary" => CollationStrength.Secondary,
-                "tertiary" => CollationStrength.Tertiary,
-                "identical" => CollationStrength.Identical,
+                "primary" => Collator.Primary,
+                "secondary" => Collator.Secondary,
+                "tertiary" => Collator.Tertiary,
+                "identical" => Collator.Identical,
                 _ => throw new XPathException("strength must be primary, secondary, tertiary, or identical"),
             };
         }
@@ -70,7 +82,7 @@ internal static class CollationFactory
         {
             if (ignore == "yes" && strengthAtt is null)
             {
-                strength = CollationStrength.Tertiary;
+                collator.Strength = Collator.Tertiary;
             }
             else if (ignore != "no")
             {
@@ -84,7 +96,7 @@ internal static class CollationFactory
             switch (ignore)
             {
                 case "yes":
-                    strength = CollationStrength.Secondary;
+                    collator.Strength = Collator.Secondary;
                     break;
                 case "no":
                     break;
@@ -98,7 +110,7 @@ internal static class CollationFactory
         {
             if (ignore == "yes" && strengthAtt is null)
             {
-                strength = CollationStrength.Primary;
+                collator.Strength = Collator.Primary;
             }
             else if (ignore != "no")
             {
@@ -109,23 +121,26 @@ internal static class CollationFactory
         // The ignore-symbols property is ignored
 
         var decompositionAtt = Get("decomposition");
-        if (decompositionAtt is not null && decompositionAtt is not ("none" or "standard" or "full"))
+        if (decompositionAtt is not null)
         {
-            throw new XPathException("decomposition must be none, standard, or full");
+            collator.Decomposition = decompositionAtt switch
+            {
+                "none" => Collator.NoDecomposition,
+                "standard" => Collator.CanonicalDecomposition,
+                "full" => Collator.FullDecomposition,
+                _ => throw new XPathException("decomposition must be none, standard, or full"),
+            };
         }
+
+        IStringCollator stringCollator = new SimpleCollation(uri, collator);
 
         // See if there is a case-order property
         var caseOrder = Get("case-order");
-        IStringCollator stringCollator;
         if (caseOrder is not null && caseOrder != "#default")
         {
             // force base collator to ignore case differences
-            stringCollator = CaseFirstCollator.MakeCaseOrderedCollator(
-                uri, new CompareInfoCollator(uri, compareInfo, CollationStrength.Secondary), caseOrder);
-        }
-        else
-        {
-            stringCollator = new CompareInfoCollator(uri, compareInfo, strength);
+            collator.Strength = Collator.Secondary;
+            stringCollator = CaseFirstCollator.MakeCaseOrderedCollator(uri, stringCollator, caseOrder);
         }
 
         // See if there is an alphanumeric property
@@ -144,23 +159,16 @@ internal static class CollationFactory
     }
 
     /// <summary>
-    /// The ordering for a language code such as <c>en</c> or <c>de-AT</c>: the culture's, or the
-    /// invariant culture's if .NET doesn't know it (as Java falls back to the root locale).
+    /// The collator for a language code such as <c>en</c> or <c>de-AT</c>: Java's
+    /// <c>Collator.getInstance(new Locale(language, country))</c>, where the country is
+    /// everything after the first hyphen.
     /// </summary>
     /// <param name="lang">The language code.</param>
-    public static CompareInfo GetCompareInfo(string lang)
+    private static RuleBasedCollator GetCollator(string lang)
     {
-        if (string.IsNullOrEmpty(lang))
-        {
-            return CultureInfo.InvariantCulture.CompareInfo;
-        }
-        try
-        {
-            return CultureInfo.GetCultureInfo(lang).CompareInfo;
-        }
-        catch (CultureNotFoundException)
-        {
-            return CultureInfo.InvariantCulture.CompareInfo;
-        }
+        var hyphen = lang.IndexOf('-');
+        return hyphen < 1
+            ? CollatorProvider.GetInstance(lang, "")
+            : CollatorProvider.GetInstance(lang.Substring(0, hyphen), lang.Substring(hyphen + 1));
     }
 }

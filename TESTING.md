@@ -137,6 +137,17 @@ so the expected answers are always the Java's own.
   what Saxon's Java engine gives for `matches`, `containsMatch`, `tokenize`, `replace` and
   `analyze-string`, or the error code and message). `RegexReferenceTests` checks the port
   against it; `IntSetTests` covers the bug fixes in the integer sets and the engine.
+- Java's collator and normalizer (`Saxon.JavaText`, and the collations built on it):
+  `tools/reference/JavaTextReference.java`, with
+  `tests/Saxon.Tests/JavaText/JavaTextReference.inputs.txt` (about 700 strings, 63 locales, 31
+  rule sets and 81 collation URIs) and `JavaTextReference.expected.txt` (what Java 21 gives:
+  the four normalization forms of every code point, hashed by block, and of each string;
+  comparisons and collation keys under each locale, strength, decomposition and rule set, with
+  the messages of invalid rules; and comparisons, keys and substring matching through Saxon
+  under each collation URI). `JavaTextReferenceTests` checks the port against it, and CI runs
+  the tests once more in invariant-globalization mode, where .NET's own collation and
+  normalization do nothing. It leaves out what the Java crashes or hangs on (SAXON-BUGS.md 158
+  and 159), which `CollationTests` covers.
 - XPath (`expr`, `expr.parser`, `sxpath`, `functions`, `ma`): `tools/reference/XPathReference.java`,
   with `tests/Saxon.Tests/Sxpath/XPathReference.inputs.txt` (about 1,900 XPath expressions:
   literals and numbers, arithmetic, comparisons of every kind, casts, ranges, `for`, `let`,
@@ -546,6 +557,7 @@ same result) or come from the collations:
   the English numberer.
 - `docbook-001`: DocBook's chunker needs an extension instruction Saxon-HE hasn't got, and the
   Java stops with the same `xsl:message` (XTMM9000).
-- `sort-079`: the Java fails too, but differently: its `RuleBasedCollator` treats a hyphen as
-  ignorable at primary strength, where .NET's ICU orderings give it a primary weight
-  (ARCHITECTURE.md, collations).
+- `sort-079`: the Java fails too, and in the same place, now that the port has Java's
+  `RuleBasedCollator` (ARCHITECTURE.md, collations): it treats a hyphen as ignorable at primary
+  strength, where the test's `alternate=non-ignorable` expects it to have a weight (Saxon-HE
+  accepts and ignores `alternate`).

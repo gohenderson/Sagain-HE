@@ -175,6 +175,8 @@ a test (CLAUDE.md).
 | 156 | `tree/tiny/TinyTree.addNode` | Holds a node's depth in a `short` without a check, so a document nested more than 32,767 deep builds into a tree that is silently wrong (elements missing from `//*`, an empty string value, a copy with no end tags) | [#266] | No |
 | 156 | `z/IntRangeToIntMap.keyIterator` | Makes an `IntRangeSet` from the whole of its arrays, unused slots and all, so the spare slots read as ranges 0-0 and the iterator stops after the first key | [#261] | No |
 | 157 | `om/FocusTrackingIterator.getSiblingPosition` | Compares with the remembered node test, which is still null when the first count went past `max`, so a pattern such as `a[$n]` fails with a `NullPointerException` | [#261] | No |
+| 158 | `expr/sort/RuleBasedSubstringMatcher.substringBefore`, `substringAfter`; the same in `UcaCollatorUsingJava` | Use offsets in a Java `String` (UTF-16) as code point offsets, so after a character outside the BMP they cut in the wrong place or throw `IndexOutOfBoundsException` | [#268] | No |
+| 159 | `expr/sort/RuleBasedSubstringMatcher.collationContains`; the same in `UcaCollatorUsingJava` | With a collator that decomposes, `contains`, `ends-with`, `substring-before` and `substring-after` can loop for ever | [#268] | No |
 
 Bugs 10 to 19, found while porting sequences and iterators ([#9]), are all in Java methods
 that Saxon's own XPath, XQuery and XSLT don't reach with the input that shows them: Saxon
@@ -1238,6 +1240,51 @@ Paths are under `java/src/main/java/net/sf/saxon/`; line numbers are in Saxon-HE
 - **Port:** maps the match's start and end in the lower-cased string back to positions in the
   original.
 - **Test:** `CollationTests.SubstringsAreTakenFromTheRightPlaceWhenLowerCaseIsLonger`.
+- **Reported to Saxonica:** no.
+
+### 158. `RuleBasedSubstringMatcher.substringBefore` and `substringAfter` cut at UTF-16 offsets
+
+- **Java:** `expr/sort/RuleBasedSubstringMatcher.java`, `substringAfter()` and
+  `substringBefore()`, lines 100-140; `expr/sort/UcaCollatorUsingJava.java`, the same two
+  methods, lines 375-412.
+- **What goes wrong:** `collationContains` reports where the match is with
+  `CollationElementIterator.getOffset()`, an offset in the Java `String`, counted in UTF-16
+  code units. The callers pass it to `UnicodeString.substring`, which counts code points. After
+  a character outside the BMP the two differ by one for each such character, so the cut is too
+  far along, or past the end. With the UCA collation, `substring-after('𝄞abc', 'a')` is `c`
+  (it should be `bc`), `substring-before('𝄞𝄞abcd', 'c')` is the whole string (it should be
+  `𝄞𝄞ab`), and `substring-after('𝄞𝄞abcd', 'd')` throws `IndexOutOfBoundsException`.
+- **Confirmed:** on the Java reference build, by evaluating those three calls with
+  `http://www.w3.org/2013/collation/UCA?lang=en` and with
+  `http://saxon.sf.net/collation?lang=en`.
+- **Port:** `RuleBasedSubstringMatcher` and `UcaCollator` convert the offsets to code point
+  offsets before cutting.
+- **Test:** `CollationTests.SubstringsAreCutAtCodePointsAfterCharactersOutsideTheBmp`.
+- **Reported to Saxonica:** no.
+
+### 159. `RuleBasedSubstringMatcher.collationContains` can loop for ever with a collator that decomposes
+
+- **Java:** `expr/sort/RuleBasedSubstringMatcher.java`, `collationContains()`, lines 183-241;
+  `expr/sort/UcaCollatorUsingJava.java`, `collationContains()`, from line 481 (a copy).
+- **What goes wrong:** after a first element matches and the rest doesn't, the method goes
+  back with `s0.setOffset(start)`, where `start` is `s0.getOffset()` after the matching
+  element, and searches on from there. That only makes progress if the offset moves forward
+  with each element. When the collator decomposes (`normalization=yes` on a UCA URI;
+  `decomposition=standard` or `full`, or `rules=`, on a Saxon URI, since a collator made from
+  rules decomposes unless told not to), the JDK's iterator reads through a normalizer, whose
+  offset is where the current run of decomposed text starts, so going back to it reads the
+  same element again and the loop never ends. `ends-with('Résumé', 'e',
+  'http://www.w3.org/2013/collation/UCA?lang=en;strength=identical;normalization=yes')` never
+  returns, at 100% CPU; nor does `contains` with a Saxon collation made from `rules`.
+- **Confirmed:** on the Java reference build, by evaluating that call and
+  `ends-with('Résumé', 'e', 'http://saxon.sf.net/collation?rules=…')`, and stopping each after
+  ten minutes; `JavaTextReference.java` leaves substring matching with these collations out for
+  that reason.
+- **Port:** `CollationElementMatcher.Contains` goes back as the Java does while each offset is
+  past the last one, which is every case where the Java ends, and gives the Java's answers
+  there. Where the offset wouldn't move forward it counts elements from the last offset to
+  step on by one, so it always ends.
+- **Test:** `CollationTests.SubstringMatchingAlwaysEndsWithACollationThatDecomposes`.
 - **Reported to Saxonica:** no.
 
 ## `net.sf.saxon`
@@ -2799,3 +2846,4 @@ owner of this repository.
 [#255]: https://github.com/gohenderson/Sagain-HE/pull/255
 [#261]: https://github.com/gohenderson/Sagain-HE/pull/261
 [#266]: https://github.com/gohenderson/Sagain-HE/pull/266
+[#268]: https://github.com/gohenderson/Sagain-HE/pull/268

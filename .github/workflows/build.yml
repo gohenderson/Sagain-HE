@@ -82,7 +82,7 @@ jobs:
         run: |
           # Saxon's dependencies too (from the smoke test): NodeReference builds the tiny tree.
           jar="java/target/saxon-he-reference-13.1.jar:$(cat /tmp/cp.txt)"
-          for name in Str/StrReference Value/ValueReference Value/CalendarReference Om/OmReference Om/SequenceReference Om/NodeReference Tree/TinyTreeReference Tree/LinkedTreeReference Sxpath/XPathReference Query/QueryReference Regex/RegexReference Pattern/PatternReference Trans/ModeReference Style/XsltReference Api/ApiReference Functions/TransformReference Functions/FunctionReference Api/FeatureReference Api/PushReference Sapling/SaplingReference Api/ExternalReference Cmd/CommandLineReference Trace/TraceReference ConfigurationReference Trans/ConfigurationReaderReference Trace/ExplainReference Trans/SefReference; do
+          for name in Str/StrReference Value/ValueReference Value/CalendarReference Om/OmReference Om/SequenceReference Om/NodeReference Tree/TinyTreeReference Tree/LinkedTreeReference Sxpath/XPathReference Query/QueryReference Regex/RegexReference Pattern/PatternReference Trans/ModeReference Style/XsltReference Api/ApiReference Functions/TransformReference Functions/FunctionReference Api/FeatureReference Api/PushReference Sapling/SaplingReference Api/ExternalReference Cmd/CommandLineReference Trace/TraceReference ConfigurationReference Trans/ConfigurationReaderReference Trace/ExplainReference Trans/SefReference JavaText/JavaTextReference; do
             program=tools/reference/$(basename "$name").java
             # TraceReference runs commands too.
             [ "$name" = Trace/TraceReference ] && program=tools/reference/CommandLineReference.java
@@ -101,6 +101,20 @@ jobs:
           # SefReference rewrote its SEF files: they must be what Saxon-HE's export writes.
           if ! git diff --exit-code --stat -- tests/Saxon.Tests/Trans/SefReference; then
             echo "::error title=Reference answers::The SEF files in Trans/SefReference aren't what the Java writes. Regenerate them (BUILDING.md)."
+            exit 1
+          fi
+
+      # The port has the JDK's collation rules and Unicode normalization data as resources
+      # (ARCHITECTURE.md, "java.text"); check they are still exactly what this JDK has.
+      - name: Java's collation and normalization data match the JDK
+        run: |
+          java --add-exports java.base/jdk.internal.icu.lang=ALL-UNNAMED \
+               --add-exports java.base/jdk.internal.icu.impl=ALL-UNNAMED \
+               --add-exports java.base/jdk.internal.icu.text=ALL-UNNAMED \
+               --add-exports java.base/sun.text=ALL-UNNAMED \
+               tools/reference/JavaTextData.java src/Saxon/JavaText/Data
+          if ! git diff --exit-code --stat -- src/Saxon/JavaText/Data; then
+            echo "::error title=Java's data::The files in src/Saxon/JavaText/Data aren't what the JDK has. Regenerate them (BUILDING.md)."
             exit 1
           fi
 
@@ -156,6 +170,13 @@ jobs:
       # On net8.0 to net11.0 (net48 is the next job's).
       - name: Tests
         run: dotnet test --solution Saxon.slnx --no-build -c Release --report-xunit-trx --results-directory TestResults
+
+      # Collations and Unicode normalization are the port's own (ARCHITECTURE.md, "java.text"),
+      # so they must give Java's answers with .NET's globalization data switched off too.
+      - name: Tests (invariant globalization, net10.0)
+        env:
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+        run: tests/Saxon.Tests/bin/Release/net10.0/Saxon.Tests -noColor -trx TestResults/Saxon.Tests-invariant.trx
 
       # net6.0 and net7.0 have older xUnit packages (Directory.Packages.props) that "dotnet test"
       # can't run, so their test programs run directly.

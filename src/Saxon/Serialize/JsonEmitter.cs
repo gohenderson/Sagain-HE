@@ -7,6 +7,7 @@
 using System.Globalization;
 using System.Text;
 using Saxon.Event;
+using Saxon.JavaText;
 using Saxon.Lib;
 using Saxon.Ma.Json;
 using Saxon.Om;
@@ -356,7 +357,7 @@ public class JsonEmitter
     {
         if (_normalize)
         {
-            cs = StringView.Of(cs.ToString().Normalize(_normalizationForm));
+            cs = StringView.Of(JavaNormalizer.Normalize(cs.ToString(), _normalizationForm));
         }
         return JsonReceiver.Escape(cs, _escapeOptions);
     }
@@ -365,7 +366,7 @@ public class JsonEmitter
     {
         if (_normalize)
         {
-            cs = StringView.Of(cs.ToString().Normalize(_normalizationForm));
+            cs = StringView.Of(JavaNormalizer.Normalize(cs.ToString(), _normalizationForm));
         }
         return JsonReceiver.Escape(cs, _canonicalEscapeOptions);
     }

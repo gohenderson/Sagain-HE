@@ -7,6 +7,7 @@
 using System.Text;
 using Saxon.Api;
 using Saxon.Event;
+using Saxon.JavaText;
 using Saxon.Om;
 using Saxon.Str;
 using Saxon.Trans;
@@ -19,7 +20,7 @@ namespace Saxon.Serialize;
 /// A filter that applies Unicode normalization to text and attribute values (the
 /// normalization-form serialization parameter), leaving alone what's between zero characters.
 /// </summary>
-/// <remarks>Java's <c>java.text.Normalizer</c> is <see cref="string.Normalize(NormalizationForm)"/>.</remarks>
+/// <remarks>Java's <c>java.text.Normalizer</c> is the port's <see cref="JavaNormalizer"/>.</remarks>
 internal class UnicodeNormalizer : ProxyReceiver
 {
     /// <summary>A normalizer for a form.</summary>
@@ -91,7 +92,7 @@ internal class UnicodeNormalizer : ProxyReceiver
             var nextNull = s.IndexOf((char)0);
             while (nextNull >= 0)
             {
-                output.Append(s.Substring(start, nextNull - start).Normalize(NormalizationForm));
+                output.Append(JavaNormalizer.Normalize(s.Substring(start, nextNull - start), NormalizationForm));
                 output.Append((char)0);
                 start = nextNull + 1;
                 nextNull = s.IndexOf((char)0, start);
@@ -100,9 +101,9 @@ internal class UnicodeNormalizer : ProxyReceiver
                 start = nextNull + 1;
                 nextNull = s.IndexOf((char)0, start);
             }
-            output.Append(s.Substring(start).Normalize(NormalizationForm));
+            output.Append(JavaNormalizer.Normalize(s.Substring(start), NormalizationForm));
             return StringView.Tidy(output.ToString());
         }
-        return StringView.Tidy(input.ToString().Normalize(NormalizationForm));
+        return StringView.Tidy(JavaNormalizer.Normalize(input.ToString(), NormalizationForm));
     }
 }

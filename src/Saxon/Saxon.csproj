@@ -14,6 +14,7 @@
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="JavaText/LICENSE-OpenJDK.txt" Pack="true" PackagePath="/" />
     <!-- Only Saxon.Api and the types its signatures use are public (ARCHITECTURE.md, "Public
          API"). The tests, the conformance drivers (which run the suites through the engine, as
          Saxonica's Java drivers do) and the command line tool see the rest. -->
@@ -36,6 +37,9 @@
     <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/casevariants.xml" LogicalName="Saxon.Data.casevariants.xml" Link="Data/casevariants.xml" />
     <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/unicodeBlocks.xml" LogicalName="Saxon.Data.unicodeBlocks.xml" Link="Data/unicodeBlocks.xml" />
     <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/profile.xsl" LogicalName="Saxon.Data.profile.xsl" Link="Data/profile.xsl" />
+    <!-- Java's collation rules and Unicode normalization data (ARCHITECTURE.md, "java.text"). -->
+    <EmbeddedResource Include="JavaText/Data/collation-rules.txt" LogicalName="Saxon.Data.JavaText.collation-rules.txt" />
+    <EmbeddedResource Include="JavaText/Data/normalization.txt" LogicalName="Saxon.Data.JavaText.normalization.txt" />
   </ItemGroup>
   <!-- LINQ only where the Java calls its own library (ARCHITECTURE.md, "LINQ"): a file that uses it
        says so with `using System.Linq;`. ImplicitUsings would bring System.Linq in everywhere. -->

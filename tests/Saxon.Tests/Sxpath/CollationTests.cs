@@ -1,6 +1,6 @@
-// New in the port: tests of the collations that the reference answers (XPathReferenceTests)
-// can't show: the Java bugs the port doesn't keep, and what .NET's orderings do in place of
-// java.text's.
+// New in the port: tests of the collations that the reference answers (XPathReferenceTests and
+// JavaTextReferenceTests) can't show: the Java bugs the port doesn't keep, and the parameters
+// that mean something else on .NET.
 
 using Saxon.Expr.Sort;
 using Saxon.Lib;
@@ -70,7 +70,7 @@ public class CollationTests
     [InlineData("compare('B', 'a')", "1")]
     [InlineData("compare('abc', 'ABC')", "-1")]
     [InlineData("sort(('b', 'C', 'a', 'B'))", "a b B C")]
-    public void TheUcaCollationOrdersAsTheCultureDoes(string call, string expected) =>
+    public void TheUcaCollationOrdersAsJavaDoes(string call, string expected) =>
         Assert.Equal(expected, Value(WithCollation(call, Uca)));
 
     [Theory]
@@ -129,13 +129,112 @@ public class CollationTests
         Assert.Same(CodepointCollator.Instance, _config.GetCollation(NamespaceConstant.CodepointCollationUri));
     }
 
-    [Theory]
-    [InlineData("http://saxon.sf.net/collation?class=com.example.C", "Failed to load collation class com.example.C")]
-    [InlineData("http://saxon.sf.net/collation?rules=a%3Cb", "Invalid collation rules")]
-    public void JavaOnlyCollationParametersAreErrors(string uri, string message)
+    [Fact]
+    public void ACollationClassIsAnError()
     {
-        var e = Assert.Throws<XPathException>(() => _config.GetCollation(uri));
-        Assert.StartsWith(message, e.Message, StringComparison.Ordinal);
+        // Java loads the class; .NET can't (ARCHITECTURE.md).
+        var e = Assert.Throws<XPathException>(() => _config.GetCollation("http://saxon.sf.net/collation?class=com.example.C"));
+        Assert.StartsWith("Failed to load collation class com.example.C", e.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ACollationCanBeMadeFromRules()
+    {
+        const string backwards = "http://saxon.sf.net/collation?rules=%3C%20c%20%3C%20b%20%3C%20a";
+        Assert.Equal("c b a", Value($"sort(('a', 'b', 'c'), '{backwards}')"));
+        var e = Assert.Throws<XPathException>(() => _config.GetCollation("http://saxon.sf.net/collation?rules=a%3Cb"));
+        Assert.Equal("Invalid collation rules: missing char (=,;<&) : a<b", e.Message);
+    }
+
+    [Theory]
+    [InlineData("%3C%20a%20%3C%20%27")] // "< a < '": Java's StringIndexOutOfBoundsException
+    [InlineData("%3C%20a%20%3C%20%F0%9D%84%9Ea%20%3C%20b")] // "< a < 𝄞a < b": Java's ArrayIndexOutOfBoundsException
+    public void RulesThatJavaFailsOnAreInvalid(string rules)
+    {
+        // ARCHITECTURE.md: the JDK's rule parser fails on these with exceptions that Saxon
+        // doesn't catch.
+        var e = Assert.Throws<XPathException>(() => _config.GetCollation("http://saxon.sf.net/collation?rules=" + rules));
+        Assert.StartsWith("Invalid collation rules: ", e.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(Uca + "?lang=en")]
+    [InlineData("http://saxon.sf.net/collation?lang=en")]
+    public void SubstringsAreCutAtCodePointsAfterCharactersOutsideTheBmp(string collation)
+    {
+        // SAXON-BUGS.md 158: the Java cuts at the collator's UTF-16 offsets as if they were code
+        // point offsets, giving "c" and "\U0001D11E\U0001D11Eabcd" for the first two and an
+        // IndexOutOfBoundsException for the third.
+        Assert.Equal("bc", Value($"substring-after('\U0001D11Eabc', 'a', '{collation}')"));
+        Assert.Equal("\U0001D11E\U0001D11Eab", Value($"substring-before('\U0001D11E\U0001D11Eabcd', 'c', '{collation}')"));
+        Assert.Equal("", Value($"substring-after('\U0001D11E\U0001D11Eabcd', 'd', '{collation}')"));
+    }
+
+    [Theory]
+    [InlineData(Uca + "?lang=en;strength=identical;normalization=yes")]
+    [InlineData(Uca + "?lang=en;strength=primary;normalization=yes")]
+    [InlineData("http://saxon.sf.net/collation?lang=en;decomposition=standard")]
+    [InlineData("http://saxon.sf.net/collation?lang=fr;decomposition=full;strength=secondary")]
+    [InlineData("http://saxon.sf.net/collation?rules=%3C%20a%20%3C%20e%20%3B%20%C3%A9%20%3C%20m%20%3C%20r%20%3C%20s%20%3C%20u")]
+    public void SubstringMatchingAlwaysEndsWithACollationThatDecomposes(string collation)
+    {
+        // SAXON-BUGS.md 159: with a collator that decomposes, the Java loops for ever on
+        // ends-with('Résumé', 'e') (and on any match that doesn't work out and starts in the
+        // middle of a decomposed character).
+        // On another thread, so that the test can give up waiting.
+        List<string>? answers = null;
+        XPathException? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                answers = Work();
+            }
+            catch (XPathException e)
+            {
+                failure = e;
+            }
+        })
+        {
+            IsBackground = true,
+        };
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(60)), "substring matching didn't end");
+        Assert.Null(failure);
+        Assert.Equal(["false", "true", "true", "true", "false"], answers);
+
+        List<string> Work()
+        {
+            var first = new List<string>
+            {
+                Value($"ends-with('Résumé', 'e', '{collation}')"),
+                Value($"ends-with('Résumé', 'é', '{collation}')"),
+                Value($"contains('Résumé', 'és', '{collation}')"),
+                Value($"contains('ééé', 'éé', '{collation}')"),
+                Value($"ends-with('ééé', 'e', '{collation}')"),
+            };
+            string[] strings = ["", "e", "é", "e\u0301", "Résumé", "ééé", "éée", "eéé", "ǖǖa", "üa", "\u0301", "\u0301\u0327", "ế", "ệ", "\U0001D11Eéa", "가각", "ﬁé"];
+            foreach (var a in strings)
+            {
+                foreach (var b in strings)
+                {
+                    foreach (var f in new[] { "contains", "starts-with", "ends-with", "substring-before", "substring-after" })
+                    {
+                        _ = Value($"{f}('{a}', '{b}', '{collation}')");
+                    }
+                }
+            }
+            return first;
+        }
+    }
+
+    [Fact]
+    public void AnAlphanumericCollationReadsAnyDecimalDigits()
+    {
+        // As Java's BigInteger does: fullwidth 10 is more than fullwidth 9.
+        const string uri = "http://saxon.sf.net/collation?lang=en;alphanumeric=yes";
+        Assert.Equal("1", Value($"compare('a\uFF11\uFF10', 'a\uFF19', '{uri}')"));
+        Assert.Equal("0", Value($"compare('a\uFF11\uFF10', 'a10', '{uri}')"));
     }
 
     private sealed class FixedResolver : ICollationUriResolver
