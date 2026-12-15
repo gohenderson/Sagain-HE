@@ -104,8 +104,8 @@ public class DeepNestingTests
     {
         var errors = new List<IXmlProcessingError>();
         var e = Assert.Throws<SaxonApiException>(() => work(errors));
-        var messages = errors.Select(error => error.ErrorCode?.LocalPart + ": " + error.Message)
-            .Append(e.ErrorCode?.LocalName + ": " + e.Message).ToList();
+        var messages = errors.Select(error => error.ErrorCode?.LocalPart + ": " + error.Message).ToList();
+        messages.Add(e.ErrorCode?.LocalName + ": " + e.Message);
         Assert.Contains(messages, message => message.StartsWith(errorCode + ": ", StringComparison.Ordinal) && message.Contains(TooDeep));
     }
 
