@@ -17,7 +17,7 @@ namespace Saxon.Tree.Tiny;
 /// usually a little above their maximum; and the number of characters recorded is at least
 /// 65,536, while a new tree starts with at most 65,536.
 /// </remarks>
-public class Statistics
+internal class Statistics
 {
     private readonly object _lock = new();
     private readonly int[] _last10Nodes = new int[10];

@@ -12,7 +12,7 @@ namespace Saxon.Ma.Map;
 /// <summary>A key and the corresponding value held in a map.</summary>
 /// <remarks>A class rather than a record (the Java's is a record), which .NET Framework 4.8 can't compile; equal when the keys and values are.</remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Justification = "Keeps the Java's name.")]
-public sealed class KeyValuePair : IEquatable<KeyValuePair>
+internal sealed class KeyValuePair : IEquatable<KeyValuePair>
 {
     /// <summary>Creates the pair.</summary>
     /// <param name="key">The key.</param>

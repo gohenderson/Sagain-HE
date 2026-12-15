@@ -37,7 +37,7 @@ namespace Saxon.Functions;
 /// Not ported: XPath 4.0's JNodes (<c>JNode</c>), and the unused <c>hashCodeOfNode</c> and <c>hashCodeOfSequence</c>.
 /// </para>
 /// </remarks>
-public class DeepEqual : CollatingFunctionFixed
+internal class DeepEqual : CollatingFunctionFixed
 {
     private readonly int _version;
 

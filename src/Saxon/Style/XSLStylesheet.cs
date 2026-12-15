@@ -14,7 +14,7 @@ namespace Saxon.Style;
 /// module (that of the principal module is an <see cref="XSLPackage"/>). (Java
 /// <c>XSLStylesheet</c>.)
 /// </summary>
-public class XSLStylesheet : XSLModuleRoot
+internal class XSLStylesheet : XSLModuleRoot
 {
     /// <inheritdoc/>
     public override void Initialize(INodeName elemName, ISchemaType elementType, IAttributeMap atts, INodeInfo parent,

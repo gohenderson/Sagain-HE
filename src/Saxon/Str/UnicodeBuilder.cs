@@ -18,7 +18,7 @@ namespace Saxon.Str;
 /// copies the structure into a <see cref="SegmentedString"/>.</para>
 /// <para>The Java class is also a <c>java.io.Writer</c>, which .NET hasn't got.</para>
 /// </remarks>
-public sealed class UnicodeBuilder : IUnicodeWriter, IUniStringConsumer
+internal sealed class UnicodeBuilder : IUnicodeWriter, IUniStringConsumer
 {
     private const int SegmentLength = SegmentedString.SegmentLength;
 

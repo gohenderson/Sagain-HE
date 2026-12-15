@@ -35,7 +35,7 @@ namespace Saxon.Expr;
 /// child, descendant or attribute step uses the answers <c>xs:anyType</c> and
 /// <c>xs:untyped</c> give, which are the only complex types it has.
 /// </remarks>
-public sealed class AxisExpression : Expression
+internal sealed class AxisExpression : Expression
 {
     private int _axis;
     private INodeTest? _test;

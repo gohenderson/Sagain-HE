@@ -19,7 +19,7 @@ namespace Saxon.Expr;
 /// Not ported: the Java's calls on union and list constructor functions,
 /// which come with union and list types.
 /// </remarks>
-public class StaticFunctionCall : FunctionCall, ICallable
+internal class StaticFunctionCall : FunctionCall, ICallable
 {
     private readonly AbstractFunction _target;
 

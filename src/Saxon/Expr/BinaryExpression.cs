@@ -16,7 +16,7 @@ namespace Saxon.Expr;
 /// The Java uses an operator's <c>hashCode</c>, which varies from run to run; the port uses the
 /// enum's value.
 /// </remarks>
-public abstract class BinaryExpression : Expression
+internal abstract class BinaryExpression : Expression
 {
     private readonly Operand _lhs;
     private readonly Operand _rhs;

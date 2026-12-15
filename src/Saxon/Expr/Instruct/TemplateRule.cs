@@ -26,7 +26,7 @@ namespace Saxon.Expr.Instruct;
 /// <remarks>
 /// Not ported: tracing and streaming.
 /// </remarks>
-public class TemplateRule : IRuleTarget, ILocation, Trace.ITraceableComponent
+internal class TemplateRule : IRuleTarget, ILocation, Trace.ITraceableComponent
 {
     private readonly object _lock = new();
     private PushEvaluator? _bodyEvaluator;

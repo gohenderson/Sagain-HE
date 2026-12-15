@@ -24,7 +24,7 @@ public class JsonBuilder
 
     /// <summary>Creates a JSON builder.</summary>
     /// <param name="config">The configuration.</param>
-    protected internal JsonBuilder(Configuration config)
+    internal JsonBuilder(Configuration config)
     {
         _config = config ?? throw new ArgumentNullException(nameof(config));
     }
@@ -53,7 +53,7 @@ public class JsonBuilder
     /// <param name="options">The options, by name.</param>
     /// <returns>The value.</returns>
     /// <exception cref="SaxonApiException">The text isn't JSON, or an option is wrong.</exception>
-    public XdmValue ParseJson(TextReader jsonReader, IDictionary<string, IGroundedValue> options)
+    internal XdmValue ParseJson(TextReader jsonReader, IDictionary<string, IGroundedValue> options)
     {
         try
         {

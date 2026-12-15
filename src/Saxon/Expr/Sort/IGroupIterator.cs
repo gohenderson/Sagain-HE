@@ -13,7 +13,7 @@ namespace Saxon.Expr.Sort;
 /// An iterator over groups (for <c>xsl:for-each-group</c>): each item it returns is the first
 /// item of a group, and while it is positioned on a group it gives the group and its key.
 /// </summary>
-public interface IGroupIterator : ISequenceIterator
+internal interface IGroupIterator : ISequenceIterator
 {
     /// <summary>The grouping key of the current group (null for group-starting-with and the like).</summary>
     IAtomicSequence? CurrentGroupingKey { get; }

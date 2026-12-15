@@ -25,7 +25,7 @@ namespace Saxon.Tree.Linked;
 /// Each node is a single object, so nodes are compared by reference (except attributes).
 /// (Java <c>NodeImpl</c>.)
 /// </summary>
-public abstract class NodeImpl : IMutableNodeInfo, ISteppingNode, ISiblingCountingNode
+internal abstract class NodeImpl : IMutableNodeInfo, ISteppingNode, ISiblingCountingNode
 {
     /// <summary>
     /// The letter for each node kind that starts the node's part of a generated ID

@@ -16,7 +16,7 @@ namespace Saxon.Expr;
 /// Something that sits in the expression tree while it's being built but is never evaluated,
 /// such as an argument left to its default value.
 /// </summary>
-public abstract class PseudoExpression : Expression
+internal abstract class PseudoExpression : Expression
 {
     private void CannotEvaluate() =>
         throw new XPathException("Cannot evaluate pseudo-expression " + GetType().FullName);

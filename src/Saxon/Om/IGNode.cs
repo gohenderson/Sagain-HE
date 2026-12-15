@@ -28,7 +28,7 @@ namespace Saxon.Om;
 /// no default.
 /// </para>
 /// </remarks>
-public interface IGNode : IItem
+internal interface IGNode : IItem
 {
     /// <summary>
     /// The kind of node: a <see cref="Type.SaxonType"/> constant such as

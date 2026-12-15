@@ -14,7 +14,7 @@ namespace Saxon.Expr.Instruct;
 /// to its type, or else its default.
 /// </summary>
 /// <remarks>Not ported: tracing tags.</remarks>
-public sealed class GlobalParam : GlobalVariable
+internal sealed class GlobalParam : GlobalVariable
 {
     /// <summary>Whether a value must be supplied because the type has no default (XSLT).</summary>
     public bool IsImplicitlyRequiredParam { get; set; }

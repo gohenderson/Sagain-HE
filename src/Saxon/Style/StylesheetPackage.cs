@@ -28,7 +28,7 @@ namespace Saxon.Style;
 /// <remarks>
 /// Not ported: exporting packages (SEF files, which needs Saxon-EE).
 /// </remarks>
-public class StylesheetPackage : PackageData
+internal class StylesheetPackage : PackageData
 {
     private readonly List<StylesheetPackage> _usedPackages = [];
     private readonly List<Action> _completionActions = [];

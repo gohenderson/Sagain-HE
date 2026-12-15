@@ -9,7 +9,7 @@ using Saxon.Value;
 namespace Saxon.Type;
 
 /// <summary>The result of a conversion: an atomic value, or a <see cref="ValidationFailure"/>.</summary>
-public interface IConversionResult
+internal interface IConversionResult
 {
     /// <summary>The atomic value.</summary>
     /// <exception cref="ValidationException">The conversion failed.</exception>

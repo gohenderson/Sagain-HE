@@ -15,7 +15,7 @@ namespace Saxon.Tree.Linked;
 /// A text node of the linked tree. Its line and column, if kept, are held as an offset from
 /// its parent's line. (Java <c>TextImpl</c>.)
 /// </summary>
-public class TextImpl : NodeImpl
+internal class TextImpl : NodeImpl
 {
     private UnicodeString _content;
     private int _locationDelta = -1;

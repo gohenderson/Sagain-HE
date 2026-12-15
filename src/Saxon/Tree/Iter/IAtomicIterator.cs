@@ -10,7 +10,7 @@ using Saxon.Value;
 namespace Saxon.Tree.Iter;
 
 /// <summary>An iterator over atomic values. (Java <c>AtomicIterator</c>.)</summary>
-public interface IAtomicIterator : ISequenceIterator
+internal interface IAtomicIterator : ISequenceIterator
 {
     /// <summary>The next atomic value, or null at the end.</summary>
     new AtomicValue? Next();

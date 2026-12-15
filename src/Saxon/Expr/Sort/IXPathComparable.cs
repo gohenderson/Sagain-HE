@@ -12,7 +12,7 @@ namespace Saxon.Expr.Sort;
 /// <see cref="InvalidCastException"/>. (Java <c>XPathComparable</c>.)
 /// </summary>
 #pragma warning disable CA1040 // As in the Java: it marks values comparable by XPath's rules.
-public interface IXPathComparable : IComparable<IXPathComparable>
+internal interface IXPathComparable : IComparable<IXPathComparable>
 #pragma warning restore CA1040
 {
 }

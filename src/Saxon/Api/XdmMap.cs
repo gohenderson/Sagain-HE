@@ -34,7 +34,7 @@ public class XdmMap : XdmFunctionItem
 
     /// <summary>Wraps a map.</summary>
     /// <param name="map">The map.</param>
-    public XdmMap(MapItem map)
+    internal XdmMap(MapItem map)
         : base(map)
     {
     }
@@ -62,7 +62,7 @@ public class XdmMap : XdmFunctionItem
     }
 
     /// <summary>The underlying map.</summary>
-    public new MapItem UnderlyingValue => (MapItem)base.UnderlyingValue;
+    internal new MapItem UnderlyingValue => (MapItem)base.UnderlyingValue;
 
     /// <summary>The number of entries. (Java <c>mapSize()</c>.)</summary>
     public int Size => UnderlyingValue.Size;

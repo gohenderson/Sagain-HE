@@ -20,7 +20,7 @@ namespace Saxon.Expr.Instruct;
 /// In the Java an actor owns its body as an <c>ExpressionOwner</c>, and is its own
 /// <c>Location</c>.
 /// </remarks>
-public abstract class Actor : ILocation, IExportAgent
+internal abstract class Actor : ILocation, IExportAgent
 {
     private Expression? _body;
 

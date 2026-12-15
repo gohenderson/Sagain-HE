@@ -12,7 +12,7 @@ using Saxon.Type;
 namespace Saxon.Expr;
 
 /// <summary>An expression with one operand (its base expression).</summary>
-public abstract class UnaryExpression : Expression
+internal abstract class UnaryExpression : Expression
 {
     private readonly Operand _operand;
 

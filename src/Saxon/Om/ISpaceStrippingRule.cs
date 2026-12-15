@@ -14,7 +14,7 @@ namespace Saxon.Om;
 /// <c>xsl:preserve-space</c> do. (Java <c>SpaceStrippingRule</c>.)
 /// </summary>
 /// <remarks>Exporting a rule (<c>export</c>) isn't ported.</remarks>
-public interface ISpaceStrippingRule
+internal interface ISpaceStrippingRule
 {
     /// <summary>
     /// What to do with whitespace in an element: a <see cref="Stripper"/> constant

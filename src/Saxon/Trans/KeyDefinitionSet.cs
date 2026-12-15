@@ -13,7 +13,7 @@ namespace Saxon.Trans;
 /// The <c>xsl:key</c> declarations that share a name: together they make one key, with one index
 /// for each document.
 /// </summary>
-public class KeyDefinitionSet
+internal class KeyDefinitionSet
 {
     private readonly List<KeyDefinition> _keyDefinitions = new(3);
 

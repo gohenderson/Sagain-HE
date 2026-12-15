@@ -9,7 +9,7 @@ using Saxon.Str;
 namespace Saxon.Expr.Number;
 
 /// <summary>Puts grouping separators into the digits of a formatted number.</summary>
-public abstract class NumericGroupFormatter
+internal abstract class NumericGroupFormatter
 {
     /// <summary>A formatter for a picture whose separators have been taken out.</summary>
     /// <param name="adjustedPicture">The picture without its separators.</param>

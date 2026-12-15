@@ -17,7 +17,7 @@ namespace Saxon.Trans.Rules;
 /// A rule in a mode: a pattern, the action to take when it matches (a template rule, or an
 /// accumulator rule), its import precedence and priority, and its place in a chain of rules.
 /// </summary>
-public class Rule
+internal class Rule
 {
     /// <summary>Creates a rule with nothing set, for subclasses.</summary>
     protected Rule()

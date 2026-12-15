@@ -13,7 +13,7 @@ namespace Saxon.Trans;
 
 /// <summary>The properties of a decimal format (Java <c>DecimalSymbols.Property</c>). In XPath 4.0 the separators, percent and
 /// per-mille have a marker (in the picture) and a rendition (in the result).</summary>
-public enum DecimalProperty
+internal enum DecimalProperty
 {
     /// <summary>The decimal separator in a picture.</summary>
     DecimalSeparatorMarker,
@@ -70,7 +70,7 @@ public enum DecimalProperty
 /// </summary>
 /// <remarks>Java's <c>export</c> (for packages exported as SEF files, which needs Saxon-EE)
 /// isn't ported.</remarks>
-public sealed class DecimalSymbols : IEquatable<DecimalSymbols>
+internal sealed class DecimalSymbols : IEquatable<DecimalSymbols>
 {
     private const int ErrNotSingleChar = 0;
     private const int ErrNotUnicodeDigit = 1;

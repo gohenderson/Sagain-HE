@@ -11,7 +11,7 @@ using Saxon.Lib;
 namespace Saxon.Expr;
 
 /// <summary>A comparison: a value comparison or a general comparison (Java <c>ComparisonExpression</c>).</summary>
-public interface IComparisonExpression
+internal interface IComparisonExpression
 {
     /// <summary>The comparer used for the atomic values.</summary>
     IAtomicComparer? AtomicComparer { get; }

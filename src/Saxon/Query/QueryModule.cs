@@ -29,7 +29,7 @@ namespace Saxon.Query;
 /// injectors), the error reporter (static errors are thrown, not reported), type aliases,
 /// keys and <c>getForwardReferenceCount</c>.
 /// </remarks>
-public class QueryModule : IStaticContext
+internal class QueryModule : IStaticContext
 {
     private readonly Dictionary<string, NamespaceUri> _prologNamespaces = new(10);
     private readonly Stack<NamespaceMap> _constructedNamespaces = new();

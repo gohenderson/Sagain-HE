@@ -21,7 +21,7 @@ namespace Saxon.Trans;
 /// (ARCHITECTURE.md, "Differences"). JAXP's <c>TransformerException.getLocator()</c> is
 /// <see cref="Location"/>.
 /// </remarks>
-public class XPathException : Exception
+internal class XPathException : Exception
 {
     private bool _isStaticError;
     private bool _isSyntaxError;

@@ -24,7 +24,7 @@ namespace Saxon.Style;
 /// <remarks>
 /// Not ported: timing (the Java's <c>TIMING</c> flag).
 /// </remarks>
-public class Compilation
+internal class Compilation
 {
     private readonly List<UsePack> _packageDependencies = [];
 

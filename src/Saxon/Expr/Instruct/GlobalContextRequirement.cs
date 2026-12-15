@@ -15,7 +15,7 @@ namespace Saxon.Expr.Instruct;
 /// What a query or stylesheet requires of its global context item: its type, whether it may or
 /// must be absent, and (in XQuery) whether it's external and its default value.
 /// </summary>
-public class GlobalContextRequirement
+internal class GlobalContextRequirement
 {
     private readonly List<SequenceType> _requiredTypes = [];
 

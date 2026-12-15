@@ -16,7 +16,7 @@ namespace Saxon.Trans;
 /// A test that a component's kind and name match, as in the <c>component</c> and
 /// <c>names</c> of <c>xsl:accept</c> and <c>xsl:expose</c>.
 /// </summary>
-public sealed class ComponentTest : IEquatable<ComponentTest>
+internal sealed class ComponentTest : IEquatable<ComponentTest>
 {
     /// <summary>Makes the test.</summary>
     /// <param name="componentKind">The component's kind (the fingerprint of the declaring

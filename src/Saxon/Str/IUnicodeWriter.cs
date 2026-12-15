@@ -15,7 +15,7 @@ namespace Saxon.Str;
 /// <c>flush</c>) are plain members here, because .NET Framework can't run default interface
 /// methods: implementations write them out (ARCHITECTURE.md, Differences).
 /// </remarks>
-public interface IUnicodeWriter
+internal interface IUnicodeWriter
 {
     /// <summary>Writes a string.</summary>
     /// <exception cref="IOException">Writing fails.</exception>

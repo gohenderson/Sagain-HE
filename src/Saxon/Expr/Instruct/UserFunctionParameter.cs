@@ -11,7 +11,7 @@ namespace Saxon.Expr.Instruct;
 
 /// <summary>A parameter of a user-defined (or inline) function, which binds a local variable.</summary>
 /// <remarks>Not ported: the streamability of XSLT functions, and default values (XPath 4.0).</remarks>
-public class UserFunctionParameter : ILocalBinding
+internal class UserFunctionParameter : ILocalBinding
 {
     private SequenceType? _requiredType;
     private StructuredQName? _variableQName;

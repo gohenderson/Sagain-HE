@@ -22,7 +22,7 @@ namespace Saxon.Style;
 /// <c>xsl:include</c> or <c>xsl:import</c>, with its declarations in order of precedence once
 /// its includes and imports are spliced in.
 /// </summary>
-public class StylesheetModule
+internal class StylesheetModule
 {
     private int _precedence;
     private StylesheetModule? _importer;

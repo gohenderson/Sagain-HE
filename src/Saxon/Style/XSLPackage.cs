@@ -16,7 +16,7 @@ namespace Saxon.Style;
 /// <c>xsl:stylesheet</c> or <c>xsl:transform</c> making an implicit package. (Java
 /// <c>XSLPackage</c>.)
 /// </summary>
-public class XSLPackage : XSLModuleRoot
+internal class XSLPackage : XSLModuleRoot
 {
     private string? _nameAtt;
     private PackageVersion? _packageVersion;

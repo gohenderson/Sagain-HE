@@ -19,7 +19,7 @@ namespace Saxon.Serialize;
 /// The Java's validation factory (a filter for schema validation of the output) comes with
 /// schema awareness, which Saxon-HE hasn't got.
 /// </remarks>
-public class SerializationProperties
+internal class SerializationProperties
 {
     /// <summary>No parameters.</summary>
     public SerializationProperties()

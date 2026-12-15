@@ -26,7 +26,7 @@ namespace Saxon.Expr;
 /// multithreading, Saxon-EE).
 /// </para>
 /// </remarks>
-public interface IXPathContext
+internal interface IXPathContext
 {
     /// <summary>A new major context, copying this one's state, with this one as its caller.</summary>
     XPathContextMajor NewContext();

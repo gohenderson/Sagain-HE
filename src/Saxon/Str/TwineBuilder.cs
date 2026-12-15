@@ -17,7 +17,7 @@ namespace Saxon.Str;
 /// Widening makes a new builder, so always carry on with the builder that
 /// <see cref="Append(int)"/> returns.
 /// </remarks>
-public abstract class TwineBuilder
+internal abstract class TwineBuilder
 {
     /// <summary>A builder for a string of about <paramref name="initialSize"/> code points.</summary>
     public static TwineBuilder Make(int initialSize) => new T8(Math.Max(initialSize, 2));

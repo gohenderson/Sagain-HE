@@ -21,7 +21,7 @@ namespace Saxon.Value;
 /// <c>DateValue(GregorianCalendar, int)</c>.
 /// </remarks>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
-public class DateValue : GDateValue, IXPathComparable
+internal class DateValue : GDateValue, IXPathComparable
 {
     // Days in 12000 years, to move negative Julian day numbers into the positive range.
     private const int DaysIn12000Years = (365 * 12000) + (12000 / 4) - (12000 / 100) + (12000 / 400);

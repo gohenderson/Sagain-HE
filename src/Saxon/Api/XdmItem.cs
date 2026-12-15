@@ -21,25 +21,25 @@ public abstract class XdmItem : XdmValue
 {
     /// <summary>Wraps an item.</summary>
     /// <param name="item">The item.</param>
-    protected XdmItem(IItem item)
+    private protected XdmItem(IItem item)
         : base(item)
     {
     }
 
     /// <summary>Wraps an item as the right kind of <see cref="XdmItem"/>, or null for null.</summary>
     /// <param name="value">The item.</param>
-    public static XdmItem? WrapItem(IItem? value) => value is null ? null : (XdmItem)Wrap(value);
+    internal static XdmItem? WrapItem(IItem? value) => value is null ? null : (XdmItem)Wrap(value);
 
     /// <summary>Wraps a node, or null for null.</summary>
     /// <param name="value">The node.</param>
-    public static XdmNode? WrapItem(INodeInfo? value) => value is null ? null : (XdmNode)Wrap(value);
+    internal static XdmNode? WrapItem(INodeInfo? value) => value is null ? null : (XdmNode)Wrap(value);
 
     /// <summary>Wraps an atomic value, or null for null.</summary>
     /// <param name="value">The atomic value.</param>
-    public static XdmAtomicValue? WrapItem(AtomicValue? value) => value is null ? null : (XdmAtomicValue)Wrap(value);
+    internal static XdmAtomicValue? WrapItem(AtomicValue? value) => value is null ? null : (XdmAtomicValue)Wrap(value);
 
     /// <summary>The underlying item.</summary>
-    public new IItem UnderlyingValue => (IItem)base.UnderlyingValue;
+    internal new IItem UnderlyingValue => (IItem)base.UnderlyingValue;
 
     /// <summary>The item's string value.</summary>
     /// <exception cref="InvalidOperationException">The item has no string value (a function item).</exception>
@@ -60,7 +60,7 @@ public abstract class XdmItem : XdmValue
 
     /// <summary>The item's string value, as code points.</summary>
     /// <exception cref="InvalidOperationException">The item has no string value (a function item).</exception>
-    public UnicodeString UnicodeStringValue
+    internal UnicodeString UnicodeStringValue
     {
         get
         {

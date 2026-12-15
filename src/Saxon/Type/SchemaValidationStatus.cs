@@ -7,7 +7,7 @@
 namespace Saxon.Type;
 
 /// <summary>How far a schema component has got through validation.</summary>
-public enum SchemaValidationStatus
+internal enum SchemaValidationStatus
 {
     /// <summary>Not validated.</summary>
     Unvalidated,

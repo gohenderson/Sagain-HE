@@ -19,7 +19,7 @@ namespace Saxon.Ma.Arrays;
 /// Not ported: <c>parcels</c> (XPath 4.0's parcels). <c>removeSeveral</c> takes a set of
 /// <see cref="int"/>s for the Java's <c>IntSet</c>.
 /// </remarks>
-public abstract class ArrayItem : MapOrArray
+internal abstract class ArrayItem : MapOrArray
 {
     /// <inheritdoc/>
     public sealed override bool IsArray => true;

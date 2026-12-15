@@ -24,7 +24,7 @@ namespace Saxon.Tree.Linked;
 /// The Java synchronizes <c>addChild</c> and <c>compact</c>, which only a builder calls while
 /// it builds the tree, so they aren't locked here; the update methods lock the tree.
 /// </remarks>
-public abstract class ParentNodeImpl : NodeImpl
+internal abstract class ParentNodeImpl : NodeImpl
 {
     private object? _children; // null for none; a single NodeImpl; or a NodeImpl[]
     private int _sequence; // sequence number allocated during original tree creation

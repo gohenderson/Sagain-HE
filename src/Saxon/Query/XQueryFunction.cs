@@ -28,7 +28,7 @@ namespace Saxon.Query;
 /// properties for diagnostics (<c>getProperty</c>, <c>getProperties</c>,
 /// <c>getHostLanguage</c>, <c>getNamespaceResolver</c>), which nothing in Saxon-HE reads.
 /// </remarks>
-public class XQueryFunction : IDeclaration
+internal class XQueryFunction : IDeclaration
 {
     private readonly List<UserFunctionParameter> _parameters = new(8);
     private List<IUserFunctionResolvable> _references = new(10);

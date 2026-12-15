@@ -43,7 +43,7 @@ public sealed class QName : IEquatable<QName>
     /// <summary>Makes a name from a namespace URI and a lexical name, which may have a prefix.</summary>
     /// <param name="uri">The namespace URI.</param>
     /// <param name="lexical">The name, as <c>local</c> or <c>prefix:local</c>.</param>
-    public QName(NamespaceUri uri, string lexical)
+    internal QName(NamespaceUri uri, string lexical)
     {
         if (lexical is null)
         {
@@ -76,7 +76,7 @@ public sealed class QName : IEquatable<QName>
     public XName ToXName() => XName.Get(LocalName, Uri);
 
     /// <summary>The underlying name: <see cref="StructuredQName"/>.</summary>
-    public StructuredQName GetStructuredQName() => _sqName;
+    internal StructuredQName GetStructuredQName() => _sqName;
 
     /// <summary>Makes a name in no namespace.</summary>
     /// <param name="localName">The local name, which mustn't have a colon.</param>
@@ -130,7 +130,7 @@ public sealed class QName : IEquatable<QName>
 
     /// <summary>Wraps a <see cref="StructuredQName"/>.</summary>
     /// <param name="sqName">The name.</param>
-    public QName(StructuredQName sqName)
+    internal QName(StructuredQName sqName)
     {
         _sqName = sqName ?? throw new ArgumentNullException(nameof(sqName));
     }
@@ -239,7 +239,7 @@ public sealed class QName : IEquatable<QName>
     public string Uri => _sqName.NamespaceUri.ToString();
 
     /// <summary>The namespace URI.</summary>
-    public NamespaceUri NamespaceUri => _sqName.NamespaceUri;
+    internal NamespaceUri NamespaceUri => _sqName.NamespaceUri;
 
     /// <summary>The local name.</summary>
     public string LocalName => _sqName.LocalPart;
@@ -277,7 +277,7 @@ public sealed class QName : IEquatable<QName>
     public bool Equals(QName? other) => other is not null && _sqName.Equals(other._sqName);
 
     /// <summary>The underlying name.</summary>
-    public StructuredQName StructuredQName => _sqName;
+    internal StructuredQName StructuredQName => _sqName;
 
     private static QName Xs(string local) => new("xs", Lib.NamespaceConstant.Schema, local);
 

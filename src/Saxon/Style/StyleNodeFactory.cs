@@ -24,7 +24,7 @@ namespace Saxon.Style;
 /// XSLT elements whose compilers aren't ported yet are made as elements that report
 /// <see cref="NotPortedErrorCode"/> when the stylesheet is compiled.
 /// </remarks>
-public class StyleNodeFactory : INodeFactory
+internal class StyleNodeFactory : INodeFactory
 {
     /// <summary>
     /// New in the port: the error code for an XSLT element whose compiler isn't ported yet

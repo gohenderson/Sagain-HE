@@ -13,7 +13,7 @@ namespace Saxon.Expr.Sort;
 /// The Java wraps each <see cref="ItemWithMergeKeys"/> in an item (<c>ObjectValue</c>, which
 /// isn't ported) so that it can use ordinary sequence iterators; the port has its own iterator.
 /// </remarks>
-public interface IMergeInputIterator : IDisposable
+internal interface IMergeInputIterator : IDisposable
 {
     /// <summary>The next item and its keys, or null at the end.</summary>
     ItemWithMergeKeys? Next();

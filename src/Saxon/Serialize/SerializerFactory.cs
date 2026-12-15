@@ -45,7 +45,7 @@ namespace Saxon.Serialize;
 /// reflexive loading): it fails as an unknown class does in the Java (SXCH0004).
 /// </para>
 /// </remarks>
-public class SerializerFactory
+internal class SerializerFactory
 {
     /// <summary>A factory for a configuration.</summary>
     /// <param name="config">The configuration.</param>

@@ -26,7 +26,7 @@ namespace Saxon.Expr;
 /// constructor after <c>/</c> comes with arrays (PR 5).</para>
 /// <para>The rewrite of <c>copy-of</c> when streaming in <see cref="Optimize"/>, and streaming, aren't ported.</para>
 /// </remarks>
-public class SlashExpression : BinaryExpression, IContextSwitchingExpression
+internal class SlashExpression : BinaryExpression, IContextSwitchingExpression
 {
     private bool _contextFree;
     private bool _indexingDisabled;

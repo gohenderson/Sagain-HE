@@ -29,7 +29,7 @@ namespace Saxon.Expr.Instruct;
 /// passes events straight through, so no validation filter is added to the serializer.
 /// Asynchronous output (<c>saxon:asynchronous</c>) is Saxon-EE's.
 /// </remarks>
-public class ResultDocument : Instruction, IContextOriginator
+internal class ResultDocument : Instruction, IContextOriginator
 {
     private readonly Operand? _hrefOp;
     private readonly Operand? _formatOp;

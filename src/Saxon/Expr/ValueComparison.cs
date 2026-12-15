@@ -22,7 +22,7 @@ namespace Saxon.Expr;
 /// <c>IllegalStateException</c> for an unknown default collation; the port throws
 /// <see cref="InvalidOperationException"/>.
 /// </remarks>
-public sealed class ValueComparison : BinaryExpression, IComparisonExpression, INegatable
+internal sealed class ValueComparison : BinaryExpression, IComparisonExpression, INegatable
 {
     private bool _needsRuntimeCheck;
 

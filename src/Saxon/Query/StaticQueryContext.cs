@@ -39,7 +39,7 @@ namespace Saxon.Query;
 /// (Java extension functions).
 /// </para>
 /// </remarks>
-public class StaticQueryContext
+internal class StaticQueryContext
 {
     private HashSet<GlobalVariable>? _userDeclaredVariables;
 

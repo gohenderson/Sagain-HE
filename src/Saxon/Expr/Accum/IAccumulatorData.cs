@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Expr.Accum;
 
 /// <summary>The values of an accumulator for the nodes of one document.</summary>
-public interface IAccumulatorData
+internal interface IAccumulatorData
 {
     /// <summary>The accumulator, or null if not known.</summary>
     Accumulator? Accumulator { get; }

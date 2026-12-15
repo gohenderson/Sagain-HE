@@ -19,7 +19,7 @@ namespace Saxon.Om;
 /// are interface members here (.NET Framework 4.8 has no default interface methods); a node
 /// that has no use for them does nothing.
 /// </remarks>
-public interface IMutableNodeInfo : INodeInfo
+internal interface IMutableNodeInfo : INodeInfo
 {
     /// <summary>Sets the node's type annotation (for elements and attributes).</summary>
     /// <param name="type">The type.</param>

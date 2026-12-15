@@ -16,7 +16,7 @@ namespace Saxon.Trans.Rules;
 /// A set of built-in template rules: what a mode does with an item that none of its rules
 /// match (<c>xsl:mode/@on-no-match</c>).
 /// </summary>
-public interface IBuiltInRuleSet : IContextOriginator
+internal interface IBuiltInRuleSet : IContextOriginator
 {
     /// <summary>Processes an item that no rule matches.</summary>
     /// <param name="item">The item.</param>

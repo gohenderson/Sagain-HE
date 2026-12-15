@@ -25,7 +25,7 @@ namespace Saxon.Trans;
 /// Saxon's range keys (<c>saxon:range-key</c>) aren't supported on .NET, as in SaxonCS. Export
 /// isn't ported.
 /// </remarks>
-public class KeyDefinition : Actor, IContextOriginator
+internal class KeyDefinition : Actor, IContextOriginator
 {
     private readonly SymbolicName _symbolicName;
     private BuiltInAtomicType? _useType;

@@ -7,7 +7,7 @@
 namespace Saxon.Lib;
 
 /// <summary>Gives <c>fn:environment-variable</c> and <c>fn:available-environment-variables</c> their answers.</summary>
-public interface IEnvironmentVariableResolver
+internal interface IEnvironmentVariableResolver
 {
     /// <summary>The names of the environment variables.</summary>
     /// <returns>The names.</returns>

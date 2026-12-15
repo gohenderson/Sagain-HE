@@ -15,7 +15,7 @@ namespace Saxon.Type;
 /// <c>makeFunctionSequenceCoercer</c> (Saxon-HE's XPath coerces function items through
 /// <see cref="Coercion.FunctionItemCoercionPlan"/>; the coercer is for SEF files).
 /// </remarks>
-public interface IFunctionItemType : IItemType
+internal interface IFunctionItemType : IItemType
 {
     /// <summary>The argument types, or null for <c>function(*)</c>.</summary>
     SequenceType[]? ArgumentTypes { get; }

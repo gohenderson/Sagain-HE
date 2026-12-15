@@ -12,7 +12,7 @@ namespace Saxon.Tree.Iter;
 /// An iterator that can say whether there are more items to come. (Java
 /// <c>LookaheadIterator</c>.)
 /// </summary>
-public interface ILookaheadIterator : ISequenceIterator
+internal interface ILookaheadIterator : ISequenceIterator
 {
     /// <summary>
     /// Whether <see cref="HasNext"/> can be used. Ask first: some iterators can look ahead only

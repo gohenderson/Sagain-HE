@@ -14,7 +14,7 @@ namespace Saxon.Expr.Parser;
 /// whether it is known to have no parent.
 /// </summary>
 /// <remarks>The streaming postures (<c>setContextPostureStriding</c> and so on) do nothing in HE and aren't ported.</remarks>
-public class ContextItemStaticInfo
+internal class ContextItemStaticInfo
 {
     /// <summary>An item of a type, which must be present.</summary>
     /// <param name="itemType">The type.</param>

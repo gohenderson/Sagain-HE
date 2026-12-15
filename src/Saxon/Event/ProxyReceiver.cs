@@ -15,7 +15,7 @@ namespace Saxon.Event;
 /// A filter on the push pipeline: it passes every event on to the next receiver, and a
 /// subclass changes the events it wants to. (Java <c>ProxyReceiver</c>.)
 /// </summary>
-public class ProxyReceiver : SequenceReceiver
+internal class ProxyReceiver : SequenceReceiver
 {
     /// <summary>A filter in front of a receiver, sharing its pipeline.</summary>
     /// <param name="nextReceiver">The receiver to pass events to.</param>

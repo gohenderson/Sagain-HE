@@ -21,7 +21,7 @@ namespace Saxon.Value;
 /// <see cref="ToTimeSpan"/>.
 /// </remarks>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
-public sealed class DayTimeDurationValue : DurationValue
+internal sealed class DayTimeDurationValue : DurationValue
 {
     /// <summary>A dayTimeDuration of the given number of seconds.</summary>
     public DayTimeDurationValue(BigDecimal seconds)

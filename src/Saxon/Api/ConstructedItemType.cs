@@ -18,14 +18,14 @@ internal sealed class ConstructedItemType : XdmItemType
         Configuration = config ?? throw new ArgumentNullException(nameof(config));
     }
 
-    public override ConversionRules ConversionRules => Configuration.ConversionRules;
+    internal override ConversionRules ConversionRules => Configuration.ConversionRules;
 
     public override bool Matches(XdmItem item) => underlyingType.Matches(item.UnderlyingValue);
 
     public override bool Subsumes(XdmItemType other) =>
         Configuration.TypeHierarchy.IsSubType(other.UnderlyingItemType, underlyingType);
 
-    public override IItemType UnderlyingItemType => underlyingType;
+    internal override IItemType UnderlyingItemType => underlyingType;
 
     public Configuration Configuration { get; }
 }

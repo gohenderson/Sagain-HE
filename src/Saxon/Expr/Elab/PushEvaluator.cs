@@ -21,4 +21,4 @@ namespace Saxon.Expr.Elab;
 /// its own caller.
 /// </returns>
 /// <exception cref="Trans.XPathException">A dynamic error.</exception>
-public delegate ITailCall? PushEvaluator(IOutputter output, IXPathContext context);
+internal delegate ITailCall? PushEvaluator(IOutputter output, IXPathContext context);

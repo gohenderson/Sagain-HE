@@ -24,7 +24,7 @@ namespace Saxon.Value;
 /// <c>getCalendar()</c> (see <see cref="CalendarValue"/>).
 /// </remarks>
 #pragma warning disable CA1034 // Nested type keeps Java's structure: GDateValue.GDateComparable.
-public abstract class GDateValue : CalendarValue
+internal abstract class GDateValue : CalendarValue
 {
     /// <summary>The year used where a type has none (a leap year, so that --02-29 is valid).</summary>
     protected const int DefaultYear = 1972;

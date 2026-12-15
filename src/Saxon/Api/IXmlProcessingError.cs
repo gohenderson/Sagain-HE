@@ -15,7 +15,7 @@ namespace Saxon.Api;
 /// </summary>
 /// <remarks>The error code is a <see cref="StructuredQName"/>, where the Java's is an s9api
 /// <c>QName</c>.</remarks>
-public interface IXmlProcessingError
+internal interface IXmlProcessingError
 {
     /// <summary>The language being processed when the error happened.</summary>
     HostLanguage HostLanguage { get; }

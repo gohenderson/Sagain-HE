@@ -10,7 +10,7 @@ namespace Saxon.Om;
 /// Compares objects for strong equality: for example, two dateTime values are identical only
 /// if they are equal and in the same timezone. (Java <c>IdentityComparable</c>.)
 /// </summary>
-public interface IIdentityComparable
+internal interface IIdentityComparable
 {
     /// <summary>
     /// Whether two values are identical: a stronger test than equality, even schema equality.

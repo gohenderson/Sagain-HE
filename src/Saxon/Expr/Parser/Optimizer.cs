@@ -27,7 +27,7 @@ namespace Saxon.Expr.Parser;
 /// <c>assessFunctionStreamability</c> and <c>makeIndexedValue</c>). Trace messages go to
 /// <see cref="Configuration.Logger"/>.
 /// </remarks>
-public class Optimizer
+internal class Optimizer
 {
     /// <summary>Creates an optimizer.</summary>
     /// <param name="config">The configuration.</param>

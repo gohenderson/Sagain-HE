@@ -16,7 +16,7 @@ namespace Saxon.Om;
 /// <see cref="Durability"/> is <see cref="Om.Durability.Mutable"/> for a mutable tree and
 /// <see cref="Om.Durability.Lasting"/> otherwise.
 /// </remarks>
-public interface ITreeInfo
+internal interface ITreeInfo
 {
     /// <summary>The root node: usually a document node, but any parentless node can be a root.</summary>
     INodeInfo RootNode { get; }

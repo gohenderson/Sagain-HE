@@ -35,7 +35,7 @@ public class XsltPackage
     public string Version => UnderlyingPreparedPackage.PackageVersion.ToString();
 
     /// <summary>The package's version.</summary>
-    public PackageVersion PackageVersion => UnderlyingPreparedPackage.PackageVersion;
+    internal PackageVersion PackageVersion => UnderlyingPreparedPackage.PackageVersion;
 
     /// <summary>The whitespace stripping the package applies.</summary>
     public WhitespacePolicy WhitespaceStrippingPolicy => new(UnderlyingPreparedPackage);
@@ -63,11 +63,11 @@ public class XsltPackage
     }
 
     /// <summary>The compiled package.</summary>
-    public StylesheetPackage UnderlyingPreparedPackage { get; }
+    internal StylesheetPackage UnderlyingPreparedPackage { get; }
 
     /// <summary>The compiled package: <see cref="UnderlyingPreparedPackage"/>.</summary>
 #pragma warning disable IDE1006, CA1024 // Named as in SaxonCS
-    public StylesheetPackage getUnderlyingPreparedPackage() => UnderlyingPreparedPackage;
+    internal StylesheetPackage getUnderlyingPreparedPackage() => UnderlyingPreparedPackage;
 #pragma warning restore IDE1006, CA1024
 
     /// <summary>

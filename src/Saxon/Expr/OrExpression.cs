@@ -13,7 +13,7 @@ using Saxon.Value;
 namespace Saxon.Expr;
 
 /// <summary>An <c>or</c> expression.</summary>
-public class OrExpression : BooleanExpression
+internal class OrExpression : BooleanExpression
 {
     /// <summary>Creates the expression.</summary>
     /// <param name="p1">The first operand.</param>

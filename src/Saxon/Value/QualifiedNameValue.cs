@@ -17,7 +17,7 @@ namespace Saxon.Value;
 /// <summary>An xs:QName or xs:NOTATION value: a prefix, a namespace URI and a local name.</summary>
 /// <remarks>Left out: <c>toJaxpQName()</c>, which gives a <c>javax.xml.namespace.QName</c>.</remarks>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
-public abstract class QualifiedNameValue : AtomicValue, IAtomicMatchKey, IXPathComparable
+internal abstract class QualifiedNameValue : AtomicValue, IAtomicMatchKey, IXPathComparable
 {
     /// <summary>A value with the given name and type.</summary>
     protected QualifiedNameValue(StructuredQName qName, IAtomicMetadata metadata)

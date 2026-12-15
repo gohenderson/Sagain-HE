@@ -21,7 +21,7 @@ namespace Saxon.Expr.Instruct;
 /// Push evaluation (<c>process</c>) isn't ported yet (only pull evaluation is):
 /// <see cref="Iterate"/> uses the elaborator's pull evaluation.
 /// </remarks>
-public abstract class Instruction : Expression
+internal abstract class Instruction : Expression
 {
     /// <summary>Creates the instruction.</summary>
     protected Instruction()

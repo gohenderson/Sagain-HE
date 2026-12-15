@@ -20,7 +20,7 @@ public class NullDestination : AbstractDestination
     }
 
     /// <inheritdoc/>
-    public override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties) => new Sink(pipe);
+    internal override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties) => new Sink(pipe);
 
     /// <summary>Does nothing.</summary>
     public override void Close()

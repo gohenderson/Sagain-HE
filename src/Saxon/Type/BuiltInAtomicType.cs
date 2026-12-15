@@ -23,7 +23,7 @@ namespace Saxon.Type;
 /// <c>analyzeContentExpression</c> (schema validation: Saxon-EE). <see cref="HasSubType"/> uses
 /// <see cref="SaxonType.IsSubType"/> where the Java uses <c>Subsumption.derivesFrom</c>.
 /// </remarks>
-public sealed class BuiltInAtomicType : IAtomicType, IItemTypeWithSequenceTypeCache
+internal sealed class BuiltInAtomicType : IAtomicType, IItemTypeWithSequenceTypeCache
 {
     private SequenceTypeCache? _sequenceTypes;
 

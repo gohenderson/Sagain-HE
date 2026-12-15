@@ -10,7 +10,7 @@ namespace Saxon.Expr.Parser;
 /// The variables to rebind when an expression is copied: from each binding in the original to
 /// the one in the copy (compared by identity).
 /// </summary>
-public class RebindingMap
+internal class RebindingMap
 {
     private Dictionary<IBinding, IBinding>? _map;
 

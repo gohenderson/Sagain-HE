@@ -16,7 +16,7 @@ namespace Saxon.Functions;
 /// <c>function-lookup()</c>, for example): unlike the library used while compiling, every
 /// function in it is already compiled.
 /// </summary>
-public class ExecutableFunctionLibrary : IFunctionLibrary
+internal class ExecutableFunctionLibrary : IFunctionLibrary
 {
     private readonly Configuration _config;
     private Dictionary<SymbolicName, UserFunction> _functions = new(20);

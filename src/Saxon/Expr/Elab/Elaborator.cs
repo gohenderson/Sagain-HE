@@ -29,7 +29,7 @@ namespace Saxon.Expr.Elab;
 /// update evaluation (XQuery Update).
 /// </para>
 /// </remarks>
-public abstract class Elaborator
+internal abstract class Elaborator
 {
     private Expression? _expression;
 

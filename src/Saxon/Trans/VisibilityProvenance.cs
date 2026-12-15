@@ -7,7 +7,7 @@
 namespace Saxon.Trans;
 
 /// <summary>Where a component's visibility came from.</summary>
-public enum VisibilityProvenance
+internal enum VisibilityProvenance
 {
     /// <summary>The default for the kind of component.</summary>
     Defaulted,

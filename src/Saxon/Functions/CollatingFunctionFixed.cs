@@ -22,7 +22,7 @@ namespace Saxon.Functions;
 /// Only the Unicode code point collation is available so far, so any other collation name
 /// gives FOCH0002, also when a loaded SEF file names one (<see cref="ImportAttributes"/>).
 /// </remarks>
-public abstract class CollatingFunctionFixed : SystemFunction, IStatefulSystemFunction
+internal abstract class CollatingFunctionFixed : SystemFunction, IStatefulSystemFunction
 {
     private string? _collationName;
     private IAtomicComparer? _atomicComparer;

@@ -21,7 +21,7 @@ namespace Saxon.Trans.Rules;
 /// takes the module's import precedences rather than the module.
 /// Not ported: the compiler information (<c>CompilerInfo</c>) and streaming.
 /// </remarks>
-public sealed class RuleManager
+internal sealed class RuleManager
 {
     private readonly Configuration _config;
     private readonly Dictionary<StructuredQName, Mode> _modes = new(5);

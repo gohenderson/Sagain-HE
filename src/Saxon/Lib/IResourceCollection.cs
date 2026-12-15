@@ -13,7 +13,7 @@ namespace Saxon.Lib;
 /// A collection, as <c>fn:collection</c> and <c>fn:uri-collection</c> see it: the URIs of its
 /// resources, and the resources. (Java <c>ResourceCollection</c>.)
 /// </summary>
-public interface IResourceCollection
+internal interface IResourceCollection
 {
     /// <summary>The URI of the collection.</summary>
     string? CollectionUri { get; }

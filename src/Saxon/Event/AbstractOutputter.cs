@@ -13,7 +13,7 @@ using Saxon.Type;
 namespace Saxon.Event;
 
 /// <summary>The base of outputters: it spreads a whole start tag into separate events.</summary>
-public abstract class AbstractOutputter : IOutputter
+internal abstract class AbstractOutputter : IOutputter
 {
     private PipelineConfiguration? _pipelineConfiguration;
 

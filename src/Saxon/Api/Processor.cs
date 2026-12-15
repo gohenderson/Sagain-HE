@@ -80,13 +80,13 @@ public class Processor : Configuration.IApiProvider
     /// <summary>A processor over an existing configuration. As in the Java, the configuration
     /// is not told about the processor.</summary>
     /// <param name="config">The configuration.</param>
-    public Processor(Configuration config)
+    internal Processor(Configuration config)
     {
         Implementation = config ?? throw new ArgumentNullException(nameof(config));
     }
 
     /// <summary>The configuration. (Java <c>getUnderlyingConfiguration()</c>.)</summary>
-    public Configuration Implementation { get; }
+    internal Configuration Implementation { get; }
 
     /// <summary>
     /// Where messages about the configuration and its work go, such as warnings with nowhere
@@ -225,7 +225,7 @@ public class Processor : Configuration.IApiProvider
     /// <exception cref="ArgumentException">The value is wrong for the feature, or the feature is
     /// the configuration itself.</exception>
     /// <exception cref="NotSupportedException">The feature needs something the port hasn't got.</exception>
-    public void SetConfigurationProperty<T>(Feature<T> feature, T value)
+    internal void SetConfigurationProperty<T>(Feature<T> feature, T value)
     {
         if (feature is null)
         {
@@ -245,7 +245,7 @@ public class Processor : Configuration.IApiProvider
     /// <summary>A configuration feature's value (Java <c>getConfigurationProperty(Feature)</c>).</summary>
     /// <typeparam name="T">The type of the feature's value.</typeparam>
     /// <param name="feature">The feature.</param>
-    public T GetConfigurationProperty<T>(Feature<T> feature) => Implementation.GetConfigurationProperty(feature);
+    internal T GetConfigurationProperty<T>(Feature<T> feature) => Implementation.GetConfigurationProperty(feature);
 
     /// <summary>
     /// Registers a collection for a URI. <c>collection()</c> and <c>uri-collection()</c> find
@@ -254,7 +254,7 @@ public class Processor : Configuration.IApiProvider
     /// </summary>
     /// <param name="collectionUri">The collection URI.</param>
     /// <param name="collection">The collection.</param>
-    public void RegisterCollection(string collectionUri, Lib.IResourceCollection collection) =>
+    internal void RegisterCollection(string collectionUri, Lib.IResourceCollection collection) =>
         Implementation.RegisterCollection(collectionUri, collection);
 
     /// <summary>Registers a collection of resources, to be found by its URI before the <see cref="CollectionFinder"/> is asked.</summary>
@@ -376,7 +376,7 @@ public class Processor : Configuration.IApiProvider
     /// <summary>Registers an extension function written over the engine's types.</summary>
     /// <param name="function">The function.</param>
     /// <exception cref="ArgumentException">The function can't be registered.</exception>
-    public void RegisterExtensionFunction(Lib.ExtensionFunctionDefinition function)
+    internal void RegisterExtensionFunction(Lib.ExtensionFunctionDefinition function)
     {
         try
         {

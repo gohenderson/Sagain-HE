@@ -22,7 +22,7 @@ namespace Saxon.Value;
 /// constants for single atomic types (most of them commented out there) are left to
 /// <c>BuiltInAtomicType.X.One()</c> and friends, as Saxon's own code does.
 /// </remarks>
-public sealed class SequenceType : IEquatable<SequenceType>
+internal sealed class SequenceType : IEquatable<SequenceType>
 {
     /// <summary>A sequence type.</summary>
     /// <param name="primaryType">The item type.</param>

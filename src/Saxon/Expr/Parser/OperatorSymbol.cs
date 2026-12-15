@@ -11,7 +11,7 @@ namespace Saxon.Expr.Parser;
 /// (for example <c>*</c> as <see cref="Times"/>). Many symbols, but not all, are XPath operators.
 /// </summary>
 /// <remarks>The Java enum's <c>toString()</c> is <see cref="OperatorSymbolExtensions.ToDisplayString"/>.</remarks>
-public enum OperatorSymbol
+internal enum OperatorSymbol
 {
 #pragma warning disable CS1591 // The members are the operators their names say.
     And,

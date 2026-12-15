@@ -13,7 +13,7 @@ namespace Saxon.Tree.Util;
 /// <see cref="SteppingNavigator"/> walk the descendants without axis iterators. (Java
 /// <c>SteppingNode</c>.)
 /// </summary>
-public interface ISteppingNode : INodeInfo
+internal interface ISteppingNode : INodeInfo
 {
     /// <summary>The parent, or null for the root.</summary>
     new ISteppingNode? Parent { get; }

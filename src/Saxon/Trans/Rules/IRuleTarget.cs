@@ -7,7 +7,7 @@
 namespace Saxon.Trans.Rules;
 
 /// <summary>The action of a rule: a template rule, or an accumulator rule.</summary>
-public interface IRuleTarget
+internal interface IRuleTarget
 {
     /// <summary>Writes the target to an expression presenter.</summary>
     /// <param name="output">The presenter.</param>

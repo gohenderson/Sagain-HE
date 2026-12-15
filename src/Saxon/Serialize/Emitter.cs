@@ -22,7 +22,7 @@ namespace Saxon.Serialize;
 /// The Java's <c>ReceiverWithOutputProperties</c> interface has one implementation here, so it
 /// is just <see cref="OutputProperties"/>.
 /// </remarks>
-public abstract class Emitter : SequenceReceiver, IAbortable
+internal abstract class Emitter : SequenceReceiver, IAbortable
 {
     private bool _mustClose;
 

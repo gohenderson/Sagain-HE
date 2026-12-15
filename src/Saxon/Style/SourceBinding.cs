@@ -21,7 +21,7 @@ namespace Saxon.Style;
 /// </summary>
 /// <remarks>XSLT 4.0's <c>xsl:sequence</c> and the like that stop a variable's content making a
 /// document node (<c>AutoDocumentInhibitor</c>) aren't ported yet.</remarks>
-public class SourceBinding
+internal class SourceBinding
 {
     private StructuredQName? _name;
     private SequenceType? _declaredType;

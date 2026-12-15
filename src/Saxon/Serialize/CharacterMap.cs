@@ -18,7 +18,7 @@ namespace Saxon.Serialize;
 /// <remarks>
 /// The Java's <c>export</c>, for exporting compiled stylesheets, comes with XSLT.
 /// </remarks>
-public class CharacterMap
+internal class CharacterMap
 {
     private readonly Dictionary<int, string> _charMap;
     private int _min = int.MaxValue; // the lowest mapped character

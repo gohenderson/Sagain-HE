@@ -19,7 +19,7 @@ namespace Saxon.Lib;
 /// The deprecated <c>copyLocalData</c> and <c>getStreamingImplementation</c> (for Saxon-EE's
 /// streaming) aren't ported.
 /// </remarks>
-public abstract class ExtensionFunctionCall : ICallable
+internal abstract class ExtensionFunctionCall : ICallable
 {
     /// <summary>The function's definition, set when the call is made.</summary>
     public ExtensionFunctionDefinition? Definition { get; set; }

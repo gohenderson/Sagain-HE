@@ -15,7 +15,7 @@ namespace Saxon.Type;
 /// implemented by each class. The Java's <c>asChoiceItemType</c> is
 /// <see cref="ChoiceItemType.AsChoice"/>.
 /// </remarks>
-public interface IItemType
+internal interface IItemType
 {
     /// <summary>The genre of the items the type matches.</summary>
     Genre Genre { get; }

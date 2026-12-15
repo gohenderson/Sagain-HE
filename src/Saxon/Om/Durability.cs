@@ -7,7 +7,7 @@
 namespace Saxon.Om;
 
 /// <summary>How long a node is expected to last, as a hint for caching. (Java <c>Durability</c>.)</summary>
-public enum Durability
+internal enum Durability
 {
     /// <summary>A node in a tree that lasts, such as a source document.</summary>
     Lasting,

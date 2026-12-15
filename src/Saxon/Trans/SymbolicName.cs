@@ -13,7 +13,7 @@ namespace Saxon.Trans;
 /// <see cref="StandardNames"/> fingerprint such as <see cref="StandardNames.XslFunction"/>, and
 /// its name.
 /// </summary>
-public class SymbolicName : IEquatable<SymbolicName>
+internal class SymbolicName : IEquatable<SymbolicName>
 {
     /// <summary>Creates a symbolic name.</summary>
     /// <param name="kind">The kind of component, a <see cref="StandardNames"/> fingerprint.</param>

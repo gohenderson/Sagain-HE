@@ -10,7 +10,7 @@ namespace Saxon.Om;
 /// An iterator that keeps track of the focus: the current item and its position, as XPath's
 /// <c>.</c>, <c>position()</c> and <c>last()</c> see them. (Java <c>FocusIterator</c>.)
 /// </summary>
-public interface IFocusIterator : ISequenceIterator
+internal interface IFocusIterator : ISequenceIterator
 {
     /// <summary>
     /// The item the last call of <see cref="ISequenceIterator.Next"/> returned: null before the

@@ -19,7 +19,7 @@ namespace Saxon.Type;
 /// without converting it.
 /// </summary>
 #pragma warning disable CA1034 // Nested types keep Java's structure: StringConverter.StringToDecimal and so on.
-public abstract class StringConverter : Converter
+internal abstract class StringConverter : Converter
 {
     /// <summary>Creates a string converter.</summary>
     protected StringConverter()

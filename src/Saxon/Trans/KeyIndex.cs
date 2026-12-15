@@ -24,7 +24,7 @@ namespace Saxon.Trans;
 /// An entry holds a single node or a list of them, as in the Java. Range keys aren't supported on
 /// .NET (as in SaxonCS), so the map is always a hash map.
 /// </remarks>
-public class KeyIndex
+internal class KeyIndex
 {
     /// <summary>The state of an index (Java <c>Status</c>, the name of the property here).</summary>
     public enum IndexStatus

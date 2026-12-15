@@ -11,7 +11,7 @@ using Saxon.Style;
 namespace Saxon.Trans.Packages;
 
 /// <summary>A package's name and version.</summary>
-public sealed class VersionedPackageName : IEquatable<VersionedPackageName>
+internal sealed class VersionedPackageName : IEquatable<VersionedPackageName>
 {
     /// <summary>Makes the name.</summary>
     /// <param name="packageName">The package's name (a URI).</param>

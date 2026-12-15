@@ -11,7 +11,7 @@ using Saxon.Str;
 namespace Saxon.Type;
 
 /// <summary>A simple type: atomic, list or union.</summary>
-public interface ISimpleType : ISchemaType, IHyperType
+internal interface ISimpleType : ISchemaType, IHyperType
 {
     /// <summary>Whether this is a list type.</summary>
     bool IsListType { get; }

@@ -10,7 +10,7 @@ namespace Saxon.Type;
 /// How two types (or two tests) relate: the same, one containing the other, overlapping, or
 /// disjoint. (Java <c>Affinity</c>.)
 /// </summary>
-public enum Affinity
+internal enum Affinity
 {
     /// <summary>The two match exactly the same things.</summary>
     SameType,

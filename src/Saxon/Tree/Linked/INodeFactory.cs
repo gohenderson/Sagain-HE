@@ -16,7 +16,7 @@ namespace Saxon.Tree.Linked;
 /// Makes the element and text nodes of a linked tree for <see cref="LinkedTreeBuilder"/>: the
 /// stylesheet compiler supplies one that makes a class for each XSLT element. (Java <c>NodeFactory</c>.)
 /// </summary>
-public interface INodeFactory
+internal interface INodeFactory
 {
     /// <summary>Makes an element node.</summary>
     /// <param name="parent">The parent node.</param>

@@ -10,7 +10,7 @@ namespace Saxon.Expr.Flwor;
 /// A stream of tuples, pulled one at a time: each call of <see cref="NextTuple"/> sets the
 /// variables of the next tuple in the context's stack frame.
 /// </summary>
-public abstract class TuplePull
+internal abstract class TuplePull
 {
     /// <summary>Moves to the next tuple, setting its variables.</summary>
     /// <param name="context">The dynamic context.</param>

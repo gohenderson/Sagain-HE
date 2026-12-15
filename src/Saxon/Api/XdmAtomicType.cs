@@ -117,7 +117,7 @@ public sealed class XdmAtomicType : XdmItemType
         new((Type.BuiltInAtomicType)type.underlyingType, conversionRules);
 
     /// <inheritdoc/>
-    public override ConversionRules ConversionRules => _conversionRules;
+    internal override ConversionRules ConversionRules => _conversionRules;
 
     /// <inheritdoc/>
     public override bool Matches(XdmItem item) =>

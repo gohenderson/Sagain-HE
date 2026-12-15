@@ -8,7 +8,7 @@
 namespace Saxon.Lib;
 
 /// <summary>Where a feature is set in a configuration file, if it can be. (Java <c>FeatureConfig</c>.)</summary>
-public sealed class FeatureConfig
+internal sealed class FeatureConfig
 {
     /// <summary>A feature that can't be set in a configuration file.</summary>
     public FeatureConfig()

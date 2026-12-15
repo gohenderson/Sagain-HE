@@ -14,7 +14,7 @@ namespace Saxon.Lib;
 /// </summary>
 /// <remarks>.NET Framework has no default interface methods, so Java's default
 /// <c>isEqualToEmpty</c> is implemented by each class.</remarks>
-public interface IStringCollator
+internal interface IStringCollator
 {
     /// <summary>The collation URI.</summary>
     string CollationUri { get; }

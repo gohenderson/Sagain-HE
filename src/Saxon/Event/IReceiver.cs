@@ -31,7 +31,7 @@ namespace Saxon.Event;
 /// (.NET Framework can't run default interface methods).
 /// </para>
 /// </remarks>
-public interface IReceiver
+internal interface IReceiver
 {
     /// <summary>The pipeline this receiver belongs to.</summary>
     PipelineConfiguration PipelineConfiguration { get; set; }

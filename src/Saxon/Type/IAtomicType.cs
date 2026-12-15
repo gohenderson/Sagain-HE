@@ -18,7 +18,7 @@ namespace Saxon.Type;
 /// class. Members that two parent interfaces both declare are declared again here, as the
 /// Java does, so that they aren't ambiguous.
 /// </remarks>
-public interface IAtomicType : ISimpleType, IPlainType, ICastingTarget, IAtomicMetadata
+internal interface IAtomicType : ISimpleType, IPlainType, ICastingTarget, IAtomicMetadata
 {
     /// <summary>Whether this is an atomic type (it is).</summary>
     new bool IsAtomicType { get; }

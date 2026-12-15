@@ -31,7 +31,7 @@ namespace Saxon.Trans;
 /// left before applying templates, and raises SXLM0001 when there isn't (.NET can't catch a
 /// stack overflow).
 /// </remarks>
-public abstract class Mode : Actor
+internal abstract class Mode : Actor
 {
     /// <summary>The name of <c>#all</c>, which isn't a real mode.</summary>
     public static readonly StructuredQName OmniModeName = new("saxon", NamespaceUri.Saxon, "_omniMode");

@@ -10,7 +10,7 @@ namespace Saxon.Trans.Rules;
 /// The state of a search for the rule that matches an item, which can save work across the
 /// rules of a chain. Saxon-HE keeps no state: every rule's preconditions hold.
 /// </summary>
-public class RuleSearchState
+internal class RuleSearchState
 {
     /// <summary>The instance.</summary>
     public static RuleSearchState Instance { get; } = new();

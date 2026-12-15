@@ -21,7 +21,7 @@ namespace Saxon.Trace;
 /// One entry in the context stack, as <see cref="IXPathContext.IterateStackFrames"/> returns
 /// them: what was being evaluated, where, and with what context item.
 /// </summary>
-public abstract class ContextStackFrame
+internal abstract class ContextStackFrame
 {
     /// <summary>The dynamic context of this frame.</summary>
     public IXPathContext? Context { get; set; }

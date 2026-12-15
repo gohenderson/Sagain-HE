@@ -13,7 +13,7 @@ namespace Saxon.Event;
 /// of a given kind, so the caller can find the node it has just made. (Java
 /// <c>BuilderMonitor</c>.)
 /// </summary>
-public abstract class BuilderMonitor : ProxyReceiver
+internal abstract class BuilderMonitor : ProxyReceiver
 {
     /// <summary>A monitor in front of a builder.</summary>
     /// <param name="next">The builder.</param>

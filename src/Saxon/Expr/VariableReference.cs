@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// <remarks>
 /// Not ported yet: push evaluation.
 /// </remarks>
-public abstract class VariableReference : Expression, IBindingReference
+internal abstract class VariableReference : Expression, IBindingReference
 {
     /// <summary>The binding: null until fixed up, and again once the reference is replaced by a literal.</summary>
     private IBinding? _binding;

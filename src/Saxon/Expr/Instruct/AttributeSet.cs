@@ -16,7 +16,7 @@ namespace Saxon.Expr.Instruct;
 /// The compiled form of the like-named <c>xsl:attribute-set</c> declarations of a package: a
 /// component whose body is a sequence of attribute instructions.
 /// </summary>
-public class AttributeSet : Actor
+internal class AttributeSet : Actor
 {
     private StructuredQName? _attributeSetName;
 

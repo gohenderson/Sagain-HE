@@ -14,7 +14,7 @@ namespace Saxon.Value;
 
 /// <summary>An xs:QName value.</summary>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]
-public class QNameValue : QualifiedNameValue
+internal class QNameValue : QualifiedNameValue
 {
     /// <summary>A QName value of the given type.</summary>
     public QNameValue(StructuredQName qName, IAtomicMetadata metadata)

@@ -81,7 +81,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
     }
 
     /// <summary>The controller of the transformation: <see cref="AbstractXsltTransformer.UnderlyingController"/>.</summary>
-    public XsltController GetUnderlyingController => UnderlyingController;
+    internal XsltController GetUnderlyingController => UnderlyingController;
 
     /// <summary>Sets the stylesheet parameters (<c>xsl:param</c> at the top level).</summary>
     /// <param name="parameters">The values, by name.</param>
@@ -555,7 +555,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
     {
         private SequenceNormalizerWithSpaceSeparator? _receiver;
 
-        public override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
+        internal override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
         {
             var rt = owner.GetReceivingTransformer(owner._controller, owner._globalParameterSet, finalDestination);
             return _receiver = new SequenceNormalizerWithSpaceSeparator(rt);

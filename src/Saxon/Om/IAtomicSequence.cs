@@ -14,7 +14,7 @@ namespace Saxon.Om;
 /// A sequence of atomic values, which can be enumerated as <see cref="AtomicValue"/>s. (Java
 /// <c>AtomicSequence</c>.)
 /// </summary>
-public interface IAtomicSequence : IGroundedValue, IEnumerable<AtomicValue>
+internal interface IAtomicSequence : IGroundedValue, IEnumerable<AtomicValue>
 {
     /// <summary>The first value, or null if the sequence is empty.</summary>
     new AtomicValue? Head();

@@ -14,7 +14,7 @@ namespace Saxon.Lib;
 /// Formats numbers, and names months and days, for one language: used by
 /// <c>format-integer()</c>, <c>xsl:number</c> and the date formatting functions.
 /// </summary>
-public interface INumberer
+internal interface INumberer
 {
     /// <summary>The country, or null.</summary>
     string? Country { get; set; }

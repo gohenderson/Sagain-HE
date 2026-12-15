@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// cases for XSLT's <c>regex-group</c> and <c>current-merge-*</c> functions, XQuery Update's
 /// <c>put</c> and <c>map:entry</c> in streaming, none of which are ported.
 /// </remarks>
-public class SystemFunctionCall : StaticFunctionCall, INegatable
+internal class SystemFunctionCall : StaticFunctionCall, INegatable
 {
     /// <summary>Creates the call.</summary>
     /// <param name="target">The function.</param>

@@ -36,7 +36,7 @@ namespace Saxon.Query;
 /// it lists the slots of the query body's stack frame, which hold its local variables (the
 /// external variables are global variables).
 /// </remarks>
-public class XQueryExpression : ILocation, Trace.ITraceableComponent
+internal class XQueryExpression : ILocation, Trace.ITraceableComponent
 {
     private readonly object _lock = new();
     private readonly Executable _executable;

@@ -188,26 +188,59 @@ get the net48 build, so they need none of net462's extra packages.
 
 ## Public API
 
-The supported API is `Saxon.Api` (`Saxon.Api.Push`, `Saxon.Api.Streams`), the port of the
-Java's s9api, as SaxonCS's is. Everything else is the engine: in the Java it's public, as Java
-has no assembly-level access, but in the port it's `internal`, except for the types the
-signatures of `Saxon.Api` use, which have to be public with it. Those are the extension points
-(`Saxon.Lib`'s resolvers, error reporters, trace listeners and `Source`), the types the
-`Underlying…` and `Implementation` properties give (as in s9api: `Configuration`,
-`XsltController`, `PreparedStylesheet` and so on), and every type their own public members use
-in turn. That's 462 of the 1,499 top-level types that were public before; the other 1,037 (and
-11 nested elaborators whose base is now internal) are `internal`.
+The public API is `Saxon.Api` (`Saxon.Api.Push`, `Saxon.Api.Streams`), the port of the Java's
+s9api in SaxonCS's shape, and five types its signatures use: `Saxon.Lib.Source` and
+`StreamSource` (an input to parse or transform), `Saxon.Lib.Logger` (where `trace()` output
+goes), and `Saxon.Numerics.BigDecimal` with its `RoundingMode` (an `xs:decimal` of any size).
+That's 101 types and 1,873 members. Everything else is the engine: in the Java it's public, as
+Java has no assembly-level access, but in the port it's `internal`, so that a later version of
+Saxon can be ported, whatever it does to the engine's classes, without breaking a user's build.
+
+The engine's types hang together (a receiver has a pipeline configuration, which has a
+`Configuration`, which has everything), so a single public member that gives or takes one of
+them makes some 390 of them public, which is what the first version of this rule did (462
+top-level types). So no public member does:
+
+- The ways into the engine that s9api and SaxonCS have are `internal`: the `Underlying…` and
+  `Implementation` properties, `XdmValue.Wrap` and `Unwrap`, `XdmItem.WrapItem`, the
+  constructors that take the engine's values (`XdmNode(INodeInfo)`, `Processor(Configuration)`
+  and the like), `QName`'s `StructuredQName` and `NamespaceUri` (its `Uri` is a string), and
+  `XdmItem.UnicodeStringValue`.
+- `IDestination` hasn't the Java's `getReceiver`: that's `IReceiverDestination`, internal, which
+  every destination of the library implements, and `AbstractDestination`'s constructor is
+  `private protected`. So an application can't write a destination of its own kind over the
+  engine's receivers, and one that implements `IDestination` itself is refused
+  (`ArgumentException`); `XmlWriterDestination` sends a result to any `XmlWriter` instead. The
+  destinations themselves (`Serializer`, `XdmDestination` and so on) can still be derived from.
+- Where a member has an s9api shape over `Saxon.Lib` and a SaxonCS shape over `Saxon.Api`, the
+  SaxonCS one is the public one: the `ResourceResolver`, `XQueryResolver`, `CollectionFinder`,
+  `ErrorReporter` and `ResultDocumentHandler` delegates, `Saxon.Api.ExtensionFunctionDefinition`
+  and `IExtensionFunction`, `Saxon.Api.Feature` and `FeatureKeys`, `Error` and `Location`, and
+  `Serializer`'s properties and character maps by `QName`. Their s9api twins are `internal`:
+  the `ResourceResolver` (`IResourceResolver`), `UnparsedTextResolver` and `ModuleUriResolver`
+  properties, `SetErrorList` and `SetWarningHandler(IErrorReporter)`,
+  `RegisterExtensionFunction(Lib.ExtensionFunctionDefinition)`,
+  `RegisterCollection(string, IResourceCollection)`, `Feature<T>`, `OutputProperties`,
+  `Serializer.SetCharacterMap(CharacterMapIndex)`, `XsltPackage.PackageVersion` (`Version` is
+  the string), and `IXmlProcessingError` and `ILocation` themselves.
+- Two things have no public form at all: a trace listener (`TraceListener` on a transformer or
+  query evaluator; `sagain`'s `-T` and `-TP` still trace), and a configuration feature whose
+  value is an object of the engine's (or the name of a class to load that implements one of
+  its interfaces).
 
 - Saxon.Tests, the conformance drivers (Saxon.Qt3, Saxon.Xslt30) and the command line tool
   (`sagain`) see the internals (`InternalsVisibleTo`). The benchmarks use only the public API.
 - The public API is checked at build time by `Microsoft.CodeAnalysis.PublicApiAnalyzers`: a
   public member added (RS0016) or removed (RS0017) fails the build until
   `src/Saxon/PublicAPI.Unshipped.txt` says so (BUILDING.md). A release moves the unshipped
-  lines to `PublicAPI.Shipped.txt` (RELEASING.md). The API is the same on every target.
-- `AbstractDestination`'s constructor is `protected`, as the Java's is public, so that a new
-  kind of destination can derive from it; the port's was `private protected`.
-- Making a type public again, when a user needs it, is an API addition: change `internal` to
-  `public`, and add the lines the analyzer asks for.
+  lines to `PublicAPI.Shipped.txt` (RELEASING.md). 13.1.0-alpha.1 shipped the first version of
+  the rule, engine types and all, so until the next release the unshipped file is mostly
+  `*REMOVED*` lines: what that alpha had and this API hasn't. The API is the same on every
+  target. `PublicApiTests` checks the rule itself: every public type is in `Saxon.Api` or is one
+  of the five above.
+- Making a member or a type public again, when a user needs it, is an API addition: change
+  `internal` to `public`, and add the lines the analyzer asks for. If its signature uses an
+  engine type, give it a `Saxon.Api` shape first, or that type and all it leads to come with it.
 
 ## Strings: code points, not UTF-16
 
@@ -2962,7 +2995,9 @@ Differences:
     `IEnumerable` and `Predicate<T>`; s9api's own (`Step<T>`, `XdmStream`) stay in
     `Saxon.Api.Streams`, and code that imports both namespaces names one of them in full.
   - SaxonCS's `Implementation` and `Unwrap()` give the port's own engine objects (`INodeInfo`,
-    `IGroundedValue`), as the `Underlying...` properties do.
+    `IGroundedValue`), as the `Underlying...` properties do. They're `internal`, with every
+    other member below that gives or takes an engine type ("Public API", above): the library's
+    own code, its tests and `sagain` use them.
 - Java types become .NET ones: `java.time` values are `DateTimeOffset` and `DateTime`,
   `java.net.URI` is `System.Uri`, `File` is `FileInfo`, `Writer` and `OutputStream` are
   `TextWriter` and `Stream`, `Properties` are `OutputProperties`, `Comparator<String>` is

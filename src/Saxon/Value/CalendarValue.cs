@@ -27,7 +27,7 @@ namespace Saxon.Value;
 /// <see cref="DateTimeValue"/> converts to and from <see cref="DateTimeOffset"/> and
 /// <see cref="DateTime"/> instead.</para>
 /// </remarks>
-public abstract class CalendarValue : AtomicValue, IAtomicMatchKey
+internal abstract class CalendarValue : AtomicValue, IAtomicMatchKey
 {
     /// <summary>The timezone of a value that has none. (Java <c>NO_TIMEZONE</c>.)</summary>
     public const int NoTimezone = int.MinValue;

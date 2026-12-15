@@ -25,7 +25,7 @@ public class TeeDestination : AbstractDestination
     }
 
     /// <inheritdoc/>
-    public override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties) =>
+    internal override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties) =>
         new TeeOutputter(_dest0.GetReceiver(pipe, properties), _dest1.GetReceiver(pipe, properties));
 
     /// <inheritdoc/>

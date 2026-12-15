@@ -10,7 +10,7 @@ namespace Saxon.Functions;
 /// How <c>fn:round</c> rounds (its <c>$mode</c> argument in XPath 4.0). Java
 /// <c>Round.RoundingRule</c>, a nested enum, here a top-level one.
 /// </summary>
-public enum RoundingRule
+internal enum RoundingRule
 {
     /// <summary>Toward negative infinity.</summary>
     Floor,

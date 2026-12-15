@@ -17,7 +17,7 @@ namespace Saxon.Str;
 /// crosses a segment boundary. Java's <c>close()</c>, which does nothing, and its diagnostic
 /// <c>showSegmentLengths()</c> aren't ported.
 /// </remarks>
-public sealed class LargeTextBuffer
+internal sealed class LargeTextBuffer
 {
     private const int Bits = 16;
     private const int SegLen = 1 << Bits;

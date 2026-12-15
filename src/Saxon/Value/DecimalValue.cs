@@ -13,7 +13,7 @@ namespace Saxon.Value;
 /// An xs:decimal. Decimals that are also integers are <see cref="IntegerValue"/>s; every other
 /// decimal is a <see cref="BigDecimalValue"/>.
 /// </summary>
-public abstract class DecimalValue : NumericValue
+internal abstract class DecimalValue : NumericValue
 {
     /// <summary>Creates a decimal with the given type.</summary>
     protected DecimalValue(IAtomicMetadata typeLabel)

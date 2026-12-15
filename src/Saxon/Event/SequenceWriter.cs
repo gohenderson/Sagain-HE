@@ -19,7 +19,7 @@ namespace Saxon.Event;
 /// A receiver that turns its input into items and hands each one to <see cref="Write"/>:
 /// tree events at the top level are built into a tree first.
 /// </summary>
-public abstract class SequenceWriter(PipelineConfiguration pipe) : SequenceReceiver(pipe)
+internal abstract class SequenceWriter(PipelineConfiguration pipe) : SequenceReceiver(pipe)
 {
     private Builder? _builder;
     private int _level;

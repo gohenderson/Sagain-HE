@@ -11,7 +11,7 @@ using Saxon.Value;
 namespace Saxon.Type;
 
 /// <summary>The item type <c>function(*)</c>, which every function item (maps and arrays too) matches.</summary>
-public class AnyFunctionType : IFunctionItemType, IItemTypeWithSequenceTypeCache
+internal class AnyFunctionType : IFunctionItemType, IItemTypeWithSequenceTypeCache
 {
     private readonly SequenceTypeCache _cache;
 

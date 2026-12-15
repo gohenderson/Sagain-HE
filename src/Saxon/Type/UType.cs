@@ -19,7 +19,7 @@ namespace Saxon.Type;
 /// The Java compares UTypes with <c>==</c> in a few
 /// places, which is object identity there; here <c>==</c> compares the bits.
 /// </remarks>
-public sealed class UType : IEquatable<UType>
+internal sealed class UType : IEquatable<UType>
 {
     private readonly int _bits;
 

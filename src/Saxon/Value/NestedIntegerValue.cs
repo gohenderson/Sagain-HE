@@ -17,7 +17,7 @@ namespace Saxon.Value;
 /// <remarks>The Java's <c>ONE</c> and <c>TWO</c> are mutable static fields; here they are
 /// read-only properties. The Java's constructor from a string drops what it parses, leaving an
 /// unusable value (SAXON-BUGS.md); here <see cref="Parse"/> is the only way from a string.</remarks>
-public sealed class NestedIntegerValue : IComparable<NestedIntegerValue>, IEquatable<NestedIntegerValue>
+internal sealed class NestedIntegerValue : IComparable<NestedIntegerValue>, IEquatable<NestedIntegerValue>
 {
     private readonly int[] _value;
 

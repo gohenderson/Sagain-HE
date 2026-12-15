@@ -7,7 +7,7 @@
 namespace Saxon.Expr;
 
 /// <summary>A binding of a local variable, which has a slot in the stack frame.</summary>
-public interface ILocalBinding : IBinding
+internal interface ILocalBinding : IBinding
 {
     /// <summary>The variable's slot number.</summary>
     int LocalSlotNumber { get; }

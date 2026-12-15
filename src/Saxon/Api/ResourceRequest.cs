@@ -48,7 +48,7 @@ public class ResourceRequest
     }
 
     /// <summary>The underlying request.</summary>
-    public Lib.ResourceRequest Implementation { get; }
+    internal Lib.ResourceRequest Implementation { get; }
 
     /// <summary>The absolute URI of the resource, or null if it couldn't be made absolute.</summary>
     public Uri? Uri

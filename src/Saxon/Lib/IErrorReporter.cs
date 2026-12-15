@@ -12,7 +12,7 @@ namespace Saxon.Lib;
 /// Receives the errors and warnings found while compiling or running a stylesheet or query.
 /// (Java <c>ErrorReporter</c>.)
 /// </summary>
-public interface IErrorReporter
+internal interface IErrorReporter
 {
     /// <summary>
     /// Reports an error or warning. Setting the error's

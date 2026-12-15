@@ -10,7 +10,7 @@ using Saxon.Om;
 namespace Saxon.Trans;
 
 /// <summary>The decimal formats of a stylesheet, query or XPath static context: the default one and the named ones.</summary>
-public class DecimalFormatManager
+internal class DecimalFormatManager
 {
     private readonly Dictionary<StructuredQName, DecimalSymbols> _formatTable = new(10);
     private readonly HostLanguage _language;

@@ -9,7 +9,7 @@ namespace Saxon.Om;
 /// <summary>
 /// Resolves namespace prefixes to namespace URIs. (Java <c>NamespaceResolver</c>.)
 /// </summary>
-public interface INamespaceResolver
+internal interface INamespaceResolver
 {
     /// <summary>
     /// The namespace URI bound to a prefix, or null if it isn't bound. The empty prefix gives

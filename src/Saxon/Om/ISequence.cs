@@ -17,7 +17,7 @@ namespace Saxon.Om;
 /// Framework has no default interface methods, so the Java's defaults for
 /// <see cref="Materialize"/> and <see cref="MakeRepeatable"/> are implemented by each class.
 /// </remarks>
-public interface ISequence
+internal interface ISequence
 {
     /// <summary>The first item of the sequence, or null if it's empty.</summary>
     /// <exception cref="Trans.XPathException">Evaluating the sequence failed.</exception>

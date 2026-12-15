@@ -72,6 +72,11 @@ dotnet_diagnostic.CA2249.severity = none
 # ... nor for generic overloads that only .NET 5 and later have (Enum.GetValues<TEnum>).
 dotnet_diagnostic.CA2263.severity = none
 
+# The public API (ARCHITECTURE.md, "Public API"): the constructors of XdmItem and
+# AbstractDestination take the engine's types, so they're internal, and the classes derived from
+# them (XdmAtomicValue, XdmMap, Serializer ...) can still be derived from, as in the Java.
+dotnet_diagnostic.RS0022.severity = none
+
 # Tests: public test classes (CA1515) and array arguments (CA1861) are xUnit's way.
 [tests/**.cs]
 dotnet_diagnostic.CA1515.severity = none

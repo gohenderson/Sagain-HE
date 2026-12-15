@@ -20,7 +20,7 @@ namespace Saxon.Api;
 /// then transform; it is also a destination, which transforms the document sent to it.
 /// Make one with <see cref="XsltExecutable.Load"/>. (Java <c>XsltTransformer</c>.)
 /// </summary>
-public class XsltTransformer : AbstractXsltTransformer, IDestination
+public class XsltTransformer : AbstractXsltTransformer, IReceiverDestination
 {
     private GlobalParameterSet _parameters = new();
     private Source? _initialSource;
@@ -139,7 +139,7 @@ public class XsltTransformer : AbstractXsltTransformer, IDestination
     }
 
     /// <summary>The controller of the transformation: <see cref="AbstractXsltTransformer.UnderlyingController"/>.</summary>
-    public XsltController Implementation => UnderlyingController;
+    internal XsltController Implementation => UnderlyingController;
 
     /// <summary>The transformer as a destination, which transforms what it is sent.</summary>
     public IDestination UnderlyingDestination => this;
@@ -246,7 +246,7 @@ public class XsltTransformer : AbstractXsltTransformer, IDestination
     /// <param name="pipe">The pipeline configuration.</param>
     /// <param name="properties">Not used.</param>
     /// <exception cref="InvalidOperationException">There's no destination.</exception>
-    public IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
+    IReceiver IReceiverDestination.GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
     {
         var destination = Destination ?? throw new InvalidOperationException("No destination has been supplied");
         var rt = GetReceivingTransformer(_controller, _parameters, destination);

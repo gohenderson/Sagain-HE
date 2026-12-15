@@ -28,7 +28,7 @@ namespace Saxon.Value;
 /// <para>Not ported: <c>checkPermittedContents</c> (schema-aware content) and
 /// <c>checkValidInJavascript</c> (Saxon-JS).</para>
 /// </remarks>
-public abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, IIdentityComparable
+internal abstract class AtomicValue : IItem, IAtomicSequence, IConversionResult, IIdentityComparable
 {
     /// <summary>The value's type (Java <c>metadata</c>).</summary>
     protected IAtomicMetadata Metadata { get; }

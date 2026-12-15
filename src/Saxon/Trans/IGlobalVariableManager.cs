@@ -10,7 +10,7 @@ using Saxon.Expr.Instruct;
 namespace Saxon.Trans;
 
 /// <summary>Something that holds global variables, to which the optimizer can add new ones (for loop-lifted expressions).</summary>
-public interface IGlobalVariableManager
+internal interface IGlobalVariableManager
 {
     /// <summary>A global variable whose select expression is the same as an expression, or null.</summary>
     /// <param name="selectExpression">The expression.</param>
