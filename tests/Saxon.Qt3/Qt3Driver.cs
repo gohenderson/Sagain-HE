@@ -12,6 +12,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Saxon.Api;
+using Saxon.Conformance;
 using Saxon.Expr.Sort;
 using Saxon.Lib;
 using Saxon.Om;
@@ -25,42 +26,22 @@ using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Qt3;
 
-/// <summary>What a test case gave.</summary>
-internal enum Outcome
-{
-    Pass,
-    Fail,
-
-    /// <summary>The test case is for another language, version or optional feature.</summary>
-    NotApplicable,
-
-    /// <summary>The driver can't set up the test case's environment or check its result yet.</summary>
-    NotRun,
-}
-
-/// <summary>One test case's outcome, with why when it didn't pass.</summary>
-internal sealed record TestResult(string Name, Outcome Outcome, string Reason);
-
-/// <summary>A test set's outcomes.</summary>
-internal sealed record TestSetResult(string Name, IReadOnlyList<TestResult> Results)
-{
-    public int Count(Outcome outcome) => Results.Count(r => r.Outcome == outcome);
-}
-
 /// <summary>Runs QT3 test sets through the port's XPath or XQuery API.</summary>
 internal sealed class Qt3Driver
 {
     private static readonly XNamespace Fots = "http://www.w3.org/2010/09/qt-fots-catalog";
 
-    // Optional features Saxon-HE doesn't have (catalog-schema.html, "feature").
+    // Optional features Saxon-HE doesn't have (catalog-schema.html, "feature"): schema
+    // awareness and static typing, XPath 1.0 compatibility mode, fn:load-xquery-module (Saxon-EE),
+    // the UCA fallback and non-code-point collations the catalogue means, fn:format-integer's CLDR
+    // formats, and resources over HTTP (the port reads only file: URIs by default: SECURITY.md).
+    // Everything else Saxon-HE has, so its tests run: the namespace axis, module import,
+    // serialization, DTD infosets, Olson timezones and collections.
     private static readonly HashSet<string> UnsupportedFeatures = new(StringComparer.Ordinal)
     {
         "schemaImport", "schemaValidation", "schemaAware", "staticTyping", "typedData",
-        "xpath-1.0-compatibility", "namespace-axis",
-        "fn-load-xquery-module", "infoset-dtd", "advanced-uca-fallback", "non_empty_sequence_collection",
-        "non_unicode_codepoint_collation", "remote_http", "olson-timezone", "fn-format-integer-CLDR",
-        "simple-uca-fallback", "moduleImport", "serialization", "collection-stability",
-        "directory-as-collection-uri",
+        "xpath-1.0-compatibility", "fn-load-xquery-module", "advanced-uca-fallback",
+        "non_unicode_codepoint_collation", "remote_http", "fn-format-integer-CLDR", "simple-uca-fallback",
     };
 
     private readonly string _suite;
@@ -91,25 +72,26 @@ internal sealed class Qt3Driver
         }
     }
 
-    /// <summary>Runs the named test sets (a trailing * matches a prefix), or all with none named.</summary>
-    public IReadOnlyList<TestSetResult> Run(IReadOnlyCollection<string> names)
+    /// <summary>The test cases of the named test sets (a trailing * matches a prefix), or of all with none named.</summary>
+    public IEnumerable<PlannedTest> Plan(IReadOnlyCollection<string> names)
     {
-        var results = new List<TestSetResult>();
         foreach (var setRef in _catalog.Elements(Fots + "test-set"))
         {
             var name = (string)setRef.Attribute("name")!;
             if (names.Count == 0 || names.Any(n => Matches(n, name)))
             {
-                results.Add(RunTestSet(name, Path.Combine(_suite, (string)setRef.Attribute("file")!)));
+                foreach (var test in PlanTestSet(name, Path.Combine(_suite, (string)setRef.Attribute("file")!)))
+                {
+                    yield return test;
+                }
             }
         }
-        return results;
     }
 
     private static bool Matches(string pattern, string name) =>
         pattern.EndsWith('*') ? name.StartsWith(pattern[..^1], StringComparison.Ordinal) : pattern == name;
 
-    private TestSetResult RunTestSet(string name, string file)
+    private IEnumerable<PlannedTest> PlanTestSet(string name, string file)
     {
         // An expected string may be whitespace; an assertion's file is relative to the set's.
         var set = XDocument.Load(file, LoadOptions.PreserveWhitespace | LoadOptions.SetBaseUri).Root!;
@@ -118,19 +100,14 @@ internal sealed class Qt3Driver
             .Where(e => e.Attribute("name") is not null)
             .ToDictionary(e => (string)e.Attribute("name")!, e => (Env: e, Dir: dir));
         var setDependencies = set.Elements(Fots + "dependency").ToList();
-        var results = new List<TestResult>();
         foreach (var tc in set.Elements(Fots + "test-case"))
         {
             var tcName = (string)tc.Attribute("name")!;
             var why = NotApplicable(setDependencies.Concat(tc.Elements(Fots + "dependency")), _xquery);
-            if (why is not null)
-            {
-                results.Add(new TestResult(tcName, Outcome.NotApplicable, why));
-                continue;
-            }
-            results.Add(RunTestCase(tc, tcName, file, localEnvironments));
+            yield return why is not null
+                ? PlannedTest.Skipped(name, tcName, Outcome.NotApplicable, why)
+                : PlannedTest.ToRun(name, tcName, () => RunTestCase(tc, tcName, file, localEnvironments));
         }
-        return new TestSetResult(name, results);
     }
 
     // Whether the dependencies leave the test case out of Saxon-HE's XPath 3.1 (or XQuery 3.1), and why.
@@ -170,8 +147,14 @@ internal sealed class Qt3Driver
                         return "xsd-version " + value;
                     }
                     break;
+                case "language" or "default-language" when value == "en" && satisfied:
+                    // Saxon-HE has English (its only numberer and the default language).
+                    break;
+                case "unicode-normalization-form" when value is "NFC" or "NFD" or "NFKC" or "NFKD" && satisfied:
+                    // Saxon has the four (not FULLY-NORMALIZED).
+                    break;
                 default:
-                    // Languages, calendars, Unicode versions and the like: not checked yet.
+                    // Other languages, calendars, Unicode versions and the like: not checked yet.
                     return type + " " + value;
             }
         }
@@ -281,7 +264,7 @@ internal sealed class Qt3Driver
         }
         catch (XPathException e)
         {
-            return new Actual([], e.ErrorCodeQName?.LocalPart ?? "(no code)", e.Message);
+            return new Actual([], ErrorCodes.Name(e.ErrorCodeQName), e.Message);
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
@@ -330,12 +313,12 @@ internal sealed class Qt3Driver
         }
         catch (XPathException e)
         {
-            return new Actual([], e.ErrorCodeQName?.LocalPart ?? "(no code)", e.Message);
+            return new Actual([], ErrorCodes.Name(e.ErrorCodeQName), e.Message);
         }
         catch (SaxonApiException e)
         {
             // The serializer's errors (an unknown encoding or normalization form).
-            return new Actual([], e.ErrorCode?.LocalName ?? "(no code)", e.Message);
+            return new Actual([], ErrorCodes.Name(e.ErrorCode), e.Message);
         }
         catch (DriverException)
         {
@@ -371,8 +354,9 @@ internal sealed class Qt3Driver
             {
                 return (false, "expected error " + code + ", got " + actual.Describe());
             }
-            // As Saxonica's driver, a different error code still passes.
-            return (true, actual.ErrorCode == code || code == "*" ? "" : "error " + actual.ErrorCode + ", expected " + code);
+            // Unlike Saxonica's driver, a different error code fails: the code is part of
+            // Saxon's behaviour, which the port keeps (an any-of may allow several).
+            return ErrorCodes.Matches(code, actual.ErrorCode) ? (true, "") : (false, "error " + actual.ErrorCode + ", expected " + code);
         }
         switch (kind)
         {
@@ -410,10 +394,10 @@ internal sealed class Qt3Driver
         }
         if (kind == "assert-serialization-error" && actual.ErrorCode is not null)
         {
-            // The query failed before serializing (as with a bad serialization option): like
-            // an expected error, a different code still passes.
+            // The query failed before serializing (as with a bad serialization option): as
+            // with an expected error, the code must be the one expected.
             var code = (string)assertion.Attribute("code")!;
-            return (true, actual.ErrorCode == code ? "" : "error " + actual.ErrorCode + ", expected " + code);
+            return ErrorCodes.Matches(code, actual.ErrorCode) ? (true, "") : (false, "error " + actual.ErrorCode + ", expected " + code);
         }
         if (actual.Message is not null)
         {
@@ -619,9 +603,6 @@ internal sealed class Qt3Driver
         }
     }
 }
-
-/// <summary>The driver can't run a test case yet; the message says what it lacks.</summary>
-internal sealed class DriverException(string message) : Exception(message);
 
 /// <summary>A test case's environment: context item, namespaces, variables and base URI.</summary>
 internal sealed class TestEnvironment

@@ -233,13 +233,18 @@ jobs:
         env:
           SaxonLibraryTargets: net10.0
 
-      # Reports the counts in the job summary; failing tests don't fail the job yet (most are
-      # parts still to be ported).
+      # Reports the counts in the job summary, and fails when the failures aren't exactly the
+      # known ones (tests/Saxon.Qt3/expected-failures-*.txt): a new failure is a regression, and
+      # a listed test that passes should come off the list. bash's pipefail keeps the driver's
+      # exit code through tee.
       - name: Run QT3
-        run: dotnet tests/Saxon.Qt3/bin/Release/net10.0/Saxon.Qt3.dll qt3tests --failures --summary "$GITHUB_STEP_SUMMARY" | tee qt3-results.txt
+        shell: bash
+        run: dotnet tests/Saxon.Qt3/bin/Release/net10.0/Saxon.Qt3.dll qt3tests --failures --summary "$GITHUB_STEP_SUMMARY" --expected-failures tests/Saxon.Qt3/expected-failures-xpath.txt | tee qt3-results.txt
 
       - name: Run QT3 (XQuery)
-        run: dotnet tests/Saxon.Qt3/bin/Release/net10.0/Saxon.Qt3.dll qt3tests --xquery --failures --summary "$GITHUB_STEP_SUMMARY" | tee qt3-xquery-results.txt
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: dotnet tests/Saxon.Qt3/bin/Release/net10.0/Saxon.Qt3.dll qt3tests --xquery --failures --summary "$GITHUB_STEP_SUMMARY" --expected-failures tests/Saxon.Qt3/expected-failures-xquery.txt | tee qt3-xquery-results.txt
 
       - name: Upload the results
         if: always()
@@ -283,10 +288,11 @@ jobs:
         env:
           SaxonLibraryTargets: net10.0
 
-      # Reports the counts in the job summary; failing tests don't fail the job yet (most are
-      # parts still to be ported).
+      # Reports the counts in the job summary, and fails when the failures aren't exactly the
+      # known ones (tests/Saxon.Xslt30/expected-failures.txt), as the QT3 job does.
       - name: Run the XSLT 3.0 tests
-        run: dotnet tests/Saxon.Xslt30/bin/Release/net10.0/Saxon.Xslt30.dll xslt30-test --failures --summary "$GITHUB_STEP_SUMMARY" | tee xslt30-results.txt
+        shell: bash
+        run: dotnet tests/Saxon.Xslt30/bin/Release/net10.0/Saxon.Xslt30.dll xslt30-test --failures --summary "$GITHUB_STEP_SUMMARY" --expected-failures tests/Saxon.Xslt30/expected-failures.txt | tee xslt30-results.txt
 
       - name: Upload the results
         if: always()

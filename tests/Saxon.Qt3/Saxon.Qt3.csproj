@@ -10,5 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Saxon/Saxon.csproj" />
+    <!-- What the two conformance drivers share: the command line, workers and known failures. -->
+    <Compile Include="../Conformance/*.cs" LinkBase="Conformance" />
   </ItemGroup>
 </Project>

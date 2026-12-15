@@ -1,0 +1,83 @@
+# The test cases known to fail in the XSLT 3.0 test suite, which CI's conformance job accepts
+# (Saxon.Conformance.ExpectedFailures, TESTING.md "Conformance"): one "test-set/test-case" per
+# line, "#" to the end of a line is a comment. Any other failure fails the job, and so does a
+# test case listed here that passes (take it off the list). Each group says why its tests fail.
+
+# Saxon-HE's own results: the Java (net.sf.saxon.Transform) gives the same (TESTING.md, "XSLT 3.0").
+static/static-032
+for-each-group/for-each-group-068
+number/number-2506
+sort/sort-079
+docbook/docbook-001
+
+# Port defects (the review of 15 December 2026, M2): an XmlReader doesn't report unparsed
+# entities, so unparsed-entity-uri() and unparsed-entity-public-id() give "" (ARCHITECTURE.md).
+unparsed-entity-uri/unparsed-entity-01
+unparsed-entity-uri/unparsed-entity-02
+unparsed-entity-uri/unparsed-entity-03
+unparsed-entity-uri/unparsed-entity-04
+unparsed-entity-uri/unparsed-entity-05
+unparsed-entity-uri/unparsed-entity-06
+unparsed-entity-uri/unparsed-entity-07
+unparsed-entity-uri/unparsed-entity-08
+unparsed-entity-uri/unparsed-entity-09
+unparsed-entity-uri/unparsed-entity-10
+unparsed-entity-uri/unparsed-entity-50
+
+# Port defects (the review, M3): base-uri() of an element in an external entity loses the
+# entity's own base URI (ARCHITECTURE.md, the tiny tree).
+base-uri/base-uri-051
+base-uri/base-uri-051a
+base-uri/base-uri-051b
+
+# A different error code, not yet compared with the Java (they need parameters, packages or a
+# global context item set up as the driver does).
+as/as-1602
+global-context-item/glob-cxt-item-002
+package/package-022err
+variable/variable-0115
+sequence/sequence-0132
+
+# A port defect found by running the dtd tests: whitespace in element-only content (which a DTD
+# makes ignorable) is kept, where the Java drops it, so the numbering output has extra spaces.
+number/number-4501
+
+# A different error code from the one expected, and the same first error as Saxon-HE 13.1 on
+# the JVM (net.sf.saxon.Transform on the same stylesheet). These passed before the driver
+# compared codes.
+static/static-017
+validation/validation-0104
+accept/accept-915
+expose/expose-904
+expose/expose-909
+expose/expose-910
+expose/expose-911
+expose/expose-912b
+expose/expose-913
+expose/expose-917
+expose/expose-927
+function/function-1018
+function/function-2105
+package/package-021err
+package/package-914b
+package/package-914c
+package/package-200
+extension-functions/extension-functions-0105
+json-to-xml/json-to-xml-typed-010
+key/key-092
+iterate/iterate-006
+iterate/iterate-023
+iterate/iterate-024
+collations/collations-1006
+error/error-0044a
+error/error-0044aa
+error/error-0044ac
+error/error-0170b
+error/error-0190b
+error/error-0550a
+error/error-0550b
+error/error-0550e
+error/error-0550f
+error/error-1660b
+error/error-1660c
+error/error-1660e

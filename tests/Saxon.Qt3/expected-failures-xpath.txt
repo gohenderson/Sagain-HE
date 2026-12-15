@@ -1,0 +1,61 @@
+# The test cases known to fail in QT3's XPath 3.1 tests, which CI's conformance job accepts
+# (Saxon.Conformance.ExpectedFailures, TESTING.md "Conformance"): one "test-set/test-case" per
+# line, "#" to the end of a line is a comment. Any other failure fails the job, and so does a
+# test case listed here that passes (take it off the list). Each group says why its tests fail.
+
+# Saxon's own answers: the Java (net.sf.saxon.Query) gives the same (TESTING.md, "QT3").
+fn-distinct-values/fn-distinct-values-mixed-args-012
+fn-random-number-generator/fn-random-number-generator-35
+fn-random-number-generator/fn-random-number-generator-36
+fn-random-number-generator/fn-random-number-generator-37
+app-spec-examples/fo-test-fn-contains-004
+app-spec-examples/fo-test-fn-contains-005
+app-spec-examples/fo-test-fn-contains-006
+app-spec-examples/fo-test-fn-contains-007
+app-spec-examples/fo-test-fn-starts-with-004
+app-spec-examples/fo-test-fn-starts-with-005
+app-spec-examples/fo-test-fn-starts-with-006
+app-spec-examples/fo-test-fn-starts-with-007
+app-spec-examples/fo-test-fn-ends-with-004
+app-spec-examples/fo-test-fn-ends-with-005
+app-spec-examples/fo-test-fn-ends-with-006
+app-spec-examples/fo-test-fn-ends-with-007
+app-spec-examples/fo-test-fn-ends-with-008
+app-spec-examples/fo-test-fn-substring-before-004
+app-spec-examples/fo-test-fn-substring-before-005
+app-spec-examples/fo-test-fn-substring-before-006
+app-spec-examples/fo-test-fn-substring-after-004
+app-spec-examples/fo-test-fn-substring-after-005
+app-spec-examples/fo-test-fn-substring-after-006
+app-spec-examples/fo-test-fn-substring-after-007
+
+# A different error code, not yet compared with the Java: the environment's resources are hard
+# to reproduce outside the driver (K2-SeqDocFunc-14 gives FODC0005 on the Java in a plain run).
+fn-doc/K2-SeqDocFunc-14
+fn-unparsed-text/fn-unparsed-text-045
+fn-unparsed-text/fn-unparsed-text-056
+fn-unparsed-text-lines/fn-unparsed-text-lines-045
+
+# A different error code from the one expected, and the same code as Saxon-HE 13.1 on the JVM
+# (checked with s9api on the same expression). These passed before the driver compared codes.
+fn-deep-equal/K-SeqDeepEqualFunc-3
+fn-function-lookup/fn-function-lookup-761
+fn-implicit-timezone/fn-implicit-timezone-10
+fn-implicit-timezone/fn-implicit-timezone-11
+fn-implicit-timezone/fn-implicit-timezone-12
+op-divide-dayTimeDuration/K-DayTimeDurationDivide-4
+op-divide-dayTimeDuration/K-DayTimeDurationDivide-5
+op-divide-dayTimeDuration/K-DayTimeDurationDivide-6
+op-divide-yearMonthDuration/K-YearMonthDurationDivide-4
+op-divide-yearMonthDuration/K-YearMonthDurationDivide-5
+op-divide-yearMonthDuration/K-YearMonthDurationDivide-6
+prod-CastableExpr/K-SeqExprCastable-14
+prod-CastableExpr/K-SeqExprCastable-15
+prod-CastableExpr/K-SeqExprCastable-16
+prod-FunctionCall/function-call-reserved-function-names-022
+prod-NodeTest/K2-NodeTest-7
+prod-NodeTest/K2-NodeTest-14
+prod-NodeTest/K2-NodeTest-15
+prod-NodeTest/K2-NodeTest-16
+prod-NodeTest/K2-NodeTest-17
+prod-NodeTest/K2-NodeTest-18
