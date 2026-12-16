@@ -6,19 +6,19 @@
 
 
 using System.Runtime.CompilerServices;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Sxpath;
-using Saxon.Trace;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Sxpath;
+using Sagain.Trace;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// The keys of a package (the <c>xsl:key</c> declarations, and the built-in key that

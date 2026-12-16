@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// Checks that each item of a sequence is an instance of a required item type, raising the

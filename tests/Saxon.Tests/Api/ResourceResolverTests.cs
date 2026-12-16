@@ -8,10 +8,10 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Lib;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using Sagain.Lib;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class ResourceResolverTests
 {

@@ -5,12 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api.Streams;
-using Saxon;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type.Coercion;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type.Coercion;
 
 namespace Sagain.Api;
 
@@ -142,13 +141,13 @@ public class XdmFunctionItem : XdmItem
                 {
                     var pos = i;
                     RoleDiagnostic Role() => new(RoleDiagnostic.Function, "", pos);
-                    val = coercionRules.Coerce(val, required, Saxon.Value.SequenceType.AnySequence, config, Role, Loc.None)
+                    val = coercionRules.Coerce(val, required, Sagain.Value.SequenceType.AnySequence, config, Role, Loc.None)
                         .Materialize();
                 }
                 argVals[i] = val;
             }
             var controller = new Controller(config, new Executable(config));
-            var context = (Saxon.Expr.IXPathContext)controller.NewXPathContext();
+            var context = (Sagain.Expr.IXPathContext)controller.NewXPathContext();
             context = fi.MakeNewContext(context, controller);
             var result = fi.Call(context, argVals);
             var groundedResult = result.Materialize();
@@ -159,7 +158,7 @@ public class XdmFunctionItem : XdmItem
                 {
                     static RoleDiagnostic Role() => new(RoleDiagnostic.FunctionResult, "", 0);
                     groundedResult = coercionRules.Coerce(
-                            groundedResult, required, Saxon.Value.SequenceType.AnySequence, config, Role, Loc.None)
+                            groundedResult, required, Sagain.Value.SequenceType.AnySequence, config, Role, Loc.None)
                         .Materialize();
                 }
             }

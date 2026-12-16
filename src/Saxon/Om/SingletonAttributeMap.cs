@@ -6,9 +6,9 @@
 
 using System.Collections;
 using Sagain.Api;
-using Saxon.Type;
+using Sagain.Type;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The attributes of an element that has exactly one: the attribute is its own map.

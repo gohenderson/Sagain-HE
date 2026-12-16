@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Parser;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr.Parser;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>An expression with two operands and an operator, such as <c>a + b</c>.</summary>
 /// <remarks>

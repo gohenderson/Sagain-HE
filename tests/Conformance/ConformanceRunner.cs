@@ -14,7 +14,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 
-namespace Saxon.Conformance;
+namespace Sagain.Conformance;
 
 /// <summary>What a driver tells the shared command line about itself.</summary>
 /// <param name="Program">The program's name, for the usage message.</param>

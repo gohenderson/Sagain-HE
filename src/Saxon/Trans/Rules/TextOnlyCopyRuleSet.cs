@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Ma.Arrays;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Ma.Arrays;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Trans.Rules;
+namespace Sagain.Trans.Rules;
 
 /// <summary>
 /// The built-in rules of XSLT 1.0 and 2.0, and of <c>on-no-match="text-only-copy"</c>: apply

@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text.RegularExpressions;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>An xs:gMonth value: a month, such as <c>--12</c>, and an optional timezone.</summary>
 internal sealed class GMonthValue : GDateValue

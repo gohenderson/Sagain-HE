@@ -6,13 +6,13 @@
 
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr.Parser;
+namespace Sagain.Expr.Parser;
 
 /// <summary>
 /// Loop lifting: moves a subexpression that doesn't depend on a loop out of it, binding its

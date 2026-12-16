@@ -32,7 +32,7 @@
 
 using System.Text;
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>
 /// The canonical decomposition Java's collation table builder applies to rules before parsing

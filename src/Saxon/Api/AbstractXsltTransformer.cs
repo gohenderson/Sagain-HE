@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Serialize;
-using Saxon.Trans;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Serialize;
+using Sagain.Trans;
 
 namespace Sagain.Api;
 
@@ -141,8 +141,8 @@ public abstract class AbstractXsltTransformer
             try
             {
                 // The Java's resolved file URIs are file:/a/b, which System.Uri doesn't take.
-                abs = Saxon.Lib.EntityResolverWrappingResourceResolver.ToDotNetUri(
-                    Saxon.Functions.ResolveUri.MakeAbsolute(href, baseUri?.ToString()).ToString());
+                abs = Sagain.Lib.EntityResolverWrappingResourceResolver.ToDotNetUri(
+                    Sagain.Functions.ResolveUri.MakeAbsolute(href, baseUri?.ToString()).ToString());
             }
             catch (UriFormatException e)
             {
@@ -203,7 +203,7 @@ public abstract class AbstractXsltTransformer
 
     /// <summary>The trace listener told of the execution, or null for none: the stylesheet or
     /// query must have been compiled with tracing for it to hear much.</summary>
-    internal Saxon.Lib.ITraceListener? TraceListener
+    internal Sagain.Lib.ITraceListener? TraceListener
     {
         get => _controller.TraceListener;
         set => _controller.TraceListener = value;
@@ -315,7 +315,7 @@ public abstract class AbstractXsltTransformer
     {
         var builder = controller.MakeBuilder();
         builder.Durability = Durability.Lasting;
-        if (builder is Saxon.Tree.Tiny.TinyBuilder tiny)
+        if (builder is Sagain.Tree.Tiny.TinyBuilder tiny)
         {
             tiny.Statistics = controller.Configuration.TreeStatistics.SourceDocumentStatistics;
         }

@@ -7,7 +7,7 @@
 
 using System.Linq;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>The match key of a composite grouping key: equal when the match keys of its values are equal.</summary>
 internal sealed class CompositeAtomicKey : IEquatable<CompositeAtomicKey>

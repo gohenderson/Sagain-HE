@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Serialize.CharCode;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Serialize.CharCode;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>The emitter of the XML output method: writes markup, escaping what must be escaped.</summary>
 /// <remarks>

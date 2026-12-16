@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Tree.Wrapper;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Tree.Wrapper;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>snapshot()</c>.</summary>
 /// <remarks>

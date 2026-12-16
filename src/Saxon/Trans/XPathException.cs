@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Om;
+using Sagain.Expr;
+using Sagain.Om;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// An error found while compiling or running XPath, XQuery or XSLT, with its error code

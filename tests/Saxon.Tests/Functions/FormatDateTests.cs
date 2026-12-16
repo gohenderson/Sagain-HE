@@ -3,9 +3,9 @@
 // (XPathReferenceTests) can't hold because the Java gets them wrong. The Java's answers are
 // noted with each test.
 
-using Saxon.Sxpath;
+using Sagain.Sxpath;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public class FormatDateTests
 {

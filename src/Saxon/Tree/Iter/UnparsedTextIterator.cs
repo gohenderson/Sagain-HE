@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Trans;
+using Sagain.Trans;
 
-namespace Saxon.Tree.Iter;
+namespace Sagain.Tree.Iter;
 
 /// <summary>An iterator over the lines of a text resource, for <c>unparsed-text-lines()</c>.</summary>
 internal class UnparsedTextIterator : TextLinesIterator

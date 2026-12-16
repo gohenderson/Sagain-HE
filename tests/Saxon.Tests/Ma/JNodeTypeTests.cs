@@ -3,12 +3,12 @@
 // choice type such a step delivers. Each expected result was checked against the Java (Saxon-HE
 // 13.1's AnyJNodeType, Subsumption, UType and ChoiceItemType).
 
-using Saxon.Ma.JNode;
-using Saxon.Om;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Ma.JNode;
+using Sagain.Om;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Tests.Ma;
+namespace Sagain.Tests.Ma;
 
 public class JNodeTypeTests
 {
@@ -27,7 +27,7 @@ public class JNodeTypeTests
         Assert.Equal(-0.5, j.DefaultPriority);
         Assert.True(j.IsNillable);
         Assert.Same(ErrorType.Instance, j.AsXNodeTest(new Configuration()));
-        Assert.False(j.Matches(new Saxon.Value.StringValue("s")));
+        Assert.False(j.Matches(new Sagain.Value.StringValue("s")));
         Assert.Same(j, UType.JNode.ToItemType());
     }
 

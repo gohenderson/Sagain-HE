@@ -5,22 +5,22 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Pattern.QName;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Tree.Wrapper;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Pattern.QName;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Tree.Wrapper;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>Deep-copies a sequence of nodes (<c>xsl:copy-of</c>). XQuery uses it for the content of
 /// a constructor under <c>declare copy-namespaces no-preserve</c>, and for <c>validate</c>.</summary>

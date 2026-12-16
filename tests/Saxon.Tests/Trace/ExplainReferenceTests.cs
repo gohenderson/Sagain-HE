@@ -7,9 +7,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Lib;
+using Sagain.Lib;
 
-namespace Saxon.Tests.Trace;
+namespace Sagain.Tests.Trace;
 
 public class ExplainReferenceTests
 {

@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// The index for one key over one document: a map from the key values (as match keys) to the

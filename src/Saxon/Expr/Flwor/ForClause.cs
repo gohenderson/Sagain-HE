@@ -5,15 +5,15 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr.Flwor;
+namespace Sagain.Expr.Flwor;
 
 /// <summary>A <c>for</c> clause of a FLWOR expression, with one range variable and perhaps a position variable.</summary>
 internal class ForClause : Clause

@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Functions.Registry;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Functions.Registry;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Sxpath;
+namespace Sagain.Sxpath;
 
 /// <summary>Receives a warning from the parser or the static context.</summary>
 /// <param name="message">The message.</param>

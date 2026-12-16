@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr.Instruct;
+using Sagain.Expr.Instruct;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// What is known about the package (stylesheet package, query module or XPath expression) an

@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Trans.Rules;
-using Saxon.Value;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Trans.Rules;
+using Sagain.Value;
 
-namespace Saxon.Expr.Accum;
+namespace Sagain.Expr.Accum;
 
 /// <summary>An XSLT 3.0 accumulator (<c>xsl:accumulator</c>): its initial value and its rules.</summary>
 internal class Accumulator : Actor

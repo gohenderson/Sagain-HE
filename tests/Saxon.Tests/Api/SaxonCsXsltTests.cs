@@ -10,7 +10,7 @@ using System.Text;
 using System.Xml;
 using Sagain.Api;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public sealed class SaxonCsXsltTests : IDisposable
 {

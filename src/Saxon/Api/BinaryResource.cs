@@ -30,5 +30,5 @@ public class BinaryResource : IResource
     public Stream InputStream => new MemoryStream(_content, false);
 
     /// <summary>The data, as an <c>xs:base64Binary</c>.</summary>
-    public XdmItem GetXdmItem() => new XdmAtomicValue(new Saxon.Value.Base64BinaryValue(_content));
+    public XdmItem GetXdmItem() => new XdmAtomicValue(new Sagain.Value.Base64BinaryValue(_content));
 }

@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>The emitter of the xhtml output method for HTML 5.</summary>
 internal class Xhtml5Emitter : XmlEmitter

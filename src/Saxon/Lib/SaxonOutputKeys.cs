@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// The names of serialization parameters beyond JAXP's <see cref="OutputKeys"/>: the newer

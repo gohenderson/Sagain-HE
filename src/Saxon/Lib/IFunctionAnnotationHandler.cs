@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Type;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Type;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>Checks the function annotations in one namespace, and the assertions they make in function tests.</summary>
 internal interface IFunctionAnnotationHandler

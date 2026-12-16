@@ -6,10 +6,10 @@
 
 using System.Globalization;
 using System.Numerics;
-using Saxon.Numerics;
-using Saxon.Str;
+using Sagain.Numerics;
+using Sagain.Str;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// Formats doubles and floats as strings by the XPath rules.

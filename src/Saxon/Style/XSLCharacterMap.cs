@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// An <c>xsl:character-map</c> declaration in the stylesheet: a named character map, used by

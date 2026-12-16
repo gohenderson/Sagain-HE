@@ -5,19 +5,19 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Expr;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Pattern;
+namespace Sagain.Pattern;
 
 /// <summary>
 /// An XSLT pattern, as in <c>xsl:template match="..."</c>: a test whether an item matches.

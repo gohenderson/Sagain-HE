@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Om;
-using Saxon.Style;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Style;
+using Sagain.Value;
 
-namespace Saxon.Expr.Parser;
+namespace Sagain.Expr.Parser;
 
 /// <summary>
 /// Parsing of the parts of XPath that need more than the XPath parser itself.

@@ -5,7 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:merge-key</c> element, in an <c>xsl:merge-source</c>.</summary>
 internal class XSLMergeKey : XSLSortOrMergeKey

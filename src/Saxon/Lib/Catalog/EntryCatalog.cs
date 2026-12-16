@@ -8,10 +8,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
-using Saxon.Functions;
-using Saxon.Resource;
+using Sagain.Functions;
+using Sagain.Resource;
 
-namespace Saxon.Lib.Catalog;
+namespace Sagain.Lib.Catalog;
 
 /// <summary>The kinds of catalog entry that lookups use.</summary>
 internal enum EntryKind

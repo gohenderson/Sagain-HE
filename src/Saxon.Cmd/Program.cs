@@ -6,7 +6,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Cmd;
+namespace Sagain.Cmd;
 
 /// <summary>Runs <c>sagain transform</c>, <c>sagain query</c> or <c>sagain gizmo</c> with the options after it.</summary>
 internal static class Program

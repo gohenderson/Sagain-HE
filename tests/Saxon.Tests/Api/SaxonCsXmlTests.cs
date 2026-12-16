@@ -12,7 +12,7 @@ using System.Xml;
 using System.Xml.Linq;
 using Sagain.Api;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class SaxonCsXmlTests
 {

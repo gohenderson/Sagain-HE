@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
 
-namespace Saxon.Expr.Elab;
+namespace Sagain.Expr.Elab;
 
 /// <summary>
 /// The elaborator for instructions that construct nodes with no children: pull and item

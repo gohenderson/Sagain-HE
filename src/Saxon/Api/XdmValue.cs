@@ -6,16 +6,15 @@
 
 using System.Collections;
 using Sagain.Api.Streams;
-using Saxon;
-using Saxon.Event;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Serialize;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Serialize;
+using Sagain.Trans;
+using Sagain.Value;
 
 namespace Sagain.Api;
 
@@ -194,7 +193,7 @@ public class XdmValue : IEnumerable<XdmItem>
     {
         try
         {
-            return Wrap(Saxon.Expr.Atomizer.Atomize(_value).Materialize());
+            return Wrap(Sagain.Expr.Atomizer.Atomize(_value).Materialize());
         }
         catch (XPathException e)
         {
@@ -358,7 +357,7 @@ public class XdmValue : IEnumerable<XdmItem>
             properties.SetProperty(OutputKeys.Method, "adaptive");
             properties.SetProperty(OutputKeys.Indent, "yes");
             properties.SetProperty(OutputKeys.OmitXmlDeclaration, "yes");
-            var r = config.SerializerFactory.GetReceiver(new Saxon.Str.UnicodeWriterToWriter(writer), properties,
+            var r = config.SerializerFactory.GetReceiver(new Sagain.Str.UnicodeWriterToWriter(writer), properties,
                 config.MakePipelineConfiguration());
             SequenceCopier.CopySequence(_value.Iterate(), r);
             var output = writer.ToString();

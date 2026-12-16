@@ -6,7 +6,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #if NETFRAMEWORK
-namespace Saxon.Expr.Number;
+namespace Sagain.Expr.Number;
 
 internal static class WindowsTimeZones
 {

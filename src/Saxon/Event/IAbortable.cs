@@ -5,7 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>A receiver whose output can be abandoned, such as a serializer.</summary>
 internal interface IAbortable

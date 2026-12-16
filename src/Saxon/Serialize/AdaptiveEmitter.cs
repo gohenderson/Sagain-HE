@@ -5,19 +5,19 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Event;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Regex;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Regex;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// The adaptive output method: writes each item in a form that shows what it is, such as

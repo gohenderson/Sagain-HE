@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Pattern.QName;
-using Saxon.Type;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Pattern.QName;
+using Sagain.Type;
 
-namespace Saxon.Pattern;
+namespace Sagain.Pattern;
 
 /// <summary>
 /// A node test that combines two others with <c>union</c>, <c>intersect</c> or <c>except</c>:

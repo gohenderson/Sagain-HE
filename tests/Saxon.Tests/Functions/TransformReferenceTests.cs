@@ -10,9 +10,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Lib;
+using Sagain.Lib;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public class TransformReferenceTests
 {
@@ -90,7 +90,7 @@ public class TransformReferenceTests
     [Fact]
     public void FnTransformAnswersAsTheJavaDoes()
     {
-        var dir = System.IO.Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Functions");
+        var dir = System.IO.Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Functions");
         var got = RunAll(File.ReadAllLines(System.IO.Path.Combine(dir, "TransformReference.inputs.txt")));
         var expected = File.ReadAllLines(System.IO.Path.Combine(dir, "TransformReference.expected.txt"));
         Assert.Equal(expected.Length, got.Count);

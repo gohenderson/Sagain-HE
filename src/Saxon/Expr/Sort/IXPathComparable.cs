@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>
 /// A value that can be compared with others of the same kind by XPath's rules for

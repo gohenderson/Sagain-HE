@@ -6,12 +6,12 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Tree.Tiny;
+namespace Sagain.Tree.Tiny;
 
 /// <summary>
 /// An attribute node of a tiny tree; its number is its position in the tree's attribute

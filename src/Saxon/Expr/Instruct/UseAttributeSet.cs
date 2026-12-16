@@ -6,16 +6,16 @@
 
 
 using System.Linq;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Style;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Style;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// An invocation of an attribute set, made from a name in <c>use-attribute-sets</c> on a

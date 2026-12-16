@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Trace;
+namespace Sagain.Trace;
 
 /// <summary>
 /// Passes trace events on to two trace listeners; chains of these hold any number of listeners.

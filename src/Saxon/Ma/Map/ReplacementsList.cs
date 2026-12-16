@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Ma.Trie;
-using Saxon.Om;
+using Sagain.Ma.Trie;
+using Sagain.Om;
 
-namespace Saxon.Ma.Map;
+namespace Sagain.Ma.Map;
 
 /// <summary>An immutable map from positions in a map to the values that replace theirs.</summary>
 internal sealed class ReplacementsList

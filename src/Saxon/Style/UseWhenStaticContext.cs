@@ -4,16 +4,16 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Functions.Registry;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Sxpath;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Functions.Registry;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Sxpath;
+using Sagain.Trans;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// The static context for an XPath expression evaluated while a stylesheet is read: a

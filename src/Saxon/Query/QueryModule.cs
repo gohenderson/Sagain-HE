@@ -5,20 +5,20 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Functions.Registry;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
-using NamespaceConstant = Saxon.Lib.NamespaceConstant;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Functions.Registry;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
+using NamespaceConstant = Sagain.Lib.NamespaceConstant;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>
 /// The static context of a query module, main or library: its prolog's declarations, and the

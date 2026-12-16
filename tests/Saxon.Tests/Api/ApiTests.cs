@@ -9,13 +9,13 @@
 using System.Text;
 using Sagain.Api;
 using Sagain.Api.Streams;
-using Saxon.Lib;
-using Saxon.Numerics;
+using Sagain.Lib;
+using Sagain.Numerics;
 using static Sagain.Api.Streams.Steps;
-using ExtensionFunctionCall = Saxon.Lib.ExtensionFunctionCall;
-using ExtensionFunctionDefinition = Saxon.Lib.ExtensionFunctionDefinition;
+using ExtensionFunctionCall = Sagain.Lib.ExtensionFunctionCall;
+using ExtensionFunctionDefinition = Sagain.Lib.ExtensionFunctionDefinition;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class ApiTests
 {
@@ -254,24 +254,24 @@ public class ApiTests
 
     private sealed class Concat3 : ExtensionFunctionDefinition
     {
-        public override Saxon.Om.StructuredQName FunctionQName => new("e", Saxon.Om.NamespaceUri.Of("urn:e"), "cat");
+        public override Sagain.Om.StructuredQName FunctionQName => new("e", Sagain.Om.NamespaceUri.Of("urn:e"), "cat");
 
         public override int MinimumNumberOfArguments => 2;
 
         public override int MaximumNumberOfArguments => 3;
 
-        public override Saxon.Value.SequenceType[] ArgumentTypes =>
-            [Saxon.Value.SequenceType.SingleString, Saxon.Value.SequenceType.SingleString, Saxon.Value.SequenceType.SingleString];
+        public override Sagain.Value.SequenceType[] ArgumentTypes =>
+            [Sagain.Value.SequenceType.SingleString, Sagain.Value.SequenceType.SingleString, Sagain.Value.SequenceType.SingleString];
 
-        public override Saxon.Value.SequenceType GetResultType(Saxon.Value.SequenceType[] suppliedArgumentTypes) =>
-            Saxon.Value.SequenceType.SingleString;
+        public override Sagain.Value.SequenceType GetResultType(Sagain.Value.SequenceType[] suppliedArgumentTypes) =>
+            Sagain.Value.SequenceType.SingleString;
 
         public override ExtensionFunctionCall MakeCallExpression() => new CatCall();
 
         private sealed class CatCall : ExtensionFunctionCall
         {
-            public override Saxon.Om.ISequence Call(Saxon.Expr.IXPathContext context, Saxon.Om.ISequence[] arguments) =>
-                new Saxon.Value.StringValue(string.Concat(arguments.Select(a => a.Head()!.StringValue)));
+            public override Sagain.Om.ISequence Call(Sagain.Expr.IXPathContext context, Sagain.Om.ISequence[] arguments) =>
+                new Sagain.Value.StringValue(string.Concat(arguments.Select(a => a.Head()!.StringValue)));
         }
     }
 

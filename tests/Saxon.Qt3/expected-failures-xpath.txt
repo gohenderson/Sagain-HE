@@ -1,5 +1,5 @@
 # The test cases known to fail in QT3's XPath 3.1 tests, which CI's conformance job accepts
-# (Saxon.Conformance.ExpectedFailures, TESTING.md "Conformance"): one "test-set/test-case" per
+# (Sagain.Conformance.ExpectedFailures, TESTING.md "Conformance"): one "test-set/test-case" per
 # line, "#" to the end of a line is a comment. Any other failure fails the job, and so does a
 # test case listed here that passes (take it off the list). Each group says why its tests fail.
 

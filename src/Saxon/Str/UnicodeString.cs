@@ -6,11 +6,11 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using Saxon.Expr.Sort;
-using Saxon.Serialize.CharCode;
-using Saxon.Value;
+using Sagain.Expr.Sort;
+using Sagain.Serialize.CharCode;
+using Sagain.Value;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// A sequence of Unicode code points that can be addressed by code point: XPath's idea of a

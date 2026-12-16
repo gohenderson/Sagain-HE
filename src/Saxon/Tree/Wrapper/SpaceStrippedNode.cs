@@ -6,17 +6,17 @@
 
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Tree.Wrapper;
+namespace Sagain.Tree.Wrapper;
 
 /// <summary>
 /// A node in a <see cref="SpaceStrippedDocument"/>: a view of a node of a tree built without

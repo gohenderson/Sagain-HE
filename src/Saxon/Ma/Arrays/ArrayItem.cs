@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Om;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Ma.Arrays;
+namespace Sagain.Ma.Arrays;
 
 /// <summary>
 /// An array in XDM: an immutable list of members, each of which is a sequence. An array is also

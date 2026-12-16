@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
 
-namespace Saxon.Trans.Rules;
+namespace Sagain.Trans.Rules;
 
 /// <summary>The built-in rules of <c>on-no-match="fail"</c>: fail with XTDE0555.</summary>
 internal sealed class FailRuleSet : IBuiltInRuleSet

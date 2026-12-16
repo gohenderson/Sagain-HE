@@ -6,15 +6,15 @@
 
 using System.Globalization;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Serialize.CharCode;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Serialize.CharCode;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>The emitter of the text output method: writes the text, and nothing else.</summary>
 /// <remarks>

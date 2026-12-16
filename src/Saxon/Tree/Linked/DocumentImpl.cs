@@ -6,16 +6,16 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tree.Linked;
+namespace Sagain.Tree.Linked;
 
 /// <summary>
 /// The document node of a linked tree, which is also the tree's <see cref="ITreeInfo"/>: it

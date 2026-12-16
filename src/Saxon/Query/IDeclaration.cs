@@ -6,7 +6,7 @@
 
 using Sagain.Api;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>A declaration in a query's prolog, such as a variable or function: it has a location.</summary>
 internal interface IDeclaration : ILocation

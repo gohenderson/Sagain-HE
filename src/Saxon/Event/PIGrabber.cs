@@ -5,15 +5,15 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>
 /// A filter that looks for <c>xml-stylesheet</c> processing instructions before the document

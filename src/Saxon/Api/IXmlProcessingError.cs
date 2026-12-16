@@ -4,8 +4,8 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Om;
+using Sagain.Expr;
+using Sagain.Om;
 
 namespace Sagain.Api;
 
@@ -32,7 +32,7 @@ internal interface IXmlProcessingError
     /// <summary>The message.</summary>
     string Message { get; }
 
-    /// <summary>Where the error happened; <see cref="Saxon.Expr.Parser.Loc.None"/> if not known.</summary>
+    /// <summary>Where the error happened; <see cref="Sagain.Expr.Parser.Loc.None"/> if not known.</summary>
     ILocation Location { get; }
 
     /// <summary>The URI of the module where the error happened, or null.</summary>

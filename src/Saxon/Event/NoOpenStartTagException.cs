@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>The error of writing an attribute or namespace node where there's no start tag open for it.</summary>
 internal class NoOpenStartTagException : XPathException

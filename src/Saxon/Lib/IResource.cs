@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// A resource in a collection: the result of <c>fn:collection</c> is the items of a

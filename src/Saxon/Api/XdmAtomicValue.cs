@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Numerics;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
 namespace Sagain.Api;
 
@@ -234,7 +234,7 @@ public class XdmAtomicValue : XdmItem
             var av = UnderlyingValue;
             return av switch
             {
-                Saxon.Value.StringValue => av.StringValue,
+                Sagain.Value.StringValue => av.StringValue,
                 IntegerValue iv => iv.AsBigInteger(),
                 DoubleValue dv => dv.ToDouble(),
                 FloatValue fv => fv.ToFloat(),
@@ -264,7 +264,7 @@ public class XdmAtomicValue : XdmItem
                 return bv.BoolValue;
             case NumericValue nv:
                 return !av.IsNaN && nv.Signum != 0;
-            case Saxon.Value.StringValue:
+            case Sagain.Value.StringValue:
                 var s = Whitespace.Trim(av.UnicodeStringValue.Tidy()).ToString();
                 return s == "1" || s == "true";
             default:
@@ -294,7 +294,7 @@ public class XdmAtomicValue : XdmItem
                 {
                     throw new SaxonApiException("Cannot cast item to an integer");
                 }
-            case Saxon.Value.StringValue:
+            case Sagain.Value.StringValue:
                 return JavaNumbers.DoubleToLong(StringToDouble.Instance.StringToNumber(av.UnicodeStringValue.Tidy()));
             default:
                 throw new SaxonApiException("Cannot cast item to an integer");
@@ -316,7 +316,7 @@ public class XdmAtomicValue : XdmItem
                 return bv.BoolValue ? 1.0 : 0.0;
             case NumericValue nv:
                 return nv.ToDouble();
-            case Saxon.Value.StringValue:
+            case Sagain.Value.StringValue:
                 try
                 {
                     return StringToDouble11.Instance.StringToNumber(av.UnicodeStringValue.Tidy());
@@ -349,7 +349,7 @@ public class XdmAtomicValue : XdmItem
                 {
                     throw new SaxonApiException("Cannot cast item to a decimal");
                 }
-            case Saxon.Value.StringValue:
+            case Sagain.Value.StringValue:
                 try
                 {
                     return BigDecimal.Parse(av.StringValue);

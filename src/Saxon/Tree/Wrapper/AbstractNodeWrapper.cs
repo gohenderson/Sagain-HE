@@ -6,16 +6,16 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Tree.Wrapper;
+namespace Sagain.Tree.Wrapper;
 
 /// <summary>
 /// The common part of the nodes that wrap another object model's nodes (the System.Xml DOM's,

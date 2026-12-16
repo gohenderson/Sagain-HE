@@ -5,17 +5,17 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans.Rules;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans.Rules;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// An XSLT mode: a collection of template rules, and what to do with an item that none of them

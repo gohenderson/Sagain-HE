@@ -5,15 +5,15 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Tiny;
-using Saxon.Tree.Util;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Tiny;
+using Sagain.Tree.Util;
+using Sagain.Type;
 
-namespace Saxon;
+namespace Sagain;
 
 /// <summary>
 /// The settings and shared resources that a group of documents, queries and stylesheets use

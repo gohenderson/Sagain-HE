@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// The functions declared with <c>xsl:function</c> in a stylesheet package, while it is

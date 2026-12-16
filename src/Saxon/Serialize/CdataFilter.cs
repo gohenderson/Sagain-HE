@@ -5,15 +5,15 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Serialize.CharCode;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Serialize.CharCode;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// A filter that writes the text of the cdata-section-elements as CDATA sections (with any

@@ -5,19 +5,19 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>fn:trace()</c>: writes each item it passes on to the controller's trace destination.</summary>
 /// <remarks>
@@ -25,7 +25,7 @@ namespace Saxon.Functions;
 /// (<see cref="NotifyListener"/>). Not ported: the streamer name. An external object is shown
 /// with its .NET type's full name, where the Java shows its Java class name.
 /// </remarks>
-internal class Trace : SystemFunction, Saxon.Trace.ITraceable
+internal class Trace : SystemFunction, Sagain.Trace.ITraceable
 {
     /// <summary>Where the call is, for trace listeners.</summary>
     public ILocation Location { get; private set; } = Loc.None;

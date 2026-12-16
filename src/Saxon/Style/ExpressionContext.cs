@@ -5,19 +5,19 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Functions.Registry;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Functions.Registry;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// The static context for an XPath expression in a stylesheet: the element (and attribute) it

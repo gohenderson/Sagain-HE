@@ -8,14 +8,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Type;
-using ParseOptions = Saxon.Lib.ParseOptions;
-using TreeModel = Saxon.Om.TreeModel;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Type;
+using ParseOptions = Sagain.Lib.ParseOptions;
+using TreeModel = Sagain.Om.TreeModel;
 
-namespace Saxon.Tests;
+namespace Sagain.Tests;
 
 public class ParseOptionsTests
 {

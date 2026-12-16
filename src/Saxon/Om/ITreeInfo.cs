@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// What's known about a whole tree (usually a document) rather than about each node: its

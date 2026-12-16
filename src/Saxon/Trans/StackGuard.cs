@@ -8,9 +8,9 @@
 
 using System.Runtime.CompilerServices;
 using Sagain.Api;
-using Saxon.Expr;
+using Sagain.Expr;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// What the port does about deep recursion, where the Java relies on a catchable

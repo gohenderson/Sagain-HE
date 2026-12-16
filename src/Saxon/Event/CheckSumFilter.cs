@@ -6,13 +6,13 @@
 
 using System.Globalization;
 using Sagain.Api;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>
 /// Passes events on unchanged while computing a checksum and a SHA-256 digest of them. SEF files

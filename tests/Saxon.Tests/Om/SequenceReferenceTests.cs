@@ -8,17 +8,17 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Ma.Zeno;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Ma.Zeno;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Tests.Om;
+namespace Sagain.Tests.Om;
 
 public class SequenceReferenceTests
 {

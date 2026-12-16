@@ -6,16 +6,16 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Trans.Packages;
-using Saxon.Tree.Linked;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Trans.Packages;
+using Sagain.Tree.Linked;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// The state of one compilation of a stylesheet: its options, the errors found so far, static

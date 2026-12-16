@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
+using Sagain.Om;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>An operation that computes a value by processing the items of a sequence in turn.</summary>
 internal interface IFold

@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Style;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Style;
 
-namespace Saxon.Trans.Packages;
+namespace Sagain.Trans.Packages;
 
 /// <summary>Loads a compiled package (a SEF file).</summary>
 /// <remarks>Java's <c>loadPackage</c> also takes the schemas the package may use, which Saxon-HE

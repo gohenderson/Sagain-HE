@@ -7,7 +7,7 @@
 using System.Linq;
 using System.Text;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// A string made of a list of segments, each a non-empty substring of the whole, with an index of

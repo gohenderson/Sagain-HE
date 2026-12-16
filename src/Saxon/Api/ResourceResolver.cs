@@ -5,8 +5,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon;
-using Saxon.Lib;
+using Sagain.Lib;
 
 namespace Sagain.Api;
 
@@ -20,7 +19,7 @@ internal sealed class ResourceResolverWrapper(ResourceResolver resolver) : IReso
 {
     public ResourceResolver Resolver { get; } = resolver ?? throw new ArgumentNullException(nameof(resolver));
 
-    public Source? Resolve(Saxon.Lib.ResourceRequest request)
+    public Source? Resolve(Sagain.Lib.ResourceRequest request)
     {
         var resource = Resolver(new ResourceRequest(request));
         return resource is null ? null : ApiResources.AsSource(resource);
@@ -49,10 +48,10 @@ internal sealed class TextResolverWrapper(ResourceResolver resolver, IUnparsedTe
 
     public TextReader? Resolve(string absoluteUri, string? encoding, Configuration config, bool fallbackEncoding)
     {
-        var request = new Saxon.Lib.ResourceRequest
+        var request = new Sagain.Lib.ResourceRequest
         {
             Uri = absoluteUri,
-            Nature = Saxon.Lib.ResourceRequest.TextNature,
+            Nature = Sagain.Lib.ResourceRequest.TextNature,
             RequestedEncoding = encoding,
         };
         var resource = Resolver(new ResourceRequest(request));

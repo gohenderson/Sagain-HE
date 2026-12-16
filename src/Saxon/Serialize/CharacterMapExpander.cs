@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// A filter that applies a character map to text and attribute values, marking each

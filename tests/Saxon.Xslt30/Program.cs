@@ -1,6 +1,6 @@
 // New in the port: the command line of the XSLT 3.0 test driver (TESTING.md, "Conformance").
 //
-//   Saxon.Xslt30 <xslt30-test folder> [test set or prefix*] ... [--failures] [--summary <file>]
+//   Sagain.Xslt30 <xslt30-test folder> [test set or prefix*] ... [--failures] [--summary <file>]
 //                [--expected-failures <file>] [--write-failures <file>] [--timeout <seconds>] [--in-process]
 //
 // Runs the XSLT 3.0 test cases of the named test sets (all of them with none named) and prints,
@@ -8,11 +8,11 @@
 // because the driver can't set up their environment yet. The options are the QT3 driver's
 // (tests/Saxon.Qt3/Program.cs), and so is the exit code.
 
-using Saxon.Conformance;
-using Saxon.Xslt30;
+using Sagain.Conformance;
+using Sagain.Xslt30;
 
 return ConformanceRunner.Run(args, new DriverInfo(
-    Program: "Saxon.Xslt30",
+    Program: "Sagain.Xslt30",
     SuiteHint: "The folder must hold the suite's catalog.xml (https://github.com/w3c/xslt30-test).",
     Flags: [],
     Title: _ => "XSLT 3.0",

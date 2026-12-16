@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Serialize.CharCode;
-using Saxon.Str;
-using Saxon.Trans;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Serialize.CharCode;
+using Sagain.Str;
+using Sagain.Trans;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// The end of a serialization pipeline: a receiver that writes characters to a

@@ -6,12 +6,12 @@
 
 using System.Collections;
 using System.Text;
-using Saxon.Expr.Parser;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Expr.Parser;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>A sequence of atomic values held in a list. (Java <c>AtomicArray</c>.)</summary>
 /// <remarks>

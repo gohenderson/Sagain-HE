@@ -11,17 +11,17 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Expr.Instruct;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Style;
-using Saxon.Trans;
-using Saxon.Value;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using Sagain.Expr.Instruct;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Style;
+using Sagain.Trans;
+using Sagain.Value;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Tests.Style;
+namespace Sagain.Tests.Style;
 
 public class XsltReferenceTests
 {

@@ -2,7 +2,7 @@
   <!-- The port: Saxon-HE 13.1 in C#. Each file says which Java file it comes from (ARCHITECTURE.md). -->
   <PropertyGroup>
     <TargetFrameworks>$(SaxonLibraryTargets)</TargetFrameworks>
-    <RootNamespace>Saxon</RootNamespace>
+    <RootNamespace>Sagain</RootNamespace>
     <!-- Named for this port, not "Saxon": Saxon is Saxonica's product (README.md). Not
          "Sagain", which the command line's sagain.dll would clash with on a file system that
          ignores case. The namespaces stay Saxon.* (ARCHITECTURE.md, "Public API"). -->

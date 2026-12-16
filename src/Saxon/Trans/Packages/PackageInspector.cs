@@ -7,11 +7,11 @@
 
 
 using System.Xml;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Resource;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Resource;
 
-namespace Saxon.Trans.Packages;
+namespace Sagain.Trans.Packages;
 
 /// <summary>
 /// Reads the name and version of a package from its file, without compiling it, by reading

@@ -6,21 +6,21 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Tiny;
-using Saxon.Tree.Wrapper;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Tiny;
+using Sagain.Tree.Wrapper;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Tree.Util;
+namespace Sagain.Tree.Util;
 
 /// <summary>
 /// Navigation that works on any tree model, built from the parent, child and sibling axes:

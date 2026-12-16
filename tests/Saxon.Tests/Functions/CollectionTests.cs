@@ -8,20 +8,20 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Resource;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Value;
-using IResource = Saxon.Lib.IResource;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Resource;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Value;
+using IResource = Sagain.Lib.IResource;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public class CollectionTests
 {
     private static readonly string BaseUri = new Uri(System.IO.Path.Combine(TestFiles.RepoRoot(),
-        "tests", "Saxon.Tests", "Functions", "FunctionReference", "x.xsl")).AbsoluteUri;
+        "tests", "Sagain.Tests", "Functions", "FunctionReference", "x.xsl")).AbsoluteUri;
 
     private static string Transform(Processor proc, string body, string strip = "") =>
         proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
@@ -99,7 +99,7 @@ public class CollectionTests
     public void RelativeUriWithNoBaseIsAnError()
     {
         var e = Assert.Throws<XPathException>(() =>
-            Saxon.Functions.CollectionFn.GetAbsoluteCollectionUri(null, "x", new XPathEvaluator(new Configuration()).CreateExpression("1").CreateDynamicContext(null).XPathContextObject));
+            Sagain.Functions.CollectionFn.GetAbsoluteCollectionUri(null, "x", new XPathEvaluator(new Configuration()).CreateExpression("1").CreateDynamicContext(null).XPathContextObject));
         Assert.Equal("FODC0002", e.ErrorCodeQName?.LocalPart);
     }
 }

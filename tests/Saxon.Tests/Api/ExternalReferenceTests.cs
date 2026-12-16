@@ -12,9 +12,9 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Value;
+using Sagain.Value;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class ExternalReferenceTests
 {
@@ -64,7 +64,7 @@ public class ExternalReferenceTests
     }
 
     private const string Ns = "http://saxon.sf.net/clitype";
-    private const string Prefix = "Saxon.Tests.Api.ExternalReferenceTests";
+    private const string Prefix = "Sagain.Tests.Api.ExternalReferenceTests";
 
     private static string Names(string s) =>
         s.Replace("Q{" + Ns + "}" + Prefix + "-", "Q{NS}")
@@ -207,7 +207,7 @@ public class ExternalReferenceTests
     [Fact]
     public void ExternalObjectsBehaveAsInTheJava()
     {
-        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Api");
+        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Api");
         var got = RunAll(File.ReadAllLines(Path.Combine(dir, "ExternalReference.inputs.txt")));
         var expected = File.ReadAllLines(Path.Combine(dir, "ExternalReference.expected.txt"));
         Assert.Equal(expected.Length, got.Count);

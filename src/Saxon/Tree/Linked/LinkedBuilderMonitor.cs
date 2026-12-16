@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Tree.Linked;
+namespace Sagain.Tree.Linked;
 
 /// <summary>
 /// Sits in front of a <see cref="LinkedTreeBuilder"/> to find the node made by the next event

@@ -6,11 +6,11 @@
 
 
 
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:override</c> element, in an <c>xsl:use-package</c>.</summary>
 internal class XSLOverride : StyleElement

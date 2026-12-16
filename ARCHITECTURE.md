@@ -9,10 +9,11 @@ transpiled by tools that aren't published; this port is written in the open inst
 ## Layout
 
 - `java/src/main/java/net/sf/saxon/…`: the Java original (read-only; `tools/extract-source.sh`).
-- `src/Saxon/…`: the port. Java packages become namespaces under `Saxon` (`net.sf.saxon.expr`
-  → `Saxon.Expr`), and folders follow the namespaces. The exception is the public API,
-  `net.sf.saxon.s9api`, which is `Sagain.Api` (in `src/Saxon/Api`), so that it doesn't clash
-  with SaxonCS's `Saxon.Api` ("Public API", below).
+- `src/Saxon/…`: the port. Java packages become namespaces under `Sagain` (`net.sf.saxon.expr`
+  → `Sagain.Expr`, `net.sf.saxon.s9api` → `Sagain.Api`), and folders follow the namespaces
+  (under `src/Saxon`: the folders and projects keep Saxon's name). The root is `Sagain`, not
+  `Saxon`, so the port's namespaces don't clash with SaxonCS's and aren't taken for
+  Saxonica's ("Public API", below).
 - `src/Saxon.Cmd/`: the `sagain` command line ("The command line", below).
 - `tests/Saxon.Tests/…`: tests, by namespace.
 - `tests/Saxon.Qt3/`, `tests/Saxon.Xslt30/`: the W3C conformance drivers (TESTING.md).
@@ -71,7 +72,7 @@ line. LINQ is used only where the Java calls its own standard library, and nowhe
   false;`), the C# writes the same loop, not `Any`, `All` or `FirstOrDefault`. An array the Java
   fills by index is filled by index; `System.arraycopy` is `Array.Copy`.
 - Where the Java calls one of Saxon's own methods, that method is ported and called, as
-  `OperandArray.every` is (`Saxon.Expr.Oper.OperandArray.Every`), and a Saxon regular expression
+  `OperandArray.every` is (`Sagain.Expr.Oper.OperandArray.Every`), and a Saxon regular expression
   stays one (`ARegularExpression`, as in `Tokenizer` and `PackageLoaderHE`).
 - Where the Java calls the JDK, the C# calls .NET's counterpart, and where that is LINQ, LINQ:
   `java.util.stream` (the `streams` API, `XdmValue.select`, `AttributeMapWithIdentity`),
@@ -191,12 +192,13 @@ get the net48 build, so they need none of net462's extra packages.
 ## Public API
 
 The public API is `Sagain.Api` (`Sagain.Api.Push`, `Sagain.Api.Streams`), the port of the Java's
-s9api in SaxonCS's shape, and five types its signatures use: `Saxon.Lib.Source` and
-`StreamSource` (an input to parse or transform), `Saxon.Lib.Logger` (where `trace()` output
-goes), and `Saxon.Numerics.BigDecimal` with its `RoundingMode` (an `xs:decimal` of any size).
+s9api in SaxonCS's shape, and five types its signatures use: `Sagain.Lib.Source` and
+`StreamSource` (an input to parse or transform), `Sagain.Lib.Logger` (where `trace()` output
+goes), and `Sagain.Numerics.BigDecimal` with its `RoundingMode` (an `xs:decimal` of any size).
 That's 101 types and 1,873 members. The API's namespace is `Sagain.Api`, not SaxonCS's
-`Saxon.Api`, so that an application can reference both libraries without `extern alias`, and
-so that the port isn't taken for Saxonica's product; the engine's namespaces stay `Saxon.*`. Everything else is the engine: in the Java it's public, as
+`Saxon.Api` (and the engine's are `Sagain.*`), so that an application can reference both
+libraries without `extern alias`, and so that the port isn't taken for Saxonica's product.
+Everything else is the engine: in the Java it's public, as
 Java has no assembly-level access, but in the port it's `internal`, so that a later version of
 Saxon can be ported, whatever it does to the engine's classes, without breaking a user's build.
 
@@ -216,7 +218,7 @@ top-level types). So no public member does:
   engine's receivers, and one that implements `IDestination` itself is refused
   (`ArgumentException`); `XmlWriterDestination` sends a result to any `XmlWriter` instead. The
   destinations themselves (`Serializer`, `XdmDestination` and so on) can still be derived from.
-- Where a member has an s9api shape over `Saxon.Lib` and a SaxonCS shape over `Sagain.Api`, the
+- Where a member has an s9api shape over `Sagain.Lib` and a SaxonCS shape over `Sagain.Api`, the
   SaxonCS one is the public one: the `ResourceResolver`, `XQueryResolver`, `CollectionFinder`,
   `ErrorReporter` and `ResultDocumentHandler` delegates, `Sagain.Api.ExtensionFunctionDefinition`
   and `IExtensionFunction`, `Sagain.Api.Feature` and `FeatureKeys`, `Error` and `Location`, and
@@ -253,7 +255,7 @@ Decided in the first port PR (`net.sf.saxon.str`).
 XPath counts strings in Unicode code points: `string-length("😀")` is 1, and `substring`,
 `translate`, `string-to-codepoints` and the codepoint collation all work on code points. .NET's
 `string`, like Java's, is UTF-16, where that character is two `char`s. So the port keeps
-Saxon's `UnicodeString` (in `Saxon.Str`) and its implementations, as Saxon does on Java and
+Saxon's `UnicodeString` (in `Sagain.Str`) and its implementations, as Saxon does on Java and
 SaxonCS does on .NET, instead of using `string` with surrogate-aware helpers:
 
 - **Positions and lengths count code points**, as `long` (implementations hold up to
@@ -281,7 +283,7 @@ rounding, the digits of `xs:double` and `xs:float` when cast to strings, and whi
 parse to which doubles. .NET doesn't give that on every target: `System.Decimal` holds only
 28-29 digits, .NET Framework's `double.Parse` isn't always correctly rounded, and .NET's
 shortest round-trip formatting picks different digits from Java's in some cases. So
-`Saxon.Numerics` (new in the port, with no Java original) has:
+`Sagain.Numerics` (new in the port, with no Java original) has:
 
 - **`BigDecimal`**: an arbitrary-precision decimal with Java's semantics (an unscaled
   `BigInteger` and a scale; `Equals` sees the scale and `CompareTo` doesn't; Java's
@@ -478,7 +480,7 @@ Bottom-up, so each step can be tested on its own against the Java:
   new `PortName` ("Sagain-HE") takes the place of `SOFTWARE_PLATFORM` in messages. The assembly is
   `Sagain.HE.dll`, with AssemblyProduct "Sagain-HE". `xsl:product-name` ("SAXON"),
   `xsl:vendor` ("Saxonica") and `xsl:vendor-url` keep the Java's values, so stylesheets that
-  test them behave as they do on Saxon-HE. The namespaces stay `Saxon.*`.
+  test them behave as they do on Saxon-HE. The namespaces are `Sagain.*`.
 
 ### `net.sf.saxon.str`
 
@@ -581,10 +583,10 @@ Shape (idiomatic .NET, same behaviour):
   Framework has neither default interface methods nor covariant returns. For the same
   reason Java's `UnfailingConverter.convert`, which narrows the return type to `AtomicValue`,
   is `ConvertValue` here, and `Convert` calls it.
-- Renames: `Type` → `SaxonType` (it would clash with `System.Type` and the `Saxon.Type`
+- Renames: `Type` → `SaxonType` (it would clash with `System.Type` and the `Sagain.Type`
   namespace), `AnyURIValue` → `AnyUriValue`, `PromoterToAnyURI` → `PromoterToAnyUri`,
   `StringToAnyURI` → `StringToAnyUri`, `StringToNMTOKEN` → `StringToNmtoken`,
-  `Round.RoundingRule` → `Saxon.Functions.RoundingRule`, `Whitespace.TRIM` → `TrimOnly`
+  `Round.RoundingRule` → `Sagain.Functions.RoundingRule`, `Whitespace.TRIM` → `TrimOnly`
   (C# can't have a constant and methods both called `Trim`), `collapse`/`normalize` →
   `CollapseTokens`/`NormalizeTokens`, `Whitespace.Tokenizer` → `Tokens()` (an
   `IEnumerable<StringValue>`), and constants in PascalCase (`XS_QNAME` → `XsQName`,
@@ -593,7 +595,7 @@ Shape (idiomatic .NET, same behaviour):
   `getExactDecimalValue()` and `longValue()` are the methods `ToDouble()`, `ToFloat()`,
   `ToBigDecimal()`, `ToExactBigDecimal()` and `ToLong()`: properties named `DoubleValue` and
   so on would clash with the classes of those names. `signum()` and `isWholeNumber()` are
-  properties. Java's `java.math.BigDecimal` is `Saxon.Numerics.BigDecimal` ("Numbers" above).
+  properties. Java's `java.math.BigDecimal` is `Sagain.Numerics.BigDecimal` ("Numbers" above).
 - `BuiltInAtomicType`'s `getName()` is an explicit implementation of `ISchemaType.Name`,
   because the field `BuiltInAtomicType.Name` (xs:Name) has that name.
 - `ToUpper`/`ToLower`, `FloatingPointConverter` and `Calculator` are
@@ -626,7 +628,7 @@ Shape (idiomatic .NET, same behaviour):
 - `DurationValue`'s components are properties: `Years`, `Months`, `Days`, `Hours`, `Minutes`
   and `Seconds` are the signed components, `TotalMonths` and `TotalSeconds` the Java's
   `getTotalMonths` and `getTotalSeconds`, and `Signum` its `signum()`.
-- `AccessorFn.Component` is the enum `Saxon.Functions.AccessorComponent`.
+- `AccessorFn.Component` is the enum `Sagain.Functions.AccessorComponent`.
 - Java exceptions become their .NET counterparts: `ClassCastException` →
   `InvalidCastException`, `IllegalArgumentException` → `ArgumentException`,
   `NumberFormatException` → `FormatException`.
@@ -1117,7 +1119,7 @@ Shape (idiomatic .NET, same behaviour):
 
 - With `Feature.TraceExternalFunctions` (`-TJ`), `FunctionLibraryList.Bind` logs its search as
   the Java does, but each "Trying" line names the library's .NET type
-  (`Saxon.Query.XQueryFunctionLibrary`) where the Java names its Java class.
+  (`Sagain.Query.XQueryFunctionLibrary`) where the Java names its Java class.
 - A `SystemFunction` is a function item (`AbstractFunction`), so `count#1` is the function
   itself, as in the Java. The context-dependent functions (`ContextAccessorFunction`, and
   `lang`, `id` and their kin, which implement `IContextAccessorFunction`) bind the dynamic
@@ -1509,7 +1511,7 @@ Shape (idiomatic .NET, same behaviour):
 
 - `java.util.Properties` is `Lib.OutputProperties` (with defaults, as `Properties` has), and
   `javax.xml.transform.OutputKeys` is `Lib.OutputKeys`, both new in the port.
-- `SerializerFactory` is in `Saxon.Serialize`, with the rest of serialization (the Java's is in
+- `SerializerFactory` is in `Sagain.Serialize`, with the rest of serialization (the Java's is in
   `lib`). Its destination is an `IUnicodeWriter` (the Java's `UnicodeWriterResult`); writing
   bytes in an encoding to a stream (`StreamResult`, `ExpandedStreamResult`) and the
   destinations that aren't serialized (SAX, StAX, a tree) come with the APIs that use them.
@@ -1633,7 +1635,7 @@ Differences:
 - The Java builds Saxon's and the UCA collations on `java.text.RuleBasedCollator`, which .NET
   doesn't have, and a culture's `CompareInfo` orders differently (it is ICU's ordering on .NET
   5 and later, Windows NLS on .NET Framework, and plain code points in invariant-globalization
-  mode). So the port supplies Java's: `Saxon.JavaText` (see "`java.text`: Java's collator and
+  mode). So the port supplies Java's: `Sagain.JavaText` (see "`java.text`: Java's collator and
   normalizer" below) holds `RuleBasedCollator` with the JDK's rules for each locale, and
   `SimpleCollation`, `RuleBasedSubstringMatcher`, `UcaCollator` (for `UcaCollatorUsingJava`)
   and `CollationFactory` (for `JavaCollationFactory`) are ported over it as written. Strings
@@ -1686,7 +1688,7 @@ reference build; details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 ### `java.text`: Java's collator and normalizer
 
-`Saxon.JavaText` (`src/Saxon/JavaText/`, all internal) is the part of Java's own library that
+`Sagain.JavaText` (`src/Saxon/JavaText/`, all internal) is the part of Java's own library that
 Saxon's answers depend on and .NET has no equal of. It is not Saxon code, so the files say
 "New in the port" and name the OpenJDK 21 file each is ported from.
 
@@ -2435,7 +2437,7 @@ Ported: `Pattern` (as `MatchPattern`), `PatternParser`, `PatternMaker`, `NodeTes
 Shape (idiomatic .NET, same behaviour):
 
 - The Java's `Pattern` is `MatchPattern`, as a C# type can't share the name of its namespace
-  `Saxon.Pattern`.
+  `Sagain.Pattern`.
 - `simplify`, `typeCheck`, `optimize` and `copy` return a `Pattern` in the Java (covariant
   overrides of `Expression`'s); .NET Framework 4.8 has no covariant returns, so a pattern has
   `SimplifyPattern`, `TypeCheckPattern`, `OptimizePattern` and `CopyPattern`, and `Expression`'s
@@ -2707,7 +2709,7 @@ Shape (idiomatic .NET, same behaviour):
   had it only in some subclasses, so a local variable used inside `xsl:copy` got no slot.
 - `AnalyzeString.precomputeRegex` puts the regex compiler's exception in the message with
   Java's `toString()`, its class name and message; the port's class name is
-  `Saxon.Trans.XPathException`.
+  `Sagain.Trans.XPathException`.
 - `xsl:iterate` runs as a loop with the Java's tail-call protocol (`XPathContextMajor`'s
   `requestTailCall`, with the marker interface `ITailCallInfo` from `TailCallLoop`), so
   `xsl:next-iteration` and `xsl:break` don't grow the stack. As
@@ -3005,7 +3007,7 @@ System.Xml DOM or LINQ to XML document without copying it; `Wrap(XdmNode, XmlNod
 `GetUnderlyingXmlNode` (and the obsolete `getUnderlyingXmlNode`) and `GetUnderlyingXNode` give
 the wrapped nodes back.
 
-- `Saxon.Dom.DocumentWrapper` and `DomNodeWrapper` are the Java's `DocumentWrapper` and
+- `Sagain.Dom.DocumentWrapper` and `DomNodeWrapper` are the Java's `DocumentWrapper` and
   `DOMNodeWrapper` over `XmlNode` instead of `org.w3c.dom.Node`, on a port of
   `AbstractNodeWrapper`. The rest of `net.sf.saxon.dom` (the DOM over Saxon's trees, the DOM
   sender and the object model) isn't ported.
@@ -3024,7 +3026,7 @@ the wrapped nodes back.
 - The child iterator's `HasNext` looks ahead past the nodes passed over; the Java answers from
   the position alone, which is wrong when only a document type, or .NET's whitespace after the
   document element, is left.
-- `Saxon.Linq.XDocumentWrapper` and `XObjectWrapper`, new in the port, do the same over LINQ to
+- `Sagain.Linq.XDocumentWrapper` and `XObjectWrapper`, new in the port, do the same over LINQ to
   XML, built as the DOM wrapper is. Adjacent `XText` and `XCData` nodes are one text node. LINQ
   to XML keeps namespaces, not prefixes, so an element's prefix is the one its namespace is
   declared with in scope (none where it is the default namespace or isn't declared), an
@@ -3189,13 +3191,13 @@ Differences:
     the base output URI (`ResultDocumentHandler` on the transformers).
   - `SaxonApiException` has SaxonCS's `ColumnNumber`, `ModuleUri`, `InnerMessage`,
     `IsTypeError`, `IsWarning` and `UnderlyingException`.
-  - Engine code that imports both `Sagain.Api` and `Saxon.Lib` names the engine's
+  - Engine code that imports both `Sagain.Api` and `Sagain.Lib` names the engine's
     `ResourceRequest` or `IResource` with an alias.
 - Constants and enums take SaxonCS's names too, new in the port:
   - `Sagain.Api.Feature` is a class (not generic) whose fields have the Java's names
     (`Feature.LINE_NUMBERING`), and `Sagain.Api.FeatureKeys` and `Sagain.Api.NamespaceConstant`
     give the Java's string constants with their Java names (`NamespaceConstant` has SaxonCS's
-    selection, `FN`, `MAP` and so on). The engine's own, with .NET names, stay in `Saxon.Lib`
+    selection, `FN`, `MAP` and so on). The engine's own, with .NET names, stay in `Sagain.Lib`
     (`Lib.Feature<T>`, `Lib.FeatureKeys`, `Lib.NamespaceConstant`), and engine code that
     imports both namespaces names them with an alias. `Processor.SetProperty` and
     `GetProperty` take a `Feature` or its name; s9api's `SetConfigurationProperty` stays.
@@ -3215,7 +3217,7 @@ Differences:
     `DeclaredType`, `Required` and `Location` (s9api's `DeclaredItemType`,
     `DeclaredCardinality` and `UnderlyingDeclaredType` stay).
   - `Sagain.Api.CommandExitException` has SaxonCS's `getCode()`; the engine's
-    `Saxon.CommandExitException`, which the commands throw, derives from it. Its `Code` has a
+    `Sagain.CommandExitException`, which the commands throw, derives from it. Its `Code` has a
     protected setter, so each of the engine's constructors sets the code, as the Java's do.
     `IProcessorInitializer` is there for code that implements it; the command line's `-init`
     still isn't available.
@@ -3351,12 +3353,12 @@ checked against the Java reference build; details in [SAXON-BUGS.md](SAXON-BUGS.
   instruction, so `application/xslt+xml`, the registered type, isn't recognized (112); the
   port accepts `application/xsl` and `application/xslt+xml` in their place.
 
-### `net.sf.saxon.sapling` and `sapling.dsl`: building trees (`Saxon.Sapling`)
+### `net.sf.saxon.sapling` and `sapling.dsl`: building trees (`Sagain.Sapling`)
 
 Ported: all of it. `SaplingNode` and its document, element, text, comment and
 processing-instruction nodes, `Saplings` (the factory methods), and the DSL
 (`CommonBuilder`, `DocumentBuilder`, `ElementBuilder`, `DocumentDsl`, `ElementDsl`), in
-`Saxon.Sapling` and `Saxon.Sapling.Dsl`. With them, `lib.ActiveSource` as `Lib.IActiveSource`,
+`Sagain.Sapling` and `Sagain.Sapling.Dsl`. With them, `lib.ActiveSource` as `Lib.IActiveSource`,
 which `Sender` and `Controller.makeSourceTree` deliver.
 
 Differences:
@@ -3718,7 +3720,7 @@ Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 
 ### The command line (`Transform`, `Query`, `trans.CommandLineOptions`)
 
-Ported: `Transform` and `Query` (in `Saxon.Cmd`, as the namespace `Saxon.Query` takes the
+Ported: `Transform` and `Query` (in `Saxon.Cmd`, as the namespace `Sagain.Query` takes the
 name), `CommandExitException`, `trans.CommandLineOptions` (internal, as in SaxonCS),
 `trans.Timer`, and for `-wrap`, `query.SequenceWrapper` and `QueryResult.wrap`. The program
 `src/Saxon.Cmd` (`sagain`) runs them: `sagain transform -s:source -xsl:stylesheet` and
@@ -3774,10 +3776,10 @@ Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 ### Gizmo (`Gizmo`, `gizmo.Talker`, `gizmo.DefaultTalker`, `gizmo.JLine2Talker`)
 
 Ported: Gizmo, Saxon's interactive tool for looking at and editing a document with XPath, as
-`Saxon.Cmd.Gizmo` (internal, beside `Transform` and `Query`), with every command (`call`,
+`Sagain.Cmd.Gizmo` (internal, beside `Transform` and `Query`), with every command (`call`,
 `copy`, `delete`, `follow`, `help`, `list`, `load`, `namespace`, `paths`, `precede`, `prefix`,
 `quit`, `rename`, `replace`, `save`, `schema`, `set`, `show`, `strip`, `suffix`, `transform`,
-`undo`, `update`, `validate`), `executeTestCommand`, and the talkers in `Saxon.Gizmo`: `ITalker`,
+`undo`, `update`, `validate`), `executeTestCommand`, and the talkers in `Sagain.Gizmo`: `ITalker`,
 `DefaultTalker` and `ConsoleTalker`. `sagain gizmo [-s:source] [-q:script]` runs it.
 
 Differences:

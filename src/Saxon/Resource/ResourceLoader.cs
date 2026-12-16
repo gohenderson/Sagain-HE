@@ -6,7 +6,7 @@
 
 using System.Text;
 
-namespace Saxon.Resource;
+namespace Sagain.Resource;
 
 /// <summary>
 /// Opens resources by their URIs: the default way <c>doc()</c>, <c>unparsed-text()</c> and the

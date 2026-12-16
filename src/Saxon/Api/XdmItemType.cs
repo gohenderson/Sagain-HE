@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Lib;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Lib;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
 namespace Sagain.Api;
 
@@ -176,7 +176,7 @@ public abstract class XdmItemType : IEquatable<XdmItemType>
                 var @base = st.BaseType;
                 if (@base is null)
                 {
-                    return "Q{" + Saxon.Lib.NamespaceConstant.Schema + "}anyType";
+                    return "Q{" + Sagain.Lib.NamespaceConstant.Schema + "}anyType";
                 }
                 st = @base;
             }

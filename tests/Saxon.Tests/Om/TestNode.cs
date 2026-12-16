@@ -6,16 +6,16 @@
 using System.Text;
 using System.Xml;
 using Sagain.Api;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Tree.Wrapper;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Tree.Wrapper;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tests.Om;
+namespace Sagain.Tests.Om;
 
 internal sealed class TestNode : INodeInfo, ISiblingCountingNode
 {
@@ -221,8 +221,8 @@ internal sealed class TestNode : INodeInfo, ISiblingCountingNode
 
     public IAtomicSequence Atomize() =>
         _kind is SaxonType.Comment or SaxonType.ProcessingInstruction
-            ? new global::Saxon.Value.StringValue(_value)
-            : global::Saxon.Value.StringValue.MakeUntypedAtomic(StringView.Of(_value));
+            ? new global::Sagain.Value.StringValue(_value)
+            : global::Sagain.Value.StringValue.MakeUntypedAtomic(StringView.Of(_value));
 
     public IGNode? Parent => _parent;
 
@@ -255,11 +255,11 @@ internal sealed class TestNode : INodeInfo, ISiblingCountingNode
 
     public bool IsStreamed => false;
 
-    public void Copy(Saxon.Event.IReceiver receiver, int copyOptions, ILocation location) => NodeInfoDefaults.Copy(this, receiver, copyOptions, location);
+    public void Copy(Sagain.Event.IReceiver receiver, int copyOptions, ILocation location) => NodeInfoDefaults.Copy(this, receiver, copyOptions, location);
 
     public Genre Genre => Genre.XNode;
 
-    public Saxon.Ma.Map.MapItem? Label => null;
+    public Sagain.Ma.Map.MapItem? Label => null;
 
     public int SiblingPosition => _siblingPosition;
 

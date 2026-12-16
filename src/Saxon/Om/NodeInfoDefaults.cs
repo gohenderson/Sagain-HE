@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Pattern.NodeTest;
-using Saxon.Trans;
-using Saxon.Tree.Util;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Pattern.NodeTest;
+using Sagain.Trans;
+using Sagain.Tree.Util;
+using Sagain.Type;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The Java <c>NodeInfo</c> interface's default methods, for implementations of

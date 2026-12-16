@@ -6,23 +6,23 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Functions.Registry;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Value;
-using NamespaceConstant = Saxon.Lib.NamespaceConstant;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Functions.Registry;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Value;
+using NamespaceConstant = Sagain.Lib.NamespaceConstant;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>
 /// The parser for XQuery: the prolog of a module (its declarations), and the query body, whose

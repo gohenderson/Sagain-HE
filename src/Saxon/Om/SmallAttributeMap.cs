@@ -6,7 +6,7 @@
 
 using System.Collections;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The attributes of an element with a few (up to <see cref="Limit"/>), held in a list and

@@ -6,7 +6,7 @@
 
 using System.Text;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// A string whose code points are all 0-255 (Latin-1), held one byte per code point. At most

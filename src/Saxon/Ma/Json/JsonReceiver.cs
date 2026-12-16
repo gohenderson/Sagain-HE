@@ -7,16 +7,16 @@
 using System.Globalization;
 using System.Linq;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Serialize.CharCode;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Serialize.CharCode;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Ma.Json;
+namespace Sagain.Ma.Json;
 
 /// <summary>
 /// A receiver that turns the XML representation of JSON (<c>fn:map</c>, <c>fn:array</c> and so

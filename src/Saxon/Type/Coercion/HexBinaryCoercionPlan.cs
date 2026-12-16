@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Value;
+using Sagain.Value;
 
-namespace Saxon.Type.Coercion;
+namespace Sagain.Type.Coercion;
 
 /// <summary>The coercion plan for <c>xs:hexBinary</c> in XPath 4.0: <c>xs:base64Binary</c> values are promoted.</summary>
 internal sealed class HexBinaryCoercionPlan : AtomicCoercionPlan

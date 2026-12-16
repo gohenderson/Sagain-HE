@@ -6,7 +6,7 @@
 
 using System.Collections;
 
-namespace Saxon.Ma.Zeno;
+namespace Sagain.Ma.Zeno;
 
 /// <summary>
 /// An enumerator over the items of a <see cref="ZenoChain{T}"/>, which can also say whether

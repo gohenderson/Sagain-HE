@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// How <c>fn:round</c> rounds (its <c>$mode</c> argument in XPath 4.0). Java

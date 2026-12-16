@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Trans;
+using Sagain.Trans;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>The error thrown when <c>xsl:message terminate="yes"</c> ends a transformation.</summary>
 internal class TerminationException : XPathException

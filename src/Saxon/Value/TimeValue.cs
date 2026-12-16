@@ -5,15 +5,15 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Diagnostics.CodeAnalysis;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>An xs:time value: an hour, minute and decimal seconds, and an optional timezone.</summary>
 /// <remarks>Left out: <c>TimeValue(GregorianCalendar, int)</c> and <c>getCalendar()</c>.</remarks>

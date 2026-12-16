@@ -5,8 +5,8 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Query;
-using Saxon.Value;
+using Sagain.Query;
+using Sagain.Value;
 
 namespace Sagain.Api;
 
@@ -54,9 +54,9 @@ public class XQueryExecutable
         try
         {
             var pipe = config.MakePipelineConfiguration();
-            UnderlyingCompiledQuery.Explain(new Saxon.Trace.ExpressionPresenter(config, destination.GetReceiver(pipe, config.ObtainDefaultSerializationProperties())));
+            UnderlyingCompiledQuery.Explain(new Sagain.Trace.ExpressionPresenter(config, destination.GetReceiver(pipe, config.ObtainDefaultSerializationProperties())));
         }
-        catch (Saxon.Trans.XPathException e)
+        catch (Sagain.Trans.XPathException e)
         {
             throw new SaxonApiException(e);
         }
@@ -78,7 +78,7 @@ public class XQueryExecutable
         // The executable registers only the required parameters, so the module's are read.
         foreach (var variable in UnderlyingCompiledQuery.MainModule.AllGlobalVariables)
         {
-            if (variable is not Saxon.Expr.Instruct.GlobalParam v)
+            if (variable is not Sagain.Expr.Instruct.GlobalParam v)
             {
                 continue;
             }

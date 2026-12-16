@@ -7,13 +7,13 @@
 
 
 using Sagain.Api;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>
 /// The filter behind <c>xsl:where-populated</c>: it drops top-level items that are deemed

@@ -5,18 +5,18 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Resource;
-using Saxon.Trans;
-using Saxon.Value;
-using ResolveUriFn = Saxon.Functions.ResolveUri;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Resource;
+using Sagain.Trans;
+using Sagain.Value;
+using ResolveUriFn = Sagain.Functions.ResolveUri;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// Loading a document by its URI, for <c>doc()</c> and <c>doc-available()</c>: the URI is

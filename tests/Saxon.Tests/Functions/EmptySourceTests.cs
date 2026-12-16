@@ -6,12 +6,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Lib;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
-using Source = Saxon.Lib.Source;
-using StreamSource = Saxon.Lib.StreamSource;
+using Sagain.Lib;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
+using Source = Sagain.Lib.Source;
+using StreamSource = Sagain.Lib.StreamSource;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public class EmptySourceTests
 {

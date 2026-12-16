@@ -8,12 +8,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Trans;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Query;
+namespace Sagain.Tests.Query;
 
 public sealed class ModuleImportTests : IDisposable
 {

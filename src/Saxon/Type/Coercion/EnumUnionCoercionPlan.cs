@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Ma.Zeno;
-using Saxon.Om;
-using Saxon.Value;
+using Sagain.Ma.Zeno;
+using Sagain.Om;
+using Sagain.Value;
 
-namespace Saxon.Type.Coercion;
+namespace Sagain.Type.Coercion;
 
 /// <summary>The coercion of a value to an enumeration type: a string (or untyped atomic value or URI) that is one of its values.</summary>
 /// <remarks>The Java's base class, <c>UnionCoercionPlan</c>, comes with union types; only <c>coerceItem</c> is overridden here.</remarks>

@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Str;
-using Saxon.Trace;
-using Saxon.Value;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Str;
+using Sagain.Trace;
+using Sagain.Value;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// A value comparison of a string expression with a string constant, using the Unicode
@@ -110,7 +110,7 @@ internal sealed class CompareToStringConstant : CompareToConstant
             var expression = (CompareToStringConstant)Expression;
             var arg = expression.BaseExpression;
             var argEval = arg.MakeElaborator().ElaborateForUnicodeString(false);
-            var nullable = Saxon.Value.Cardinality.AllowsZero(expression.Cardinality);
+            var nullable = Sagain.Value.Cardinality.AllowsZero(expression.Cardinality);
             var op = expression.ComparisonOperator;
             var comparand = expression.Comparand;
             return context =>

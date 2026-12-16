@@ -7,15 +7,15 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Tree.Wrapper;
+namespace Sagain.Tree.Wrapper;
 
 /// <summary>
 /// A virtual copy of a node: it behaves as a copy of the subtree rooted at a node, with its own

@@ -10,7 +10,7 @@ namespace Sagain.Api;
 public sealed class XdmEmptySequence : XdmValue
 {
     private XdmEmptySequence()
-        : base(Saxon.Value.EmptySequence.Instance)
+        : base(Sagain.Value.EmptySequence.Instance)
     {
     }
 

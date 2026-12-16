@@ -6,12 +6,12 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Tree.Linked;
+namespace Sagain.Tree.Linked;
 
 /// <summary>
 /// An attribute of the linked tree: a transient object made when the attribute is asked for,

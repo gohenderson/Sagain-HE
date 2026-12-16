@@ -6,17 +6,17 @@
 
 using System.Runtime.CompilerServices;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>
 /// Wraps a sequence in elements that show what each item is, so that any sequence can be

@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
-using Saxon.Trans;
+using Sagain.Trans;
 
-namespace Saxon.Tree.Util;
+namespace Sagain.Tree.Util;
 
 /// <summary>
 /// Reads the pseudo-attributes in a processing instruction's data, the syntax of "Associating

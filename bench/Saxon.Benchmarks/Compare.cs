@@ -9,7 +9,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
 
-namespace Saxon.Benchmarks;
+namespace Sagain.Benchmarks;
 
 /// <summary>
 /// For each workload: set it up, run it once into memory (its time is "first"; the output's

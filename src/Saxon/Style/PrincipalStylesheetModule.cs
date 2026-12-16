@@ -5,21 +5,21 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Pattern.QName;
-using Saxon.Serialize;
-using Saxon.Trans;
-using Saxon.Trans.Rules;
-using Saxon.Tree.Util;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Pattern.QName;
+using Sagain.Serialize;
+using Sagain.Trans;
+using Sagain.Trans.Rules;
+using Sagain.Tree.Util;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// The principal module of a stylesheet package: the module the package is compiled from,

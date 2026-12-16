@@ -6,13 +6,13 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.JavaText;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.JavaText;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// A filter for the html output method that %HH-escapes the non-ASCII characters of URI

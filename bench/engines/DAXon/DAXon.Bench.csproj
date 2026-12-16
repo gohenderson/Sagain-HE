@@ -6,7 +6,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
-    <RootNamespace>Saxon.Benchmarks</RootNamespace>
+    <RootNamespace>Sagain.Benchmarks</RootNamespace>
     <AssemblyName>DAXon.Bench</AssemblyName>
     <IsPackable>false</IsPackable>
     <Optimize>true</Optimize>

@@ -4,18 +4,17 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Pattern.QName;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Pattern.QName;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
 namespace Sagain.Api;
 
@@ -299,7 +298,7 @@ public class ItemTypeFactory
         }
         if (item.IsAtomic())
         {
-            var value = (Saxon.Value.AtomicValue)item.UnderlyingValue;
+            var value = (Sagain.Value.AtomicValue)item.UnderlyingValue;
             return new ConstructedItemType(value.ItemType, _config);
         }
         if (item.IsNode())

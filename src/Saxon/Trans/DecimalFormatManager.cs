@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Om;
+using Sagain.Om;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>The decimal formats of a stylesheet, query or XPath static context: the default one and the named ones.</summary>
 internal class DecimalFormatManager

@@ -6,7 +6,7 @@
 
 using System.Linq;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// A <see cref="Twine8"/> that also keeps the .NET string it was made from, so

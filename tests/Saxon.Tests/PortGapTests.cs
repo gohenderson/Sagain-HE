@@ -7,16 +7,16 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Sxpath;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Sxpath;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tests;
+namespace Sagain.Tests;
 
 public class PortGapTests
 {
@@ -155,7 +155,7 @@ public class PortGapTests
     public void AFailureMadeFromAnXPathExceptionKeepsItsLocation()
     {
         // Java ValidationFailure.fromException: failure.setLocator(exception.getLocator()).
-        var e = new Saxon.Trans.XPathException("bad", "XTDE0001", new Loc("file:///a.xml", 12, 7));
+        var e = new Sagain.Trans.XPathException("bad", "XTDE0001", new Loc("file:///a.xml", 12, 7));
         var f = ValidationFailure.FromException(e);
         Assert.Equal("file:///a.xml", f.SystemId);
         Assert.Equal(12, f.LineNumber);
@@ -166,7 +166,7 @@ public class PortGapTests
     [Fact]
     public void AFailureMadeFromAnXPathExceptionWithNoLocationHasNone()
     {
-        var f = ValidationFailure.FromException(new Saxon.Trans.XPathException("bad"));
+        var f = ValidationFailure.FromException(new Sagain.Trans.XPathException("bad"));
         Assert.Null(f.SystemId);
         Assert.Equal(-1, f.LineNumber);
         Assert.Equal("FORG0001", f.ErrorCode);
@@ -180,24 +180,24 @@ public class PortGapTests
         // evaluateLocalVariable, getCurrentGroupIterator and the like.
         var c = new EarlyEvaluationContext(_proc.Implementation);
         var e = Assert.Throws<NotSupportedException>(() => c.SetLocalVariable(0, EmptySequence.Instance));
-        Assert.IsType<Saxon.Trans.NoDynamicContextException>(e.InnerException);
-        Assert.IsType<Saxon.Trans.NoDynamicContextException>(
+        Assert.IsType<Sagain.Trans.NoDynamicContextException>(e.InnerException);
+        Assert.IsType<Sagain.Trans.NoDynamicContextException>(
             Assert.Throws<NotSupportedException>(() => c.CurrentIterator = null).InnerException);
-        Assert.IsType<Saxon.Trans.NoDynamicContextException>(
+        Assert.IsType<Sagain.Trans.NoDynamicContextException>(
             Assert.Throws<NotSupportedException>(() => c.EvaluateLocalVariable(0)).InnerException);
-        Assert.IsType<Saxon.Trans.NoDynamicContextException>(
+        Assert.IsType<Sagain.Trans.NoDynamicContextException>(
             Assert.Throws<NotSupportedException>(() => c.CurrentGroupIterator).InnerException);
         // getCurrentRegexIterator is null, not an error, and isAtLast is XPDY0002.
         Assert.Null(c.CurrentRegexIterator);
-        Assert.Equal("XPDY0002", Assert.Throws<Saxon.Trans.XPathException>(() => c.IsAtLast()).ErrorCodeQName!.LocalPart);
+        Assert.Equal("XPDY0002", Assert.Throws<Sagain.Trans.XPathException>(() => c.IsAtLast()).ErrorCodeQName!.LocalPart);
     }
 
     [Fact]
     public void ANodeTypeWithAListTypeAtomizesToTheListsItemType()
     {
         // Java NamedXNodeType.getAtomizedItemType: a list type gives its item type.
-        var t = new Saxon.Type.GNode.NamedXNodeType(
-            Saxon.Type.SaxonType.Attribute, null, BuiltInListType.Nmtokens, false, _proc.Implementation);
+        var t = new Sagain.Type.GNode.NamedXNodeType(
+            Sagain.Type.SaxonType.Attribute, null, BuiltInListType.Nmtokens, false, _proc.Implementation);
         Assert.Same(BuiltInAtomicType.Nmtoken, t.AtomizedItemType);
     }
 
@@ -207,7 +207,7 @@ public class PortGapTests
         // Java Controller.getSpaceStrippingRule and makeSourceTree: with STRIP_WHITESPACE=all
         // the source is stripped even when the stylesheet has no xsl:strip-space.
         var proc = new Processor();
-        proc.Implementation.SetConfigurationProperty(Saxon.Lib.Feature.StripWhitespace, "all");
+        proc.Implementation.SetConfigurationProperty(Sagain.Lib.Feature.StripWhitespace, "all");
         var xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>"
                   + "<xsl:template match='/'><xsl:value-of select='count(//text())'/></xsl:template></xsl:stylesheet>";
         var tr = proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(xsl), null)).Load30();
@@ -223,7 +223,7 @@ public class PortGapTests
         // compatible configuration.
         var other = new Processor();
         var node = other.NewDocumentBuilder().Build(new StringReader("<a/>"));
-        var dqc = new Saxon.Query.DynamicQueryContext(_proc.Implementation);
+        var dqc = new Sagain.Query.DynamicQueryContext(_proc.Implementation);
         Assert.Throws<ArgumentException>(() => dqc.SetContextItem(node.Implementation));
         var mine = _proc.NewDocumentBuilder().Build(new StringReader("<a/>"));
         dqc.SetContextItem(mine.Implementation);
@@ -259,7 +259,7 @@ public class PortGapTests
 
     private sealed class ModuleResolver : IResourceResolver
     {
-        public Source? Resolve(Saxon.Lib.ResourceRequest request) =>
+        public Source? Resolve(Sagain.Lib.ResourceRequest request) =>
             request.Uri == "urn:m"
                 ? AugmentedSource.MakeAugmentedSource(new StreamSource(
                     new StringReader("module namespace m='urn:m'; declare function m:f() { 42 };"), "urn:m"))
@@ -271,13 +271,13 @@ public class PortGapTests
     {
         // Java NamedXNodeType.normalizeItemType: element(a|b) is element(a) | element(b).
         var config = _proc.Implementation;
-        var a = new Saxon.Pattern.QName.LocalQNameTest("a");
-        var b = new Saxon.Pattern.QName.LocalQNameTest("b");
-        var type = new Saxon.Type.GNode.NamedXNodeType(
-            Saxon.Type.SaxonType.Element, new Saxon.Pattern.UnionQNameTest(a, b), config);
+        var a = new Sagain.Pattern.QName.LocalQNameTest("a");
+        var b = new Sagain.Pattern.QName.LocalQNameTest("b");
+        var type = new Sagain.Type.GNode.NamedXNodeType(
+            Sagain.Type.SaxonType.Element, new Sagain.Pattern.UnionQNameTest(a, b), config);
         var choice = Assert.IsType<ChoiceItemType>(type.NormalizeItemType());
         Assert.Equal(2, choice.MemberTypes.Count);
-        var names = choice.MemberTypes.Cast<Saxon.Type.GNode.NamedXNodeType>().Select(t => t.QNameTest).ToList();
+        var names = choice.MemberTypes.Cast<Sagain.Type.GNode.NamedXNodeType>().Select(t => t.QNameTest).ToList();
         Assert.Contains(a, names);
         Assert.Contains(b, names);
     }
@@ -290,7 +290,7 @@ public class PortGapTests
         var proc = new Processor();
         var log = new StringWriter();
         proc.Implementation.Logger = new StandardLogger(log);
-        proc.Implementation.SetConfigurationProperty(Saxon.Lib.Feature.TraceExternalFunctions, true);
+        proc.Implementation.SetConfigurationProperty(Sagain.Lib.Feature.TraceExternalFunctions, true);
         proc.NewXQueryCompiler().Compile("declare function local:f() { 1 }; local:f(), count(())");
         var text = log.ToString();
         Assert.Contains("Looking for function Q{http://www.w3.org/2005/xquery-local-functions}f#0", text);
@@ -303,14 +303,14 @@ public class PortGapTests
     {
         // Java DocumentNodeType.normalizeItemType: document-node(element(a|b)) is
         // document-node(element(a)) | document-node(element(b)).
-        var a = new Saxon.Pattern.QName.LocalQNameTest("a");
-        var b = new Saxon.Pattern.QName.LocalQNameTest("b");
-        var element = new Saxon.Type.GNode.NamedXNodeType(
-            Saxon.Type.SaxonType.Element, new Saxon.Pattern.UnionQNameTest(a, b), _proc.Implementation);
-        var type = new Saxon.Type.GNode.DocumentNodeType(element);
+        var a = new Sagain.Pattern.QName.LocalQNameTest("a");
+        var b = new Sagain.Pattern.QName.LocalQNameTest("b");
+        var element = new Sagain.Type.GNode.NamedXNodeType(
+            Sagain.Type.SaxonType.Element, new Sagain.Pattern.UnionQNameTest(a, b), _proc.Implementation);
+        var type = new Sagain.Type.GNode.DocumentNodeType(element);
         var choice = Assert.IsType<ChoiceItemType>(type.NormalizeItemType());
         Assert.Equal(2, choice.MemberTypes.Count);
-        Assert.All(choice.MemberTypes, m => Assert.IsType<Saxon.Type.GNode.DocumentNodeType>(m));
+        Assert.All(choice.MemberTypes, m => Assert.IsType<Sagain.Type.GNode.DocumentNodeType>(m));
     }
 
     [Theory]
@@ -334,10 +334,10 @@ public class PortGapTests
         // Java XQueryExpression.iterator: the dynamic context's configuration must be compatible
         // with the query's (SXXP0004).
         var query = _proc.NewXQueryCompiler().Compile("1").UnderlyingCompiledQuery;
-        var other = new Saxon.Query.DynamicQueryContext(new Processor().Implementation);
-        var ex = Assert.Throws<Saxon.Trans.XPathException>(() => query.Iterator(other));
+        var other = new Sagain.Query.DynamicQueryContext(new Processor().Implementation);
+        var ex = Assert.Throws<Sagain.Trans.XPathException>(() => query.Iterator(other));
         Assert.Equal("SXXP0004", ex.ErrorCodeQName!.LocalPart);
-        Assert.NotNull(query.Iterator(new Saxon.Query.DynamicQueryContext(_proc.Implementation)).Next());
+        Assert.NotNull(query.Iterator(new Sagain.Query.DynamicQueryContext(_proc.Implementation)).Next());
     }
 
     [Fact]
@@ -345,11 +345,11 @@ public class PortGapTests
     {
         // Java DateTimeValue.getCurrentDateTime: with no controller, as when an expression is
         // evaluated at compile time, the functions take the time now.
-        var context = new Saxon.Expr.EarlyEvaluationContext(_proc.Implementation);
-        Assert.IsType<Saxon.Value.DateValue>(new Saxon.Functions.DynamicContextAccessor.CurrentDate().Evaluate(context));
-        Assert.IsType<Saxon.Value.TimeValue>(new Saxon.Functions.DynamicContextAccessor.CurrentTime().Evaluate(context));
-        Assert.IsType<Saxon.Value.DateTimeValue>(new Saxon.Functions.DynamicContextAccessor.CurrentDateTime().Evaluate(context));
-        Assert.IsType<Saxon.Value.DayTimeDurationValue>(new Saxon.Functions.DynamicContextAccessor.ImplicitTimezone().Evaluate(context));
+        var context = new Sagain.Expr.EarlyEvaluationContext(_proc.Implementation);
+        Assert.IsType<Sagain.Value.DateValue>(new Sagain.Functions.DynamicContextAccessor.CurrentDate().Evaluate(context));
+        Assert.IsType<Sagain.Value.TimeValue>(new Sagain.Functions.DynamicContextAccessor.CurrentTime().Evaluate(context));
+        Assert.IsType<Sagain.Value.DateTimeValue>(new Sagain.Functions.DynamicContextAccessor.CurrentDateTime().Evaluate(context));
+        Assert.IsType<Sagain.Value.DayTimeDurationValue>(new Sagain.Functions.DynamicContextAccessor.ImplicitTimezone().Evaluate(context));
     }
 
     [Fact]
@@ -359,7 +359,7 @@ public class PortGapTests
         // warning to a new error reporter from the configuration.
         var reported = new List<IXmlProcessingError>();
         var config = new Configuration { ErrorReporterFactory = _ => new ListReporter(reported) };
-        var env = new Saxon.Sxpath.IndependentContext(config);
+        var env = new Sagain.Sxpath.IndependentContext(config);
         env.IssueWarning("Something odd", "SXWN9000", null);
         var warning = Assert.Single(reported);
         Assert.True(warning.IsWarning);
@@ -372,12 +372,12 @@ public class PortGapTests
     {
         // Java PrincipalOutputGatekeeper.makeReceiver: a SaxonApiException from the principal
         // destination gives null, so xsl:result-document uses the result document resolver.
-        var controller = new Saxon.Trans.XsltController(_proc.Implementation, null)
+        var controller = new Sagain.Trans.XsltController(_proc.Implementation, null)
         {
             PrincipalDestination = (_, _) => throw new SaxonApiException("refused"),
         };
-        var gatekeeper = new Saxon.Serialize.PrincipalOutputGatekeeper(controller, new Saxon.Event.Sink(controller.MakePipelineConfiguration()));
-        Assert.Null(gatekeeper.MakeReceiver(new Saxon.Serialize.SerializationProperties()));
+        var gatekeeper = new Sagain.Serialize.PrincipalOutputGatekeeper(controller, new Sagain.Event.Sink(controller.MakePipelineConfiguration()));
+        Assert.Null(gatekeeper.MakeReceiver(new Sagain.Serialize.SerializationProperties()));
     }
 
     [Fact]
@@ -390,7 +390,7 @@ public class PortGapTests
         var context = new EarlyEvaluationContext(_proc.Implementation);
         foreach (var run in new Action[] { () => atomizer.Iterate(context), () => atomizer.MakeElaborator().ElaborateForPull()(context) })
         {
-            var ex = Assert.IsType<Saxon.Functions.Error.UserDefinedXPathException>(Assert.ThrowsAny<Saxon.Trans.XPathException>(run));
+            var ex = Assert.IsType<Sagain.Functions.Error.UserDefinedXPathException>(Assert.ThrowsAny<Sagain.Trans.XPathException>(run));
             Assert.Equal("boom", ex.Message);
         }
     }
@@ -400,8 +400,8 @@ public class PortGapTests
     {
         // Java Optimizer.makeReference: a global variable gets a GlobalVariableReference.
         var exp = _proc.NewXPathCompiler().Compile("string(.)").UnderlyingExpression.InternalExpression;
-        var gv = new Saxon.Expr.Instruct.GlobalVariable { VariableQName = new StructuredQName("", NamespaceUri.Null, "g") };
-        Assert.True(Saxon.Expr.Parser.Optimizer.FactorOutDot(exp, gv));
+        var gv = new Sagain.Expr.Instruct.GlobalVariable { VariableQName = new StructuredQName("", NamespaceUri.Null, "g") };
+        Assert.True(Sagain.Expr.Parser.Optimizer.FactorOutDot(exp, gv));
         Assert.Contains(exp.Operands(), o => o.ChildExpression is GlobalVariableReference);
     }
 
@@ -471,7 +471,7 @@ public class PortGapTests
         var proc = new Processor();
         var log = new StringWriter();
         proc.Implementation.Logger = new StandardLogger(log);
-        proc.Implementation.SetConfigurationProperty(Saxon.Lib.Feature.TraceOptimizerDecisions, true);
+        proc.Implementation.SetConfigurationProperty(Sagain.Lib.Feature.TraceOptimizerDecisions, true);
         var exec = proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
             "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
             "<xsl:param name='p' static='yes' select=\"'abc'\"/>" +
@@ -491,8 +491,8 @@ public class PortGapTests
         var pss = _proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(
             "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'/>"), null))
             .UnderlyingCompiledStylesheet;
-        Assert.IsType<Saxon.Trans.XsltController>(new XPathContextMajor(null, pss).Controller);
-        var xpathExec = new Saxon.Expr.Instruct.Executable(_proc.Implementation);
+        Assert.IsType<Sagain.Trans.XsltController>(new XPathContextMajor(null, pss).Controller);
+        var xpathExec = new Sagain.Expr.Instruct.Executable(_proc.Implementation);
         Assert.IsType<Controller>(new XPathContextMajor(null, xpathExec).Controller);
     }
 
@@ -505,7 +505,7 @@ public class PortGapTests
         // FLWORExpression.hasLoopingVariableReference decides. The expected answers are the
         // Java reference's for the same unoptimized queries.
         var proc = new Processor();
-        proc.Implementation.SetConfigurationProperty(Saxon.Lib.Feature.OptimizationLevel, "0");
+        proc.Implementation.SetConfigurationProperty(Sagain.Lib.Feature.OptimizationLevel, "0");
         var exp = proc.NewXQueryCompiler().Compile(query).UnderlyingCompiledQuery.Expression;
         var found = new List<string>();
         void Walk(Expression e)
@@ -531,14 +531,14 @@ public class PortGapTests
         var context = new XPathContextMajor(null, new Executable(_proc.Implementation));
         var many = _proc.NewXPathCompiler().Compile("1 to 3").UnderlyingExpression.InternalExpression;
         var memo = new MemoClosure(many, many.MakeElaborator().ElaborateForPull(), context);
-        Assert.Equal("(*not-yet-evaluated sequence*)", Saxon.Trans.Err.DepictSequence(memo));
+        Assert.Equal("(*not-yet-evaluated sequence*)", Sagain.Trans.Err.DepictSequence(memo));
         var all = memo.Reduce();
-        Assert.Equal(Saxon.Trans.Err.DepictSequence(all), Saxon.Trans.Err.DepictSequence(memo));
+        Assert.Equal(Sagain.Trans.Err.DepictSequence(all), Sagain.Trans.Err.DepictSequence(memo));
         var one = _proc.NewXPathCompiler().Compile("42").UnderlyingExpression.InternalExpression;
         var single = new SingletonClosure(one, one.MakeElaborator().ElaborateForPull(), context);
-        Assert.Equal("(*not-yet-evaluated singleton*)", Saxon.Trans.Err.DepictSequence(single));
+        Assert.Equal("(*not-yet-evaluated singleton*)", Sagain.Trans.Err.DepictSequence(single));
         var item = single.AsItem()!;
-        Assert.Equal(Saxon.Trans.Err.Depict(item), Saxon.Trans.Err.DepictSequence(single));
+        Assert.Equal(Sagain.Trans.Err.Depict(item), Sagain.Trans.Err.DepictSequence(single));
     }
 
     [Fact]
@@ -561,7 +561,7 @@ public class PortGapTests
         var config = new Configuration { IsTiming = true };
         var log = new StringWriter();
         config.Logger = new StandardLogger(log);
-        var pss = Saxon.Style.Compilation.CompileSingletonPackage(config, new Saxon.Trans.CompilerInfo(config),
+        var pss = Sagain.Style.Compilation.CompileSingletonPackage(config, new Sagain.Trans.CompilerInfo(config),
             new StreamSource(new StringReader(
                 "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
                 "<xsl:template name='xsl:initial-template'><xsl:result-document href='second.xml'><a/></xsl:result-document></xsl:template>" +
@@ -570,7 +570,7 @@ public class PortGapTests
         controller.InitializeController(new GlobalParameterSet());
         controller.BaseOutputUri = "file:/out/principal.xml";
         controller.ResultDocumentResolver = new SinkResolver();
-        var output = new Saxon.Event.Sink(controller.MakePipelineConfiguration());
+        var output = new Sagain.Event.Sink(controller.MakePipelineConfiguration());
         controller.CallTemplate(new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template"), output);
         Assert.Contains("Writing to file:/out/second.xml", log.ToString(), StringComparison.Ordinal);
     }
@@ -582,7 +582,7 @@ public class PortGapTests
         // the configuration's parse options, so its whitespace stripping applies. The Java
         // reference gives "<a><b/></a>" for this.
         var proc = new Processor();
-        proc.Implementation.SetConfigurationProperty(Saxon.Lib.Feature.StripWhitespace, "all");
+        proc.Implementation.SetConfigurationProperty(Sagain.Lib.Feature.StripWhitespace, "all");
         var sw = new StringWriter();
         var serializer = proc.NewSerializer(sw);
         serializer.SetOutputProperty(Serializer.Property.OmitXmlDeclaration, "yes");
@@ -613,7 +613,7 @@ public class PortGapTests
     {
         // Java ValidationException.getValidationFailure copies the exception's locator.
         var e = new ValidationException("bad");
-        e.WithLocation(new Saxon.Expr.Parser.Loc("file:///x.xml", 3, 4));
+        e.WithLocation(new Sagain.Expr.Parser.Loc("file:///x.xml", 3, 4));
         var failure = e.ValidationFailure;
         Assert.Equal("file:///x.xml", failure.SystemId);
         Assert.Equal(3, failure.LineNumber);
@@ -634,7 +634,7 @@ public class PortGapTests
         // FunctionLiteral; a map gives a plain Literal.
         var compiler = _proc.NewXPathCompiler();
         var fn = (IFunctionItem)compiler.EvaluateSingle("abs#1", null)!.UnderlyingValue;
-        var literal = Assert.IsType<Saxon.Functions.Hof.FunctionLiteral>(Literal.MakeLiteral(fn));
+        var literal = Assert.IsType<Sagain.Functions.Hof.FunctionLiteral>(Literal.MakeLiteral(fn));
         Assert.Equal(fn.FunctionItemType, literal.ItemType);
         var map = (IGroundedValue)compiler.EvaluateSingle("map{1:2}", null)!.UnderlyingValue;
         Assert.IsType<Literal>(Literal.MakeLiteral(map));
@@ -669,7 +669,7 @@ public class PortGapTests
             "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'/>"), null)).Load();
         transformer.Destination = new XdmDestination();
         var pipe = _proc.Implementation.MakePipelineConfiguration();
-        var receiver = transformer.GetReceiver(pipe, new Saxon.Serialize.SerializationProperties());
+        var receiver = transformer.GetReceiver(pipe, new Sagain.Serialize.SerializationProperties());
         Assert.Same(pipe, receiver.PipelineConfiguration);
     }
 
@@ -678,8 +678,8 @@ public class PortGapTests
     {
         // Java Type.getCommonSuperType: record types have a null primitive type, so two of them
         // share one, and two map types give map(*) (the Java reference gives "map(*)").
-        Assert.Same(Saxon.Ma.Map.MapType.AnyMapType,
-            SaxonType.GetCommonSuperType(Saxon.Ma.Map.RecordType.ValueRecord, Saxon.Ma.Map.RecordType.KeyValueRecord));
+        Assert.Same(Sagain.Ma.Map.MapType.AnyMapType,
+            SaxonType.GetCommonSuperType(Sagain.Ma.Map.RecordType.ValueRecord, Sagain.Ma.Map.RecordType.KeyValueRecord));
     }
 
     [Fact]
@@ -687,7 +687,7 @@ public class PortGapTests
     {
         // Java StaticQueryContext.reset sets the module URI resolver to null and the error
         // reporter back to the default (the Java reference gives null for the resolver).
-        var context = new Saxon.Query.StaticQueryContext(_proc.Implementation)
+        var context = new Sagain.Query.StaticQueryContext(_proc.Implementation)
         {
             ModuleUriResolver = new StandardModuleUriResolver(),
             ErrorReporter = new ListReporter([]),
@@ -710,8 +710,8 @@ public class PortGapTests
     {
         // Java StaticQueryContext.copyFrom copies the module URI resolver with the other settings.
         var resolver = new StandardModuleUriResolver();
-        var original = new Saxon.Query.StaticQueryContext(_proc.Implementation) { ModuleUriResolver = resolver };
-        var copy = new Saxon.Query.StaticQueryContext(_proc.Implementation);
+        var original = new Sagain.Query.StaticQueryContext(_proc.Implementation) { ModuleUriResolver = resolver };
+        var copy = new Sagain.Query.StaticQueryContext(_proc.Implementation);
         copy.CopyFrom(original);
         Assert.Same(resolver, copy.ModuleUriResolver);
     }
@@ -751,13 +751,13 @@ public class PortGapTests
         Assert.Equal(["XTDE0050"], errors.Select(r => r.ErrorCode?.LocalName));
     }
 
-    private sealed class SinkResolver : Saxon.Lib.IResultDocumentResolver
+    private sealed class SinkResolver : Sagain.Lib.IResultDocumentResolver
     {
-        public Saxon.Event.IReceiver Resolve(IXPathContext context, string href, string? baseUri,
-            Saxon.Serialize.SerializationProperties properties) =>
-            new Saxon.Event.Sink(context.Controller!.MakePipelineConfiguration())
+        public Sagain.Event.IReceiver Resolve(IXPathContext context, string href, string? baseUri,
+            Sagain.Serialize.SerializationProperties properties) =>
+            new Sagain.Event.Sink(context.Controller!.MakePipelineConfiguration())
             {
-                SystemId = Saxon.Lib.StandardResultDocumentResolver.ResolveUri(href, baseUri),
+                SystemId = Sagain.Lib.StandardResultDocumentResolver.ResolveUri(href, baseUri),
             };
     }
 
@@ -766,7 +766,7 @@ public class PortGapTests
     {
         // Java Literal.getStaticUType gives UType.FUNCTION for a function item (a map here),
         // where Expression.getStaticUType would give UType.ANY.
-        var literal = Literal.MakeLiteral(Saxon.Ma.Map.EmptyMap.GetInstance(31));
+        var literal = Literal.MakeLiteral(Sagain.Ma.Map.EmptyMap.GetInstance(31));
         Assert.Equal(UType.Function, literal.GetStaticUType(UType.Any));
     }
 
@@ -824,7 +824,7 @@ public class PortGapTests
         // Java XsltController.callTemplate and applyTemplates catch an XPathException and call
         // handleXPathException, which reports it to the error reporter (once) and rethrows it.
         var config = new Configuration();
-        var pss = Saxon.Style.Compilation.CompileSingletonPackage(config, new Saxon.Trans.CompilerInfo(config),
+        var pss = Sagain.Style.Compilation.CompileSingletonPackage(config, new Sagain.Trans.CompilerInfo(config),
             new StreamSource(new StringReader(
                 "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
                 "<xsl:template name='xsl:initial-template' match='.'><xsl:sequence select=\"error(QName('', 'MINE'), 'boom')\"/></xsl:template>" +
@@ -833,8 +833,8 @@ public class PortGapTests
         var reported = new List<IXmlProcessingError>();
         controller.ErrorReporter = new ListReporter(reported);
         controller.InitializeController(new GlobalParameterSet());
-        var output = new Saxon.Event.Sink(controller.MakePipelineConfiguration());
-        var e = Assert.ThrowsAny<Saxon.Trans.XPathException>(() =>
+        var output = new Sagain.Event.Sink(controller.MakePipelineConfiguration());
+        var e = Assert.ThrowsAny<Sagain.Trans.XPathException>(() =>
         {
             if (callTemplate)
             {
@@ -861,9 +861,9 @@ public class PortGapTests
         // http://a/x.xml for the element.
         var doc = _proc.NewDocumentBuilder().Build(new StreamSource(new StringReader("<a><b/></a>"), "http://a/x.xml"));
         var pipe = _proc.Implementation.MakePipelineConfiguration();
-        Saxon.Event.Builder builder = linked ? new Saxon.Tree.Linked.LinkedTreeBuilder(pipe) : new Saxon.Tree.Tiny.TinyBuilder(pipe);
+        Sagain.Event.Builder builder = linked ? new Sagain.Tree.Linked.LinkedTreeBuilder(pipe) : new Sagain.Tree.Tiny.TinyBuilder(pipe);
         builder.SystemId = "http://c/z.xml";
-        Saxon.Event.Sender.SendDocumentInfo(doc.UnderlyingNode, builder, new Loc("http://b/y.xml", -1, -1));
+        Sagain.Event.Sender.SendDocumentInfo(doc.UnderlyingNode, builder, new Loc("http://b/y.xml", -1, -1));
         var root = builder.CurrentRoot!;
         Assert.Equal("http://b/y.xml", root.SystemId);
         Assert.Equal("http://a/x.xml", root.Children().First().SystemId);
@@ -891,7 +891,7 @@ public class PortGapTests
         // constructor that gives exactly one node with the constructor's select expression. The
         // Java reference compiles the first two to the string literal "a", and keeps fn:string
         // for the text node constructor, which can give no node.
-        var exp = new Saxon.Query.StaticQueryContext(_proc.Implementation).CompileQuery(query);
+        var exp = new Sagain.Query.StaticQueryContext(_proc.Implementation).CompileQuery(query);
         Assert.Equal(folded, exp.Expression is StringLiteral lit && lit.StringValue.ToString() == "a");
     }
 
@@ -930,12 +930,12 @@ public class PortGapTests
         var config = new Configuration();
         var env = new IndependentContext(config);
         var operand = map
-            ? Literal.MakeLiteral(Saxon.Ma.Map.EmptyMap.GetInstance(31))
+            ? Literal.MakeLiteral(Sagain.Ma.Map.EmptyMap.GetInstance(31))
             : new XPathEvaluator(config).CreateExpression("function(){1}").InternalExpression;
         operand.SetRetainedStaticContext(env.MakeRetainedStaticContext());
         var atomizer = new SingletonAtomizer(operand, () => new RoleDiagnostic(RoleDiagnostic.Function, "f", 0), true);
         atomizer.SetRetainedStaticContext(env.MakeRetainedStaticContext());
-        var e = Assert.Throws<Saxon.Trans.XPathException>(() =>
+        var e = Assert.Throws<Sagain.Trans.XPathException>(() =>
             atomizer.TypeCheck(ExpressionVisitor.Make(env), config.DefaultContextItemStaticInfo));
         Assert.Equal("FOTY0013", e.ErrorCodeQName?.LocalPart);
         Assert.Equal(message, e.Message);
@@ -952,7 +952,7 @@ public class PortGapTests
         // disabled" instead of the other explanations when ALLOW_EXTERNAL_FUNCTIONS is off. The
         // messages are the Java reference's.
         var config = new Configuration { AllowExternalFunctions = allow };
-        var e = Assert.ThrowsAny<Saxon.Trans.XPathException>(() => new XPathEvaluator(config).CreateExpression(xpath));
+        var e = Assert.ThrowsAny<Sagain.Trans.XPathException>(() => new XPathEvaluator(config).CreateExpression(xpath));
         Assert.Equal(message, e.Message);
     }
 
@@ -1056,13 +1056,13 @@ public class PortGapTests
         // Java Controller.checkReadiness throws IllegalStateException when initializeController
         // hasn't been called (no binderies yet).
         var config = new Configuration();
-        var pss = Saxon.Style.Compilation.CompileSingletonPackage(config, new Saxon.Trans.CompilerInfo(config),
+        var pss = Sagain.Style.Compilation.CompileSingletonPackage(config, new Sagain.Trans.CompilerInfo(config),
             new StreamSource(new StringReader(
                 "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" +
                 "<xsl:template name='xsl:initial-template'><a/></xsl:template>" +
                 "</xsl:stylesheet>"), "file:///t/s.xsl"));
         var controller = pss.NewController();
-        var output = new Saxon.Event.Sink(controller.MakePipelineConfiguration());
+        var output = new Sagain.Event.Sink(controller.MakePipelineConfiguration());
         var name = new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template");
         var e = Assert.Throws<InvalidOperationException>(() => controller.CallTemplate(name, output));
         Assert.Equal("The Controller has not been initialized", e.Message);
@@ -1099,9 +1099,9 @@ public class PortGapTests
         var config = new Configuration();
         var env = new IndependentContext(config);
         env.SetOptimizerOptions(new OptimizerOptions("lvmtd")); // with void expressions, which run the check
-        var step = new AxisExpression(AxisInfo.Attribute, Saxon.Pattern.MultipleNodeKindTest.DocElemAttr);
+        var step = new AxisExpression(AxisInfo.Attribute, Sagain.Pattern.MultipleNodeKindTest.DocElemAttr);
         step.SetRetainedStaticContext(env.MakeRetainedStaticContext());
-        var checkedStep = step.TypeCheck(ExpressionVisitor.Make(env), config.MakeContextItemStaticInfo(Saxon.Type.GNode.NodeKindType.Element));
+        var checkedStep = step.TypeCheck(ExpressionVisitor.Make(env), config.MakeContextItemStaticInfo(Sagain.Type.GNode.NodeKindType.Element));
         Assert.IsType<AxisExpression>(checkedStep);
         Assert.Equal("attribute()", checkedStep.ItemType.ToString());
     }
@@ -1138,7 +1138,7 @@ public class PortGapTests
         var xe = new XPathEvaluator(new Configuration()).CreateExpression("(1 to 5) ! (. * 2)");
         var e = xe.InternalExpression;
         var ctx = xe.CreateDynamicContext().XPathContextObject;
-        var le = Saxon.Expr.Elab.LearningEvaluator.MakeLearningEvaluator(e, e.MakeElaborator().Lazily(true, false));
+        var le = Sagain.Expr.Elab.LearningEvaluator.MakeLearningEvaluator(e, e.MakeElaborator().Lazily(true, false));
         for (var i = 0; i < 10; i++)
         {
             var s = le.Evaluate(ctx);
@@ -1182,11 +1182,11 @@ public class PortGapTests
         // tree model of the configuration's parse options; the port always made a tiny tree.
         // The node classes are the Java reference's.
         var config = new Configuration();
-        Assert.IsType<Saxon.Tree.Tiny.TinyElementImpl>(Saxon.Sapling.Saplings.Elem("a").ToNodeInfo(config));
-        config.DefaultTreeModel = Saxon.Om.TreeModel.LinkedTree;
-        Assert.IsType<Saxon.Tree.Linked.ElementImpl>(Saxon.Sapling.Saplings.Elem("a").ToNodeInfo(config));
-        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(
-            Saxon.Sapling.Saplings.Doc().WithChild(Saxon.Sapling.Saplings.Elem("a")).ToNodeInfo(config));
+        Assert.IsType<Sagain.Tree.Tiny.TinyElementImpl>(Sagain.Sapling.Saplings.Elem("a").ToNodeInfo(config));
+        config.DefaultTreeModel = Sagain.Om.TreeModel.LinkedTree;
+        Assert.IsType<Sagain.Tree.Linked.ElementImpl>(Sagain.Sapling.Saplings.Elem("a").ToNodeInfo(config));
+        Assert.IsType<Sagain.Tree.Linked.DocumentImpl>(
+            Sagain.Sapling.Saplings.Doc().WithChild(Sagain.Sapling.Saplings.Elem("a")).ToNodeInfo(config));
     }
 
     [Fact]
@@ -1305,7 +1305,7 @@ public class PortGapTests
         Assert.Equal(UType.Decimal, param.GetStaticUType(UType.Any));
         var forVar = SingleVariableReference(_proc.NewXQueryCompiler()
             .Compile("for $x as xs:string in ('a', 'b') count $c return $x").UnderlyingCompiledQuery.Expression);
-        Assert.IsType<Saxon.Expr.Flwor.LocalVariableBinding>(forVar.Binding);
+        Assert.IsType<Sagain.Expr.Flwor.LocalVariableBinding>(forVar.Binding);
         Assert.Equal(UType.String, forVar.GetStaticUType(UType.Any));
     }
 
@@ -1409,7 +1409,7 @@ public class PortGapTests
         // (checked against the Java with the same expression built directly); the port had left
         // the case out because arrays weren't ported, and failed with XPTY0004.
         var config = _proc.Implementation;
-        var array = new Saxon.Ma.Arrays.SimpleArrayItem([Int64Value.MakeIntegerValue(1)]);
+        var array = new Sagain.Ma.Arrays.SimpleArrayItem([Int64Value.MakeIntegerValue(1)]);
         var castable = new CastableExpression(Literal.MakeLiteral(array), BuiltInAtomicType.Integer, false);
         Assert.False(castable.EffectiveBooleanValue(new EarlyEvaluationContext(config)));
     }
@@ -1419,7 +1419,7 @@ public class PortGapTests
     {
         // Java IntRangeToIntMap.clear (bug 131) leaves the count alone, so after a clear size()
         // still reports the old ranges and isEmpty() is false. The port resets it.
-        var map = new Saxon.Z.IntRangeToIntMap(4);
+        var map = new Sagain.Z.IntRangeToIntMap(4);
         map.AddEntry(1, 5, 7);
         map.Clear();
         Assert.Equal(0, map.Count);
@@ -1500,7 +1500,7 @@ public class PortGapTests
         var controller = new EarlyEvaluationContext(_proc.Implementation).NewContext().Controller!;
         var reported = new List<IXmlProcessingError>();
         controller.ErrorReporter = new ListReporter(reported);
-        var err = new Saxon.Trans.XPathException("boom", "FOER0000");
+        var err = new Sagain.Trans.XPathException("boom", "FOER0000");
         controller.ReportFatalError(err);
         Assert.Equal("XSLT", err.HostLanguage);
         Assert.Single(reported);
@@ -1596,17 +1596,17 @@ public class PortGapTests
         {
         }
 
-        public void Enter(Saxon.Trace.ITraceable instruction, IDictionary<string, object?> properties, IXPathContext context)
+        public void Enter(Sagain.Trace.ITraceable instruction, IDictionary<string, object?> properties, IXPathContext context)
         {
-            if (instruction is Saxon.Expr.Flwor.ClauseInfo)
+            if (instruction is Sagain.Expr.Flwor.ClauseInfo)
             {
                 Events.Add("enter {" + string.Join(", ", properties.Select(p => p.Key + "=" + p.Value)) + "}");
             }
         }
 
-        public void Leave(Saxon.Trace.ITraceable instruction)
+        public void Leave(Sagain.Trace.ITraceable instruction)
         {
-            if (instruction is Saxon.Expr.Flwor.ClauseInfo)
+            if (instruction is Sagain.Expr.Flwor.ClauseInfo)
             {
                 Events.Add("leave");
             }
@@ -1622,7 +1622,7 @@ public class PortGapTests
 
         public object? Checkpoint() => null;
 
-        public void Recover(object? checkpoint, Saxon.Trans.XPathException err)
+        public void Recover(object? checkpoint, Sagain.Trans.XPathException err)
         {
         }
 
@@ -1630,7 +1630,7 @@ public class PortGapTests
         {
         }
 
-        public void EndRuleSearch(object rule, Saxon.Trans.Mode mode, IItem item)
+        public void EndRuleSearch(object rule, Sagain.Trans.Mode mode, IItem item)
         {
         }
     }
@@ -1695,7 +1695,7 @@ public class PortGapTests
         // port always built tiny trees. The classes are the ones a Java check program saw with
         // Feature.TREE_MODEL set to the linked tree.
         var proc = new Processor();
-        proc.Implementation.DefaultTreeModel = Saxon.Om.TreeModel.LinkedTree;
+        proc.Implementation.DefaultTreeModel = Sagain.Om.TreeModel.LinkedTree;
         var node = (XdmNode)proc.NewXQueryCompiler().Compile(query).Load().EvaluateSingle()!;
         Assert.Equal(nodeClass, node.UnderlyingNode.GetType().Name);
     }
@@ -1707,24 +1707,24 @@ public class PortGapTests
         // the controller's tree model (here the linked tree), or a linked tree when a mutable
         // one is asked for; the port always built a tiny tree.
         var proc = new Processor();
-        proc.Implementation.DefaultTreeModel = Saxon.Om.TreeModel.LinkedTree;
+        proc.Implementation.DefaultTreeModel = Sagain.Om.TreeModel.LinkedTree;
         var controller = new Controller(proc.Implementation);
         var collector = controller.AllocateSequenceOutputter();
         collector.Open();
-        collector.StartDocument(Saxon.Event.ReceiverOption.None);
+        collector.StartDocument(Sagain.Event.ReceiverOption.None);
         collector.EndDocument();
-        collector.StartDocument(Saxon.Event.ReceiverOption.MutableTree);
+        collector.StartDocument(Sagain.Event.ReceiverOption.MutableTree);
         collector.EndDocument();
         collector.Close();
-        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(collector.List[0]);
-        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(collector.List[1]);
+        Assert.IsType<Sagain.Tree.Linked.DocumentImpl>(collector.List[0]);
+        Assert.IsType<Sagain.Tree.Linked.DocumentImpl>(collector.List[1]);
 
         var tiny = new Controller(_proc.Implementation).AllocateSequenceOutputter();
         tiny.Open();
-        tiny.StartDocument(Saxon.Event.ReceiverOption.MutableTree);
+        tiny.StartDocument(Sagain.Event.ReceiverOption.MutableTree);
         tiny.EndDocument();
         tiny.Close();
-        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(tiny.FirstItem);
+        Assert.IsType<Sagain.Tree.Linked.DocumentImpl>(tiny.FirstItem);
     }
 
     [Fact]
@@ -1739,15 +1739,15 @@ public class PortGapTests
             File.WriteAllText(file, "<a> <b/> </a>");
             var uri = new Uri(file).AbsoluteUri;
             var proc = new Processor();
-            proc.Implementation.DefaultTreeModel = Saxon.Om.TreeModel.LinkedTree;
+            proc.Implementation.DefaultTreeModel = Sagain.Om.TreeModel.LinkedTree;
             var doc = (XdmNode)proc.NewXQueryCompiler().Compile("doc('" + uri + "')").Load().EvaluateSingle()!;
-            Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(doc.UnderlyingNode);
+            Assert.IsType<Sagain.Tree.Linked.DocumentImpl>(doc.UnderlyingNode);
             var xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:saxon='http://saxon.sf.net/'>" +
                       "<xsl:template name='xsl:initial-template'><xsl:sequence select=\"saxon:doc('" + uri + "', map{})\"/></xsl:template>" +
                       "</xsl:stylesheet>";
             var tr = proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(xsl), null)).Load30();
             var sdoc = (XdmNode)tr.CallTemplate(null);
-            Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(sdoc.UnderlyingNode);
+            Assert.IsType<Sagain.Tree.Linked.DocumentImpl>(sdoc.UnderlyingNode);
         }
         finally
         {
@@ -1770,7 +1770,7 @@ public class PortGapTests
         var cpipe = controller.MakePipelineConfiguration();
         Assert.Same(controller, cpipe.Controller);
         Assert.Same(controller.ErrorReporter, cpipe.ErrorReporter);
-        var copy = new Saxon.Event.PipelineConfiguration(cpipe);
+        var copy = new Sagain.Event.PipelineConfiguration(cpipe);
         Assert.Same(cpipe.ParseOptions, copy.ParseOptions);
         Assert.Same(controller, copy.Controller);
         Assert.Equal(HostLanguage.XSLT, copy.HostLanguage);
@@ -1790,9 +1790,9 @@ public class PortGapTests
                            "<xsl:variable name='v' select='$p' visibility='public'/></xsl:package>";
         var compilerA = _proc.NewXsltCompiler();
         compilerA.SetParameter(new QName("p"), new XdmAtomicValue("from A"));
-        var compilationA = new Saxon.Style.Compilation(_proc.Implementation, new Saxon.Trans.CompilerInfo(compilerA.UnderlyingCompilerInfo));
+        var compilationA = new Sagain.Style.Compilation(_proc.Implementation, new Sagain.Trans.CompilerInfo(compilerA.UnderlyingCompilerInfo));
         compilationA.SetMinimalPackageData();
-        var doc = Saxon.Style.StylesheetModule.LoadStylesheetModule(
+        var doc = Sagain.Style.StylesheetModule.LoadStylesheetModule(
             new StreamSource(new StringReader(xsl), null), true, compilationA, NestedIntegerValue.Two)!;
 
         var compilerB = _proc.NewXsltCompiler();
@@ -1836,7 +1836,7 @@ public class PortGapTests
         // item() didn't subsume a choice with a function member. On the Java reference,
         // item() SUBSUMES (element()|function(*)), and the choice is SUBSUMED_BY item().
         var th = _proc.Implementation.TypeHierarchy;
-        var choice = ChoiceItemType.Of(Saxon.Type.GNode.NodeKindType.Element, AnyFunctionType.Instance);
+        var choice = ChoiceItemType.Of(Sagain.Type.GNode.NodeKindType.Element, AnyFunctionType.Instance);
         Assert.Equal(Affinity.Subsumes, th.Relationship(AnyItemType.Instance, choice));
         Assert.Equal(Affinity.SubsumedBy, th.Relationship(choice, AnyItemType.Instance));
         Assert.Contains(AnyFunctionType.Instance, ChoiceItemType.ChoiceOfAny.MemberTypes);

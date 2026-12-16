@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Sort;
-using Saxon.Om;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Sort;
+using Sagain.Om;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr.Parser;
+namespace Sagain.Expr.Parser;
 
 /// <summary>
 /// Saxon-HE's optimizer: the rewrites the expressions ask for while they're optimized. Most of

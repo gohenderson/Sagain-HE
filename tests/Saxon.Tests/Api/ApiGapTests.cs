@@ -10,11 +10,11 @@
 using System.Collections;
 using Sagain.Api;
 using Sagain.Api.Streams;
-using Saxon.Lib;
-using Saxon.Numerics;
+using Sagain.Lib;
+using Sagain.Numerics;
 using static Sagain.Api.Streams.Steps;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class ApiGapTests
 {

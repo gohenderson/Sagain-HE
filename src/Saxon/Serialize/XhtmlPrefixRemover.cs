@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Type;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// A filter for HTML5 output that takes the prefixes off elements in the XHTML, SVG and

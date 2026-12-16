@@ -6,7 +6,7 @@
 
 using Sagain.Api;
 
-namespace Saxon.Sapling.Dsl;
+namespace Sagain.Sapling.Dsl;
 
 /// <summary>
 /// What the document and element builders of the sapling DSL share: adding children, and the

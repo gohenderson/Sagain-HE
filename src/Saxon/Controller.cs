@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Value;
 
-namespace Saxon;
+namespace Sagain;
 
 /// <summary>
 /// The run-time state of one evaluation of a query, stylesheet or XPath expression: the
@@ -162,7 +162,7 @@ internal class Controller : IContextOriginator
 
     /// <summary>
     /// The tree model for the trees the controller builds (source documents and temporary
-    /// trees): the configuration's (<see cref="Saxon.Configuration.DefaultTreeModel"/>) unless set.
+    /// trees): the configuration's (<see cref="Sagain.Configuration.DefaultTreeModel"/>) unless set.
     /// </summary>
     public TreeModel Model { get; set; }
 

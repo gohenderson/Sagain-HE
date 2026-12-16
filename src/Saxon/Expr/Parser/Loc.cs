@@ -6,7 +6,7 @@
 
 using Sagain.Api;
 
-namespace Saxon.Expr.Parser;
+namespace Sagain.Expr.Parser;
 
 /// <summary>
 /// An immutable location: of an expression, of an error in a source file, and so on.

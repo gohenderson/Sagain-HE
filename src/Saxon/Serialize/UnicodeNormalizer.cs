@@ -6,15 +6,15 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.JavaText;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.JavaText;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// A filter that applies Unicode normalization to text and attribute values (the

@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Tree;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Tree;
 
-namespace Saxon.Trace;
+namespace Sagain.Trace;
 
 /// <summary>The code injector for XSLT: traces instructions and the expressions written in the stylesheet.</summary>
 internal class XsltTraceCodeInjector : TraceCodeInjector

@@ -1,4 +1,4 @@
-// New in the port: checks the sapling API (Saxon.Sapling) against Saxon-HE's own Java.
+// New in the port: checks the sapling API (Sagain.Sapling) against Saxon-HE's own Java.
 // tools/reference/SaplingReference.java applied the operations of each line of
 // SaplingReference.inputs.txt to Java sapling nodes and wrote what they built (or the
 // exception) to SaplingReference.expected.txt (CI's Java job checks that file is still what
@@ -9,10 +9,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Sapling;
-using Saxon.Sapling.Dsl;
+using Sagain.Sapling;
+using Sagain.Sapling.Dsl;
 
-namespace Saxon.Tests.Sapling;
+namespace Sagain.Tests.Sapling;
 
 public class SaplingReferenceTests
 {
@@ -213,7 +213,7 @@ public class SaplingReferenceTests
     [Fact]
     public void SaplingsBuildWhatTheJavaBuilds()
     {
-        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Sapling");
+        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Sapling");
         var got = RunAll(File.ReadAllLines(Path.Combine(dir, "SaplingReference.inputs.txt")));
         var expected = File.ReadAllLines(Path.Combine(dir, "SaplingReference.expected.txt"));
         Assert.Equal(expected.Length, got.Count);

@@ -6,8 +6,8 @@
 
 using System.Xml;
 using System.Xml.Linq;
-using Saxon.Lib;
-using Saxon.Om;
+using Sagain.Lib;
+using Sagain.Om;
 
 namespace Sagain.Api;
 
@@ -122,7 +122,7 @@ public sealed class QName : IEquatable<QName>
             _sqName = StructuredQName.FromLexicalQName(lexicalQName, true, StructuredQName.Qupl,
                 node.AllNamespaces ?? NamespaceMap.Empty);
         }
-        catch (Saxon.Trans.XPathException err)
+        catch (Sagain.Trans.XPathException err)
         {
             throw new ArgumentException(err.Message, err);
         }
@@ -279,7 +279,7 @@ public sealed class QName : IEquatable<QName>
     /// <summary>The underlying name.</summary>
     internal StructuredQName StructuredQName => _sqName;
 
-    private static QName Xs(string local) => new("xs", Saxon.Lib.NamespaceConstant.Schema, local);
+    private static QName Xs(string local) => new("xs", Sagain.Lib.NamespaceConstant.Schema, local);
 
 #pragma warning disable CS1591 // The names of XML Schema's built-in types.
     public static readonly QName XsString = Xs("string");

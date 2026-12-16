@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Pattern.NodeTest;
+using Sagain.Pattern.NodeTest;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// A generalized node: a node in an XML tree (<see cref="INodeInfo"/>) or in a JSON tree (a

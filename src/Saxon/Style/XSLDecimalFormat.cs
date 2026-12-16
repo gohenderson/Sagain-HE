@@ -6,12 +6,12 @@
 
 
 using Sagain.Api;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:decimal-format</c> declaration.</summary>
 internal class XSLDecimalFormat : StyleElement

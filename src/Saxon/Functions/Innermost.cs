@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Tree.Util;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Tree.Util;
+using Sagain.Type;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>fn:innermost()</c>.</summary>
 internal class Innermost : SystemFunction

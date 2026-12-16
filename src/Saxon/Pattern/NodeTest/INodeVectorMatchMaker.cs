@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Tree.Tiny;
+using Sagain.Tree.Tiny;
 
-namespace Saxon.Pattern.NodeTest;
+namespace Sagain.Pattern.NodeTest;
 
 /// <summary>
 /// A node predicate that can test nodes of a tree held as arrays (the tiny tree) by their

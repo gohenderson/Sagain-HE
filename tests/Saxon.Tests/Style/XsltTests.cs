@@ -7,14 +7,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Expr.Instruct;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Style;
-using Saxon.Trans;
+using Sagain.Expr.Instruct;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Style;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Style;
+namespace Sagain.Tests.Style;
 
 public class XsltTests
 {

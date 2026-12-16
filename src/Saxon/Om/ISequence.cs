@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// A value in the XDM data model: a sequence of zero or more items, possibly not yet

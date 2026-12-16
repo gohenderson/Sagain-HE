@@ -7,19 +7,19 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.NodeTest;
-using Saxon.Pattern.QName;
-using Saxon.Trans;
-using Saxon.Tree.Util;
-using Saxon.Tree.Wrapper;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.NodeTest;
+using Sagain.Pattern.QName;
+using Sagain.Trans;
+using Sagain.Tree.Util;
+using Sagain.Tree.Wrapper;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Tests.Om;
+namespace Sagain.Tests.Om;
 
 public class NodeReferenceTests
 {

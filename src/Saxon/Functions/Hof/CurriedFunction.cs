@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Functions.Hof;
+namespace Sagain.Functions.Hof;
 
 /// <summary>
 /// A function made by partial application: a function item with some of its arguments bound to

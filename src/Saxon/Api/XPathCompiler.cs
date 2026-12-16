@@ -5,15 +5,15 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Value;
 
 namespace Sagain.Api;
 
@@ -166,7 +166,7 @@ public class XPathCompiler
 
     /// <summary>Where compile-time warnings are reported.</summary>
     /// <param name="reporter">The reporter.</param>
-    internal void SetWarningHandler(Saxon.Lib.IErrorReporter reporter)
+    internal void SetWarningHandler(Sagain.Lib.IErrorReporter reporter)
     {
         if (reporter is null)
         {
@@ -283,7 +283,7 @@ public class XPathCompiler
     /// <exception cref="InvalidOperationException">The collation isn't known.</exception>
     public void DeclareDefaultCollation(string uri)
     {
-        Saxon.Lib.IStringCollator? c;
+        Sagain.Lib.IStringCollator? c;
         try
         {
             c = Processor.Implementation.GetCollation(uri);

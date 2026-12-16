@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Ma.Map;
+namespace Sagain.Ma.Map;
 
 /// <summary>A map that remembers a type its entries are known to conform to, to answer <see cref="Conforms"/> quickly.</summary>
 internal abstract class MapWithTypeCache : MapItem

@@ -3,12 +3,12 @@
 // answers were checked against the Java with XQuery's "declare decimal-format".
 
 using Sagain.Api;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Sxpath;
-using Saxon.Trans;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Sxpath;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public class FormatNumberTests
 {

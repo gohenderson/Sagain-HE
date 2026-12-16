@@ -6,18 +6,18 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Tree.Linked;
+namespace Sagain.Tree.Linked;
 
 /// <summary>
 /// An element of the linked tree, with its name, type, attributes and in-scope namespaces.

@@ -6,14 +6,14 @@
 
 using System.Collections;
 using System.Globalization;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// A sequence of integers from a start to an end with a step, such as <c>1 to 10</c>, held as

@@ -6,19 +6,19 @@
 
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Linked;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using NamespaceConstant = Saxon.Lib.NamespaceConstant;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Linked;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using NamespaceConstant = Sagain.Lib.NamespaceConstant;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// A literal result element in a stylesheet: an element that isn't an XSLT instruction or an

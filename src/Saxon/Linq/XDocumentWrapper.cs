@@ -6,10 +6,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml.Linq;
-using Saxon.Om;
-using Saxon.Type.GNode;
+using Sagain.Om;
+using Sagain.Type.GNode;
 
-namespace Saxon.Linq;
+namespace Sagain.Linq;
 
 /// <summary>
 /// A LINQ to XML document (<see cref="XDocument"/>) seen as an XDM tree, whose nodes are

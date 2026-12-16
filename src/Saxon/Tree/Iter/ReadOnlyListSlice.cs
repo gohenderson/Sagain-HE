@@ -7,7 +7,7 @@
 
 using System.Collections;
 
-namespace Saxon.Tree.Iter;
+namespace Sagain.Tree.Iter;
 
 /// <summary>
 /// A read-only view of some items of a list, from a position, without copying them (Java <c>List.subList()</c>). A slice of a slice looks at the original

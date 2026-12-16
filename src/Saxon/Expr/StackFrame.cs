@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// The values of the local variables of a function, template or query: an array of slots,

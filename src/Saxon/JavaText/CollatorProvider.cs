@@ -41,7 +41,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>
 /// Java's <c>Collator.getInstance(Locale)</c>: a collator from the JDK's rules for a locale

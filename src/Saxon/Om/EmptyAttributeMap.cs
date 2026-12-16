@@ -7,7 +7,7 @@
 using System.Collections;
 using System.Linq;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>The attributes of an element that has none. (A Java enum with one value.)</summary>
 internal sealed class EmptyAttributeMap : IAttributeMap

@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Om;
-using Saxon.Pattern.QName;
-using Saxon.Type;
+using Sagain.Om;
+using Sagain.Pattern.QName;
+using Sagain.Type;
 
-namespace Saxon.Pattern;
+namespace Sagain.Pattern;
 
 /// <summary>
 /// A name test that's the union of others: a name passes if it passes any of them, as in

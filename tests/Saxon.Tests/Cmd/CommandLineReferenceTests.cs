@@ -11,9 +11,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Cmd;
+using Sagain.Cmd;
 
-namespace Saxon.Tests.Cmd;
+namespace Sagain.Tests.Cmd;
 
 // The commands resolve file names against the current directory, which this changes: so these
 // tests run on their own, after the others.
@@ -147,7 +147,7 @@ public class CommandLineReferenceTests
                     }
                     else
                     {
-                        new Saxon.Cmd.Query { Output = stdout, ErrorOutput = stderr }.DoQuery(args);
+                        new Sagain.Cmd.Query { Output = stdout, ErrorOutput = stderr }.DoQuery(args);
                     }
                 }
                 catch (CommandExitException e)
@@ -176,7 +176,7 @@ public class CommandLineReferenceTests
     [Fact]
     public void CommandsDoAsTheJavaDoes()
     {
-        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Cmd");
+        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Cmd");
         var got = RunAll(File.ReadAllLines(Path.Combine(dir, "CommandLineReference.inputs.txt")),
                          Path.Combine(dir, "CommandLineReference"));
         var expected = File.ReadAllLines(Path.Combine(dir, "CommandLineReference.expected.txt"));

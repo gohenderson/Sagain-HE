@@ -13,11 +13,11 @@ using System.Collections;
 using System.Globalization;
 using Sagain.Api;
 using Sagain.Api.Streams;
-using Saxon.Lib;
+using Sagain.Lib;
 using static Sagain.Api.Streams.Steps;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class ApiReferenceTests
 {
@@ -101,7 +101,7 @@ public class ApiReferenceTests
 
     private void RunAll()
     {
-        var dir = System.IO.Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Api");
+        var dir = System.IO.Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Api");
         var xml = File.ReadAllLines(System.IO.Path.Combine(dir, "ApiReference.inputs.txt"))[0];
         var proc = new Processor(false);
         var db = proc.NewDocumentBuilder();
@@ -545,7 +545,7 @@ public class ApiReferenceTests
     public void TheApiAnswersAsTheJavaDoes()
     {
         RunAll();
-        var dir = System.IO.Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Api");
+        var dir = System.IO.Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Api");
         var expected = File.ReadAllLines(System.IO.Path.Combine(dir, "ApiReference.expected.txt"));
         var failures = new List<string>();
         Assert.Equal(expected.Length, _out.Count);

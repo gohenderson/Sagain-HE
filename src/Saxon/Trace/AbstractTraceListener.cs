@@ -8,20 +8,20 @@
 using System.Linq;
 using System.Text;
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree;
-using Saxon.Tree.Util;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree;
+using Sagain.Tree.Util;
+using Sagain.Value;
 
-namespace Saxon.Trace;
+namespace Sagain.Trace;
 
 /// <summary>
 /// The base of the trace listeners that write an XML-like trace of execution: an element for

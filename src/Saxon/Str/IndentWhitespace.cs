@@ -6,7 +6,7 @@
 
 using System.Linq;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// Indentation held compactly: a number of newlines followed by a number of spaces. Cheaper

@@ -8,7 +8,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// Builds a SHA-256 digest of a series of strings and integers, each as its UTF-8 bytes, and gives

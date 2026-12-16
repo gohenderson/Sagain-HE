@@ -7,9 +7,9 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Functions;
+using Sagain.Functions;
 
-namespace Saxon.Resource;
+namespace Sagain.Resource;
 
 /// <summary>
 /// Java's <c>java.io.File</c> conversions between <c>file:</c> URIs and paths, which decide the

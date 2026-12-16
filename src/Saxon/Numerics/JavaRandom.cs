@@ -5,7 +5,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Numerics;
+namespace Sagain.Numerics;
 
 /// <summary>
 /// Java's <c>java.util.Random</c>: the same numbers for the same seed, as

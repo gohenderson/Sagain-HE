@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Ma.Trie;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Ma.Trie;
 
-namespace Saxon.Sapling;
+namespace Sagain.Sapling;
 
 /// <summary>
 /// A sapling node: a transient, lightweight node used while building a tree. Sapling nodes

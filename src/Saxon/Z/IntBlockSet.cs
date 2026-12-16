@@ -6,7 +6,7 @@
 
 using System.Globalization;
 
-namespace Saxon.Z;
+namespace Sagain.Z;
 
 /// <summary>
 /// An immutable set of the ints from a start point to an end point, both included.

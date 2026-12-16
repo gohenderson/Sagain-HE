@@ -6,11 +6,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon;
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
 
 namespace Sagain.Api;
 
@@ -51,9 +50,9 @@ internal static class ApiResources
     };
 
     /// <summary>An API resource as an engine resource.</summary>
-    public static Saxon.Lib.IResource AsEngineResource(IResource resource) => new EngineResource(resource);
+    public static Sagain.Lib.IResource AsEngineResource(IResource resource) => new EngineResource(resource);
 
-    private sealed class EngineResource(IResource resource) : Saxon.Lib.IResource
+    private sealed class EngineResource(IResource resource) : Sagain.Lib.IResource
     {
         public string ResourceUri => resource.ResourceUri?.ToString() ?? "";
 
@@ -63,7 +62,7 @@ internal static class ApiResources
     }
 
     /// <summary>An engine collection finder that calls an API one.</summary>
-    public static Saxon.Lib.CollectionFinder Wrap(CollectionFinder finder, Configuration config) => (context, collectionUri) =>
+    public static Sagain.Lib.CollectionFinder Wrap(CollectionFinder finder, Configuration config) => (context, collectionUri) =>
     {
         Uri? uri = null;
         if (collectionUri is not null && !Uri.TryCreate(collectionUri, UriKind.RelativeOrAbsolute, out uri))
@@ -73,11 +72,11 @@ internal static class ApiResources
         var resources = finder(uri);
         return resources is null
             ? null
-            : new Saxon.Resource.ExplicitCollection(config, collectionUri ?? "", resources.Select(AsEngineResource).ToList());
+            : new Sagain.Resource.ExplicitCollection(config, collectionUri ?? "", resources.Select(AsEngineResource).ToList());
     };
 
     /// <summary>The resources of a collection an engine finder finds.</summary>
-    public static CollectionFinder Unwrap(Saxon.Lib.CollectionFinder finder, Configuration config) => collectionUri =>
+    public static CollectionFinder Unwrap(Sagain.Lib.CollectionFinder finder, Configuration config) => collectionUri =>
     {
         var context = config.ConversionContext;
         var collection = finder(context, collectionUri?.ToString()!);
@@ -96,7 +95,7 @@ internal static class ApiResources
         return resources;
     };
 
-    private sealed class ItemResource(Saxon.Lib.IResource resource) : IResource
+    private sealed class ItemResource(Sagain.Lib.IResource resource) : IResource
     {
         public Uri? ResourceUri =>
             Uri.TryCreate(resource.ResourceUri, UriKind.RelativeOrAbsolute, out var u) ? u : null;

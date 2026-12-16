@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Value;
+using Sagain.Value;
 
 namespace Sagain.Api;
 
@@ -30,7 +30,7 @@ public enum OccurrenceIndicator
 /// <summary>The operations of the Java's <c>OccurrenceIndicator</c> enum.</summary>
 public static class OccurrenceIndicatorExtensions
 {
-    /// <summary>The occurrence indicator for a cardinality (<see cref="Saxon.Expr.StaticProperty"/> bits).</summary>
+    /// <summary>The occurrence indicator for a cardinality (<see cref="Sagain.Expr.StaticProperty"/> bits).</summary>
     /// <param name="cardinality">The cardinality.</param>
     public static OccurrenceIndicator GetOccurrenceIndicator(int cardinality) =>
         Cardinality.GetOccurrenceIndicatorForCardinality(cardinality);

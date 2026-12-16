@@ -6,16 +6,16 @@
 
 using System.Linq;
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Functions.Hof;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Functions.Hof;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>The functions declared in a query's modules, by namespace and local name.</summary>
 /// <remarks>

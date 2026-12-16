@@ -9,10 +9,10 @@
 
 using System.Globalization;
 using Sagain.Api;
-using Saxon.Query;
-using Saxon.Trans;
+using Sagain.Query;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Query;
+namespace Sagain.Tests.Query;
 
 public sealed class ParameterDocumentTests : IDisposable
 {

@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
 
-namespace Saxon.Trans.Rules;
+namespace Sagain.Trans.Rules;
 
 /// <summary>
 /// A set of built-in template rules: what a mode does with an item that none of its rules

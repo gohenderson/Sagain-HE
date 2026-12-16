@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tree.Tiny;
+namespace Sagain.Tree.Tiny;
 
 /// <summary>
 /// A processing instruction of a tiny tree: its target is its name, and its data is in the

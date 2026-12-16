@@ -6,12 +6,12 @@
 
 using System.Xml;
 using Sagain.Api;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Resource;
-using Saxon.Trans;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Resource;
+using Sagain.Trans;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>Sends the contents of a source to a receiver, by parsing it.</summary>
 /// <remarks>

@@ -6,26 +6,26 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Functions.Hof;
-using Saxon.Functions.Registry;
-using Saxon.Lib;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.NodeTest;
-using Saxon.Pattern.QName;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
-using NamespaceConstant = Saxon.Lib.NamespaceConstant;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Functions.Hof;
+using Sagain.Functions.Registry;
+using Sagain.Lib;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.NodeTest;
+using Sagain.Pattern.QName;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
+using NamespaceConstant = Sagain.Lib.NamespaceConstant;
 
-namespace Saxon.Expr.Parser;
+namespace Sagain.Expr.Parser;
 
 /// <summary>
 /// The XPath parser: turns the text of an XPath expression into an expression tree, using a

@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Serialize.CharCode;
+using Sagain.Expr;
+using Sagain.Serialize.CharCode;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:output-character</c> element in the stylesheet, within an <c>xsl:character-map</c>.</summary>
 internal sealed class XSLOutputCharacter : StyleElement

@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
-using Saxon.Expr.Number;
-using Saxon.Str;
+using Sagain.Expr.Number;
+using Sagain.Str;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// Formats numbers, and names months and days, for one language: used by

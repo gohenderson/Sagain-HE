@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Parser;
-using Saxon.Trace;
+using Sagain.Expr.Parser;
+using Sagain.Trace;
 
-namespace Saxon.Expr.Flwor;
+namespace Sagain.Expr.Flwor;
 
 /// <summary>A <c>count</c> clause of a FLWOR expression, which numbers the tuples.</summary>
 internal class CountClause : Clause

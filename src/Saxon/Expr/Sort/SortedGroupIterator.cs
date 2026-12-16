@@ -6,10 +6,10 @@
 
 
 using Sagain.Api;
-using Saxon.Om;
-using Saxon.Tree.Iter;
+using Sagain.Om;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>Groups sorted by the <c>xsl:sort</c> keys of an <c>xsl:for-each-group</c>.</summary>
 internal class SortedGroupIterator : SortedIterator, IGroupIterator

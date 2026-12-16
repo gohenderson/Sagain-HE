@@ -6,12 +6,12 @@
 
 using System.Diagnostics;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Tree.Tiny;
+namespace Sagain.Tree.Tiny;
 
 /// <summary>
 /// Builds a tiny tree (<see cref="TinyTree"/>) from a stream of receiver events.

@@ -6,13 +6,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Trace;
+namespace Sagain.Tests.Trace;
 
 public class TraceTests
 {
@@ -62,7 +62,7 @@ public class TraceTests
         var m = TraceEventMulticaster.Add(a, b)!;
         Assert.IsType<TraceEventMulticaster>(m);
         m.StartRuleSearch();
-        m.EndRuleSearch("rule", new SimpleMode(new StructuredQName("", "", "m")), new Saxon.Value.StringValue("x"));
+        m.EndRuleSearch("rule", new SimpleMode(new StructuredQName("", "", "m")), new Sagain.Value.StringValue("x"));
         Assert.Equal(["search", "found"], a.Events);
         Assert.Equal(["search", "found"], b.Events);
         Assert.Same(a, TraceEventMulticaster.Remove(m, b));

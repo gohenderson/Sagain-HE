@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Sort;
-using Saxon.Z;
+using Sagain.Expr.Sort;
+using Sagain.Z;
 
-namespace Saxon.Regex;
+namespace Sagain.Regex;
 
 /// <summary>A lookbehind assertion (XPath 4.0): <c>(?&lt;=…)</c> or <c>(?&lt;!…)</c>, of fixed-length alternatives.</summary>
 internal sealed class OpLookbehind : Operation

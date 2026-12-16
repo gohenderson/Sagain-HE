@@ -5,25 +5,25 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Tree;
-using Saxon.Tree.Linked;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Type.Coercion;
-using Saxon.Value;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Tree;
+using Sagain.Tree.Linked;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Type.Coercion;
+using Sagain.Value;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// A filter on the way from the parser to the stylesheet tree that does what is done while a

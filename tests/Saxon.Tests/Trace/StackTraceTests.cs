@@ -7,13 +7,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Tests.Trace;
+namespace Sagain.Tests.Trace;
 
 public class StackTraceTests
 {

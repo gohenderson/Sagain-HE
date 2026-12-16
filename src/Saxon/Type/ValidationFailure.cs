@@ -7,12 +7,12 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Sagain.Api;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Type;
+namespace Sagain.Type;
 
 /// <summary>
 /// A failed validation or conversion, returned instead of thrown (making an exception is

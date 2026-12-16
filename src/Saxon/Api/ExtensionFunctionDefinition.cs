@@ -1,13 +1,13 @@
-// New in the port: SaxonCS's Saxon.Api.ExtensionFunctionDefinition, over the engine's Saxon.Lib one.
+// New in the port: SaxonCS's Saxon.Api.ExtensionFunctionDefinition, over the engine's Sagain.Lib one.
 // C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
 namespace Sagain.Api;
 
@@ -15,7 +15,7 @@ namespace Sagain.Api;
 /// An extension function with an implementation for each call, over XDM values: what it is
 /// called, how many arguments it takes and their types, its result type, and a factory for
 /// its calls. Register one with <see cref="Processor.RegisterExtensionFunction(ExtensionFunctionDefinition)"/>.
-/// The engine's own, over its internal types, is <see cref="Saxon.Lib.ExtensionFunctionDefinition"/>.
+/// The engine's own, over its internal types, is <see cref="Sagain.Lib.ExtensionFunctionDefinition"/>.
 /// </summary>
 public abstract class ExtensionFunctionDefinition
 {
@@ -54,10 +54,10 @@ public abstract class ExtensionFunctionDefinition
     public abstract ExtensionFunctionCall MakeFunctionCall();
 
     /// <summary>The engine's definition for this one.</summary>
-    internal Saxon.Lib.ExtensionFunctionDefinition ToEngine(Processor processor) => new EngineDefinition(this, processor);
+    internal Sagain.Lib.ExtensionFunctionDefinition ToEngine(Processor processor) => new EngineDefinition(this, processor);
 
     private sealed class EngineDefinition(ExtensionFunctionDefinition definition, Processor processor)
-        : Saxon.Lib.ExtensionFunctionDefinition
+        : Sagain.Lib.ExtensionFunctionDefinition
     {
         public override StructuredQName FunctionQName => definition.FunctionName.StructuredQName;
 
@@ -78,10 +78,10 @@ public abstract class ExtensionFunctionDefinition
 
         public override bool HasSideEffects => definition.HasSideEffects;
 
-        public override Saxon.Lib.ExtensionFunctionCall MakeCallExpression() => new EngineCall(definition.MakeFunctionCall(), processor);
+        public override Sagain.Lib.ExtensionFunctionCall MakeCallExpression() => new EngineCall(definition.MakeFunctionCall(), processor);
     }
 
-    private sealed class EngineCall(ExtensionFunctionCall call, Processor processor) : Saxon.Lib.ExtensionFunctionCall
+    private sealed class EngineCall(ExtensionFunctionCall call, Processor processor) : Sagain.Lib.ExtensionFunctionCall
     {
         public override void SupplyStaticContext(IStaticContext context, int locationId, Expression[] arguments) =>
             call.SupplyStaticContext(new StaticContext(context, processor));

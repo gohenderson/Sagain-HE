@@ -5,7 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-namespace Saxon.Benchmarks;
+namespace Sagain.Benchmarks;
 
 /// <summary>
 /// Runs one workload through the API (<c>Sagain.Api</c> here, <c>Saxon.Api</c> in SaxonCS),

@@ -6,12 +6,12 @@
 
 
 using Sagain.Api;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans.Rules;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans.Rules;
 
-namespace Saxon.Expr.Accum;
+namespace Sagain.Expr.Accum;
 
 /// <summary>The action of an accumulator rule: the expression that computes the new value.</summary>
 /// <param name="newValueExpression">The expression, with <c>$value</c> in slot 0.</param>

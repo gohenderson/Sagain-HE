@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Type;
+using Sagain.Type;
 
-namespace Saxon.Functions.Registry;
+namespace Sagain.Functions.Registry;
 
 /// <summary>
 /// The functions available in XSLT 3.0 static expressions (<c>use-when</c> and static

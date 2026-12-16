@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Functions.Registry;
-using Saxon.Pattern;
-using Saxon.Trans;
-using Saxon.Type.GNode;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Functions.Registry;
+using Sagain.Pattern;
+using Sagain.Trans;
+using Sagain.Type.GNode;
 
-namespace Saxon.Sxpath;
+namespace Sagain.Sxpath;
 
 /// <summary>
 /// Compiles free-standing XPath expressions, with an <see cref="IndependentContext"/> as their

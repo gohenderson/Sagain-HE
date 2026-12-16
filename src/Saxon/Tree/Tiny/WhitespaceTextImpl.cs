@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tree.Tiny;
+namespace Sagain.Tree.Tiny;
 
 /// <summary>
 /// A whitespace-only text node of a tiny tree whose text is stored compressed in the node's
@@ -51,7 +51,7 @@ internal sealed class WhitespaceTextImpl : TinyNodeImpl
     }
 
     /// <summary>The text, as xs:untypedAtomic.</summary>
-    public override IAtomicSequence Atomize() => Saxon.Value.StringValue.MakeUntypedAtomic(UnicodeStringValue);
+    public override IAtomicSequence Atomize() => Sagain.Value.StringValue.MakeUntypedAtomic(UnicodeStringValue);
 
     /// <summary>The compressed value: "alpha" in the top 32 bits and "beta" below.</summary>
     /// <param name="tree">The tree.</param>

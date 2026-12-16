@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trace;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trace;
 
-namespace Saxon.Expr.Flwor;
+namespace Sagain.Expr.Flwor;
 
 /// <summary>
 /// A clause put after each clause of a FLWOR expression compiled for tracing: it tells the trace

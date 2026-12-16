@@ -5,20 +5,20 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Expr;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>Utility methods for sequences.</summary>
 /// <remarks>
 /// <para>New in the port: the extension methods <see cref="AsEnumerable(ISequenceIterator)"/>
 /// and <see cref="Items(IGroundedValue)"/> (Java <c>GroundedValue.asIterable()</c>), which let
 /// .NET code read a sequence with <c>foreach</c> and LINQ.</para>
-/// <para><c>getItemType</c> is <see cref="Saxon.Type.SaxonType.GetItemType(ISequence, Saxon.Type.TypeHierarchy)"/>
+/// <para><c>getItemType</c> is <see cref="Sagain.Type.SaxonType.GetItemType(ISequence, Sagain.Type.TypeHierarchy)"/>
 /// here, beside the other item-type helpers. Not ported: <c>convertToJava</c> (Java objects).
 /// <c>makeSequenceArray</c> and
 /// <c>fromItems</c> aren't needed: C# makes arrays of interfaces itself.</para>

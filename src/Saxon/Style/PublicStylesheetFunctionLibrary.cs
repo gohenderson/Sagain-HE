@@ -6,12 +6,12 @@
 
 
 
-using Saxon.Expr;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// A function library that gives access to the public and final functions of another library

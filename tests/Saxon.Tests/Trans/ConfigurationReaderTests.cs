@@ -8,11 +8,11 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Lib;
-using Saxon.Lib.Catalog;
-using Saxon.Trans;
+using Sagain.Lib;
+using Sagain.Lib.Catalog;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Trans;
+namespace Sagain.Tests.Trans;
 
 public class ConfigurationReaderTests
 {

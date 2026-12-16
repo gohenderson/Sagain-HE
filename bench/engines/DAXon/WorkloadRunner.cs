@@ -7,7 +7,7 @@
 
 using OutSmart.DAXon.Api;
 
-namespace Saxon.Benchmarks;
+namespace Sagain.Benchmarks;
 
 /// <summary>
 /// Runs one workload through <c>OutSmart.DAXon.Api</c>, doing what the port's WorkloadRunner

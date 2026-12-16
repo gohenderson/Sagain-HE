@@ -6,7 +6,7 @@
 
 using Sagain.Api;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// Receives the errors and warnings found while compiling or running a stylesheet or query.

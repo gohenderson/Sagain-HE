@@ -6,18 +6,18 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>fn:serialize()</c>, with one or two arguments.</summary>
 /// <remarks>

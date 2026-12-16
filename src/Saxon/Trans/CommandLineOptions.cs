@@ -8,14 +8,14 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using Sagain.Api;
-using Saxon.Lib;
-using Saxon.Om;
-using Feature = Saxon.Lib.Feature;
-using NamespaceConstant = Saxon.Lib.NamespaceConstant;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
-using TreeModel = Saxon.Om.TreeModel;
+using Sagain.Lib;
+using Sagain.Om;
+using Feature = Sagain.Lib.Feature;
+using NamespaceConstant = Sagain.Lib.NamespaceConstant;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
+using TreeModel = Sagain.Om.TreeModel;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// The options on a command line (for <see cref="Cmd.Transform"/> and <see cref="Cmd.Query"/>): which are

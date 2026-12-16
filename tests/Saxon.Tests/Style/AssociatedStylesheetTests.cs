@@ -10,14 +10,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Tree.Util;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Tree.Util;
 
-namespace Saxon.Tests.Style;
+namespace Sagain.Tests.Style;
 
 public class AssociatedStylesheetTests
 {

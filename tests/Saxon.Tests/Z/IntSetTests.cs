@@ -3,10 +3,10 @@
 // reference build gave.
 
 using System.Reflection;
-using Saxon.Regex;
-using Saxon.Z;
+using Sagain.Regex;
+using Sagain.Z;
 
-namespace Saxon.Tests.Z;
+namespace Sagain.Tests.Z;
 
 public class IntSetTests
 {

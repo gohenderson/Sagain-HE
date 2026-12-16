@@ -6,16 +6,16 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Tree.Tiny;
+namespace Sagain.Tree.Tiny;
 
 /// <summary>
 /// The document node of a tiny tree, always node number 0. (Java <c>TinyDocumentImpl</c>.)
@@ -110,7 +110,7 @@ internal sealed class TinyDocumentImpl : TinyParentNodeImpl
     }
 
     /// <summary>The string value, as xs:untypedAtomic.</summary>
-    public override IAtomicSequence Atomize() => Saxon.Value.StringValue.MakeUntypedAtomic(UnicodeStringValue);
+    public override IAtomicSequence Atomize() => Sagain.Value.StringValue.MakeUntypedAtomic(UnicodeStringValue);
 
     /// <summary>The elements of the document with a name, in document order.</summary>
     internal ISequenceIterator GetAllElements(int fingerprint)

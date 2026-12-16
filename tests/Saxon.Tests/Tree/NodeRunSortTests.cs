@@ -6,10 +6,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Expr.Sort;
-using Saxon.Om;
+using Sagain.Expr.Sort;
+using Sagain.Om;
 
-namespace Saxon.Tests.Tree;
+namespace Sagain.Tests.Tree;
 
 public class NodeRunSortTests
 {

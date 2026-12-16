@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Trace;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Trace;
 
-namespace Saxon.Trans.Rules;
+namespace Sagain.Trans.Rules;
 
 /// <summary>
 /// The modes of a stylesheet, and the template rules in them: the unnamed mode, and the named

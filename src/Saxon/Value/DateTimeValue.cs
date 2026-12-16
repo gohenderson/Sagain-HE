@@ -6,16 +6,16 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// An xs:dateTime value (or xs:dateTimeStamp): a year, month, day, hour, minute and decimal
@@ -86,7 +86,7 @@ internal sealed class DateTimeValue : CalendarValue, IXPathComparable
     /// expression is evaluated at compile time.
     /// </summary>
     /// <param name="context">The dynamic context, or null.</param>
-    public static DateTimeValue GetCurrentDateTime(Saxon.Expr.IXPathContext? context) =>
+    public static DateTimeValue GetCurrentDateTime(Sagain.Expr.IXPathContext? context) =>
         context?.Controller is { } c ? c.CurrentDateTime : Now();
 
     /// <summary>

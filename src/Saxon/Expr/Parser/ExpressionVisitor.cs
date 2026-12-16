@@ -6,7 +6,7 @@
 
 using Sagain.Api;
 
-namespace Saxon.Expr.Parser;
+namespace Sagain.Expr.Parser;
 
 /// <summary>
 /// Walks an expression tree to type-check and optimize it, carrying the static context and

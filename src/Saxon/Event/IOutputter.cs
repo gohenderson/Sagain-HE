@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Om;
-using Saxon.Type;
+using Sagain.Om;
+using Sagain.Type;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>
 /// A receiver that also takes an element's start tag, namespaces and attributes as separate

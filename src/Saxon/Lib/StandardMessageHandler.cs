@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Query;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Trans;
+using Sagain.Query;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Trans;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// The default handler for <c>xsl:message</c> output: it serializes each message as indented XML

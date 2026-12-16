@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Trans;
+using Sagain.Trans;
 
-namespace Saxon.Type;
+namespace Sagain.Type;
 
 /// <summary>A value is invalid for its type, or a conversion failed.</summary>
 /// <remarks>Not ported yet: the invalid node and its path.</remarks>

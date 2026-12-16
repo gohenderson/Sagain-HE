@@ -7,18 +7,18 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Trace;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Trace;
+using Sagain.Value;
 
-namespace Saxon.Tests.Trans;
+namespace Sagain.Tests.Trans;
 
 public class SefLoadingTests
 {
     private static string SefFile(string name) =>
-        File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Trans", "SefReference", name + ".sef"), Encoding.UTF8);
+        File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Trans", "SefReference", name + ".sef"), Encoding.UTF8);
 
     // The text of an SEF file without its checksum processing instructions.
     private static string Unsigned(string sef) => sef.Substring(0, sef.IndexOf("<?Σ", StringComparison.Ordinal));
@@ -28,7 +28,7 @@ public class SefLoadingTests
     {
         CheckSumFilter? filter = null;
         var options = new ParseOptions()
-            .WithSpaceStrippingRule(Saxon.Om.AllElementsSpaceStrippingRule.Instance)
+            .WithSpaceStrippingRule(Sagain.Om.AllElementsSpaceStrippingRule.Instance)
             .WithFilter(next => filter = new CheckSumFilter(next));
         config.BuildDocumentTree(new StreamSource(new StringReader(unsigned), "file:/sef/test.sef"), options);
         return unsigned + "<?Σ " + filter!.Checksum.ToString("x", System.Globalization.CultureInfo.InvariantCulture) + "?>\n"
@@ -122,7 +122,7 @@ public class SefLoadingTests
     {
         var processor = new Processor(false);
         var exec = processor.NewXsltCompiler().LoadExecutablePackage(
-            new Uri(Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Trans", "SefReference", "initial-template.sef")));
+            new Uri(Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Trans", "SefReference", "initial-template.sef")));
         var first = exec.Load30().CallTemplate(null).ToString();
         Assert.Equal(first, exec.Load30().CallTemplate(null).ToString());
         Assert.Contains("global hello", first, StringComparison.Ordinal);
@@ -133,7 +133,7 @@ public class SefLoadingTests
     {
         var processor = new Processor(false);
         var pack = processor.NewXsltCompiler().LoadLibraryPackage(
-            new Uri(Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Trans", "SefReference", "templates.sef")));
+            new Uri(Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Trans", "SefReference", "templates.sef")));
         Assert.NotNull(pack);
         Assert.NotNull(pack.Link());
     }
@@ -218,7 +218,7 @@ public class SefLoadingTests
 
         CheckSumFilter? filter = null;
         var options = new ParseOptions()
-            .WithSpaceStrippingRule(Saxon.Om.AllElementsSpaceStrippingRule.Instance)
+            .WithSpaceStrippingRule(Sagain.Om.AllElementsSpaceStrippingRule.Instance)
             .WithFilter(next => filter = new CheckSumFilter(next) { CheckExistingChecksum = true });
         config.BuildDocumentTree(new StreamSource(new StringReader(written), "file:/x.sef"), options);
         Assert.True(filter!.IsChecksumFound);

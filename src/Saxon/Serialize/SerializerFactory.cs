@@ -6,15 +6,15 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Event;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// Builds serialization pipelines: for a destination and a set of serialization parameters,
@@ -24,7 +24,7 @@ namespace Saxon.Serialize;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The port puts this class in <c>Saxon.Serialize</c> (the Java's is in <c>net.sf.saxon.lib</c>)
+/// The port puts this class in <c>Sagain.Serialize</c> (the Java's is in <c>net.sf.saxon.lib</c>)
 /// with the rest of serialization. The destination is an <see cref="IUnicodeWriter"/> (the
 /// Java's <c>UnicodeWriterResult</c>); the API's destinations write bytes to a stream.
 /// Not ported: the JAXP <c>Result</c> forms (<c>getReceiver</c> for a <c>Result</c>,

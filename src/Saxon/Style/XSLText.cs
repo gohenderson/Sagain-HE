@@ -4,19 +4,19 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Pattern.NodeTest;
-using Saxon.Tree.Linked;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Pattern.NodeTest;
+using Sagain.Tree.Linked;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:text</c> instruction.</summary>
 internal class XSLText : XSLLeafNodeConstructor
 {
     private bool _disable;
-    private Saxon.Value.StringValue _value = Saxon.Value.StringValue.EmptyString;
+    private Sagain.Value.StringValue _value = Sagain.Value.StringValue.EmptyString;
 
     /// <inheritdoc/>
     protected internal override void PrepareAttributes()
@@ -43,7 +43,7 @@ internal class XSLText : XSLLeafNodeConstructor
     /// <inheritdoc/>
     public override void Validate(ComponentDeclaration? decl)
     {
-        _value = Saxon.Value.StringValue.EmptyString;
+        _value = Sagain.Value.StringValue.EmptyString;
         foreach (var child in Children())
         {
             if (child is StyleElement se)
@@ -51,7 +51,7 @@ internal class XSLText : XSLLeafNodeConstructor
                 se.CompileError("xsl:text must not contain child elements", "XTSE0010");
                 return;
             }
-            _value = new Saxon.Value.StringValue(child.UnicodeStringValue);
+            _value = new Sagain.Value.StringValue(child.UnicodeStringValue);
         }
         base.Validate(decl);
     }
@@ -73,7 +73,7 @@ internal class XSLText : XSLLeafNodeConstructor
                 block.SetLocation(AllocateLocation());
                 return block;
             }
-            return new ValueOf(new StringLiteral(Saxon.Value.StringValue.EmptyString), _disable, false);
+            return new ValueOf(new StringLiteral(Sagain.Value.StringValue.EmptyString), _disable, false);
         }
         return new ValueOf(Literal.MakeLiteral(_value), _disable, false);
     }

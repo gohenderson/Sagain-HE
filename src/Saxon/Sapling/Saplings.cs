@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Sapling.Dsl;
-using DocumentBuilder = Saxon.Sapling.Dsl.DocumentBuilder;
+using Sagain.Sapling.Dsl;
+using DocumentBuilder = Sagain.Sapling.Dsl.DocumentBuilder;
 
-namespace Saxon.Sapling;
+namespace Sagain.Sapling;
 
 /// <summary>
-/// Methods that make sapling nodes of each kind. The <c>Saxon.Sapling</c> namespace is an API
+/// Methods that make sapling nodes of each kind. The <c>Sagain.Sapling</c> namespace is an API
 /// for building trees: a tree under construction is held as a lightweight immutable structure, a
 /// <i>sapling</i>, and when it is complete it is copied to a regular XDM tree, an
 /// <see cref="XdmNode"/> or an <see cref="Om.INodeInfo"/>. <see cref="SaplingNode"/> describes

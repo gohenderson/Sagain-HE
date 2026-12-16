@@ -1,4 +1,4 @@
-namespace Saxon.Tests;
+namespace Sagain.Tests;
 
 /// <summary>The port is the Java original's 13.1, and names itself Sagain-HE, not Saxonica's product.</summary>
 public class SaxonVersionTests

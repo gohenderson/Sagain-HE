@@ -5,15 +5,15 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Tree.Util;
-using NamespaceConstant = Saxon.Lib.NamespaceConstant;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Tree.Util;
+using NamespaceConstant = Sagain.Lib.NamespaceConstant;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// An error or warning found while processing XML, made from its details rather than from an

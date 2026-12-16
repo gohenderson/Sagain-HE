@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
 namespace Sagain.Api;
 

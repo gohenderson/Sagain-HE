@@ -6,7 +6,7 @@
 
 using BenchmarkDotNet.Attributes;
 
-namespace Saxon.Benchmarks;
+namespace Sagain.Benchmarks;
 
 /// <summary>Each workload in <c>bench/workloads/workloads.txt</c> as a BenchmarkDotNet case.</summary>
 [MemoryDiagnoser]

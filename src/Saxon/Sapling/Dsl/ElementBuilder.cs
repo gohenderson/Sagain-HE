@@ -6,7 +6,7 @@
 
 using Sagain.Api;
 
-namespace Saxon.Sapling.Dsl;
+namespace Sagain.Sapling.Dsl;
 
 /// <summary>
 /// The builder an <see cref="ElementDsl"/> definition is given: it adds attributes, namespaces

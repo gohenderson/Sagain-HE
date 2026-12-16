@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Pattern.NodeTest;
-using Saxon.Type;
+using Sagain.Pattern.NodeTest;
+using Sagain.Type;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// A node in an XML tree, as XPath's data model sees it: a document, element, attribute, text

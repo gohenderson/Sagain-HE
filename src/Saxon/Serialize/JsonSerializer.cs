@@ -7,16 +7,16 @@
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// The json output method: turns the items into calls on a <see cref="JsonEmitter"/>.
@@ -182,9 +182,9 @@ internal class JsonSerializer : SequenceWriter
     private static string JavaClassName(System.Type type)
     {
         var ns = type.Namespace ?? "";
-        var java = ns == "Saxon" ? "net.sf.saxon"
-            : ns.StartsWith("Saxon.", StringComparison.Ordinal) || ns.StartsWith("Sagain.", StringComparison.Ordinal)
-                ? "net.sf.saxon." + ns.Substring(ns.IndexOf('.') + 1).ToLowerInvariant()
+        var java = ns == "Sagain" ? "net.sf.saxon"
+            : ns.StartsWith("Sagain.", StringComparison.Ordinal)
+                ? "net.sf.saxon." + ns.Substring(7).ToLowerInvariant()
                 : ns;
         return "class " + java + "." + type.Name;
     }

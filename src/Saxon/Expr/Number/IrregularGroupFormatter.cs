@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Str;
-using Saxon.Z;
+using Sagain.Str;
+using Sagain.Z;
 
-namespace Saxon.Expr.Number;
+namespace Sagain.Expr.Number;
 
 /// <summary>Grouping with separators at given positions, counted from the right.</summary>
 internal class IrregularGroupFormatter : NumericGroupFormatter

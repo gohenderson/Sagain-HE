@@ -7,15 +7,14 @@
 
 using System.Collections;
 using Sagain.Api.Streams;
-using Saxon;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Serialize;
-using Saxon.Trans;
-using Saxon.Type.Coercion;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Serialize;
+using Sagain.Trans;
+using Sagain.Type.Coercion;
 
 namespace Sagain.Api;
 
@@ -244,7 +243,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
 
     /// <summary>The trace listener told of the execution, or null for none: the stylesheet or
     /// query must have been compiled with tracing for it to hear much.</summary>
-    internal Saxon.Lib.ITraceListener? TraceListener
+    internal Sagain.Lib.ITraceListener? TraceListener
     {
         get => UnderlyingQueryContext.TraceListener;
         set => UnderlyingQueryContext.TraceListener = value;
@@ -412,7 +411,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
         var controller = PrimeController();
         var sourceTreeBuilder = controller.MakeBuilder();
         sourceTreeBuilder.Durability = Durability.Lasting;
-        if (sourceTreeBuilder is Saxon.Tree.Tiny.TinyBuilder tiny)
+        if (sourceTreeBuilder is Sagain.Tree.Tiny.TinyBuilder tiny)
         {
             tiny.Statistics = controller.Configuration.TreeStatistics.SourceDocumentStatistics;
         }
@@ -471,7 +470,7 @@ public class XQueryEvaluator : AbstractDestination, IEnumerable<XdmItem>
                 {
                     var pos = i;
                     RoleDiagnostic Role() => new(RoleDiagnostic.Function, function.StructuredQName.DisplayName, pos);
-                    gVal = coercionRules.Coerce(gVal, type, Saxon.Value.SequenceType.AnySequence, config, Role, Loc.None).Materialize();
+                    gVal = coercionRules.Coerce(gVal, type, Sagain.Value.SequenceType.AnySequence, config, Role, Loc.None).Materialize();
                 }
                 vr[i] = gVal;
             }

@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Event;
-using Saxon.Expr.Sort;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Event;
+using Sagain.Expr.Sort;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Expr.Flwor;
+namespace Sagain.Expr.Flwor;
 
 /// <summary>
 /// The push-mode tuple stream of an <c>order by</c> clause: keeps every tuple with its sort key

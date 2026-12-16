@@ -4,14 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Ma.Json;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Ma.Json;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Value;
 
-namespace Saxon.Resource;
+namespace Sagain.Resource;
 
 /// <summary>
 /// A resource read as JSON: its item is what <c>parse-json</c> gives (a map, an array, or an

@@ -6,10 +6,10 @@
 
 
 using Sagain.Api;
-using Saxon.Om;
-using Saxon.Trace;
+using Sagain.Om;
+using Sagain.Trace;
 
-namespace Saxon.Expr.Flwor;
+namespace Sagain.Expr.Flwor;
 
 /// <summary>A FLWOR clause as the trace listener sees it.</summary>
 /// <param name="clause">The clause.</param>

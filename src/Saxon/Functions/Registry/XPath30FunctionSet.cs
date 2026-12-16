@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Functions.Hof;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Functions.Hof;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Functions.Registry;
+namespace Sagain.Functions.Registry;
 
 /// <summary>The signatures, and implementations, of the functions XPath 3.0 adds to XPath 2.0's.</summary>
 internal sealed class XPath30FunctionSet : BuiltInFunctionSet

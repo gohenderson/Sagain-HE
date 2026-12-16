@@ -5,21 +5,21 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.NodeTest;
-using Saxon.Pattern.QName;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Tree.Tiny;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.NodeTest;
+using Sagain.Pattern.QName;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Tree.Tiny;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// An axis step, such as <c>child::foo</c> or <c>@id</c>: the nodes reached from the context

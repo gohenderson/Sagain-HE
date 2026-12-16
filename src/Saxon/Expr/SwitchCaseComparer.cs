@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Value;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Value;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// The comparer for the cases of an XQuery <c>switch</c> expression: like

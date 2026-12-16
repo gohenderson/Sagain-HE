@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// Checks XQuery's own annotations: <c>%public</c>, <c>%private</c>, <c>%updating</c> and

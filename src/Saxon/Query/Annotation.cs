@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Value;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>An annotation on a function or variable declaration, or an inline function: <c>%private</c>.</summary>
 internal sealed class Annotation : IEquatable<Annotation>

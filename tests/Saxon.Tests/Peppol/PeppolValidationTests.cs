@@ -7,9 +7,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Lib;
+using Sagain.Lib;
 
-namespace Saxon.Tests.Peppol;
+namespace Sagain.Tests.Peppol;
 
 /// <summary>
 /// Runs the EN 16931 UBL rules (CEN's published XSLT) and the Peppol BIS Billing 3 UBL rules

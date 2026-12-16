@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>
 /// A bridge between a <see cref="SequenceReceiver"/>, which takes events for building any kind

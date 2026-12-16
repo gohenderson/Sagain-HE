@@ -5,19 +5,19 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Event;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// An instruction that constructs a text node: XQuery's <c>text {...}</c> and the text of
@@ -203,7 +203,7 @@ internal sealed class ValueOf : SimpleNodeConstructor
             }
             if (ReferenceEquals(expr.Select.ItemType, BuiltInAtomicType.String)
                 && !expr.IsDisableOutputEscaping
-                && !Saxon.Value.Cardinality.AllowsZero(expr.Cardinality))
+                && !Sagain.Value.Cardinality.AllowsZero(expr.Cardinality))
             {
                 // Try to stream the value direct to the serializer where possible
                 // Note: see bug 4944, which is why we don't use this path if the select

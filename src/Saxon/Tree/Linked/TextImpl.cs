@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Tree.Linked;
+namespace Sagain.Tree.Linked;
 
 /// <summary>
 /// A text node of the linked tree. Its line and column, if kept, are held as an offset from

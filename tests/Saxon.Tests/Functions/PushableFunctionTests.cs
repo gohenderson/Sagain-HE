@@ -7,16 +7,16 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Value;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public sealed class PushableFunctionTests : IDisposable
 {
@@ -60,7 +60,7 @@ public sealed class PushableFunctionTests : IDisposable
     private string Transform(string xsl, bool stableUnparsedText)
     {
         var processor = new Processor(false);
-        processor.SetConfigurationProperty(Saxon.Lib.Feature.StableUnparsedText, stableUnparsedText);
+        processor.SetConfigurationProperty(Sagain.Lib.Feature.StableUnparsedText, stableUnparsedText);
         var baseUri = new Uri(Path.Combine(_dir, "t.xsl")).AbsoluteUri;
         var exec = processor.NewXsltCompiler().Compile(new StreamSource(new StringReader(xsl), baseUri));
         var t = exec.Load30();
@@ -143,7 +143,7 @@ public sealed class PushableFunctionTests : IDisposable
             Assert.Equal("abcd", item.StringValue);
             if (asTextNode)
             {
-                Assert.Equal(Saxon.Type.SaxonType.Text, Assert.IsAssignableFrom<INodeInfo>(item).NodeKind);
+                Assert.Equal(Sagain.Type.SaxonType.Text, Assert.IsAssignableFrom<INodeInfo>(item).NodeKind);
             }
             else
             {

@@ -2,9 +2,9 @@
 // the outcome of a test case, and a test case waiting to be run.
 
 using Sagain.Api;
-using Saxon.Om;
+using Sagain.Om;
 
-namespace Saxon.Conformance;
+namespace Sagain.Conformance;
 
 /// <summary>What a test case gave.</summary>
 internal enum Outcome

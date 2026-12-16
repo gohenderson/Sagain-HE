@@ -7,22 +7,22 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Tree.Linked;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Tree.Linked;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Tests.Value;
+namespace Sagain.Tests.Value;
 
 public class TextFragmentValueTests
 {
     private readonly Configuration _config = new();
 
     private static string Reference(string name) =>
-        File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Value", "TextFragmentReference", name));
+        File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Value", "TextFragmentReference", name));
 
     private static string Id(INodeInfo node)
     {
@@ -116,12 +116,12 @@ public class TextFragmentValueTests
         foreach (var node in new[] { doc, text })
         {
             var sw = new StringWriter();
-            var props = new Saxon.Serialize.SerializationProperties();
+            var props = new Sagain.Serialize.SerializationProperties();
             props.SetProperty("method", "text");
             var receiver = _config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw), props,
                 _config.MakePipelineConfiguration());
             receiver.Open();
-            node.Copy(receiver, 0, Saxon.Expr.Parser.Loc.None);
+            node.Copy(receiver, 0, Sagain.Expr.Parser.Loc.None);
             receiver.Close();
             Assert.Equal("xyz", sw.ToString());
         }

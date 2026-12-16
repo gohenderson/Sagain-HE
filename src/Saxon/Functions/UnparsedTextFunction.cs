@@ -6,13 +6,13 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Resource;
-using Saxon.Str;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Resource;
+using Sagain.Str;
+using Sagain.Trans;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>What <c>unparsed-text()</c>, <c>unparsed-text-lines()</c> and <c>unparsed-text-available()</c> share.</summary>
 /// <remarks>

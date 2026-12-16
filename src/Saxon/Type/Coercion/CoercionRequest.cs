@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Expr.Parser;
-using Saxon.Value;
+using Sagain.Expr.Parser;
+using Sagain.Value;
 
-namespace Saxon.Type.Coercion;
+namespace Sagain.Type.Coercion;
 
 /// <summary>The details of a request to coerce a value to a required type.</summary>
 /// <remarks>The Java has public fields; the port has read-only properties.</remarks>

@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Om;
+using Sagain.Om;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>
 /// What the receivers of one pipeline share: the configuration, the controller (if any), the

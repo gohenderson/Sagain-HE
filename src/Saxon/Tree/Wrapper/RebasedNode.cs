@@ -6,13 +6,13 @@
 
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Tree.Util;
-using Saxon.Type.GNode;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Tree.Util;
+using Sagain.Type.GNode;
 
-namespace Saxon.Tree.Wrapper;
+namespace Sagain.Tree.Wrapper;
 
 /// <summary>
 /// A node of a <see cref="RebasedDocument"/>: the underlying node, with the base URI and

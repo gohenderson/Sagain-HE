@@ -13,24 +13,24 @@
 
 using System.Text;
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Ma.Json;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.QName;
-using Saxon.Str;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
-using Saxon.Z;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Ma.Json;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.QName;
+using Sagain.Str;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
+using Sagain.Z;
 
-namespace Saxon.Tests;
+namespace Sagain.Tests;
 
 public class NotPortedYetMembersTests
 {
@@ -351,11 +351,11 @@ public class NotPortedYetMembersTests
     {
         // Java NodeInfo.deliver: Sender.sendDocumentInfo; asActiveSource: new NodeSource(this).
         var e = Doc("<r><a x='1'>t</a></r>").Children().First().Children().First();
-        var builder = new Saxon.Tree.Tiny.TinyBuilder(_config.MakePipelineConfiguration());
+        var builder = new Sagain.Tree.Tiny.TinyBuilder(_config.MakePipelineConfiguration());
         NodeInfoDefaults.Deliver(e, builder, null);
         var doc = builder.CurrentRoot!;
         Assert.Equal(SaxonType.Document, doc.NodeKind);
-        Assert.Equal("<a x=\"1\">t</a>", Saxon.Query.QueryResult.Serialize(doc.Children().First()).TrimEnd());
+        Assert.Equal("<a x=\"1\">t</a>", Sagain.Query.QueryResult.Serialize(doc.Children().First()).TrimEnd());
         var source = Assert.IsType<NodeSource>(NodeInfoDefaults.AsActiveSource(e));
         Assert.Same(e, source.Node);
         var copy = _config.BuildDocumentTree(source, new ParseOptions()).RootNode;

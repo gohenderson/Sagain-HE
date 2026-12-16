@@ -8,7 +8,7 @@
 using System.Reflection;
 using Sagain.Api;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 /// <summary>
 /// The public API is <c>Sagain.Api</c> and the five types its signatures use, and none of its
@@ -20,11 +20,11 @@ public class PublicApiTests
 
     private static readonly string[] OutsideSaxonApi =
     [
-        "Saxon.Lib.Logger",
-        "Saxon.Lib.Source",
-        "Saxon.Lib.StreamSource",
-        "Saxon.Numerics.BigDecimal",
-        "Saxon.Numerics.RoundingMode",
+        "Sagain.Lib.Logger",
+        "Sagain.Lib.Source",
+        "Sagain.Lib.StreamSource",
+        "Sagain.Numerics.BigDecimal",
+        "Sagain.Numerics.RoundingMode",
     ];
 
     [Fact]
@@ -43,8 +43,8 @@ public class PublicApiTests
     {
         foreach (var name in new[]
                  {
-                     "Saxon.Configuration", "Saxon.Controller", "Saxon.Expr.Expression", "Saxon.Om.INodeInfo",
-                     "Saxon.Om.NamePool", "Saxon.Event.IReceiver", "Saxon.Style.StyleElement", "Saxon.Lib.ITraceListener",
+                     "Sagain.Configuration", "Sagain.Controller", "Sagain.Expr.Expression", "Sagain.Om.INodeInfo",
+                     "Sagain.Om.NamePool", "Sagain.Event.IReceiver", "Sagain.Style.StyleElement", "Sagain.Lib.ITraceListener",
                  })
         {
             var type = Library.GetType(name);

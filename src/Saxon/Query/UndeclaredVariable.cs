@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Instruct;
+using Sagain.Expr.Instruct;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>
 /// A place-holder for a global variable referenced before it is declared (in a module that

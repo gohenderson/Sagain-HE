@@ -10,10 +10,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Cmd;
-using Saxon.Tests.Cmd;
+using Sagain.Cmd;
+using Sagain.Tests.Cmd;
 
-namespace Saxon.Tests.Trace;
+namespace Sagain.Tests.Trace;
 
 [Collection(nameof(CurrentDirectoryTests))]
 public class TraceReferenceTests
@@ -44,7 +44,7 @@ public class TraceReferenceTests
         return d;
     }
 
-    private static string Dir => Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Trace");
+    private static string Dir => Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Trace");
 
     [Fact]
     public void TraceListenersDoAsTheJavaDoes()

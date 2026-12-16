@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Pattern.QName;
-using Saxon.Trans;
-using Saxon.Tree.Tiny;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Pattern.QName;
+using Sagain.Trans;
+using Sagain.Tree.Tiny;
 
-namespace Saxon.Type.GNode;
+namespace Sagain.Type.GNode;
 
 /// <summary>
 /// A node test that matches every node of one kind: <c>element()</c>, <c>text()</c>,

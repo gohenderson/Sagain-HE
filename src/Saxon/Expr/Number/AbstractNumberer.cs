@@ -7,11 +7,11 @@
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using Saxon.Lib;
-using Saxon.Regex.CharClass;
-using Saxon.Str;
+using Sagain.Lib;
+using Sagain.Regex.CharClass;
+using Sagain.Str;
 
-namespace Saxon.Expr.Number;
+namespace Sagain.Expr.Number;
 
 /// <summary>
 /// The base of the numberers: formats numbers as digits, letters, Roman numerals and the other

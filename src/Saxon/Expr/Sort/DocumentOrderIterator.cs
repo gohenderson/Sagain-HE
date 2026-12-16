@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>Delivers the nodes of a sequence in document order, without duplicates.</summary>
 internal sealed class DocumentOrderIterator : ISequenceIterator

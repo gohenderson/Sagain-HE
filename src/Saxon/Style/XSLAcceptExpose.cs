@@ -7,12 +7,12 @@
 
 
 using System.Globalization;
-using Saxon.Om;
-using Saxon.Pattern.QName;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Pattern.QName;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// What <c>xsl:accept</c> and <c>xsl:expose</c> share: a kind of component, a list of names

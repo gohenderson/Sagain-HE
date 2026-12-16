@@ -6,9 +6,9 @@
 
 
 
-using Saxon.Om;
+using Sagain.Om;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>The common base of <c>xsl:break</c> and <c>xsl:next-iteration</c>.</summary>
 internal abstract class XSLBreakOrContinue : StyleElement

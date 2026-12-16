@@ -2,17 +2,17 @@
 // defaults, Navigator) where the port fixes a Java bug or has a .NET shape of its own.
 // NodeReferenceTests checks the behaviour against the Java itself.
 
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.NodeTest;
-using Saxon.Pattern.QName;
-using Saxon.Trans;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.NodeTest;
+using Sagain.Pattern.QName;
+using Sagain.Trans;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Tests.Om;
+namespace Sagain.Tests.Om;
 
 public class NodeTests
 {

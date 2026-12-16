@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using Sagain.Api;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Ma.Trie;
-using Saxon.Om;
-using Saxon.Serialize;
-using Saxon.Trans;
-using Saxon.Type;
-using TreeModel = Saxon.Om.TreeModel;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Ma.Trie;
+using Sagain.Om;
+using Sagain.Serialize;
+using Sagain.Trans;
+using Sagain.Type;
+using TreeModel = Sagain.Om.TreeModel;
 
-namespace Saxon.Sapling;
+namespace Sagain.Sapling;
 
 /// <summary>
 /// A document node in a sapling tree. A document node has children (element, text, comment

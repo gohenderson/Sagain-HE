@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:processing-instruction</c> instruction.</summary>
 internal class XSLProcessingInstruction : XSLLeafNodeConstructor
@@ -33,7 +33,7 @@ internal class XSLProcessingInstruction : XSLLeafNodeConstructor
     public override Expression? Compile(Compilation compilation, ComponentDeclaration decl)
     {
         var inst = new ProcessingInstruction(_name!);
-        CompileContent(compilation, decl, inst, new StringLiteral(Saxon.Value.StringValue.SingleSpace));
+        CompileContent(compilation, decl, inst, new StringLiteral(Sagain.Value.StringValue.SingleSpace));
         return inst.WithLocation(SaveLocation());
     }
 }
