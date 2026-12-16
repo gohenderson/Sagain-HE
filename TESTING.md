@@ -347,7 +347,7 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   `t.` for Transform and `q.` for Query) and `CommandLineReference.expected.txt` (each command's
   exit code, standard output, standard error and output file, run in
   `tests/Saxon.Tests/Cmd/CommandLineReference`, printed as `{dir}`).
-  `CommandLineReferenceTests` runs the same commands in the port, which says `SaxonCS-HE` and
+  `CommandLineReferenceTests` runs the same commands in the port, which says `Sagain-HE` and
   `sagain transform` where the Java says `SaxonJ-HE` and `net.sf.saxon.Transform`,
   except for the Java bugs it lists (25, 105), error columns, and Java stack traces.
 - Trace listeners (`-T`, `-Tlevel`, `-Tout`, `-TC`, and the saxon:trace mode warning): the same

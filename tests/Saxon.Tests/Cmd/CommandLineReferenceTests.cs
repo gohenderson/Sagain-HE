@@ -67,11 +67,11 @@ public class CommandLineReferenceTests
         ["t.fixedNsDocument"] = "exit=2|out=|err=System.ArgumentException: XSLT 4.0 requires Saxon-PE or higher*",
     };
 
-    // The port names itself and its commands as SaxonCS does ("SaxonCS-HE 13.1 from Saxonica"),
-    // and its commands as "sagain transform" and "sagain query", where the Java has
-    // "SaxonJ-HE" and its class names.
+    // The port names itself "Sagain-HE 13.1 (a C# port of Saxon-HE 13.1)", and its commands
+    // "sagain transform" and "sagain query", where the Java has "SaxonJ-HE 13.1 from Saxonica"
+    // and its class names.
     private static string Rename(string javaLine) =>
-        javaLine.Replace("SaxonJ-HE 13.1 from Saxonica", "SaxonCS-HE 13.1 from Saxonica")
+        javaLine.Replace("SaxonJ-HE 13.1 from Saxonica", "Sagain-HE 13.1 (a C# port of Saxon-HE 13.1)")
             .Replace("Format: net.sf.saxon.Transform options", "Format: sagain transform options")
             .Replace("Format: net.sf.saxon.Query options", "Format: sagain query options");
 

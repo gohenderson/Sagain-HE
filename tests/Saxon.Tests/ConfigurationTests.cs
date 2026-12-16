@@ -236,10 +236,11 @@ public class ConfigurationTests
     }
 
     [Fact]
-    public void TheProductTitleNamesTheCSharpPlatform()
+    public void TheProductTitleNamesThePortNotSaxonica()
     {
-        // The Java's is "SaxonJ-HE 13.1 from Saxonica": the platform's letter differs.
-        Assert.Equal("SaxonCS-HE 13.1 from Saxonica", new Configuration().ProductTitle);
+        // The Java's is "SaxonJ-HE 13.1 from Saxonica"; the port isn't Saxonica's.
+        Assert.Equal("Sagain-HE 13.1 (a C# port of Saxon-HE 13.1)", new Configuration().ProductTitle);
+        Assert.DoesNotContain("Saxonica", new Configuration().ProductTitle);
     }
 
     [Fact]

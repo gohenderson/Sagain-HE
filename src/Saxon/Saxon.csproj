@@ -3,7 +3,10 @@
   <PropertyGroup>
     <TargetFrameworks>$(SaxonLibraryTargets)</TargetFrameworks>
     <RootNamespace>Saxon</RootNamespace>
-    <AssemblyName>Saxon</AssemblyName>
+    <!-- Named for this port, not "Saxon": Saxon is Saxonica's product (README.md). Not
+         "Sagain", which the command line's sagain.dll would clash with on a file system that
+         ignores case. The namespaces stay Saxon.* (ARCHITECTURE.md, "Public API"). -->
+    <AssemblyName>Sagain.HE</AssemblyName>
     <PackageId>Sagain-HE</PackageId>
     <Version>13.1.0-alpha.0</Version>
     <Description>A transparent, idiomatic C# port of Saxon-HE 13.1 (XSLT 3.0, XQuery 3.1, XPath 3.1), traceable file by file to Saxonica's published Java source. Not affiliated with Saxonica.</Description>

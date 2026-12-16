@@ -23,6 +23,10 @@
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     <Authors>Sagain-HE contributors; Saxonica Limited (the Java original)</Authors>
+    <!-- The assemblies' AssemblyProduct and AssemblyCompany: this port, not Saxonica (whose
+         product Saxon is; README.md says the port isn't affiliated with it). -->
+    <Product>Sagain-HE</Product>
+    <Company>Sagain-HE contributors</Company>
     <Copyright>Copyright (c) Saxonica Limited and the Sagain-HE contributors</Copyright>
     <PackageLicenseExpression>MPL-2.0 AND GPL-2.0-only WITH Classpath-exception-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/gohenderson/Sagain-HE</PackageProjectUrl>

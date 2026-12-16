@@ -653,8 +653,8 @@ internal class ConfigurationReader : IReceiver
     /// <param name="atts">The attributes of the <c>extensionElement</c> element.</param>
     protected virtual void ReadExtensionElement(IAttributeMap atts)
     {
-        _errors.Add(new XmlProcessingIncident("Extension elements are not available in Saxon" +
-                                              SaxonVersion.SoftwarePlatform + "-" + TargetConfig!.EditionCode));
+        _errors.Add(new XmlProcessingIncident("Extension elements are not available in " +
+                                              SaxonVersion.PortName));
     }
 
     /// <summary>Reads a <c>package</c> of <c>xsltPackages</c> into the package library.</summary>
