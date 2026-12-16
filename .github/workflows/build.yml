@@ -104,17 +104,26 @@ jobs:
             exit 1
           fi
 
-      # The port has the JDK's collation rules and Unicode normalization data as resources
-      # (ARCHITECTURE.md, "java.text"); check they are still exactly what this JDK has.
-      - name: Java's collation and normalization data match the JDK
+      # The port has the JDK's collation rules as a resource (ARCHITECTURE.md, "java.text");
+      # check they are still exactly what this JDK has.
+      - name: Java's collation rules match the JDK
         run: |
-          java --add-exports java.base/jdk.internal.icu.lang=ALL-UNNAMED \
-               --add-exports java.base/jdk.internal.icu.impl=ALL-UNNAMED \
-               --add-exports java.base/jdk.internal.icu.text=ALL-UNNAMED \
-               --add-exports java.base/sun.text=ALL-UNNAMED \
-               tools/reference/JavaTextData.java src/Saxon/JavaText/Data
+          java tools/reference/JavaTextData.java src/Saxon/JavaText/Data
           if ! git diff --exit-code --stat -- src/Saxon/JavaText/Data; then
-            echo "::error title=Java's data::The files in src/Saxon/JavaText/Data aren't what the JDK has. Regenerate them (BUILDING.md)."
+            echo "::error title=Java's collation rules::src/Saxon/JavaText/Data/collation-rules.txt isn't what the JDK has. Regenerate it (BUILDING.md)."
+            exit 1
+          fi
+
+      # The Unicode normalization data beside them is derived from the Unicode Character
+      # Database 15.0.0, Java 21's Unicode version; check the committed file is exactly what
+      # the Consortium's files give. (JavaTextReference, above, has checked that Java
+      # normalizes every code point as that data says.)
+      - name: The normalization data matches the Unicode Character Database
+        run: |
+          ucd="$(tools/unicode/fetch-ucd.sh)"
+          python3 tools/unicode/normalization-data.py "$ucd"
+          if ! git diff --exit-code --stat -- src/Saxon/JavaText/Data; then
+            echo "::error title=Normalization data::src/Saxon/JavaText/Data/normalization.txt isn't what the Unicode Character Database 15.0.0 gives. Regenerate it (BUILDING.md)."
             exit 1
           fi
 

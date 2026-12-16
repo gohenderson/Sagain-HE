@@ -28,7 +28,7 @@
     <Product>Sagain-HE</Product>
     <Company>Sagain-HE contributors</Company>
     <Copyright>Copyright (c) Saxonica Limited and the Sagain-HE contributors</Copyright>
-    <PackageLicenseExpression>MPL-2.0 AND GPL-2.0-only WITH Classpath-exception-2.0</PackageLicenseExpression>
+    <PackageLicenseExpression>MPL-2.0 AND GPL-2.0-only WITH Classpath-exception-2.0 AND Unicode-DFS-2016</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/gohenderson/Sagain-HE</PackageProjectUrl>
     <RepositoryUrl>https://github.com/gohenderson/Sagain-HE</RepositoryUrl>
     <RepositoryType>git</RepositoryType>

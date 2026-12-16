@@ -193,13 +193,15 @@ This repository is based on the [upstream Saxon-HE repository](https://github.co
 The project uses the Mozilla Public License 2.0 (MPL-2.0) for applicable source files. See
 [LICENSE](LICENSE) and the notices at the top of each source file.
 
-One folder is under a different licence: `src/Saxon/JavaText/` holds a C# port of the parts of
-OpenJDK 21's `java.text` that Saxon's collations rely on, with the JDK's collation rules and
-Unicode normalization data. Those files are derived from OpenJDK and are under the GNU General
-Public License version 2 with the Classpath exception
-([LICENSE-OpenJDK.txt](src/Saxon/JavaText/LICENSE-OpenJDK.txt)), as their headers say. The
-Classpath exception allows the compiled library to be used from, and distributed with, code
-under any licence.
+One folder has files under other licences. `src/Saxon/JavaText/` holds a C# port of the parts
+of OpenJDK 21's `java.text` that Saxon's collations rely on (eight source files), with the JDK's
+collation rules (`Data/collation-rules.txt`). Those files are derived from OpenJDK and are
+under the GNU General Public License version 2 with the Classpath exception
+([LICENSE-OpenJDK.txt](src/Saxon/JavaText/LICENSE-OpenJDK.txt)), as the source files' headers
+say. The Classpath exception allows the compiled library to be used from, and distributed with,
+code under any licence. The Unicode normalization data in the same folder
+(`Data/normalization.txt`) is derived from the Unicode Character Database 15.0.0 and is under
+the Unicode License ([LICENSE-Unicode.txt](src/Saxon/JavaText/LICENSE-Unicode.txt)).
 
 ## Project status and affiliation
 
