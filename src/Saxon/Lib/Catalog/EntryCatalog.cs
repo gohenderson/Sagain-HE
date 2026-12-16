@@ -9,6 +9,7 @@
 
 using System.Xml;
 using Saxon.Functions;
+using Saxon.Resource;
 
 namespace Saxon.Lib.Catalog;
 
@@ -114,6 +115,7 @@ internal sealed class EntryCatalog
             IgnoreComments = true,
             IgnoreProcessingInstructions = true,
         };
+        JavaCharsets.RegisterCodePages();
         using var reader = XmlReader.Create(input, settings, catalogUri.ToString());
         var lineInfo = reader as IXmlLineInfo;
         // What each open element gives its children: whether they're read, their base URI and

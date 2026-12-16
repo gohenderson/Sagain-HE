@@ -2008,6 +2008,15 @@ New in the port:
   wrapped in an `XmlValidatingReader` (obsolete, but the only reader in the base library that
   reports the type a DTD gives an attribute) that validates against the DTD and ignores what
   it finds, as a non-validating SAX parser does.
+- `XmlReader` finds the encoding a document's XML declaration names with
+  `Encoding.GetEncoding`, which on .NET 6 and later knows only the Unicode encodings, US-ASCII
+  and ISO-8859-1. So that documents in windows-1252, ISO-8859-2, Shift_JIS, EUC-JP, KOI8-R,
+  GB18030, Big5 and the other code pages parse, as they do with Java's parser,
+  `XmlReaderSender` (and the catalog and package readers) first call
+  `Resource.JavaCharsets.RegisterCodePages`, which registers `CodePagesEncodingProvider` with
+  `Encoding.RegisterProvider` once. That registration is for the whole process, so the
+  application's own `Encoding.GetEncoding` calls find the code pages too. .NET Framework has
+  them already. Tested in `Api.LegacyEncodingTests`.
 - `Event.DtdAttributeList` reads the `<!ATTLIST …>` declarations of the internal subset and the
   external DTD as text, for what `XmlValidatingReader` doesn't report: the type of an
   attribute whose element isn't declared (`<!ATTLIST e id ID #IMPLIED>` alone is common), and

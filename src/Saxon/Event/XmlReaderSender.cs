@@ -12,6 +12,7 @@ using Saxon.Api;
 using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Resource;
 using Saxon.Str;
 using Saxon.Trans;
 using Saxon.Type;
@@ -50,6 +51,11 @@ namespace Saxon.Event;
 /// </remarks>
 internal static class XmlReaderSender
 {
+    // XmlReader looks up the encoding a document's XML declaration names with
+    // Encoding.GetEncoding, which on .NET 6 and later knows only the Unicode encodings, ASCII and
+    // ISO-8859-1 unless the code pages are registered (ARCHITECTURE.md).
+    static XmlReaderSender() => JavaCharsets.RegisterCodePages();
+
     /// <summary>
     /// Reads a whole document from <paramref name="reader"/> and sends it to
     /// <paramref name="receiver"/>, opening and closing the receiver.

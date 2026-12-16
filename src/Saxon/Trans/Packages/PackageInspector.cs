@@ -9,6 +9,7 @@
 using System.Xml;
 using Saxon.Lib;
 using Saxon.Om;
+using Saxon.Resource;
 
 namespace Saxon.Trans.Packages;
 
@@ -63,6 +64,7 @@ internal sealed class PackageInspector
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null };
         try
         {
+            JavaCharsets.RegisterCodePages();
             using var reader = XmlReader.Create(top.FullName, settings);
             if (reader.MoveToContent() == XmlNodeType.Element)
             {
