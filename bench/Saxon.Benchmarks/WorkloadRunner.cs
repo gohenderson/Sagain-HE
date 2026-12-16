@@ -8,7 +8,8 @@
 namespace Saxon.Benchmarks;
 
 /// <summary>
-/// Runs one workload through the API (<c>Sagain.Api</c> here, <c>Saxon.Api</c> in SaxonCS), doing what bench/java/SaxonBench.java does
+/// Runs one workload through the API (<c>Sagain.Api</c> here, <c>Saxon.Api</c> in SaxonCS),
+/// doing what bench/java/SaxonBench.java does
 /// through s9api: <see cref="Setup"/> compiles and builds the input (not timed), and
 /// <see cref="Run"/> is the timed part. It keeps to the API that SaxonCS-HE shares with the port
 /// (property setters, <c>Processor.NewSerializer</c>), so bench/engines/SaxonCS uses it as it is.
