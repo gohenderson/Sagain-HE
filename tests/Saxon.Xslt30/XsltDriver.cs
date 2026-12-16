@@ -12,6 +12,7 @@
 
 using System.Xml.Linq;
 using Saxon.Api;
+using Saxon.Conformance;
 using Saxon.Event;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
@@ -29,31 +30,6 @@ using Saxon.Value;
 using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Xslt30;
-
-/// <summary>What a test case gave.</summary>
-internal enum Outcome
-{
-    Pass,
-    Fail,
-
-    /// <summary>The test case is for another XSLT version or an optional feature Saxon-HE lacks.</summary>
-    NotApplicable,
-
-    /// <summary>The driver can't set up the test case or check its result yet.</summary>
-    NotRun,
-}
-
-/// <summary>One test case's outcome, with why when it didn't pass.</summary>
-internal sealed record TestResult(string Name, Outcome Outcome, string Reason);
-
-/// <summary>A test set's outcomes.</summary>
-internal sealed record TestSetResult(string Name, IReadOnlyList<TestResult> Results)
-{
-    public int Count(Outcome outcome) => Results.Count(r => r.Outcome == outcome);
-}
-
-/// <summary>A test case the driver can't run yet.</summary>
-internal sealed class DriverException(string message) : Exception(message);
 
 /// <summary>Runs XSLT 3.0 test sets through the port's stylesheet compiler.</summary>
 internal sealed class XsltDriver
@@ -76,12 +52,16 @@ internal sealed class XsltDriver
         ("combinations_for_numbering", "*", true),
         ("feature", "backwards_compatibility", true),
         ("feature", "built_in_derived_types", true),
-        // An XmlReader doesn't report the attribute types a DTD declares, or unparsed entities
-        // (ARCHITECTURE.md, the tiny tree), so ID attributes declared in a DTD aren't IDs.
-        ("feature", "dtd", false),
+        // The port reads DTDs, and DTD-declared IDs are IDs (the id test set passes). What
+        // differs from the Java (unparsed entities and the base URIs of external entities, which
+        // an XmlReader doesn't report: ARCHITECTURE.md, the tiny tree; and whitespace in
+        // element-only content) fails, and is in the known failures.
+        ("feature", "dtd", true),
         ("feature", "disabling_output_escaping", true),
         ("feature", "dynamic_evaluation", true),
         ("feature", "higher_order_functions", true),
+        ("feature", "HTML4", true),
+        ("feature", "HTML5", true),
         ("feature", "namespace_axis", true),
         ("feature", "schema_aware", false),
         ("feature", "serialization", true),
@@ -89,6 +69,20 @@ internal sealed class XsltDriver
         // System.Xml reads XML 1.0 only.
         ("feature", "XML_1.1", false),
         ("feature", "XPath_3.1", true),
+        // Saxon-HE has the feature; the driver doesn't follow a source's xml-stylesheet
+        // processing instruction yet, so these tests count as "not run" rather than N/A.
+        ("feature", "xsl-stylesheet-processing-instruction", true),
+        // xsl:assert, which the driver enables for the tests that ask for it (Execute).
+        ("enable_assertions", "", true),
+        // Saxon normalizes to NFD, NFKC and NFKD as well as NFC.
+        ("additional_normalization_form", "*", true),
+        ("unparsed_text_encoding", "iso-8859-1", true),
+        // Saxon-HE numbers in English only.
+        ("languages_for_numbering", "*", false),
+        // Saxon 13 has a later Unicode's character classes, so the Unicode 6.0 tests (in
+        // regex-classes) fail on the Java too. The Unicode 9.0 test set (unicode-90, 1,460
+        // tests) would apply but takes about two and a half hours, longer than CI's job.
+        ("unicode-version", "*", false),
     ];
 
     // Test cases Saxonica's runner leaves out (runner/saxon/test-saxon-ee.xsl, "exceptions").
@@ -107,7 +101,7 @@ internal sealed class XsltDriver
     // application supplies a resolver (SECURITY.md, ARCHITECTURE.md), so they don't apply.
     private static readonly HashSet<string> NeedNetwork = new(StringComparer.Ordinal)
     {
-        "unparsed-text-2003",
+        "unparsed-text-2003", "evaluate-048",
     };
 
     private readonly string _suite;
@@ -120,25 +114,26 @@ internal sealed class XsltDriver
         _catalog = XDocument.Load(Path.Combine(_suite, "catalog.xml"), LoadOptions.SetBaseUri).Root!;
     }
 
-    /// <summary>Runs the named test sets (a trailing * matches a prefix), or all with none named.</summary>
-    public IReadOnlyList<TestSetResult> Run(IReadOnlyCollection<string> names)
+    /// <summary>The test cases of the named test sets (a trailing * matches a prefix), or of all with none named.</summary>
+    public IEnumerable<PlannedTest> Plan(IReadOnlyCollection<string> names)
     {
-        var results = new List<TestSetResult>();
         foreach (var setRef in _catalog.Elements(Cat + "test-set"))
         {
             var name = (string)setRef.Attribute("name")!;
             if (names.Count == 0 || names.Any(n => Matches(n, name)))
             {
-                results.Add(RunTestSet(name, Path.Combine(_suite, (string)setRef.Attribute("file")!)));
+                foreach (var test in PlanTestSet(name, Path.Combine(_suite, (string)setRef.Attribute("file")!)))
+                {
+                    yield return test;
+                }
             }
         }
-        return results;
     }
 
     private static bool Matches(string pattern, string name) =>
         pattern.EndsWith('*') ? name.StartsWith(pattern[..^1], StringComparison.Ordinal) : pattern == name;
 
-    private static TestSetResult RunTestSet(string name, string file)
+    private static IEnumerable<PlannedTest> PlanTestSet(string name, string file)
     {
         var set = XDocument.Load(file, LoadOptions.PreserveWhitespace | LoadOptions.SetBaseUri).Root!;
         var dir = Path.GetDirectoryName(file)!;
@@ -146,21 +141,15 @@ internal sealed class XsltDriver
             .Where(e => e.Attribute("name") is not null)
             .ToDictionary(e => (string)e.Attribute("name")!);
         var setDependencies = set.Elements(Cat + "dependencies").Elements().ToList();
-        var results = new List<TestResult>();
         foreach (var tc in set.Elements(Cat + "test-case"))
         {
             var tcName = (string)tc.Attribute("name")!;
             var why = NotApplicable(tcName, setDependencies.Concat(tc.Elements(Cat + "dependencies").Elements()))
                 ?? NeedsXInclude(tc, environments);
-            if (why is not null)
-            {
-                results.Add(new TestResult(tcName, Outcome.NotApplicable, why));
-                continue;
-            }
-            results.Add(RunWithTimeout(tc, tcName, dir, environments));
+            yield return why is not null
+                ? PlannedTest.Skipped(name, tcName, Outcome.NotApplicable, why)
+                : PlannedTest.ToRun(name, tcName, () => RunTestCase(tc, tcName, dir, environments));
         }
-        Console.Error.WriteLine($"{name}: {results.Count(r => r.Outcome == Outcome.Pass)} of {results.Count} passed");
-        return new TestSetResult(name, results);
     }
 
     // Whether the test case is left out for Saxon-HE's XSLT 3.0, and why.
@@ -225,6 +214,15 @@ internal sealed class XsltDriver
             _ => false,
         });
 
+    // Whether a test (or its test set) asks for xsl:assert to be enabled.
+    private static bool NeedsAssertions(XElement test)
+    {
+        var testCase = test.Parent!;
+        return testCase.Elements(Cat + "dependencies").Concat(testCase.Parent!.Elements(Cat + "dependencies"))
+            .Elements(Cat + "enable_assertions")
+            .Any(d => (string?)d.Attribute("satisfied") != "false");
+    }
+
     // The XSD version a test asks for with an XSD_1.1 dependency (its own or its test set's):
     // 1.0 when it must not be satisfied, otherwise Saxon's default, 1.1.
     private static int XsdVersionFor(XElement test)
@@ -234,34 +232,6 @@ internal sealed class XsltDriver
             .Elements(Cat + "feature")
             .FirstOrDefault(f => ((string?)f.Attribute("value") ?? "").Trim() == "XSD_1.1");
         return xsd11 is not null && (string?)xsd11.Attribute("satisfied") == "false" ? Configuration.Xsd10 : Configuration.Xsd11;
-    }
-
-    // How long a test may run before it counts as failed (a loop that doesn't end).
-    private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(30);
-
-    // Runs a test on its own thread, with a big stack for deeply recursive stylesheets, and
-    // gives up on it (leaving the thread to finish in the background) after the timeout.
-    private static TestResult RunWithTimeout(XElement tc, string name, string dir, Dictionary<string, XElement> environments)
-    {
-        TestResult? result = null;
-        var thread = new Thread(() =>
-        {
-            try
-            {
-                result = RunTestCase(tc, name, dir, environments);
-            }
-            catch (Exception e) when (e is not OutOfMemoryException)
-            {
-                result = new TestResult(name, Outcome.Fail, "driver: " + e.GetType().Name + ": " + e.Message);
-            }
-        }, 256 * 1024 * 1024)
-        {
-            IsBackground = true,
-        };
-        thread.Start();
-        return thread.Join(TestTimeout) && result is not null
-            ? result
-            : new TestResult(name, Outcome.Fail, "timed out after " + TestTimeout.TotalSeconds + "s");
     }
 
     private static TestResult RunTestCase(XElement tc, string name, string dir, Dictionary<string, XElement> environments)
@@ -343,7 +313,7 @@ internal sealed class XsltDriver
         {
             if (!processingError.IsWarning && FirstErrorCode is null)
             {
-                FirstErrorCode = processingError.ErrorCode?.LocalPart ?? "(no code)";
+                FirstErrorCode = ErrorCodes.Name(processingError.ErrorCode);
                 FirstMessage = processingError.Message;
             }
         }
@@ -405,7 +375,11 @@ internal sealed class XsltDriver
             {
                 config.DefaultXsltCompilerInfo.PackageLibrary.AddPackage(new FileInfo(file));
             }
-            var info = new CompilerInfo(config.DefaultXsltCompilerInfo) { ErrorReporter = errors };
+            var info = new CompilerInfo(config.DefaultXsltCompilerInfo)
+            {
+                ErrorReporter = errors,
+                IsAssertionsEnabled = NeedsAssertions(test),
+            };
             foreach (var p in (env?.Elements(Cat + "param") ?? []).Concat(test.Elements(Cat + "param")).Where(IsStatic))
             {
                 info.SetParameter(ParamName(p), Evaluate(config, p, (string)p.Attribute("select")!, null));
@@ -571,7 +545,7 @@ internal sealed class XsltDriver
         }
         catch (XPathException e)
         {
-            var code = errors.FirstErrorCode ?? e.ErrorCodeQName?.LocalPart ?? "(no code)";
+            var code = errors.FirstErrorCode ?? ErrorCodes.Name(e.ErrorCodeQName);
             // XSLT30_STACK=1 also shows where an error was raised.
             var detail = Environment.GetEnvironmentVariable("XSLT30_STACK") == "1" ? "\n" + e.StackTrace : "";
             return new Actual([], code, (errors.FirstMessage ?? e.Message) + detail, config);
@@ -923,8 +897,9 @@ internal sealed class XsltDriver
         }
     }
 
-    // An error (or a crash) was the outcome: an error assertion passes (as with Saxonica's
-    // runner, a different code is reported but still passes), anything else fails.
+    // An error (or a crash) was the outcome: an error assertion with the same code (or "*")
+    // passes, anything else fails. Saxonica's runner lets a different code pass; this driver
+    // doesn't, as the code is part of Saxon's behaviour, which the port keeps.
     private static (bool Ok, string Why) ExpectsError(XElement assertion, Actual actual)
     {
         switch (assertion.Name.LocalName)
@@ -936,17 +911,19 @@ internal sealed class XsltDriver
                     return (false, "expected error " + (string?)assertion.Attribute("code") + ", got " + actual.Describe());
                 }
                 var code = (string?)assertion.Attribute("code");
-                return (true, code == actual.ErrorCode || code == "*" ? "" : "error " + actual.ErrorCode + ", expected " + code);
+                return ErrorCodes.Matches(code, actual.ErrorCode) ? (true, "") : (false, "error " + actual.ErrorCode + ", expected " + code);
             case "any-of":
+                var reasons = new List<string>();
                 foreach (var a in assertion.Elements())
                 {
-                    var (ok, _) = ExpectsError(a, actual);
+                    var (ok, why) = ExpectsError(a, actual);
                     if (ok)
                     {
                         return (true, "");
                     }
+                    reasons.Add(why);
                 }
-                return (false, "got " + actual.Describe());
+                return (false, string.Join("; or ", reasons.Distinct(StringComparer.Ordinal)));
             case "all-of":
                 foreach (var a in assertion.Elements())
                 {

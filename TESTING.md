@@ -16,7 +16,8 @@
     supports 4.6.2), which runs it with 4.6.2's compatibility switches. The Peppol tests are
     left out of net462 (they need `Assert.Skip`, which v2 hasn't got).
 - **QT3 conformance** and **XSLT 3.0 conformance** (`build.yml`): the W3C test suites, below;
-  they report pass rates in the job summary and don't fail the build.
+  they report pass rates in the job summary, and fail when the failures aren't exactly the
+  known ones (below, "Known failures").
 - **CodeQL** (`codeql.yml`): code scanning of the workflows and the C# (not the Java original: SECURITY.md).
 - **Warm caches** (`warm-caches.yml`): on main, saves the Peppol rules and the Java reference's
   Maven repository as caches pull requests restore (a pull request can't restore another pull
@@ -402,11 +403,14 @@ They run Saxon through s9api, which was ported after the port's own drivers were
 XPath API (`Saxon.Sxpath`), or with `--xquery` its XQuery 3.1 test cases through the port's
 XQuery API (`Saxon.Query`), and counts, for each test set:
 
-- *passed* and *failed*: a different error code from the one expected still passes, as in
-  Saxonica's driver;
+- *passed* and *failed*: a different error code from the one expected fails, though
+  Saxonica's driver lets it pass, since the code is part of the behaviour the port keeps (a
+  code in the catalogue may be an EQName; with a prefix, only its local part is compared);
 - *N/A*: the test case's dependencies leave it out of Saxon-HE's XPath 3.1 (XQuery only,
   XPath 4.0, or with `--xquery`, XPath only and XQuery 4.0, schema awareness and other features HE hasn't got, XML 1.1 and the older editions of XML 1.0, and for now the
-  dependencies the driver doesn't check, such as languages and calendars);
+  dependencies the driver doesn't check, such as languages other than English, calendars and
+  Unicode versions). Saxon-HE's other optional features are met: the namespace axis, module
+  import, serialization, DTD infosets, Olson timezones and collections;
 - *not run*: the driver can't set up its environment (schemas, validated sources) yet. It lists
   why, most common first. An environment's resources (for `unparsed-text()` and `json-doc()`)
   are given by an `IResourceResolver` that maps each resource's URI, relative to the
@@ -455,7 +459,8 @@ expressions; an `assert` has the result as its context item too when it's a sing
 test cases such as `modules-32` (`/result/impl = "hello"`) expect.
 It also says how many failures come from parts the port hasn't got yet (they throw
 `NotSupportedException`). CI's *QT3 conformance* job runs the whole catalogue at a fixed QT3
-commit, for XPath and then for XQuery, and puts both tables in the job summary; failures don't fail the job yet. To run it
+commit, for XPath and then for XQuery, and puts both tables in the job summary; it fails when
+the failures aren't the known ones (below). To run it
 yourself (BUILDING.md):
 
 ```sh
@@ -503,8 +508,10 @@ with the same counts and options as the QT3 driver:
   that needs it not satisfied runs with the configuration's XSD version set to 1.0 (for
   regular expressions, `xs:anyURI` and `type-available()`), as Saxonica's
   `Xslt30TestSuiteDriverHE` does. Also left out: XML 1.1 (System.Xml reads
-  XML 1.0 only) and the `dtd` feature (an `XmlReader` doesn't report the attribute types a DTD
-  declares, so DTD-declared IDs aren't IDs: ARCHITECTURE.md, the tiny tree), sources read with
+  XML 1.0 only), numbering in languages other than English (Saxon-HE has only the English
+  numberer), Unicode versions (Saxon 13's character classes are a later Unicode's, so the
+  Unicode 6.0 tests fail on the Java too; the 1,460 Unicode 9.0 tests in `unicode-90` take
+  about two and a half hours), sources read with
   XInclude (System.Xml has none, as SaxonCS's parser hasn't), test cases that read a resource
   over the network (the port reads only `file:` URIs by default: SECURITY.md), and the test
   cases Saxonica's runner leaves out. A `spec` dependency must include XSLT 3.0.
@@ -537,8 +544,9 @@ the test's `output/@file`, relative to the test set's folder; `#absent` gives no
 `assert-result-document` checks the one at its URI (resolved against the base output URI) as
 a document parsed from that serialization (or the text, if it isn't XML); `xsl:result-document`
 to the base output URI replaces the principal result. Each test runs
-on a thread with a 256 MB stack and is failed after 30 seconds. `XSLT30_STACK=1` adds the
-stack trace to a crash's message. CI's *XSLT 3.0 conformance* job runs it all at a fixed
+as described below ("Time limits"). The `dtd`, `HTML5`, `enable_assertions` (the driver then
+enables `xsl:assert`), normalization-form and `iso-8859-1` dependencies are met.
+`XSLT30_STACK=1` adds the stack trace to a crash's message. CI's *XSLT 3.0 conformance* job runs it all at a fixed
 commit. To run it yourself:
 
 ```sh
@@ -547,8 +555,8 @@ git -C /tmp/xslt30-test checkout fddf1cf920087e791f13315d68dfbe874d97dc56
 dotnet run --project tests/Saxon.Xslt30 -c Release -- /tmp/xslt30-test template 'apply-*' --failures
 ```
 
-The XSLT 3.0 failures left are Saxon-HE's own (the Java's `net.sf.saxon.Transform` gives the
-same result) or come from the collations:
+Most of the XSLT 3.0 failures left are Saxon-HE's own (the Java's `net.sf.saxon.Transform`
+gives the same result); all of them are in the known failures (below), with why. Among them:
 
 - `static-032`: the Java also puts the processing instruction first in `@kinds`.
 - `for-each-group-068`: the Java also gives `<one>3</one>` three times (the erratum E25
@@ -561,3 +569,28 @@ same result) or come from the collations:
   `RuleBasedCollator` (ARCHITECTURE.md, collations): it treats a hyphen as ignorable at primary
   strength, where the test's `alternate=non-ignorable` expects it to have a weight (Saxon-HE
   accepts and ignores `alternate`).
+
+### Known failures
+
+Each driver's `--expected-failures <file>` checks a run's failures against a list of the test
+cases known to fail: `tests/Saxon.Qt3/expected-failures-xpath.txt` and
+`expected-failures-xquery.txt`, and `tests/Saxon.Xslt30/expected-failures.txt`. A file has one
+`test-set/test-case` a line, with `#` comments, and groups its test cases under why they fail:
+Saxon's own answers (the Java gives the same), a different error code that the Java gives too,
+port defects not fixed yet, and the few not compared with the Java yet. The exit code is 1
+(and CI's job fails) when a test case fails that isn't listed (a regression, or a new known
+failure to list with why), or when a listed test case in the test sets that ran doesn't fail any
+more or isn't there (take it off the list in the same pull request). `--write-failures <file>`
+writes every failure, with its reason, in the same form, as a start for a list.
+
+### Time limits
+
+Each test case runs on its own thread, with a 256 MB stack for deeply recursive stylesheets and
+queries, and fails after 30 seconds (`--timeout <seconds>` changes it). The thread can't be
+stopped (.NET has no `Thread.Abort`, and Saxon has no way to cancel a transformation or a query),
+so the test cases run in a worker process, the same program started again: when one runs out of
+time, the worker reports it and exits, and the driver starts a new worker at the next test case.
+A test case that kills the worker (a stack overflow can't be caught) fails in the same way, with
+the exit code, and so does one during which the worker stops answering. `--in-process` runs
+everything in one process instead, for a debugger: a test case that runs out of time is then
+left running in the background.
