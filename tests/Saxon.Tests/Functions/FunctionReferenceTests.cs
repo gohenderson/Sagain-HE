@@ -41,6 +41,8 @@ public class FunctionReferenceTests
         ["coll.zipUris"] = "\"jar:DIR/coll/z.zip!/a.xml\"\\n\"jar:DIR/coll/z.zip!/b.xml\"\\n\"jar:DIR/coll/z.zip!/t.txt\"\\n\"jar:DIR/coll/z.zip!/j.json\"\\n\"jar:DIR/coll/z.zip!/sub/s.xml\"\\n\"jar:DIR/coll/z.zip!/big.xml\"",
         ["coll.zipUrisSelect"] = "\"jar:DIR/coll/z.zip!/a.xml\"\\n\"jar:DIR/coll/z.zip!/b.xml\"\\n\"jar:DIR/coll/z.zip!/sub/s.xml\"\\n\"jar:DIR/coll/z.zip!/big.xml\"",
         ["coll.zipDescriptorUris"] = "\"jar:DIR/coll/dd.zip!/p.xml\"\\n\"jar:DIR/coll/dd.zip!/q.txt\"",
+        ["coll.jarNestedUris"] = "\"jar:DIR/coll/n.zip!/inner.zip!/i.xml\"\\n\"jar:DIR/coll/n.zip!/inner.zip!/j.txt\"",
+        ["coll.zip64Uris"] = "\"jar:DIR/coll/z64.zip!/x.xml\"\\n\"jar:DIR/coll/z64.zip!/y.txt\"",
         // Bug 103: the Java's IllegalArgumentException escapes; the port raises FODC0002.
         ["coll.fileAuthority"] = "!FODC0002 URI has an authority component",
         ["coll.fileOpaque"] = "!FODC0002 URI is not hierarchical",

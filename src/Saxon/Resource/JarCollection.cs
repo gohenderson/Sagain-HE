@@ -49,7 +49,7 @@ internal class JarCollection : AbstractResourceCollection
     public override IEnumerable<string> GetResourceUris(IXPathContext context)
     {
         var filter = Params?.FilenameFilter;
-        var zip = GetZipInputStream();
+        using var zip = GetZipInputStream();
         var result = new List<string>();
         try
         {
@@ -95,57 +95,55 @@ internal class JarCollection : AbstractResourceCollection
         return dirStr;
     }
 
+    // Opens the ZIP file. It's read from the stream, one entry at a time, as Java's
+    // ZipInputStream does; a stream that can't seek, and the content of an entry named by a
+    // jar: URI, is first copied to a temporary file, deleted when the reader is disposed of.
     private JavaZipInputStream GetZipInputStream()
     {
         // The Java opens the URI with java.net.URL. A jar: URI names an entry of an archive,
         // which is itself read as a ZIP file; one with no entry name fails.
-        byte[] bytes;
         try
         {
-            if (_collectionUri.StartsWith("jar:", StringComparison.Ordinal))
+            if (!_collectionUri.StartsWith("jar:", StringComparison.Ordinal))
             {
-                var bang = _collectionUri.IndexOf("!/", StringComparison.Ordinal);
-                if (bang < 0)
+                return JavaZipInputStream.Open(ResourceLoader.UrlStream(Config, _collectionUri));
+            }
+            var bang = _collectionUri.IndexOf("!/", StringComparison.Ordinal);
+            if (bang < 0)
+            {
+                throw new XPathException("Malformed JAR/ZIP file URI: " + _collectionUri,
+                    new FormatException("no !/ in spec"));
+            }
+            var entryName = _collectionUri.Substring(bang + 2);
+            if (entryName.Length == 0)
+            {
+                throw new IOException("no entry name specified");
+            }
+            var outerUri = _collectionUri.Substring(4, bang - 4);
+            using var outer = JavaZipInputStream.Open(ResourceLoader.UrlStream(Config, outerUri));
+            for (var e = outer.GetNextEntry(); e is not null; e = outer.GetNextEntry())
+            {
+                if (e.Name == entryName)
                 {
-                    throw new XPathException("Malformed JAR/ZIP file URI: " + _collectionUri,
-                        new FormatException("no !/ in spec"));
-                }
-                var entryName = _collectionUri.Substring(bang + 2);
-                if (entryName.Length == 0)
-                {
-                    throw new IOException("no entry name specified");
-                }
-                var outer = new JavaZipInputStream(ReadAll(_collectionUri.Substring(4, bang - 4)));
-                byte[]? found = null;
-                for (var e = outer.GetNextEntry(); e is not null; e = outer.GetNextEntry())
-                {
-                    if (e.Name == entryName)
+                    var temp = JavaZipInputStream.CreateTemporaryFile();
+                    try
                     {
-                        found = outer.ReadContent();
-                        break;
+                        outer.CopyContentTo(temp);
+                        return new JavaZipInputStream(temp);
+                    }
+                    catch
+                    {
+                        temp.Dispose();
+                        throw;
                     }
                 }
-                bytes = found ?? throw new FileNotFoundException(
-                    "JAR entry " + entryName + " not found in " + _collectionUri.Substring(4, bang - 4));
             }
-            else
-            {
-                bytes = ReadAll(_collectionUri);
-            }
+            throw new FileNotFoundException("JAR entry " + entryName + " not found in " + outerUri);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Net.WebException)
         {
             throw new XPathException("Unable to get input stream for JAR/ZIP file connection: " + _collectionUri, e);
         }
-        return new JavaZipInputStream(bytes);
-    }
-
-    private byte[] ReadAll(string uri)
-    {
-        using var stream = ResourceLoader.UrlStream(Config, uri);
-        using var buffer = new MemoryStream();
-        stream.CopyTo(buffer);
-        return buffer.ToArray();
     }
 
     /// <inheritdoc/>
@@ -162,78 +160,87 @@ internal class JarCollection : AbstractResourceCollection
     // Java JarIterator.
     private IEnumerable<IResource> Iterate(JavaZipInputStream zip, URIQueryParameters.RegexFilter? filter)
     {
-        var options = OptionsFromQueryParameters(Params, _context).WithSpaceStrippingRule(_whitespaceRules);
-        var metadata = Params?.MetaData == true;
-        var dirStr = "";
-        while (true)
+        // The file is closed (and a temporary copy deleted) when the iteration ends or is
+        // disposed of.
+        try
         {
-            JavaZipEntry? entry;
-            IResource next;
-            FailedResource? failed = null;
-            try
+            var options = OptionsFromQueryParameters(Params, _context).WithSpaceStrippingRule(_whitespaceRules);
+            var metadata = Params?.MetaData == true;
+            var dirStr = "";
+            while (true)
             {
-                entry = zip.GetNextEntry();
-            }
-            catch (IOException e)
-            {
-                entry = null;
-                failed = new FailedResource(null, new XPathException(e));
-            }
-            if (failed is not null)
-            {
-                // The port stops here: reading on from a corrupt header would fail again.
-                yield return failed;
-                yield break;
-            }
-            if (entry is null)
-            {
-                yield break;
-            }
-            if (entry.IsDirectory)
-            {
-                dirStr = entry.Name;
-                continue;
-            }
-            var entryName = entry.Name;
-            if (filter is not null)
-            {
-                dirStr = DirectoryOf(dirStr, entryName);
-                if (!filter.Accept(dirStr, entryName))
+                JavaZipEntry? entry;
+                IResource next;
+                FailedResource? failed = null;
+                try
                 {
+                    entry = zip.GetNextEntry();
+                }
+                catch (IOException e)
+                {
+                    entry = null;
+                    failed = new FailedResource(null, new XPathException(JavaZipInputStream.JavaToString(e), e));
+                }
+                if (failed is not null)
+                {
+                    // The port stops here: reading on from a corrupt header would fail again.
+                    yield return failed;
+                    yield break;
+                }
+                if (entry is null)
+                {
+                    yield break;
+                }
+                if (entry.IsDirectory)
+                {
+                    dirStr = entry.Name;
                     continue;
                 }
-            }
-            byte[] content;
-            try
-            {
-                content = zip.ReadContent();
-            }
-            catch (IOException err)
-            {
-                // The Java throws this as an UncheckedXPathException, which ends the collection
-                // rather than giving a failed resource.
-                throw new XPathException(err);
-            }
-            string? resourceUri = null;
-            try
-            {
-                var details = new InputDetails { BinaryContent = content };
-                details.ContentType = Params?.ContentType ?? GuessContentTypeFromName(entry.Name)
-                    ?? GuessContentTypeFromContent(details.BinaryContent);
-                details.ParseOptions = options;
-                resourceUri = MakeResourceUri(entry.Name);
-                details.ResourceUri = resourceUri;
-                next = MakeResource(_context, details);
-                if (metadata)
+                var entryName = entry.Name;
+                if (filter is not null)
                 {
-                    next = new MetadataResource(resourceUri, next, MakeProperties(entry), _context);
+                    dirStr = DirectoryOf(dirStr, entryName);
+                    if (!filter.Accept(dirStr, entryName))
+                    {
+                        continue;
+                    }
                 }
+                byte[] content;
+                try
+                {
+                    content = zip.ReadContent();
+                }
+                catch (IOException err)
+                {
+                    // The Java throws this as an UncheckedXPathException, which ends the collection
+                    // rather than giving a failed resource.
+                    throw new XPathException(JavaZipInputStream.JavaToString(err), err);
+                }
+                string? resourceUri = null;
+                try
+                {
+                    var details = new InputDetails { BinaryContent = content };
+                    details.ContentType = Params?.ContentType ?? GuessContentTypeFromName(entry.Name)
+                        ?? GuessContentTypeFromContent(details.BinaryContent);
+                    details.ParseOptions = options;
+                    resourceUri = MakeResourceUri(entry.Name);
+                    details.ResourceUri = resourceUri;
+                    next = MakeResource(_context, details);
+                    if (metadata)
+                    {
+                        next = new MetadataResource(resourceUri, next, MakeProperties(entry), _context);
+                    }
+                }
+                catch (XPathException e)
+                {
+                    next = new FailedResource(resourceUri, e);
+                }
+                yield return next;
             }
-            catch (XPathException e)
-            {
-                next = new FailedResource(resourceUri, e);
-            }
-            yield return next;
+        }
+        finally
+        {
+            zip.Dispose();
         }
     }
 

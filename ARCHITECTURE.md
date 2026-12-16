@@ -3548,14 +3548,24 @@ New in the port, for what the Java gets from the JDK:
 - `JavaZipInputStream`: `java.util.zip.ZipInputStream`, reading a ZIP file's entries in file
   order from their local headers, with the names, sizes, CRC, method, extra field and times
   `ZipEntry` gives (DOS times in the local time zone, extended and NTFS timestamps when
-  present), and the same CRC and size checks. `System.IO.Compression.ZipArchive` reads the
-  central directory instead, and doesn't give the extra field, method or CRC on .NET Framework.
+  present), and the same CRC and size checks and messages (`ZipException`, with the Java
+  class name in a collection's error, as Java's `toString()` gives it).
+  `System.IO.Compression.ZipArchive` reads the central directory instead, and doesn't give the
+  extra field, method or CRC on .NET Framework. Like `ZipInputStream`, it holds one entry in
+  memory at a time: it reads the file from a seekable stream (64-bit offsets throughout), and a
+  skipped entry is read through only for its CRC check. Java's `Inflater` says where a deflated
+  entry with a data descriptor ends; `DeflateStream` reads ahead and doesn't, so for those
+  entries the reader looks up the sizes and CRC in the central directory (ZIP64's included),
+  read from the end of the file when the first such entry is met.
 
 Differences:
 
 - Only `file:` resources are read from a directory or catalog: the Java opens any URL (and
   asks an HTTP server for the media type). A `jar:` collection URI is read by the port's ZIP
   reader, as `java.net.JarURLConnection` would (one with no entry name fails as in the Java).
+  The entry it names is copied to a temporary file (as `JarURLConnection` copies a remote
+  archive to one), which the ZIP reader reads; so is any stream that can't seek. The file is
+  deleted when the collection's iteration ends or is disposed of (`FileOptions.DeleteOnClose`).
 - `select=` globs become .NET regular expressions, as the Java makes `java.util.regex` ones; a
   `{` that doesn't start a repetition is an error, as in Java.
 - `xinclude=yes` fails: the port's parser (System.Xml) has no XInclude, as SaxonCS's hasn't.
@@ -3567,9 +3577,12 @@ Differences:
   (`MappingJavaIterator` looks one ahead), so an error in it comes a step later in the port.
 
 Checked against the Java: the `coll.*` cases of `FunctionReferenceTests` (directories,
-catalogs, ZIP files with stored and deflated entries and data descriptors, metadata, query
-parameters, media types and errors, on the files in
-`tests/Saxon.Tests/Functions/FunctionReference/coll`), and `CollectionTests` (registered
+catalogs, ZIP files with stored and deflated entries and data descriptors, a ZIP64 central
+directory, ZIP files inside ZIP files (`jar:…!/inner.zip`), entries with a wrong CRC, metadata,
+query parameters, media types and errors, on the files in
+`tests/Saxon.Tests/Functions/FunctionReference/coll`, some made by
+`tools/test-data/make-collection-zips.py`), `JavaZipInputStreamTests` (streams that can't
+seek, and that a collection holds one entry in memory at a time), and `CollectionTests` (registered
 collections, a collection finder, the default collection, XPath, and `xsl:strip-space`).
 
 Java bugs not kept (each has a test in `FunctionReferenceTests`, and each was checked against
