@@ -491,6 +491,31 @@ public sealed class BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
         {
             return 1;
         }
+        if (Scale == other.Scale)
+        {
+            return UnscaledValue.CompareTo(other.UnscaledValue);
+        }
+        var sign = Signum;
+        var otherSign = other.Signum;
+        if (sign != otherSign)
+        {
+            return sign > otherSign ? 1 : -1;
+        }
+        if (sign == 0)
+        {
+            return 0;
+        }
+
+        // As Java's compareMagnitude: if the exponents of the leading digits differ, so do the
+        // magnitudes, without matching the scales. Matching them can need a power of ten past
+        // what an int scale difference holds (1E+2147483647 against 1E-2147483647).
+        var exponent = (long)Precision - Scale;
+        var otherExponent = (long)other.Precision - other.Scale;
+        if (exponent != otherExponent)
+        {
+            var cmp = exponent > otherExponent ? 1 : -1;
+            return sign > 0 ? cmp : -cmp;
+        }
         var (a, b, _) = Align(this, other);
         return a.CompareTo(b);
     }
@@ -588,9 +613,25 @@ public sealed class BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
         }
         if (x.Scale > y.Scale)
         {
-            return (x.UnscaledValue, y.UnscaledValue * BigInteger.Pow(Ten, x.Scale - y.Scale), x.Scale);
+            return (x.UnscaledValue, Raise(y.UnscaledValue, (long)x.Scale - y.Scale), x.Scale);
         }
-        return (x.UnscaledValue * BigInteger.Pow(Ten, y.Scale - x.Scale), y.UnscaledValue, y.Scale);
+        return (Raise(x.UnscaledValue, (long)y.Scale - x.Scale), y.UnscaledValue, y.Scale);
+    }
+
+    // value × 10^raise, for a raise above zero. As Java's checkScale, a raise past an int is
+    // an ArithmeticException ("Underflow") unless the value is zero (the scale difference of
+    // 1E+2147483647 and 1E-2147483647 doesn't fit an int, so it can't be subtracted as one).
+    private static BigInteger Raise(BigInteger value, long raise)
+    {
+        if (value.IsZero)
+        {
+            return value;
+        }
+        if (raise > int.MaxValue)
+        {
+            throw new ArithmeticException("Underflow");
+        }
+        return value * BigInteger.Pow(Ten, (int)raise);
     }
 
     // numerator / denominator, rounded as the mode says.
