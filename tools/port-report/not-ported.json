@@ -186,7 +186,7 @@
   },
   "net/sf/saxon/lib/ResourceResolverDelegate.java": {
     "kind": "platform",
-    "reason": "A wrapper that lets Saxonica's C# transpiler pass a lambda where Java takes an interface: the port takes a .NET delegate (Saxon.Api.ResourceResolver is a delegate)"
+    "reason": "A wrapper that lets Saxonica's C# transpiler pass a lambda where Java takes an interface: the port takes a .NET delegate (Sagain.Api.ResourceResolver is a delegate)"
   },
   "net/sf/saxon/lib/ResourceResolverWrappingURIResolver.java": {
     "kind": "jaxp",

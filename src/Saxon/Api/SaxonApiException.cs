@@ -7,7 +7,7 @@
 using Saxon.Expr.Instruct;
 using Saxon.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// An error reported by the API: its <see cref="Exception.InnerException"/> is the underlying

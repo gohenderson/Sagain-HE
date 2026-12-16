@@ -4,6 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
+using Saxon;
 using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Ma.Arrays;
@@ -16,7 +17,7 @@ using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>Makes item types: from their XPath syntax, by name, or from their parts.</summary>
 /// <remarks>
@@ -298,7 +299,7 @@ public class ItemTypeFactory
         }
         if (item.IsAtomic())
         {
-            var value = (Value.AtomicValue)item.UnderlyingValue;
+            var value = (Saxon.Value.AtomicValue)item.UnderlyingValue;
             return new ConstructedItemType(value.ItemType, _config);
         }
         if (item.IsNode())

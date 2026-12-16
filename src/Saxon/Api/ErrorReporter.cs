@@ -7,7 +7,7 @@
 
 using Saxon.Lib;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>Reports an error or warning: what compilers, transformers and queries give their errors to.</summary>
 /// <param name="error">The error.</param>

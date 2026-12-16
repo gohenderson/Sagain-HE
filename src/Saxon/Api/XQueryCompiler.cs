@@ -11,7 +11,7 @@ using Saxon.Om;
 using Saxon.Query;
 using Saxon.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// Compiles queries. Made by <see cref="Processor.NewXQueryCompiler"/>; its settings apply to

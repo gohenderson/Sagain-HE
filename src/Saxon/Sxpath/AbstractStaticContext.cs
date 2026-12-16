@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
+using Sagain.Api;
 using Saxon.Expr;
 using Saxon.Expr.Parser;
 using Saxon.Functions;
@@ -116,7 +116,7 @@ internal abstract class AbstractStaticContext : IStaticContext
             var manager = PackageData.DecimalFormatManagerOrNull;
             if (manager is null)
             {
-                manager = new Trans.DecimalFormatManager(Api.HostLanguage.XPATH, XPathLanguageLevel);
+                manager = new Trans.DecimalFormatManager(Sagain.Api.HostLanguage.XPATH, XPathLanguageLevel);
                 PackageData.DecimalFormatManager = manager;
             }
             return manager;

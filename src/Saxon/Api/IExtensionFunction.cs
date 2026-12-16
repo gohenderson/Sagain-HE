@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A simple extension function, called with XDM values: register it with
 /// <see cref="Processor.RegisterExtensionFunction(IExtensionFunction)"/>. For more control
 /// (static context, optimization, variable arity), use
-/// <see cref="Lib.ExtensionFunctionDefinition"/>. (Java <c>ExtensionFunction</c>.)
+/// <see cref="Saxon.Lib.ExtensionFunctionDefinition"/>. (Java <c>ExtensionFunction</c>.)
 /// </summary>
 /// <remarks>.NET Framework has no default interface methods, so the Java's default
 /// <c>getResultType()</c> (<see cref="XdmSequenceType.Any"/>) is implemented by each class.</remarks>

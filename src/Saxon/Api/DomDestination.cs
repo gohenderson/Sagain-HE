@@ -8,7 +8,7 @@ using System.Xml;
 using Saxon.Event;
 using Saxon.Serialize;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A destination that builds the result as System.Xml DOM nodes (<see cref="XmlDocument"/>),

@@ -7,7 +7,7 @@
 using System.Linq;
 using Saxon.Om;
 
-namespace Saxon.Api.Streams;
+namespace Sagain.Api.Streams;
 
 /// <summary>Conditions on items, for <see cref="Step{T}.Where"/> and <see cref="XdmStream{T}.Where"/>.</summary>
 /// <remarks>

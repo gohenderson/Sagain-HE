@@ -9,7 +9,7 @@ using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Tree.Iter;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>An enumerator over the items of a sequence, wrapping each as an <see cref="XdmItem"/>.</summary>
 /// <remarks>

@@ -9,12 +9,12 @@ namespace Saxon;
 /// <summary>
 /// Thrown by <see cref="Cmd.Transform"/> and <see cref="Cmd.Query"/> to end the command with an exit
 /// code; <c>Execute</c> catches it and exits the process with that code. It is a
-/// <see cref="Api.CommandExitException"/>, so code written for SaxonCS can catch that.
+/// <see cref="Sagain.Api.CommandExitException"/>, so code written for SaxonCS can catch that.
 /// </summary>
-internal class CommandExitException : Api.CommandExitException
+internal class CommandExitException : Sagain.Api.CommandExitException
 {
     // Each constructor sets the code itself, as the Java's do; the code is kept in the
-    // Api.CommandExitException base, where SaxonCS's API has it. The Java's constructor with
+    // Sagain.Api.CommandExitException base, where SaxonCS's API has it. The Java's constructor with
     // enableSuppression and writableStackTrace isn't ported: .NET exceptions have neither.
 
     /// <summary>Creates the exception with exit code 1.</summary>

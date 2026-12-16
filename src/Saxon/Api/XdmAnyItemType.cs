@@ -6,7 +6,7 @@
 
 using Saxon.Type;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The item type <c>item()</c>.</summary>
 /// <remarks>The Java's <c>ItemType.ANY_ITEM</c>, as a class of its own as in SaxonCS's published API.</remarks>

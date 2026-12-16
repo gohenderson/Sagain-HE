@@ -8,7 +8,7 @@
 using Saxon.Lib;
 using Saxon.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>Finds the source of the XQuery library modules for a module namespace URI.</summary>
 /// <param name="moduleUri">The module's namespace URI.</param>

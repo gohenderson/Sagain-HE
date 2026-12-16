@@ -6,13 +6,14 @@
 
 using System.Xml;
 using System.Xml.Linq;
+using Saxon;
 using Saxon.Event;
 using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Serialize;
 using Saxon.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// Builds XDM document trees from XML sources. Make one with
@@ -42,7 +43,7 @@ public class DocumentBuilder
     }
 
     /// <summary>The engine's tree model to build, or null for the configuration's default.</summary>
-    internal Om.TreeModel? UnderlyingTreeModel { get; set; } = Om.TreeModel.TinyTree;
+    internal Saxon.Om.TreeModel? UnderlyingTreeModel { get; set; } = Saxon.Om.TreeModel.TinyTree;
 
     /// <summary>Whether to keep line and column numbers in the tree.</summary>
     public bool LineNumbering { get; set; }
@@ -166,7 +167,7 @@ public class DocumentBuilder
         var systemId = uri.Fragment.Length == 0 ? uri.AbsoluteUri : uri.GetLeftPart(UriPartial.Query);
         if (XmlDocumentResolver is { } resolver)
         {
-            var request = new Lib.ResourceRequest { Uri = systemId, Nature = Lib.ResourceRequest.XmlNature };
+            var request = new Saxon.Lib.ResourceRequest { Uri = systemId, Nature = Saxon.Lib.ResourceRequest.XmlNature };
             if (resolver(new ResourceRequest(request)) is { } resource)
             {
                 if (resource is NodeResource { Node: var node } && node.NodeKind == XdmNodeKind.Document)
@@ -290,7 +291,7 @@ public class DocumentBuilder
             builder.SystemId = systemId;
             send(builder);
             var newDoc = builder.CurrentRoot!;
-            if (newDoc.NodeKind != Type.SaxonType.Document)
+            if (newDoc.NodeKind != Saxon.Type.SaxonType.Document)
             {
                 throw new XPathException("Source object represents a node other than a document node");
             }
@@ -351,7 +352,7 @@ public class DocumentBuilder
             throw new ArgumentNullException(nameof(doc));
         }
         var baseUri = _baseUri?.ToString() ?? (string.IsNullOrEmpty(doc.BaseURI) ? null : doc.BaseURI);
-        return new XdmNode(new Dom.DocumentWrapper(doc, baseUri, _config).RootNode);
+        return new XdmNode(new Saxon.Dom.DocumentWrapper(doc, baseUri, _config).RootNode);
     }
 
     /// <summary>Wraps a node of a DOM document that was wrapped already, as
@@ -370,7 +371,7 @@ public class DocumentBuilder
         {
             throw new ArgumentNullException(nameof(node));
         }
-        if (docWrapper.UnderlyingNode.TreeInfo is not Dom.DocumentWrapper tree)
+        if (docWrapper.UnderlyingNode.TreeInfo is not Saxon.Dom.DocumentWrapper tree)
         {
             throw new ArgumentException("The node isn't a node of a wrapped DOM document", nameof(docWrapper));
         }
@@ -396,7 +397,7 @@ public class DocumentBuilder
         {
             throw new ArgumentNullException(nameof(doc));
         }
-        return new XdmNode(new Linq.XDocumentWrapper(doc, _baseUri?.ToString(), _config).RootNode);
+        return new XdmNode(new Saxon.Linq.XDocumentWrapper(doc, _baseUri?.ToString(), _config).RootNode);
     }
 
     /// <summary>Wraps a node of a LINQ to XML document that was wrapped already, as
@@ -416,7 +417,7 @@ public class DocumentBuilder
         {
             throw new ArgumentNullException(nameof(node));
         }
-        if (docWrapper.UnderlyingNode.TreeInfo is not Linq.XDocumentWrapper tree)
+        if (docWrapper.UnderlyingNode.TreeInfo is not Saxon.Linq.XDocumentWrapper tree)
         {
             throw new ArgumentException("The node isn't a node of a wrapped LINQ to XML document", nameof(docWrapper));
         }

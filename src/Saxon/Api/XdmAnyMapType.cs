@@ -6,7 +6,7 @@
 
 using Saxon.Ma.Map;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The item type <c>map(*)</c>.</summary>
 /// <remarks>The Java's <c>ItemType.ANY_MAP</c>, as a class of its own as in SaxonCS's published API.</remarks>

@@ -8,7 +8,7 @@ using System.Xml;
 using Saxon.Event;
 using Saxon.Serialize;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A destination that writes the result to a System.Xml <see cref="XmlWriter"/>, as events

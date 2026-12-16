@@ -42,7 +42,7 @@ internal class XsltController : Controller
     /// What receives the output of <c>xsl:message</c> and <c>xsl:assert</c>; by default a
     /// <see cref="Lib.StandardMessageHandler"/>.
     /// </summary>
-    public Action<Api.Message> MessageHandler { get; set; }
+    public Action<Sagain.Api.Message> MessageHandler { get; set; }
 
     /// <summary>What reports the template rules chosen in modes declared with
     /// <c>saxon:trace="yes"</c>, made when first needed.</summary>

@@ -1,4 +1,4 @@
-// New in the port: checks the API (Saxon.Api) against Saxon-HE's own Java s9api.
+// New in the port: checks the API (Sagain.Api) against Saxon-HE's own Java s9api.
 // tools/reference/ApiReference.java makes a fixed list of s9api calls and wrote what they answer
 // to ApiReference.expected.txt (CI's Java job checks that file is still what the Java says).
 // This makes the same calls on the port, in the same order and format, and expects the same
@@ -11,10 +11,10 @@
 
 using System.Collections;
 using System.Globalization;
-using Saxon.Api;
-using Saxon.Api.Streams;
+using Sagain.Api;
+using Sagain.Api.Streams;
 using Saxon.Lib;
-using static Saxon.Api.Streams.Steps;
+using static Sagain.Api.Streams.Steps;
 using ResourceRequest = Saxon.Lib.ResourceRequest;
 
 namespace Saxon.Tests.Api;
@@ -212,9 +212,9 @@ public class ApiReferenceTests
         T("arr.str", () => XdmArray.MakeArray(new object[] { 1, "b", true }).ToString());
         T("arr.get", () => XdmArray.MakeArray(new object[] { 1, "b" }).Get(1));
         T("stream.count", () => doc.Select(Descendant("b")).AsListOfNodes().Count);
-        T("stream.attr", () => doc.Select(Descendant().Then(Saxon.Api.Streams.Steps.Attribute("y"))).AsString());
+        T("stream.attr", () => doc.Select(Descendant().Then(Sagain.Api.Streams.Steps.Attribute("y"))).AsString());
         T("stream.path", () => doc.Select(Path("a", "b")).AsList().Count);
-        T("stream.text", () => doc.Select(Descendant(n => Saxon.Api.Streams.Predicates.IsText()(n))).AsList().Count);
+        T("stream.text", () => doc.Select(Descendant(n => Sagain.Api.Streams.Predicates.IsText()(n))).AsList().Count);
         T("stream.untilInc", () => doc.Select(Descendant()).UntilFirstInclusive(IsB).Select(n => Fmt(n.NodeKind)).ToList());
         T("stream.untilExc", () => doc.Select(Descendant()).UntilFirstExclusive(IsB).Select(n => Fmt(n.NodeKind)).ToList());
         T("stream.atomize", () => doc.Select(Descendant("b").Then(Atomize())).AsListOfAtomic());

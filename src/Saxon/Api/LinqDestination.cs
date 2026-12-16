@@ -8,7 +8,7 @@ using System.Xml.Linq;
 using Saxon.Event;
 using Saxon.Serialize;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A destination that builds the result as a LINQ to XML <see cref="System.Xml.Linq.XDocument"/>.</summary>
 public class LinqDestination : AbstractDestination

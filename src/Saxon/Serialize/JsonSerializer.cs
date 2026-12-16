@@ -183,8 +183,8 @@ internal class JsonSerializer : SequenceWriter
     {
         var ns = type.Namespace ?? "";
         var java = ns == "Saxon" ? "net.sf.saxon"
-            : ns.StartsWith("Saxon.", StringComparison.Ordinal)
-                ? "net.sf.saxon." + ns.Substring(6).ToLowerInvariant()
+            : ns.StartsWith("Saxon.", StringComparison.Ordinal) || ns.StartsWith("Sagain.", StringComparison.Ordinal)
+                ? "net.sf.saxon." + ns.Substring(ns.IndexOf('.') + 1).ToLowerInvariant()
                 : ns;
         return "class " + java + "." + type.Name;
     }

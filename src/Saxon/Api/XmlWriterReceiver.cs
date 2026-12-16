@@ -12,7 +12,7 @@ using Saxon.Str;
 using Saxon.Trans;
 using Saxon.Type;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// Writes a document's events to an <see cref="XmlWriter"/>: elements, attributes, namespace

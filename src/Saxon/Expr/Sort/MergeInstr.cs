@@ -84,7 +84,7 @@ internal class MergeInstr : Instruction
         }
 
         /// <summary>Where the source is in the stylesheet.</summary>
-        public Api.ILocation? Location { get; set; }
+        public Sagain.Api.ILocation? Location { get; set; }
 
         internal Operand? ForEachItemOp { get; private set; }
 

@@ -6,7 +6,7 @@
 
 using Saxon.Ma.Arrays;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The item type <c>array(*)</c>.</summary>
 /// <remarks>The Java's <c>ItemType.ANY_ARRAY</c>, as a class of its own as in SaxonCS's published API.</remarks>

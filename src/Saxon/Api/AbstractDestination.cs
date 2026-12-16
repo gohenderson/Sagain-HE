@@ -7,7 +7,7 @@
 using Saxon.Event;
 using Saxon.Serialize;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The base of the destinations: it keeps the base URI and the close listeners.</summary>
 public abstract class AbstractDestination : IReceiverDestination

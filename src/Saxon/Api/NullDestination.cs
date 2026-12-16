@@ -7,7 +7,7 @@
 using Saxon.Event;
 using Saxon.Serialize;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A destination that discards the result.</summary>
 public class NullDestination : AbstractDestination

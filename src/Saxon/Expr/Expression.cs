@@ -6,7 +6,7 @@
 
 using System.Runtime.CompilerServices;
 using System.Text;
-using Saxon.Api;
+using Sagain.Api;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
 using Saxon.Om;
@@ -992,7 +992,7 @@ internal abstract class Expression : IIdentityComparable, IExportAgent, Trace.IT
     /// <param name="message">The warning.</param>
     /// <param name="code">Its code.</param>
     /// <param name="loc">Where it applies.</param>
-    internal static void LogWarning(Configuration config, string message, string code, Api.ILocation loc) =>
+    internal static void LogWarning(Configuration config, string message, string code, Sagain.Api.ILocation loc) =>
         config.Logger.LogWarning("Warning " + code + " " + Lib.StandardDiagnostics.GetLocationMessageText(loc) + ": " + message);
 
     /// <summary>The elaborator for this expression (a <see cref="FallbackElaborator"/>, unless overridden).</summary>

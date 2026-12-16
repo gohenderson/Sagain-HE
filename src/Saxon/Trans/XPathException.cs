@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
+using Sagain.Api;
 using Saxon.Expr;
 using Saxon.Om;
 
@@ -230,16 +230,16 @@ internal class XPathException : Exception
 
     /// <summary>
     /// Sets the language the error was found in, by its Java name (<c>XSLT</c>, <c>XQUERY</c>,
-    /// <c>XPATH</c>, …); <see cref="Api.HostLanguage.UNKNOWN"/> clears it.
+    /// <c>XPATH</c>, …); <see cref="Sagain.Api.HostLanguage.UNKNOWN"/> clears it.
     /// </summary>
-    public void SetHostLanguage(Api.HostLanguage language) =>
+    public void SetHostLanguage(Sagain.Api.HostLanguage language) =>
         HostLanguage = language switch
         {
-            Api.HostLanguage.XSLT => "XSLT",
-            Api.HostLanguage.XQUERY => "XQUERY",
-            Api.HostLanguage.XML_SCHEMA => "XML_SCHEMA",
-            Api.HostLanguage.XPATH => "XPATH",
-            Api.HostLanguage.XSLT_PATTERN => "XSLT_PATTERN",
+            Sagain.Api.HostLanguage.XSLT => "XSLT",
+            Sagain.Api.HostLanguage.XQUERY => "XQUERY",
+            Sagain.Api.HostLanguage.XML_SCHEMA => "XML_SCHEMA",
+            Sagain.Api.HostLanguage.XPATH => "XPATH",
+            Sagain.Api.HostLanguage.XSLT_PATTERN => "XSLT_PATTERN",
             _ => null,
         };
 
@@ -309,11 +309,11 @@ internal class XPathException : Exception
         };
     }
 
-    /// <summary>The exception for an error reported as an <see cref="Api.IXmlProcessingError"/>:
+    /// <summary>The exception for an error reported as an <see cref="Sagain.Api.IXmlProcessingError"/>:
     /// the exception it wraps, or a new one with its message, location and code.</summary>
     /// <param name="error">The error.</param>
     /// <returns>The exception.</returns>
-    public static XPathException FromXmlProcessingError(Api.IXmlProcessingError error)
+    public static XPathException FromXmlProcessingError(Sagain.Api.IXmlProcessingError error)
     {
         if (error is null)
         {

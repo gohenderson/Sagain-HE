@@ -6,7 +6,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Api;
+using Sagain.Api;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
 using Saxon.Expr.Parser;
@@ -236,7 +236,7 @@ public class PortGapTests
         // Java NameOfNode.makeName: a mutable node's name is copied, so renaming the node
         // afterwards leaves the name already taken unchanged.
         var builder = _proc.NewDocumentBuilder();
-        builder.TreeModel = Saxon.Api.TreeModel.LinkedTree;
+        builder.TreeModel = Sagain.Api.TreeModel.LinkedTree;
         var doc = builder.Build(new StringReader("<a/>"));
         var a = doc.Children().Single().Implementation;
         Assert.IsAssignableFrom<IMutableNodeInfo>(a);

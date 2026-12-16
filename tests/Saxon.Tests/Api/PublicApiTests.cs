@@ -6,12 +6,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Reflection;
-using Saxon.Api;
+using Sagain.Api;
 
 namespace Saxon.Tests.Api;
 
 /// <summary>
-/// The public API is <c>Saxon.Api</c> and the five types its signatures use, and none of its
+/// The public API is <c>Sagain.Api</c> and the five types its signatures use, and none of its
 /// members gives or takes a type of the engine's.
 /// </summary>
 public class PublicApiTests
@@ -31,7 +31,7 @@ public class PublicApiTests
     public void EveryPublicTypeIsInSaxonApiOrIsOneOfTheFiveItUses()
     {
         var outside = Library.GetExportedTypes()
-            .Where(t => t.Namespace != "Saxon.Api" && t.Namespace?.StartsWith("Saxon.Api.", StringComparison.Ordinal) != true)
+            .Where(t => t.Namespace != "Sagain.Api" && t.Namespace?.StartsWith("Sagain.Api.", StringComparison.Ordinal) != true)
             .Select(t => t.FullName!)
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();

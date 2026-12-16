@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
+using Sagain.Api;
 using Saxon.Event;
 using Saxon.Expr.Elab;
 using Saxon.Expr.Parser;
@@ -243,7 +243,7 @@ internal class MessageInstr : Instruction
                 rec.Close();
                 builder.Close();
                 var content = builder.CurrentRoot!;
-                var message = new Message(new Api.XdmNode(content), new Api.QName(errorCode), abort, expr.Location);
+                var message = new Message(new Sagain.Api.XdmNode(content), new Sagain.Api.QName(errorCode), abort, expr.Location);
                 try
                 {
                     controller.MessageHandler(message);

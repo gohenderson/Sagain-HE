@@ -8,7 +8,7 @@ using Saxon.Event;
 using Saxon.Serialize;
 using Saxon.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A destination that keeps the result as a sequence (the "raw" result), without building a tree.</summary>
 public class RawDestination : AbstractDestination

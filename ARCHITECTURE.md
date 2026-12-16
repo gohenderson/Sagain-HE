@@ -10,7 +10,9 @@ transpiled by tools that aren't published; this port is written in the open inst
 
 - `java/src/main/java/net/sf/saxon/…`: the Java original (read-only; `tools/extract-source.sh`).
 - `src/Saxon/…`: the port. Java packages become namespaces under `Saxon` (`net.sf.saxon.expr`
-  → `Saxon.Expr`, `net.sf.saxon.s9api` → `Saxon.Api`), and folders follow the namespaces.
+  → `Saxon.Expr`), and folders follow the namespaces. The exception is the public API,
+  `net.sf.saxon.s9api`, which is `Sagain.Api` (in `src/Saxon/Api`), so that it doesn't clash
+  with SaxonCS's `Saxon.Api` ("Public API", below).
 - `src/Saxon.Cmd/`: the `sagain` command line ("The command line", below).
 - `tests/Saxon.Tests/…`: tests, by namespace.
 - `tests/Saxon.Qt3/`, `tests/Saxon.Xslt30/`: the W3C conformance drivers (TESTING.md).
@@ -188,11 +190,13 @@ get the net48 build, so they need none of net462's extra packages.
 
 ## Public API
 
-The public API is `Saxon.Api` (`Saxon.Api.Push`, `Saxon.Api.Streams`), the port of the Java's
+The public API is `Sagain.Api` (`Sagain.Api.Push`, `Sagain.Api.Streams`), the port of the Java's
 s9api in SaxonCS's shape, and five types its signatures use: `Saxon.Lib.Source` and
 `StreamSource` (an input to parse or transform), `Saxon.Lib.Logger` (where `trace()` output
 goes), and `Saxon.Numerics.BigDecimal` with its `RoundingMode` (an `xs:decimal` of any size).
-That's 101 types and 1,873 members. Everything else is the engine: in the Java it's public, as
+That's 101 types and 1,873 members. The API's namespace is `Sagain.Api`, not SaxonCS's
+`Saxon.Api`, so that an application can reference both libraries without `extern alias`, and
+so that the port isn't taken for Saxonica's product; the engine's namespaces stay `Saxon.*`. Everything else is the engine: in the Java it's public, as
 Java has no assembly-level access, but in the port it's `internal`, so that a later version of
 Saxon can be ported, whatever it does to the engine's classes, without breaking a user's build.
 
@@ -212,10 +216,10 @@ top-level types). So no public member does:
   engine's receivers, and one that implements `IDestination` itself is refused
   (`ArgumentException`); `XmlWriterDestination` sends a result to any `XmlWriter` instead. The
   destinations themselves (`Serializer`, `XdmDestination` and so on) can still be derived from.
-- Where a member has an s9api shape over `Saxon.Lib` and a SaxonCS shape over `Saxon.Api`, the
+- Where a member has an s9api shape over `Saxon.Lib` and a SaxonCS shape over `Sagain.Api`, the
   SaxonCS one is the public one: the `ResourceResolver`, `XQueryResolver`, `CollectionFinder`,
-  `ErrorReporter` and `ResultDocumentHandler` delegates, `Saxon.Api.ExtensionFunctionDefinition`
-  and `IExtensionFunction`, `Saxon.Api.Feature` and `FeatureKeys`, `Error` and `Location`, and
+  `ErrorReporter` and `ResultDocumentHandler` delegates, `Sagain.Api.ExtensionFunctionDefinition`
+  and `IExtensionFunction`, `Sagain.Api.Feature` and `FeatureKeys`, `Error` and `Location`, and
   `Serializer`'s properties and character maps by `QName`. Their s9api twins are `internal`:
   the `ResourceResolver` (`IResourceResolver`), `UnparsedTextResolver` and `ModuleUriResolver`
   properties, `SetErrorList` and `SetWarningHandler(IErrorReporter)`,
@@ -236,11 +240,11 @@ top-level types). So no public member does:
   lines to `PublicAPI.Shipped.txt` (RELEASING.md). 13.1.0-alpha.1 shipped the first version of
   the rule, engine types and all, so until the next release the unshipped file is mostly
   `*REMOVED*` lines: what that alpha had and this API hasn't. The API is the same on every
-  target. `PublicApiTests` checks the rule itself: every public type is in `Saxon.Api` or is one
+  target. `PublicApiTests` checks the rule itself: every public type is in `Sagain.Api` or is one
   of the five above.
 - Making a member or a type public again, when a user needs it, is an API addition: change
   `internal` to `public`, and add the lines the analyzer asks for. If its signature uses an
-  engine type, give it a `Saxon.Api` shape first, or that type and all it leads to come with it.
+  engine type, give it a `Sagain.Api` shape first, or that type and all it leads to come with it.
 
 ## Strings: code points, not UTF-16
 
@@ -436,7 +440,7 @@ Bottom-up, so each step can be tested on its own against the Java:
    5. Formatting, the largest groups of QT3 failures left: `format-number` (done), then
       `format-integer` and the numberers (done), then `format-date`, `format-time` and
       `format-dateTime` (done), then JSON (`parse-json`, `json-to-xml` and `xml-to-json`: done).
-   6. The `Saxon.Api` XPath API (done, with the core API in step 5.5).
+   6. The `Sagain.Api` XPath API (done, with the core API in step 5.5).
 3. Serialization: `serialize`, `event`. The xml and text output methods and `fn:serialize`
    (done), then JSON and adaptive (done), then HTML and XHTML (done).
 4. XQuery: `query`, one pull request each:
@@ -676,7 +680,7 @@ Ported: `NodeName` (`INodeName`) and its implementations `FingerprintedQName`,
 `NamespaceDeltaMap` and `QNameParser`; `AttributeInfo`, `AttributeMap` (`IAttributeMap`) and
 its implementations `EmptyAttributeMap`, `SingletonAttributeMap`, `SmallAttributeMap` and
 `LargeAttributeMap`, with `SequenceTool.attributeMapFromList`. With them, the parts of other
-packages they need: `s9api.Location` (`Saxon.Api.ILocation`), `expr.parser.Loc` and
+packages they need: `s9api.Location` (`Sagain.Api.ILocation`), `expr.parser.Loc` and
 `event.ReceiverOption`.
 
 Shape (idiomatic .NET, same behaviour):
@@ -3035,7 +3039,7 @@ Java bugs not kept (details in [SAXON-BUGS.md](SAXON-BUGS.md)):
 - `DocumentWrapper.getUnparsedEntityNames` gives a null name for every unparsed entity, as it
   asks for the entity's DOM local name; the port gives its name (bug 119).
 
-### `net.sf.saxon.s9api` and `s9api.streams`: the API (`Saxon.Api`)
+### `net.sf.saxon.s9api` and `s9api.streams`: the API (`Sagain.Api`)
 
 Ported: `Processor`, `DocumentBuilder`, `QName`, the XDM values (`XdmValue`, `XdmItem`,
 `XdmNode`, `XdmAtomicValue`, `XdmFunctionItem`, `XdmMap`, `XdmArray`, `XdmEmptySequence`,
@@ -3072,9 +3076,10 @@ namespace-aware, as the Java's SAX parser isn't.
 
 Differences:
 
-- `Saxon.Api` takes the names and shapes of SaxonCS's published API (Saxonica's API reference
+- `Sagain.Api` takes the names and shapes of SaxonCS's published API (Saxonica's API reference
   for SaxonCS 13: names and signatures only, not its text or its source), so that code written
-  for SaxonCS's `Saxon.Api` compiles against the port, apart from Saxon-EE and Saxon-PE features
+  for SaxonCS's `Saxon.Api` compiles against the port once it imports `Sagain.Api` in its place,
+  apart from Saxon-EE and Saxon-PE features
   and members that expose Saxonica's internal types. Where s9api and SaxonCS differ, SaxonCS's
   name or shape is used; where s9api has something SaxonCS hasn't (`XdmStream`, the push API,
   `ItemTypeFactory`, the XPath 4.0 axes), it stays. Otherwise names follow .NET: Java getters
@@ -3102,9 +3107,9 @@ Differences:
     `XdmArray.arrayLength()` is `ArrayLength()` and `addMember` is `AppendMember`;
     `XdmFunctionItem.getName()` is `FunctionName`. A `QName` converts to and from System.Xml's
     `XmlQualifiedName` and LINQ to XML's `XName` (neither has a prefix).
-  - SaxonCS's steps are in `Saxon.Api` (`Step<TInput, TResult>`, `Steps`, `Predicates`), over
+  - SaxonCS's steps are in `Sagain.Api` (`Step<TInput, TResult>`, `Steps`, `Predicates`), over
     `IEnumerable` and `Predicate<T>`; s9api's own (`Step<T>`, `XdmStream`) stay in
-    `Saxon.Api.Streams`, and code that imports both namespaces names one of them in full.
+    `Sagain.Api.Streams`, and code that imports both namespaces names one of them in full.
   - SaxonCS's `Implementation` and `Unwrap()` give the port's own engine objects (`INodeInfo`,
     `IGroundedValue`), as the `Underlying...` properties do. They're `internal`, with every
     other member below that gives or takes an engine type ("Public API", above): the library's
@@ -3184,11 +3189,11 @@ Differences:
     the base output URI (`ResultDocumentHandler` on the transformers).
   - `SaxonApiException` has SaxonCS's `ColumnNumber`, `ModuleUri`, `InnerMessage`,
     `IsTypeError`, `IsWarning` and `UnderlyingException`.
-  - Engine code that imports both `Saxon.Api` and `Saxon.Lib` names the engine's
+  - Engine code that imports both `Sagain.Api` and `Saxon.Lib` names the engine's
     `ResourceRequest` or `IResource` with an alias.
 - Constants and enums take SaxonCS's names too, new in the port:
-  - `Saxon.Api.Feature` is a class (not generic) whose fields have the Java's names
-    (`Feature.LINE_NUMBERING`), and `Saxon.Api.FeatureKeys` and `Saxon.Api.NamespaceConstant`
+  - `Sagain.Api.Feature` is a class (not generic) whose fields have the Java's names
+    (`Feature.LINE_NUMBERING`), and `Sagain.Api.FeatureKeys` and `Sagain.Api.NamespaceConstant`
     give the Java's string constants with their Java names (`NamespaceConstant` has SaxonCS's
     selection, `FN`, `MAP` and so on). The engine's own, with .NET names, stay in `Saxon.Lib`
     (`Lib.Feature<T>`, `Lib.FeatureKeys`, `Lib.NamespaceConstant`), and engine code that
@@ -3209,7 +3214,7 @@ Differences:
   - `XsltExecutable.ParameterDetails` is the top-level `ParameterDetails`, with SaxonCS's
     `DeclaredType`, `Required` and `Location` (s9api's `DeclaredItemType`,
     `DeclaredCardinality` and `UnderlyingDeclaredType` stay).
-  - `Saxon.Api.CommandExitException` has SaxonCS's `getCode()`; the engine's
+  - `Sagain.Api.CommandExitException` has SaxonCS's `getCode()`; the engine's
     `Saxon.CommandExitException`, which the commands throw, derives from it. Its `Code` has a
     protected setter, so each of the engine's constructors sets the code, as the Java's do.
     `IProcessorInitializer` is there for code that implements it; the command line's `-init`
@@ -3267,7 +3272,7 @@ Differences:
   maps as `IDictionary<int, string>` (`GetCharacterMap`, `SetCharacterMap`). `RawDestination`
   and `NullDestination` have `BaseUri`, `XdmDestination` has `getDestinationBaseURI` and
   `setDestinationBaseURI`, and `JsonBuilder` keeps SaxonCS's obsolete `parseJson`.
-- `Saxon.Api.ExtensionFunctionDefinition`, `ExtensionFunctionCall`, `DynamicContext` and
+- `Sagain.Api.ExtensionFunctionDefinition`, `ExtensionFunctionCall`, `DynamicContext` and
   `StaticContext` are SaxonCS's extension functions over XDM values, new in the port. A
   definition is registered as an engine `Lib.ExtensionFunctionDefinition` that converts the
   types and values; `Processor.RegisterExtensionFunction` takes either kind.
@@ -3278,7 +3283,7 @@ Differences:
 - `JsonBuilder` (`Processor.NewJsonBuilder`) is ported; `XdmJNode` comes with the rest of
   `ma`. External objects (`XdmExternalObject`) are in "External objects" below.
 - The push API (`s9api.push`, `Processor.NewPush`, with `event.PushToReceiver` and
-  `event.RegularSequenceChecker`) is in `Saxon.Api.Push`, as interfaces `IPush`, `IContainer`,
+  `event.RegularSequenceChecker`) is in `Sagain.Api.Push`, as interfaces `IPush`, `IContainer`,
   `IDocument` and `IElement`. A `CharSequence` is a `string`, and `setDefaultNamespace` is a
   method `SetDefaultNamespace`, as the Java has no getter. The Java's covariant overrides
   (`Element.text` returning an `Element`) are `new` members of `IDocument` and `IElement`.
@@ -3361,7 +3366,7 @@ Differences:
   `getDefaultNs()` is `DefaultNamespace` (its setter stays the fluent `DefaultNs`). The DSL's
   functional interfaces `DocumentDsl` and `ElementDsl` are delegates. `CommonBuilder` is an
   interface with default methods in the Java, which .NET Framework 4.8 hasn't got, so it is an
-  abstract class. The DSL's `DocumentBuilder` keeps its name, as `Saxon.Api.DocumentBuilder`
+  abstract class. The DSL's `DocumentBuilder` keeps its name, as `Sagain.Api.DocumentBuilder`
   does; code that uses both namespaces names one with an alias.
 - `SaplingDocument` implements `javax.xml.transform.Source` in the Java. The port's `Source`
   is a class, so a document implements `IActiveSource`, and `SaplingDocument.AsSource()` gives

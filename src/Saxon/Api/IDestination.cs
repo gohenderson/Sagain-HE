@@ -7,7 +7,7 @@
 using Saxon.Event;
 using Saxon.Serialize;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// Where the result of a query, transformation or parse goes: a serializer, a tree, a raw
@@ -61,6 +61,6 @@ internal static class DestinationReceiver
         destination is IReceiverDestination d
             ? d.GetReceiver(pipe, properties)
             : throw new ArgumentException(
-                $"{(destination ?? throw new ArgumentNullException(nameof(destination))).GetType()} isn't a destination of this library: use one of the destinations in Saxon.Api",
+                $"{(destination ?? throw new ArgumentNullException(nameof(destination))).GetType()} isn't a destination of this library: use one of the destinations in Sagain.Api",
                 nameof(destination));
 }

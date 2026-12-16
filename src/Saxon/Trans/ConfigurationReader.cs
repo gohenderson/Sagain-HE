@@ -19,8 +19,8 @@ using Saxon.Str;
 using Saxon.Sxpath;
 using Saxon.Trans.Packages;
 using Saxon.Type;
-using ILocation = Saxon.Api.ILocation;
-using IXmlProcessingError = Saxon.Api.IXmlProcessingError;
+using ILocation = Sagain.Api.ILocation;
+using IXmlProcessingError = Sagain.Api.IXmlProcessingError;
 using StructuredQName = Saxon.Om.StructuredQName;
 
 namespace Saxon.Trans;

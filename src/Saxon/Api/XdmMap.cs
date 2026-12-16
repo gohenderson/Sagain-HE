@@ -11,7 +11,7 @@ using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A map, from atomic keys to values. Maps are immutable: the "updating" methods return a new map.</summary>
 /// <remarks>

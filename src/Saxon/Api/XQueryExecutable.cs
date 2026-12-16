@@ -8,7 +8,7 @@
 using Saxon.Query;
 using Saxon.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A compiled query, which can be run any number of times, in any number of threads, through
@@ -54,9 +54,9 @@ public class XQueryExecutable
         try
         {
             var pipe = config.MakePipelineConfiguration();
-            UnderlyingCompiledQuery.Explain(new Trace.ExpressionPresenter(config, destination.GetReceiver(pipe, config.ObtainDefaultSerializationProperties())));
+            UnderlyingCompiledQuery.Explain(new Saxon.Trace.ExpressionPresenter(config, destination.GetReceiver(pipe, config.ObtainDefaultSerializationProperties())));
         }
-        catch (Trans.XPathException e)
+        catch (Saxon.Trans.XPathException e)
         {
             throw new SaxonApiException(e);
         }
@@ -78,7 +78,7 @@ public class XQueryExecutable
         // The executable registers only the required parameters, so the module's are read.
         foreach (var variable in UnderlyingCompiledQuery.MainModule.AllGlobalVariables)
         {
-            if (variable is not Expr.Instruct.GlobalParam v)
+            if (variable is not Saxon.Expr.Instruct.GlobalParam v)
             {
                 continue;
             }

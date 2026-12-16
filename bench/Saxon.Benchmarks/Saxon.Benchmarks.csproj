@@ -17,4 +17,9 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Saxon/Saxon.csproj" />
   </ItemGroup>
+  <!-- WorkloadRunner.cs imports the API here, as the SaxonCS bench imports SaxonCS's Saxon.Api
+       for the same file. -->
+  <ItemGroup>
+    <Using Include="Sagain.Api" />
+  </ItemGroup>
 </Project>

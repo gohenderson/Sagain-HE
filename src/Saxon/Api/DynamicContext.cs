@@ -6,7 +6,7 @@
 
 using Saxon.Expr;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The dynamic context of an extension function call: its focus, and the processor.</summary>
 public class DynamicContext
@@ -35,7 +35,7 @@ public class DynamicContext
             {
                 return Implementation.GetLast();
             }
-            catch (Trans.XPathException e)
+            catch (Saxon.Trans.XPathException e)
             {
                 throw new SaxonApiException(e);
             }

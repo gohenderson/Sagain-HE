@@ -7,7 +7,7 @@
 using Saxon.Om;
 using Saxon.Type;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The item type <c>function(*)</c>.</summary>
 /// <remarks>The Java's <c>ItemType.ANY_FUNCTION</c>, as a class of its own as in SaxonCS's published API.</remarks>

@@ -23,7 +23,7 @@ namespace Saxon.Lib;
 /// <c>setErrorReporter</c>, <c>getErrorReporter</c>, <c>setRequiredTargetNamespace</c>,
 /// <c>getRequiredTargetNamespace</c>, <c>setPleaseCloseAfterUse</c>,
 /// <c>isPleaseCloseAfterUse</c> and <c>close</c>. Those options are set on the configuration or
-/// on <see cref="Api.DocumentBuilder"/> instead. The system ID is copied from the wrapped source
+/// on <see cref="Sagain.Api.DocumentBuilder"/> instead. The system ID is copied from the wrapped source
 /// when the wrapper is made, where the Java reads it through (Java override not needed:
 /// <c>setSystemId</c>, <c>getSystemId</c>, the inherited property does it).
 /// </remarks>

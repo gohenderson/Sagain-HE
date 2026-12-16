@@ -62,7 +62,7 @@ internal static class SequenceTool
     /// <param name="output">The destination.</param>
     /// <param name="locationId">The location, for errors.</param>
     /// <exception cref="XPathException">Reading the sequence or writing an item failed.</exception>
-    public static void Process(ISequence value, Event.IOutputter output, Api.ILocation locationId)
+    public static void Process(ISequence value, Event.IOutputter output, Sagain.Api.ILocation locationId)
     {
         if (value is null)
         {

@@ -1,6 +1,6 @@
 // New in the port: tests of the constants, enums, Processor and DocumentBuilder of the API,
-// shaped as in SaxonCS's published API (ARCHITECTURE.md, "Saxon.Api"). They import only
-// Saxon.Api, as code written for SaxonCS does.
+// shaped as in SaxonCS's published API (ARCHITECTURE.md, "Sagain.Api"). They import only
+// Sagain.Api, as code written for SaxonCS does.
 //
 // C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
@@ -8,7 +8,7 @@
 
 using System.Globalization;
 using System.Xml;
-using Saxon.Api;
+using Sagain.Api;
 
 namespace Saxon.Tests.Api;
 
@@ -191,11 +191,11 @@ public class SaxonCsProcessorTests
     [Fact]
     public void CommandExitExceptionsCarryTheirCode()
     {
-        Saxon.Api.CommandExitException e = new Saxon.CommandExitException(2, "stop");
+        Sagain.Api.CommandExitException e = new Saxon.CommandExitException(2, "stop");
         Assert.Equal(2, e.getCode());
         Assert.Equal(2, e.Code);
         Assert.Equal("stop", e.Message);
-        Assert.Equal(1, new Saxon.Api.CommandExitException("x").getCode());
+        Assert.Equal(1, new Sagain.Api.CommandExitException("x").getCode());
     }
 
     [Fact]

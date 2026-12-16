@@ -9,7 +9,7 @@ using Saxon.Om;
 using Saxon.Style;
 using Saxon.Type;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>Which whitespace text nodes a <see cref="DocumentBuilder"/> strips when it builds a tree.</summary>
 /// <remarks>

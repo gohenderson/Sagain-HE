@@ -13,9 +13,9 @@ namespace Saxon.Sapling;
 /// <summary>
 /// A sapling node: a transient, lightweight node used while building a tree. Sapling nodes
 /// don't support navigation or queries; when the tree is complete it is usually converted to
-/// a regular tree (<see cref="SaplingDocument.ToXdmNode(Api.Processor)"/>,
+/// a regular tree (<see cref="SaplingDocument.ToXdmNode(Sagain.Api.Processor)"/>,
 /// <see cref="SaplingDocument.ToNodeInfo(Configuration)"/>), or sent to a destination such as a
-/// <see cref="Api.Serializer"/>.
+/// <see cref="Sagain.Api.Serializer"/>.
 /// </summary>
 /// <remarks>
 /// <para>Sapling nodes are immutable: operations such as <see cref="SaplingElement.WithChild"/>

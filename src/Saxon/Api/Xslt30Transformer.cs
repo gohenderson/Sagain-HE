@@ -5,6 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
+using Saxon;
 using Saxon.Event;
 using Saxon.Expr;
 using Saxon.Expr.Instruct;
@@ -15,7 +16,7 @@ using Saxon.Serialize;
 using Saxon.Trans;
 using Saxon.Type.Coercion;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// Runs a compiled stylesheet in any of XSLT 3.0's ways: applying templates, calling a named
@@ -372,7 +373,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
         {
             _controller.OpenTraceEpisode();
             Prime();
-            templateName ??= new QName("xsl", Lib.NamespaceConstant.Xslt, "initial-template");
+            templateName ??= new QName("xsl", Saxon.Lib.NamespaceConstant.Xslt, "initial-template");
             try
             {
                 var sOut = GetDestinationReceiver(_controller, destination);
@@ -538,7 +539,7 @@ public class Xslt30Transformer : AbstractXsltTransformer
             {
                 var pos = i;
                 RoleDiagnostic Role() => new(RoleDiagnostic.Function, uf.FunctionName!.DisplayName, pos);
-                v = coercionRules.Coerce(v, type, Value.SequenceType.AnySequence, config, Role, Loc.None).Materialize();
+                v = coercionRules.Coerce(v, type, Saxon.Value.SequenceType.AnySequence, config, Role, Loc.None).Materialize();
             }
             vr[i] = v;
         }

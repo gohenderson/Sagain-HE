@@ -8,7 +8,7 @@ using Saxon.Om;
 using Saxon.Pattern.NodeTest;
 using Saxon.Type.GNode;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The item type <c>node()</c>.</summary>
 /// <remarks>The Java's <c>ItemType.ANY_NODE</c>, as a class of its own as in SaxonCS's published API.</remarks>

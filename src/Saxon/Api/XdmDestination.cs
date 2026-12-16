@@ -8,7 +8,7 @@ using Saxon.Event;
 using Saxon.Om;
 using Saxon.Serialize;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A destination that builds a tree, whose document node <see cref="XdmNode"/> gives afterwards.</summary>
 public class XdmDestination : AbstractDestination
@@ -44,7 +44,7 @@ public class XdmDestination : AbstractDestination
     }
 
     /// <summary>The engine's tree model to build, or null for the tiny tree.</summary>
-    internal Om.TreeModel? UnderlyingTreeModel { get; set; } = Om.TreeModel.TinyTree;
+    internal Saxon.Om.TreeModel? UnderlyingTreeModel { get; set; } = Saxon.Om.TreeModel.TinyTree;
 
     /// <inheritdoc/>
     internal override IReceiver GetReceiver(PipelineConfiguration pipe, SerializationProperties properties)
@@ -59,7 +59,7 @@ public class XdmDestination : AbstractDestination
         }
         // The Java falls back to the pipeline's parse options' tree model, which the port
         // doesn't have, and then to the tiny tree.
-        var model = UnderlyingTreeModel ?? Om.TreeModel.TinyTree;
+        var model = UnderlyingTreeModel ?? Saxon.Om.TreeModel.TinyTree;
         _builder = model.MakeBuilder(pipe);
         var systemId = BaseUri is null ? null : BaseUri.IsAbsoluteUri ? BaseUri.AbsoluteUri : BaseUri.OriginalString;
         if (systemId is not null)

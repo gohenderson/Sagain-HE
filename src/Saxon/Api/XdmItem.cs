@@ -8,7 +8,7 @@ using Saxon.Om;
 using Saxon.Str;
 using Saxon.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>An item in the XDM data model: a node, an atomic value or a function item.</summary>
 /// <remarks>

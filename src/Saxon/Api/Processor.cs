@@ -8,6 +8,7 @@
 
 using System.Globalization;
 using System.Linq;
+using Saxon;
 using Saxon.Event;
 using Saxon.Expr.Parser;
 using Saxon.Expr.Sort;
@@ -17,7 +18,7 @@ using Saxon.Serialize;
 using Saxon.Trans;
 using Saxon.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// The starting point of the API: holds a <see cref="Configuration"/>, and makes the
@@ -68,7 +69,7 @@ public class Processor : Configuration.IApiProvider
         try
         {
             Implementation = Configuration.ReadConfiguration(
-                new Lib.StreamSource(configurationFile, baseUri?.ToString()));
+                new Saxon.Lib.StreamSource(configurationFile, baseUri?.ToString()));
         }
         catch (XPathException e)
         {
@@ -211,7 +212,7 @@ public class Processor : Configuration.IApiProvider
         {
             throw new ArgumentNullException(nameof(value));
         }
-        if (name == Lib.FeatureKeys.Configuration)
+        if (name == Saxon.Lib.FeatureKeys.Configuration)
         {
             throw new ArgumentException("A processor's configuration can't be replaced in the port", nameof(name));
         }
@@ -254,7 +255,7 @@ public class Processor : Configuration.IApiProvider
     /// </summary>
     /// <param name="collectionUri">The collection URI.</param>
     /// <param name="collection">The collection.</param>
-    internal void RegisterCollection(string collectionUri, Lib.IResourceCollection collection) =>
+    internal void RegisterCollection(string collectionUri, Saxon.Lib.IResourceCollection collection) =>
         Implementation.RegisterCollection(collectionUri, collection);
 
     /// <summary>Registers a collection of resources, to be found by its URI before the <see cref="CollectionFinder"/> is asked.</summary>
@@ -271,7 +272,7 @@ public class Processor : Configuration.IApiProvider
             throw new ArgumentNullException(nameof(collection));
         }
         var uri = collectionUri.ToString();
-        RegisterCollection(uri, new Resource.ExplicitCollection(Implementation, uri,
+        RegisterCollection(uri, new Saxon.Resource.ExplicitCollection(Implementation, uri,
             collection.Select(ApiResources.AsEngineResource).ToList()));
     }
 
@@ -290,7 +291,7 @@ public class Processor : Configuration.IApiProvider
 
     /// <summary>The standard collection finder, which reads directories (with the <c>?select=</c> and similar parameters).</summary>
     public CollectionFinder StandardCollectionFinder =>
-        ApiResources.Unwrap(new Resource.StandardCollectionFinder().FindCollection, Implementation);
+        ApiResources.Unwrap(new Saxon.Resource.StandardCollectionFinder().FindCollection, Implementation);
 
     /// <summary>
     /// Sets the resource resolver for the documents and other resources that compilers and
@@ -312,7 +313,7 @@ public class Processor : Configuration.IApiProvider
     // A resolver that tries one resolver, then another if the first returns null.
     private sealed class ChainedResourceResolver(IResourceResolver first, IResourceResolver second) : IResourceResolver
     {
-        public Source? Resolve(Lib.ResourceRequest request) => first.Resolve(request) ?? second.Resolve(request);
+        public Source? Resolve(Saxon.Lib.ResourceRequest request) => first.Resolve(request) ?? second.Resolve(request);
     }
 
     /// <summary>Registers a simple extension function.</summary>
@@ -343,7 +344,7 @@ public class Processor : Configuration.IApiProvider
         {
             throw new ArgumentNullException(nameof(function));
         }
-        if (type.UnderlyingItemType is not Type.SpecificFunctionType ft)
+        if (type.UnderlyingItemType is not Saxon.Type.SpecificFunctionType ft)
         {
             throw new ArgumentException("The type of an extension function must be a function type with argument types", nameof(type));
         }
@@ -376,7 +377,7 @@ public class Processor : Configuration.IApiProvider
     /// <summary>Registers an extension function written over the engine's types.</summary>
     /// <param name="function">The function.</param>
     /// <exception cref="ArgumentException">The function can't be registered.</exception>
-    internal void RegisterExtensionFunction(Lib.ExtensionFunctionDefinition function)
+    internal void RegisterExtensionFunction(Saxon.Lib.ExtensionFunctionDefinition function)
     {
         try
         {
@@ -428,15 +429,15 @@ public class Processor : Configuration.IApiProvider
     /// <exception cref="ArgumentException">The URI is one of the standard collations.</exception>
     public void DeclareCollation(string uri, IComparer<string> collation)
     {
-        if (uri == Lib.NamespaceConstant.CodepointCollationUri)
+        if (uri == Saxon.Lib.NamespaceConstant.CodepointCollationUri)
         {
             throw new ArgumentException("Cannot redeclare the Unicode codepoint collation URI", nameof(uri));
         }
-        if (uri == Lib.NamespaceConstant.Html5CaseBlindCollationUri)
+        if (uri == Saxon.Lib.NamespaceConstant.Html5CaseBlindCollationUri)
         {
             throw new ArgumentException("Cannot redeclare the HTML5 case-blind collation URI", nameof(uri));
         }
-        if (uri == Lib.NamespaceConstant.UnicodeCaseBlindCollationUri)
+        if (uri == Saxon.Lib.NamespaceConstant.UnicodeCaseBlindCollationUri)
         {
             // The Java says "HTML5 case-blind" here too (SAXON-BUGS.md).
             throw new ArgumentException("Cannot redeclare the Unicode case-blind collation URI", nameof(uri));
@@ -521,7 +522,7 @@ public class Processor : Configuration.IApiProvider
             {
                 throw new SaxonApiException("Catalog file not found: " + name);
             }
-            catalogs.Add(Resource.JavaFile.ToUri(name));
+            catalogs.Add(Saxon.Resource.JavaFile.ToUri(name));
         }
         CommandLineOptions.SetCatalogFiles(Implementation, catalogs);
     }
@@ -570,7 +571,7 @@ public class Processor : Configuration.IApiProvider
         }
     }
 
-    private sealed class ExtensionFunctionDefinitionWrapper : Lib.ExtensionFunctionDefinition
+    private sealed class ExtensionFunctionDefinitionWrapper : Saxon.Lib.ExtensionFunctionDefinition
     {
         private readonly IExtensionFunction _function;
 
@@ -606,19 +607,19 @@ public class Processor : Configuration.IApiProvider
 
         public override bool HasSideEffects => false;
 
-        public override Lib.ExtensionFunctionCall MakeCallExpression() => new WrapperCall(_function);
+        public override Saxon.Lib.ExtensionFunctionCall MakeCallExpression() => new WrapperCall(_function);
 
         private static SequenceType ToUnderlying(XdmSequenceType declared) =>
             SequenceType.MakeSequenceType(declared.ItemType.UnderlyingItemType,
                 Cardinality.StaticPropertyFromOccurrenceIndicator(declared.Occurrence));
 
-        private sealed class WrapperCall : Lib.ExtensionFunctionCall
+        private sealed class WrapperCall : Saxon.Lib.ExtensionFunctionCall
         {
             private readonly IExtensionFunction _function;
 
             public WrapperCall(IExtensionFunction function) => _function = function;
 
-            public override ISequence Call(Expr.IXPathContext context, ISequence[] arguments)
+            public override ISequence Call(Saxon.Expr.IXPathContext context, ISequence[] arguments)
             {
                 var args = new XdmValue[arguments.Length];
                 for (var i = 0; i < args.Length; i++)

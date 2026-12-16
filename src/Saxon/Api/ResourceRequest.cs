@@ -7,48 +7,48 @@
 
 using System.Text;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A request for a resource, given to a <see cref="ResourceResolver"/>.</summary>
 /// <remarks>
-/// The SaxonCS shape of <see cref="Lib.ResourceRequest"/>, which <see cref="Implementation"/>
+/// The SaxonCS shape of <see cref="Saxon.Lib.ResourceRequest"/>, which <see cref="Implementation"/>
 /// gives: URIs are <see cref="System.Uri"/>s and the encoding is an <see cref="System.Text.Encoding"/>.
 /// </remarks>
 public class ResourceRequest
 {
 #pragma warning disable CA1707, IDE1006 // Named as in SaxonCS
     /// <summary>The nature of a binary resource.</summary>
-    public const string BINARY_NATURE = Lib.ResourceRequest.BinaryNature;
+    public const string BINARY_NATURE = Saxon.Lib.ResourceRequest.BinaryNature;
 
     /// <summary>The nature of a text resource (<c>unparsed-text()</c>).</summary>
-    public const string TEXT_NATURE = Lib.ResourceRequest.TextNature;
+    public const string TEXT_NATURE = Saxon.Lib.ResourceRequest.TextNature;
 
     /// <summary>The nature of an XML document.</summary>
-    public const string XML_NATURE = Lib.ResourceRequest.XmlNature;
+    public const string XML_NATURE = Saxon.Lib.ResourceRequest.XmlNature;
 
     /// <summary>The nature of an XQuery module.</summary>
-    public const string XQUERY_NATURE = Lib.ResourceRequest.XQueryNature;
+    public const string XQUERY_NATURE = Saxon.Lib.ResourceRequest.XQueryNature;
 
     /// <summary>The nature of a schema document.</summary>
-    public const string XSD_NATURE = Lib.ResourceRequest.XsdNature;
+    public const string XSD_NATURE = Saxon.Lib.ResourceRequest.XsdNature;
 
     /// <summary>The nature of a stylesheet module.</summary>
-    public const string XSLT_NATURE = Lib.ResourceRequest.XsltNature;
+    public const string XSLT_NATURE = Saxon.Lib.ResourceRequest.XsltNature;
 #pragma warning restore CA1707, IDE1006
 
     /// <summary>An empty request.</summary>
     public ResourceRequest()
-        : this(new Lib.ResourceRequest())
+        : this(new Saxon.Lib.ResourceRequest())
     {
     }
 
-    internal ResourceRequest(Lib.ResourceRequest request)
+    internal ResourceRequest(Saxon.Lib.ResourceRequest request)
     {
         Implementation = request ?? throw new ArgumentNullException(nameof(request));
     }
 
     /// <summary>The underlying request.</summary>
-    internal Lib.ResourceRequest Implementation { get; }
+    internal Saxon.Lib.ResourceRequest Implementation { get; }
 
     /// <summary>The absolute URI of the resource, or null if it couldn't be made absolute.</summary>
     public Uri? Uri

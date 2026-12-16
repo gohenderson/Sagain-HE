@@ -95,7 +95,7 @@ internal abstract class Instruction : Expression
     /// <param name="error">The error.</param>
     /// <param name="context">The dynamic context.</param>
     /// <returns>The error, to throw.</returns>
-    protected static Trans.XPathException DynamicError(Api.ILocation? loc, Trans.XPathException error, IXPathContext? context) =>
+    protected static Trans.XPathException DynamicError(Sagain.Api.ILocation? loc, Trans.XPathException error, IXPathContext? context) =>
         (error ?? throw new ArgumentNullException(nameof(error))).MaybeWithLocation(loc).MaybeWithContext(context);
 
     /// <inheritdoc/>

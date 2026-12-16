@@ -6,12 +6,13 @@
 
 
 using System.Collections;
-using Saxon.Api.Streams;
+using Sagain.Api.Streams;
+using Saxon;
 using Saxon.Om;
 using Saxon.Sxpath;
 using Saxon.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// One run of a compiled XPath expression: set the context item and variables, then evaluate.
@@ -96,7 +97,7 @@ public class XPathSelector : IEnumerable<XdmItem>
     /// relatives), asked before the configuration's; null (the default) for the
     /// configuration's alone.
     /// </summary>
-    internal Lib.IResourceResolver? ResourceResolver
+    internal Saxon.Lib.IResourceResolver? ResourceResolver
     {
         get => _dynamicContext.ResourceResolver;
         set => _dynamicContext.ResourceResolver = value;
@@ -128,7 +129,7 @@ public class XPathSelector : IEnumerable<XdmItem>
     }
 
     /// <summary>What reads the text for <c>unparsed-text()</c> and its relatives (Java <c>getUnparsedTextURIResolver</c>, <c>setUnparsedTextResolver</c>).</summary>
-    internal Lib.IUnparsedTextUriResolver UnparsedTextUriResolver
+    internal Saxon.Lib.IUnparsedTextUriResolver UnparsedTextUriResolver
     {
         get => Controller.UnparsedTextUriResolver;
         set => Controller.UnparsedTextUriResolver = value;
@@ -142,14 +143,14 @@ public class XPathSelector : IEnumerable<XdmItem>
     }
 
     /// <summary>The engine's error reporter that <see cref="ErrorReporter"/> sets.</summary>
-    internal Lib.IErrorReporter UnderlyingErrorReporter
+    internal Saxon.Lib.IErrorReporter UnderlyingErrorReporter
     {
         get => Controller.ErrorReporter;
         set => Controller.ErrorReporter = value;
     }
 
     /// <summary>Where <c>fn:trace</c> writes, or null to write nothing.</summary>
-    public Lib.Logger? TraceFunctionDestination
+    public Saxon.Lib.Logger? TraceFunctionDestination
     {
         get => Controller.TraceFunctionDestination;
         set => Controller.TraceFunctionDestination = value;

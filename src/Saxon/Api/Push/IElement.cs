@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Api.Push;
+namespace Sagain.Api.Push;
 
 /// <summary>An element node being built with the push API. Attributes and namespaces come
 /// before its children.</summary>

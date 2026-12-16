@@ -281,7 +281,7 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   resolvers and the principal output gatekeeper, and `AccumulatorTests` the accumulator
   manager (with bug 83) and `use-accumulators`.
 
-- The API (`Saxon.Api`, the port of `s9api` and `s9api.streams`): `tools/reference/ApiReference.java`,
+- The API (`Sagain.Api`, the port of `s9api` and `s9api.streams`): `tools/reference/ApiReference.java`,
   with `tests/Saxon.Tests/Api/ApiReference.inputs.txt` (the document most calls work on) and
   `ApiReference.expected.txt` (one `name: result` line for each of a fixed list of calls:
   names, atomic values, documents and their nodes, the XPath compiler, executable and selector,

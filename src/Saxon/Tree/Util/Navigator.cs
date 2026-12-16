@@ -136,7 +136,7 @@ internal static class Navigator
     /// <param name="copyOptions">What to copy, as <see cref="CopyOptions"/> flags.</param>
     /// <param name="location">The location to give the copied nodes.</param>
     /// <exception cref="ArgumentException">The node is an attribute.</exception>
-    public static void Copy(INodeInfo node, IReceiver receiver, int copyOptions, Api.ILocation location)
+    public static void Copy(INodeInfo node, IReceiver receiver, int copyOptions, Sagain.Api.ILocation location)
     {
         if (node is null)
         {
@@ -240,7 +240,7 @@ internal static class Navigator
     /// <param name="output">The outputter.</param>
     /// <param name="copyOptions">What to copy, as <see cref="CopyOptions"/> flags.</param>
     /// <param name="location">The location of the instruction that asked for the copy.</param>
-    public static void Copy(INodeInfo node, IOutputter output, int copyOptions, Api.ILocation location)
+    public static void Copy(INodeInfo node, IOutputter output, int copyOptions, Sagain.Api.ILocation location)
     {
         if (node is null)
         {

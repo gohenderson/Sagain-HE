@@ -9,13 +9,13 @@ using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// An extension function with an implementation for each call, over XDM values: what it is
 /// called, how many arguments it takes and their types, its result type, and a factory for
 /// its calls. Register one with <see cref="Processor.RegisterExtensionFunction(ExtensionFunctionDefinition)"/>.
-/// The engine's own, over its internal types, is <see cref="Lib.ExtensionFunctionDefinition"/>.
+/// The engine's own, over its internal types, is <see cref="Saxon.Lib.ExtensionFunctionDefinition"/>.
 /// </summary>
 public abstract class ExtensionFunctionDefinition
 {
@@ -54,10 +54,10 @@ public abstract class ExtensionFunctionDefinition
     public abstract ExtensionFunctionCall MakeFunctionCall();
 
     /// <summary>The engine's definition for this one.</summary>
-    internal Lib.ExtensionFunctionDefinition ToEngine(Processor processor) => new EngineDefinition(this, processor);
+    internal Saxon.Lib.ExtensionFunctionDefinition ToEngine(Processor processor) => new EngineDefinition(this, processor);
 
     private sealed class EngineDefinition(ExtensionFunctionDefinition definition, Processor processor)
-        : Lib.ExtensionFunctionDefinition
+        : Saxon.Lib.ExtensionFunctionDefinition
     {
         public override StructuredQName FunctionQName => definition.FunctionName.StructuredQName;
 
@@ -78,10 +78,10 @@ public abstract class ExtensionFunctionDefinition
 
         public override bool HasSideEffects => definition.HasSideEffects;
 
-        public override Lib.ExtensionFunctionCall MakeCallExpression() => new EngineCall(definition.MakeFunctionCall(), processor);
+        public override Saxon.Lib.ExtensionFunctionCall MakeCallExpression() => new EngineCall(definition.MakeFunctionCall(), processor);
     }
 
-    private sealed class EngineCall(ExtensionFunctionCall call, Processor processor) : Lib.ExtensionFunctionCall
+    private sealed class EngineCall(ExtensionFunctionCall call, Processor processor) : Saxon.Lib.ExtensionFunctionCall
     {
         public override void SupplyStaticContext(IStaticContext context, int locationId, Expression[] arguments) =>
             call.SupplyStaticContext(new StaticContext(context, processor));

@@ -2,7 +2,7 @@
 // (XPathReferenceTests) can't declare, and the Java bug the port doesn't keep. The expected
 // answers were checked against the Java with XQuery's "declare decimal-format".
 
-using Saxon.Api;
+using Sagain.Api;
 using Saxon.Om;
 using Saxon.Str;
 using Saxon.Sxpath;

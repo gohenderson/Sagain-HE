@@ -1,4 +1,4 @@
-// New in the port: tests of the API (Saxon.Api) that the reference answers
+// New in the port: tests of the API (Sagain.Api) that the reference answers
 // (ApiReferenceTests) don't hold: the Java bugs the port doesn't keep, each by name, and the
 // .NET shapes ARCHITECTURE.md lists.
 //
@@ -7,11 +7,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Api;
-using Saxon.Api.Streams;
+using Sagain.Api;
+using Sagain.Api.Streams;
 using Saxon.Lib;
 using Saxon.Numerics;
-using static Saxon.Api.Streams.Steps;
+using static Sagain.Api.Streams.Steps;
 using ExtensionFunctionCall = Saxon.Lib.ExtensionFunctionCall;
 using ExtensionFunctionDefinition = Saxon.Lib.ExtensionFunctionDefinition;
 

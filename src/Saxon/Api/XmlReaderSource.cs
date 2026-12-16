@@ -9,7 +9,7 @@ using Saxon.Event;
 using Saxon.Lib;
 using Saxon.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A document that an <see cref="XmlReader"/> parses, with its own settings, as

@@ -12,7 +12,7 @@ using Saxon.Lib;
 using Saxon.Om;
 using Saxon.Trans;
 using Saxon.Type.GNode;
-using IXmlProcessingError = Saxon.Api.IXmlProcessingError;
+using IXmlProcessingError = Sagain.Api.IXmlProcessingError;
 
 namespace Saxon.Tests;
 
@@ -209,7 +209,7 @@ public class ConfigurationTests
                 c.SetConfigurationProperty(Feature.AllowedProtocols, "file");
                 try
                 {
-                    return new Saxon.Api.Processor(c).NewXPathCompiler().Evaluate(expr, null).ToString();
+                    return new Sagain.Api.Processor(c).NewXPathCompiler().Evaluate(expr, null).ToString();
                 }
                 catch (Exception e)
                 {

@@ -6,7 +6,7 @@
 
 using System.Xml;
 using System.Xml.Linq;
-using Saxon.Api.Streams;
+using Sagain.Api.Streams;
 using Saxon.Expr.Parser;
 using Saxon.Lib;
 using Saxon.Om;
@@ -15,7 +15,7 @@ using Saxon.Tree.Util;
 using Saxon.Type;
 using Saxon.Type.GNode;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A node in the XDM data model.</summary>
 /// <remarks>
@@ -24,8 +24,8 @@ namespace Saxon.Api;
 /// <see cref="GetUnderlyingXmlNode"/> and <see cref="GetUnderlyingXNode"/> give the node of a
 /// wrapped DOM or LINQ to XML document.
 /// </remarks>
-/// <seealso cref="Sapling.SaplingDocument.ToXdmNode(Processor)"/>
-/// <seealso cref="Sapling.SaplingElement.ToXdmNode(Processor)"/>
+/// <seealso cref="Saxon.Sapling.SaplingDocument.ToXdmNode(Processor)"/>
+/// <seealso cref="Saxon.Sapling.SaplingElement.ToXdmNode(Processor)"/>
 #pragma warning disable CA1708 // SaxonCS has both GetUnderlyingXmlNode and its obsolete synonym getUnderlyingXmlNode
 public class XdmNode : XdmItem
 #pragma warning restore CA1708
@@ -285,7 +285,7 @@ public class XdmNode : XdmItem
     /// <summary>The System.Xml DOM node this node wraps (<see cref="DocumentBuilder.Wrap(XmlDocument)"/>),
     /// or null if it doesn't wrap one. (New in the port, as SaxonCS has it.)</summary>
     /// <returns>The DOM node, or null.</returns>
-    public XmlNode? GetUnderlyingXmlNode() => (UnderlyingNode as Dom.DomNodeWrapper)?.UnderlyingXmlNode;
+    public XmlNode? GetUnderlyingXmlNode() => (UnderlyingNode as Saxon.Dom.DomNodeWrapper)?.UnderlyingXmlNode;
 
     /// <summary>The System.Xml DOM node this node wraps, or null: SaxonCS's older name for
     /// <see cref="GetUnderlyingXmlNode"/>.</summary>
@@ -299,7 +299,7 @@ public class XdmNode : XdmItem
     /// or null if it doesn't wrap one, or wraps an attribute, which isn't an
     /// <see cref="XNode"/>. (New in the port, as SaxonCS has it.)</summary>
     /// <returns>The LINQ to XML node, or null.</returns>
-    public XNode? GetUnderlyingXNode() => (UnderlyingNode as Linq.XObjectWrapper)?.UnderlyingXObject as XNode;
+    public XNode? GetUnderlyingXNode() => (UnderlyingNode as Saxon.Linq.XObjectWrapper)?.UnderlyingXObject as XNode;
 
     /// <summary>
     /// Writes the node to a System.Xml <see cref="XmlWriter"/>, as events: a document node as its

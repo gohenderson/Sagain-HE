@@ -10,7 +10,7 @@ using Saxon.Pattern.NodeTest;
 using Saxon.Type;
 using Saxon.Type.GNode;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A kind of node, which is also the item type that matches nodes of that kind.</summary>
 /// <remarks>

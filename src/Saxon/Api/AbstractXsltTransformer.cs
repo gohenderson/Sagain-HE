@@ -13,7 +13,7 @@ using Saxon.Om;
 using Saxon.Serialize;
 using Saxon.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// What <see cref="Xslt30Transformer"/> and <see cref="XsltTransformer"/> share: the controller
@@ -141,8 +141,8 @@ public abstract class AbstractXsltTransformer
             try
             {
                 // The Java's resolved file URIs are file:/a/b, which System.Uri doesn't take.
-                abs = Lib.EntityResolverWrappingResourceResolver.ToDotNetUri(
-                    Functions.ResolveUri.MakeAbsolute(href, baseUri?.ToString()).ToString());
+                abs = Saxon.Lib.EntityResolverWrappingResourceResolver.ToDotNetUri(
+                    Saxon.Functions.ResolveUri.MakeAbsolute(href, baseUri?.ToString()).ToString());
             }
             catch (UriFormatException e)
             {
@@ -203,7 +203,7 @@ public abstract class AbstractXsltTransformer
 
     /// <summary>The trace listener told of the execution, or null for none: the stylesheet or
     /// query must have been compiled with tracing for it to hear much.</summary>
-    internal Lib.ITraceListener? TraceListener
+    internal Saxon.Lib.ITraceListener? TraceListener
     {
         get => _controller.TraceListener;
         set => _controller.TraceListener = value;
@@ -315,7 +315,7 @@ public abstract class AbstractXsltTransformer
     {
         var builder = controller.MakeBuilder();
         builder.Durability = Durability.Lasting;
-        if (builder is Tree.Tiny.TinyBuilder tiny)
+        if (builder is Saxon.Tree.Tiny.TinyBuilder tiny)
         {
             tiny.Statistics = controller.Configuration.TreeStatistics.SourceDocumentStatistics;
         }

@@ -12,7 +12,7 @@ using Saxon.Serialize;
 using Saxon.Str;
 using Saxon.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A destination that serializes the result: to a <see cref="TextWriter"/>, a
@@ -225,7 +225,7 @@ public class Serializer : AbstractDestination
     public static readonly QName SAXON_SPEC_VERSION = PropertyQName(Property.SaxonSpecVersion);
 
     /// <summary>The serialization parameter <c>saxon:suppress-indentation</c>, Saxon's name for <see cref="SUPPRESS_INDENTATION"/> before XSLT 3.0.</summary>
-    public static readonly QName SAXON_SUPPRESS_INDENTATION = new(Lib.NamespaceConstant.Saxon, "suppress-indentation");
+    public static readonly QName SAXON_SUPPRESS_INDENTATION = new(Saxon.Lib.NamespaceConstant.Saxon, "suppress-indentation");
 
     /// <summary>The serialization parameter <see cref="Property.SaxonWrap"/>.</summary>
     public static readonly QName SAXON_WRAP = PropertyQName(Property.SaxonWrap);

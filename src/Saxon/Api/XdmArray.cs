@@ -7,7 +7,7 @@
 using Saxon.Ma.Arrays;
 using Saxon.Om;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>An array, whose members are values. Arrays are immutable: the "updating" methods return a new array.</summary>
 /// <remarks>Positions are counted from 0, as in the Java.</remarks>

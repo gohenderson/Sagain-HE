@@ -9,7 +9,7 @@ using Saxon.Om;
 using Saxon.Type;
 using Saxon.Value;
 
-namespace Saxon.Api.Streams;
+namespace Sagain.Api.Streams;
 
 /// <summary>
 /// Steps for navigating from items: the XPath axes (with name tests and conditions), and
@@ -64,7 +64,7 @@ public static class Steps
                 {
                     return XdmValue.Wrap(array.UnderlyingValue.Atomize()).Cast<XdmAtomicValue>();
                 }
-                catch (Trans.XPathException e)
+                catch (Saxon.Trans.XPathException e)
                 {
                     throw new SaxonApiUncheckedException(new SaxonApiException(e));
                 }

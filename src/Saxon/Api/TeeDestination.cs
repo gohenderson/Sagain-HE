@@ -7,7 +7,7 @@
 using Saxon.Event;
 using Saxon.Serialize;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A destination that sends the result to two others.</summary>
 public class TeeDestination : AbstractDestination

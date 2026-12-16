@@ -6,7 +6,7 @@
 
 using Saxon.Om;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The XPath axes.</summary>
 /// <remarks>

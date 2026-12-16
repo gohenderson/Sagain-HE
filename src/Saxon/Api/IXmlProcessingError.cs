@@ -7,7 +7,7 @@
 using Saxon.Expr;
 using Saxon.Om;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// An error or warning found while processing XML: compiling a stylesheet or query, or running
@@ -32,7 +32,7 @@ internal interface IXmlProcessingError
     /// <summary>The message.</summary>
     string Message { get; }
 
-    /// <summary>Where the error happened; <see cref="Expr.Parser.Loc.None"/> if not known.</summary>
+    /// <summary>Where the error happened; <see cref="Saxon.Expr.Parser.Loc.None"/> if not known.</summary>
     ILocation Location { get; }
 
     /// <summary>The URI of the module where the error happened, or null.</summary>

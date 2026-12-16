@@ -6,7 +6,7 @@
 
 using Saxon.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>An occurrence indicator: how many items a sequence type allows.</summary>
 public enum OccurrenceIndicator
@@ -30,7 +30,7 @@ public enum OccurrenceIndicator
 /// <summary>The operations of the Java's <c>OccurrenceIndicator</c> enum.</summary>
 public static class OccurrenceIndicatorExtensions
 {
-    /// <summary>The occurrence indicator for a cardinality (<see cref="Expr.StaticProperty"/> bits).</summary>
+    /// <summary>The occurrence indicator for a cardinality (<see cref="Saxon.Expr.StaticProperty"/> bits).</summary>
     /// <param name="cardinality">The cardinality.</param>
     public static OccurrenceIndicator GetOccurrenceIndicator(int cardinality) =>
         Cardinality.GetOccurrenceIndicatorForCardinality(cardinality);

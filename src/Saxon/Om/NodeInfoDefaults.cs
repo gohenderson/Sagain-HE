@@ -76,12 +76,12 @@ internal static class NodeInfoDefaults
         return atts;
     }
 
-    /// <summary>Copies a node to a receiver with the generic <see cref="Navigator.Copy(INodeInfo, Event.IReceiver, int, Api.ILocation)"/>.</summary>
+    /// <summary>Copies a node to a receiver with the generic <see cref="Navigator.Copy(INodeInfo, Event.IReceiver, int, Sagain.Api.ILocation)"/>.</summary>
     /// <param name="node">The node.</param>
     /// <param name="receiver">The receiver.</param>
     /// <param name="copyOptions">What to copy, as <see cref="CopyOptions"/> flags.</param>
     /// <param name="location">The location to give the copied nodes.</param>
-    public static void Copy(INodeInfo node, IReceiver receiver, int copyOptions, Api.ILocation location) =>
+    public static void Copy(INodeInfo node, IReceiver receiver, int copyOptions, Sagain.Api.ILocation location) =>
         Navigator.Copy(node, receiver, copyOptions, location);
 
     /// <summary>

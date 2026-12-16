@@ -1354,7 +1354,7 @@ internal static class ExpressionTool
     /// returned.</param>
     /// <returns>The base URI, or null.</returns>
     /// <exception cref="XPathException">The base URI isn't a valid URI, and <paramref name="fail"/> is true.</exception>
-    public static JavaUri? GetBaseUri(IStaticContext env, Api.ILocation? locator, bool fail)
+    public static JavaUri? GetBaseUri(IStaticContext env, Sagain.Api.ILocation? locator, bool fail)
     {
         JavaUri? expressionBaseUri = null;
         string? @base = null;

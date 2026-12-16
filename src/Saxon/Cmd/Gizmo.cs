@@ -264,7 +264,7 @@ internal class Gizmo
         env.DeclareNamespace("array", NamespaceUri.ArrayFunctions);
         env.DeclareNamespace("", NamespaceUri.Null);
 
-        env.UnprefixedElementMatchingPolicy = Api.UnprefixedElementMatchingPolicy.AnyNamespace;
+        env.UnprefixedElementMatchingPolicy = Sagain.Api.UnprefixedElementMatchingPolicy.AnyNamespace;
     }
 
     // The Java prints the message to System.err and calls System.exit(2).
@@ -1136,7 +1136,7 @@ internal class Gizmo
                 props.SetProperty("method", "adaptive");
                 props.SetProperty("indent", "yes");
                 var pipe = _config.MakePipelineConfiguration();
-                pipe.SetHostLanguage(Api.HostLanguage.XPATH, 40);
+                pipe.SetHostLanguage(Sagain.Api.HostLanguage.XPATH, 40);
                 var r = _config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw), props, pipe);
                 r.Append(item);
                 _sysOut.WriteLine(sw);

@@ -1,4 +1,4 @@
-// New in the port: tests of Saxon.Api paths that neither the conformance suites nor the other
+// New in the port: tests of Sagain.Api paths that neither the conformance suites nor the other
 // API tests reach (the port report's "partial ports the conformance suites don't exercise"),
 // and of the s9api members ported with them. Expected values were checked on the Java
 // reference build (Saxon-HE 13.1) with the same calls on s9api.
@@ -8,11 +8,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Collections;
-using Saxon.Api;
-using Saxon.Api.Streams;
+using Sagain.Api;
+using Sagain.Api.Streams;
 using Saxon.Lib;
 using Saxon.Numerics;
-using static Saxon.Api.Streams.Steps;
+using static Sagain.Api.Streams.Steps;
 
 namespace Saxon.Tests.Api;
 

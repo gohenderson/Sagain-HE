@@ -7,7 +7,7 @@
 
 using Saxon.Lib;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>An error reporter that adds each error to a list.</summary>
 internal sealed class ErrorListReporter : IErrorReporter

@@ -6,7 +6,7 @@
 
 using Saxon.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A sequence type: an item type and an occurrence indicator.</summary>
 /// <remarks>

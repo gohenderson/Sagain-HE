@@ -53,12 +53,12 @@ internal class ErrorExpression : Expression
     /// that is reported only if it is evaluated.
     /// </summary>
     /// <param name="error">The error.</param>
-    public ErrorExpression(Api.IXmlProcessingError error)
+    public ErrorExpression(Sagain.Api.IXmlProcessingError error)
         : this(FromProcessingError(error))
     {
     }
 
-    private static XPathException FromProcessingError(Api.IXmlProcessingError error)
+    private static XPathException FromProcessingError(Sagain.Api.IXmlProcessingError error)
     {
         if (error is null)
         {

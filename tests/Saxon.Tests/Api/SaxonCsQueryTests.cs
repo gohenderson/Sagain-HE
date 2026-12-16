@@ -1,6 +1,6 @@
 // New in the port: tests of the XPath and XQuery compilers and evaluators, the serializer, the
 // JSON builder, the destinations and the extension functions of the API, shaped as in SaxonCS's
-// published API (ARCHITECTURE.md, "Saxon.Api"). They import only Saxon.Api, as code written for
+// published API (ARCHITECTURE.md, "Sagain.Api"). They import only Sagain.Api, as code written for
 // SaxonCS does.
 //
 // C# port copyright the Sagain-HE contributors.
@@ -8,7 +8,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Api;
+using Sagain.Api;
 
 namespace Saxon.Tests.Api;
 

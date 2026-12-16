@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The language a piece of Saxon is working for. (Java <c>HostLanguage</c>; the members have the Java's and SaxonCS's names.)</summary>
 #pragma warning disable CA1707 // Named as in SaxonCS (and the Java)

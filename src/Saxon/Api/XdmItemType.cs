@@ -14,7 +14,7 @@ using Saxon.Type;
 using Saxon.Type.GNode;
 using Saxon.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// An item type, as used in sequence types. The built-in types are the instances of
@@ -176,7 +176,7 @@ public abstract class XdmItemType : IEquatable<XdmItemType>
                 var @base = st.BaseType;
                 if (@base is null)
                 {
-                    return "Q{" + Lib.NamespaceConstant.Schema + "}anyType";
+                    return "Q{" + Saxon.Lib.NamespaceConstant.Schema + "}anyType";
                 }
                 st = @base;
             }

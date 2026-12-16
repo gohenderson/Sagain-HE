@@ -15,7 +15,7 @@ using Saxon.Sxpath;
 using Saxon.Trans;
 using Saxon.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// Compiles XPath expressions, holding the static context they are compiled with. Make one
@@ -166,7 +166,7 @@ public class XPathCompiler
 
     /// <summary>Where compile-time warnings are reported.</summary>
     /// <param name="reporter">The reporter.</param>
-    internal void SetWarningHandler(Lib.IErrorReporter reporter)
+    internal void SetWarningHandler(Saxon.Lib.IErrorReporter reporter)
     {
         if (reporter is null)
         {
@@ -283,7 +283,7 @@ public class XPathCompiler
     /// <exception cref="InvalidOperationException">The collation isn't known.</exception>
     public void DeclareDefaultCollation(string uri)
     {
-        Lib.IStringCollator? c;
+        Saxon.Lib.IStringCollator? c;
         try
         {
             c = Processor.Implementation.GetCollation(uri);

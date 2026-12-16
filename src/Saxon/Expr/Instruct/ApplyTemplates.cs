@@ -295,11 +295,11 @@ internal class ApplyTemplates : Instruction, ITemplateCall, IComponentInvocation
         private readonly INodeInfo? _separator;
         private readonly XPathContextMajor _evaluationContext;
         private readonly Event.IOutputter _output;
-        private readonly Api.ILocation _locationId;
+        private readonly Sagain.Api.ILocation _locationId;
 
         public ApplyTemplatesPackage(ISequence selectedItems, Component.M targetMode, ParameterSet? parameters,
             ParameterSet? tunnelParams, INodeInfo? separator, Event.IOutputter output, XPathContextMajor context,
-            Api.ILocation locationId)
+            Sagain.Api.ILocation locationId)
         {
             _selectedItems = selectedItems;
             _targetMode = targetMode;

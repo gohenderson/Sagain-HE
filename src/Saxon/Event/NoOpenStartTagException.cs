@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
+using Sagain.Api;
 using Saxon.Trans;
 using Saxon.Type;
 
@@ -35,13 +35,13 @@ internal class NoOpenStartTagException : XPathException
         {
             var kind = nodeKind == SaxonType.Attribute ? "an attribute" : "a namespace";
             message = "Cannot output " + kind + " node (" + name + ") whose parent is a document node";
-            errorCode = hostLanguage == Api.HostLanguage.XSLT ? "XTDE0420" : "XPTY0004";
+            errorCode = hostLanguage == Sagain.Api.HostLanguage.XSLT ? "XTDE0420" : "XPTY0004";
         }
         else
         {
             var kind = nodeKind == SaxonType.Attribute ? "An attribute" : "A namespace";
             message = kind + " node (" + name + ") cannot be output after a child of the containing element";
-            errorCode = hostLanguage == Api.HostLanguage.XSLT ? "XTDE0410" : "XQTY0024";
+            errorCode = hostLanguage == Sagain.Api.HostLanguage.XSLT ? "XTDE0410" : "XQTY0024";
         }
         if (startElementLocationId is not null && startElementLocationId.LineNumber != -1)
         {

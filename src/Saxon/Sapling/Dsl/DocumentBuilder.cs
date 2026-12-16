@@ -8,7 +8,7 @@ namespace Saxon.Sapling.Dsl;
 
 /// <summary>
 /// The builder a <see cref="DocumentDsl"/> definition is given: it adds children to a sapling
-/// document. Not to be confused with <see cref="Api.DocumentBuilder"/>, which keeps its Java name
+/// document. Not to be confused with <see cref="Sagain.Api.DocumentBuilder"/>, which keeps its Java name
 /// too.
 /// </summary>
 internal class DocumentBuilder : CommonBuilder<DocumentBuilder>
