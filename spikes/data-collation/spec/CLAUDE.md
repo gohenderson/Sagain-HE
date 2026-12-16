@@ -1,6 +1,6 @@
 # Instructions for this repository: a clean-room collation engine
 
-This repository implements the engine specified in `spec/SPEC.md`, in C, from that
+This repository implements the engine specified in `spec/SPEC.md`, in C#, from that
 specification and the data in `spec/data/` alone. The point of the exercise is that nothing here
 is derived from Java source code, so these rules are the ones that matter most:
 
@@ -23,11 +23,12 @@ is derived from Java source code, so these rules are the ones that matter most:
 
 ## Engineering
 
-- Plain C11, no dependencies beyond the C standard library; builds warning-free with
-  `-Wall -Wextra -Werror`. One library (`libcollate`), one test runner, one table converter.
-- No undefined behaviour on any input. Strings are UTF-16 code units with a length, never
-  NUL-terminated. Tables are immutable after load. Nothing allocates on the compare path for
-  ordinary strings.
+- C#, multi-targeting `netstandard2.0` and `net6.0` or later, with nullable references on and
+  warnings as errors; no dependencies beyond the base library and `System.Memory` for the
+  `netstandard2.0` build. One library, one test runner, one table converter, one benchmark.
+- Spans in, spans out; nothing allocates on the compare path for ordinary strings; no LINQ or
+  closures in the inner loops. Strings are UTF-16 code units with a length, never terminated by
+  `\u0000`. Tables are immutable after load.
 - The conformance targets in `spec/SPEC.md` section 8 are the definition of done: the JDK oracle
   (all signs and all key bytes), the PR 268 answers (all 3,780), and the two UCA conformance
   files. The test runner prints the same counts as the specification quotes. Do not mark the

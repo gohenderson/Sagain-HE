@@ -475,25 +475,38 @@ Language-neutral; a C binding is sketched in section 10.
 Keys and comparisons must agree with each other and with the oracle for every table and every
 setting.
 
-## 10. Notes for a C implementation
+## 10. Notes for the implementation (C# recommended)
 
-These are suggestions, not requirements, except where marked *must*.
+The specification is language-neutral. The recommended target is C# on .NET, written for speed
+with the language's low-level features rather than in C: a managed engine avoids per-call
+interop with the UTF-16 strings the caller holds, native binaries per platform, and a second
+toolchain, and loses little once allocation is out of the compare path. These are suggestions,
+not requirements, except where marked *must*.
 
-* **Table representation.** Parse the text form once into: a two-level array indexed by code
-  point giving an offset and count into one CE array; a contraction trie keyed by first code
-  point; a small struct for the directives. A tool that writes this as a versioned binary file
-  is welcome, so that run-time loading is a read and a few pointer fixes. The text form stays the
-  interchange format.
-* **No allocation on the compare path.** Build CEs into a caller-supplied or stack buffer, grow
-  only for long strings. Stop as soon as rule R2c fires. Normalize lazily: a string whose code
-  points are all below 0300 and not Hangul needs no decomposition.
-* **Keys.** Write into a caller buffer; return the needed length when the buffer is short.
-* **Thread safety (must).** A loaded table is immutable after load. All per-call state lives on
-  the stack or in caller-owned buffers.
-* **Strings (must).** Input is UTF-16 code units with a length; never NUL-terminated, since
-  `\u0000` is a legal character (examples E4, E12, E20b). Unpaired surrogates are ordinary.
-* **Errors (must).** No undefined behaviour on any input: malformed tables are rejected at load
-  with a message; strings are never rejected.
-* **Build.** Plain C11, no dependencies, warnings clean under `-Wall -Wextra`, with a test
-  runner that reads the files of section 8 and prints the counts in the same form as this
-  document's conformance targets.
+* **Table representation.** Parse the text form once into flat arrays: a two-level index by
+  code point giving an offset and count into one `uint[]` (or a `struct` array) of CEs; a
+  contraction trie keyed by first code point; a small record of the directives. A versioned
+  binary form of the same content, loadable with one read and no parsing, is welcome; the text
+  form stays the interchange format.
+* **No allocation on the compare path.** Take `ReadOnlySpan<char>` inputs. Build CEs into a
+  `stackalloc` or pooled buffer (`ArrayPool<T>`) and grow only for long strings. Stop as soon
+  as rule R2c fires. Normalize lazily: a string whose code points are all below 0300 and not
+  Hangul needs no decomposition, and most strings are such.
+* **Keys.** Write into a caller-supplied `Span<byte>` with a "bytes needed" return; offer an
+  allocating convenience overload.
+* **No LINQ, no closures, no interface dispatch** in the inner loops; `struct` CEs; `ref`
+  locals; `[MethodImpl(AggressiveInlining)]` where it measurably helps.
+* **Thread safety (must).** A loaded table is immutable after load; all per-call state is on
+  the stack or in caller-owned or pooled buffers.
+* **Strings (must).** Input is a span of UTF-16 code units with a length, never terminated by
+  `\u0000`, which is a legal character (examples E4, E12, E20b). Unpaired surrogates are
+  ordinary.
+* **Errors (must).** Malformed tables are rejected at load with a message; strings are never
+  rejected.
+* **Targets.** The consumer targets .NET Framework 4.6.2 and 4.8 as well as .NET 6 to 11, so
+  the library should multi-target `netstandard2.0` (spans via the `System.Memory` package, or
+  `#if` fallbacks) and `net6.0`+. Native AOT and ReadyToRun are the consumer's choice and need
+  nothing special beyond avoiding reflection.
+* **Build.** Warnings clean with nullable references on, a test runner that reads the files of
+  section 8 and prints the counts in the same form as this document's conformance targets, and
+  a benchmark that reports compares per second and keys per second on the corpus.
