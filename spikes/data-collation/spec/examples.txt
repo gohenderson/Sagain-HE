@@ -1,0 +1,903 @@
+# Worked examples, observed from OpenJDK 21.0.13.1+2-1-24.04.1-Ubuntu through its public API
+# Elements: [primary.secondary.tertiary] in hex as CollationElementIterator.next() returns them. Keys: CollationKey.toByteArray(), 16-bit units.
+
+## E1 Letters, case and a primary difference
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "a"
+    elements: [0052.00.00]
+    key: 0053 0000 0001 0000 0001
+  "A"
+    elements: [0052.00.01]
+    key: 0053 0000 0001 0000 0002
+  "b"
+    elements: [0053.00.00]
+    key: 0054 0000 0001 0000 0001
+  "ab"
+    elements: [0052.00.00][0053.00.00]
+    key: 0053 0054 0000 0001 0001 0000 0001 0001
+  compare("a", "A") = <
+  compare("a", "b") = <
+  compare("a", "ab") = <
+  compare("A", "b") = <
+  compare("A", "ab") = <
+  compare("b", "ab") = >
+
+## E2 Accent is a secondary difference; case is tertiary
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "a"
+    elements: [0052.00.00]
+    key: 0053 0000 0001 0000 0001
+  "\u00E1"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001
+  "A"
+    elements: [0052.00.01]
+    key: 0053 0000 0001 0000 0002
+  "\u00E1b"
+    elements: [0052.00.00][0000.13.00][0053.00.00]
+    key: 0053 0054 0000 0001 0089 0001 0000 0001 0001
+  "ab"
+    elements: [0052.00.00][0053.00.00]
+    key: 0053 0054 0000 0001 0001 0000 0001 0001
+  compare("a", "\u00E1") = <
+  compare("a", "A") = <
+  compare("a", "\u00E1b") = <
+  compare("a", "ab") = <
+  compare("\u00E1", "A") = >
+  compare("\u00E1", "\u00E1b") = <
+  compare("\u00E1", "ab") = <
+  compare("A", "\u00E1b") = <
+  compare("A", "ab") = <
+  compare("\u00E1b", "ab") = >
+
+## E3 Strength masking: the same strings at each strength
+locale=root strength=PRIMARY decomposition=NO_DECOMPOSITION
+  "a"
+    elements: [0052.00.00]
+    key: 0053 0000 0000
+  "A"
+    elements: [0052.00.00]
+    key: 0053 0000 0000
+  "\u00E1"
+    elements: [0052.00.00][0000.00.00]
+    key: 0053 0000 0000
+  compare("a", "A") = =
+  compare("a", "\u00E1") = =
+  compare("A", "\u00E1") = =
+
+## E3b
+locale=root strength=SECONDARY decomposition=NO_DECOMPOSITION
+  "a"
+    elements: [0052.00.00]
+    key: 0053 0000 0001 0000
+  "A"
+    elements: [0052.00.00]
+    key: 0053 0000 0001 0000
+  "\u00E1"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000
+  compare("a", "A") = =
+  compare("a", "\u00E1") = <
+  compare("A", "\u00E1") = <
+
+## E3c
+locale=root strength=IDENTICAL decomposition=NO_DECOMPOSITION
+  "a"
+    elements: [0052.00.00]
+    key: 0053 0000 0001 0000 0001 0000 0061
+  "A"
+    elements: [0052.00.01]
+    key: 0053 0000 0001 0000 0002 0000 0041
+  "\u00E1"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001 0000 00e1
+  compare("a", "A") = <
+  compare("a", "\u00E1") = <
+  compare("A", "\u00E1") = <
+
+## E4 A completely ignorable character (U+0000) and a lone accent
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\u0000a"
+    elements: [0000.00.00][0052.00.00]
+    key: 0053 0000 0001 0000 0001
+  "a"
+    elements: [0052.00.00]
+    key: 0053 0000 0001 0000 0001
+  "\u0301a"
+    elements: [0000.13.00][0052.00.00]
+    key: 0053 0000 0089 0001 0000 0001
+  "a\u0301"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001
+  "a\u0301\u0300"
+    elements: [0052.00.00][0000.13.00][0000.14.00]
+    key: 0053 0000 0001 0089 008a 0000 0001
+  "a\u0300\u0301"
+    elements: [0052.00.00][0000.14.00][0000.13.00]
+    key: 0053 0000 0001 008a 0089 0000 0001
+  compare("\u0000a", "a") = =
+  compare("\u0000a", "\u0301a") = <
+  compare("\u0000a", "a\u0301") = <
+  compare("\u0000a", "a\u0301\u0300") = <
+  compare("\u0000a", "a\u0300\u0301") = <
+  compare("a", "\u0301a") = <
+  compare("a", "a\u0301") = <
+  compare("a", "a\u0301\u0300") = <
+  compare("a", "a\u0300\u0301") = <
+  compare("\u0301a", "a\u0301") = >
+  compare("\u0301a", "a\u0301\u0300") = >
+  compare("\u0301a", "a\u0300\u0301") = >
+  compare("a\u0301", "a\u0301\u0300") = <
+  compare("a\u0301", "a\u0300\u0301") = <
+  compare("a\u0301\u0300", "a\u0300\u0301") = <
+
+## E5 Earliest secondary-class event wins over an earlier tertiary one
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "Ab\u0301c"
+    elements: [0052.00.01][0053.00.00][0000.13.00][0054.00.00]
+    key: 0053 0054 0055 0000 0001 0001 0089 0001 0000 0002 0001 0001
+  "ab\u0301\u0301c"
+    elements: [0052.00.00][0053.00.00][0000.13.00][0000.13.00][0054.00.00]
+    key: 0053 0054 0055 0000 0001 0001 0089 0089 0001 0000 0001 0001 0001
+  "Ab\u0301c"
+    elements: [0052.00.01][0053.00.00][0000.13.00][0054.00.00]
+    key: 0053 0054 0055 0000 0001 0001 0089 0001 0000 0002 0001 0001
+  "abc"
+    elements: [0052.00.00][0053.00.00][0054.00.00]
+    key: 0053 0054 0055 0000 0001 0001 0001 0000 0001 0001 0001
+  compare("Ab\u0301c", "ab\u0301\u0301c") = <
+  compare("Ab\u0301c", "Ab\u0301c") = =
+  compare("Ab\u0301c", "abc") = >
+  compare("ab\u0301\u0301c", "Ab\u0301c") = >
+  compare("ab\u0301\u0301c", "abc") = >
+  compare("Ab\u0301c", "abc") = >
+
+## E6 An extra accent at the end counts as a secondary difference; leftover primary decides
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "a"
+    elements: [0052.00.00]
+    key: 0053 0000 0001 0000 0001
+  "a\u0301"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001
+  "ab"
+    elements: [0052.00.00][0053.00.00]
+    key: 0053 0054 0000 0001 0001 0000 0001 0001
+  "a\u0301b"
+    elements: [0052.00.00][0000.13.00][0053.00.00]
+    key: 0053 0054 0000 0001 0089 0001 0000 0001 0001
+  compare("a", "a\u0301") = <
+  compare("a", "ab") = <
+  compare("a", "a\u0301b") = <
+  compare("a\u0301", "ab") = <
+  compare("a\u0301", "a\u0301b") = <
+  compare("ab", "a\u0301b") = <
+
+## E7 Unmapped characters: BMP, supplementary, lone surrogate, noncharacter
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\u0378"
+    elements: [7FFF.00.00][0378.00.00]
+    key: 8000 0379 0000 0001 0001 0000 0001 0001
+  "\uD834\uDD1E"
+    elements: [7FFF.00.00][D834.00.00][DD1E.00.00]
+    key: 8000 d835 dd1f 0000 0001 0001 0001 0000 0001 0001 0001
+  "\uD800"
+    elements: [7FFF.00.00][D800.00.00]
+    key: 8000 d801 0000 0001 0001 0000 0001 0001
+  "\uFFFF"
+    elements: [7FFF.00.00][FFFF.00.00]
+    key: 8000 0000 0000 0001 0001 0000 0001 0001
+  "\u4E00"
+    elements: [7FFF.00.00][4E00.00.00]
+    key: 8000 4e01 0000 0001 0001 0000 0001 0001
+  "\u4E01"
+    elements: [7FFF.00.00][4E01.00.00]
+    key: 8000 4e02 0000 0001 0001 0000 0001 0001
+  compare("\u0378", "\uD834\uDD1E") = <
+  compare("\u0378", "\uD800") = <
+  compare("\u0378", "\uFFFF") = <
+  compare("\u0378", "\u4E00") = <
+  compare("\u0378", "\u4E01") = <
+  compare("\uD834\uDD1E", "\uD800") = >
+  compare("\uD834\uDD1E", "\uFFFF") = <
+  compare("\uD834\uDD1E", "\u4E00") = >
+  compare("\uD834\uDD1E", "\u4E01") = >
+  compare("\uD800", "\uFFFF") = <
+  compare("\uD800", "\u4E00") = >
+  compare("\uD800", "\u4E01") = >
+  compare("\uFFFF", "\u4E00") = >
+  compare("\uFFFF", "\u4E01") = >
+  compare("\u4E00", "\u4E01") = <
+
+## E8 Contraction (Czech ch) and expansion (? in da, ? in root)
+locale=cs strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "ch"
+    elements: [005C.00.00]
+    key: 005d 0000 0001 0000 0001
+  "h"
+    elements: [005B.00.00]
+    key: 005c 0000 0001 0000 0001
+  "c"
+    elements: [0054.00.00]
+    key: 0055 0000 0001 0000 0001
+  "ci"
+    elements: [0054.00.00][005D.00.00]
+    key: 0055 005e 0000 0001 0001 0000 0001 0001
+  "ca"
+    elements: [0054.00.00][0052.00.00]
+    key: 0055 0053 0000 0001 0001 0000 0001 0001
+  "cz"
+    elements: [0054.00.00][0070.00.00]
+    key: 0055 0071 0000 0001 0001 0000 0001 0001
+  compare("ch", "h") = >
+  compare("ch", "c") = >
+  compare("ch", "ci") = >
+  compare("ch", "ca") = >
+  compare("ch", "cz") = >
+  compare("h", "c") = >
+  compare("h", "ci") = >
+  compare("h", "ca") = >
+  compare("h", "cz") = >
+  compare("c", "ci") = <
+  compare("c", "ca") = <
+  compare("c", "cz") = <
+  compare("ci", "ca") = >
+  compare("ci", "cz") = <
+  compare("ca", "cz") = <
+
+## E8b
+locale=da strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\u00E6"
+    elements: [006B.00.01]
+    key: 006c 0000 0001 0000 0002
+  "ae"
+    elements: [0051.03.01][0055.04.01]
+    key: 0052 0056 0000 0004 0005 0000 0002 0002
+  "\u00F8"
+    elements: [006C.00.01]
+    key: 006d 0000 0001 0000 0002
+  "z"
+    elements: [006A.00.01]
+    key: 006b 0000 0001 0000 0002
+  compare("\u00E6", "ae") = >
+  compare("\u00E6", "\u00F8") = <
+  compare("\u00E6", "z") = >
+  compare("ae", "\u00F8") = <
+  compare("ae", "z") = <
+  compare("\u00F8", "z") = >
+
+## E8c
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\u00DF"
+    elements: [0065.00.02][0065.00.01]
+    key: 0066 0066 0000 0001 0001 0000 0003 0002
+  "ss"
+    elements: [0065.00.00][0065.00.00]
+    key: 0066 0066 0000 0001 0001 0000 0001 0001
+  "s"
+    elements: [0065.00.00]
+    key: 0066 0000 0001 0000 0001
+  compare("\u00DF", "ss") = >
+  compare("\u00DF", "s") = >
+  compare("ss", "s") = >
+
+## E9 French-style secondaries (the ca table, used by fr): keys and compares
+locale=fr strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "cote"
+    elements: [0054.00.00][0061.00.00][0066.00.00][0057.00.00]
+    key: 0055 0062 0067 0058 0000 0001 0001 0001 0001 0000 0001 0001 0001 0001
+  "cot\u00E9"
+    elements: [0054.00.00][0061.00.00][0066.00.00][0057.00.00][0000.13.00]
+    key: 0055 0062 0067 0058 0000 0089 0001 0001 0001 0001 0000 0001 0001 0001 0001
+  "c\u00F4te"
+    elements: [0054.00.00][0061.00.00][0000.16.00][0066.00.00][0057.00.00]
+    key: 0055 0062 0067 0058 0000 0001 0001 008c 0001 0001 0000 0001 0001 0001 0001
+  "c\u00F4t\u00E9"
+    elements: [0054.00.00][0061.00.00][0000.16.00][0066.00.00][0057.00.00][0000.13.00]
+    key: 0055 0062 0067 0058 0000 0089 0001 0001 008c 0001 0001 0000 0001 0001 0001 0001
+  "e\u0301\u0300"
+    elements: [0057.00.00][0000.13.00][0000.14.00]
+    key: 0058 0000 0089 008a 0001 0000 0001
+  "e\u0300\u0301"
+    elements: [0057.00.00][0000.14.00][0000.13.00]
+    key: 0058 0000 008a 0089 0001 0000 0001
+  "\u00E9a\u00E8"
+    elements: [0057.00.00][0000.13.00][0052.00.00][0057.00.00][0000.14.00]
+    key: 0058 0053 0058 0000 008a 0001 0001 0089 0001 0000 0001 0001 0001
+  "\u00E8a\u00E9"
+    elements: [0057.00.00][0000.14.00][0052.00.00][0057.00.00][0000.13.00]
+    key: 0058 0053 0058 0000 0089 0001 0001 008a 0001 0000 0001 0001 0001
+  compare("cote", "cot\u00E9") = <
+  compare("cote", "c\u00F4te") = <
+  compare("cote", "c\u00F4t\u00E9") = <
+  compare("cote", "e\u0301\u0300") = <
+  compare("cote", "e\u0300\u0301") = <
+  compare("cote", "\u00E9a\u00E8") = <
+  compare("cote", "\u00E8a\u00E9") = <
+  compare("cot\u00E9", "c\u00F4te") = >
+  compare("cot\u00E9", "c\u00F4t\u00E9") = <
+  compare("cot\u00E9", "e\u0301\u0300") = <
+  compare("cot\u00E9", "e\u0300\u0301") = <
+  compare("cot\u00E9", "\u00E9a\u00E8") = <
+  compare("cot\u00E9", "\u00E8a\u00E9") = <
+  compare("c\u00F4te", "c\u00F4t\u00E9") = <
+  compare("c\u00F4te", "e\u0301\u0300") = <
+  compare("c\u00F4te", "e\u0300\u0301") = <
+  compare("c\u00F4te", "\u00E9a\u00E8") = <
+  compare("c\u00F4te", "\u00E8a\u00E9") = <
+  compare("c\u00F4t\u00E9", "e\u0301\u0300") = <
+  compare("c\u00F4t\u00E9", "e\u0300\u0301") = <
+  compare("c\u00F4t\u00E9", "\u00E9a\u00E8") = <
+  compare("c\u00F4t\u00E9", "\u00E8a\u00E9") = <
+  compare("e\u0301\u0300", "e\u0300\u0301") = <
+  compare("e\u0301\u0300", "\u00E9a\u00E8") = <
+  compare("e\u0301\u0300", "\u00E8a\u00E9") = <
+  compare("e\u0300\u0301", "\u00E9a\u00E8") = <
+  compare("e\u0300\u0301", "\u00E8a\u00E9") = <
+  compare("\u00E9a\u00E8", "\u00E8a\u00E9") = >
+
+## E9b French mode, more than one accent on one base, and accents on different bases
+locale=fr strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "a\u0301\u0300b"
+    elements: [0052.00.00][0000.13.00][0000.14.00][0053.00.00]
+    key: 0053 0054 0000 0001 0089 008a 0001 0000 0001 0001
+  "a\u0300\u0301b"
+    elements: [0052.00.00][0000.14.00][0000.13.00][0053.00.00]
+    key: 0053 0054 0000 0001 008a 0089 0001 0000 0001 0001
+  "a\u0301b\u0300"
+    elements: [0052.00.00][0000.13.00][0053.00.00][0000.14.00]
+    key: 0053 0054 0000 008a 0001 0089 0001 0000 0001 0001
+  "a\u0300b\u0301"
+    elements: [0052.00.00][0000.14.00][0053.00.00][0000.13.00]
+    key: 0053 0054 0000 0089 0001 008a 0001 0000 0001 0001
+  compare("a\u0301\u0300b", "a\u0300\u0301b") = <
+  compare("a\u0301\u0300b", "a\u0301b\u0300") = <
+  compare("a\u0301\u0300b", "a\u0300b\u0301") = <
+  compare("a\u0300\u0301b", "a\u0301b\u0300") = <
+  compare("a\u0300\u0301b", "a\u0300b\u0301") = <
+  compare("a\u0301b\u0300", "a\u0300b\u0301") = >
+
+## E10 Thai pre-vowel swap: swapped only before a consonant
+locale=th strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\u0E40\u0E01"
+    elements: [006D.00.00][00A6.00.00]
+    key: 006e 00a7 0000 0001 0001 0000 0001 0001
+  "\u0E01\u0E40"
+    elements: [006D.00.00][00A6.00.00]
+    key: 006e 00a7 0000 0001 0001 0000 0001 0001
+  "\u0E40\u0E40\u0E01"
+    elements: [00A6.00.00][006D.00.00][00A6.00.00]
+    key: 00a7 006e 00a7 0000 0001 0001 0001 0000 0001 0001 0001
+  "\u0E40a"
+    elements: [00A6.00.00][0052.00.00]
+    key: 00a7 0053 0000 0001 0001 0000 0001 0001
+  "\u0E40\u0E32"
+    elements: [00A6.00.00][009E.00.00]
+    key: 00a7 009f 0000 0001 0001 0000 0001 0001
+  "\u0E01\u0E32"
+    elements: [006D.00.00][009E.00.00]
+    key: 006e 009f 0000 0001 0001 0000 0001 0001
+  compare("\u0E40\u0E01", "\u0E01\u0E40") = =
+  compare("\u0E40\u0E01", "\u0E40\u0E40\u0E01") = <
+  compare("\u0E40\u0E01", "\u0E40a") = <
+  compare("\u0E40\u0E01", "\u0E40\u0E32") = <
+  compare("\u0E40\u0E01", "\u0E01\u0E32") = >
+  compare("\u0E01\u0E40", "\u0E40\u0E40\u0E01") = <
+  compare("\u0E01\u0E40", "\u0E40a") = <
+  compare("\u0E01\u0E40", "\u0E40\u0E32") = <
+  compare("\u0E01\u0E40", "\u0E01\u0E32") = >
+  compare("\u0E40\u0E40\u0E01", "\u0E40a") = >
+  compare("\u0E40\u0E40\u0E01", "\u0E40\u0E32") = <
+  compare("\u0E40\u0E40\u0E01", "\u0E01\u0E32") = >
+  compare("\u0E40a", "\u0E40\u0E32") = <
+  compare("\u0E40a", "\u0E01\u0E32") = >
+  compare("\u0E40\u0E32", "\u0E01\u0E32") = >
+
+## E11 Characters that end the string at tertiary strength (ar U+0653, ko U+3099)
+locale=ar strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "z\u0653\u0359\u90FD"
+    elements: [0087.00.00]
+    key: 0088 0000 0001 0000 0001
+  "z"
+    elements: [0087.00.00]
+    key: 0088 0000 0001 0000 0001
+  "z\u0653a"
+    elements: [0087.00.00]
+    key: 0088 0000 0001 0000 0001
+  "za"
+    elements: [0087.00.00][006D.00.00]
+    key: 0088 006e 0000 0001 0001 0000 0001 0001
+  "\u0653a"
+    elements: 
+    key: 0000 0000
+  ""
+    elements: 
+    key: 0000 0000
+  compare("z\u0653\u0359\u90FD", "z") = =
+  compare("z\u0653\u0359\u90FD", "z\u0653a") = =
+  compare("z\u0653\u0359\u90FD", "za") = <
+  compare("z\u0653\u0359\u90FD", "\u0653a") = >
+  compare("z\u0653\u0359\u90FD", "") = >
+  compare("z", "z\u0653a") = =
+  compare("z", "za") = <
+  compare("z", "\u0653a") = >
+  compare("z", "") = >
+  compare("z\u0653a", "za") = <
+  compare("z\u0653a", "\u0653a") = >
+  compare("z\u0653a", "") = >
+  compare("za", "\u0653a") = >
+  compare("za", "") = >
+  compare("\u0653a", "") = =
+
+## E11b The same at PRIMARY and SECONDARY strength: an element [FFFF.FF.FF] masked to the strength
+locale=ar strength=PRIMARY decomposition=NO_DECOMPOSITION
+  "z\u0653\u0359\u90FD"
+    elements: [0087.00.00][FFFF.00.00][7FFF.00.00][0359.00.00][7FFF.00.00][90FD.00.00]
+    key: 0088 0000 8000 035a 8000 90fe 0000 0000
+  "z"
+    elements: [0087.00.00]
+    key: 0088 0000 0000
+  "z\u0653a"
+    elements: [0087.00.00][FFFF.00.00][006D.00.00]
+    key: 0088 0000 006e 0000 0000
+  "za"
+    elements: [0087.00.00][006D.00.00]
+    key: 0088 006e 0000 0000
+  compare("z\u0653\u0359\u90FD", "z") = >
+  compare("z\u0653\u0359\u90FD", "z\u0653a") = >
+  compare("z\u0653\u0359\u90FD", "za") = >
+  compare("z", "z\u0653a") = <
+  compare("z", "za") = <
+  compare("z\u0653a", "za") = >
+
+## E11c
+locale=ar strength=SECONDARY decomposition=NO_DECOMPOSITION
+  "z\u0653\u0359\u90FD"
+    elements: [0087.00.00][FFFF.FF.00][7FFF.00.00][0359.00.00][7FFF.00.00][90FD.00.00]
+    key: 0088 0000 8000 035a 8000 90fe 0000 0001 0100 0001 0001 0001 0001 0000
+  "z"
+    elements: [0087.00.00]
+    key: 0088 0000 0001 0000
+  "z\u0653a"
+    elements: [0087.00.00][FFFF.FF.00][006D.00.00]
+    key: 0088 0000 006e 0000 0001 0100 0001 0000
+  "za"
+    elements: [0087.00.00][006D.00.00]
+    key: 0088 006e 0000 0001 0001 0000
+  compare("z\u0653\u0359\u90FD", "z") = >
+  compare("z\u0653\u0359\u90FD", "z\u0653a") = >
+  compare("z\u0653\u0359\u90FD", "za") = >
+  compare("z", "z\u0653a") = <
+  compare("z", "za") = <
+  compare("z\u0653a", "za") = >
+
+## E11d
+locale=ko strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\u306F\u3099"
+    elements: [037A.00.00]
+    key: 037b 0000 0001 0000 0001
+  "\u306F"
+    elements: [0379.00.00]
+    key: 037a 0000 0001 0000 0001
+  "\u3099\u306F"
+    elements: 
+    key: 0000 0000
+  "a\u3099b"
+    elements: [0043.00.00]
+    key: 0044 0000 0001 0000 0001
+  compare("\u306F\u3099", "\u306F") = >
+  compare("\u306F\u3099", "\u3099\u306F") = >
+  compare("\u306F\u3099", "a\u3099b") = >
+  compare("\u306F", "\u3099\u306F") = >
+  compare("\u306F", "a\u3099b") = >
+  compare("\u3099\u306F", "a\u3099b") = <
+
+## E12 IDENTICAL strength: the normalized string breaks ties, by UTF-16 unit
+locale=root strength=IDENTICAL decomposition=NO_DECOMPOSITION
+  "a\u0301"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001 0000 0061 0301
+  "\u00E1"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001 0000 00e1
+  "\u00E1"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001 0000 00e1
+  "a\u0301"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001 0000 0061 0301
+  "\u0000a"
+    elements: [0000.00.00][0052.00.00]
+    key: 0053 0000 0001 0000 0001 0000 0000 0061
+  "a"
+    elements: [0052.00.00]
+    key: 0053 0000 0001 0000 0001 0000 0061
+  "ab\u0000"
+    elements: [0052.00.00][0053.00.00][0000.00.00]
+    key: 0053 0054 0000 0001 0001 0000 0001 0001 0000 0061 0062 0000
+  "ab"
+    elements: [0052.00.00][0053.00.00]
+    key: 0053 0054 0000 0001 0001 0000 0001 0001 0000 0061 0062
+  compare("a\u0301", "\u00E1") = <
+  compare("a\u0301", "\u00E1") = <
+  compare("a\u0301", "a\u0301") = =
+  compare("a\u0301", "\u0000a") = >
+  compare("a\u0301", "a") = >
+  compare("a\u0301", "ab\u0000") = <
+  compare("a\u0301", "ab") = <
+  compare("\u00E1", "\u00E1") = =
+  compare("\u00E1", "a\u0301") = >
+  compare("\u00E1", "\u0000a") = >
+  compare("\u00E1", "a") = >
+  compare("\u00E1", "ab\u0000") = <
+  compare("\u00E1", "ab") = <
+  compare("\u00E1", "a\u0301") = >
+  compare("\u00E1", "\u0000a") = >
+  compare("\u00E1", "a") = >
+  compare("\u00E1", "ab\u0000") = <
+  compare("\u00E1", "ab") = <
+  compare("a\u0301", "\u0000a") = >
+  compare("a\u0301", "a") = >
+  compare("a\u0301", "ab\u0000") = <
+  compare("a\u0301", "ab") = <
+  compare("\u0000a", "a") = <
+  compare("\u0000a", "ab\u0000") = <
+  compare("\u0000a", "ab") = <
+  compare("a", "ab\u0000") = <
+  compare("a", "ab") = <
+  compare("ab\u0000", "ab") = >
+
+## E12b IDENTICAL with CANONICAL_DECOMPOSITION: the decomposed string is compared
+locale=root strength=IDENTICAL decomposition=CANONICAL_DECOMPOSITION
+  "a\u0301"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001 0000 0061 0301
+  "\u00E1"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001 0000 0061 0301
+  "\u212B"
+    elements: [0052.00.01][0000.18.00]
+    key: 0053 0000 0001 008e 0000 0002 0000 0041 030a
+  "\u00C5"
+    elements: [0052.00.01][0000.18.00]
+    key: 0053 0000 0001 008e 0000 0002 0000 0041 030a
+  "A\u030A"
+    elements: [0052.00.01][0000.18.00]
+    key: 0053 0000 0001 008e 0000 0002 0000 0041 030a
+  compare("a\u0301", "\u00E1") = =
+  compare("a\u0301", "\u212B") = <
+  compare("a\u0301", "\u00C5") = <
+  compare("a\u0301", "A\u030A") = <
+  compare("\u00E1", "\u212B") = <
+  compare("\u00E1", "\u00C5") = <
+  compare("\u00E1", "A\u030A") = <
+  compare("\u212B", "\u00C5") = =
+  compare("\u212B", "A\u030A") = =
+  compare("\u00C5", "A\u030A") = =
+
+## E13 Decomposition modes: NO vs CANONICAL vs FULL
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\u00E1"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001
+  "a\u0301"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001
+  "\uFB01"
+    elements: [7FFF.00.00][FB01.00.00]
+    key: 8000 fb02 0000 0001 0001 0000 0001 0001
+  "fi"
+    elements: [0058.00.00][005B.00.00]
+    key: 0059 005c 0000 0001 0001 0000 0001 0001
+  "\u2460"
+    elements: [7FFF.00.00][2460.00.00]
+    key: 8000 2461 0000 0001 0001 0000 0001 0001
+  "1"
+    elements: [0046.00.00]
+    key: 0047 0000 0001 0000 0001
+  "\u00BD"
+    elements: [0050.00.00]
+    key: 0051 0000 0001 0000 0001
+  "1\u20442"
+    elements: [0046.00.00][7FFF.00.00][2044.00.00][0047.00.00]
+    key: 0047 8000 2045 0048 0000 0001 0001 0001 0001 0000 0001 0001 0001 0001
+  compare("\u00E1", "a\u0301") = =
+  compare("\u00E1", "\uFB01") = <
+  compare("\u00E1", "fi") = <
+  compare("\u00E1", "\u2460") = <
+  compare("\u00E1", "1") = >
+  compare("\u00E1", "\u00BD") = >
+  compare("\u00E1", "1\u20442") = >
+  compare("a\u0301", "\uFB01") = <
+  compare("a\u0301", "fi") = <
+  compare("a\u0301", "\u2460") = <
+  compare("a\u0301", "1") = >
+  compare("a\u0301", "\u00BD") = >
+  compare("a\u0301", "1\u20442") = >
+  compare("\uFB01", "fi") = >
+  compare("\uFB01", "\u2460") = >
+  compare("\uFB01", "1") = >
+  compare("\uFB01", "\u00BD") = >
+  compare("\uFB01", "1\u20442") = >
+  compare("fi", "\u2460") = <
+  compare("fi", "1") = >
+  compare("fi", "\u00BD") = >
+  compare("fi", "1\u20442") = >
+  compare("\u2460", "1") = >
+  compare("\u2460", "\u00BD") = >
+  compare("\u2460", "1\u20442") = >
+  compare("1", "\u00BD") = <
+  compare("1", "1\u20442") = <
+  compare("\u00BD", "1\u20442") = >
+
+## E13b
+locale=root strength=TERTIARY decomposition=CANONICAL_DECOMPOSITION
+  "\u00E1"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001
+  "a\u0301"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001
+  "\uFB01"
+    elements: [7FFF.00.00][FB01.00.00]
+    key: 8000 fb02 0000 0001 0001 0000 0001 0001
+  "fi"
+    elements: [0058.00.00][005B.00.00]
+    key: 0059 005c 0000 0001 0001 0000 0001 0001
+  "\u2460"
+    elements: [7FFF.00.00][2460.00.00]
+    key: 8000 2461 0000 0001 0001 0000 0001 0001
+  "1"
+    elements: [0046.00.00]
+    key: 0047 0000 0001 0000 0001
+  compare("\u00E1", "a\u0301") = =
+  compare("\u00E1", "\uFB01") = <
+  compare("\u00E1", "fi") = <
+  compare("\u00E1", "\u2460") = <
+  compare("\u00E1", "1") = >
+  compare("a\u0301", "\uFB01") = <
+  compare("a\u0301", "fi") = <
+  compare("a\u0301", "\u2460") = <
+  compare("a\u0301", "1") = >
+  compare("\uFB01", "fi") = >
+  compare("\uFB01", "\u2460") = >
+  compare("\uFB01", "1") = >
+  compare("fi", "\u2460") = <
+  compare("fi", "1") = >
+  compare("\u2460", "1") = >
+
+## E13c
+locale=root strength=TERTIARY decomposition=FULL_DECOMPOSITION
+  "\u00E1"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001
+  "a\u0301"
+    elements: [0052.00.00][0000.13.00]
+    key: 0053 0000 0001 0089 0000 0001
+  "\uFB01"
+    elements: [0058.00.00][005B.00.00]
+    key: 0059 005c 0000 0001 0001 0000 0001 0001
+  "fi"
+    elements: [0058.00.00][005B.00.00]
+    key: 0059 005c 0000 0001 0001 0000 0001 0001
+  "\u2460"
+    elements: [0046.00.00]
+    key: 0047 0000 0001 0000 0001
+  "1"
+    elements: [0046.00.00]
+    key: 0047 0000 0001 0000 0001
+  "\u00BD"
+    elements: [0046.00.00][7FFF.00.00][2044.00.00][0047.00.00]
+    key: 0047 8000 2045 0048 0000 0001 0001 0001 0001 0000 0001 0001 0001 0001
+  "1\u20442"
+    elements: [0046.00.00][7FFF.00.00][2044.00.00][0047.00.00]
+    key: 0047 8000 2045 0048 0000 0001 0001 0001 0001 0000 0001 0001 0001 0001
+  compare("\u00E1", "a\u0301") = =
+  compare("\u00E1", "\uFB01") = <
+  compare("\u00E1", "fi") = <
+  compare("\u00E1", "\u2460") = >
+  compare("\u00E1", "1") = >
+  compare("\u00E1", "\u00BD") = >
+  compare("\u00E1", "1\u20442") = >
+  compare("a\u0301", "\uFB01") = <
+  compare("a\u0301", "fi") = <
+  compare("a\u0301", "\u2460") = >
+  compare("a\u0301", "1") = >
+  compare("a\u0301", "\u00BD") = >
+  compare("a\u0301", "1\u20442") = >
+  compare("\uFB01", "fi") = =
+  compare("\uFB01", "\u2460") = >
+  compare("\uFB01", "1") = >
+  compare("\uFB01", "\u00BD") = >
+  compare("\uFB01", "1\u20442") = >
+  compare("fi", "\u2460") = >
+  compare("fi", "1") = >
+  compare("fi", "\u00BD") = >
+  compare("fi", "1\u20442") = >
+  compare("\u2460", "1") = =
+  compare("\u2460", "\u00BD") = <
+  compare("\u2460", "1\u20442") = <
+  compare("1", "\u00BD") = <
+  compare("1", "1\u20442") = <
+  compare("\u00BD", "1\u20442") = =
+
+## E14 Hangul syllables decompose under CANONICAL; not under NO
+locale=ko strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\uAC00"
+    elements: [0436.00.00]
+    key: 0437 0000 0001 0000 0001
+  "\u1100\u1161"
+    elements: [7FFF.00.00][1100.00.00][7FFF.00.00][1161.00.00]
+    key: 8000 1101 8000 1162 0000 0001 0001 0001 0001 0000 0001 0001 0001 0001
+  "\uAC01"
+    elements: [0437.00.00]
+    key: 0438 0000 0001 0000 0001
+  compare("\uAC00", "\u1100\u1161") = <
+  compare("\uAC00", "\uAC01") = <
+  compare("\u1100\u1161", "\uAC01") = >
+
+## E14b
+locale=ko strength=TERTIARY decomposition=CANONICAL_DECOMPOSITION
+  "\uAC00"
+    elements: [7FFF.00.00][1100.00.00][7FFF.00.00][1161.00.00]
+    key: 8000 1101 8000 1162 0000 0001 0001 0001 0001 0000 0001 0001 0001 0001
+  "\u1100\u1161"
+    elements: [7FFF.00.00][1100.00.00][7FFF.00.00][1161.00.00]
+    key: 8000 1101 8000 1162 0000 0001 0001 0001 0001 0000 0001 0001 0001 0001
+  "\uAC01"
+    elements: [7FFF.00.00][1100.00.00][7FFF.00.00][1161.00.00][7FFF.00.00][11A8.00.00]
+    key: 8000 1101 8000 1162 8000 11a9 0000 0001 0001 0001 0001 0001 0001 0000 0001 0001 0001 0001 0001 0001
+  compare("\uAC00", "\u1100\u1161") = =
+  compare("\uAC00", "\uAC01") = <
+  compare("\u1100\u1161", "\uAC01") = <
+
+## E15 Canonical ordering of combining marks under decomposition
+locale=root strength=TERTIARY decomposition=CANONICAL_DECOMPOSITION
+  "a\u0327\u0301"
+    elements: [0052.00.00][0000.20.00][0000.13.00]
+    key: 0053 0000 0001 0096 0089 0000 0001
+  "a\u0301\u0327"
+    elements: [0052.00.00][0000.20.00][0000.13.00]
+    key: 0053 0000 0001 0096 0089 0000 0001
+  "\u1E09"
+    elements: [0054.00.00][0000.20.00][0000.13.00]
+    key: 0055 0000 0001 0096 0089 0000 0001
+  "\u00E7\u0301"
+    elements: [0054.00.00][0000.20.00][0000.13.00]
+    key: 0055 0000 0001 0096 0089 0000 0001
+  compare("a\u0327\u0301", "a\u0301\u0327") = =
+  compare("a\u0327\u0301", "\u1E09") = <
+  compare("a\u0327\u0301", "\u00E7\u0301") = <
+  compare("a\u0301\u0327", "\u1E09") = <
+  compare("a\u0301\u0327", "\u00E7\u0301") = <
+  compare("\u1E09", "\u00E7\u0301") = =
+
+## E16 Punctuation and space: primary-ignorable with a secondary in root
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "a-b"
+    elements: [0052.00.00][0000.6D.01][0053.00.00]
+    key: 0053 0054 0000 0001 00e3 0001 0000 0001 0003 0001
+  "ab"
+    elements: [0052.00.00][0053.00.00]
+    key: 0053 0054 0000 0001 0001 0000 0001 0001
+  "a\u0020b"
+    elements: [0052.00.00][0000.01.00][0053.00.00]
+    key: 0053 0054 0000 0001 0077 0001 0000 0001 0001
+  "a_b"
+    elements: [0052.00.00][0001.00.00][0053.00.00]
+    key: 0053 0002 0054 0000 0001 0001 0001 0000 0001 0001 0001
+  "co-op"
+    elements: [0054.00.00][0061.00.00][0000.6D.01][0061.00.00][0062.00.00]
+    key: 0055 0062 0062 0063 0000 0001 0001 00e3 0001 0001 0000 0001 0001 0003 0001 0001
+  "coop"
+    elements: [0054.00.00][0061.00.00][0061.00.00][0062.00.00]
+    key: 0055 0062 0062 0063 0000 0001 0001 0001 0001 0000 0001 0001 0001 0001
+  "co\u0020op"
+    elements: [0054.00.00][0061.00.00][0000.01.00][0061.00.00][0062.00.00]
+    key: 0055 0062 0062 0063 0000 0001 0001 0077 0001 0001 0000 0001 0001 0001 0001
+  compare("a-b", "ab") = >
+  compare("a-b", "a\u0020b") = >
+  compare("a-b", "a_b") = >
+  compare("a-b", "co-op") = <
+  compare("a-b", "coop") = <
+  compare("a-b", "co\u0020op") = <
+  compare("ab", "a\u0020b") = <
+  compare("ab", "a_b") = >
+  compare("ab", "co-op") = <
+  compare("ab", "coop") = <
+  compare("ab", "co\u0020op") = <
+  compare("a\u0020b", "a_b") = >
+  compare("a\u0020b", "co-op") = <
+  compare("a\u0020b", "coop") = <
+  compare("a\u0020b", "co\u0020op") = <
+  compare("a_b", "co-op") = <
+  compare("a_b", "coop") = <
+  compare("a_b", "co\u0020op") = <
+  compare("co-op", "coop") = >
+  compare("co-op", "co\u0020op") = >
+  compare("coop", "co\u0020op") = <
+
+## E17 Spaces and controls
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\u0009"
+    elements: [0000.0F.00]
+    key: 0000 0085 0000
+  "\u0020"
+    elements: [0000.01.00]
+    key: 0000 0077 0000
+  "\u00A0"
+    elements: [0000.02.00]
+    key: 0000 0078 0000
+  "a\u0009b"
+    elements: [0052.00.00][0000.0F.00][0053.00.00]
+    key: 0053 0054 0000 0001 0085 0001 0000 0001 0001
+  "a\u0020b"
+    elements: [0052.00.00][0000.01.00][0053.00.00]
+    key: 0053 0054 0000 0001 0077 0001 0000 0001 0001
+  compare("\u0009", "\u0020") = >
+  compare("\u0009", "\u00A0") = >
+  compare("\u0009", "a\u0009b") = <
+  compare("\u0009", "a\u0020b") = <
+  compare("\u0020", "\u00A0") = <
+  compare("\u0020", "a\u0009b") = <
+  compare("\u0020", "a\u0020b") = <
+  compare("\u00A0", "a\u0009b") = <
+  compare("\u00A0", "a\u0020b") = <
+  compare("a\u0009b", "a\u0020b") = >
+
+## E18 Empty string against ignorables
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  ""
+    elements: 
+    key: 0000 0000
+  "\u0000"
+    elements: [0000.00.00]
+    key: 0000 0000
+  "\u0301"
+    elements: [0000.13.00]
+    key: 0000 0089 0000
+  "\u0653"
+    elements: [7FFF.00.00][0653.00.00]
+    key: 8000 0654 0000 0001 0001 0000 0001 0001
+  compare("", "\u0000") = =
+  compare("", "\u0301") = <
+  compare("", "\u0653") = <
+  compare("\u0000", "\u0301") = <
+  compare("\u0000", "\u0653") = <
+  compare("\u0301", "\u0653") = <
+
+## E19 Primary difference late beats secondary difference early
+locale=root strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\u00E1a"
+    elements: [0052.00.00][0000.13.00][0052.00.00]
+    key: 0053 0053 0000 0001 0089 0001 0000 0001 0001
+  "ab"
+    elements: [0052.00.00][0053.00.00]
+    key: 0053 0054 0000 0001 0001 0000 0001 0001
+  "\u00E1b"
+    elements: [0052.00.00][0000.13.00][0053.00.00]
+    key: 0053 0054 0000 0001 0089 0001 0000 0001 0001
+  compare("\u00E1a", "ab") = <
+  compare("\u00E1a", "\u00E1b") = <
+  compare("ab", "\u00E1b") = <
+
+## E20 Completely ignorable against an accent: counts as secondary 0
+locale=hr strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\u0475\u030F\u030C"
+    elements: [7FFF.00.00][0475.00.00][0000.25.00][0000.00.00]
+    key: 8000 0476 0000 0001 0001 0099 0000 0001 0001
+  "\u0475\u030C\u030F"
+    elements: [7FFF.00.00][0475.00.00][0000.00.00][0000.25.00]
+    key: 8000 0476 0000 0001 0001 0099 0000 0001 0001
+  compare("\u0475\u030F\u030C", "\u0475\u030C\u030F") = >
+
+## E20b
+locale=ja strength=TERTIARY decomposition=NO_DECOMPOSITION
+  "\u304F\u3099\u0000E"
+    elements: [0071.00.00][0000.5C.00][0000.00.00][0054.00.01]
+    key: 0072 0055 0000 0001 00d1 0001 0000 0001 0002
+  "\u304F\u0000\u3099E"
+    elements: [0071.00.00][0000.00.00][0000.5C.00][0054.00.01]
+    key: 0072 0055 0000 0001 00d1 0001 0000 0001 0002
+  compare("\u304F\u3099\u0000E", "\u304F\u0000\u3099E") = >
+
