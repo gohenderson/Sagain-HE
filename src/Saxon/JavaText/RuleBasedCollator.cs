@@ -105,6 +105,11 @@ internal sealed class RuleBasedCollator : IComparer<string>
 
     internal RBCollationTables Tables { get; }
 
+#if NET
+    /// <summary>Spike: the table-driven engine that answers instead, if any.</summary>
+    internal DataCollation.Engine? DataEngine { get; init; }
+#endif
+
     /// <summary>An iterator over a string's collation elements.</summary>
     public CollationElementIterator GetCollationElementIterator(string source) => new(source, this);
 
@@ -122,6 +127,12 @@ internal sealed class RuleBasedCollator : IComparer<string>
         {
             throw new ArgumentNullException(nameof(target));
         }
+#if NET
+        if (DataEngine is not null)
+        {
+            return DataEngine.Compare(source, target, DataCollation.Settings.FromJdk(Strength, Decomposition));
+        }
+#endif
 
         // The basic algorithm here is that we use CollationElementIterators
         // to step through both the source and target strings.  We compare each
@@ -390,6 +401,18 @@ internal sealed class RuleBasedCollator : IComparer<string>
         {
             throw new ArgumentNullException(nameof(source));
         }
+#if NET
+        if (DataEngine is not null)
+        {
+            var k = DataEngine.JdkKey(source, DataCollation.Settings.FromJdk(Strength, Decomposition));
+            var chars = new char[k.Length / 2];
+            for (var i = 0; i < chars.Length; i++)
+            {
+                chars[i] = (char)((k[2 * i] << 8) | k[2 * i + 1]);
+            }
+            return new string(chars);
+        }
+#endif
 
         // The basic algorithm here is to find all of the collation elements for each
         // character in the source string, convert them to a char representation,

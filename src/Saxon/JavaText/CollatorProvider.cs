@@ -152,6 +152,42 @@ internal static class CollatorProvider
                 return new RBCollationTables(root);
             }
         });
+#if NET
+        return new RuleBasedCollator(tables, Collator.NoDecomposition) { DataEngine = DataEngineFor(tables.Rules) };
+#else
         return new RuleBasedCollator(tables, Collator.NoDecomposition);
+#endif
     }
+#if NET
+
+    // Spike (spike/data-driven-collation): with SAGAIN_DATA_COLLATION naming a folder of exported
+    // tables, comparisons and keys come from the table-driven engine instead of the port.
+    private static readonly string? DataDir = Environment.GetEnvironmentVariable("SAGAIN_DATA_COLLATION");
+    private static readonly ConcurrentDictionary<string, DataCollation.Engine?> DataEngines = new(StringComparer.Ordinal);
+
+    private static DataCollation.Engine? DataEngineFor(string rules)
+    {
+        if (DataDir is null)
+        {
+            return null;
+        }
+        return DataEngines.GetOrAdd(rules, static r =>
+        {
+            if (!DataCollation.Normalizer.Loaded)
+            {
+                DataCollation.Normalizer.Load(Path.Combine(DataDir!, "..", "unicode", "ucd-norm.txt"));
+            }
+            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.Unicode.GetBytes(r))).ToLowerInvariant();
+            foreach (var line in File.ReadLines(Path.Combine(DataDir!, "jdk-rules.tsv")))
+            {
+                var tab = line.IndexOf('\t');
+                if (line.Substring(0, tab) == hash)
+                {
+                    return new DataCollation.Engine(DataCollation.Table.Load(Path.Combine(DataDir!, "jdk-" + line.Substring(tab + 1) + ".txt")));
+                }
+            }
+            throw new InvalidOperationException("No exported table for these rules: " + hash);
+        });
+    }
+#endif
 }

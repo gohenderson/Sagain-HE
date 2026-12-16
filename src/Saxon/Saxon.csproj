@@ -41,6 +41,9 @@
     <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/unicodeBlocks.xml" LogicalName="Saxon.Data.unicodeBlocks.xml" Link="Data/unicodeBlocks.xml" />
     <EmbeddedResource Include="../../java/src/main/resources/net/sf/saxon/data/profile.xsl" LogicalName="Saxon.Data.profile.xsl" Link="Data/profile.xsl" />
     <!-- Java's collation rules and Unicode normalization data (ARCHITECTURE.md, "java.text"). -->
+    <!-- Spike (spike/data-driven-collation): the table-driven engine, used only when
+         SAGAIN_DATA_COLLATION names a folder of tables (spikes/data-collation/README.md). -->
+    <Compile Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'" Include="../../spikes/data-collation/engine/Table.cs;../../spikes/data-collation/engine/Engine.cs;../../spikes/data-collation/engine/Normalizer.cs" Link="JavaText/DataDriven/%(Filename)%(Extension)" />
     <EmbeddedResource Include="JavaText/Data/collation-rules.txt" LogicalName="Saxon.Data.JavaText.collation-rules.txt" />
     <EmbeddedResource Include="JavaText/Data/normalization.txt" LogicalName="Saxon.Data.JavaText.normalization.txt" />
   </ItemGroup>
