@@ -213,7 +213,7 @@ public class SaplingReferenceTests
     [Fact]
     public void SaplingsBuildWhatTheJavaBuilds()
     {
-        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Sapling");
+        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Sapling");
         var got = RunAll(File.ReadAllLines(Path.Combine(dir, "SaplingReference.inputs.txt")));
         var expected = File.ReadAllLines(Path.Combine(dir, "SaplingReference.expected.txt"));
         Assert.Equal(expected.Length, got.Count);

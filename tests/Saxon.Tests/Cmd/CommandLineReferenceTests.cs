@@ -176,7 +176,7 @@ public class CommandLineReferenceTests
     [Fact]
     public void CommandsDoAsTheJavaDoes()
     {
-        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Cmd");
+        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Cmd");
         var got = RunAll(File.ReadAllLines(Path.Combine(dir, "CommandLineReference.inputs.txt")),
                          Path.Combine(dir, "CommandLineReference"));
         var expected = File.ReadAllLines(Path.Combine(dir, "CommandLineReference.expected.txt"));

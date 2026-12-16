@@ -18,7 +18,7 @@ namespace Sagain.Tests.Trans;
 
 public class SefReferenceTests
 {
-    private static string Dir => Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Trans");
+    private static string Dir => Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Trans");
 
     private static string Esc(string s) =>
         s.Replace("\\", "\\\\").Replace("\t", "\\t").Replace("\r", "\\r").Replace("\n", "\\n");

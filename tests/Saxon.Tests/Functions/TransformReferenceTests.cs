@@ -90,7 +90,7 @@ public class TransformReferenceTests
     [Fact]
     public void FnTransformAnswersAsTheJavaDoes()
     {
-        var dir = System.IO.Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Functions");
+        var dir = System.IO.Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Functions");
         var got = RunAll(File.ReadAllLines(System.IO.Path.Combine(dir, "TransformReference.inputs.txt")));
         var expected = File.ReadAllLines(System.IO.Path.Combine(dir, "TransformReference.expected.txt"));
         Assert.Equal(expected.Length, got.Count);

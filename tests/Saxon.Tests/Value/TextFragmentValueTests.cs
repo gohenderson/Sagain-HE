@@ -22,7 +22,7 @@ public class TextFragmentValueTests
     private readonly Configuration _config = new();
 
     private static string Reference(string name) =>
-        File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Value", "TextFragmentReference", name));
+        File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Value", "TextFragmentReference", name));
 
     private static string Id(INodeInfo node)
     {

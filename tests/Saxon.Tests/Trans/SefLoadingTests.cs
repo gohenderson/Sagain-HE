@@ -18,7 +18,7 @@ namespace Sagain.Tests.Trans;
 public class SefLoadingTests
 {
     private static string SefFile(string name) =>
-        File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Trans", "SefReference", name + ".sef"), Encoding.UTF8);
+        File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Trans", "SefReference", name + ".sef"), Encoding.UTF8);
 
     // The text of an SEF file without its checksum processing instructions.
     private static string Unsigned(string sef) => sef.Substring(0, sef.IndexOf("<?Σ", StringComparison.Ordinal));
@@ -122,7 +122,7 @@ public class SefLoadingTests
     {
         var processor = new Processor(false);
         var exec = processor.NewXsltCompiler().LoadExecutablePackage(
-            new Uri(Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Trans", "SefReference", "initial-template.sef")));
+            new Uri(Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Trans", "SefReference", "initial-template.sef")));
         var first = exec.Load30().CallTemplate(null).ToString();
         Assert.Equal(first, exec.Load30().CallTemplate(null).ToString());
         Assert.Contains("global hello", first, StringComparison.Ordinal);
@@ -133,7 +133,7 @@ public class SefLoadingTests
     {
         var processor = new Processor(false);
         var pack = processor.NewXsltCompiler().LoadLibraryPackage(
-            new Uri(Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Trans", "SefReference", "templates.sef")));
+            new Uri(Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Trans", "SefReference", "templates.sef")));
         Assert.NotNull(pack);
         Assert.NotNull(pack.Link());
     }

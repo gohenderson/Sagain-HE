@@ -44,7 +44,7 @@ public class TraceReferenceTests
         return d;
     }
 
-    private static string Dir => Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Trace");
+    private static string Dir => Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Trace");
 
     [Fact]
     public void TraceListenersDoAsTheJavaDoes()

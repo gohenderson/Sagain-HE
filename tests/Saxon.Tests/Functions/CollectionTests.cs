@@ -21,7 +21,7 @@ namespace Sagain.Tests.Functions;
 public class CollectionTests
 {
     private static readonly string BaseUri = new Uri(System.IO.Path.Combine(TestFiles.RepoRoot(),
-        "tests", "Sagain.Tests", "Functions", "FunctionReference", "x.xsl")).AbsoluteUri;
+        "tests", "Saxon.Tests", "Functions", "FunctionReference", "x.xsl")).AbsoluteUri;
 
     private static string Transform(Processor proc, string body, string strip = "") =>
         proc.NewXsltCompiler().Compile(new StreamSource(new StringReader(

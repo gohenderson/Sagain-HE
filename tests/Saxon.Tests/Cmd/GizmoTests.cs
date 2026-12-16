@@ -22,7 +22,7 @@ public sealed class GizmoTests : IDisposable
     public void Dispose() => Directory.Delete(_dir, true);
 
     private static string Reference(string name) =>
-        File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Cmd", "GizmoReference", name));
+        File.ReadAllText(Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Cmd", "GizmoReference", name));
 
     private static string Lines(string text) => text.Replace("\r\n", "\n");
 

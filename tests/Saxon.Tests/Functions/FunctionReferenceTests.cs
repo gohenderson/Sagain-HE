@@ -97,7 +97,7 @@ public class FunctionReferenceTests
     [Fact]
     public void FunctionsAnswerAsTheJavaDoes()
     {
-        var dir = System.IO.Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Functions");
+        var dir = System.IO.Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Functions");
         var got = RunAll(File.ReadAllLines(System.IO.Path.Combine(dir, "FunctionReference.inputs.txt")), dir);
         var expected = File.ReadAllLines(System.IO.Path.Combine(dir, "FunctionReference.expected.txt"));
         Assert.Equal(expected.Length, got.Count);

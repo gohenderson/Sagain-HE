@@ -1,6 +1,6 @@
 // New in the port: the command line of the QT3 test driver (TESTING.md, "Conformance").
 //
-//   Sagain.Qt3 <qt3tests folder> [test set or prefix*] ... [--xquery] [--failures] [--summary <file>]
+//   Saxon.Qt3 <qt3tests folder> [test set or prefix*] ... [--xquery] [--failures] [--summary <file>]
 //             [--expected-failures <file>] [--write-failures <file>] [--timeout <seconds>] [--in-process]
 //
 // Runs the XPath 3.1 test cases (with --xquery, the XQuery 3.1 ones) of the named test sets (all
@@ -18,7 +18,7 @@ using Sagain.Conformance;
 using Sagain.Qt3;
 
 return ConformanceRunner.Run(args, new DriverInfo(
-    Program: "Sagain.Qt3",
+    Program: "Saxon.Qt3",
     SuiteHint: "The folder must hold QT3's catalog.xml (https://github.com/w3c/qt3tests).",
     Flags: ["--xquery"],
     Title: flags => flags.Contains("--xquery") ? "QT3 (XQuery 3.1)" : "QT3 (XPath 3.1)",

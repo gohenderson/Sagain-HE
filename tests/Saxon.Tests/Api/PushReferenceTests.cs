@@ -115,7 +115,7 @@ public class PushReferenceTests
     [Fact]
     public void PushBuildsWhatTheJavaBuilds()
     {
-        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Sagain.Tests", "Api");
+        var dir = Path.Combine(TestFiles.RepoRoot(), "tests", "Saxon.Tests", "Api");
         var got = RunAll(File.ReadAllLines(Path.Combine(dir, "PushReference.inputs.txt")));
         var expected = File.ReadAllLines(Path.Combine(dir, "PushReference.expected.txt"));
         Assert.Equal(expected.Length, got.Count);
