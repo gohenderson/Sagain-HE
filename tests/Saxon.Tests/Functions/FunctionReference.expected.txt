@@ -110,6 +110,16 @@ coll.zipDescriptor: "p.xml"\n207\n12\n925296660\n8\n200\n"q.txt"\n6\n8\n28638023
 coll.zipDescriptorUris: jar:DIR/coll/dd.zip!/p.xml
 coll.jarNoEntry: !SaxonApiException Unable to get input stream for JAR/ZIP file connection: jar:DIR/coll/z.zip!/
 coll.jarEntry: 
+coll.jarNested: "jar:DIR/coll/n.zip!/inner.zip!/i.xml=<i>inner inner inner inner inner inner i"\n"""inner text\n"""
+coll.jarNestedUris: jar:DIR/coll/n.zip!/inner.zip!/i.xml
+coll.jarNestedStored: "jar:DIR/coll/n.zip!/stored.zip!/i.xml"\n"""inner text\n"""
+coll.jarNestedMissing: !SaxonApiException Unable to get input stream for JAR/ZIP file connection: jar:DIR/coll/n.zip!/nope.zip
+coll.zip64: "x.xml"\n187\n17\n3906134403\n8\nxs:dateTime("2024-05-06T07:08:10Z")\n180\n"y.txt"\n13\n13\n288954966\n0\nxs:dateTime("2024-05-06T07:08:10Z")\n13
+coll.zip64Uris: jar:DIR/coll/z64.zip!/x.xml
+coll.zipBadCrc: !SaxonApiException java.util.zip.ZipException: invalid entry CRC (expected 0x12345678 but got 0x263acb9f)
+coll.zipBadCrcUris: !SaxonApiException Unable to extract entry in JAR/ZIP file: DIR/coll/badcrc.zip
+coll.zipBadCrcDeflated: !SaxonApiException java.util.zip.ZipException: invalid entry CRC (expected 0x12345678 but got 0x263acb9f)
+coll.zipBadCrcSkipped: !SaxonApiException java.util.zip.ZipException: invalid entry CRC (expected 0x12345678 but got 0x263acb9f)
 coll.notZip: !FODC0002 The file or directory DIR/coll/d/a.zip does not exist
 coll.sameTwice: 2
 coll.properties: true
