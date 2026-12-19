@@ -18,6 +18,9 @@ java/target/
 # Peppol validation artefacts tools/fetch-peppol.sh downloads
 .peppol/
 
+# Unicode Character Database files tools/unicode/fetch-ucd.sh downloads
+.ucd/
+
 # Python bytecode (tools/port-report)
 __pycache__/
 # Benchmarks: the generated inputs and BenchmarkDotNet's output (bench/README.md)

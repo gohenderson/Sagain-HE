@@ -136,19 +136,26 @@ argument, so it takes a minute or so. The trace commands use it too. SefReferenc
 files (exported packages) that the port's loader is tested on into the folder given as its
 second argument, with Saxon-HE's own export code.
 
-### Java's collation and normalization data
+### Java's collation rules and the Unicode normalization data
 
 The library carries the JDK's collation rules and Unicode normalization data
-(`src/Saxon/JavaText/Data/`; ARCHITECTURE.md, "`java.text`"). They are read out of a JDK 21 by
-`tools/reference/JavaTextData.java`, and CI checks the committed files are what it writes. To
-write them again (only a different Java version would change them):
+(`src/Saxon/JavaText/Data/`; ARCHITECTURE.md, "`java.text`"). CI checks that both committed
+files are what their generators write.
+
+`collation-rules.txt` is read out of a JDK 21 by `tools/reference/JavaTextData.java` (only a
+different Java version would change it):
 
 ```bash
-java --add-exports java.base/jdk.internal.icu.lang=ALL-UNNAMED \
-     --add-exports java.base/jdk.internal.icu.impl=ALL-UNNAMED \
-     --add-exports java.base/jdk.internal.icu.text=ALL-UNNAMED \
-     --add-exports java.base/sun.text=ALL-UNNAMED \
-     tools/reference/JavaTextData.java src/Saxon/JavaText/Data
+java tools/reference/JavaTextData.java src/Saxon/JavaText/Data
+```
+
+`normalization.txt` is derived from the Unicode Character Database 15.0.0 (Java 21's Unicode
+version) by `tools/unicode/normalization-data.py`, which needs only Python's standard library.
+`tools/unicode/fetch-ucd.sh` downloads the two files it reads from unicode.org into `.ucd/`
+(git-ignored) and prints the directory:
+
+```bash
+python3 tools/unicode/normalization-data.py "$(tools/unicode/fetch-ucd.sh)"
 ```
 
 Then regenerate `JavaTextReference.expected.txt` (above) with the same JDK.

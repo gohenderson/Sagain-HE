@@ -707,6 +707,10 @@ s ?\u00EB
 s E\u00F1\u00E5\u0302e3"
 s \u0300\u0020,\u03B1bz\u00BD\u030A
 s \u017Ec\u00EA\u00FF
+s \uD806\uDD38
+s \uD806\uDD35\uD806\uDD30
+s \uD805\uDDBA
+s \uD805\uDDB8\uD805\uDDAF
 n 
 n a
 n A
@@ -830,6 +834,7 @@ r <\u0020\u00C5\u0020<\u0020\u212B\u0020<\u0020a\u030A
 r <\u0020a\u0020<\u0020\u0344\u0020<\u0020\u037E\u0020<\u0020\u226E
 r <\u0020a\u0020<\u0020b\u0020/\u0020cd\u0020<\u0020c\u0020<\u0020d
 r <a<b;c,d=e&a<<f
+r <a<\uD806\uDD35<\uD806\uDD30<\uD805\uDDB8<\uD805\uDDAF
 u http://www.w3.org/2013/collation/UCA
 u http://www.w3.org/2013/collation/UCA?lang=en
 u http://www.w3.org/2013/collation/UCA?lang=en;strength=primary

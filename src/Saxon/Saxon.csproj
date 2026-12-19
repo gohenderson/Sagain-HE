@@ -18,6 +18,7 @@
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <None Include="JavaText/LICENSE-OpenJDK.txt" Pack="true" PackagePath="/" />
+    <None Include="JavaText/LICENSE-Unicode.txt" Pack="true" PackagePath="/" />
     <!-- Only Sagain.Api and the types its signatures use are public (ARCHITECTURE.md, "Public
          API"). The tests, the conformance drivers (which run the suites through the engine, as
          Saxonica's Java drivers do) and the command line tool see the rest. -->

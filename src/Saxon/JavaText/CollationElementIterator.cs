@@ -57,7 +57,7 @@ internal sealed class CollationElementIterator
     private readonly StringBuilder _key = new(5);
     private readonly RBCollationTables _ordering;
     private readonly RuleBasedCollator _owner;
-    private readonly NormalizerBase? _text;
+    private readonly DecomposedText? _text;
     private int[]? _buffer;
     private int _expIndex;
     private int _swapOrder;
@@ -68,7 +68,7 @@ internal sealed class CollationElementIterator
         _ordering = owner.Tables;
         if (sourceText.Length != 0)
         {
-            _text = new NormalizerBase(sourceText, owner.Decomposition);
+            _text = new DecomposedText(sourceText, owner.Decomposition);
         }
     }
 
@@ -124,7 +124,7 @@ internal sealed class CollationElementIterator
         var ch = _text.Next();
 
         // are we at the end of Normalizer's text?
-        if (ch == NormalizerBase.Done)
+        if (ch == DecomposedText.Done)
         {
             return NullOrder;
         }
@@ -158,7 +158,7 @@ internal sealed class CollationElementIterator
                     value = _buffer[0];
                     _expIndex = 1;
                 }
-                else if (consonant != NormalizerBase.Done)
+                else if (consonant != DecomposedText.Done)
                 {
                     _text.Previous();
                 }
@@ -172,7 +172,7 @@ internal sealed class CollationElementIterator
                     value = _buffer[0];
                     _expIndex = 1;
                 }
-                else if (consonant != NormalizerBase.Done)
+                else if (consonant != DecomposedText.Done)
                 {
                     _text.Previous();
                 }
@@ -352,7 +352,7 @@ internal sealed class CollationElementIterator
         tempText.Previous();
         _key.Length = 0;
         var c = tempText.Next();
-        while (maxLength > 0 && c != NormalizerBase.Done)
+        while (maxLength > 0 && c != DecomposedText.Done)
         {
             if (c >= 0x10000)
             {

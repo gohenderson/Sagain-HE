@@ -188,7 +188,7 @@ internal sealed class RBCollationTables
             // a base character and one or more combining characters (such as accents).
             // When there are multiple combining characters attached to a base character,
             // the combining characters must be in their canonical order
-            pattern = RuleDecomposer.CanonicalDecomposeWithSingleQuotation(pattern);
+            pattern = RuleNormalizer.Decompose(pattern);
 
             // Build the merged collation entries
             // Since rules can be specified in any order in the string
@@ -262,6 +262,13 @@ internal sealed class RBCollationTables
             // Iterate through all of the pre-composed characters in Unicode
             foreach (var c in JavaNormalizer.ComposedChars)
             {
+                // The Java's list of them (sun.text.ComposedCharIter) leaves these ranges out to
+                // start up faster, on the grounds that nothing in them decomposes. One character
+                // now does (U+11938, new in Unicode 13), so it gets no entry here, as in the Java.
+                if (c is (>= 0x30FF and < 0xF900) or (>= 0x115BC and < 0x1D15E) or (>= 0x1D1C1 and < 0x2F800) or >= 0x2FA1E)
+                {
+                    continue;
+                }
                 if (GetCharOrder(c) == Unmapped)
                 {
                     // We don't already have an ordering for this pre-composed character.

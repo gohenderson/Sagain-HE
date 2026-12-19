@@ -140,7 +140,7 @@ so the expected answers are always the Java's own.
   against it; `IntSetTests` covers the bug fixes in the integer sets and the engine.
 - Java's collator and normalizer (`Sagain.JavaText`, and the collations built on it):
   `tools/reference/JavaTextReference.java`, with
-  `tests/Saxon.Tests/JavaText/JavaTextReference.inputs.txt` (about 700 strings, 63 locales, 31
+  `tests/Saxon.Tests/JavaText/JavaTextReference.inputs.txt` (about 700 strings, 63 locales, 32
   rule sets and 81 collation URIs) and `JavaTextReference.expected.txt` (what Java 21 gives:
   the four normalization forms of every code point, hashed by block, and of each string;
   comparisons and collation keys under each locale, strength, decomposition and rule set, with

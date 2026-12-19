@@ -1699,22 +1699,39 @@ Saxon's answers depend on and .NET has no equal of. It is not Saxon code, so the
   rules (the root rules and those of each locale that has some, from
   `sun.text.resources.CollationData` and its bundles) are the embedded resource
   `Data/collation-rules.txt`.
-- **The normalizer.** `JavaNormalizer` is NFC, NFD, NFKC and NFKD over the JDK's own Unicode
-  data (Unicode 15.0 in Java 21), the embedded resource `Data/normalization.txt`. It is written
-  for the port from the Unicode standard's algorithm (UAX #15), not ported from the JDK's
-  ICU4J-derived code, and checked against `java.text.Normalizer` for every code point.
+- **The normalizer.** `JavaNormalizer` is NFC, NFD, NFKC and NFKD over the Unicode data of
+  Java 21's Unicode version (15.0), the embedded resource `Data/normalization.txt`. It is
+  written for the port from the Unicode standard's algorithm (UAX #15), not ported from the
+  JDK's ICU4J-derived code, and checked against `java.text.Normalizer` for every code point.
   `normalize-unicode()`, the serializer's `normalization-form`, the URI escaping of HTML and
   XHTML output and `JavaUri` use it instead of `string.Normalize`, whose Unicode version is the
   platform's and which doesn't normalize at all in invariant-globalization mode.
-  `NormalizerBase` and `RuleDecomposer` are the two pieces of the JDK's code the collator
-  needs with it.
-- **The data is generated, not written.** `tools/reference/JavaTextData.java` reads both
-  resources out of a JDK 21 (BUILDING.md, "Java's collation and normalization data"); CI runs
-  it and fails if the committed files differ.
-- **Licence.** The OpenJDK-derived files and the two data files are under the GNU General
-  Public License version 2 with the Classpath exception, not the MPL; each keeps Oracle's
-  header, and `src/Saxon/JavaText/LICENSE-OpenJDK.txt` is the licence. The Classpath exception
-  lets the library be used from code under any licence. README.md ("License") says so.
+- **What the collator needs of the normalizer** is written for the port over `JavaNormalizer`
+  too, not ported from the JDK (it was at first, from `NormalizerBase` and `NormalizerImpl`):
+  `DecomposedText` is the text a `CollationElementIterator` reads, decomposed a piece at a
+  time, with offsets counted in whole pieces as Java's are; `RuleNormalizer` decomposes the
+  precomposed characters in collation rules the way Java does before it builds its tables,
+  which is not quite NFD (its remarks say how), including the stepping that makes Java fail on
+  some rules with characters outside the BMP.
+- **The data is generated, not written.** `Data/collation-rules.txt` is read out of a JDK 21 by
+  `tools/reference/JavaTextData.java`. `Data/normalization.txt` is derived from the Unicode
+  Character Database 15.0.0 (`UnicodeData.txt` and `DerivedNormalizationProps.txt`) by
+  `tools/unicode/normalization-data.py`: combining classes, full decompositions, primary
+  composites, and the characters with no normalization boundary before them (those whose
+  decomposition starts with a combining mark). It has the same records as the data first taken
+  from the JDK's own tables, line for line, and `JavaTextReference` checks that Java
+  normalizes every code point as it says. CI runs both generators and fails if a committed
+  file differs (BUILDING.md, "Java's collation rules and the Unicode normalization data").
+- **Licence.** The OpenJDK-derived files are the eight collator files named above
+  (`RuleBasedCollator.cs`, `RBCollationTables.cs`, `MergeCollation.cs`, `PatternEntry.cs`,
+  `EntryPair.cs`, `CollationElementIterator.cs`, `UCompactIntArray.cs`, `CollatorProvider.cs`)
+  and `Data/collation-rules.txt`. They are under the GNU General Public License version 2
+  with the Classpath exception, not the MPL; each source file keeps Oracle's header, and
+  `src/Saxon/JavaText/LICENSE-OpenJDK.txt` is the licence. The Classpath exception lets the
+  library be used from code under any licence. `Data/normalization.txt` is derived from the
+  Unicode Character Database and is under the Unicode License
+  (`src/Saxon/JavaText/LICENSE-Unicode.txt`). `JavaNormalizer.cs`, `DecomposedText.cs` and
+  `RuleNormalizer.cs` are the port's own, under the MPL. README.md ("License") says so.
 - **What isn't ported.** `CollationElementIterator.previous()` and `getMaxExpansion()`, which
   Saxon doesn't call; `Collator`'s other subclasses and its service providers; locale
   extensions. Locales are looked up as the JDK's provider does for Saxon's `new
@@ -1722,13 +1739,16 @@ Saxon's answers depend on and .NET has no equal of. It is not Saxon code, so the
   Java's old codes (`iw`, `in`, `ji`) for `he`, `id` and `yi`.
 - **Java's quirks are kept**, since they decide the order: `UCompactIntArray`'s plane mask,
   the reversal of surrogate pairs in French secondary ordering, the collator made from rules
-  decomposing by default where one made for a locale doesn't.
+  decomposing by default where one made for a locale doesn't. The table builder's list
+  of precomposed characters leaves out the ranges Java's `sun.text.ComposedCharIter` skips
+  (U+30FF to U+F8FF, U+115BC to U+1D15D, U+1D1C1 to U+2F7FF), which hold one such character
+  since Unicode 13, U+11938; no answer has been found to depend on it.
 
 Checked against the Java: `JavaTextReference` (`tools/reference/JavaTextReference.java`,
 `tests/Saxon.Tests/JavaText/`) has some 11,000 answers from Java 21: all four normalization
 forms of every code point in planes 0 to 2 and 14 (hashed by block) and of test strings;
 comparisons and collation keys of some 700 strings under 63 locales at each strength and
-decomposition; 31 rule sets, with the messages of the invalid ones; 81 Saxon and UCA collation
+decomposition; 32 rule sets, with the messages of the invalid ones; 81 Saxon and UCA collation
 URIs; and `contains`, `starts-with`, `ends-with`, `substring-before` and `substring-after`
 under them. The .NET tests are also run in invariant-globalization mode in CI.
 

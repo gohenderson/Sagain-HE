@@ -11,8 +11,8 @@ namespace Sagain.JavaText;
 
 /// <summary>
 /// Unicode normalization as Java's <c>java.text.Normalizer</c> does it, from the port's own copy
-/// of the Unicode data of the JDK the Java reference runs on (<c>Data/normalization.txt</c>,
-/// written by <c>tools/reference/JavaTextData.java</c>). .NET's
+/// of the Unicode data of Java 21's Unicode version (<c>Data/normalization.txt</c>, derived from
+/// the Unicode Character Database 15.0.0 by <c>tools/unicode/normalization-data.py</c>). .NET's
 /// <see cref="string.Normalize(NormalizationForm)"/> isn't used: its Unicode version is the host's
 /// (ICU's, or Windows'), and in .NET's invariant-globalization mode it returns non-ASCII strings
 /// unchanged.
@@ -86,20 +86,13 @@ internal static class JavaNormalizer
                         }
                         break;
                     }
-                case "I":
-                    {
-                        var chars = new int[f.Length - 1];
-                        for (var i = 1; i < f.Length; i++)
-                        {
-                            chars[i - 1] = Hex(f[i]);
-                        }
-                        t.ComposedChars = chars;
-                        break;
-                    }
                 default:
                     throw new InvalidOperationException("Bad normalization data: " + line);
             }
         }
+        t.ComposedChars = new int[t.Canonical.Count];
+        t.Canonical.Keys.CopyTo(t.ComposedChars, 0);
+        Array.Sort(t.ComposedChars);
         return t;
     }
 
@@ -166,8 +159,7 @@ internal static class JavaNormalizer
         c >= 0xC0 && Data.Value.Canonical.TryGetValue(c, out var d) ? d : null;
 
     /// <summary>
-    /// The characters with canonical decompositions that Java's collation table builder looks
-    /// at (<c>sun.text.ComposedCharIter</c>), in its order.
+    /// The characters with canonical decompositions, Hangul syllables apart, in code point order.
     /// </summary>
     public static IReadOnlyList<int> ComposedChars => Data.Value.ComposedChars;
 
