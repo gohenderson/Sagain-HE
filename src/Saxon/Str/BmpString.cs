@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon.Serialize.CharCode;
+using Sagain.Serialize.CharCode;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// A <see cref="UnicodeString"/> over a .NET string that holds only BMP characters (no

@@ -6,7 +6,7 @@
 
 using System.Linq;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>The process's environment variables (the Java's <c>System.getenv</c>).</summary>
 internal class StandardEnvironmentVariableResolver : IEnvironmentVariableResolver

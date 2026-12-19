@@ -6,10 +6,10 @@
 
 
 
-using Saxon.Api;
-using Saxon.Style;
+using Sagain.Api;
+using Sagain.Style;
 
-namespace Saxon.Trans.Packages;
+namespace Sagain.Trans.Packages;
 
 /// <summary>What an <c>xsl:use-package</c> asks for: a package name and the versions it accepts.</summary>
 internal sealed class UsePack

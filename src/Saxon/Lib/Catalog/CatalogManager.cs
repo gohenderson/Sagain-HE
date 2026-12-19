@@ -9,10 +9,10 @@
 
 using System.Linq;
 using System.Xml;
-using Saxon.Functions;
-using Saxon.Resource;
+using Sagain.Functions;
+using Sagain.Resource;
 
-namespace Saxon.Lib.Catalog;
+namespace Sagain.Lib.Catalog;
 
 /// <summary>
 /// Finds what XML catalogs map a URI, or an external identifier, to. The catalogs are the

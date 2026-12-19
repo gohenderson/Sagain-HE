@@ -6,13 +6,13 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Api;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Tree.Iter;
+namespace Sagain.Tree.Iter;
 
 /// <summary>
 /// An iterator over the lines of a text, as strings without their line endings (a line ends

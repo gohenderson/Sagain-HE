@@ -7,15 +7,15 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Api;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Type;
-using ParseOptions = Saxon.Lib.ParseOptions;
-using TreeModel = Saxon.Om.TreeModel;
+using Sagain.Api;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Type;
+using ParseOptions = Sagain.Lib.ParseOptions;
+using TreeModel = Sagain.Om.TreeModel;
 
-namespace Saxon.Tests;
+namespace Sagain.Tests;
 
 public class ParseOptionsTests
 {
@@ -169,7 +169,7 @@ public class ParseOptionsTests
         // As on the Java, with STRIP_WHITESPACE=all: dtd=4 schema=0 lineSet=true line=false,
         // an error reporter, and the configuration's stripping rule.
         var proc = new Processor();
-        proc.SetProperty(Saxon.Api.Feature.STRIP_WHITESPACE, "all");
+        proc.SetProperty(Sagain.Api.Feature.STRIP_WHITESPACE, "all");
         var o = new ParseOptions().ApplyDefaults(proc.Implementation);
         Assert.Equal(Validation.Skip, o.DtdValidationMode);
         Assert.Equal(Validation.Default, o.SchemaValidationMode);
@@ -234,7 +234,7 @@ public class ParseOptionsTests
         // As on the Java: with STRIP_WHITESPACE=all, <a> <b/> </a> has 1 child, or 3 with the
         // NONE policy.
         var proc = new Processor();
-        proc.SetProperty(Saxon.Api.Feature.STRIP_WHITESPACE, "all");
+        proc.SetProperty(Sagain.Api.Feature.STRIP_WHITESPACE, "all");
         var builder = proc.NewDocumentBuilder();
         var doc = builder.Build(new StringReader("<a> <b/> </a>"));
         Assert.Single(doc.Children().Single().Children());

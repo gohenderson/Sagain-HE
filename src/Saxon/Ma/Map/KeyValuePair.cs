@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Value;
 
-namespace Saxon.Ma.Map;
+namespace Sagain.Ma.Map;
 
 /// <summary>A key and the corresponding value held in a map.</summary>
 /// <remarks>A class rather than a record (the Java's is a record), which .NET Framework 4.8 can't compile; equal when the keys and values are.</remarks>

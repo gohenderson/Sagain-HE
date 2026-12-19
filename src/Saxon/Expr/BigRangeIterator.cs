@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Numerics;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// An iterator over a range of integers some of which don't fit in a <see cref="long"/>.

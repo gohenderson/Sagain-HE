@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Event;
-using Saxon.Expr.Accum;
-using Saxon.Ma.Trie;
-using Saxon.Om;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Expr.Accum;
+using Sagain.Ma.Trie;
+using Sagain.Om;
+using Sagain.Type;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// Options for parsing a source document: an immutable set, where each <c>With...</c> method

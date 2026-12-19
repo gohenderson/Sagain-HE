@@ -4,17 +4,17 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Trans.Rules;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Type;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Trans.Rules;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Type;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// An <c>xsl:apply-templates</c> instruction: applies the template rules of a mode to each item
@@ -295,11 +295,11 @@ internal class ApplyTemplates : Instruction, ITemplateCall, IComponentInvocation
         private readonly INodeInfo? _separator;
         private readonly XPathContextMajor _evaluationContext;
         private readonly Event.IOutputter _output;
-        private readonly Api.ILocation _locationId;
+        private readonly Sagain.Api.ILocation _locationId;
 
         public ApplyTemplatesPackage(ISequence selectedItems, Component.M targetMode, ParameterSet? parameters,
             ParameterSet? tunnelParams, INodeInfo? separator, Event.IOutputter output, XPathContextMajor context,
-            Api.ILocation locationId)
+            Sagain.Api.ILocation locationId)
         {
             _selectedItems = selectedItems;
             _targetMode = targetMode;

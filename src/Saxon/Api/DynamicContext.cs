@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
+using Sagain.Expr;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The dynamic context of an extension function call: its focus, and the processor.</summary>
 public class DynamicContext
@@ -35,7 +35,7 @@ public class DynamicContext
             {
                 return Implementation.GetLast();
             }
-            catch (Trans.XPathException e)
+            catch (Sagain.Trans.XPathException e)
             {
                 throw new SaxonApiException(e);
             }

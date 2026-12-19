@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Pattern;
-using Saxon.Pattern.QName;
+using Sagain.Expr;
+using Sagain.Pattern;
+using Sagain.Pattern.QName;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:catch</c> element, inside <c>xsl:try</c>.</summary>
 internal class XSLCatch : StyleElement

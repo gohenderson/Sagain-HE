@@ -5,17 +5,17 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The XSLT function <c>key()</c>: the nodes with a value of a key declared by <c>xsl:key</c>.</summary>
 /// <remarks>

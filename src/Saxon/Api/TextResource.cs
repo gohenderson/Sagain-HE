@@ -6,7 +6,7 @@
 
 using System.Text;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A resource that is text: a string, or a reader or stream to read it from. As a document it

@@ -7,7 +7,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Saxon.Serialize.Jcs;
+namespace Sagain.Serialize.Jcs;
 
 /// <summary>
 /// Writes a double as ECMAScript's <c>Number.prototype.toString()</c> does (ECMA-262,

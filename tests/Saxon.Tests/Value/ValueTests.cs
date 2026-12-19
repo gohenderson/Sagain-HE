@@ -1,18 +1,18 @@
-// New in the port: tests of the .NET API of Saxon.Value, Saxon.Type, Saxon.Om and
-// Saxon.Numerics, and of the deliberate differences from the Java (ARCHITECTURE.md). What the
+// New in the port: tests of the .NET API of Sagain.Value, Sagain.Type, Sagain.Om and
+// Sagain.Numerics, and of the deliberate differences from the Java (ARCHITECTURE.md). What the
 // values answer is checked against the Java by ValueReferenceTests.
 
 using System.Numerics;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tests.Value;
+namespace Sagain.Tests.Value;
 
 public class ValueTests
 {

@@ -7,13 +7,13 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Expr.Sort;
-using Saxon.JavaText;
-using Saxon.Lib;
-using Saxon.Str;
-using Saxon.Trans;
+using Sagain.Expr.Sort;
+using Sagain.JavaText;
+using Sagain.Lib;
+using Sagain.Str;
+using Sagain.Trans;
 
-namespace Saxon.Tests.JavaText;
+namespace Sagain.Tests.JavaText;
 
 public class JavaTextReferenceTests
 {

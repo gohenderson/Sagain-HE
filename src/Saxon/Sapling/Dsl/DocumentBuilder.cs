@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Sapling.Dsl;
+namespace Sagain.Sapling.Dsl;
 
 /// <summary>
 /// The builder a <see cref="DocumentDsl"/> definition is given: it adds children to a sapling
-/// document. Not to be confused with <see cref="Api.DocumentBuilder"/>, which keeps its Java name
+/// document. Not to be confused with <see cref="Sagain.Api.DocumentBuilder"/>, which keeps its Java name
 /// too.
 /// </summary>
 internal class DocumentBuilder : CommonBuilder<DocumentBuilder>

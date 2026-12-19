@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Parser;
-using Saxon.Trace;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Parser;
+using Sagain.Trace;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// What a query or stylesheet requires of its global context item: its type, whether it may or

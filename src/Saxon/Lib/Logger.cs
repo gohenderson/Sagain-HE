@@ -6,7 +6,7 @@
 
 using System.Text;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>Where messages go: warnings, errors, and the output of <c>fn:trace</c>.</summary>
 /// <remarks>

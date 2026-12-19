@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Expr;
-using Saxon.JavaText;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.JavaText;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>fn:normalize-unicode()</c>, with one or two arguments.</summary>
 /// <remarks>

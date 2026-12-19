@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.JavaText;
-using Saxon.Lib;
-using Saxon.Str;
-using Saxon.Trans;
+using Sagain.JavaText;
+using Sagain.Lib;
+using Sagain.Str;
+using Sagain.Trans;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>
 /// A collation made from a .NET <see cref="IComparer{T}"/> of strings: one registered with

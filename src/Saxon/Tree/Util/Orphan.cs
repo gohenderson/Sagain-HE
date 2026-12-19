@@ -6,16 +6,16 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tree.Util;
+namespace Sagain.Tree.Util;
 
 /// <summary>
 /// A node with no parent and no children: a text, comment, processing instruction, attribute

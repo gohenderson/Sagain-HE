@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Lib;
+using Sagain.Lib;
 
-namespace Saxon.Resource;
+namespace Sagain.Resource;
 
 /// <summary>Infers the encoding of a text resource from its first bytes.</summary>
 internal static class EncodingDetector

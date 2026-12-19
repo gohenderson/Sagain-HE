@@ -6,11 +6,11 @@
 
 
 
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Pattern.QName;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Pattern.QName;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// A test that a component's kind and name match, as in the <c>component</c> and

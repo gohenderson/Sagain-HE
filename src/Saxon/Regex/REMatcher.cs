@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
-using Saxon.Str;
+using Sagain.Str;
 
-namespace Saxon.Regex;
+namespace Sagain.Regex;
 
 /// <summary>
 /// Matches a compiled regular expression against strings, and holds the state of the last

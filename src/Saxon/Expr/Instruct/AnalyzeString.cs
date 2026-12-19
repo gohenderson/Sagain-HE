@@ -5,18 +5,18 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Regex;
-using Saxon.Str;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Regex;
+using Sagain.Str;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// The instruction <c>xsl:analyze-string</c>: it splits a string into the substrings that match

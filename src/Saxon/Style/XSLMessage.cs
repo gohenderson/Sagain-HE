@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:message</c> instruction.</summary>
 internal sealed class XSLMessage : StyleElement

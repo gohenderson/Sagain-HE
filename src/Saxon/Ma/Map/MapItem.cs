@@ -6,19 +6,19 @@
 
 using System.Linq;
 using System.Text;
-using Saxon.Expr;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Ma.Map;
+namespace Sagain.Ma.Map;
 
 /// <summary>
 /// A map in XDM: an immutable set of key-value pairs, where no two keys are the same key (by

@@ -4,18 +4,18 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Ma.Json;
+namespace Sagain.Ma.Json;
 
 /// <summary>The function <c>fn:xml-to-json()</c>.</summary>
 /// <remarks>

@@ -7,7 +7,7 @@
 using System.Collections;
 using System.Linq;
 
-namespace Saxon.Api.Streams;
+namespace Sagain.Api.Streams;
 
 /// <summary>
 /// A sequence of items read one at a time, with operations for XDM values: selecting with

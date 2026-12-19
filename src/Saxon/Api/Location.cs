@@ -5,7 +5,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>Where a construct is in its resource: its URI, line and column.</summary>
 /// <remarks>The SaxonCS shape of <see cref="ILocation"/>, which <see cref="Implementation"/> gives.</remarks>

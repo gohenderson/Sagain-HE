@@ -5,7 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-namespace Saxon.Expr.Flwor;
+namespace Sagain.Expr.Flwor;
 
 /// <summary>The tuple stream of a <see cref="TraceClause"/>: tells the trace listener as each tuple is read.</summary>
 /// <param name="base">The stream of the clause traced.</param>

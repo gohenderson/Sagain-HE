@@ -5,17 +5,17 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Resource;
-using Saxon.Str;
-using Saxon.Style;
-using Saxon.Trans;
-using Saxon.Tree.Wrapper;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Resource;
+using Sagain.Str;
+using Sagain.Style;
+using Sagain.Trans;
+using Sagain.Tree.Wrapper;
+using Sagain.Type;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// <c>fn:collection()</c>: the items of a collection, found first among the collections

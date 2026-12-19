@@ -7,7 +7,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Saxon.Z;
+namespace Sagain.Z;
 
 /// <summary>
 /// A map from ranges of ints to int values, held as sorted arrays of ranges. Ranges must be added

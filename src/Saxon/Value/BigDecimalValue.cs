@@ -7,15 +7,15 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Ma.Map;
-using Saxon.Numerics;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Ma.Map;
+using Sagain.Numerics;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// An xs:decimal that isn't an integer (integers are <see cref="IntegerValue"/>s).

@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
+using Sagain.Om;
 
-namespace Saxon.Ma.JNode;
+namespace Sagain.Ma.JNode;
 
 /// <summary>The type <c>jnode()</c>, which every JNode matches. (Java <c>AnyJNodeType</c>.)</summary>
 /// <remarks>

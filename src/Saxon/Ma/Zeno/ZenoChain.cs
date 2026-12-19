@@ -7,7 +7,7 @@
 using System.Collections;
 using System.Text;
 
-namespace Saxon.Ma.Zeno;
+namespace Sagain.Ma.Zeno;
 
 /// <summary>
 /// An immutable list held as a chain of segments whose sizes grow towards the start, like

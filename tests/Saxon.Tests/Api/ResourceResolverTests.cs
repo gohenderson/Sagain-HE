@@ -7,11 +7,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Api;
-using Saxon.Lib;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using Sagain.Api;
+using Sagain.Lib;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class ResourceResolverTests
 {

@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>fn:unparsed-text-available()</c>: whether <c>unparsed-text()</c> would succeed.</summary>
 internal class UnparsedTextAvailable : UnparsedTextFunction

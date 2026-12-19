@@ -6,11 +6,11 @@
 
 
 
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Style;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Style;
 
-namespace Saxon.Trans.Packages;
+namespace Sagain.Trans.Packages;
 
 /// <summary>
 /// What a package library knows of a package: its name and version, and where to get it (a

@@ -6,16 +6,16 @@
 
 using System.Linq;
 using System.Text;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Type.Coercion;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Type.Coercion;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// The options a function's options map may have: their names, required types, defaults and

@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Value;
+using Sagain.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A compiled stylesheet, which can be run many times, each run with its own transformer.
@@ -81,9 +81,9 @@ public class XsltExecutable
         try
         {
             var output = destination.GetReceiver(config.MakePipelineConfiguration(), config.ObtainDefaultSerializationProperties());
-            _preparedStylesheet.Explain(new Trace.ExpressionPresenter(config, output));
+            _preparedStylesheet.Explain(new Sagain.Trace.ExpressionPresenter(config, output));
         }
-        catch (Trans.XPathException e)
+        catch (Sagain.Trans.XPathException e)
         {
             throw new SaxonApiException(e);
         }

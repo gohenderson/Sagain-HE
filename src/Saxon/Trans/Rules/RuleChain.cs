@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Trans.Rules;
+namespace Sagain.Trans.Rules;
 
 /// <summary>A linked list of the rules for one kind of item, in descending order of rank.</summary>
 internal class RuleChain

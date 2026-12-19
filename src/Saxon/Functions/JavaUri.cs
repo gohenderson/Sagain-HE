@@ -11,9 +11,9 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.JavaText;
+using Sagain.JavaText;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// A URI reference parsed and resolved as Java's <c>java.net.URI</c> does (RFC 2396, with

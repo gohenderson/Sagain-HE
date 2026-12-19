@@ -1,4 +1,4 @@
-// New in the port: checks the sapling API (Saxon.Sapling) against Saxon-HE's own Java.
+// New in the port: checks the sapling API (Sagain.Sapling) against Saxon-HE's own Java.
 // tools/reference/SaplingReference.java applied the operations of each line of
 // SaplingReference.inputs.txt to Java sapling nodes and wrote what they built (or the
 // exception) to SaplingReference.expected.txt (CI's Java job checks that file is still what
@@ -8,11 +8,11 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Api;
-using Saxon.Sapling;
-using Saxon.Sapling.Dsl;
+using Sagain.Api;
+using Sagain.Sapling;
+using Sagain.Sapling.Dsl;
 
-namespace Saxon.Tests.Sapling;
+namespace Sagain.Tests.Sapling;
 
 public class SaplingReferenceTests
 {

@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Sapling;
+namespace Sagain.Sapling;
 
 /// <summary>A processing instruction node in a sapling tree. Like all sapling nodes, it is
 /// immutable.</summary>

@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:preserve-space</c> or <c>xsl:strip-space</c> declaration.</summary>
 internal class XSLPreserveSpace : StyleElement

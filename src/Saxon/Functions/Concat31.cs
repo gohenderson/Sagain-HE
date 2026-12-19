@@ -6,17 +6,17 @@
 
 using System.Linq;
 using System.Text;
-using Saxon.Expr;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Oper;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Oper;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>fn:concat()</c> of XPath 3.1, which takes two or more single values.</summary>
 internal class Concat31 : SystemFunction, IPushableFunction

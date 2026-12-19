@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Ma.Map;
+namespace Sagain.Ma.Map;
 
 /// <summary>A map type: <c>map(*)</c>, or <c>map(K, V)</c> with a key type and a value type.</summary>
 /// <remarks>

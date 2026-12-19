@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Om;
-using Saxon.Regex;
-using Saxon.Str;
-using Saxon.Trans;
+using Sagain.Om;
+using Sagain.Regex;
+using Sagain.Str;
+using Sagain.Trans;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// The query parameters of a collection URI, such as <c>?select=*.xml;recurse=yes</c>: which

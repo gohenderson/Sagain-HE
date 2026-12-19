@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// A dynamic context made where a new stack frame (or other state) starts. See
@@ -21,7 +21,7 @@ namespace Saxon.Expr;
 /// multithreading, Saxon-EE), and <c>resetParameterValues</c>, which nothing in Saxon-HE calls
 /// (tail calls use <see cref="RequestTailCall"/>).
 /// The Java's constructor from an item and an executable makes an <c>XsltController</c> for a
-/// stylesheet; here it always makes a <see cref="Saxon.Controller"/>.
+/// stylesheet; here it always makes a <see cref="Sagain.Controller"/>.
 /// </remarks>
 internal class XPathContextMajor : XPathContextMinor
 {

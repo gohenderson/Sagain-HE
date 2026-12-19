@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Trans;
+using Sagain.Trans;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The documents loaded by one evaluation, by their URIs, so that <c>doc()</c> gives the same

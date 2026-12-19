@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Tree.Util;
-using Saxon.Type.GNode;
+using Sagain.Api;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Tree.Util;
+using Sagain.Type.GNode;
 
-namespace Saxon.Tree.Wrapper;
+namespace Sagain.Tree.Wrapper;
 
 /// <summary>
 /// A node of a <see cref="RebasedDocument"/>: the underlying node, with the base URI and

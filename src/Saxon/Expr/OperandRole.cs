@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// The role an operand plays in its parent expression: whether it is evaluated with a new
@@ -43,7 +43,7 @@ internal sealed class OperandRole
 
     /// <summary>A pattern evaluated against each item of a new focus.</summary>
     public static readonly OperandRole Pattern = new(UsesNewFocus | HigherOrder | ConstrainedClass, OperandUsage.Absorption,
-                                                     SequenceType.AtomicSequence, expr => expr is Saxon.Pattern.MatchPattern);
+                                                     SequenceType.AtomicSequence, expr => expr is Sagain.Pattern.MatchPattern);
     public static readonly OperandRole FlworTupleConstrained = new(HigherOrder | ConstrainedClass, OperandUsage.Navigation,
         SequenceType.AnySequence, expr => expr is Flwor.TupleExpression);
 #pragma warning restore CS1591

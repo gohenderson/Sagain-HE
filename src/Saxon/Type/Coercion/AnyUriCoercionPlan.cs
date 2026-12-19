@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Value;
+using Sagain.Value;
 
-namespace Saxon.Type.Coercion;
+namespace Sagain.Type.Coercion;
 
 /// <summary>The coercion plan for <c>xs:anyURI</c>: strings are promoted (Java <c>AnyURICoercionPlan</c>).</summary>
 internal sealed class AnyUriCoercionPlan : AtomicCoercionPlan

@@ -6,7 +6,7 @@
 
 using System.Collections.Concurrent;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// A collection of expanded names (namespace URI and local part), each with a unique 20-bit

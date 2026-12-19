@@ -6,12 +6,12 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Regex.CharClass;
-using Saxon.Str;
-using Saxon.Value;
-using Saxon.Z;
+using Sagain.Regex.CharClass;
+using Sagain.Str;
+using Sagain.Value;
+using Sagain.Z;
 
-namespace Saxon.Regex;
+namespace Sagain.Regex;
 
 /// <summary>
 /// Compiles a regular expression (XSD 1.0 or 1.1, or XPath 2.0 to 4.0 syntax) into an

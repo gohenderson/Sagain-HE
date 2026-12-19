@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Expr;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
-using IResource = Saxon.Lib.IResource;
+using Sagain.Api;
+using Sagain.Expr;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
+using IResource = Sagain.Lib.IResource;
 
-namespace Saxon.Resource;
+namespace Sagain.Resource;
 
 /// <summary>
 /// The base of the collections Saxon provides: the collection URI, its query parameters, and

@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Om;
-using Saxon.Tree.Util;
+using Sagain.Api;
+using Sagain.Om;
+using Sagain.Tree.Util;
 
-namespace Saxon.Tree;
+namespace Sagain.Tree;
 
 /// <summary>
 /// The location of an attribute of an element, such as an attribute of a stylesheet element

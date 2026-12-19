@@ -7,7 +7,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>
 /// Unicode normalization as Java's <c>java.text.Normalizer</c> does it, from the port's own copy

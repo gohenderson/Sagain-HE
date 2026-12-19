@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Ma.Map;
+using Sagain.Expr;
+using Sagain.Ma.Map;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:map-entry</c> instruction.</summary>
 /// <remarks>As with <see cref="XSLMap"/>, the Java's <c>AutoDocumentInhibitor</c> and strict

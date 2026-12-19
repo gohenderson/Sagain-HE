@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
+using Sagain.Api;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>An iterator over a sequence in sorted order: it reads and sorts the whole sequence first.</summary>
 /// <remarks>

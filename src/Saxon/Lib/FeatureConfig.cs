@@ -5,7 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>Where a feature is set in a configuration file, if it can be. (Java <c>FeatureConfig</c>.)</summary>
 internal sealed class FeatureConfig

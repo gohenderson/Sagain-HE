@@ -7,7 +7,7 @@
 using System.Collections;
 using System.Text;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The attributes of an element with many, held in order with an index by name.

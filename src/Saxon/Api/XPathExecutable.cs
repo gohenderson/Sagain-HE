@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Api.Streams;
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Sxpath;
-using Saxon.Value;
+using Sagain.Api.Streams;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Sxpath;
+using Sagain.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A compiled XPath expression, which can be loaded and run many times.

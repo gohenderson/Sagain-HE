@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Regex.CharClass;
-using Saxon.Trans;
-using Saxon.Z;
+using Sagain.Regex.CharClass;
+using Sagain.Trans;
+using Sagain.Z;
 
-namespace Saxon.Regex;
+namespace Sagain.Regex;
 
 /// <summary>A sequence of operations, each matching where the one before ended.</summary>
 internal sealed class OpSequence(List<Operation> operations) : Operation

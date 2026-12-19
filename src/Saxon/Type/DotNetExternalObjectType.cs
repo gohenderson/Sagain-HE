@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections.Concurrent;
-using Saxon.Om;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Value;
 
-namespace Saxon.Type;
+namespace Sagain.Type;
 
 /// <summary>
 /// The external object type of a .NET type: it matches external objects whose object is of

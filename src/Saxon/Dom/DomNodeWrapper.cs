@@ -6,16 +6,16 @@
 
 using System.Text;
 using System.Xml;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Tree.Wrapper;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Tree.Wrapper;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Dom;
+namespace Sagain.Dom;
 
 /// <summary>
 /// A node of a System.Xml DOM (<see cref="XmlNode"/>) seen as an XDM node. Adjacent text and

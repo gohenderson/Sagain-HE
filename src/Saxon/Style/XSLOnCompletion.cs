@@ -6,11 +6,11 @@
 
 
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Type.GNode;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Type.GNode;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:on-completion</c> element, compiled by its parent <see cref="XSLIterate"/>.</summary>
 internal sealed class XSLOnCompletion : StyleElement

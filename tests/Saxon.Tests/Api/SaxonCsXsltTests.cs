@@ -1,6 +1,6 @@
 // New in the port: tests of the XSLT compiler, executables, packages and transformers of the
-// API, shaped as in SaxonCS's published API (ARCHITECTURE.md, "Saxon.Api"). They import only
-// Saxon.Api, as code written for SaxonCS does.
+// API, shaped as in SaxonCS's published API (ARCHITECTURE.md, "Sagain.Api"). They import only
+// Sagain.Api, as code written for SaxonCS does.
 //
 // C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
@@ -8,9 +8,9 @@
 
 using System.Text;
 using System.Xml;
-using Saxon.Api;
+using Sagain.Api;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public sealed class SaxonCsXsltTests : IDisposable
 {

@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Trace;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Trace;
 
-namespace Saxon.Pattern;
+namespace Sagain.Pattern;
 
 /// <summary>A pattern made of two others by <c>union</c>, <c>intersect</c> or <c>except</c>.</summary>
 internal abstract class VennPattern : MatchPattern

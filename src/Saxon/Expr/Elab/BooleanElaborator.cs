@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Expr.Elab;
+namespace Sagain.Expr.Elab;
 
 /// <summary>An elaborator for expressions that return a boolean: the other ways are derived from boolean evaluation.</summary>
 internal abstract class BooleanElaborator : Elaborator

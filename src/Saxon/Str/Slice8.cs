@@ -6,7 +6,7 @@
 
 using System.Text;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// Part of an array of Latin-1 bytes, one per code point: what a substring of a

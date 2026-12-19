@@ -9,7 +9,7 @@
 using System.IO.Compression;
 using System.Text;
 
-namespace Saxon.Resource;
+namespace Sagain.Resource;
 
 /// <summary>An entry of a ZIP file, as Java's <c>ZipEntry</c> read by <c>ZipInputStream</c>.</summary>
 internal sealed class JavaZipEntry

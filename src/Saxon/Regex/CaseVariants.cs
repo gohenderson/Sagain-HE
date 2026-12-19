@@ -6,9 +6,9 @@
 
 using System.Globalization;
 using System.Xml;
-using Saxon.Z;
+using Sagain.Z;
 
-namespace Saxon.Regex;
+namespace Sagain.Regex;
 
 /// <summary>
 /// The case variants of each character, for case-blind matching (the <c>i</c> flag): for

@@ -6,12 +6,12 @@
 
 using System.Collections;
 using System.Linq;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A map, from atomic keys to values. Maps are immutable: the "updating" methods return a new map.</summary>
 /// <remarks>

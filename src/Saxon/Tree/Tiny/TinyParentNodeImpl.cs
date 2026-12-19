@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Tree.Tiny;
+namespace Sagain.Tree.Tiny;
 
 /// <summary>
 /// A node of a tiny tree that can have children: a document or element.

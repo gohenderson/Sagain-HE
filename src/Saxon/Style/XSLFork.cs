@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:fork</c> instruction: a sequence of <c>xsl:sequence</c> instructions, or one <c>xsl:for-each-group</c>.</summary>
 internal sealed class XSLFork : StyleElement

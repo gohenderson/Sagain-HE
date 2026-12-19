@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Tiny;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Tiny;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// The function <c>fn:parse-xml-fragment()</c>: parses a string as an XML external parsed entity

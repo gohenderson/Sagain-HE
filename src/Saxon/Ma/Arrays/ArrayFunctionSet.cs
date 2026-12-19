@@ -4,17 +4,17 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Elab;
-using Saxon.Functions;
-using Saxon.Functions.Registry;
-using Saxon.Ma.Zeno;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Elab;
+using Sagain.Functions;
+using Sagain.Functions.Registry;
+using Sagain.Ma.Zeno;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Ma.Arrays;
+namespace Sagain.Ma.Arrays;
 
 /// <summary>The functions in the <c>array:</c> namespace defined in XPath 3.1.</summary>
 /// <remarks>

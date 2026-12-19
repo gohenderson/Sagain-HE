@@ -6,12 +6,12 @@
 
 
 using System.Linq;
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// <c>fn:uri-collection()</c>: the URIs of the resources in a collection. Unlike

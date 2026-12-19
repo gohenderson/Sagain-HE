@@ -5,18 +5,18 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
-using Saxon.Api.Streams;
-using Saxon.Event;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Serialize;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Api.Streams;
+using Sagain.Event;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Serialize;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A value in the XDM data model: a sequence of items, each a node, an atomic value or a
@@ -193,7 +193,7 @@ public class XdmValue : IEnumerable<XdmItem>
     {
         try
         {
-            return Wrap(Expr.Atomizer.Atomize(_value).Materialize());
+            return Wrap(Sagain.Expr.Atomizer.Atomize(_value).Materialize());
         }
         catch (XPathException e)
         {
@@ -357,7 +357,7 @@ public class XdmValue : IEnumerable<XdmItem>
             properties.SetProperty(OutputKeys.Method, "adaptive");
             properties.SetProperty(OutputKeys.Indent, "yes");
             properties.SetProperty(OutputKeys.OmitXmlDeclaration, "yes");
-            var r = config.SerializerFactory.GetReceiver(new Str.UnicodeWriterToWriter(writer), properties,
+            var r = config.SerializerFactory.GetReceiver(new Sagain.Str.UnicodeWriterToWriter(writer), properties,
                 config.MakePipelineConfiguration());
             SequenceCopier.CopySequence(_value.Iterate(), r);
             var output = writer.ToString();

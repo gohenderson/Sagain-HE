@@ -6,12 +6,12 @@
 
 
 
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trace;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trace;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// The instruction <c>xsl:on-empty</c>: its content is evaluated only if the rest of the sequence constructor it is in produces nothing significant (see <see cref="ConditionalBlock"/>).

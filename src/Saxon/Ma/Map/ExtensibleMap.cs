@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Sort;
-using Saxon.Ma.Trie;
-using Saxon.Ma.Zeno;
-using Saxon.Om;
-using Saxon.Value;
+using Sagain.Expr.Sort;
+using Sagain.Ma.Trie;
+using Sagain.Ma.Zeno;
+using Sagain.Om;
+using Sagain.Value;
 
-namespace Saxon.Ma.Map;
+namespace Sagain.Ma.Map;
 
 /// <summary>
 /// A map that can be changed cheaply: the keys and values are held in persistent lists (in

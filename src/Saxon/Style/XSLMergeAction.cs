@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
+using Sagain.Expr;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:merge-action</c> element: what <c>xsl:merge</c> does with each group.</summary>
 internal class XSLMergeAction : StyleElement

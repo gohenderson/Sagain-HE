@@ -6,7 +6,7 @@
 
 using System.Linq;
 
-namespace Saxon.Api.Streams;
+namespace Sagain.Api.Streams;
 
 /// <summary>
 /// A step: a function from an item to a sequence of items, like a step in an XPath path

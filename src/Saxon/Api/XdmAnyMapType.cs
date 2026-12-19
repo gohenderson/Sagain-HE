@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Ma.Map;
+using Sagain.Ma.Map;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The item type <c>map(*)</c>.</summary>
 /// <remarks>The Java's <c>ItemType.ANY_MAP</c>, as a class of its own as in SaxonCS's published API.</remarks>

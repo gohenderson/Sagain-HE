@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon.Api;
-using Saxon.Om;
-using Saxon.Str;
+using Sagain.Api;
+using Sagain.Om;
+using Sagain.Str;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>The properties of a decimal format (Java <c>DecimalSymbols.Property</c>). In XPath 4.0 the separators, percent and
 /// per-mille have a marker (in the picture) and a rendition (in the result).</summary>

@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Pattern.NodeTest;
-using Saxon.Trans;
-using Saxon.Tree.Util;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Pattern.NodeTest;
+using Sagain.Trans;
+using Sagain.Tree.Util;
+using Sagain.Type;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The Java <c>NodeInfo</c> interface's default methods, for implementations of
@@ -76,12 +76,12 @@ internal static class NodeInfoDefaults
         return atts;
     }
 
-    /// <summary>Copies a node to a receiver with the generic <see cref="Navigator.Copy(INodeInfo, Event.IReceiver, int, Api.ILocation)"/>.</summary>
+    /// <summary>Copies a node to a receiver with the generic <see cref="Navigator.Copy(INodeInfo, Event.IReceiver, int, Sagain.Api.ILocation)"/>.</summary>
     /// <param name="node">The node.</param>
     /// <param name="receiver">The receiver.</param>
     /// <param name="copyOptions">What to copy, as <see cref="CopyOptions"/> flags.</param>
     /// <param name="location">The location to give the copied nodes.</param>
-    public static void Copy(INodeInfo node, IReceiver receiver, int copyOptions, Api.ILocation location) =>
+    public static void Copy(INodeInfo node, IReceiver receiver, int copyOptions, Sagain.Api.ILocation location) =>
         Navigator.Copy(node, receiver, copyOptions, location);
 
     /// <summary>

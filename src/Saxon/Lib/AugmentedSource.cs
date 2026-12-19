@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Event;
+using Sagain.Event;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// A source with filters to apply to its events as it is parsed.
@@ -23,7 +23,7 @@ namespace Saxon.Lib;
 /// <c>setErrorReporter</c>, <c>getErrorReporter</c>, <c>setRequiredTargetNamespace</c>,
 /// <c>getRequiredTargetNamespace</c>, <c>setPleaseCloseAfterUse</c>,
 /// <c>isPleaseCloseAfterUse</c> and <c>close</c>. Those options are set on the configuration or
-/// on <see cref="Api.DocumentBuilder"/> instead. The system ID is copied from the wrapped source
+/// on <see cref="Sagain.Api.DocumentBuilder"/> instead. The system ID is copied from the wrapped source
 /// when the wrapper is made, where the Java reads it through (Java override not needed:
 /// <c>setSystemId</c>, <c>getSystemId</c>, the inherited property does it).
 /// </remarks>

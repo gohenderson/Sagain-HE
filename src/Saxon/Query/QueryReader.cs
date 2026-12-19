@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Resource;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Resource;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>
 /// Reads the text of a query from a stream, working out its encoding from a byte order mark,

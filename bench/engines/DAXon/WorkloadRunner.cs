@@ -7,11 +7,11 @@
 
 using OutSmart.DAXon.Api;
 
-namespace Saxon.Benchmarks;
+namespace Sagain.Benchmarks;
 
 /// <summary>
 /// Runs one workload through <c>OutSmart.DAXon.Api</c>, doing what the port's WorkloadRunner
-/// (bench/Saxon.Benchmarks) does through <c>Saxon.Api</c>. DAXon's per-call time and memory
+/// (bench/Saxon.Benchmarks) does through <c>Sagain.Api</c>. DAXon's per-call time and memory
 /// limits are turned off, as the other engines have none.
 /// </summary>
 public sealed class WorkloadRunner(Workload workload)

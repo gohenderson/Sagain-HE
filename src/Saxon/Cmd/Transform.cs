@@ -4,21 +4,21 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Trans.Packages;
-using Saxon.Value;
-using Feature = Saxon.Lib.Feature;
-using NamespaceConstant = Saxon.Lib.NamespaceConstant;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using Sagain.Api;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Trans.Packages;
+using Sagain.Value;
+using Feature = Sagain.Lib.Feature;
+using NamespaceConstant = Sagain.Lib.NamespaceConstant;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Cmd;
+namespace Sagain.Cmd;
 
 /// <summary>
 /// The XSLT command line: <c>sagain transform -s:source -xsl:stylesheet -o:output</c> and the

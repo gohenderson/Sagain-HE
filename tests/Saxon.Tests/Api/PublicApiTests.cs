@@ -6,12 +6,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Reflection;
-using Saxon.Api;
+using Sagain.Api;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 /// <summary>
-/// The public API is <c>Saxon.Api</c> and the five types its signatures use, and none of its
+/// The public API is <c>Sagain.Api</c> and the five types its signatures use, and none of its
 /// members gives or takes a type of the engine's.
 /// </summary>
 public class PublicApiTests
@@ -20,18 +20,18 @@ public class PublicApiTests
 
     private static readonly string[] OutsideSaxonApi =
     [
-        "Saxon.Lib.Logger",
-        "Saxon.Lib.Source",
-        "Saxon.Lib.StreamSource",
-        "Saxon.Numerics.BigDecimal",
-        "Saxon.Numerics.RoundingMode",
+        "Sagain.Lib.Logger",
+        "Sagain.Lib.Source",
+        "Sagain.Lib.StreamSource",
+        "Sagain.Numerics.BigDecimal",
+        "Sagain.Numerics.RoundingMode",
     ];
 
     [Fact]
     public void EveryPublicTypeIsInSaxonApiOrIsOneOfTheFiveItUses()
     {
         var outside = Library.GetExportedTypes()
-            .Where(t => t.Namespace != "Saxon.Api" && t.Namespace?.StartsWith("Saxon.Api.", StringComparison.Ordinal) != true)
+            .Where(t => t.Namespace != "Sagain.Api" && t.Namespace?.StartsWith("Sagain.Api.", StringComparison.Ordinal) != true)
             .Select(t => t.FullName!)
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();
@@ -43,8 +43,8 @@ public class PublicApiTests
     {
         foreach (var name in new[]
                  {
-                     "Saxon.Configuration", "Saxon.Controller", "Saxon.Expr.Expression", "Saxon.Om.INodeInfo",
-                     "Saxon.Om.NamePool", "Saxon.Event.IReceiver", "Saxon.Style.StyleElement", "Saxon.Lib.ITraceListener",
+                     "Sagain.Configuration", "Sagain.Controller", "Sagain.Expr.Expression", "Sagain.Om.INodeInfo",
+                     "Sagain.Om.NamePool", "Sagain.Event.IReceiver", "Sagain.Style.StyleElement", "Sagain.Lib.ITraceListener",
                  })
         {
             var type = Library.GetType(name);

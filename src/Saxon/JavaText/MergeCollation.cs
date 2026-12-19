@@ -39,7 +39,7 @@
 
 using System.Text;
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>
 /// The entries of a collation rule string, merged into one ordered list: a later entry for

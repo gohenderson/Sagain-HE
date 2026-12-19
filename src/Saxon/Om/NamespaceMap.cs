@@ -8,7 +8,7 @@ using System.Collections;
 using System.Linq;
 using System.Text;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// An immutable map from namespace prefixes to namespace URIs: the namespaces in scope on an

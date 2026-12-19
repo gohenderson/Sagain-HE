@@ -4,24 +4,24 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Tiny;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Value;
-using Saxon.Z;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Tiny;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Value;
+using Sagain.Z;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// The function <c>fn:deep-equal()</c>: whether two sequences of atomic values, nodes, maps,

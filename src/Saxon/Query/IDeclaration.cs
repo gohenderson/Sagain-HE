@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
+using Sagain.Api;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>A declaration in a query's prolog, such as a variable or function: it has a location.</summary>
 internal interface IDeclaration : ILocation

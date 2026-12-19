@@ -7,7 +7,7 @@
 
 using System.Text;
 
-namespace Saxon.Resource;
+namespace Sagain.Resource;
 
 /// <summary>
 /// Java's character sets, by Java's names, as .NET encodings that fail on bytes they can't

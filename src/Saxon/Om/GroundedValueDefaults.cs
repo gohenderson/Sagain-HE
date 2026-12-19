@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Parser;
-using Saxon.Ma.Zeno;
-using Saxon.Trans;
+using Sagain.Expr.Parser;
+using Sagain.Ma.Zeno;
+using Sagain.Trans;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The Java's default methods of <c>GroundedValue</c>, for classes that implement

@@ -6,7 +6,7 @@
 
 using BenchmarkDotNet.Running;
 
-namespace Saxon.Benchmarks;
+namespace Sagain.Benchmarks;
 
 /// <summary>
 /// <c>compare [--warmup s] [--measure s] [workload ...]</c> times the workloads the way the Java

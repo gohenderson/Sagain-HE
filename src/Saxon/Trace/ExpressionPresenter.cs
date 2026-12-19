@@ -6,19 +6,19 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Style;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Style;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Trace;
+namespace Sagain.Trace;
 
 /// <summary>
 /// Writes an expression tree as XML: what <c>explain</c> shows (Java <c>ExpressionPresenter</c>).

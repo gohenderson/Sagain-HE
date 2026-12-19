@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Om;
-using Saxon.Tree.Tiny;
-using Saxon.Type.GNode;
+using Sagain.Om;
+using Sagain.Tree.Tiny;
+using Sagain.Type.GNode;
 
-namespace Saxon.Tree.Wrapper;
+namespace Sagain.Tree.Wrapper;
 
 /// <summary>
 /// A view of a tree with whitespace text nodes stripped as a space-stripping rule says, used

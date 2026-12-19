@@ -20989,7 +20989,7 @@
     },
     "Steps.path": {
       "diff": "35d93214f4",
-      "why": "Mispaired: the C# member is the path(String...) overload; Path(params Step[]) is in Saxon.Api.Streams.Steps"
+      "why": "Mispaired: the C# member is the path(String...) overload; Path(params Step[]) is in Sagain.Api.Streams.Steps"
     },
     "Steps.path#2": {
       "diff": "d17f93a3f5",

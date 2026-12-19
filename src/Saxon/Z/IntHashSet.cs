@@ -7,7 +7,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Saxon.Z;
+namespace Sagain.Z;
 
 /// <summary>
 /// A set of ints held in an open-addressing hash table, as in Saxon. One int, the "no data"

@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Functions;
-using Saxon.Lib.Catalog;
-using Saxon.Resource;
-using Saxon.Trans;
+using Sagain.Functions;
+using Sagain.Lib.Catalog;
+using Sagain.Resource;
+using Sagain.Trans;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// A resource resolver that uses XML catalogs (OASIS XML Catalogs 1.1): a resource whose URI,

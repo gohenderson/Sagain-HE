@@ -6,7 +6,7 @@
 
 using System.Text;
 
-namespace Saxon.Gizmo;
+namespace Sagain.Gizmo;
 
 /// <summary>
 /// The talker Gizmo uses at the console: a line editor with the prompt <c>/&gt;</c>, a history

@@ -40,7 +40,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>Collation rules that can't be parsed (Java's <c>java.text.ParseException</c>).</summary>
 internal sealed class CollationRuleException : Exception

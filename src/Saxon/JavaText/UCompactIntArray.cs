@@ -27,7 +27,7 @@
 //
 // The LICENSE file is LICENSE-OpenJDK.txt in this directory.
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>A map from code points to ints, by plane, that can be compacted once built.</summary>
 internal sealed class UCompactIntArray

@@ -5,7 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// A source that is a node already in memory: a document or element node, whose subtree is

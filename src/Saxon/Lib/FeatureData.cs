@@ -5,7 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// What is known of a configuration feature: its name, code, the Saxon editions that have it,

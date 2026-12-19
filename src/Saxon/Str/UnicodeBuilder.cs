@@ -6,7 +6,7 @@
 
 using System.Linq;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>Builds a <see cref="UnicodeString"/> by appending text.</summary>
 /// <remarks>

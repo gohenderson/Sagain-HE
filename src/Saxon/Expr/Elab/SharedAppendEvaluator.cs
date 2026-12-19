@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Instruct;
-using Saxon.Ma.Zeno;
-using Saxon.Om;
+using Sagain.Expr.Instruct;
+using Sagain.Ma.Zeno;
+using Sagain.Om;
 
-namespace Saxon.Expr.Elab;
+namespace Sagain.Expr.Elab;
 
 /// <summary>
 /// Evaluates a block (such as <c>($seq, $item)</c>) into a <see cref="ZenoSequence"/>, so that

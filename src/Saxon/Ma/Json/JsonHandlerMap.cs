@@ -4,14 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Value;
 
-namespace Saxon.Ma.Json;
+namespace Sagain.Ma.Json;
 
 /// <summary>A handler for the JSON parser that builds the maps and arrays the JSON represents.</summary>
 internal class JsonHandlerMap : JsonHandler

@@ -6,12 +6,12 @@
 
 
 
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Type;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Type;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// The function <c>xsl:original</c> refers to in an overriding function: the overridden

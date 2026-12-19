@@ -69,7 +69,7 @@ def namespaces(rows):
         for m in NAMESPACE.finditer(read(path)):
             parts = m.group(1).split(".")
             found.update(".".join(parts[:i]) for i in range(1, len(parts) + 1))
-            # Saxon.Om.X is also written Om.X inside Saxon
+            # Sagain.Om.X is also written Om.X inside Saxon
             found.update(".".join(parts[1:i]) for i in range(2, len(parts) + 1))
     return found
 

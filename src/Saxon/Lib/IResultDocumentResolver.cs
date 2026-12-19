@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Serialize;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Serialize;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// Decides where each secondary result of <c>xsl:result-document</c> goes. Set one on

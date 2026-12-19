@@ -6,12 +6,12 @@
 
 
 using System.Runtime.CompilerServices;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Tiny;
-using Saxon.Tree.Wrapper;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Tiny;
+using Sagain.Tree.Wrapper;
 
-namespace Saxon.Expr.Accum;
+namespace Sagain.Expr.Accum;
 
 /// <summary>
 /// Holds, for a transformation, the values of each accumulator for each document, computed

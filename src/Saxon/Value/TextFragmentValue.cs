@@ -6,17 +6,17 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Linked;
-using Saxon.Tree.Util;
-using Saxon.Type;
+using Sagain.Api;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Linked;
+using Sagain.Tree.Util;
+using Sagain.Type;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// A temporary tree whose document node holds a single text node: the document node is this

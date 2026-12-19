@@ -4,14 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type.Coercion;
-using Saxon.Value;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type.Coercion;
+using Sagain.Value;
 
-namespace Saxon.Type;
+namespace Sagain.Type;
 
 /// <summary>
 /// A built-in atomic type: the primitive types of XML Schema, the types derived from them
@@ -681,7 +681,7 @@ internal sealed class BuiltInAtomicType : IAtomicType, IItemTypeWithSequenceType
         }
     }
 
-    /// <summary>The primitive type of this type as a <see cref="Saxon.Type.PrimitiveUType"/>.</summary>
+    /// <summary>The primitive type of this type as a <see cref="Sagain.Type.PrimitiveUType"/>.</summary>
     /// <exception cref="ArgumentException">The type has no primitive UType (xs:anyAtomicType).</exception>
     public PrimitiveUType PrimitiveUType => PrimitiveType switch
     {

@@ -7,14 +7,14 @@
 using System.Linq;
 using System.Text;
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Type.Coercion;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Type.Coercion;
+using Sagain.Value;
 
-namespace Saxon.Ma.Map;
+namespace Sagain.Ma.Map;
 
 /// <summary>
 /// A record type: a map type that names its string keys (fields), each with its own type, some

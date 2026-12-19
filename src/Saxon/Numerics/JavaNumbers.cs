@@ -11,7 +11,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text;
 
-namespace Saxon.Numerics;
+namespace Sagain.Numerics;
 
 /// <summary>
 /// Java's conversions between <see cref="double"/>, <see cref="float"/>, decimal strings and

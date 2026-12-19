@@ -6,16 +6,16 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree;
-using Saxon.Tree.Util;
+using Sagain.Api;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree;
+using Sagain.Tree.Util;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// The default error reporter: writes errors and warnings to a <see cref="Logger"/>, in the
