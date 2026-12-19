@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Diagnostics;
-using Saxon.Functions;
-using Saxon.Numerics;
-using Saxon.Value;
+using Sagain.Functions;
+using Sagain.Numerics;
+using Sagain.Value;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>Shows how long something took, and how much memory is in use (for <c>-t</c>).</summary>
 internal sealed class Timer

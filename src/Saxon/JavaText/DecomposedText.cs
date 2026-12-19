@@ -7,7 +7,7 @@
 
 using System.Text;
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>
 /// A cursor over the code points of a string after decomposition (none, NFD or NFKD, as a

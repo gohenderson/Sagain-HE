@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr.Elab;
-using Saxon.Om;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Expr.Elab;
+using Sagain.Om;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>The groups of <c>group-starting-with</c> or <c>group-ending-with</c>: groups delimited by items matching a pattern.</summary>
 internal abstract class GroupMatchingIterator : ILookaheadIterator, ILastPositionFinder, IGroupIterator

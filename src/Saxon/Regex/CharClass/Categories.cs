@@ -6,10 +6,10 @@
 
 using System.Globalization;
 using System.Xml;
-using Saxon.Z;
-using XmlCharacterData = Saxon.Serialize.CharCode.XmlCharacterData;
+using Sagain.Z;
+using XmlCharacterData = Sagain.Serialize.CharCode.XmlCharacterData;
 
-namespace Saxon.Regex.CharClass;
+namespace Sagain.Regex.CharClass;
 
 /// <summary>
 /// The Unicode general categories (<c>\p{Lu}</c> and so on) and the multi-character escapes

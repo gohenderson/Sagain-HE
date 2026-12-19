@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Resource;
+namespace Sagain.Resource;
 
 /// <summary>
 /// A resource read as bytes: its item is an <c>xs:base64Binary</c> value. (Java

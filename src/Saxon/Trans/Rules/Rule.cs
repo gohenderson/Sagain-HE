@@ -4,14 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Trace;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Trace;
+using Sagain.Type;
 
-namespace Saxon.Trans.Rules;
+namespace Sagain.Trans.Rules;
 
 /// <summary>
 /// A rule in a mode: a pattern, the action to take when it matches (a template rule, or an

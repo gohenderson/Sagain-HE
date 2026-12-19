@@ -4,14 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Tree;
+using Sagain.Api;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Tree;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// An <see cref="IXmlProcessingError"/> made from an <see cref="Trans.XPathException"/>.

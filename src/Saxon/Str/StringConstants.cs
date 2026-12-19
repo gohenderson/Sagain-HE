@@ -6,7 +6,7 @@
 
 using System.Text;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>Strings and ASCII byte sequences that Saxon uses often.</summary>
 /// <remarks>

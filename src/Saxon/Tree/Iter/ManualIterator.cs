@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Tree.Iter;
+namespace Sagain.Tree.Iter;
 
 /// <summary>
 /// A focus whose item and position are set by hand rather than by iterating: it stands for the

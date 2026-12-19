@@ -8,14 +8,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Globalization;
-using Saxon.Lib;
-using Saxon.Lib.Catalog;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Style;
-using Saxon.Trans;
+using Sagain.Lib;
+using Sagain.Lib.Catalog;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Style;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Trans;
+namespace Sagain.Tests.Trans;
 
 public class ConfigurationReaderReferenceTests
 {
@@ -158,7 +158,7 @@ public class ConfigurationReaderReferenceTests
             // The port's name (not Saxonica's "SaxonJ-HE"), and the .NET class an extension
             // function must extend.
             line = line.Replace("SaxonJ-HE", "Sagain-HE")
-                .Replace("'net.sf.saxon.lib.ExtensionFunctionDefinition'", "'Saxon.Lib.ExtensionFunctionDefinition'");
+                .Replace("'net.sf.saxon.lib.ExtensionFunctionDefinition'", "'Sagain.Lib.ExtensionFunctionDefinition'");
             expected.Add(line);
         }
         return expected;

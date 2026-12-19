@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
+using Sagain.Expr;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// Operations on cardinalities: the <see cref="StaticProperty"/> bits that say whether a
@@ -182,38 +182,38 @@ internal static class Cardinality
 
     /// <summary>The API's occurrence indicator for a cardinality.</summary>
     /// <param name="cardinality">The cardinality.</param>
-    public static Api.OccurrenceIndicator GetOccurrenceIndicatorForCardinality(int cardinality) => cardinality switch
+    public static Sagain.Api.OccurrenceIndicator GetOccurrenceIndicatorForCardinality(int cardinality) => cardinality switch
     {
-        StaticProperty.Empty => Api.OccurrenceIndicator.Zero,
-        StaticProperty.AllowsZeroOrOne => Api.OccurrenceIndicator.ZeroOrOne,
-        StaticProperty.AllowsZeroOrMore => Api.OccurrenceIndicator.ZeroOrMore,
-        StaticProperty.AllowsOne => Api.OccurrenceIndicator.One,
-        StaticProperty.AllowsOneOrMore => Api.OccurrenceIndicator.OneOrMore,
-        _ => Api.OccurrenceIndicator.ZeroOrMore,
+        StaticProperty.Empty => Sagain.Api.OccurrenceIndicator.Zero,
+        StaticProperty.AllowsZeroOrOne => Sagain.Api.OccurrenceIndicator.ZeroOrOne,
+        StaticProperty.AllowsZeroOrMore => Sagain.Api.OccurrenceIndicator.ZeroOrMore,
+        StaticProperty.AllowsOne => Sagain.Api.OccurrenceIndicator.One,
+        StaticProperty.AllowsOneOrMore => Sagain.Api.OccurrenceIndicator.OneOrMore,
+        _ => Sagain.Api.OccurrenceIndicator.ZeroOrMore,
     };
 
     /// <summary>Whether an occurrence indicator allows a sequence of the given size.</summary>
     /// <param name="indicator">The indicator.</param>
     /// <param name="size">The sequence's size.</param>
-    public static bool OccurrenceIndicatorAllows(Api.OccurrenceIndicator indicator, int size) => indicator switch
+    public static bool OccurrenceIndicatorAllows(Sagain.Api.OccurrenceIndicator indicator, int size) => indicator switch
     {
-        Api.OccurrenceIndicator.Zero => size == 0,
-        Api.OccurrenceIndicator.ZeroOrOne => size <= 1,
-        Api.OccurrenceIndicator.ZeroOrMore => true,
-        Api.OccurrenceIndicator.One => size == 1,
-        Api.OccurrenceIndicator.OneOrMore => size > 0,
+        Sagain.Api.OccurrenceIndicator.Zero => size == 0,
+        Sagain.Api.OccurrenceIndicator.ZeroOrOne => size <= 1,
+        Sagain.Api.OccurrenceIndicator.ZeroOrMore => true,
+        Sagain.Api.OccurrenceIndicator.One => size == 1,
+        Sagain.Api.OccurrenceIndicator.OneOrMore => size > 0,
         _ => false,
     };
 
     /// <summary>The cardinality for an API occurrence indicator.</summary>
     /// <param name="indicator">The indicator.</param>
-    public static int StaticPropertyFromOccurrenceIndicator(Api.OccurrenceIndicator indicator) => indicator switch
+    public static int StaticPropertyFromOccurrenceIndicator(Sagain.Api.OccurrenceIndicator indicator) => indicator switch
     {
-        Api.OccurrenceIndicator.Zero => StaticProperty.Empty,
-        Api.OccurrenceIndicator.ZeroOrOne => StaticProperty.AllowsZeroOrOne,
-        Api.OccurrenceIndicator.ZeroOrMore => StaticProperty.AllowsZeroOrMore,
-        Api.OccurrenceIndicator.One => StaticProperty.AllowsOne,
-        Api.OccurrenceIndicator.OneOrMore => StaticProperty.AllowsOneOrMore,
+        Sagain.Api.OccurrenceIndicator.Zero => StaticProperty.Empty,
+        Sagain.Api.OccurrenceIndicator.ZeroOrOne => StaticProperty.AllowsZeroOrOne,
+        Sagain.Api.OccurrenceIndicator.ZeroOrMore => StaticProperty.AllowsZeroOrMore,
+        Sagain.Api.OccurrenceIndicator.One => StaticProperty.AllowsOne,
+        Sagain.Api.OccurrenceIndicator.OneOrMore => StaticProperty.AllowsOneOrMore,
         _ => StaticProperty.Empty,
     };
 }

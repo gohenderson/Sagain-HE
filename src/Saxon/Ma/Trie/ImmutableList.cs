@@ -8,7 +8,7 @@
 using System.Collections;
 using System.Text;
 
-namespace Saxon.Ma.Trie;
+namespace Sagain.Ma.Trie;
 
 /// <summary>An immutable singly linked list.</summary>
 /// <typeparam name="T">The element type.</typeparam>

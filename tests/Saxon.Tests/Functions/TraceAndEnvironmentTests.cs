@@ -3,11 +3,11 @@
 // logged, and the Java reference reads its own process's environment. The expected trace lines
 // were checked against the Java with net.sf.saxon.Query.
 
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Sxpath;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Sxpath;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public class TraceAndEnvironmentTests
 {

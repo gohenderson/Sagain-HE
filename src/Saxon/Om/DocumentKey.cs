@@ -6,7 +6,7 @@
 
 using System.Text;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The key of a document in a <see cref="DocumentPool"/>: its absolute URI, compared after

@@ -7,13 +7,13 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Tests.Om;
+namespace Sagain.Tests.Om;
 
 public class OmReferenceTests
 {
@@ -718,7 +718,7 @@ public class OmReferenceTests
             return "null";
         }
         var sb = new StringBuilder("\"");
-        foreach (var c in Saxon.Str.StringTool.CodePoints(s))
+        foreach (var c in Sagain.Str.StringTool.CodePoints(s))
         {
             if (c < 0x20 || c > 0x7e || c == '"' || c == '\\')
             {
@@ -736,7 +736,7 @@ public class OmReferenceTests
     private static string Ascii(string s)
     {
         var sb = new StringBuilder();
-        foreach (var c in Saxon.Str.StringTool.CodePoints(s))
+        foreach (var c in Sagain.Str.StringTool.CodePoints(s))
         {
             if (c < 0x20 || c > 0x7e)
             {

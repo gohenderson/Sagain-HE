@@ -6,7 +6,7 @@
 
 using System.Collections.Concurrent;
 
-namespace Saxon.Type;
+namespace Sagain.Type;
 
 /// <summary>
 /// Answers how item types relate (whether one is a subtype of another), and caches the

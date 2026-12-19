@@ -138,7 +138,7 @@ so the expected answers are always the Java's own.
   what Saxon's Java engine gives for `matches`, `containsMatch`, `tokenize`, `replace` and
   `analyze-string`, or the error code and message). `RegexReferenceTests` checks the port
   against it; `IntSetTests` covers the bug fixes in the integer sets and the engine.
-- Java's collator and normalizer (`Saxon.JavaText`, and the collations built on it):
+- Java's collator and normalizer (`Sagain.JavaText`, and the collations built on it):
   `tools/reference/JavaTextReference.java`, with
   `tests/Saxon.Tests/JavaText/JavaTextReference.inputs.txt` (about 700 strings, 63 locales, 32
   rule sets and 81 collation URIs) and `JavaTextReference.expected.txt` (what Java 21 gives:
@@ -281,7 +281,7 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   resolvers and the principal output gatekeeper, and `AccumulatorTests` the accumulator
   manager (with bug 83) and `use-accumulators`.
 
-- The API (`Saxon.Api`, the port of `s9api` and `s9api.streams`): `tools/reference/ApiReference.java`,
+- The API (`Sagain.Api`, the port of `s9api` and `s9api.streams`): `tools/reference/ApiReference.java`,
   with `tests/Saxon.Tests/Api/ApiReference.inputs.txt` (the document most calls work on) and
   `ApiReference.expected.txt` (one `name: result` line for each of a fixed list of calls:
   names, atomic values, documents and their nodes, the XPath compiler, executable and selector,
@@ -329,7 +329,7 @@ cover decimal formats and the formatting bug fixes; `UnparsedTextTests` reads fi
   each, the operations building a document on a stack of containers) and
   `PushReference.expected.txt` (the serialized result or the node built, or the exception),
   checked by `PushReferenceTests`, except for the Java bug it lists (106).
-- The sapling API (`Saxon.Sapling`): `tools/reference/SaplingReference.java`, with
+- The sapling API (`Sagain.Sapling`): `tools/reference/SaplingReference.java`, with
   `tests/Saxon.Tests/Sapling/SaplingReference.inputs.txt` (one `name<tab>output<tab>op...` line
   each, the operations building a tree of sapling nodes, directly or with the DSL) and
   `SaplingReference.expected.txt` (the tree serialized, converted to an `XdmNode` or read
@@ -400,8 +400,8 @@ They run Saxon through s9api, which was ported after the port's own drivers were
 ### QT3 (XPath 3.1 and XQuery 3.1)
 
 `tests/Saxon.Qt3` is a console program that runs QT3's XPath 3.1 test cases through the port's
-XPath API (`Saxon.Sxpath`), or with `--xquery` its XQuery 3.1 test cases through the port's
-XQuery API (`Saxon.Query`), and counts, for each test set:
+XPath API (`Sagain.Sxpath`), or with `--xquery` its XQuery 3.1 test cases through the port's
+XQuery API (`Sagain.Query`), and counts, for each test set:
 
 - *passed* and *failed*: a different error code from the one expected fails, though
   Saxonica's driver lets it pass, since the code is part of the behaviour the port keeps (a

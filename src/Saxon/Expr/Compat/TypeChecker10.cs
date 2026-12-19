@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr.Compat;
+namespace Sagain.Expr.Compat;
 
 /// <summary>
 /// The type checker of XPath 1.0 compatibility mode (an XSLT stylesheet with

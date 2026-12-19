@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>An xs:anyURI value. (Java <c>AnyURIValue</c>.)</summary>
 internal sealed class AnyUriValue : StringValue

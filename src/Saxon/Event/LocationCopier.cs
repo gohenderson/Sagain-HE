@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Api;
-using Saxon.Expr.Parser;
-using Saxon.Om;
+using Sagain.Api;
+using Sagain.Expr.Parser;
+using Sagain.Om;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>
 /// Gives each element copied from a tree its location in that tree, so that a stylesheet

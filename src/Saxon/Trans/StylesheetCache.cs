@@ -6,10 +6,10 @@
 
 
 using System.Collections.Concurrent;
-using Saxon.Api;
-using Saxon.Om;
+using Sagain.Api;
+using Sagain.Om;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// The stylesheets <c>fn:transform</c> has compiled during one transformation or query, by

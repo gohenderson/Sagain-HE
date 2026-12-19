@@ -6,15 +6,15 @@
 
 
 
-using Saxon.Event;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// A sequence constructor that contains <c>xsl:on-empty</c> or <c>xsl:on-non-empty</c>

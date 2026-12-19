@@ -9,7 +9,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text;
 
-namespace Saxon.Numerics;
+namespace Sagain.Numerics;
 
 /// <summary>How to round when a decimal has to lose digits (Java <c>java.math.RoundingMode</c>).</summary>
 public enum RoundingMode

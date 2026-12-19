@@ -6,15 +6,15 @@
 
 
 
-using Saxon.Api;
-using Saxon.Ma.Arrays;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Ma.Arrays;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>
 /// An outputter that passes events on, and runs an action just before the first significant

@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Accum;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Accum;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:merge-source</c> element, in an <c>xsl:merge</c>.</summary>
 internal class XSLMergeSource : StyleElement

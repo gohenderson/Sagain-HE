@@ -4,7 +4,7 @@
   <PropertyGroup>
     <TargetFrameworks>$(SaxonLibraryTargets)</TargetFrameworks>
     <OutputType>Exe</OutputType>
-    <RootNamespace>Saxon.Cmd</RootNamespace>
+    <RootNamespace>Sagain.Cmd</RootNamespace>
     <AssemblyName>sagain</AssemblyName>
     <PackageId>Sagain-HE.Cmd</PackageId>
     <IsPackable>false</IsPackable>

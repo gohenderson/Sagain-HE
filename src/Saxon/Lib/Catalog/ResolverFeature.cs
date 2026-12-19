@@ -7,7 +7,7 @@
 
 using System.Linq;
 
-namespace Saxon.Lib.Catalog;
+namespace Sagain.Lib.Catalog;
 
 /// <summary>
 /// A setting of a <see cref="CatalogManager"/>, named by the URI xmlresolver gives it.

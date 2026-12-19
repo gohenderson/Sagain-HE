@@ -8,13 +8,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Globalization;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type.GNode;
-using IXmlProcessingError = Saxon.Api.IXmlProcessingError;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type.GNode;
+using IXmlProcessingError = Sagain.Api.IXmlProcessingError;
 
-namespace Saxon.Tests;
+namespace Sagain.Tests;
 
 public class ConfigurationTests
 {
@@ -209,7 +209,7 @@ public class ConfigurationTests
                 c.SetConfigurationProperty(Feature.AllowedProtocols, "file");
                 try
                 {
-                    return new Saxon.Api.Processor(c).NewXPathCompiler().Evaluate(expr, null).ToString();
+                    return new Sagain.Api.Processor(c).NewXPathCompiler().Evaluate(expr, null).ToString();
                 }
                 catch (Exception e)
                 {
@@ -297,7 +297,7 @@ public class ConfigurationTests
         var options = new ParseOptions().WithModel(TreeModel.LinkedTree).WithLineNumbering(true)
             .WithSpaceStrippingRule(AllElementsSpaceStrippingRule.Instance);
         var tree = c.BuildDocumentTree(new StreamSource(stream, "urn:a"), options);
-        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(tree.RootNode);
+        Assert.IsType<Sagain.Tree.Linked.DocumentImpl>(tree.RootNode);
         var a = (INodeInfo)tree.RootNode.IterateChildAxis(NodeKindType.Element).Next()!;
         var b = (INodeInfo)a.IterateChildAxis(null).Next()!;
         Assert.Equal("b", b.LocalPart);
@@ -307,6 +307,6 @@ public class ConfigurationTests
         // As in the Java, a node source is copied into a new tree, never returned as it is.
         var copy = c.BuildDocumentTree(new NodeSource(tree.RootNode), new ParseOptions());
         Assert.NotSame(tree, copy);
-        Assert.IsType<Saxon.Tree.Tiny.TinyDocumentImpl>(copy.RootNode);
+        Assert.IsType<Sagain.Tree.Tiny.TinyDocumentImpl>(copy.RootNode);
     }
 }

@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Expr.Parser;
+namespace Sagain.Expr.Parser;
 
 /// <summary>Whether something, such as a template's context item, is required, prohibited or optional.</summary>
 internal enum Optionality

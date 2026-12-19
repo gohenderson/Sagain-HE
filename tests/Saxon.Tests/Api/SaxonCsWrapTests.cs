@@ -1,6 +1,6 @@
 // New in the port: tests of DocumentBuilder.Wrap over System.Xml DOM and LINQ to XML documents
 // and of XdmNode's GetUnderlyingXmlNode and GetUnderlyingXNode, shaped as in SaxonCS's published
-// API (ARCHITECTURE.md, "Saxon.Api"). Each query is checked against the same document built as
+// API (ARCHITECTURE.md, "Sagain.Api"). Each query is checked against the same document built as
 // a tree of the port's own, so the wrappers must give the same answers.
 //
 // C# port copyright the Sagain-HE contributors.
@@ -9,9 +9,9 @@
 
 using System.Xml;
 using System.Xml.Linq;
-using Saxon.Api;
+using Sagain.Api;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class SaxonCsWrapTests
 {

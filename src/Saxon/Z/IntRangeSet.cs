@@ -7,7 +7,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Saxon.Z;
+namespace Sagain.Z;
 
 /// <summary>
 /// A set of ints held as sorted, non-overlapping ranges: efficient for the large, clustered

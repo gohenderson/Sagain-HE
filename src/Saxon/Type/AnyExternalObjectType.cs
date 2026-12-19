@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Type.Coercion;
+using Sagain.Om;
+using Sagain.Type.Coercion;
 
-namespace Saxon.Type;
+namespace Sagain.Type;
 
 /// <summary>The type of all external objects (items wrapping .NET objects).</summary>
 internal class AnyExternalObjectType : IItemType

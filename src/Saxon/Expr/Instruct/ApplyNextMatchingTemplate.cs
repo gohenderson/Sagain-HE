@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Parser;
+using Sagain.Expr.Parser;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>What <c>xsl:next-match</c> and <c>xsl:apply-imports</c> have in common: they
 /// apply another template rule to the context item, passing parameters.</summary>

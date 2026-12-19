@@ -5,15 +5,15 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr.Elab;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Expr.Elab;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>The groups of <c>group-adjacent</c>: runs of adjacent items with equal keys.</summary>
 internal class GroupAdjacentIterator : IGroupIterator, ILastPositionFinder, ILookaheadIterator

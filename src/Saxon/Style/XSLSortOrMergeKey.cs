@@ -4,16 +4,16 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>The common part of <c>xsl:sort</c> and <c>xsl:merge-key</c>.</summary>
 internal abstract class XSLSortOrMergeKey : StyleElement
@@ -211,7 +211,7 @@ internal abstract class XSLSortOrMergeKey : StyleElement
         }
         if (string.IsNullOrEmpty(langAtt))
         {
-            Lang = new StringLiteral(Saxon.Value.StringValue.EmptyString);
+            Lang = new StringLiteral(Sagain.Value.StringValue.EmptyString);
         }
         else
         {
@@ -222,7 +222,7 @@ internal abstract class XSLSortOrMergeKey : StyleElement
                 if (!s.IsEmpty && StringConverter.StringToLanguage.Instance.Validate(s) is not null)
                 {
                     CompileError("The lang attribute must be a valid language code", "XTDE0030");
-                    Lang = new StringLiteral(Saxon.Value.StringValue.EmptyString);
+                    Lang = new StringLiteral(Sagain.Value.StringValue.EmptyString);
                 }
             }
         }

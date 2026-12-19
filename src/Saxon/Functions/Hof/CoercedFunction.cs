@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Type.Coercion;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Type.Coercion;
+using Sagain.Value;
 
-namespace Saxon.Functions.Hof;
+namespace Sagain.Functions.Hof;
 
 /// <summary>
 /// A function item coerced to a required function type: calling it coerces the arguments to the

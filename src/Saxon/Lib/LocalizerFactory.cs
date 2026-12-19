@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>Makes numberers for languages other than English (none are built in to Saxon-HE).</summary>
 internal abstract class LocalizerFactory

@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Type.GNode;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Type.GNode;
 
-namespace Saxon.Type;
+namespace Sagain.Type;
 
 /// <summary>
 /// A choice of item types, written <c>(A|B|C)</c> in XPath 4.0. Saxon also uses it inside the

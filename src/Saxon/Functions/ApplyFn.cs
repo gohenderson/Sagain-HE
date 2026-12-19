@@ -4,18 +4,18 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Functions.Registry;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Type.Coercion;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Functions.Registry;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Type.Coercion;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary><c>fn:apply($function, $arguments)</c>: a dynamic call with the arguments in an array.</summary>
 /// <remarks>

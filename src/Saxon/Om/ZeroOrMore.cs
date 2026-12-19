@@ -6,13 +6,13 @@
 
 using System.Collections;
 using System.Text;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>A sequence of zero or more items of a type, held in a list. (Java <c>ZeroOrMore</c>.)</summary>
 /// <remarks>

@@ -6,16 +6,16 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Expr.Accum;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Style;
-using Saxon.Trans;
-using Saxon.Tree.Tiny;
+using Sagain.Expr.Accum;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Style;
+using Sagain.Trans;
+using Sagain.Tree.Tiny;
 
-namespace Saxon.Tests.Style;
+namespace Sagain.Tests.Style;
 
 public class AccumulatorTests
 {
@@ -87,8 +87,8 @@ public class AccumulatorTests
         var controller = pss.NewController();
         controller.InitializeController(new GlobalParameterSet());
         var sw = new StringWriter();
-        var output = config.SerializerFactory.GetReceiver(new Saxon.Str.UnicodeWriterToWriter(sw),
-            new Saxon.Serialize.SerializationProperties(), controller.MakePipelineConfiguration());
+        var output = config.SerializerFactory.GetReceiver(new Sagain.Str.UnicodeWriterToWriter(sw),
+            new Sagain.Serialize.SerializationProperties(), controller.MakePipelineConfiguration());
         controller.CallTemplate(new StructuredQName("xsl", NamespaceUri.Xslt, "initial-template"), output);
         Assert.EndsWith("2", sw.ToString());
     }

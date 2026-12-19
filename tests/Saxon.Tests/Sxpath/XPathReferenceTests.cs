@@ -6,14 +6,14 @@
 // context items, and expects the same answers. Keep the two in step.
 
 using System.Text;
-using Saxon.Om;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tests.Sxpath;
+namespace Sagain.Tests.Sxpath;
 
 public class XPathReferenceTests
 {
@@ -73,7 +73,7 @@ public class XPathReferenceTests
             var ic = ev.StaticContext;
             if (plan && doc is not null)
             {
-                ic.SetRequiredContextItemType(Saxon.Type.GNode.AnyXNodeType.Instance);
+                ic.SetRequiredContextItemType(Sagain.Type.GNode.AnyXNodeType.Instance);
             }
             var vi = ic.DeclareVariable(NamespaceUri.Null, "i");
             var vd = ic.DeclareVariable(NamespaceUri.Null, "d");

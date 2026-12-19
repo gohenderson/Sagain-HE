@@ -1,4 +1,4 @@
-// New in the port: tests of the XQuery API (Saxon.Query) that the reference answers
+// New in the port: tests of the XQuery API (Sagain.Query) that the reference answers
 // (QueryReferenceTests) can't hold: Java bugs the port doesn't keep, and differences from the
 // Java that ARCHITECTURE.md lists.
 //
@@ -6,12 +6,12 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Tests.Query;
+namespace Sagain.Tests.Query;
 
 public class XQueryTests
 {

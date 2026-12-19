@@ -39,7 +39,7 @@
 
 using System.Text;
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>
 /// Walks the collation elements of a string under a <see cref="RuleBasedCollator"/>: for each

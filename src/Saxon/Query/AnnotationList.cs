@@ -6,10 +6,10 @@
 
 using System.Collections;
 using System.Linq;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>The annotations on a declaration or inline function, in order.</summary>
 internal sealed class AnnotationList : IReadOnlyList<Annotation>

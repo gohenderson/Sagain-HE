@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Om;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Om;
 
-namespace Saxon.Expr.Parser;
+namespace Sagain.Expr.Parser;
 
 /// <summary>
 /// The parts of the static context an expression needs at run time: its package, base URI,

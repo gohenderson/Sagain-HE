@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// A date, time or dateTime value, or one of the g* types: anything with a calendar and an

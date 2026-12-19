@@ -5,25 +5,25 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon.Event;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Lib.Catalog;
-using Saxon.Om;
-using Saxon.Resource;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Sxpath;
-using Saxon.Trans.Packages;
-using Saxon.Type;
-using ILocation = Saxon.Api.ILocation;
-using IXmlProcessingError = Saxon.Api.IXmlProcessingError;
-using StructuredQName = Saxon.Om.StructuredQName;
+using Sagain.Event;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Lib.Catalog;
+using Sagain.Om;
+using Sagain.Resource;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Sxpath;
+using Sagain.Trans.Packages;
+using Sagain.Type;
+using ILocation = Sagain.Api.ILocation;
+using IXmlProcessingError = Sagain.Api.IXmlProcessingError;
+using StructuredQName = Sagain.Om.StructuredQName;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// Reads a configuration file (<c>config.xml</c>, in the namespace

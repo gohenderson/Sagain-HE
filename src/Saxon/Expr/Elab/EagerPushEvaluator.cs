@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Event;
-using Saxon.Om;
+using Sagain.Event;
+using Sagain.Om;
 
-namespace Saxon.Expr.Elab;
+namespace Sagain.Expr.Elab;
 
 /// <summary>
 /// Evaluates an expression eagerly, by running its push function into a sequence collector.

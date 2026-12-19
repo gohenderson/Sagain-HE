@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
+using Sagain.Api;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>
 /// A receiver that takes items as well as tree events. (Java <c>SequenceReceiver</c>.)

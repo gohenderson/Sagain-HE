@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Sapling.Dsl;
+namespace Sagain.Sapling.Dsl;
 
 /// <summary>A definition of a document's content: it adds children to the builder it is given.
 /// (Java functional interface <c>DocumentDsl</c>, whose <c>buildWith</c> is the delegate's

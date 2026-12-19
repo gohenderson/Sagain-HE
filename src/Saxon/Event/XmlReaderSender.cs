@@ -8,18 +8,18 @@
 
 using System.Xml;
 using System.Xml.Schema;
-using Saxon.Api;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Resource;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
-using Feature = Saxon.Lib.Feature;
+using Sagain.Api;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Resource;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
+using Feature = Sagain.Lib.Feature;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>
 /// Reads a document from an <see cref="XmlReader"/> and sends it to a receiver as tree events,

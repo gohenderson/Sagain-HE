@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>How an unprefixed element name in a path or pattern matches namespaces.</summary>
 public enum UnprefixedElementMatchingPolicy

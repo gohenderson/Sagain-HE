@@ -6,19 +6,19 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Event;
-using Saxon.JavaText;
-using Saxon.Lib;
-using Saxon.Ma.Json;
-using Saxon.Om;
-using Saxon.Serialize.CharCode;
-using Saxon.Serialize.Jcs;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.JavaText;
+using Sagain.Lib;
+using Sagain.Ma.Json;
+using Sagain.Om;
+using Sagain.Serialize.CharCode;
+using Sagain.Serialize.Jcs;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// Writes JSON text: the last stage of the json output method, called by

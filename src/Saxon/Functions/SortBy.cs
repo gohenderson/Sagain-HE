@@ -4,16 +4,16 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// XPath 4.0's <c>fn:sort-by()</c>, and the stable sort that <c>fn:sort()</c> and

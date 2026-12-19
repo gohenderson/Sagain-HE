@@ -6,13 +6,13 @@
 
 
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// The function library that binds <c>xsl:original</c>, within an overriding function in

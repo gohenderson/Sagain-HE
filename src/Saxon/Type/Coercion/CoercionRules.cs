@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Value;
 
-namespace Saxon.Type.Coercion;
+namespace Sagain.Type.Coercion;
 
 /// <summary>Applies the coercion rules of an XPath version to a value (for dynamic function calls).</summary>
 /// <remarks>Not ported: Saxon's <c>Parcel</c> (XPath 4.0), which is never coerced item by item.</remarks>

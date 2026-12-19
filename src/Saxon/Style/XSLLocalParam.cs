@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Tree.Util;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Tree.Util;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>A local <c>xsl:param</c>: a parameter of a template or function.</summary>
 /// <remarks>

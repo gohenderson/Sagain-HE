@@ -1,6 +1,6 @@
 // New in the port: a driver for the W3C QT3 test suite (https://github.com/w3c/qt3tests), for
-// XPath 3.1 through the port's XPath API (Saxon.Sxpath), or XQuery 3.1 through its query API
-// (Saxon.Query). Saxonica's own drivers
+// XPath 3.1 through the port's XPath API (Sagain.Sxpath), or XQuery 3.1 through its query API
+// (Sagain.Query). Saxonica's own drivers
 // (saxon-resources-13.zip, drivers/java) run Saxon's s9api, which isn't ported yet, so this is
 // written for the port rather than ported; it follows the catalogue's rules
 // (catalog-schema.html) for what applies to Saxon-HE and how results are checked.
@@ -11,20 +11,20 @@
 
 using System.Globalization;
 using System.Xml.Linq;
-using Saxon.Api;
-using Saxon.Conformance;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Str;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Value;
-using IResource = Saxon.Lib.IResource;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using Sagain.Api;
+using Sagain.Conformance;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Str;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Value;
+using IResource = Sagain.Lib.IResource;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Qt3;
+namespace Sagain.Qt3;
 
 /// <summary>Runs QT3 test sets through the port's XPath or XQuery API.</summary>
 internal sealed class Qt3Driver
@@ -1008,9 +1008,9 @@ internal sealed class TestEnvironment
             }
             foreach (var uri in uris)
             {
-                var resources = items.Select((item, i) => (IResource)new Saxon.Resource.SuppliedItemResource(
+                var resources = items.Select((item, i) => (IResource)new Sagain.Resource.SuppliedItemResource(
                     () => item, item is INodeInfo node ? node.SystemId : uri + "#" + i)).ToList();
-                _config.RegisterCollection(uri, new Saxon.Resource.ExplicitCollection(_config, uri, resources));
+                _config.RegisterCollection(uri, new Sagain.Resource.ExplicitCollection(_config, uri, resources));
                 _registeredCollections.Add(uri);
             }
         }

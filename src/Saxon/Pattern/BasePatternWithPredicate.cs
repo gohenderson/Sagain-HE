@@ -4,17 +4,17 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Tree.Iter;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Tree.Iter;
+using Sagain.Type;
 
-namespace Saxon.Pattern;
+namespace Sagain.Pattern;
 
 /// <summary>A pattern with a predicate, <c>P[E]</c>, other than a positional one.</summary>
 internal class BasePatternWithPredicate : MatchPattern, IPatternWithPredicate

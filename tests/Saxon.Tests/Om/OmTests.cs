@@ -2,13 +2,13 @@
 // net.sf.saxon.om, and of where the port deliberately differs from the Java (ARCHITECTURE.md,
 // "Differences"). OmReferenceTests checks the behaviour against the Java itself.
 
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Tests.Om;
+namespace Sagain.Tests.Om;
 
 public class OmTests
 {

@@ -6,10 +6,10 @@
 
 
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:where-populated</c> instruction.</summary>
 internal sealed class XSLWherePopulated : StyleElement

@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Type;
+using Sagain.Om;
+using Sagain.Type;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The item type <c>function(*)</c>.</summary>
 /// <remarks>The Java's <c>ItemType.ANY_FUNCTION</c>, as a class of its own as in SaxonCS's published API.</remarks>

@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// An expanded QName with a prefix: prefix, namespace URI and local part. Two names are equal

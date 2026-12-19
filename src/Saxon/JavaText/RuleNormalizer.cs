@@ -7,7 +7,7 @@
 
 using System.Text;
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>
 /// Decomposes collation rules as Java does before it builds a collator's tables from them, so

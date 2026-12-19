@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Str;
-using Saxon.Value;
+using Sagain.Str;
+using Sagain.Value;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>A sequence of exactly one item of a type. (Java <c>One</c>.)</summary>
 /// <typeparam name="T">The type of the item.</typeparam>

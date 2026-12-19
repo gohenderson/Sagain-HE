@@ -6,15 +6,15 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Api;
-using Saxon.Lib;
-using Saxon.Query;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Value;
-using NamespaceConstant = Saxon.Lib.NamespaceConstant;
+using Sagain.Api;
+using Sagain.Lib;
+using Sagain.Query;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Value;
+using NamespaceConstant = Sagain.Lib.NamespaceConstant;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class ExternalObjectTests
 {
@@ -30,11 +30,11 @@ public class ExternalObjectTests
     {
         var t = DotNetExternalObjectType.Of(typeof(Thing));
         Assert.Same(t, DotNetExternalObjectType.Of(typeof(Thing)));
-        Assert.Equal("Saxon.Tests.Api.ExternalObjectTests-Thing", t.Name);
+        Assert.Equal("Sagain.Tests.Api.ExternalObjectTests-Thing", t.Name);
         Assert.Equal(NamespaceConstant.DotNetType, t.TargetNamespace);
-        Assert.Equal("clitype:Saxon.Tests.Api.ExternalObjectTests-Thing", t.TypeName.ToString());
-        Assert.Equal("Q{http://saxon.sf.net/clitype}Saxon.Tests.Api.ExternalObjectTests-Thing", t.ToString());
-        Assert.Equal("clitype:Saxon.Tests.Api.ExternalObjectTests+Thing", t.DisplayName);
+        Assert.Equal("clitype:Sagain.Tests.Api.ExternalObjectTests-Thing", t.TypeName.ToString());
+        Assert.Equal("Q{http://saxon.sf.net/clitype}Sagain.Tests.Api.ExternalObjectTests-Thing", t.ToString());
+        Assert.Equal("clitype:Sagain.Tests.Api.ExternalObjectTests+Thing", t.DisplayName);
         Assert.Equal(typeof(Thing), DotNetExternalObjectType.FindType(DotNetExternalObjectType.LocalNameToTypeName(t.Name)));
         Assert.Null(DotNetExternalObjectType.FindType("No.Such.Type"));
     }
@@ -72,7 +72,7 @@ public class ExternalObjectTests
         ser.SetOutputProperty(Serializer.Property.OmitXmlDeclaration, "yes");
         var xml = ser.SerializeNodeToString(new XdmNode(node));
         // The Java: <result:external-object class="W$Thing">thing-1</result:external-object>
-        Assert.Contains("<result:external-object class=\"Saxon.Tests.Api.ExternalObjectTests+Thing\">thing-1</result:external-object>",
+        Assert.Contains("<result:external-object class=\"Sagain.Tests.Api.ExternalObjectTests+Thing\">thing-1</result:external-object>",
             xml, StringComparison.Ordinal);
     }
 
@@ -87,7 +87,7 @@ public class ExternalObjectTests
         s.TraceFunctionDestination = new StandardLogger(w);
         s.Evaluate();
         // The Java: lbl [1]: W$Thing = thing-1
-        Assert.Equal("lbl [1]: Saxon.Tests.Api.ExternalObjectTests+Thing = thing-1", w.ToString().TrimEnd());
+        Assert.Equal("lbl [1]: Sagain.Tests.Api.ExternalObjectTests+Thing = thing-1", w.ToString().TrimEnd());
     }
 
     [Fact]

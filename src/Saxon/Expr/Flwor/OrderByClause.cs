@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Trace;
-using Saxon.Value;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Trace;
+using Sagain.Value;
 
-namespace Saxon.Expr.Flwor;
+namespace Sagain.Expr.Flwor;
 
 /// <summary>An <c>order by</c> clause of a FLWOR expression.</summary>
 internal class OrderByClause : Clause

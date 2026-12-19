@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Tree.Iter;
+using Sagain.Om;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>Passes each item of a sequence to a check (which throws if the item fails) as it is read.</summary>
 internal class ItemCheckingIterator : ILookaheadIterator, ILastPositionFinder

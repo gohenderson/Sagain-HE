@@ -3,9 +3,9 @@
 // ValueReferenceTests.)
 
 using System.Text;
-using Saxon.Str;
+using Sagain.Str;
 
-namespace Saxon.Tests.Str;
+namespace Sagain.Tests.Str;
 
 public class LargeTextBufferTests
 {

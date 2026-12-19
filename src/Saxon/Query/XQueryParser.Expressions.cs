@@ -5,18 +5,18 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.QName;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.QName;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 // The XQuery-only expressions: typeswitch, switch, validate, extension expressions, try/catch
 // and string constructors.

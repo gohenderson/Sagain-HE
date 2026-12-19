@@ -5,18 +5,18 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.NodeTest;
-using Saxon.Trans;
-using Saxon.Trans.Rules;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.NodeTest;
+using Sagain.Trans;
+using Sagain.Trans.Rules;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:template</c> declaration: a named template, a template rule, or both.</summary>
 /// <remarks>

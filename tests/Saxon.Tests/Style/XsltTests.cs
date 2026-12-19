@@ -6,15 +6,15 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Api;
-using Saxon.Expr.Instruct;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Style;
-using Saxon.Trans;
+using Sagain.Api;
+using Sagain.Expr.Instruct;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Style;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Style;
+namespace Sagain.Tests.Style;
 
 public class XsltTests
 {
@@ -278,14 +278,14 @@ public class XsltTests
             + "<xsl:message>called <xsl:value-of select='$x'/></xsl:message><e><xsl:value-of select='$x'/></e></xsl:function>"
             + "<xsl:template name='xsl:initial-template'><r><xsl:sequence select='f:m(1)'/><xsl:sequence select='f:m(1)'/>"
             + "<xsl:value-of select='f:m(1)'/></r></xsl:template></xsl:stylesheet>";
-        var processor = new Saxon.Api.Processor(false);
+        var processor = new Sagain.Api.Processor(false);
         var executable = processor.NewXsltCompiler().Compile(new StringReader(xsl));
         var transformer = executable.Load30();
         var messages = new List<string>();
         transformer.MessageListener = m => messages.Add(m.StringValue);
         var writer = new StringWriter();
         var serializer = processor.NewSerializer(writer);
-        serializer.SetOutputProperty(Saxon.Api.Serializer.Property.OmitXmlDeclaration, "yes");
+        serializer.SetOutputProperty(Sagain.Api.Serializer.Property.OmitXmlDeclaration, "yes");
         transformer.CallTemplate(null, serializer);
         Assert.Equal(["called 1", "called 1", "called 1"], messages);
         Assert.Equal("<r xmlns:f=\"urn:f\"><e>1</e><e>1</e>1</r>", writer.ToString());

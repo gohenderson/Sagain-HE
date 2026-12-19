@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections.Concurrent;
-using Saxon.Str;
-using Saxon.Value;
+using Sagain.Str;
+using Sagain.Value;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// A namespace URI, interned: there's only one <see cref="NamespaceUri"/> for each URI, so they

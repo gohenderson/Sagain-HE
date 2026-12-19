@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Functions;
-using Saxon.Ma.Json;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Functions;
+using Sagain.Ma.Json;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// Parses JSON text into XDM maps, arrays and atomic values, as <c>parse-json()</c> does. Made by
@@ -101,7 +101,7 @@ public class JsonBuilder
         TextReader reader;
         try
         {
-            reader = new Lib.StandardUnparsedTextResolver().Resolve(uri.OriginalString, "utf-8", _config, false)
+            reader = new Sagain.Lib.StandardUnparsedTextResolver().Resolve(uri.OriginalString, "utf-8", _config, false)
                      ?? throw new XPathException("Unable to resolve json-doc() URI " + uri.OriginalString, "FOUT1170");
         }
         catch (XPathException err)

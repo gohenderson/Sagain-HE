@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// A function that uses a collation, with the collation known statically: either the default

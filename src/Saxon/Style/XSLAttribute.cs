@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:attribute</c> instruction.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1711", Justification = "The name of the XSLT element, as in the Java")]
@@ -102,8 +102,8 @@ internal sealed class XSLAttribute : XSLLeafNodeConstructor
         if (separatorAtt is null)
         {
             _separator = selectAtt is null
-                ? new StringLiteral(Saxon.Value.StringValue.EmptyString)
-                : new StringLiteral(Saxon.Value.StringValue.SingleSpace);
+                ? new StringLiteral(Sagain.Value.StringValue.EmptyString)
+                : new StringLiteral(Sagain.Value.StringValue.SingleSpace);
         }
         _validationAction = validationAtt is not null ? ValidateValidationAttribute(validationAtt) : GetDefaultValidation();
         if (typeAtt is not null)

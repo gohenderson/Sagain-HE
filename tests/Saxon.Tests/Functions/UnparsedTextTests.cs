@@ -4,11 +4,11 @@
 // net.sf.saxon.Query on the same bytes, except where a test names a Java bug.
 
 using System.Text;
-using Saxon.Lib;
-using Saxon.Sxpath;
-using Saxon.Trans;
+using Sagain.Lib;
+using Sagain.Sxpath;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public sealed class UnparsedTextTests : IDisposable
 {

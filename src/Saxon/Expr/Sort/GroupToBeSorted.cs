@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Om;
+using Sagain.Om;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>A group, with its sort key values, while groups are being sorted.</summary>
 /// <param name="numberOfSortKeys">The number of sort keys.</param>

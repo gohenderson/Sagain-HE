@@ -6,16 +6,16 @@
 
 using System.Runtime.CompilerServices;
 using System.Text;
-using Saxon.Api;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// An expression: a node in the tree a query, stylesheet or XPath expression is compiled to.
@@ -992,7 +992,7 @@ internal abstract class Expression : IIdentityComparable, IExportAgent, Trace.IT
     /// <param name="message">The warning.</param>
     /// <param name="code">Its code.</param>
     /// <param name="loc">Where it applies.</param>
-    internal static void LogWarning(Configuration config, string message, string code, Api.ILocation loc) =>
+    internal static void LogWarning(Configuration config, string message, string code, Sagain.Api.ILocation loc) =>
         config.Logger.LogWarning("Warning " + code + " " + Lib.StandardDiagnostics.GetLocationMessageText(loc) + ": " + message);
 
     /// <summary>The elaborator for this expression (a <see cref="FallbackElaborator"/>, unless overridden).</summary>
@@ -1032,7 +1032,7 @@ internal abstract class Expression : IIdentityComparable, IExportAgent, Trace.IT
         var hasIterateMethod = (m & IterateMethod) != 0;
         try
         {
-            if (hasEvaluateMethod && (!hasIterateMethod || !Saxon.Value.Cardinality.AllowsMany(Cardinality)))
+            if (hasEvaluateMethod && (!hasIterateMethod || !Sagain.Value.Cardinality.AllowsMany(Cardinality)))
             {
                 var item = EvaluateItem(context);
                 if (item is not null)

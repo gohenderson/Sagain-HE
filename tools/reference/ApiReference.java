@@ -3,7 +3,7 @@
 // gives, one "name: result" line each; a newline in a result is printed as "\n", and a failure
 // as "!" with the exception's class and message. The document most calls work on is the first
 // line of tests/Saxon.Tests/Api/ApiReference.inputs.txt.
-// tests/Saxon.Tests/Api/ApiReferenceTests.cs makes the same calls on the C# port (Saxon.Api)
+// tests/Saxon.Tests/Api/ApiReferenceTests.cs makes the same calls on the C# port (Sagain.Api)
 // and checks it answers the same, apart from the Java bugs it lists. CI's Java job runs this and
 // fails if the committed ApiReference.expected.txt differs from what the Java says.
 //

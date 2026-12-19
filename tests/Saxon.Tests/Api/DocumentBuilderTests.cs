@@ -7,10 +7,10 @@
 
 using System.Text;
 using System.Xml;
-using Saxon.Api;
-using static Saxon.Api.Streams.Steps;
+using Sagain.Api;
+using static Sagain.Api.Streams.Steps;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public sealed class DocumentBuilderTests : IDisposable
 {

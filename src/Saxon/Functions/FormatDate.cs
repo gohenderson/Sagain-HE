@@ -6,18 +6,18 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Expr;
-using Saxon.Expr.Number;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Regex;
-using Saxon.Regex.CharClass;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Number;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Regex;
+using Sagain.Regex.CharClass;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>
 /// The functions <c>fn:format-date()</c>, <c>fn:format-time()</c> and

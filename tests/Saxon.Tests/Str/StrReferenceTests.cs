@@ -1,4 +1,4 @@
-// New in the port: checks Saxon.Str against Saxon-HE's own Java. tools/reference/StrReference.java
+// New in the port: checks Sagain.Str against Saxon-HE's own Java. tools/reference/StrReference.java
 // runs the Java net.sf.saxon.str classes on StrReference.inputs.txt and wrote what they answer
 // to StrReference.expected.txt (CI's Java job checks that file is still what the Java says).
 // This runs the same operations on the port, in the same order and format, and expects the
@@ -6,9 +6,9 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Str;
+using Sagain.Str;
 
-namespace Saxon.Tests.Str;
+namespace Sagain.Tests.Str;
 
 public class StrReferenceTests
 {

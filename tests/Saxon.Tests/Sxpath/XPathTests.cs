@@ -2,13 +2,13 @@
 // (XPathReferenceTests) can't show: the Java bugs the port doesn't keep, what isn't ported
 // yet, and the API's own checks.
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Tests.Sxpath;
+namespace Sagain.Tests.Sxpath;
 
 public class XPathTests
 {
@@ -258,7 +258,7 @@ public class XPathTests
     {
         var ev = new XPathEvaluator(_config);
         var x = ev.StaticContext.DeclareVariable(NamespaceUri.Null, "x");
-        x.RequiredType = Saxon.Type.BuiltInAtomicType.Integer.One();
+        x.RequiredType = Sagain.Type.BuiltInAtomicType.Integer.One();
         var xpe = ev.CreateExpression("$x");
         var e = Assert.Throws<XPathException>(() => xpe.CreateDynamicContext().SetVariable(x, new StringValue("a")));
         Assert.Equal("XPTY0004", e.ErrorCodeQName?.LocalPart);
@@ -308,7 +308,7 @@ public class XPathTests
     public void TheContextItemMustMatchItsRequiredType()
     {
         var ev = new XPathEvaluator(_config);
-        ev.StaticContext.SetRequiredContextItemType(Saxon.Type.BuiltInAtomicType.Integer);
+        ev.StaticContext.SetRequiredContextItemType(Sagain.Type.BuiltInAtomicType.Integer);
         var xpe = ev.CreateExpression(". + 1");
         Assert.Equal("3", xpe.EvaluateSingle(xpe.CreateDynamicContext(Int64Value.MakeIntegerValue(2)))?.StringValue);
         Assert.Throws<XPathException>(() => xpe.CreateDynamicContext(new StringValue("a")));
@@ -336,7 +336,7 @@ public class XPathTests
     {
         var ev = new XPathEvaluator(_config);
         ev.StaticContext.DeclareVariable(NamespaceUri.Null, "i").RequiredType =
-            SequenceType.MakeOne(Saxon.Type.BuiltInAtomicType.Integer);
+            SequenceType.MakeOne(Sagain.Type.BuiltInAtomicType.Integer);
         var lit = Assert.IsAssignableFrom<Literal>(ev.CreateExpression(xpath).InternalExpression);
         Assert.Equal(expected, lit.GroundedValue.StringValue);
     }
@@ -474,7 +474,7 @@ public class XPathTests
     public void TheEQNameOfXsNumericHasABrace()
     {
         // SAXON-BUGS.md 114: the Java gives Q(http://www.w3.org/2001/XMLSchema}numeric.
-        Assert.Equal("Q{http://www.w3.org/2001/XMLSchema}numeric", Saxon.Type.NumericType.Instance.EQName);
+        Assert.Equal("Q{http://www.w3.org/2001/XMLSchema}numeric", Sagain.Type.NumericType.Instance.EQName);
     }
 
     [Fact]

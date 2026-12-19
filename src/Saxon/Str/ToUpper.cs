@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Z;
+using Sagain.Z;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// Converts a string to upper case by Unicode's full case mappings (Unicode 15.1.0), without

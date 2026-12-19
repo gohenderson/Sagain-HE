@@ -6,12 +6,12 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Regex;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Regex;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Tests.Regex;
+namespace Sagain.Tests.Regex;
 
 public class RegexReferenceTests
 {

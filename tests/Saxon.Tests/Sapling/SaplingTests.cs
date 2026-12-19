@@ -1,4 +1,4 @@
-// Tests for the sapling API (Saxon.Sapling), beyond those SaplingReferenceTests checks against
+// Tests for the sapling API (Sagain.Sapling), beyond those SaplingReferenceTests checks against
 // the Java: immutability, the port's attribute order, sapling documents as sources, and
 // argument checks.
 //
@@ -6,13 +6,13 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Api;
-using Saxon.Lib;
-using Saxon.Sapling;
-using Saxon.Type;
-using static Saxon.Sapling.Saplings;
+using Sagain.Api;
+using Sagain.Lib;
+using Sagain.Sapling;
+using Sagain.Type;
+using static Sagain.Sapling.Saplings;
 
-namespace Saxon.Tests.Sapling;
+namespace Sagain.Tests.Sapling;
 
 public class SaplingTests
 {

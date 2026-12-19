@@ -37,7 +37,7 @@
 //
 // The LICENSE file is LICENSE-OpenJDK.txt in this directory.
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>An entry of a contracting-character table: a character sequence and its
 /// collation order.</summary>

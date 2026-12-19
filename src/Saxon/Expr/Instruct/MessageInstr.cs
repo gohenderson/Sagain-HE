@@ -4,23 +4,23 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Event;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Tree.Tiny;
-using Saxon.Type;
-using Saxon.Value;
-using NamespaceConstant = Saxon.Lib.NamespaceConstant;
+using Sagain.Api;
+using Sagain.Event;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Tree.Tiny;
+using Sagain.Type;
+using Sagain.Value;
+using NamespaceConstant = Sagain.Lib.NamespaceConstant;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>An <c>xsl:message</c> or <c>xsl:assert</c> instruction, compiled.</summary>
 /// <remarks>
@@ -243,7 +243,7 @@ internal class MessageInstr : Instruction
                 rec.Close();
                 builder.Close();
                 var content = builder.CurrentRoot!;
-                var message = new Message(new Api.XdmNode(content), new Api.QName(errorCode), abort, expr.Location);
+                var message = new Message(new Sagain.Api.XdmNode(content), new Sagain.Api.QName(errorCode), abort, expr.Location);
                 try
                 {
                     controller.MessageHandler(message);

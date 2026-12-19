@@ -1,7 +1,7 @@
 // New in the port: tests of the API's bridges to System.Xml and LINQ to XML (XmlWriterDestination,
 // DomDestination, LinqDestination, DocumentBuilder.Build over a DOM node or an XContainer, and
-// XdmNode.WriteTo), shaped as in SaxonCS's published API (ARCHITECTURE.md, "Saxon.Api"). They
-// import only Saxon.Api, as code written for SaxonCS does.
+// XdmNode.WriteTo), shaped as in SaxonCS's published API (ARCHITECTURE.md, "Sagain.Api"). They
+// import only Sagain.Api, as code written for SaxonCS does.
 //
 // C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
@@ -10,9 +10,9 @@
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
-using Saxon.Api;
+using Sagain.Api;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class SaxonCsXmlTests
 {

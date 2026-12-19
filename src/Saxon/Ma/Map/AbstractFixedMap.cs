@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Expr;
-using Saxon.Expr.Sort;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Sort;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Ma.Map;
+namespace Sagain.Ma.Map;
 
 /// <summary>
 /// A map whose entries are held in arrays, in order, with an index from keys to positions

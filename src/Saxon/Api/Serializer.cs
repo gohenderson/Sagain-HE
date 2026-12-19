@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Trans;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A destination that serializes the result: to a <see cref="TextWriter"/>, a
@@ -225,7 +225,7 @@ public class Serializer : AbstractDestination
     public static readonly QName SAXON_SPEC_VERSION = PropertyQName(Property.SaxonSpecVersion);
 
     /// <summary>The serialization parameter <c>saxon:suppress-indentation</c>, Saxon's name for <see cref="SUPPRESS_INDENTATION"/> before XSLT 3.0.</summary>
-    public static readonly QName SAXON_SUPPRESS_INDENTATION = new(Lib.NamespaceConstant.Saxon, "suppress-indentation");
+    public static readonly QName SAXON_SUPPRESS_INDENTATION = new(Sagain.Lib.NamespaceConstant.Saxon, "suppress-indentation");
 
     /// <summary>The serialization parameter <see cref="Property.SaxonWrap"/>.</summary>
     public static readonly QName SAXON_WRAP = PropertyQName(Property.SaxonWrap);

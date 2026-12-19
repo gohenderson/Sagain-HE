@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>A configuration feature: its code, its name (a URI), and by its type parameter the type of its value.</summary>
 /// <typeparam name="T">The type of the feature's value.</typeparam>

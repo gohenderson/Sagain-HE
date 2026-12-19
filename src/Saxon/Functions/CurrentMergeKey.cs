@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Sort;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
+using Sagain.Expr;
+using Sagain.Expr.Sort;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The XSLT function <c>current-merge-key()</c>.</summary>
 internal class CurrentMergeKey : SystemFunction

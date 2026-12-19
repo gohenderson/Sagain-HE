@@ -9,9 +9,9 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
-using Saxon.Functions;
+using Sagain.Functions;
 
-namespace Saxon.Lib.Catalog;
+namespace Sagain.Lib.Catalog;
 
 /// <summary>URIs and public identifiers as the catalog resolver compares them.</summary>
 internal static class CatalogUris

@@ -7,7 +7,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Saxon.Z;
+namespace Sagain.Z;
 
 /// <summary>
 /// A set of ints held in a sorted array: compact for small sets, but slow to add to.

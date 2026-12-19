@@ -5,15 +5,15 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Tiny;
-using Saxon.Tree.Util;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Tiny;
+using Sagain.Tree.Util;
+using Sagain.Type;
 
-namespace Saxon;
+namespace Sagain;
 
 /// <summary>
 /// The settings and shared resources that a group of documents, queries and stylesheets use
@@ -77,7 +77,7 @@ namespace Saxon;
 internal partial class Configuration
 {
     /// <summary>
-    /// A marker for the API object (in the port, <c>Saxon.Api.Processor</c>) that made a
+    /// A marker for the API object (in the port, <c>Sagain.Api.Processor</c>) that made a
     /// configuration. (Java <c>Configuration.ApiProvider</c>.)
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "A nested marker interface, as in the Java.")]
@@ -1027,7 +1027,7 @@ internal partial class Configuration
 
     /// <summary>
     /// Decides whether the <c>media</c> pseudo-attribute of an <c>xml-stylesheet</c> processing
-    /// instruction matches the media asked for (<see cref="Api.XsltCompiler.GetAssociatedStylesheet"/>):
+    /// instruction matches the media asked for (<see cref="Sagain.Api.XsltCompiler.GetAssociatedStylesheet"/>):
     /// <c>Compare(piMedia, requestedMedia)</c> gives 0 for a match. Saxon doesn't implement CSS 3
     /// media queries; the default gives 0 for everything, so the media is ignored. Comparing the
     /// strings for equality is what earlier Saxon releases did.

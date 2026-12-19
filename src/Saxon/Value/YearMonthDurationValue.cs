@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Diagnostics.CodeAnalysis;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>An xs:yearMonthDuration value: a whole number of months.</summary>
 [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Compared by XPath's rules through IXPathComparable, as in the Java.")]

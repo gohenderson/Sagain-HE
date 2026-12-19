@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Pattern.QName;
+using Sagain.Om;
+using Sagain.Pattern.QName;
 
-namespace Saxon.Type.GNode;
+namespace Sagain.Type.GNode;
 
 /// <summary>The type <c>node()</c>, which every XML node matches. (Java <c>AnyXNodeType</c>.)</summary>
 /// <remarks>The Java's <c>asChoiceItemType</c> is <see cref="ChoiceItemType.AsChoice"/>.</remarks>

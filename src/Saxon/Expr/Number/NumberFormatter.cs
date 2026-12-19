@@ -7,11 +7,11 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text;
-using Saxon.Lib;
-using Saxon.Regex.CharClass;
-using Saxon.Str;
+using Sagain.Lib;
+using Sagain.Regex.CharClass;
+using Sagain.Str;
 
-namespace Saxon.Expr.Number;
+namespace Sagain.Expr.Number;
 
 /// <summary>
 /// The formatter of <c>xsl:number</c>: it splits a format string into format tokens and

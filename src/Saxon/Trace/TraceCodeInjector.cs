@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Flwor;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
+using Sagain.Expr;
+using Sagain.Expr.Flwor;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
 
-namespace Saxon.Trace;
+namespace Sagain.Trace;
 
 /// <summary>
 /// A code injector that wraps expressions in <see cref="TraceExpression"/>s and component bodies

@@ -39,7 +39,7 @@
 
 using System.Text;
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>
 /// The tables a <see cref="RuleBasedCollator"/> orders strings by, built from its rules: each

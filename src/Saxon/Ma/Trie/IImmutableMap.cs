@@ -5,7 +5,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Ma.Trie;
+namespace Sagain.Ma.Trie;
 
 /// <summary>An immutable map: putting or removing an entry gives a new map.</summary>
 /// <typeparam name="TKey">The key type.</typeparam>

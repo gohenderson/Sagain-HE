@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Serialize.CharCode;
+using Sagain.Serialize.CharCode;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// A string that can hold any code point up to 24 bits, three bytes per code point (most

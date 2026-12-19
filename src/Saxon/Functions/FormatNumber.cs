@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Api;
-using Saxon.Expr;
-using Saxon.Ma.Map;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Expr;
+using Sagain.Ma.Map;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>fn:format-number()</c>, with two or three arguments.</summary>
 /// <remarks>

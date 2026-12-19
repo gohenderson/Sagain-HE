@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Str;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Str;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// A set of serialization parameters: the parameters themselves, and the character maps that

@@ -8,8 +8,8 @@
 // because the driver can't set up their environment yet. The options are the QT3 driver's
 // (tests/Saxon.Qt3/Program.cs), and so is the exit code.
 
-using Saxon.Conformance;
-using Saxon.Xslt30;
+using Sagain.Conformance;
+using Sagain.Xslt30;
 
 return ConformanceRunner.Run(args, new DriverInfo(
     Program: "Saxon.Xslt30",

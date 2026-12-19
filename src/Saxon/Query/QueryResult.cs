@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Tree.Iter;
+using Sagain.Om;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>Serializes query results.</summary>
 /// <remarks>

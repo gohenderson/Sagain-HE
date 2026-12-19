@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Tree.Tiny;
-using Saxon.Tree.Util;
-using Saxon.Type.GNode;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Tree.Tiny;
+using Sagain.Tree.Util;
+using Sagain.Type.GNode;
 
-namespace Saxon.Expr.Accum;
+namespace Sagain.Expr.Accum;
 
 /// <summary>
 /// The values of an accumulator for a tree copied from part of another (one whose

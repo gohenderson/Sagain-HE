@@ -1,7 +1,8 @@
 # Benchmarks
 
 How fast the port is, against the Java Saxon-HE 13.1 on the same work. Two harnesses run the
-same workloads through the same API calls (SaxonCS's `Saxon.Api` here, s9api in the Java):
+same workloads through the same API calls (`Sagain.Api`, which has the shapes of SaxonCS's
+`Saxon.Api`, here; s9api in the Java):
 
 - `Saxon.Benchmarks/`: a BenchmarkDotNet project (timings, GC counts, allocations per run), with
   a `compare` mode that times the workloads exactly the way the Java harness does;

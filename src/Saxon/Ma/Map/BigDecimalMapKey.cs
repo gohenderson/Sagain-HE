@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Sort;
-using Saxon.Numerics;
-using Saxon.Value;
+using Sagain.Expr.Sort;
+using Sagain.Numerics;
+using Sagain.Value;
 
-namespace Saxon.Ma.Map;
+namespace Sagain.Ma.Map;
 
 /// <summary>A map key for a number that isn't a whole number in the range of an int: its exact decimal value.</summary>
 internal sealed class BigDecimalMapKey : IAtomicMatchKey, IEquatable<BigDecimalMapKey>

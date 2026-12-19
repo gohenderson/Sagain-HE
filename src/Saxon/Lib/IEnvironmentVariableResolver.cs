@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>Gives <c>fn:environment-variable</c> and <c>fn:available-environment-variables</c> their answers.</summary>
 internal interface IEnvironmentVariableResolver

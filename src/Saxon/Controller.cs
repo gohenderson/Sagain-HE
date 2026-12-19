@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Value;
 
-namespace Saxon;
+namespace Sagain;
 
 /// <summary>
 /// The run-time state of one evaluation of a query, stylesheet or XPath expression: the
@@ -29,7 +29,7 @@ namespace Saxon;
 /// Saxon-EE; and the multi-threaded and memoizing focus trackers
 /// (<c>setMultithreadedFocusTrackerFactory</c>, <c>setMemoizingFocusTrackerFactory</c>), which
 /// Saxon-EE's optimizer uses. Errors are reported by the API that catches them (for example
-/// <see cref="Api.Xslt30Transformer"/>). Not ported: <c>handleXPathException</c>, which unwraps
+/// <see cref="Sagain.Api.Xslt30Transformer"/>). Not ported: <c>handleXPathException</c>, which unwraps
 /// errors from a Java SAX parser.</para>
 /// </remarks>
 internal class Controller : IContextOriginator
@@ -162,7 +162,7 @@ internal class Controller : IContextOriginator
 
     /// <summary>
     /// The tree model for the trees the controller builds (source documents and temporary
-    /// trees): the configuration's (<see cref="Saxon.Configuration.DefaultTreeModel"/>) unless set.
+    /// trees): the configuration's (<see cref="Sagain.Configuration.DefaultTreeModel"/>) unless set.
     /// </summary>
     public TreeModel Model { get; set; }
 
@@ -246,11 +246,11 @@ internal class Controller : IContextOriginator
         {
             if (err.HostLanguage is null)
             {
-                if (Executable?.HostLanguage == Api.HostLanguage.XSLT)
+                if (Executable?.HostLanguage == Sagain.Api.HostLanguage.XSLT)
                 {
                     err.HostLanguage = "XSLT";
                 }
-                else if (Executable?.HostLanguage == Api.HostLanguage.XQUERY)
+                else if (Executable?.HostLanguage == Sagain.Api.HostLanguage.XQUERY)
                 {
                     err.HostLanguage = "XQuery";
                 }
@@ -264,7 +264,7 @@ internal class Controller : IContextOriginator
     /// <param name="message">The message (if null, "Unspecified warning").</param>
     /// <param name="errorCode">The error code (if null, SXWN9000).</param>
     /// <param name="locator">Where, or null.</param>
-    public void Warning(string? message, string? errorCode, Api.ILocation? locator)
+    public void Warning(string? message, string? errorCode, Sagain.Api.ILocation? locator)
     {
         locator ??= Expr.Parser.Loc.None;
         errorCode ??= Trans.SaxonErrorCode.SXWN9000;

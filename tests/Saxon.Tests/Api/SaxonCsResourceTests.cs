@@ -1,5 +1,5 @@
 // New in the port: tests of the errors, messages, resolvers and resources of the API, shaped as in
-// SaxonCS's published API (ARCHITECTURE.md, "Saxon.Api"). They import only Saxon.Api, as code
+// SaxonCS's published API (ARCHITECTURE.md, "Sagain.Api"). They import only Sagain.Api, as code
 // written for SaxonCS does.
 //
 // C# port copyright the Sagain-HE contributors.
@@ -8,9 +8,9 @@
 
 using System.Text;
 using System.Xml;
-using Saxon.Api;
+using Sagain.Api;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class SaxonCsResourceTests
 {
@@ -22,7 +22,7 @@ public class SaxonCsResourceTests
     {
         compiler ??= _proc.NewXsltCompiler();
         var xsl = "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>" + body + "</xsl:stylesheet>";
-        return compiler.Compile(new Saxon.Lib.StreamSource(new StringReader(xsl), Base.ToString()));
+        return compiler.Compile(new Sagain.Lib.StreamSource(new StringReader(xsl), Base.ToString()));
     }
 
     private static string Run(XsltExecutable exec, Action<Xslt30Transformer>? setUp = null)

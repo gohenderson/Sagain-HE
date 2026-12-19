@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
-using Saxon.Expr.Parser;
-using Saxon.Trace;
+using Sagain.Expr.Parser;
+using Sagain.Trace;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>The sort keys of a sort, held as one operand.</summary>
 /// <param name="sortKeyDefinitions">The sort keys, most significant first.</param>

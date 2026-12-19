@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # New in the port: not a port of a Saxon file. It writes the Unicode normalization data that
-# Saxon.JavaText.JavaNormalizer reads (src/Saxon/JavaText/Data/normalization.txt) from the
+# Sagain.JavaText.JavaNormalizer reads (src/Saxon/JavaText/Data/normalization.txt) from the
 # Unicode Character Database, so the data's origin is the Unicode Consortium's own files.
 #
 # Copyright (c) the Sagain-HE contributors.

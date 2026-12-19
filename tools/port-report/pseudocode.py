@@ -840,7 +840,7 @@ class _Lowerer:
             name = n.child_by_field_name("field") or n.child_by_field_name("name")
             if obj is not None and obj.type != "this" and not (
                     self.cs and obj.text.decode().replace(" ", "").removeprefix("global::") in self.namespaces):
-                self.expr(obj)  # (a namespace, Saxon.Functions.Registry.X, isn't)
+                self.expr(obj)  # (a namespace, Sagain.Functions.Registry.X, isn't)
                 o.t(".")
             o.t(self.tname(name) if name is not None else "?")
         elif t == "method_invocation":

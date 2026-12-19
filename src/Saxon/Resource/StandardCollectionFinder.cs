@@ -4,14 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Regex;
-using Saxon.Str;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Regex;
+using Sagain.Str;
+using Sagain.Trans;
 
-namespace Saxon.Resource;
+namespace Sagain.Resource;
 
 /// <summary>
 /// The default <see cref="CollectionFinder"/>: a <c>file:</c> URI of a directory is a

@@ -7,7 +7,7 @@ published by Saxonica. It runs Saxon's processing in a .NET process, without Jav
 recorded reason, and the few Java members still to port are marked `Not ported yet:` on their
 C# types. What's ported:
 XPath 3.1 and its built-in functions, XQuery 3.1, XSLT 3.0 (including packages, accumulators,
-`xsl:merge`, `xsl:evaluate` and `fn:transform`), serialization, the `Saxon.Api` API (which
+`xsl:merge`, `xsl:evaluate` and `fn:transform`), serialization, the `Sagain.Api` API (which
 follows SaxonCS's), and the `sagain` command line. The files left out, and why, are listed in
 the [port report](https://gohenderson.github.io/Sagain-HE/).
 
@@ -133,7 +133,7 @@ has every one). Each step was a pull request with CI on it.
 - **8 to 9 December: XSLT 3.0 (18).** Match patterns and template rules ([#53](https://github.com/gohenderson/Sagain-HE/pull/53), [#54](https://github.com/gohenderson/Sagain-HE/pull/54)), the
   stylesheet compiler with an XSLT 3.0 test driver ([#56](https://github.com/gohenderson/Sagain-HE/pull/56)), the instructions
   ([#57](https://github.com/gohenderson/Sagain-HE/pull/57), [#58](https://github.com/gohenderson/Sagain-HE/pull/58), [#59](https://github.com/gohenderson/Sagain-HE/pull/59), [#60](https://github.com/gohenderson/Sagain-HE/pull/60), [#61](https://github.com/gohenderson/Sagain-HE/pull/61)), accumulators, `xsl:merge`, `xsl:evaluate` and packages
-  ([#63](https://github.com/gohenderson/Sagain-HE/pull/63), [#64](https://github.com/gohenderson/Sagain-HE/pull/64), [#65](https://github.com/gohenderson/Sagain-HE/pull/65), [#67](https://github.com/gohenderson/Sagain-HE/pull/67)), the `Saxon.Api` API ([#68](https://github.com/gohenderson/Sagain-HE/pull/68), [#69](https://github.com/gohenderson/Sagain-HE/pull/69)) and `fn:transform` ([#71](https://github.com/gohenderson/Sagain-HE/pull/71)).
+  ([#63](https://github.com/gohenderson/Sagain-HE/pull/63), [#64](https://github.com/gohenderson/Sagain-HE/pull/64), [#65](https://github.com/gohenderson/Sagain-HE/pull/65), [#67](https://github.com/gohenderson/Sagain-HE/pull/67)), the `Sagain.Api` API ([#68](https://github.com/gohenderson/Sagain-HE/pull/68), [#69](https://github.com/gohenderson/Sagain-HE/pull/69)) and `fn:transform` ([#71](https://github.com/gohenderson/Sagain-HE/pull/71)).
 - **10 December: the remaining features, and SaxonCS's API (30).** The command line, the push
   API, trace listeners, catalogs, DTDs, tail calls ([#76](https://github.com/gohenderson/Sagain-HE/pull/76), [#77](https://github.com/gohenderson/Sagain-HE/pull/77), [#79](https://github.com/gohenderson/Sagain-HE/pull/79), [#95](https://github.com/gohenderson/Sagain-HE/pull/95), [#96](https://github.com/gohenderson/Sagain-HE/pull/96), [#97](https://github.com/gohenderson/Sagain-HE/pull/97)); the conformance
   tests the drivers had skipped ([#82](https://github.com/gohenderson/Sagain-HE/pull/82)); and seven pull requests that make the public API
@@ -154,7 +154,7 @@ has every one). Each step was a pull request with CI on it.
   Java ([#231](https://github.com/gohenderson/Sagain-HE/pull/231), [#233](https://github.com/gohenderson/Sagain-HE/pull/233)); Saxon's push evaluation, ported ([#232](https://github.com/gohenderson/Sagain-HE/pull/232), [#235](https://github.com/gohenderson/Sagain-HE/pull/235)); the document-order sort
   given Java's run-merging behaviour ([#236](https://github.com/gohenderson/Sagain-HE/pull/236)); more of the remaining Java: protocol
   restrictions, configuration files, `explain`, exported packages, Saxon-HE's optimizations
-  and Gizmo ([#238](https://github.com/gohenderson/Sagain-HE/pull/238), [#239](https://github.com/gohenderson/Sagain-HE/pull/239), [#240](https://github.com/gohenderson/Sagain-HE/pull/240), [#242](https://github.com/gohenderson/Sagain-HE/pull/242), [#253](https://github.com/gohenderson/Sagain-HE/pull/253), [#255](https://github.com/gohenderson/Sagain-HE/pull/255)); only `Saxon.Api` made public ([#244](https://github.com/gohenderson/Sagain-HE/pull/244)); and LINQ
+  and Gizmo ([#238](https://github.com/gohenderson/Sagain-HE/pull/238), [#239](https://github.com/gohenderson/Sagain-HE/pull/239), [#240](https://github.com/gohenderson/Sagain-HE/pull/240), [#242](https://github.com/gohenderson/Sagain-HE/pull/242), [#253](https://github.com/gohenderson/Sagain-HE/pull/253), [#255](https://github.com/gohenderson/Sagain-HE/pull/255)); only `Sagain.Api` made public ([#244](https://github.com/gohenderson/Sagain-HE/pull/244)); and LINQ
   written out of the port's internals, keeping it only where the Java uses its own library
   ([#245](https://github.com/gohenderson/Sagain-HE/pull/245) to [#250](https://github.com/gohenderson/Sagain-HE/pull/250)).
 

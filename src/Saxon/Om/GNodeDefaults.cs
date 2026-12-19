@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Pattern.NodeTest;
-using Saxon.Tree;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Type;
+using Sagain.Pattern.NodeTest;
+using Sagain.Tree;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Type;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The Java <c>GNode</c> interface's default methods, which implementations of

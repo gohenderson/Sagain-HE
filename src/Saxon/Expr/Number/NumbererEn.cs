@@ -7,7 +7,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Saxon.Expr.Number;
+namespace Sagain.Expr.Number;
 
 /// <summary>The English numberer (Java <c>Numberer_en</c>), Saxon-HE's only one.</summary>
 internal class NumbererEn : AbstractNumberer

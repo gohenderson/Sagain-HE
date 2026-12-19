@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
-using Saxon.Api;
-using Saxon.Type;
+using Sagain.Api;
+using Sagain.Type;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The attributes of an element that has exactly one: the attribute is its own map.

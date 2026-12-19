@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:namespace</c> instruction.</summary>
 internal class XSLNamespace : XSLLeafNodeConstructor
@@ -51,7 +51,7 @@ internal class XSLNamespace : XSLLeafNodeConstructor
         {
             if (countChildren == 0)
             {
-                SelectExpression = new StringLiteral(Saxon.Value.StringValue.EmptyString);
+                SelectExpression = new StringLiteral(Sagain.Value.StringValue.EmptyString);
                 SelectExpression.SetRetainedStaticContext(MakeRetainedStaticContext());
             }
             else if (countChildren == 1 && firstChild!.NodeKind == SaxonType.Text)
@@ -69,7 +69,7 @@ internal class XSLNamespace : XSLLeafNodeConstructor
     public override Expression? Compile(Compilation compilation, ComponentDeclaration decl)
     {
         var inst = new NamespaceConstructor(_name!);
-        CompileContent(compilation, decl, inst, new StringLiteral(Saxon.Value.StringValue.SingleSpace));
+        CompileContent(compilation, decl, inst, new StringLiteral(Sagain.Value.StringValue.SingleSpace));
         return inst.WithLocation(SaveLocation());
     }
 }

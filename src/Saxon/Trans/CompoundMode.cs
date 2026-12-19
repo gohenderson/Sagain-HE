@@ -6,12 +6,12 @@
 
 
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans.Rules;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans.Rules;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// A mode from a used package together with the template rules that override it in an

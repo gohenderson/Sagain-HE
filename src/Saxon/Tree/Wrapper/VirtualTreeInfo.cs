@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Om;
+using Sagain.Om;
 
-namespace Saxon.Tree.Wrapper;
+namespace Sagain.Tree.Wrapper;
 
 /// <summary>The tree of a virtual copy (<see cref="VirtualCopy"/>) or snapshot (<see cref="SnapshotNode"/>).</summary>
 internal class VirtualTreeInfo : GenericTreeInfo

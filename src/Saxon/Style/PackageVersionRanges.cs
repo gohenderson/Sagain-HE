@@ -8,12 +8,12 @@
 
 using System.Text;
 using System.Text.RegularExpressions;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 using NetRegex = System.Text.RegularExpressions.Regex;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// The package versions that <c>xsl:use-package</c> accepts: <c>*</c>, or a comma-separated

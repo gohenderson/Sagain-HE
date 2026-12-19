@@ -6,28 +6,28 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Functions.Registry;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.QName;
-using Saxon.Trans;
-using Saxon.Tree;
-using Saxon.Tree.Linked;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
-using NamespaceConstant = Saxon.Lib.NamespaceConstant;
+using Sagain.Api;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Functions.Registry;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.QName;
+using Sagain.Trans;
+using Sagain.Tree;
+using Sagain.Tree.Linked;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
+using NamespaceConstant = Sagain.Lib.NamespaceConstant;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// An element in a stylesheet: the base class of the XSLT elements, literal result elements and

@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Trans.Rules;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Trans.Rules;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// The controller of an XSLT transformation: what a transformation needs beyond what the
@@ -42,7 +42,7 @@ internal class XsltController : Controller
     /// What receives the output of <c>xsl:message</c> and <c>xsl:assert</c>; by default a
     /// <see cref="Lib.StandardMessageHandler"/>.
     /// </summary>
-    public Action<Api.Message> MessageHandler { get; set; }
+    public Action<Sagain.Api.Message> MessageHandler { get; set; }
 
     /// <summary>What reports the template rules chosen in modes declared with
     /// <c>saxon:trace="yes"</c>, made when first needed.</summary>

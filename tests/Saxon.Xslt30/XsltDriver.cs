@@ -1,5 +1,5 @@
 // New in the port: a driver for the W3C XSLT 3.0 test suite (https://github.com/w3c/xslt30-test),
-// through the port's stylesheet compiler (Saxon.Style.Compilation) and XsltController. Saxonica
+// through the port's stylesheet compiler (Sagain.Style.Compilation) and XsltController. Saxonica
 // runs the suite through s9api (and the suite's own runner, runner/run-tests.xsl, through
 // fn:transform), neither of which is ported yet, so this is written for the port; it follows
 // the runner's rules for which tests apply (runner/saxon/test-saxon-ee.xsl, adjusted for
@@ -11,25 +11,25 @@
 // counted as "not run", with the reason.
 
 using System.Xml.Linq;
-using Saxon.Api;
-using Saxon.Conformance;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Style;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Tree.Tiny;
-using Saxon.Type.Coercion;
-using Saxon.Value;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using Sagain.Api;
+using Sagain.Conformance;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Style;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Tree.Tiny;
+using Sagain.Type.Coercion;
+using Sagain.Value;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Xslt30;
+namespace Sagain.Xslt30;
 
 /// <summary>Runs XSLT 3.0 test sets through the port's stylesheet compiler.</summary>
 internal sealed class XsltDriver
@@ -682,9 +682,9 @@ internal sealed class XsltDriver
         }
         foreach (var uri in uris)
         {
-            var resources = items.Select(item => (Saxon.Lib.IResource)new Saxon.Resource.SuppliedItemResource(
+            var resources = items.Select(item => (Sagain.Lib.IResource)new Sagain.Resource.SuppliedItemResource(
                 () => item, ((INodeInfo)item).SystemId)).ToList();
-            config.RegisterCollection(uri, new Saxon.Resource.ExplicitCollection(config, uri, resources));
+            config.RegisterCollection(uri, new Sagain.Resource.ExplicitCollection(config, uri, resources));
         }
     }
 
@@ -882,7 +882,7 @@ internal sealed class XsltDriver
     // Keeps each secondary result in memory, serialized.
     private sealed class InMemoryResultDocumentResolver(Dictionary<string, StringWriter> results) : IResultDocumentResolver
     {
-        public IReceiver Resolve(Saxon.Expr.IXPathContext context, string href, string? baseUri, SerializationProperties properties)
+        public IReceiver Resolve(Sagain.Expr.IXPathContext context, string href, string? baseUri, SerializationProperties properties)
         {
             var uri = StandardResultDocumentResolver.ResolveUri(href, baseUri);
             var sw = new StringWriter();

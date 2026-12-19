@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
-using Saxon.Str;
+using Sagain.Str;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>Writes character references in hexadecimal, such as <c>&amp;#xa0;</c>.</summary>
 internal sealed class HexCharacterReferenceGenerator : ICharacterReferenceGenerator

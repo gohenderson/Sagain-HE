@@ -6,13 +6,13 @@
 
 using System.Collections;
 using System.Text;
-using Saxon.Expr;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Tree.Iter;
+using Sagain.Expr;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// A sequence held in memory as a list of items. (Java <c>SequenceExtent</c>; the concrete

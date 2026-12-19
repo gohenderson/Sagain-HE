@@ -3,13 +3,13 @@
 // XPathReference.inputs.txt). Each expected result was checked against the Java (Saxon-HE
 // 13.1's RecordType and RandomNumberGenerator, and java.util.Random).
 
-using Saxon.Functions.Hof;
-using Saxon.Ma.Map;
-using Saxon.Numerics;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Functions.Hof;
+using Sagain.Ma.Map;
+using Sagain.Numerics;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tests.Ma;
+namespace Sagain.Tests.Ma;
 
 public class RecordTypeTests
 {
@@ -75,7 +75,7 @@ public class RecordTypeTests
     [Fact]
     public void AShapedMapKeepsItsKeysInOrder()
     {
-        var shape = new Shape(new Saxon.Str.Twine8("x"), new Saxon.Str.Twine8("y"));
+        var shape = new Shape(new Sagain.Str.Twine8("x"), new Sagain.Str.Twine8("y"));
         var m = shape.Make(new Int64Value(1), new Int64Value(2));
         Assert.Equal(["x", "y"], m.KeyValuePairs().Select(kvp => kvp.Key.StringValue));
         Assert.Equal(2, m.Size);

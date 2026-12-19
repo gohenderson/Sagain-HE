@@ -1,4 +1,4 @@
-// New in the port: tests of the .NET API of XSLT patterns (Saxon.Pattern) and of what the
+// New in the port: tests of the .NET API of XSLT patterns (Sagain.Pattern) and of what the
 // reference checks (PatternReferenceTests) don't reach: selecting a document's matching nodes,
 // copies and equality, and dynamic errors while matching.
 //
@@ -6,18 +6,18 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Type;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Type;
 
-namespace Saxon.Tests.Pattern;
+namespace Sagain.Tests.Pattern;
 
 public sealed class PatternTests : IDisposable
 {

@@ -4,21 +4,21 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Functions.Registry;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Serialize;
-using Saxon.Trans;
-using Saxon.Trans.Rules;
-using Saxon.Type;
+using Sagain.Api;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Functions.Registry;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Serialize;
+using Sagain.Trans;
+using Sagain.Trans.Rules;
+using Sagain.Type;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// A stylesheet package, compiled or being compiled: its components (templates, functions,

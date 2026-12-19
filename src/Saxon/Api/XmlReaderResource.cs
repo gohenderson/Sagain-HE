@@ -7,7 +7,7 @@
 
 using System.Xml;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A resource that is an XML document an <see cref="System.Xml.XmlReader"/> reads, built by a document builder.</summary>
 public class XmlReaderResource : IResource

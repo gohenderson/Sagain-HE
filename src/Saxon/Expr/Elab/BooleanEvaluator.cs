@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Expr.Elab;
+namespace Sagain.Expr.Elab;
 
 /// <summary>Evaluates an expression's effective boolean value (Java's functional interface, a delegate here).</summary>
 /// <param name="context">The dynamic context.</param>

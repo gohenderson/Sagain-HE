@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Api;
-using Saxon.Event;
-using Saxon.JavaText;
-using Saxon.Om;
-using Saxon.Type;
+using Sagain.Api;
+using Sagain.Event;
+using Sagain.JavaText;
+using Sagain.Om;
+using Sagain.Type;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>
 /// A filter for the xhtml output method that %HH-escapes the non-ASCII characters of URI

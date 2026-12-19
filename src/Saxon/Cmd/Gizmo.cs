@@ -5,26 +5,26 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Gizmo;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Query;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Style;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Tree;
-using Saxon.Tree.Linked;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Gizmo;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Query;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Style;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Tree;
+using Sagain.Tree.Linked;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Cmd;
+namespace Sagain.Cmd;
 
 /// <summary>
 /// Gizmo: a simple tool for making easily specified changes to an XML document, such as
@@ -32,8 +32,8 @@ namespace Saxon.Cmd;
 /// (<c>sagain gizmo -s:source -q:script</c>).
 /// </summary>
 /// <remarks>
-/// <para>It is in <c>Saxon.Cmd</c> with the other commands, as the namespace
-/// <c>Saxon.Gizmo</c> (the Java's package <c>net.sf.saxon.gizmo</c>) takes the name.</para>
+/// <para>It is in <c>Sagain.Cmd</c> with the other commands, as the namespace
+/// <c>Sagain.Gizmo</c> (the Java's package <c>net.sf.saxon.gizmo</c>) takes the name.</para>
 /// <para>Where the Java calls <c>System.exit</c>, the port throws
 /// <see cref="CommandExitException"/>, as <see cref="Transform"/> does. Saxon-HE has no schema
 /// processing, so <c>schema</c> and <c>validate</c> fail as in the Java's Saxon-HE, and the
@@ -264,7 +264,7 @@ internal class Gizmo
         env.DeclareNamespace("array", NamespaceUri.ArrayFunctions);
         env.DeclareNamespace("", NamespaceUri.Null);
 
-        env.UnprefixedElementMatchingPolicy = Api.UnprefixedElementMatchingPolicy.AnyNamespace;
+        env.UnprefixedElementMatchingPolicy = Sagain.Api.UnprefixedElementMatchingPolicy.AnyNamespace;
     }
 
     // The Java prints the message to System.err and calls System.exit(2).
@@ -1136,7 +1136,7 @@ internal class Gizmo
                 props.SetProperty("method", "adaptive");
                 props.SetProperty("indent", "yes");
                 var pipe = _config.MakePipelineConfiguration();
-                pipe.SetHostLanguage(Api.HostLanguage.XPATH, 40);
+                pipe.SetHostLanguage(Sagain.Api.HostLanguage.XPATH, 40);
                 var r = _config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw), props, pipe);
                 r.Append(item);
                 _sysOut.WriteLine(sw);

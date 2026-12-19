@@ -6,22 +6,22 @@
 
 
 
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Functions.Registry;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Style;
-using Saxon.Sxpath;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Functions.Registry;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Style;
+using Sagain.Sxpath;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// The instruction <c>xsl:evaluate</c>: it compiles an XPath expression given as a string, at
@@ -376,7 +376,7 @@ internal sealed class EvaluateInstr : Expression
         ContextItemStaticInfo cit;
         if (ContextItemExpr is not null)
         {
-            var allowsEmpty = Saxon.Value.Cardinality.AllowsZero(ContextItemExpr.Cardinality);
+            var allowsEmpty = Sagain.Value.Cardinality.AllowsZero(ContextItemExpr.Cardinality);
             cit = config.MakeContextItemStaticInfo(ContextItemExpr.ItemType,
                                                    allowsEmpty ? Optionality.Optional : Optionality.Required);
         }

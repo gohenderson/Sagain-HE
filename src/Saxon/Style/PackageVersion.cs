@@ -9,10 +9,10 @@
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// A package version: dot-separated non-negative integers (trailing zeros dropped), with an

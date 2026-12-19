@@ -1,6 +1,6 @@
 // New in the port: tests of the constants, enums, Processor and DocumentBuilder of the API,
-// shaped as in SaxonCS's published API (ARCHITECTURE.md, "Saxon.Api"). They import only
-// Saxon.Api, as code written for SaxonCS does.
+// shaped as in SaxonCS's published API (ARCHITECTURE.md, "Sagain.Api"). They import only
+// Sagain.Api, as code written for SaxonCS does.
 //
 // C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
@@ -8,9 +8,9 @@
 
 using System.Globalization;
 using System.Xml;
-using Saxon.Api;
+using Sagain.Api;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class SaxonCsProcessorTests
 {
@@ -22,7 +22,7 @@ public class SaxonCsProcessorTests
     [Fact]
     public void FeaturesSetAndGetProperties()
     {
-        Assert.Equal(Saxon.Lib.Feature.LineNumbering.Code, Feature.LINE_NUMBERING.Code);
+        Assert.Equal(Sagain.Lib.Feature.LineNumbering.Code, Feature.LINE_NUMBERING.Code);
         Assert.Equal(FeatureKeys.LINE_NUMBERING, Feature.LINE_NUMBERING.ToString());
         Assert.Equal("http://saxon.sf.net/feature/linenumbering", FeatureKeys.LINE_NUMBERING);
 
@@ -70,18 +70,18 @@ public class SaxonCsProcessorTests
         Assert.Equal(TreeModel.TinyTree, builder.TreeModel);
         builder.TreeModel = TreeModel.LinkedTree;
         Assert.Equal(TreeModel.LinkedTree, builder.TreeModel);
-        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(Parse("<a/>", builder).Implementation);
+        Assert.IsType<Sagain.Tree.Linked.DocumentImpl>(Parse("<a/>", builder).Implementation);
         builder.TreeModel = TreeModel.TinyTreeCondensed;
-        Assert.IsType<Saxon.Tree.Tiny.TinyDocumentImpl>(Parse("<a/>", builder).Implementation);
+        Assert.IsType<Sagain.Tree.Tiny.TinyDocumentImpl>(Parse("<a/>", builder).Implementation);
 
         // Unspecified: the configuration's default
         _proc.SetProperty(Feature.TREE_MODEL_NAME, "linkedTree");
         builder.TreeModel = TreeModel.Unspecified;
-        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(Parse("<a/>", builder).Implementation);
+        Assert.IsType<Sagain.Tree.Linked.DocumentImpl>(Parse("<a/>", builder).Implementation);
 
         var dest = new XdmDestination { TreeModel = TreeModel.LinkedTree };
         _proc.WriteXdmValue(Parse("<a/>"), dest);
-        Assert.IsType<Saxon.Tree.Linked.DocumentImpl>(dest.XdmNode!.Implementation);
+        Assert.IsType<Sagain.Tree.Linked.DocumentImpl>(dest.XdmNode!.Implementation);
         Assert.Equal(TreeModel.LinkedTree, dest.TreeModel);
     }
 
@@ -105,7 +105,7 @@ public class SaxonCsProcessorTests
         Assert.Empty(r.Children(n => n.NodeName?.LocalName == "a").Single().Children());
         Assert.Single(r.Children(n => n.NodeName?.LocalName == "b").Single().Children());
 
-        var pack = _proc.NewXsltCompiler().CompilePackage(new Saxon.Lib.StreamSource(new StringReader(
+        var pack = _proc.NewXsltCompiler().CompilePackage(new Sagain.Lib.StreamSource(new StringReader(
             "<xsl:package version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:strip-space elements='b'/></xsl:package>"),
             "http://example.com/p.xsl"));
         builder.WhitespacePolicy = new WhitespacePolicy(pack);
@@ -176,7 +176,7 @@ public class SaxonCsProcessorTests
     [Fact]
     public void GlobalParametersHaveTheirDetails()
     {
-        var exec = _proc.NewXsltCompiler().Compile(new Saxon.Lib.StreamSource(new StringReader(
+        var exec = _proc.NewXsltCompiler().Compile(new Sagain.Lib.StreamSource(new StringReader(
             "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema'>\n" +
             "<xsl:param name='n' as='xs:integer+' required='yes'/>\n<xsl:param name='s' select='\"x\"'/></xsl:stylesheet>"),
             "http://example.com/s.xsl"));
@@ -191,26 +191,26 @@ public class SaxonCsProcessorTests
     [Fact]
     public void CommandExitExceptionsCarryTheirCode()
     {
-        Saxon.Api.CommandExitException e = new Saxon.CommandExitException(2, "stop");
+        Sagain.Api.CommandExitException e = new Sagain.CommandExitException(2, "stop");
         Assert.Equal(2, e.getCode());
         Assert.Equal(2, e.Code);
         Assert.Equal("stop", e.Message);
-        Assert.Equal(1, new Saxon.Api.CommandExitException("x").getCode());
+        Assert.Equal(1, new Sagain.Api.CommandExitException("x").getCode());
     }
 
     [Fact]
     public void EachCommandExitConstructorGivesTheJavasCodeAndMessage()
     {
         var cause = new InvalidOperationException("cause");
-        Assert.Equal((1, ""), Of(new Saxon.CommandExitException()));
-        Assert.Equal((3, ""), Of(new Saxon.CommandExitException(3)));
-        Assert.Equal((4, "four"), Of(new Saxon.CommandExitException(4, "four")));
-        Assert.Equal((1, "one"), Of(new Saxon.CommandExitException("one")));
-        var withCause = new Saxon.CommandExitException("why", cause);
+        Assert.Equal((1, ""), Of(new Sagain.CommandExitException()));
+        Assert.Equal((3, ""), Of(new Sagain.CommandExitException(3)));
+        Assert.Equal((4, "four"), Of(new Sagain.CommandExitException(4, "four")));
+        Assert.Equal((1, "one"), Of(new Sagain.CommandExitException("one")));
+        var withCause = new Sagain.CommandExitException("why", cause);
         Assert.Equal((1, "why"), Of(withCause));
         Assert.Same(cause, withCause.InnerException);
 
-        static (int, string) Of(Saxon.CommandExitException e) => (e.Code, e.Message);
+        static (int, string) Of(Sagain.CommandExitException e) => (e.Code, e.Message);
     }
 
     [Fact]
@@ -221,7 +221,7 @@ public class SaxonCsProcessorTests
         Assert.Contains("13.1", _proc.ProductTitle);
         Assert.Equal(1.0m, _proc.XmlVersion);
         Assert.Throws<NotSupportedException>(() => _proc.XmlVersion = 1.1m);
-        Assert.IsType<Saxon.Configuration>(_proc.Implementation);
+        Assert.IsType<Sagain.Configuration>(_proc.Implementation);
         Assert.Throws<SaxonApiException>(() => new Processor(new MemoryStream()));
     }
 

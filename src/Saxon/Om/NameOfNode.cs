@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Str;
-using Saxon.Tree.Wrapper;
+using Sagain.Str;
+using Sagain.Tree.Wrapper;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// A node's name as an <see cref="INodeName"/>, read from the node when asked rather than

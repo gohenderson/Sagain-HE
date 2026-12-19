@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Resource;
+namespace Sagain.Resource;
 
 /// <summary>
 /// Reads a <c>data:</c> URI (RFC 2397) as a resource: base64 content as binary, other content as

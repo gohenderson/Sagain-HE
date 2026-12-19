@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A resource that is binary data.</summary>
 public class BinaryResource : IResource
@@ -30,5 +30,5 @@ public class BinaryResource : IResource
     public Stream InputStream => new MemoryStream(_content, false);
 
     /// <summary>The data, as an <c>xs:base64Binary</c>.</summary>
-    public XdmItem GetXdmItem() => new XdmAtomicValue(new Value.Base64BinaryValue(_content));
+    public XdmItem GetXdmItem() => new XdmAtomicValue(new Sagain.Value.Base64BinaryValue(_content));
 }

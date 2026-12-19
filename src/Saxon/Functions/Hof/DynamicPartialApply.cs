@@ -6,17 +6,17 @@
 
 using System.Linq;
 using System.Text;
-using Saxon.Expr;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Functions.Hof;
+namespace Sagain.Functions.Hof;
 
 /// <summary>
 /// A partial function application, such as <c>substring(?, 2)</c> or <c>$f(1, ?)</c>: it

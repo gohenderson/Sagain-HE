@@ -10,13 +10,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Trans;
-using Saxon.Tree.Util;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Trans;
+using Sagain.Tree.Util;
+using Sagain.Value;
 
-namespace Saxon.Tests.Query;
+namespace Sagain.Tests.Query;
 
 public class QueryReferenceTests
 {

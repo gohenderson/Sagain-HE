@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections.Concurrent;
-using Saxon.Str;
-using Saxon.Value;
+using Sagain.Str;
+using Sagain.Value;
 
-namespace Saxon.Expr.Number;
+namespace Sagain.Expr.Number;
 
 /// <summary>
 /// Names of civil timezones, for the date formatting functions: the timezones of each country,

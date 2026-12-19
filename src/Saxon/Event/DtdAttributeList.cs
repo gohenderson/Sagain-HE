@@ -8,7 +8,7 @@
 
 using System.Xml;
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>
 /// The attribute types declared by the <c>&lt;!ATTLIST …&gt;</c> declarations of a DTD's text.

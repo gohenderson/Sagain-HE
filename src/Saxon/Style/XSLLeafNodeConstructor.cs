@@ -4,16 +4,16 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// The common part of the instructions that make leaf nodes, whose content is a string:
@@ -77,7 +77,7 @@ internal abstract class XSLLeafNodeConstructor : StyleElement
         {
             if (first is null)
             {
-                SelectExpression = new StringLiteral(Saxon.Value.StringValue.EmptyString);
+                SelectExpression = new StringLiteral(Sagain.Value.StringValue.EmptyString);
                 SelectExpression.SetRetainedStaticContext(MakeRetainedStaticContext());
             }
             else if (kids.Next() is null && !IsExpandingText && first.NodeKind == SaxonType.Text)
@@ -102,7 +102,7 @@ internal abstract class XSLLeafNodeConstructor : StyleElement
         {
             throw new ArgumentNullException(nameof(inst));
         }
-        separator ??= new StringLiteral(Saxon.Value.StringValue.SingleSpace);
+        separator ??= new StringLiteral(Sagain.Value.StringValue.SingleSpace);
         try
         {
             SelectExpression ??= CompileSequenceConstructor(exec, decl, true);

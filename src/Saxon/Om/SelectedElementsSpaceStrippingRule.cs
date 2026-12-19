@@ -6,16 +6,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Event;
-using Saxon.Pattern;
-using Saxon.Pattern.QName;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Trans.Rules;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Event;
+using Sagain.Pattern;
+using Sagain.Pattern.QName;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Trans.Rules;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The whitespace-stripping rules of a stylesheet's <c>xsl:strip-space</c> and

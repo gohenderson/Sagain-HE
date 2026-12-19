@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Lib;
+using Sagain.Lib;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// Well-known names (XSLT elements and attributes, XML Schema types and elements, xml: and

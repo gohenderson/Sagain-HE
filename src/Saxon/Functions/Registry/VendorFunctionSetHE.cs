@@ -4,19 +4,19 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Ma.Map;
-using Saxon.Ma.Zeno;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Ma.Map;
+using Sagain.Ma.Zeno;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Functions.Registry;
+namespace Sagain.Functions.Registry;
 
 /// <summary>Saxon's own functions in the <c>saxon:</c> namespace that Saxon-HE has.</summary>
 internal sealed class VendorFunctionSetHE : BuiltInFunctionSet

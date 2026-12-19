@@ -7,10 +7,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Runtime.CompilerServices;
-using Saxon.Api;
-using Saxon.Expr;
+using Sagain.Api;
+using Sagain.Expr;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// What the port does about deep recursion, where the Java relies on a catchable

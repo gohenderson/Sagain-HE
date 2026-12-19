@@ -6,10 +6,10 @@
 
 using System.Collections;
 using System.Linq;
-using Saxon.Om;
-using Saxon.Tree.Iter;
+using Sagain.Om;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Tree.Linked;
+namespace Sagain.Tree.Linked;
 
 /// <summary>
 /// The attributes of a linked-tree element that has been changed in place: deleting an
