@@ -4,19 +4,19 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Expr.Instruct;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Value;
-using Feature = Saxon.Lib.Feature;
-using NamespaceConstant = Saxon.Lib.NamespaceConstant;
-using ResourceRequest = Saxon.Lib.ResourceRequest;
+using Sagain.Api;
+using Sagain.Expr.Instruct;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Value;
+using Feature = Sagain.Lib.Feature;
+using NamespaceConstant = Sagain.Lib.NamespaceConstant;
+using ResourceRequest = Sagain.Lib.ResourceRequest;
 
-namespace Saxon.Cmd;
+namespace Sagain.Cmd;
 
 /// <summary>
 /// The XQuery command line: <c>sagain query -q:query.xq -s:source -o:output</c> and the other
@@ -928,7 +928,7 @@ internal class Query
                     }
                     try
                     {
-                        var queryText = Saxon.Query.QueryReader.ReadSourceQuery(config, sources[0], config.ValidCharacterChecker);
+                        var queryText = Sagain.Query.QueryReader.ReadSourceQuery(config, sources[0], config.ValidCharacterChecker);
                         compiler.UnderlyingStaticContext.BaseUri = sources[0].SystemId;
                         return compiler.Compile(queryText);
                     }
@@ -986,7 +986,7 @@ internal class Query
                 {
                     var e = exp.UnderlyingCompiledQuery;
                     var results = e.Iterator(evaluator.UnderlyingQueryContext);
-                    var resultDoc = Saxon.Query.QueryResult.Wrap(results, Configuration);
+                    var resultDoc = Sagain.Query.QueryResult.Wrap(results, Configuration);
                     _processor!.WriteXdmValue(XdmValue.Wrap(resultDoc), destination);
                     destination.CloseAndNotify();
                 }

@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Trans;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// Compiles queries. Made by <see cref="Processor.NewXQueryCompiler"/>; its settings apply to

@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Sort;
-using Saxon.Z;
+using Sagain.Expr.Sort;
+using Sagain.Z;
 
-namespace Saxon.Regex;
+namespace Sagain.Regex;
 
 /// <summary>The end of the program: matches if the match need not reach the end of the input, or does.</summary>
 internal sealed class OpEndProgram : Operation

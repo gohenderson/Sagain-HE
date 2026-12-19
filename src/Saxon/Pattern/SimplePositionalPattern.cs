@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Trace;
-using Saxon.Tree.Util;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Trace;
+using Sagain.Tree.Util;
+using Sagain.Type;
 
-namespace Saxon.Pattern;
+namespace Sagain.Pattern;
 
 /// <summary>A pattern <c>T[N]</c>, a node test on the child axis with a constant integer position, such as <c>para[1]</c>.</summary>
 internal sealed class SimplePositionalPattern : MatchPattern

@@ -1,7 +1,7 @@
 // New in the port: finds files in the repository for tests that read them (the Java source,
 // reference answers).
 
-namespace Saxon.Tests;
+namespace Sagain.Tests;
 
 internal static class TestFiles
 {

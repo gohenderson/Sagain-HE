@@ -5,15 +5,15 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>
 /// Compares an untyped value with a number quickly: often the comparison can be decided from the

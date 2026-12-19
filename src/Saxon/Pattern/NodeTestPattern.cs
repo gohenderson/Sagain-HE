@@ -4,14 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Trace;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Trace;
+using Sagain.Type;
 
-namespace Saxon.Pattern;
+namespace Sagain.Pattern;
 
 /// <summary>A pattern that is a node test alone, such as <c>para</c> or <c>text()</c>.</summary>
 /// <remarks>Saxon-HE has no schemas, so <see cref="MatchPattern.ConvertToTypedPattern"/> is the base

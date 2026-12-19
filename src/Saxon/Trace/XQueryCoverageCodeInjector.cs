@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
 
-namespace Saxon.Trace;
+namespace Sagain.Trace;
 
 /// <summary>
 /// The code injector for coverage of a query (the command line's <c>-TC</c>): wraps every

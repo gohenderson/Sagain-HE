@@ -7,7 +7,7 @@
 
 using System.Collections;
 
-namespace Saxon.Ma.Trie;
+namespace Sagain.Ma.Trie;
 
 /// <summary>
 /// An immutable map held as a hash trie: each level of the trie takes five more bits of the

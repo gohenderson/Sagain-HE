@@ -5,13 +5,13 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Gizmo;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Linked;
+using Sagain.Gizmo;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Linked;
 
-namespace Saxon.Tests.Cmd;
+namespace Sagain.Tests.Cmd;
 
 public sealed class GizmoTests : IDisposable
 {
@@ -40,18 +40,18 @@ public sealed class GizmoTests : IDisposable
         var sw = new StringWriter();
         try
         {
-            _ = new Saxon.Cmd.Gizmo(["-s:" + source, "-q:" + Write("script.txt", script)], sw);
+            _ = new Sagain.Cmd.Gizmo(["-s:" + source, "-q:" + Write("script.txt", script)], sw);
             return (0, Lines(sw.ToString()));
         }
-        catch (Saxon.CommandExitException e)
+        catch (Sagain.CommandExitException e)
         {
             return (e.Code, Lines(sw.ToString()));
         }
     }
 
-    private static Saxon.Cmd.Gizmo WithDocument(string xml)
+    private static Sagain.Cmd.Gizmo WithDocument(string xml)
     {
-        var gizmo = new Saxon.Cmd.Gizmo();
+        var gizmo = new Sagain.Cmd.Gizmo();
         var options = new ParseOptions().WithModel(TreeModel.LinkedTree);
         gizmo.CurrentDoc = (DocumentImpl)gizmo.Configuration
             .BuildDocumentTree(new StreamSource(new StringReader(xml), null), options).RootNode;
@@ -84,7 +84,7 @@ public sealed class GizmoTests : IDisposable
         var (code, output) = Run(doc, "show 1\nbogus\nshow 2\n");
         Assert.Equal(2, code);
         Assert.Equal("Saxon Gizmo 13.1\n1\nno_error_code: Unknown command bogus\n", output);
-        var gizmo = new Saxon.Cmd.Gizmo();
+        var gizmo = new Sagain.Cmd.Gizmo();
         Assert.Equal("Unknown command bogus", Assert.Throws<XPathException>(() => gizmo.ExecuteTestCommand("bogus x")).Message);
     }
 

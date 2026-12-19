@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// Receives trace events while a stylesheet or query runs: entering and leaving instructions,

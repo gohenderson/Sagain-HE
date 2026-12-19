@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Pattern;
+namespace Sagain.Pattern;
 
 /// <summary>Makes patterns from the expressions the pattern parser reads.</summary>
 internal static class PatternMaker

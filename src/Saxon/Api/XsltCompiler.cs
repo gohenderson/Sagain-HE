@@ -6,14 +6,14 @@
 
 
 using System.Xml;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Style;
-using Saxon.Trans;
-using Saxon.Trans.Packages;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Style;
+using Sagain.Trans;
+using Sagain.Trans.Packages;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// Compiles XSLT stylesheets and packages. Made by <see cref="Processor.NewXsltCompiler"/>;
@@ -252,7 +252,7 @@ public class XsltCompiler
         {
             if (value)
             {
-                UnderlyingCompilerInfo.CodeInjector = new Trace.XsltTraceCodeInjector();
+                UnderlyingCompilerInfo.CodeInjector = new Sagain.Trace.XsltTraceCodeInjector();
                 UnderlyingCompilerInfo.OptimizerOptions = UnderlyingCompilerInfo.OptimizerOptions.Except(
                     new OptimizerOptions(OptimizerOptions.CommonSubexpressions | OptimizerOptions.ConstantFolding |
                                          OptimizerOptions.InlineFunctions | OptimizerOptions.InlineVariables |
@@ -321,7 +321,7 @@ public class XsltCompiler
             // A source that is an already-built stylesheet tree is compiled with the compilation
             // that built it.
             Compilation? compilation = null;
-            if (source is NodeSource { Node: Tree.Linked.DocumentImpl doc } && doc.DocumentElement is StyleElement elem)
+            if (source is NodeSource { Node: Sagain.Tree.Linked.DocumentImpl doc } && doc.DocumentElement is StyleElement elem)
             {
                 compilation = elem.Compilation;
             }
@@ -527,7 +527,7 @@ public class XsltCompiler
     {
         try
         {
-            return Style.StylesheetModule.GetAssociatedStylesheet(_config, UnderlyingCompilerInfo.ResourceResolver,
+            return Sagain.Style.StylesheetModule.GetAssociatedStylesheet(_config, UnderlyingCompilerInfo.ResourceResolver,
                                                                   source, media, title, charset);
         }
         catch (XPathException e)

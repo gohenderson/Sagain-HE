@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// A dynamic context made where only the focus changes; the rest of the state is its major

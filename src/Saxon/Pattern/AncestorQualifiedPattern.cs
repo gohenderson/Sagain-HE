@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Runtime.ExceptionServices;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Pattern;
+namespace Sagain.Pattern;
 
 /// <summary>
 /// A pattern <c>P/Q</c> or <c>P//Q</c>: a node matches if it matches <c>Q</c> (the base

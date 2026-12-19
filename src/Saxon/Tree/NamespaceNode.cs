@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Api;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tree;
+namespace Sagain.Tree;
 
 /// <summary>
 /// A namespace node, made on demand for an element's namespace axis: it isn't kept in the

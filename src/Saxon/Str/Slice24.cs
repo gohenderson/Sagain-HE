@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Serialize.CharCode;
+using Sagain.Serialize.CharCode;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// Part of an array of code points held three bytes each: what a substring of a

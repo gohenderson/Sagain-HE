@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon.Om;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Api.Streams;
+namespace Sagain.Api.Streams;
 
 /// <summary>
 /// Steps for navigating from items: the XPath axes (with name tests and conditions), and
@@ -64,7 +64,7 @@ public static class Steps
                 {
                     return XdmValue.Wrap(array.UnderlyingValue.Atomize()).Cast<XdmAtomicValue>();
                 }
-                catch (Trans.XPathException e)
+                catch (Sagain.Trans.XPathException e)
                 {
                     throw new SaxonApiUncheckedException(new SaxonApiException(e));
                 }

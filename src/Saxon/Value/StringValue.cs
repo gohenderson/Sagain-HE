@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Diagnostics.CodeAnalysis;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Type;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Type;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// An xs:string value, or a value of a type derived from it, or xs:untypedAtomic (which

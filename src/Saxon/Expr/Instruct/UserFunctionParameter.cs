@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Value;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>A parameter of a user-defined (or inline) function, which binds a local variable.</summary>
 /// <remarks>Not ported: the streamability of XSLT functions, and default values (XPath 4.0).</remarks>

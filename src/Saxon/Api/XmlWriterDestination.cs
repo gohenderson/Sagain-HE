@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
-using Saxon.Event;
-using Saxon.Serialize;
+using Sagain.Event;
+using Sagain.Serialize;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A destination that writes the result to a System.Xml <see cref="XmlWriter"/>, as events

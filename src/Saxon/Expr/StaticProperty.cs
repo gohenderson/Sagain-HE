@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Value;
+using Sagain.Value;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// The bits of an expression's static properties: its dependencies on the context, its

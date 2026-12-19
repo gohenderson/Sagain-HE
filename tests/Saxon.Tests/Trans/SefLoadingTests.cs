@@ -6,14 +6,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Api;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Trace;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Trace;
+using Sagain.Value;
 
-namespace Saxon.Tests.Trans;
+namespace Sagain.Tests.Trans;
 
 public class SefLoadingTests
 {
@@ -28,7 +28,7 @@ public class SefLoadingTests
     {
         CheckSumFilter? filter = null;
         var options = new ParseOptions()
-            .WithSpaceStrippingRule(Saxon.Om.AllElementsSpaceStrippingRule.Instance)
+            .WithSpaceStrippingRule(Sagain.Om.AllElementsSpaceStrippingRule.Instance)
             .WithFilter(next => filter = new CheckSumFilter(next));
         config.BuildDocumentTree(new StreamSource(new StringReader(unsigned), "file:/sef/test.sef"), options);
         return unsigned + "<?Σ " + filter!.Checksum.ToString("x", System.Globalization.CultureInfo.InvariantCulture) + "?>\n"
@@ -218,7 +218,7 @@ public class SefLoadingTests
 
         CheckSumFilter? filter = null;
         var options = new ParseOptions()
-            .WithSpaceStrippingRule(Saxon.Om.AllElementsSpaceStrippingRule.Instance)
+            .WithSpaceStrippingRule(Sagain.Om.AllElementsSpaceStrippingRule.Instance)
             .WithFilter(next => filter = new CheckSumFilter(next) { CheckExistingChecksum = true });
         config.BuildDocumentTree(new StreamSource(new StringReader(written), "file:/x.sef"), options);
         Assert.True(filter!.IsChecksumFound);

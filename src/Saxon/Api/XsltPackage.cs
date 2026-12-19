@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Style;
-using Saxon.Trans;
+using Sagain.Style;
+using Sagain.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A compiled library package, which other packages can use, or which can be linked into an

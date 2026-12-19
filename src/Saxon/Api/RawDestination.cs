@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Event;
-using Saxon.Serialize;
-using Saxon.Trans;
+using Sagain.Event;
+using Sagain.Serialize;
+using Sagain.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>A destination that keeps the result as a sequence (the "raw" result), without building a tree.</summary>
 public class RawDestination : AbstractDestination

@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Value;
 
-namespace Saxon.Tree.Iter;
+namespace Sagain.Tree.Iter;
 
 /// <summary>
 /// An iterator over a slice of an array of items. (Java <c>ArrayIterator</c>; the concrete

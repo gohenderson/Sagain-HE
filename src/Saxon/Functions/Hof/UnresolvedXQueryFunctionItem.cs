@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Functions.Hof;
+namespace Sagain.Functions.Hof;
 
 /// <summary>
 /// A named function reference (<c>local:f#1</c>) to an XQuery function not compiled yet: the

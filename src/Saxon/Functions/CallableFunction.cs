@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>A function item whose implementation is a delegate (Java's <c>CallableDelegate.Lambda</c>).</summary>
 /// <remarks>Not ported: annotations and tags.</remarks>

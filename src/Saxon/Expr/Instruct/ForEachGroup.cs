@@ -5,19 +5,19 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// The instruction <c>xsl:for-each-group</c>: it divides the selected items into groups and

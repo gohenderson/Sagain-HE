@@ -4,14 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tree.Tiny;
+namespace Sagain.Tree.Tiny;
 
 /// <summary>A text node of a tiny tree. (Java <c>TinyTextImpl</c>.)</summary>
 internal sealed class TinyTextImpl : TinyNodeImpl
@@ -58,5 +58,5 @@ internal sealed class TinyTextImpl : TinyNodeImpl
     }
 
     /// <summary>The text, as xs:untypedAtomic.</summary>
-    public override IAtomicSequence Atomize() => Saxon.Value.StringValue.MakeUntypedAtomic(UnicodeStringValue);
+    public override IAtomicSequence Atomize() => Sagain.Value.StringValue.MakeUntypedAtomic(UnicodeStringValue);
 }

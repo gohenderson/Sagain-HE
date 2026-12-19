@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Api.Streams;
+namespace Sagain.Api.Streams;
 
 /// <summary>A step along an XPath axis: the nodes on the axis from a node, or none from another item.</summary>
 internal sealed class AxisStep : Step<XdmNode>

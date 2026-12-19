@@ -7,7 +7,7 @@
 using System.Linq;
 using System.Text;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// A string made of an array of segments, all but the last exactly

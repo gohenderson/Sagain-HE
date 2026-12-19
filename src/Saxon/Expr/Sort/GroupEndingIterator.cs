@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr.Elab;
-using Saxon.Functions;
-using Saxon.Om;
+using Sagain.Expr.Elab;
+using Sagain.Functions;
+using Sagain.Om;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>The groups of <c>group-ending-with</c>: a group ends at each item that matches the pattern.</summary>
 internal class GroupEndingIterator : GroupMatchingIterator

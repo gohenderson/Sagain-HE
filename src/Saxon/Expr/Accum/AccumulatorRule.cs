@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Api;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans.Rules;
+using Sagain.Api;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans.Rules;
 
-namespace Saxon.Expr.Accum;
+namespace Sagain.Expr.Accum;
 
 /// <summary>The action of an accumulator rule: the expression that computes the new value.</summary>
 /// <param name="newValueExpression">The expression, with <c>$value</c> in slot 0.</param>

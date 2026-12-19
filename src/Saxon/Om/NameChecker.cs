@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Serialize.CharCode;
-using Saxon.Str;
-using Saxon.Trans;
+using Sagain.Serialize.CharCode;
+using Sagain.Str;
+using Sagain.Trans;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// Validates and analyses XML names. XML 1.0 fifth edition and XML 1.1 have the same rules

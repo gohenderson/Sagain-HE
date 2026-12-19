@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Pattern.QName;
-using Saxon.Type;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Pattern.QName;
+using Sagain.Type;
 
-namespace Saxon.Pattern;
+namespace Sagain.Pattern;
 
 /// <summary>
 /// A node test that matches nodes of any of several kinds, such as the nodes that can be

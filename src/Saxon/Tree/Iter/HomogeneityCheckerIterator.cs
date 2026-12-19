@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Expr.Sort;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Api;
+using Sagain.Expr.Sort;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Tree.Iter;
+namespace Sagain.Tree.Iter;
 
 /// <summary>
 /// Checks that the result of a path expression is all nodes or all non-nodes (error

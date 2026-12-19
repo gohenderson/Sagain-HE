@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Om;
+using Sagain.Expr;
+using Sagain.Om;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>fn:head()</c>: a call on it is a <see cref="FirstItemExpression"/>.</summary>
 internal class HeadFn : SystemFunction, IArityOneFunction

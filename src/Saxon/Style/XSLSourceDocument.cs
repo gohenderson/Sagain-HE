@@ -6,16 +6,16 @@
 
 
 
-using Saxon.Expr;
-using Saxon.Expr.Accum;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Accum;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:source-document</c> instruction.</summary>
 /// <remarks>

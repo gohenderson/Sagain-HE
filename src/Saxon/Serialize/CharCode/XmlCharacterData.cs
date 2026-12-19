@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Serialize.CharCode;
+namespace Sagain.Serialize.CharCode;
 
 /// <summary>
 /// Which characters are allowed in XML 1.0 and 1.1 documents and names, from a table of the BMP.

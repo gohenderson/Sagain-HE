@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Type;
 
-namespace Saxon.Pattern;
+namespace Sagain.Pattern;
 
 /// <summary>A pattern that matches the items of an item type (XSLT 3.0's <c>~type</c>, and patterns that can match nothing).</summary>
 internal class ItemTypePattern : MatchPattern

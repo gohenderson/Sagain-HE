@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
-using Saxon.Om;
-using Saxon.Type.GNode;
+using Sagain.Om;
+using Sagain.Type.GNode;
 
-namespace Saxon.Dom;
+namespace Sagain.Dom;
 
 /// <summary>
 /// A System.Xml DOM document (<see cref="XmlDocument"/>) or document fragment seen as an XDM

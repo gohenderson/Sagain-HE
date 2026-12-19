@@ -5,17 +5,17 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// A conditional: XPath's <c>if (c) then a else b</c>, or XSLT's <c>xsl:choose</c> and

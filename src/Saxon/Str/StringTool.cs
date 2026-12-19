@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Serialize.CharCode;
+using Sagain.Serialize.CharCode;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>Helpers for .NET strings and <see cref="UnicodeString"/>s.</summary>
 internal static class StringTool

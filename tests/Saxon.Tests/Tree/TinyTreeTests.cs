@@ -4,13 +4,13 @@
 
 using System.Text;
 using System.Xml;
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Tiny;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Tiny;
+using Sagain.Type;
 
-namespace Saxon.Tests.Tree;
+namespace Sagain.Tests.Tree;
 
 public class TinyTreeTests
 {
@@ -319,7 +319,7 @@ public class TinyTreeTests
         monitor.StartDocument(0);
         monitor.MarkNextNode(SaxonType.Element);
         monitor.StartElement(new NoNamespaceName("e"), Untyped.Instance, EmptyAttributeMap.Instance,
-            NamespaceMap.Empty, Saxon.Expr.Parser.Loc.None, 0);
+            NamespaceMap.Empty, Sagain.Expr.Parser.Loc.None, 0);
         monitor.EndElement();
         monitor.EndDocument();
         monitor.Close();
@@ -334,7 +334,7 @@ public class TinyTreeTests
         var builder = new TinyBuilder(_config.MakePipelineConfiguration());
         builder.Open();
         builder.StartDocument(0);
-        a.Copy(builder, CopyOptions.AllNamespaces, Saxon.Expr.Parser.Loc.None);
+        a.Copy(builder, CopyOptions.AllNamespaces, Sagain.Expr.Parser.Loc.None);
         builder.EndDocument();
         builder.Close();
         var copy = FirstElement(builder.CurrentRoot!);

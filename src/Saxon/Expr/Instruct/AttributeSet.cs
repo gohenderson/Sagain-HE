@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Event;
-using Saxon.Om;
-using Saxon.Trace;
-using Saxon.Trans;
+using Sagain.Event;
+using Sagain.Om;
+using Sagain.Trace;
+using Sagain.Trans;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// The compiled form of the like-named <c>xsl:attribute-set</c> declarations of a package: a

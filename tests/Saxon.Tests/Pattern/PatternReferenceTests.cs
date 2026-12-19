@@ -10,19 +10,19 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.NodeTest;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Type;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.NodeTest;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Type;
 
-namespace Saxon.Tests.Pattern;
+namespace Sagain.Tests.Pattern;
 
 public class PatternReferenceTests
 {

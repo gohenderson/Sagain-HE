@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Tree.Linked;
-using Saxon.Value;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Tree.Linked;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:include</c> or <c>xsl:import</c> declaration.</summary>
 internal abstract class XSLGeneralIncorporate : StyleElement

@@ -5,13 +5,13 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Ma.Zeno;
+namespace Sagain.Ma.Zeno;
 
 /// <summary>
 /// A sequence held in a <see cref="ZenoChain{T}"/>, so that adding items at either end and

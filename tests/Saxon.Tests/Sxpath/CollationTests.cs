@@ -2,14 +2,14 @@
 // JavaTextReferenceTests) can't show: the Java bugs the port doesn't keep, and the parameters
 // that mean something else on .NET.
 
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Sxpath;
-using Saxon.Trans;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Sxpath;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Sxpath;
+namespace Sagain.Tests.Sxpath;
 
 public class CollationTests
 {

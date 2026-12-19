@@ -6,18 +6,18 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Api;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Trans.Rules;
-using Saxon.Tree;
-using Saxon.Tree.Util;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Trans.Rules;
+using Sagain.Tree;
+using Sagain.Tree.Util;
+using Sagain.Value;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// The diagnostics shared by <see cref="StandardErrorReporter"/> and similar classes: where an

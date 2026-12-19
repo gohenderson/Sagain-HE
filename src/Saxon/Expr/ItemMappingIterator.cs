@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Diagnostics.CodeAnalysis;
-using Saxon.Om;
-using Saxon.Tree.Iter;
+using Sagain.Om;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// Applies a function to each item of a sequence, giving one item or none for each: a simpler

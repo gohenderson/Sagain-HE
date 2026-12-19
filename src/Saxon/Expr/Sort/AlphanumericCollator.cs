@@ -6,14 +6,14 @@
 
 using System.Globalization;
 using System.Numerics;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Regex;
-using Saxon.Str;
-using Saxon.Value;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Regex;
+using Sagain.Str;
+using Sagain.Value;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>
 /// A collation that compares runs of digits as numbers and the rest of each string with a base

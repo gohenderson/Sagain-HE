@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Value;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Value;
 
-namespace Saxon.Type;
+namespace Sagain.Type;
 
 /// <summary>The type xs:anySimpleType, the base of all simple types. There's one instance.</summary>
 /// <remarks>

@@ -8,11 +8,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Globalization;
-using Saxon.Api;
-using Saxon.Query;
-using Saxon.Trans;
+using Sagain.Api;
+using Sagain.Query;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Query;
+namespace Sagain.Tests.Query;
 
 public sealed class ParameterDocumentTests : IDisposable
 {

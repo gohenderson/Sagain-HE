@@ -6,15 +6,15 @@
 
 
 using System.Text;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Functions;
-using Saxon.Resource;
-using Saxon.Serialize;
-using Saxon.Str;
-using Saxon.Trans;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Functions;
+using Sagain.Resource;
+using Sagain.Serialize;
+using Sagain.Str;
+using Sagain.Trans;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// The default <see cref="IResultDocumentResolver"/>: resolves the <c>href</c> of

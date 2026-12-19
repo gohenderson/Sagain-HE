@@ -6,14 +6,14 @@
 
 
 
-using Saxon.Expr;
-using Saxon.Expr.Sort;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Sort;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:perform-sort</c> instruction.</summary>
 internal sealed class XSLPerformSort : StyleElement

@@ -7,16 +7,16 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tests.Value;
+namespace Sagain.Tests.Value;
 
 public class CalendarReferenceTests
 {
@@ -131,7 +131,7 @@ public class CalendarReferenceTests
                         QName(p, q);
                         Conversions(p, q);
                     }
-                    catch (Saxon.Trans.XPathException)
+                    catch (Sagain.Trans.XPathException)
                     {
                         // already reported
                     }

@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Om;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Om;
 
-namespace Saxon.Resource;
+namespace Sagain.Resource;
 
 /// <summary>
 /// A collection of resources supplied by the application, for registering with

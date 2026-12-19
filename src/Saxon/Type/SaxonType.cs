@@ -4,16 +4,16 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Type;
+namespace Sagain.Type;
 
 /// <summary>
 /// Codes for the kinds of node and other item types, and helpers about types. Java
 /// <c>Type</c>, renamed so it doesn't clash with <c>System.Type</c> or the
-/// <c>Saxon.Type</c> namespace.
+/// <c>Sagain.Type</c> namespace.
 /// </summary>
 /// <remarks>
 /// Node kind codes are DOM's; the codes for built-in atomic types are fingerprints from
@@ -58,7 +58,7 @@ internal static class SaxonType
     public const short XNode = 0;
 
     /// <summary>The item type of any XML node, <c>node()</c>. (Java <c>XNODE_TYPE</c>.)</summary>
-    public static IItemType XNodeType => Saxon.Type.GNode.AnyXNodeType.Instance;
+    public static IItemType XNodeType => Sagain.Type.GNode.AnyXNodeType.Instance;
 
     /// <summary>Any node: an XML node or a JNode.</summary>
     public const int GNode = 22;
@@ -383,30 +383,30 @@ internal static class SaxonType
                             }
                         }
                         return elementType is null
-                            ? Saxon.Type.GNode.NodeKindType.Document
-                            : new Saxon.Type.GNode.DocumentNodeType((Saxon.Type.GNode.XNodeType)elementType);
+                            ? Sagain.Type.GNode.NodeKindType.Document
+                            : new Sagain.Type.GNode.DocumentNodeType((Sagain.Type.GNode.XNodeType)elementType);
                     case Element:
                         {
                             var config = node.Configuration;
-                            return new Saxon.Type.GNode.NamedXNodeType(Element,
+                            return new Sagain.Type.GNode.NamedXNodeType(Element,
                                 new Pattern.QName.SpecificQNameTest(node.QName, config.NamePool),
                                 node.SchemaType ?? Untyped.Instance, true, config);
                         }
                     case Attribute:
                         {
                             var config = node.Configuration;
-                            return new Saxon.Type.GNode.NamedXNodeType(Attribute,
+                            return new Sagain.Type.GNode.NamedXNodeType(Attribute,
                                 new Pattern.QName.SpecificQNameTest(node.QName, config.NamePool),
                                 node.SchemaType ?? BuiltInAtomicType.UntypedAtomic, true, config);
                         }
                     case Text:
-                        return Saxon.Type.GNode.NodeKindType.Text;
+                        return Sagain.Type.GNode.NodeKindType.Text;
                     case Comment:
-                        return Saxon.Type.GNode.NodeKindType.Comment;
+                        return Sagain.Type.GNode.NodeKindType.Comment;
                     case ProcessingInstruction:
-                        return Saxon.Type.GNode.NodeKindType.ProcessingInstruction;
+                        return Sagain.Type.GNode.NodeKindType.ProcessingInstruction;
                     case Namespace:
-                        return Saxon.Type.GNode.NodeKindType.Namespace;
+                        return Sagain.Type.GNode.NodeKindType.Namespace;
                     default:
                         throw new ArgumentException("Unknown node kind " + node.NodeKind);
                 }
@@ -566,7 +566,7 @@ internal static class SaxonType
         }
         if (t1 is Pattern.NodeTest.INodeTest && t2 is Pattern.NodeTest.INodeTest)
         {
-            return Saxon.Type.GNode.AnyXNodeType.Instance;
+            return Sagain.Type.GNode.AnyXNodeType.Instance;
         }
         if (t1 is DotNetExternalObjectType x1 && t2 is DotNetExternalObjectType x2)
         {

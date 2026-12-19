@@ -1,4 +1,4 @@
-// New in the port: checks Saxon.Value and Saxon.Type against Saxon-HE's own Java.
+// New in the port: checks Sagain.Value and Sagain.Type against Saxon-HE's own Java.
 // tools/reference/ValueReference.java runs the Java net.sf.saxon.value and net.sf.saxon.type
 // classes on ValueReference.inputs.txt and wrote what they answer to ValueReference.expected.txt
 // (CI's Java job checks that file is still what the Java says). This runs the same operations on
@@ -6,18 +6,18 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Expr;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Ma.Map;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Ma.Map;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tests.Value;
+namespace Sagain.Tests.Value;
 
 public class ValueReferenceTests
 {

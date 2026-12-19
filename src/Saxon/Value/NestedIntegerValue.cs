@@ -6,9 +6,9 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Trans;
+using Sagain.Trans;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// A sequence of integers such as 1.12.5, compared component by component: used for import

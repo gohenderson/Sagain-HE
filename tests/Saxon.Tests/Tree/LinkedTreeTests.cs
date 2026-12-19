@@ -7,14 +7,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Tree.Linked;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Tree.Linked;
+using Sagain.Type;
 
-namespace Saxon.Tests.Tree;
+namespace Sagain.Tests.Tree;
 
 public class LinkedTreeTests
 {
@@ -162,8 +162,8 @@ public class LinkedTreeTests
     {
         var pipe = new PipelineConfiguration(_config);
         Assert.IsType<LinkedTreeBuilder>(TreeModel.LinkedTree.MakeBuilder(pipe));
-        Assert.IsType<Saxon.Tree.Tiny.TinyBuilder>(TreeModel.TinyTree.MakeBuilder(pipe));
-        Assert.IsType<Saxon.Tree.Tiny.TinyBuilderCondensed>(TreeModel.TinyTreeCondensed.MakeBuilder(pipe));
+        Assert.IsType<Sagain.Tree.Tiny.TinyBuilder>(TreeModel.TinyTree.MakeBuilder(pipe));
+        Assert.IsType<Sagain.Tree.Tiny.TinyBuilderCondensed>(TreeModel.TinyTreeCondensed.MakeBuilder(pipe));
         Assert.Same(TreeModel.LinkedTree, TreeModel.GetTreeModel(Builder.LinkedTreeModel));
         Assert.Same(TreeModel.TinyTree, TreeModel.GetTreeModel(Builder.TinyTreeModel));
         Assert.Throws<ArgumentException>(() => TreeModel.GetTreeModel(Builder.JdomTreeModel));
@@ -191,7 +191,7 @@ public class LinkedTreeTests
     public void AParsedLinkedTreeRunsXPath()
     {
         var doc = Linked("<r><a n='1'>x</a><a n='2'>y</a><b/></r>");
-        var xpath = new Saxon.Sxpath.XPathEvaluator(_config);
+        var xpath = new Sagain.Sxpath.XPathEvaluator(_config);
         var exp = xpath.CreateExpression("string-join(//a[@n = '2']/text(), ''), count(//*), generate-id(/r) = generate-id(/r/b/..)");
         var ctx = exp.CreateDynamicContext(doc);
         var result = exp.Evaluate(ctx).Select(i => i.StringValue).ToList();

@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Functions;
-using Saxon.Resource;
-using Saxon.Trans;
+using Sagain.Functions;
+using Sagain.Resource;
+using Sagain.Trans;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// The resolver of last resort: reads the resource at the requested URI itself, with

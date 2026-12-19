@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
+using Sagain.Om;
 
-namespace Saxon.Expr.Elab;
+namespace Sagain.Expr.Elab;
 
 /// <summary>Evaluates an expression that returns at most one item, by item evaluation.</summary>
 internal sealed class OptionalItemEvaluator(ItemEvaluator evaluator) : ISequenceEvaluator

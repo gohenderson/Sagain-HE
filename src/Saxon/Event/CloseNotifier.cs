@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Event;
+namespace Sagain.Event;
 
 /// <summary>A receiver that runs actions when it's closed, after closing the next receiver.</summary>
 /// <remarks>

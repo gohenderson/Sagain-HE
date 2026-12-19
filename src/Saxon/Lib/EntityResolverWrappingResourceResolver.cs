@@ -8,9 +8,9 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Xml;
-using Saxon.Trans;
+using Sagain.Trans;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>
 /// An <see cref="XmlResolver"/> that fetches a document's external DTD and external entities

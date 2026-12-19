@@ -6,9 +6,9 @@
 
 
 
-using Saxon.Expr;
+using Sagain.Expr;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// An <c>xsl:matching-substring</c> or <c>xsl:non-matching-substring</c> element; the parent

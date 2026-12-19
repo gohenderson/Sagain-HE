@@ -6,14 +6,14 @@
 
 
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:next-iteration</c> instruction.</summary>
 internal sealed class XSLNextIteration : XSLBreakOrContinue

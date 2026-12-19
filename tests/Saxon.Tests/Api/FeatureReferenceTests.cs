@@ -10,10 +10,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Globalization;
-using Saxon.Api;
-using Saxon.Lib;
+using Sagain.Api;
+using Sagain.Lib;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class FeatureReferenceTests
 {

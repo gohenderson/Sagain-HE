@@ -7,15 +7,15 @@
 
 using System.Globalization;
 using System.Linq;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Sxpath;
-using Saxon.Trace;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Sxpath;
+using Sagain.Trace;
+using Sagain.Trans;
 
-namespace Saxon;
+namespace Sagain;
 
 internal partial class Configuration
 {
@@ -364,14 +364,14 @@ internal partial class Configuration
                 break;
             case FeatureCode.CollationUriResolver:
                 CollationUriResolver = value as ICollationUriResolver ?? throw new ArgumentException(
-                    "COLLATION_URI_RESOLVER value must be an instance of Saxon.Lib.ICollationUriResolver");
+                    "COLLATION_URI_RESOLVER value must be an instance of Sagain.Lib.ICollationUriResolver");
                 break;
             case FeatureCode.CollationUriResolverClass:
                 CollationUriResolver = InstantiateClassName<ICollationUriResolver>(name, value);
                 break;
             case FeatureCode.CollectionFinder:
                 CollectionFinder = value as CollectionFinder ?? throw new ArgumentException(
-                    "COLLECTION_FINDER value must be a Saxon.Lib.CollectionFinder");
+                    "COLLECTION_FINDER value must be a Sagain.Lib.CollectionFinder");
                 break;
             case FeatureCode.CollectionFinderClass:
                 {
@@ -402,7 +402,7 @@ internal partial class Configuration
                 break;
             case FeatureCode.EnvironmentVariableResolver:
                 EnvironmentVariableResolver = value as IEnvironmentVariableResolver ?? throw new ArgumentException(
-                    "ENVIRONMENT_VARIABLE_RESOLVER value must be an instance of Saxon.Lib.IEnvironmentVariableResolver");
+                    "ENVIRONMENT_VARIABLE_RESOLVER value must be an instance of Sagain.Lib.IEnvironmentVariableResolver");
                 break;
             case FeatureCode.EnvironmentVariableResolverClass:
                 EnvironmentVariableResolver = InstantiateClassName<IEnvironmentVariableResolver>(name, value);
@@ -419,7 +419,7 @@ internal partial class Configuration
                 break;
             case FeatureCode.ModuleUriResolver:
                 ModuleUriResolver = value as IModuleUriResolver ?? throw new ArgumentException(
-                    "MODULE_URI_RESOLVER value must be an instance of Saxon.Lib.IModuleUriResolver");
+                    "MODULE_URI_RESOLVER value must be an instance of Sagain.Lib.IModuleUriResolver");
                 break;
             case FeatureCode.ModuleUriResolverClass:
                 {
@@ -430,7 +430,7 @@ internal partial class Configuration
                 }
             case FeatureCode.NamePool:
                 NamePool = value as NamePool ?? throw new ArgumentException(
-                    "NAME_POOL value must be an instance of Saxon.Om.NamePool");
+                    "NAME_POOL value must be an instance of Sagain.Om.NamePool");
                 break;
             case FeatureCode.OptimizationLevel:
                 if (value is int v)
@@ -512,7 +512,7 @@ internal partial class Configuration
                 break;
             case FeatureCode.UnparsedTextUriResolver:
                 UnparsedTextUriResolver = value as IUnparsedTextUriResolver ?? throw new ArgumentException(
-                    "UNPARSED_TEXT_URI_RESOLVER value must be an instance of Saxon.Lib.IUnparsedTextUriResolver");
+                    "UNPARSED_TEXT_URI_RESOLVER value must be an instance of Sagain.Lib.IUnparsedTextUriResolver");
                 break;
             case FeatureCode.UnparsedTextUriResolverClass:
                 UnparsedTextUriResolver = InstantiateClassName<IUnparsedTextUriResolver>(name, value);
@@ -674,7 +674,7 @@ internal partial class Configuration
                 }
             case FeatureCode.ResourceResolver:
                 ResourceResolver = value as IResourceResolver ?? throw new ArgumentException(
-                    "RESOURCE_RESOLVER value must be an instance of Saxon.Lib.IResourceResolver");
+                    "RESOURCE_RESOLVER value must be an instance of Sagain.Lib.IResourceResolver");
                 break;
             case FeatureCode.ResourceResolverClass:
                 ResourceResolver = InstantiateClassName<IResourceResolver>(name, value);

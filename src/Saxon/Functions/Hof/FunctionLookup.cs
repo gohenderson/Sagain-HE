@@ -4,14 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Style;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Style;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Functions.Hof;
+namespace Sagain.Functions.Hof;
 
 /// <summary>
 /// The function <c>function-lookup()</c> in XPath 3.0. It takes as arguments a function name

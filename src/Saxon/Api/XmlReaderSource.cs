@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Xml;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Trans;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Trans;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// A document that an <see cref="XmlReader"/> parses, with its own settings, as

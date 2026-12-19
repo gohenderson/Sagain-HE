@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Type;
+using Sagain.Type;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// One step of an <see cref="AbsolutePath"/>: a node kind, a name and a position among

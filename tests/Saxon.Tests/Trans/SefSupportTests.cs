@@ -5,17 +5,17 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tests.Trans;
+namespace Sagain.Tests.Trans;
 
 public class SefSupportTests
 {
@@ -117,7 +117,7 @@ public class SefSupportTests
     [InlineData("PCV")]
     public void InheritanceFlagsRoundTrip(string flags)
     {
-        var elem = new Saxon.Expr.Instruct.ComputedElement(new StringLiteral("e"), null, null, Saxon.Lib.Validation.Preserve, true, false);
+        var elem = new Sagain.Expr.Instruct.ComputedElement(new StringLiteral("e"), null, null, Sagain.Lib.Validation.Preserve, true, false);
         elem.SetInheritanceFlags(flags);
         Assert.Equal(string.Concat(flags.Where(c => c != 'V')) + "V", elem.InheritanceFlags);
     }

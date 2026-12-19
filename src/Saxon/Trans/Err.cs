@@ -6,12 +6,12 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Om;
-using Saxon.Serialize.CharCode;
-using Saxon.Str;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Serialize.CharCode;
+using Sagain.Str;
+using Sagain.Value;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>Helpers for showing values and names in error messages.</summary>
 internal static class Err
@@ -151,13 +151,13 @@ internal static class Err
         {
             return node.NodeKind switch
             {
-                Saxon.Type.SaxonType.Document => "doc(" + AbbreviateUri(node.SystemId) + ")",
-                Saxon.Type.SaxonType.Element => "<" + node.DisplayName + ">",
-                Saxon.Type.SaxonType.Attribute => "@" + node.DisplayName + "=\"" + node.UnicodeStringValue + "\"",
-                Saxon.Type.SaxonType.Text => "text{" + Truncate30(node.UnicodeStringValue) + "}",
-                Saxon.Type.SaxonType.Comment => "<!--...-->",
-                Saxon.Type.SaxonType.ProcessingInstruction => "<?" + node.LocalPart + "...?>",
-                Saxon.Type.SaxonType.Namespace => "xmlns:" + node.LocalPart + "=" + AbbreviateUri(node.StringValue),
+                Sagain.Type.SaxonType.Document => "doc(" + AbbreviateUri(node.SystemId) + ")",
+                Sagain.Type.SaxonType.Element => "<" + node.DisplayName + ">",
+                Sagain.Type.SaxonType.Attribute => "@" + node.DisplayName + "=\"" + node.UnicodeStringValue + "\"",
+                Sagain.Type.SaxonType.Text => "text{" + Truncate30(node.UnicodeStringValue) + "}",
+                Sagain.Type.SaxonType.Comment => "<!--...-->",
+                Sagain.Type.SaxonType.ProcessingInstruction => "<?" + node.LocalPart + "...?>",
+                Sagain.Type.SaxonType.Namespace => "xmlns:" + node.LocalPart + "=" + AbbreviateUri(node.StringValue),
                 _ => "",
             };
         }
@@ -266,7 +266,7 @@ internal static class Err
 
     /// <summary>A location as "file#line", for messages.</summary>
     /// <param name="loc">The location.</param>
-    public static string Show(Api.ILocation loc) =>
+    public static string Show(Sagain.Api.ILocation loc) =>
         AbbreviateUri((loc ?? throw new ArgumentNullException(nameof(loc))).SystemId) + "#" + loc.LineNumber;
 
     /// <summary>A URI shortened to its last segment, for an error message (null gives "").</summary>

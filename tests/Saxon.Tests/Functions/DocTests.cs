@@ -4,11 +4,11 @@
 // DirectResourceResolver, the port's only resolver) on the same files.
 
 using System.Text;
-using Saxon.Lib;
-using Saxon.Sxpath;
-using Saxon.Trans;
+using Sagain.Lib;
+using Sagain.Sxpath;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public sealed class DocTests : IDisposable
 {

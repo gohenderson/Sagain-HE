@@ -4,14 +4,14 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Om;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Om;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// A node comparison: <c>is</c>, <c>&lt;&lt;</c> or <c>&gt;&gt;</c> (and XPath 4.0's

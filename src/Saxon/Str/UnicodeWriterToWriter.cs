@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Serialize.CharCode;
+using Sagain.Serialize.CharCode;
 
-namespace Saxon.Str;
+namespace Sagain.Str;
 
 /// <summary>
 /// An <see cref="IUnicodeWriter"/> that writes strings as UTF-16 to a <see cref="TextWriter"/>

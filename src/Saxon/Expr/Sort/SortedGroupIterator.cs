@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Api;
-using Saxon.Om;
-using Saxon.Tree.Iter;
+using Sagain.Api;
+using Sagain.Om;
+using Sagain.Tree.Iter;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>Groups sorted by the <c>xsl:sort</c> keys of an <c>xsl:for-each-group</c>.</summary>
 internal class SortedGroupIterator : SortedIterator, IGroupIterator

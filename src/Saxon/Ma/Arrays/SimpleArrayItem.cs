@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Elab;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Expr.Elab;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Ma.Arrays;
+namespace Sagain.Ma.Arrays;
 
 /// <summary>
 /// An array held as a list of members. It's quick to build and read; any change makes an

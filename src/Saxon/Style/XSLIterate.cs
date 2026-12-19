@@ -6,12 +6,12 @@
 
 
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:iterate</c> instruction.</summary>
 internal sealed class XSLIterate : StyleElement

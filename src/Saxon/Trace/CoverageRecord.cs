@@ -5,7 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-namespace Saxon.Trace;
+namespace Sagain.Trace;
 
 /// <summary>How often each traceable line of a module was executed, for <see cref="CoverageTraceListener"/>.</summary>
 internal class CoverageRecord

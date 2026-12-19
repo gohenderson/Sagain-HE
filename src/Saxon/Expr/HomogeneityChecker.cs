@@ -4,15 +4,15 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Om;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Om;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// Checks at run time that the result of a path expression (<c>A/B</c>) is all nodes or all

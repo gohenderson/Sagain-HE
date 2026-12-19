@@ -32,7 +32,7 @@
 
 using System.Text;
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>
 /// Walks a string's code points, forwards or backwards, decomposed as a collator's

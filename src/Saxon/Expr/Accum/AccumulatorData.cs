@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Trans.Rules;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Trans.Rules;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
 
-namespace Saxon.Expr.Accum;
+namespace Sagain.Expr.Accum;
 
 /// <summary>
 /// The values of an accumulator for the nodes of one document, computed in one pass over it:

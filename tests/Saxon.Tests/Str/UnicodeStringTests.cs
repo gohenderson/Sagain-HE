@@ -1,6 +1,6 @@
-using Saxon.Str;
+using Sagain.Str;
 
-namespace Saxon.Tests.Str;
+namespace Sagain.Tests.Str;
 
 /// <summary>
 /// The port's own API (operators, .NET conventions) and its deliberate differences from the

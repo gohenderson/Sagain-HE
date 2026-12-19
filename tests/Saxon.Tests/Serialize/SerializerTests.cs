@@ -4,15 +4,15 @@
 // SerializerFactory, with the same encodings and characters, and its HTML and XHTML emitters,
 // HTMLURIEscaper and NamespaceReducer).
 
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Serialize;
-using Saxon.Serialize.CharCode;
-using Saxon.Str;
-using Saxon.Sxpath;
-using Saxon.Trans;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Serialize;
+using Sagain.Serialize.CharCode;
+using Sagain.Str;
+using Sagain.Sxpath;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Serialize;
+namespace Sagain.Tests.Serialize;
 
 public class SerializerTests
 {
@@ -114,7 +114,7 @@ public class SerializerTests
     [InlineData(0.30000000000000004, "0.30000000000000004")]
     [InlineData(-0.0, "0")]
     public void NumbersAreWrittenAsEcmaScriptWritesThem(double value, string expected) =>
-        Assert.Equal(expected, Saxon.Serialize.Jcs.NumberToJson.SerializeNumber(value));
+        Assert.Equal(expected, Sagain.Serialize.Jcs.NumberToJson.SerializeNumber(value));
 
     private static string Evaluate(string expression)
     {
@@ -171,11 +171,11 @@ public class SerializerTests
     public void TheNamespaceReducerKnowsOnlyTheXmlNamespace()
     {
         var config = new Configuration();
-        var reducer = new Saxon.Event.NamespaceReducer(new Saxon.Event.Sink(config.MakePipelineConfiguration()));
+        var reducer = new Sagain.Event.NamespaceReducer(new Sagain.Event.Sink(config.MakePipelineConfiguration()));
         Assert.Equal(["xml"], reducer.Prefixes());
-        Assert.Equal(Saxon.Om.NamespaceUri.Xml, reducer.GetUriForPrefix("xml", true));
-        Assert.Equal(Saxon.Om.NamespaceUri.Null, reducer.GetUriForPrefix("", false));
-        Assert.Equal(Saxon.Om.NamespaceUri.Null, reducer.GetUriForPrefix("", true));
+        Assert.Equal(Sagain.Om.NamespaceUri.Xml, reducer.GetUriForPrefix("xml", true));
+        Assert.Equal(Sagain.Om.NamespaceUri.Null, reducer.GetUriForPrefix("", false));
+        Assert.Equal(Sagain.Om.NamespaceUri.Null, reducer.GetUriForPrefix("", true));
         Assert.Null(reducer.GetUriForPrefix("x", true));
         var e = Assert.Throws<InvalidOperationException>(reducer.EndElement);
         Assert.Equal("Attempt to output end tag with no matching start tag", e.Message);

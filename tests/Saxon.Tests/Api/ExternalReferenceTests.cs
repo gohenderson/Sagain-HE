@@ -11,10 +11,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Api;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Value;
 
-namespace Saxon.Tests.Api;
+namespace Sagain.Tests.Api;
 
 public class ExternalReferenceTests
 {
@@ -64,7 +64,7 @@ public class ExternalReferenceTests
     }
 
     private const string Ns = "http://saxon.sf.net/clitype";
-    private const string Prefix = "Saxon.Tests.Api.ExternalReferenceTests";
+    private const string Prefix = "Sagain.Tests.Api.ExternalReferenceTests";
 
     private static string Names(string s) =>
         s.Replace("Q{" + Ns + "}" + Prefix + "-", "Q{NS}")

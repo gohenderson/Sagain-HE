@@ -1,10 +1,10 @@
 // New in the port: what the QT3 and XSLT 3.0 test drivers share (TESTING.md, "Conformance"):
 // the outcome of a test case, and a test case waiting to be run.
 
-using Saxon.Api;
-using Saxon.Om;
+using Sagain.Api;
+using Sagain.Om;
 
-namespace Saxon.Conformance;
+namespace Sagain.Conformance;
 
 /// <summary>What a test case gave.</summary>
 internal enum Outcome

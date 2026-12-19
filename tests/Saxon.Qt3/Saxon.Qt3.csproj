@@ -6,7 +6,7 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <RootNamespace>Saxon.Qt3</RootNamespace>
+    <RootNamespace>Sagain.Qt3</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Saxon/Saxon.csproj" />

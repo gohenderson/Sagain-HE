@@ -4,13 +4,13 @@
 // behaviour against the Java itself.
 
 using System.Numerics;
-using Saxon.Expr;
-using Saxon.Ma.Zeno;
-using Saxon.Om;
-using Saxon.Tree.Iter;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Ma.Zeno;
+using Sagain.Om;
+using Sagain.Tree.Iter;
+using Sagain.Value;
 
-namespace Saxon.Tests.Om;
+namespace Sagain.Tests.Om;
 
 public class SequenceTests
 {

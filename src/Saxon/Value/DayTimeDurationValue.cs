@@ -6,14 +6,14 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>An xs:dayTimeDuration value: a decimal number of seconds.</summary>
 /// <remarks>

@@ -6,9 +6,9 @@
 
 
 
-using Saxon.Style;
+using Sagain.Style;
 
-namespace Saxon.Trans.Packages;
+namespace Sagain.Trans.Packages;
 
 /// <summary>A package's name and version.</summary>
 internal sealed class VersionedPackageName : IEquatable<VersionedPackageName>

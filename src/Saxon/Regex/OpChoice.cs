@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Regex.CharClass;
-using Saxon.Z;
+using Sagain.Regex.CharClass;
+using Sagain.Z;
 
-namespace Saxon.Regex;
+namespace Sagain.Regex;
 
 /// <summary>A choice between branches, <c>a|b|c</c>, tried in order.</summary>
 internal sealed class OpChoice(List<Operation> branches) : Operation

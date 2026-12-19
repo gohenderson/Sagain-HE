@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
-using Saxon.Expr.Elab;
-using Saxon.Expr.Parser;
-using Saxon.Expr.Sort;
-using Saxon.Lib;
-using Saxon.Numerics;
-using Saxon.Trace;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr.Elab;
+using Sagain.Expr.Parser;
+using Sagain.Expr.Sort;
+using Sagain.Lib;
+using Sagain.Numerics;
+using Sagain.Trace;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>
 /// A value comparison of a numeric expression with an integer constant, such as

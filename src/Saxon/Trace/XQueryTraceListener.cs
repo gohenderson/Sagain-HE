@@ -5,14 +5,14 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Flwor;
-using Saxon.Expr.Instruct;
-using Saxon.Om;
-using Saxon.Query;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Expr.Flwor;
+using Sagain.Expr.Instruct;
+using Sagain.Om;
+using Sagain.Query;
+using Sagain.Trans;
 
-namespace Saxon.Trace;
+namespace Sagain.Trace;
 
 /// <summary>
 /// The trace listener for XQuery (the command line's <c>-T</c>): writes an element for each

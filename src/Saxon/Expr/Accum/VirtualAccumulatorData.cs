@@ -5,10 +5,10 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Om;
-using Saxon.Tree.Wrapper;
+using Sagain.Om;
+using Sagain.Tree.Wrapper;
 
-namespace Saxon.Expr.Accum;
+namespace Sagain.Expr.Accum;
 
 /// <summary>
 /// The values of an accumulator for a virtual copy that keeps them (<c>copy-of()</c>,

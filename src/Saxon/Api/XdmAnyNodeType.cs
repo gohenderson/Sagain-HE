@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Type.GNode;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Type.GNode;
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>The item type <c>node()</c>.</summary>
 /// <remarks>The Java's <c>ItemType.ANY_NODE</c>, as a class of its own as in SaxonCS's published API.</remarks>

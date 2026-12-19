@@ -5,19 +5,19 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Trans.Rules;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Trans.Rules;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tests.Trans;
+namespace Sagain.Tests.Trans;
 
 public class ModeTests
 {
@@ -110,7 +110,7 @@ public class ModeTests
     private XPathContextMajor MakeContext(INodeInfo doc)
     {
         var context = new Controller(_config, null).NewXPathContext();
-        context.CurrentIterator = new Saxon.Tree.Iter.ManualIterator(doc);
+        context.CurrentIterator = new Sagain.Tree.Iter.ManualIterator(doc);
         return context;
     }
 
@@ -121,7 +121,7 @@ public class ModeTests
         var tr = Template("name()");
         tr.SetContextItemRequirements(NodeKindTypeOfDocument(), Optionality.Required);
         var context = MakeContext(doc);
-        context.CurrentIterator = new Saxon.Tree.Iter.ManualIterator(((INodeInfo)XPath("/a").EvaluateItem(context)!));
+        context.CurrentIterator = new Sagain.Tree.Iter.ManualIterator(((INodeInfo)XPath("/a").EvaluateItem(context)!));
         var seq = new Controller(_config, null).AllocateSequenceOutputter();
         var e = Assert.Throws<XPathException>(() => tr.Apply(Out(seq), context));
         Assert.Equal("XTTE0590", e.ErrorCodeQName!.LocalPart);
@@ -135,7 +135,7 @@ public class ModeTests
         Assert.Equal("XPDY0002", e.ErrorCodeQName!.LocalPart);
     }
 
-    private static Saxon.Type.GNode.NodeKindType NodeKindTypeOfDocument() => Saxon.Type.GNode.NodeKindType.Document;
+    private static Sagain.Type.GNode.NodeKindType NodeKindTypeOfDocument() => Sagain.Type.GNode.NodeKindType.Document;
 
     [Fact]
     public void ContextItemRequirementsOfANamedTemplate()

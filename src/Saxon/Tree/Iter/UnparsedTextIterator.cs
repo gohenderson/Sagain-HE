@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Trans;
+using Sagain.Api;
+using Sagain.Trans;
 
-namespace Saxon.Tree.Iter;
+namespace Sagain.Tree.Iter;
 
 /// <summary>An iterator over the lines of a text resource, for <c>unparsed-text-lines()</c>.</summary>
 internal class UnparsedTextIterator : TextLinesIterator

@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
+using Sagain.Api;
 
-namespace Saxon.Sapling.Dsl;
+namespace Sagain.Sapling.Dsl;
 
 /// <summary>
 /// What the document and element builders of the sapling DSL share: adding children, and the

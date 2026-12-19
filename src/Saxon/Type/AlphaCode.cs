@@ -6,18 +6,18 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Expr;
-using Saxon.Lib;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.JNode;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.QName;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Lib;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.JNode;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.QName;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Type;
+namespace Sagain.Type;
 
 /// <summary>
 /// The alphacode of a sequence type or item type: a compact, context-independent string for it,

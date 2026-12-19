@@ -1,14 +1,14 @@
-// New in the port: SaxonCS's Saxon.Api.CommandExitException, the base of the engine's Saxon.CommandExitException.
+// New in the port: SaxonCS's Saxon.Api.CommandExitException, the base of the engine's Sagain.CommandExitException.
 // C# port copyright the Sagain-HE contributors.
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Api;
+namespace Sagain.Api;
 
 /// <summary>
 /// Ends a command (<c>Transform</c> or <c>Query</c>) with an exit code. The engine throws
-/// <see cref="Saxon.CommandExitException"/>, which is one of these.
+/// <see cref="Sagain.CommandExitException"/>, which is one of these.
 /// </summary>
 public class CommandExitException : Exception
 {

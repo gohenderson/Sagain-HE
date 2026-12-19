@@ -6,11 +6,11 @@
 
 
 
-using Saxon.Om;
-using Saxon.Pattern.QName;
-using Saxon.Trans;
+using Sagain.Om;
+using Sagain.Pattern.QName;
+using Sagain.Trans;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:accept</c> element, in an <c>xsl:use-package</c>.</summary>
 internal class XSLAccept : XSLAcceptExpose

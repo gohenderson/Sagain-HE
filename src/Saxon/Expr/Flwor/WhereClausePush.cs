@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Event;
-using Saxon.Expr.Elab;
+using Sagain.Event;
+using Sagain.Expr.Elab;
 
-namespace Saxon.Expr.Flwor;
+namespace Sagain.Expr.Flwor;
 
 /// <summary>The push-mode tuple stream of a <c>where</c> clause: passes on the tuples for which the condition is true.</summary>
 /// <param name="outputter">The outputter.</param>

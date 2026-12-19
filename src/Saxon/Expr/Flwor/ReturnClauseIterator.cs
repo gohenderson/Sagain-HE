@@ -4,10 +4,10 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Elab;
-using Saxon.Om;
+using Sagain.Expr.Elab;
+using Sagain.Om;
 
-namespace Saxon.Expr.Flwor;
+namespace Sagain.Expr.Flwor;
 
 /// <summary>Evaluates a FLWOR expression's return clause for each tuple of the stream and gives the items.</summary>
 /// <param name="base">The tuple stream.</param>

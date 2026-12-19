@@ -6,7 +6,7 @@
 
 using System.Linq;
 
-namespace Saxon.Api.Streams;
+namespace Sagain.Api.Streams;
 
 /// <summary>
 /// Collects a sequence of items into a value, a list, or a single item or string, checking how

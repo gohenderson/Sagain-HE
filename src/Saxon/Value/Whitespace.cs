@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Str;
+using Sagain.Str;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// Whitespace handling: XML's four whitespace characters (space, tab, newline, carriage

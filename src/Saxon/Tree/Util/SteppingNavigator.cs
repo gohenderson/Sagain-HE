@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Tree.Util;
+namespace Sagain.Tree.Util;
 
 /// <summary>
 /// Walks the descendants of an <see cref="ISteppingNode"/> by stepping from node to node.

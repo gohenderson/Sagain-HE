@@ -4,17 +4,17 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Ma.Trie;
-using Saxon.Om;
-using Saxon.Serialize;
-using Saxon.Trans;
-using Saxon.Type;
-using TreeModel = Saxon.Om.TreeModel;
+using Sagain.Api;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Ma.Trie;
+using Sagain.Om;
+using Sagain.Serialize;
+using Sagain.Trans;
+using Sagain.Type;
+using TreeModel = Sagain.Om.TreeModel;
 
-namespace Saxon.Sapling;
+namespace Sagain.Sapling;
 
 /// <summary>
 /// A document node in a sapling tree. A document node has children (element, text, comment
@@ -29,7 +29,7 @@ namespace Saxon.Sapling;
 /// <c>ActiveSource</c>), so a sapling document can be given wherever Saxon takes a source. The
 /// port's <see cref="Lib.Source"/> is a class, so a document implements
 /// <see cref="IActiveSource"/>, and <see cref="AsSource"/> gives it as a <see cref="Lib.Source"/>
-/// (for <see cref="Api.DocumentBuilder.Build(Source)"/>, a transformation or a query). The
+/// (for <see cref="Sagain.Api.DocumentBuilder.Build(Source)"/>, a transformation or a query). The
 /// Java's <c>setSystemId</c>, which always throws, isn't ported: <see cref="SystemId"/> has no
 /// setter.</para>
 /// </remarks>

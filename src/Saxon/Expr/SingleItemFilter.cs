@@ -4,9 +4,9 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr.Parser;
+using Sagain.Expr.Parser;
 
-namespace Saxon.Expr;
+namespace Sagain.Expr;
 
 /// <summary>A filter that selects at most one item of its operand, such as <c>E[1]</c>.</summary>
 internal abstract class SingleItemFilter : UnaryExpression

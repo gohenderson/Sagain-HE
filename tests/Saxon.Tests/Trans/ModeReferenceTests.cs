@@ -11,20 +11,20 @@
 
 using System.Globalization;
 using System.Text;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Pattern;
-using Saxon.Pattern.NodeTest;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Tree.Iter;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Pattern;
+using Sagain.Pattern.NodeTest;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Tree.Iter;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tests.Trans;
+namespace Sagain.Tests.Trans;
 
 public class ModeReferenceTests
 {
@@ -65,7 +65,7 @@ public class ModeReferenceTests
         {
             if (!_modes.TryGetValue(name, out var m))
             {
-                m = new SimpleMode(name == "#unnamed" ? Saxon.Trans.Mode.UnnamedModeName : Qn(name));
+                m = new SimpleMode(name == "#unnamed" ? Sagain.Trans.Mode.UnnamedModeName : Qn(name));
                 m.MakeDeclaringComponent(Visibility.Private);
                 _modes[name] = m;
             }
@@ -209,7 +209,7 @@ public class ModeReferenceTests
             }
             foreach (var m in _modes.Values)
             {
-                m.ResolveProperties(new Saxon.Trans.Rules.RuleManager(new Configuration()));
+                m.ResolveProperties(new Sagain.Trans.Rules.RuleManager(new Configuration()));
                 m.ComputeRankings(0);
                 m.AllocateAllPatternSlots();
             }

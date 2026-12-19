@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Functions;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Functions;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:assert</c> instruction.</summary>
 internal sealed class XSLAssert : StyleElement

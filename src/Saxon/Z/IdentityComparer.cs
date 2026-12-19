@@ -7,7 +7,7 @@
 
 using System.Runtime.CompilerServices;
 
-namespace Saxon.Z;
+namespace Sagain.Z;
 
 /// <summary>
 /// Compares objects by identity, for dictionaries keyed by identity (Java's

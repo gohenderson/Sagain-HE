@@ -6,7 +6,7 @@
 
 using System.Text;
 
-namespace Saxon.Expr.Parser;
+namespace Sagain.Expr.Parser;
 
 /// <summary>
 /// Which optimizations are enabled: a set of flags, each also written as a letter (for

@@ -2,13 +2,13 @@
 // (XPathReferenceTests) can't declare, and the Java bug the port doesn't keep. The expected
 // answers were checked against the Java with XQuery's "declare decimal-format".
 
-using Saxon.Api;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Sxpath;
-using Saxon.Trans;
+using Sagain.Api;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Sxpath;
+using Sagain.Trans;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public class FormatNumberTests
 {

@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Linq;
-using Saxon.Om;
+using Sagain.Om;
 
-namespace Saxon.Api.Streams;
+namespace Sagain.Api.Streams;
 
 /// <summary>Conditions on items, for <see cref="Step{T}.Where"/> and <see cref="XdmStream{T}.Where"/>.</summary>
 /// <remarks>

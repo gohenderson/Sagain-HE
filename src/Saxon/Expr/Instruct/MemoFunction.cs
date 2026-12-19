@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Om;
-using Saxon.Tree.Tiny;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Tree.Tiny;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Expr.Instruct;
+namespace Sagain.Expr.Instruct;
 
 /// <summary>
 /// A user-defined function that is declared as a memo function, meaning that it remembers the

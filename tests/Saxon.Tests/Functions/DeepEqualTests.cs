@@ -3,17 +3,17 @@
 // answer is what the Java's DeepEqual gives for the same options and values, called the same
 // way (DeepEqual.DeepEqualOptions on the options map, then DeepEqual.deepEqual).
 
-using Saxon.Expr;
-using Saxon.Functions;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Sxpath;
-using Saxon.Trans;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Functions;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Sxpath;
+using Sagain.Trans;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public class DeepEqualTests
 {
@@ -123,7 +123,7 @@ public class DeepEqualTests
         var doc = (INodeInfo)_config.BuildDocumentTree(new StringReader("<r x='1' y='1'/>"), null).RootNode;
         var context = new EarlyEvaluationContext(_config);
         var o = new DeepEqual.DeepEqualOptions(
-            new SingleEntryMap(new StringValue("collation"), new StringValue(Saxon.Lib.NamespaceConstant.CodepointCollationUri), 40),
+            new SingleEntryMap(new StringValue("collation"), new StringValue(Sagain.Lib.NamespaceConstant.CodepointCollationUri), 40),
             context, 20);
         var x = (INodeInfo)Run("/r/@x", doc).Head()!;
         var y = (INodeInfo)Run("/r/@y", doc).Head()!;
@@ -135,7 +135,7 @@ public class DeepEqualTests
     {
         var text = new Orphan(_config);
         text.SetNodeKind(SaxonType.Text);
-        text.SetStringValue(Saxon.Str.StringView.Of("abc"));
+        text.SetStringValue(Sagain.Str.StringView.Of("abc"));
         Assert.Equal(SaxonType.Text, text.NodeKind);
         Assert.Equal("abc", text.StringValue);
         Assert.Same(text, text.Root);
@@ -156,8 +156,8 @@ public class DeepEqualTests
     {
         var att = new Orphan(_config);
         att.SetNodeKind(SaxonType.Attribute);
-        att.SetNodeName(Saxon.Om.StandardNames.XmlIdName);
-        att.SetStringValue(Saxon.Str.StringView.Of("x"));
+        att.SetNodeName(Sagain.Om.StandardNames.XmlIdName);
+        att.SetStringValue(Sagain.Str.StringView.Of("x"));
         Assert.Equal(BuiltInAtomicType.UntypedAtomic, att.SchemaType);
         Assert.True(att.IsId);
         Assert.Equal("xml:id", att.DisplayName);

@@ -6,12 +6,12 @@
 
 
 using System.Collections.Concurrent;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Style;
-using Saxon.Value;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Style;
+using Sagain.Value;
 
-namespace Saxon.Expr.Accum;
+namespace Sagain.Expr.Accum;
 
 /// <summary>The accumulators declared in a package, by name.</summary>
 internal class AccumulatorRegistry

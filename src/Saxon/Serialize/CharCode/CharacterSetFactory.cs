@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Lib;
-using Saxon.Resource;
-using Saxon.Trans;
+using Sagain.Lib;
+using Sagain.Resource;
+using Sagain.Trans;
 
-namespace Saxon.Serialize.CharCode;
+namespace Sagain.Serialize.CharCode;
 
 /// <summary>
 /// Finds the character set for an output encoding: UTF-8, UTF-16, US-ASCII and ISO-8859-1 by

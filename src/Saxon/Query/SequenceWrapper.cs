@@ -5,18 +5,18 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Runtime.CompilerServices;
-using Saxon.Api;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Ma.Arrays;
-using Saxon.Ma.Map;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Tree.Util;
-using Saxon.Type;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Ma.Arrays;
+using Sagain.Ma.Map;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Tree.Util;
+using Sagain.Type;
+using Sagain.Value;
 
-namespace Saxon.Query;
+namespace Sagain.Query;
 
 /// <summary>
 /// Wraps a sequence in elements that show what each item is, so that any sequence can be

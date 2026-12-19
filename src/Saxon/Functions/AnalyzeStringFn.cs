@@ -5,16 +5,16 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
-using Saxon.Event;
-using Saxon.Expr;
-using Saxon.Expr.Parser;
-using Saxon.Om;
-using Saxon.Regex;
-using Saxon.Str;
-using Saxon.Tree.Tiny;
-using Saxon.Type;
+using Sagain.Event;
+using Sagain.Expr;
+using Sagain.Expr.Parser;
+using Sagain.Om;
+using Sagain.Regex;
+using Sagain.Str;
+using Sagain.Tree.Tiny;
+using Sagain.Type;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>fn:analyze-string()</c>.</summary>
 /// <remarks>

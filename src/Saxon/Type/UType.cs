@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Type;
+namespace Sagain.Type;
 
 /// <summary>
 /// A set of primitive types (<see cref="PrimitiveUType"/>), as a bit set: the coarsest way of
@@ -328,14 +328,14 @@ internal sealed class UType : IEquatable<UType>
     /// </remarks>
     public static IItemType ToItemType(PrimitiveUType prim) => prim switch
     {
-        PrimitiveUType.Document => Saxon.Type.GNode.NodeKindType.Document,
-        PrimitiveUType.Element => Saxon.Type.GNode.NodeKindType.Element,
-        PrimitiveUType.Attribute => Saxon.Type.GNode.NodeKindType.Attribute,
-        PrimitiveUType.Text => Saxon.Type.GNode.NodeKindType.Text,
-        PrimitiveUType.Comment => Saxon.Type.GNode.NodeKindType.Comment,
-        PrimitiveUType.Pi => Saxon.Type.GNode.NodeKindType.ProcessingInstruction,
-        PrimitiveUType.Namespace => Saxon.Type.GNode.NodeKindType.Namespace,
-        PrimitiveUType.JNode => Saxon.Ma.JNode.AnyJNodeType.Instance,
+        PrimitiveUType.Document => Sagain.Type.GNode.NodeKindType.Document,
+        PrimitiveUType.Element => Sagain.Type.GNode.NodeKindType.Element,
+        PrimitiveUType.Attribute => Sagain.Type.GNode.NodeKindType.Attribute,
+        PrimitiveUType.Text => Sagain.Type.GNode.NodeKindType.Text,
+        PrimitiveUType.Comment => Sagain.Type.GNode.NodeKindType.Comment,
+        PrimitiveUType.Pi => Sagain.Type.GNode.NodeKindType.ProcessingInstruction,
+        PrimitiveUType.Namespace => Sagain.Type.GNode.NodeKindType.Namespace,
+        PrimitiveUType.JNode => Sagain.Ma.JNode.AnyJNodeType.Instance,
         PrimitiveUType.Function => AnyFunctionType.Instance,
         PrimitiveUType.String => BuiltInAtomicType.String,
         PrimitiveUType.Boolean => BuiltInAtomicType.Boolean,
@@ -376,11 +376,11 @@ internal sealed class UType : IEquatable<UType>
         }
         if (Equals(XNode))
         {
-            return Saxon.Type.GNode.AnyXNodeType.Instance;
+            return Sagain.Type.GNode.AnyXNodeType.Instance;
         }
         if (Equals(GNode))
         {
-            return Saxon.Type.GNode.AnyGNodeType.Instance;
+            return Sagain.Type.GNode.AnyGNodeType.Instance;
         }
         if (Equals(Numeric))
         {

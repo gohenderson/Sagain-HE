@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>The codes for validation modes, such as XQuery's construction mode.</summary>
 /// <remarks>Not ported: <c>fromValidationMode</c>, for the s9api's <c>ValidationMode</c>.</remarks>

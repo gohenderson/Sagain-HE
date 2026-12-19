@@ -6,13 +6,13 @@
 
 
 
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Regex;
-using Saxon.Str;
-using Saxon.Trans;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Regex;
+using Sagain.Str;
+using Sagain.Trans;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>An <c>xsl:analyze-string</c> instruction.</summary>
 internal sealed class XSLAnalyzeString : StyleElement

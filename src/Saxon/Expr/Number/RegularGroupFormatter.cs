@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Str;
+using Sagain.Str;
 
-namespace Saxon.Expr.Number;
+namespace Sagain.Expr.Number;
 
 /// <summary>Grouping with the same separator every so many digits.</summary>
 internal class RegularGroupFormatter : NumericGroupFormatter

@@ -4,11 +4,11 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Functions;
-using Saxon.Str;
-using Saxon.Value;
+using Sagain.Functions;
+using Sagain.Str;
+using Sagain.Value;
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>Checks whether a string is a valid URI by Java's <c>java.net.URI</c> rules, trying it
 /// again as an IRI converted to a URI. (Java <c>StandardURIChecker</c>.)</summary>

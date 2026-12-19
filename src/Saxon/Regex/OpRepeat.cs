@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Globalization;
-using Saxon.Expr.Sort;
-using Saxon.Regex.CharClass;
-using Saxon.Z;
+using Sagain.Expr.Sort;
+using Sagain.Regex.CharClass;
+using Sagain.Z;
 
-namespace Saxon.Regex;
+namespace Sagain.Regex;
 
 /// <summary>A repetition of an operation, greedy or reluctant, between a minimum and a maximum number of times.</summary>
 internal class OpRepeat : Operation

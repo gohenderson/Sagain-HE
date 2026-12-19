@@ -5,9 +5,9 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-using Saxon.Expr.Instruct;
+using Sagain.Expr.Instruct;
 
-namespace Saxon.Trace;
+namespace Sagain.Trace;
 
 /// <summary>The code injector for profiling: wraps only component bodies, so that their times are measured.</summary>
 internal class TimingCodeInjector : TraceCodeInjector

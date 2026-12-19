@@ -39,7 +39,7 @@
 
 using System.Text;
 
-namespace Saxon.JavaText;
+namespace Sagain.JavaText;
 
 /// <summary>The strengths and decomposition modes of Java's <c>java.text.Collator</c>.</summary>
 internal static class Collator

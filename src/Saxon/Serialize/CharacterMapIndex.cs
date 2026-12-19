@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
-using Saxon.Event;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Trans;
+using Sagain.Event;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Trans;
 
-namespace Saxon.Serialize;
+namespace Sagain.Serialize;
 
 /// <summary>The character maps known to a serialization, by name.</summary>
 internal class CharacterMapIndex : IEnumerable<CharacterMap>

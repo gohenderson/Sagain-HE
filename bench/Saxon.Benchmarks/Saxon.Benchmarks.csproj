@@ -5,7 +5,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
-    <RootNamespace>Saxon.Benchmarks</RootNamespace>
+    <RootNamespace>Sagain.Benchmarks</RootNamespace>
     <IsPackable>false</IsPackable>
     <Optimize>true</Optimize>
     <ServerGarbageCollection>false</ServerGarbageCollection>
@@ -16,5 +16,10 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Saxon/Saxon.csproj" />
+  </ItemGroup>
+  <!-- WorkloadRunner.cs imports the API here, as the SaxonCS bench imports SaxonCS's Saxon.Api
+       for the same file. -->
+  <ItemGroup>
+    <Using Include="Sagain.Api" />
   </ItemGroup>
 </Project>

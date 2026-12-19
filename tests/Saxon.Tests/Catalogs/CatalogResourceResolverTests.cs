@@ -1,5 +1,5 @@
 // New in the port: tests of CatalogResourceResolver and the catalog lookups behind it
-// (Saxon.Lib.Catalog). Each expected answer was checked with Saxon's Java CatalogResourceResolver
+// (Sagain.Lib.Catalog). Each expected answer was checked with Saxon's Java CatalogResourceResolver
 // (xmlresolver 6.1.0) resolving the same request with the same catalogs and files, apart from the
 // Java bug the port doesn't keep (SAXON-BUGS.md 117). The command line's -catalog option is
 // tested by CommandLineReferenceTests.
@@ -8,10 +8,10 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Lib;
-using Saxon.Lib.Catalog;
+using Sagain.Lib;
+using Sagain.Lib.Catalog;
 
-namespace Saxon.Tests.Catalogs;
+namespace Sagain.Tests.Catalogs;
 
 public sealed class CatalogResourceResolverTests : IDisposable
 {

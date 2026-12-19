@@ -8,20 +8,20 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using System.Text;
-using Saxon.Expr;
-using Saxon.Expr.Number;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Regex;
-using Saxon.Regex.CharClass;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
-using Saxon.Z;
+using Sagain.Expr;
+using Sagain.Expr.Number;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Regex;
+using Sagain.Regex.CharClass;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
+using Sagain.Z;
 using DotNetRegex = System.Text.RegularExpressions.Regex;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>fn:format-integer()</c>, with two or three arguments.</summary>
 internal class FormatInteger : SystemFunction, IStatefulSystemFunction

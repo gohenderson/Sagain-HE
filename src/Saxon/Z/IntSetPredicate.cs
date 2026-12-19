@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Z;
+namespace Sagain.Z;
 
 /// <summary>A predicate true for the members of an <see cref="IntSet"/>.</summary>
 internal sealed class IntSetPredicate : IIntPredicateProxy

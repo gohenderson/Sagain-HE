@@ -6,16 +6,16 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
-using Saxon.Api;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Tree.Linked;
-using Saxon.Type;
-using Saxon.Type.GNode;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Tree.Linked;
+using Sagain.Type;
+using Sagain.Type.GNode;
+using Sagain.Value;
 
-namespace Saxon.Tests.Value;
+namespace Sagain.Tests.Value;
 
 public class TextFragmentValueTests
 {
@@ -116,12 +116,12 @@ public class TextFragmentValueTests
         foreach (var node in new[] { doc, text })
         {
             var sw = new StringWriter();
-            var props = new Saxon.Serialize.SerializationProperties();
+            var props = new Sagain.Serialize.SerializationProperties();
             props.SetProperty("method", "text");
             var receiver = _config.SerializerFactory.GetReceiver(new UnicodeWriterToWriter(sw), props,
                 _config.MakePipelineConfiguration());
             receiver.Open();
-            node.Copy(receiver, 0, Saxon.Expr.Parser.Loc.None);
+            node.Copy(receiver, 0, Sagain.Expr.Parser.Loc.None);
             receiver.Close();
             Assert.Equal("xyz", sw.ToString());
         }

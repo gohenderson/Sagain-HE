@@ -4,12 +4,12 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Type.GNode;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Type.GNode;
 
-namespace Saxon.Style;
+namespace Sagain.Style;
 
 /// <summary>
 /// The static context of a text value template: that of its parent element, except that

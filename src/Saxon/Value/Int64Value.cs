@@ -5,17 +5,17 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Numerics;
-using Saxon.Expr;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Ma.Map;
-using Saxon.Numerics;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Type;
+using Sagain.Expr;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Ma.Map;
+using Sagain.Numerics;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Type;
 
-namespace Saxon.Value;
+namespace Sagain.Value;
 
 /// <summary>
 /// An xs:integer (or built-in subtype) in the range of a long.

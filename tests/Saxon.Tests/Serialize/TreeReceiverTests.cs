@@ -5,22 +5,22 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Api;
-using Saxon.Event;
-using Saxon.Expr.Parser;
-using Saxon.Lib;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Api;
+using Sagain.Event;
+using Sagain.Expr.Parser;
+using Sagain.Lib;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Tests.Serialize;
+namespace Sagain.Tests.Serialize;
 
 public class TreeReceiverTests
 {
     private readonly Configuration _config = new();
 
-    private Builder NewBuilder() => Saxon.Om.TreeModel.TinyTree.MakeBuilder(_config.MakePipelineConfiguration());
+    private Builder NewBuilder() => Sagain.Om.TreeModel.TinyTree.MakeBuilder(_config.MakePipelineConfiguration());
 
     private INodeInfo Doc(string xml) => _config.BuildDocumentTree(new StringReader(xml), "urn:doc").RootNode;
 
@@ -54,7 +54,7 @@ public class TreeReceiverTests
         var root = builder.CurrentRoot!;
         Assert.Equal("1 a 2.5", root.StringValue);
         var text = Assert.Single(Children(root));
-        Assert.Equal(Saxon.Type.SaxonType.Text, text.NodeKind);
+        Assert.Equal(Sagain.Type.SaxonType.Text, text.NodeKind);
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public class TreeReceiverTests
         Assert.Equal("a", kids[1].LocalPart);
         Assert.Equal("b", Children(kids[1])[0].LocalPart);
         Assert.Equal("y", kids[2].StringValue); // no space: the node came between
-        Assert.Single(Children(builder.CurrentRoot!), n => n.NodeKind == Saxon.Type.SaxonType.Element);
+        Assert.Single(Children(builder.CurrentRoot!), n => n.NodeKind == Sagain.Type.SaxonType.Element);
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public class TreeReceiverTests
         tr.Open();
         tr.StartDocument(ReceiverOption.None);
         var e = Assert.Throws<XPathException>(() =>
-            tr.Append(Saxon.Ma.Map.EmptyMap.Instance31, Loc.None, ReceiverOption.None));
+            tr.Append(Sagain.Ma.Map.EmptyMap.Instance31, Loc.None, ReceiverOption.None));
         Assert.Contains("map", e.Message, StringComparison.Ordinal);
     }
 

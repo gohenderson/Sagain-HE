@@ -6,7 +6,7 @@
 
 using System.Text;
 
-namespace Saxon.Serialize.CharCode;
+namespace Sagain.Serialize.CharCode;
 
 /// <summary>
 /// The character set of a .NET <see cref="Encoding"/> (Java: of a <c>Charset</c>): whether a

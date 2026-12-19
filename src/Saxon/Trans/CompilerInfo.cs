@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Api;
-using Saxon.Expr.Instruct;
-using Saxon.Functions;
-using Saxon.Lib;
-using Saxon.Om;
+using Sagain.Api;
+using Sagain.Expr.Instruct;
+using Sagain.Functions;
+using Sagain.Lib;
+using Sagain.Om;
 
-namespace Saxon.Trans;
+namespace Sagain.Trans;
 
 /// <summary>
 /// The options for compiling a stylesheet: the error reporter, resource resolver, static

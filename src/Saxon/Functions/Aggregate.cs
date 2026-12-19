@@ -4,7 +4,7 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The base class of the functions that act on a whole sequence, such as <c>exists()</c> and <c>empty()</c>.</summary>
 internal abstract class Aggregate : SystemFunction

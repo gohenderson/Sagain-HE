@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Saxonica's SaxonCS-HE on the same workloads, for comparison (bench/README.md). Its API is
-       Saxon.Api, with the same shapes as the port's, so the port's WorkloadRunner is used as it
-       is. Not in Saxon.slnx: its Saxon.Api would clash with the port's in one build, and the
+       Saxon.Api, with the same shapes as the port's Sagain.Api, so the port's WorkloadRunner is
+       used as it is, with Saxon.Api imported here in place of Sagain.Api. Not in Saxon.slnx: the
        solution's build and tests shouldn't download another Saxon. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
-    <RootNamespace>Saxon.Benchmarks</RootNamespace>
+    <RootNamespace>Sagain.Benchmarks</RootNamespace>
     <AssemblyName>SaxonCS.Bench</AssemblyName>
     <IsPackable>false</IsPackable>
     <Optimize>true</Optimize>
@@ -15,6 +15,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="SaxonCS-HE" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Saxon.Api" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Program.cs" />

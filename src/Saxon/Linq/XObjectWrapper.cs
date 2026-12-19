@@ -8,16 +8,16 @@
 using System.Linq;
 using System.Text;
 using System.Xml.Linq;
-using Saxon.Om;
-using Saxon.Pattern.NodeTest;
-using Saxon.Str;
-using Saxon.Tree.Iter;
-using Saxon.Tree.Util;
-using Saxon.Tree.Wrapper;
-using Saxon.Type;
-using Saxon.Type.GNode;
+using Sagain.Om;
+using Sagain.Pattern.NodeTest;
+using Sagain.Str;
+using Sagain.Tree.Iter;
+using Sagain.Tree.Util;
+using Sagain.Tree.Wrapper;
+using Sagain.Type;
+using Sagain.Type.GNode;
 
-namespace Saxon.Linq;
+namespace Sagain.Linq;
 
 /// <summary>
 /// A LINQ to XML node (an <see cref="XNode"/> or <see cref="XAttribute"/>) seen as an XDM

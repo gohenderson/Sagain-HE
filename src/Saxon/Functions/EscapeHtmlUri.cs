@@ -5,12 +5,12 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Text;
-using Saxon.Expr;
-using Saxon.Om;
-using Saxon.Str;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Om;
+using Sagain.Str;
+using Sagain.Value;
 
-namespace Saxon.Functions;
+namespace Sagain.Functions;
 
 /// <summary>The function <c>fn:escape-html-uri()</c>.</summary>
 /// <remarks>

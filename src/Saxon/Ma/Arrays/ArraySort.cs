@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Expr;
-using Saxon.Expr.Sort;
-using Saxon.Functions;
-using Saxon.Om;
-using Saxon.Value;
+using Sagain.Expr;
+using Sagain.Expr.Sort;
+using Sagain.Functions;
+using Sagain.Om;
+using Sagain.Value;
 
-namespace Saxon.Ma.Arrays;
+namespace Sagain.Ma.Arrays;
 
 /// <summary>The function <c>array:sort()</c>, with one, two or three arguments.</summary>
 /// <remarks>

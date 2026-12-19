@@ -4,13 +4,13 @@
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
-using Saxon.Functions.Hof;
-using Saxon.Ma.Zeno;
-using Saxon.Om;
-using Saxon.Trans;
-using Saxon.Value;
+using Sagain.Functions.Hof;
+using Sagain.Ma.Zeno;
+using Sagain.Om;
+using Sagain.Trans;
+using Sagain.Value;
 
-namespace Saxon.Type.Coercion;
+namespace Sagain.Type.Coercion;
 
 /// <summary>The coercion plan for a union type: try each alternative (in 3.1, only for an untyped atomic value).</summary>
 internal class UnionCoercionPlan : AtomicCoercionPlan

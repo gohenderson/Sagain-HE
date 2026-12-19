@@ -9,7 +9,7 @@
 
 using System.Collections.Concurrent;
 
-namespace Saxon.Expr.Sort;
+namespace Sagain.Expr.Sort;
 
 /// <summary>
 /// A cache that keeps the entries used most often: when it holds three times its target size,

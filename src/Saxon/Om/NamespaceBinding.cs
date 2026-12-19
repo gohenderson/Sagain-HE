@@ -6,7 +6,7 @@
 
 using System.Collections;
 
-namespace Saxon.Om;
+namespace Sagain.Om;
 
 /// <summary>
 /// The binding of a prefix to a namespace URI; or, where the URI is

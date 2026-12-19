@@ -5,7 +5,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 
-namespace Saxon.Lib;
+namespace Sagain.Lib;
 
 /// <summary>Finds a feature's data by its name or code. (Java <c>FeatureIndex</c>.)</summary>
 internal static class FeatureIndex

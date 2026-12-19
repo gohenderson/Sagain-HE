@@ -5,11 +5,11 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as defined by the MPL, v. 2.0.
 
 using System.Collections;
-using Saxon.Expr;
-using Saxon.Expr.Instruct;
-using Saxon.Trans.Rules;
+using Sagain.Expr;
+using Sagain.Expr.Instruct;
+using Sagain.Trans.Rules;
 
-namespace Saxon.Trace;
+namespace Sagain.Trace;
 
 /// <summary>
 /// Walks the context stack from a dynamic context to the application that called Saxon,

@@ -7,9 +7,9 @@
 using System.Globalization;
 using System.Text;
 using System.Xml;
-using Saxon.Z;
+using Sagain.Z;
 
-namespace Saxon.Regex;
+namespace Sagain.Regex;
 
 /// <summary>
 /// The Unicode blocks, for <c>\p{IsBasicLatin}</c> and the like, from Saxon's own
