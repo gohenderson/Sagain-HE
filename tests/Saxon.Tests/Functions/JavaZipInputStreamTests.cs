@@ -8,9 +8,9 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
 // of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Saxon.Sxpath;
+using Sagain.Sxpath;
 
-namespace Saxon.Tests.Functions;
+namespace Sagain.Tests.Functions;
 
 public class JavaZipInputStreamTests
 {
@@ -58,7 +58,7 @@ public class JavaZipInputStreamTests
     }
 
     // Every entry with all that ZipEntry would give, and its content.
-    private static List<string> Entries(Saxon.Resource.JavaZipInputStream zip)
+    private static List<string> Entries(Sagain.Resource.JavaZipInputStream zip)
     {
         var result = new List<string>();
         for (var e = zip.GetNextEntry(); e is not null; e = zip.GetNextEntry())
@@ -80,14 +80,14 @@ public class JavaZipInputStreamTests
     {
         var path = Path.Combine(Coll, name);
         List<string> expected;
-        using (var zip = new Saxon.Resource.JavaZipInputStream(File.OpenRead(path)))
+        using (var zip = new Sagain.Resource.JavaZipInputStream(File.OpenRead(path)))
         {
             expected = Entries(zip);
         }
         Assert.NotEmpty(expected);
         var source = new Unseekable(File.OpenRead(path));
         string temporary;
-        using (var zip = Saxon.Resource.JavaZipInputStream.Open(source))
+        using (var zip = Sagain.Resource.JavaZipInputStream.Open(source))
         {
             // The source was copied to a temporary file and closed.
             Assert.True(source.Disposed);
@@ -102,15 +102,15 @@ public class JavaZipInputStreamTests
     public void AnEntryCanBeReadAsAZipFile()
     {
         // As a jar: URI naming an entry that is itself a ZIP file is read.
-        using var outer = new Saxon.Resource.JavaZipInputStream(File.OpenRead(Path.Combine(Coll, "n.zip")));
+        using var outer = new Sagain.Resource.JavaZipInputStream(File.OpenRead(Path.Combine(Coll, "n.zip")));
         var names = new List<string>();
         for (var e = outer.GetNextEntry(); e is not null; e = outer.GetNextEntry())
         {
             if (e.Name.EndsWith(".zip", StringComparison.Ordinal))
             {
-                var temp = Saxon.Resource.JavaZipInputStream.CreateTemporaryFile();
+                var temp = Sagain.Resource.JavaZipInputStream.CreateTemporaryFile();
                 outer.CopyContentTo(temp);
-                using var inner = new Saxon.Resource.JavaZipInputStream(temp);
+                using var inner = new Sagain.Resource.JavaZipInputStream(temp);
                 names.AddRange(Entries(inner).Select(s => e.Name + "!/" + s.Substring(0, s.IndexOf(' '))));
             }
         }
@@ -150,7 +150,7 @@ public class JavaZipInputStreamTests
             Assert.Equal(Count.ToString(System.Globalization.CultureInfo.InvariantCulture), count);
             Assert.True(allocated < 8 << 20, "uri-collection() allocated " + allocated + " bytes");
 
-            using var zip = new Saxon.Resource.JavaZipInputStream(File.OpenRead(path));
+            using var zip = new Sagain.Resource.JavaZipInputStream(File.OpenRead(path));
             for (var e = zip.GetNextEntry(); e is not null; e = zip.GetNextEntry())
             {
                 before = GC.GetAllocatedBytesForCurrentThread();
